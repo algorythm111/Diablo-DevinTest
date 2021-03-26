@@ -10,11 +10,19 @@ using System.Net;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
 using System.Net.Http.Headers;
+using EM.Utilities.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
+        private readonly IEmConfiguration _emConfiguration;
+
+        public SendgridSandbox(IEmConfiguration emConfiguration)
+        {
+            _emConfiguration = emConfiguration;
+        }
+
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -23,6 +31,12 @@ namespace EM.BusinessLogic.DomainServices
             if (timestampHeaders == null) return false;
             var publicKey = SendgridRequestValidator.ConvertPublicKeyToECDSA(sendgridWebhookKey);
             return SendgridRequestValidator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
+        }
+
+        [Transaction]
+        public INotificationWebHookBodyReader GetBodyReader(string body)
+        {
+            return new SendGridWebhookBodyReader(body, _emConfiguration);
         }
 
         [Transaction]

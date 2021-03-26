@@ -1,8 +1,11 @@
 using EM.BusinessLogic.Notifications.Enums;
 using EM.Entities.Equityholders;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics;
 
 namespace EM.Entities.Notifications
 {
@@ -50,5 +53,7 @@ namespace EM.Entities.Notifications
         public virtual NOTIFICATION_QUEUE_STATE NOTIFICATION_QUEUE_STATE { get; set; }
 
         public virtual NOTIFICATION_TRACKING_STATE NOTIFICATION_TRACKING_STATE { get; set; }
+
+        public virtual ICollection<NOTIFICATION_QUEUE_EVENT> NOTIFICATION_QUEUE_EVENTS { get; set; }
     }
 }

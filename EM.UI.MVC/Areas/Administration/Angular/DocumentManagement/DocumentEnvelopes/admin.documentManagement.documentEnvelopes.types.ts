@@ -36,11 +36,14 @@
         RecipientValidationError = "RecipientValidationError",
         Error = "Error",
         RecipientError = "RecipientError",
-        Migration = "Migration"
+        Migration = "Migration",
+        NotificationQueueWebhookEvent = "NotificationQueueWebhookEvent"
     }
 
     export const enum EnvelopeMessageType {
-        UnknownError = "UnknownError"
+        UnknownError = "UnknownError",
+        NotificationQueueError = "NotificationQueueError",
+        NotificationQueueWebhookEventBounced = "NotificationQueueWebhookEventBounced",
     }
 
     export interface IEnumProvider {

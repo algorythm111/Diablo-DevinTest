@@ -1447,6 +1447,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_EVENT_Configuration());
             #endregion
 
             //partner integrations

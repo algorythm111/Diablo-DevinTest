@@ -256,7 +256,7 @@
                             displayName: "EXIT WITHOUT SAVING",
                             action: this.exit.bind(this),
                             disabled: false,
-                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                            hide: () => this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "NEW DOCUMENT",
@@ -274,7 +274,7 @@
                             displayName: "EXIT",
                             action: this.exit.bind(this),
                             disabled: false,
-                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                            hide: () => !this.isExistingStandAlonePackage,
                         }
                     ],
                     attachmentType: null,

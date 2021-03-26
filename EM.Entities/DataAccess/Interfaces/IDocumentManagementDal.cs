@@ -60,7 +60,7 @@ namespace EM.Entities.DataAccess.Interfaces
                TEntity,
                TOut>> selector)
             where TPRL : DOCUMENT_PKG_RCPT_LINK;
-
+        IQueryable<DOCUMENT_ENVELOPE_RECIPIENT> GetEnvelopeRecipient(decimal envelopeRecipientId);
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, decimal>> EntityLinkIdSelector();

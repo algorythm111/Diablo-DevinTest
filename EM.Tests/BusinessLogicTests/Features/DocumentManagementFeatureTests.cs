@@ -3,11 +3,8 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Features
@@ -191,9 +188,10 @@ namespace EM.Tests.BusinessLogicTests.Features
 
         private DocumentManagementFeature CreateUnitUnderTest(IFeatureRepository featureRepository,
             IFeatureFilterRepository featureFilterRepository,
-            ISchemaPropertiesRepository schemaPropertiesRepository)
+            ISchemaPropertiesRepository schemaPropertiesRepository,
+            IDocumentManagementNotificationRepository documentManagementNotificationRepository = null)
         {
-            return new DocumentManagementFeature(featureRepository, featureFilterRepository, schemaPropertiesRepository);
+            return new DocumentManagementFeature(featureRepository, featureFilterRepository, schemaPropertiesRepository, documentManagementNotificationRepository);
         }
     }
 }

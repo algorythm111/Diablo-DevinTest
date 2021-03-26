@@ -1924,6 +1924,7 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
                         e.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
                         e.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
+                        EnvelopeMessageType = (EnvelopeMessageType?)m.EnvelopeMessageType,
                     })
                 .AsExpandable();
 
@@ -1933,7 +1934,7 @@ namespace EM.Entities.Repositories
                 {
                     EventType = e.EnvelopeEventType,
                     TimeStamp = e.TIMESTAMP,
-                    Message = GetCustomMessage(e.EnvelopeEventType, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
+                    Message = GetCustomMessage(e.EnvelopeEventType, e.EnvelopeMessageType, e.MESSAGE, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
                     PerformedBy = e.PERFORMEDBY,
                     UserMessage = e.USER_MESSAGE,
                     EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID
@@ -4714,6 +4715,7 @@ namespace EM.Entities.Repositories
             return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
         }
 
+        [Transaction]
         public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
         {
             switch (recipientLinkType)
@@ -4724,6 +4726,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
         {
             string email = null;
@@ -4750,6 +4753,7 @@ namespace EM.Entities.Repositories
             return (email, phone);
         }
 
+        [Trace]
         private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
         {
             string email = null;
@@ -5074,11 +5078,11 @@ namespace EM.Entities.Repositories
 
         #region private
         [Trace]
-        private string GetCustomMessage(EnvelopeEventType EnvelopeEventType, string firstName, string lastName, string email)
+        private string GetCustomMessage(EnvelopeEventType envelopeEventType, EnvelopeMessageType? envelopeMessageType, string defaultMessage, string firstName, string lastName, string email)
         {
-            if (EnvelopeEventType == EnvelopeEventType.NotificationQueueIdCreated
-                || EnvelopeEventType == EnvelopeEventType.RecipientValidationError
-                || EnvelopeEventType == EnvelopeEventType.RecipientError)
+            if (envelopeEventType == EnvelopeEventType.NotificationQueueIdCreated
+                || envelopeEventType == EnvelopeEventType.RecipientValidationError
+                || envelopeEventType == EnvelopeEventType.RecipientError)
             {
                 var message = string.IsNullOrWhiteSpace(firstName)
                     ? lastName?.Trim()
@@ -5086,7 +5090,7 @@ namespace EM.Entities.Repositories
                         ? firstName.Trim()
                         : string.Join(" ", firstName.Trim(), lastName.Trim()));
 
-                if (EnvelopeEventType == EnvelopeEventType.NotificationQueueIdCreated && !string.IsNullOrWhiteSpace(email))
+                if (envelopeEventType == EnvelopeEventType.NotificationQueueIdCreated && !string.IsNullOrWhiteSpace(email))
                 {
                     message = string.IsNullOrWhiteSpace(message) ? email : message + " - " + email;
                 }
@@ -5095,6 +5099,11 @@ namespace EM.Entities.Repositories
                 {
                     return message;
                 }
+            }
+
+            if (envelopeMessageType == EnvelopeMessageType.NotificationQueueWebhookEventBounced)
+            {
+                return string.Format(defaultMessage, email);
             }
 
             return null;

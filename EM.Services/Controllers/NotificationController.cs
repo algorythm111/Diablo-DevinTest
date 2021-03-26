@@ -1,6 +1,10 @@
 ﻿using AutoMapper;
+using Certent.EM.Correlation.Abstractions;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
@@ -8,6 +12,8 @@ using EM.DTO.Notifications;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,9 +21,6 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
-using Microsoft.Extensions.Logging;
-using EM.BusinessLogic.Interfaces;
 
 namespace EM.Services.Controllers
 {
@@ -35,6 +38,8 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly ISendgrid _sendgrid;
+        private readonly IFeatureService _featureService;
+        private readonly ICorrelationService _correlationService;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -44,7 +49,9 @@ namespace EM.Services.Controllers
             INotificationRepository notificationRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository,
             NotificationEnumTranslator notificationEnumTranslator,
-            ISendgrid sendGrid)
+            ISendgrid sendGrid,
+            IFeatureService featureService,
+            ICorrelationService correlationService)
         {
             _logger = logger;
             _notificationRepository = notificationRepository;
@@ -53,6 +60,8 @@ namespace EM.Services.Controllers
             _equityHolderRepository = equityHolderRepository;
             _notificationEnumTranslator = notificationEnumTranslator;
             _sendgrid = sendGrid;
+            _featureService = featureService;
+            _correlationService = correlationService;
         }
 
         /// <summary>
@@ -91,7 +100,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,"There was an error while queueing notifications.");
+                _logger.LogError(ex, "There was an error while queueing notifications.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error while queueing notifications.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -250,7 +259,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,"There was an error while requesting the two factor notification.");
+                _logger.LogError(ex, "There was an error while requesting the two factor notification.");
                 result.Errors.Add("Unexpected exception while requesting the two factor notification");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
@@ -266,18 +275,27 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage EmailStatusWebhook()
         {
-            var body = Request.Content.ReadAsStringAsync().Result;
+            string body = Request.Content.ReadAsStringAsync().Result;
+            _correlationService.CorrelateData(new CorrelatedData(true, $"{nameof(NotificationController)}.{nameof(EmailStatusWebhook)}.Body", body));
 
-            if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}): {Body}",
-                Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
-            var sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
-            var auhtorized = _sendgrid.Authorize( Request.Headers, body, sendgridWebhookKey);
+            _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri})", this.Request?.RequestUri?.AbsoluteUri ?? "null");
+            string sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
+            bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body, sendgridWebhookKey);
             if (auhtorized)
             {
-                return Request.CreateResponse(HttpStatusCode.OK);
+                try
+                {
+                    INotificationWebHookBodyReader bodyReader = _sendgrid.GetBodyReader(body);
+                    _featureService.HandleNotificationWebhook(bodyReader);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error processing notification webhook (Request URI: {AbsoluteUri}))", this.Request?.RequestUri?.AbsoluteUri ?? "null");
+                }
+                return this.Request.CreateResponse(HttpStatusCode.OK);
             }
-            _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", Request?.RequestUri?.AbsoluteUri ?? "null");
-            return Request.CreateResponse(HttpStatusCode.Unauthorized);
+            _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", this.Request?.RequestUri?.AbsoluteUri ?? "null");
+            return this.Request.CreateResponse(HttpStatusCode.Unauthorized);
         }
 
         ///// <summary>

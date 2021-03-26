@@ -29,7 +29,7 @@
             </div>
         </div>
         <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
-            <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
+            <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" class="list-group-item" ng-class="{'place-holder': signer.isDistributionGroupSigner || signer.isPlaceHolderSigner}">
                 <div class="row">
                     <div class="col-sm-1">
                         <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
