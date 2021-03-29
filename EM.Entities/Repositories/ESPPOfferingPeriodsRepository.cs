@@ -2215,6 +2215,24 @@ namespace EM.Entities.Repositories
 
                             });
                             break;
+                        case "prevCarryForward":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PREVCARRYFORWARD",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
+                        case "currentContribUsed":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "CURRENTCONTRIBUSED",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
                     }
                 }
 
@@ -2247,6 +2265,8 @@ namespace EM.Entities.Repositories
                 case "qualified423Plan": return "QUALIFIED423PLAN";
                 case "payrollSiteId": return "PAYROLLSITEID";
                 case "payrollLocation": return "PAYROLLLOCATION";
+                case "prevCarryForward": return "PREVCARRYFORWARD";
+                case "currentContribUsed": return "CURRENTCONTRIBUSED";
                 default: return "APPROVED";
             }
         }

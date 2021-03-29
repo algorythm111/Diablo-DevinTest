@@ -35,5 +35,7 @@ namespace EM.DTO.ESPP
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public int EquityholderId { get; set; }
+        public decimal? PrevCarryForward { get; set; }
+        public decimal? CurrentContribUsed { get; set; }
     }
 }

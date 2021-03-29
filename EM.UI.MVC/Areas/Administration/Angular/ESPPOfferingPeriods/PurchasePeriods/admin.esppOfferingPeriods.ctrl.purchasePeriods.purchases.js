@@ -49,6 +49,8 @@
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
             , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
             , { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
+            , { field: "prevCarryForward", displayName: "PREVIOUS CARRY FORWARD", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" }
+            , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
         ];
 
         vm.showParticipantId = function () {
