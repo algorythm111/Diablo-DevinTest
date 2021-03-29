@@ -1188,7 +1188,7 @@ namespace EM.Entities.Repositories
         public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
-            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest");
+            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             if (outcomeScenario.ReportFilterItems.Count() > 0)
                 return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
             else

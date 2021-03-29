@@ -312,7 +312,7 @@
                 data: () => ({
                     title: 'Execute Outcome Scenarios',
                     reportCode: 'Outcome_Scenarios',
-                    filterCodes: ['ReportType'],
+                    filterCodes: ['ReportType', 'IncProfitInterest'],
                     isInteractive: false,
                     filters: [outcomeScenariosFilter]
                 })
