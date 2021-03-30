@@ -900,7 +900,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-
+                _logger.LogError(ex, "Unable to create longshare sale transaction for lot {LOTID} ", lotId);
             }
             return trxId;
         }

@@ -53,12 +53,11 @@ namespace EM.Imports.LSSales.DataAccess
         {
             return _context.IMP_LSSALES_STAGINGS
                .Where(x => x.RUNLOGID == runLogId && x.FILERECNUM == fileRecNum)
-                .Join(
+                .GroupJoin(
                _context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID.HasValue),
                x => x.PARTICIPANTID,
                y => y.EQUITYHOLDERCODE,
-               (x, y) => new { x, y })
-                .Where(m => m.x.CLIENTCOMPANYID == m.y.BS__EMS_COMPANY.CLIENTCOMPANYID)             
+               (x, y) => new { x, y })            
                 .Select(r => new LsSaleRecord
                 {
                     ParticipantId = r.x.PARTICIPANTID,

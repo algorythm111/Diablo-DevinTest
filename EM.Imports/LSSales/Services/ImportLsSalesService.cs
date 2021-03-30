@@ -122,8 +122,8 @@ namespace EM.Imports.LSSales.Services
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
             }
             else if (AllRequiredFieldsArePresentAndInCorrectFormat(record)
-                && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
-                && IsValidLotId(record, company.Id) && LotIsActive(record, company.Id) && LotHasEnoughShares(record))
+                & partnerId > 0 & IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
+                & IsValidLotId(record, company.Id) & LotIsActive(record, company.Id) & LotHasEnoughShares(record))
             {
                 return true;
             }
@@ -167,11 +167,11 @@ namespace EM.Imports.LSSales.Services
         private bool AllRequiredFieldsArePresentAndInCorrectFormat(LsSaleRecord record)
         {
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.ClientCompanyId), record.ClientCompanyId)
-                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.ParticipantId), record.ParticipantId)
-                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SaleDate), record.SaleDate)
-                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.NumberOfShares), record.NumberOfShares)
-                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SalePrice), record.SalePrice)
-                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.LotId), record.LotId)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.ParticipantId), record.ParticipantId)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SaleDate), record.SaleDate)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.NumberOfShares), record.NumberOfShares)
+                &_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SalePrice), record.SalePrice)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.LotId), record.LotId)
                 && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.SalePrice), record.SalePrice, out decimal? salePriceValue)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
