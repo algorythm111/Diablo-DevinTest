@@ -1193,7 +1193,7 @@ namespace EM.Entities.Repositories
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
-                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTime.Parse(exitDate), this);
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, this);
             }
         }
 
