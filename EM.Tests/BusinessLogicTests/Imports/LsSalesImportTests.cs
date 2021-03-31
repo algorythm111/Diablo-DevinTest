@@ -28,12 +28,10 @@ namespace EM.Tests.BusinessLogicTests.Imports
     {
         [Theory]
         [Trait("TestCategory", "UnitTest")]
+        [InlineData(2, 1, "TestCompany", "", "", "8", "4.50", "01/01/2021", 1)]
         [InlineData(1, 1, "TestCompany", "Participant01", "10","8","4.50", "01/01/2021",1)]
-        [InlineData(2, 1, "TestCompany", "Participant01", "10", "8", "4.50", "01/01/2019", 1)]
-        [InlineData(2, 1, "TestCompany", "Participant01", "10", "101", "4.50", "01/01/2021", 1)]
-        [InlineData(3, 1, "TestCompany", "Participant01", "10", "101", "4.50", "01/01/2019", 1)]
-        [InlineData(2, 1, "TestCompany", "", "10", "8", "4.50", "01/01/2021", 1)]
-        [InlineData(3, 1, "TestCompany", "", "", "8", "4.50", "01/01/2021", 1)]
+        [InlineData(1, 1, "TestCompany", "Participant01", "10", "8", "4.50", "01/01/2019", 1)]
+        [InlineData(1, 1, "TestCompany", "", "10", "8", "4.50", "01/01/2021", 1)]
         public void ImportTest(
             int errorCount,
             int runLogid, 

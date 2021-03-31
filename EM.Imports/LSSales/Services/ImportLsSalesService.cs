@@ -122,8 +122,8 @@ namespace EM.Imports.LSSales.Services
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
             }
             else if (AllRequiredFieldsArePresentAndInCorrectFormat(record)
-                & partnerId > 0 & IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
-                & IsValidLotId(record, company.Id) & LotIsActive(record, company.Id) & LotHasEnoughShares(record))
+                && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
+                && IsValidLotId(record, company.Id) && LotIsActive(record, company.Id) && LotHasEnoughShares(record))
             {
                 return true;
             }
