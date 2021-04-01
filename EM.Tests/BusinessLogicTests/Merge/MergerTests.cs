@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Equityholders;
-using EM.Entities.Repositories.Merge;
+using EM.BusinessLogic.Merge;
 using System;
 using System.IO;
 using Xunit;
