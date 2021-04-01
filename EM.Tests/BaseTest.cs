@@ -34,6 +34,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.Repositories.Merge;
 using EM.Entities.Repositories.Validation;
 using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.DataAccess.Interfaces;
@@ -186,6 +187,7 @@ namespace EM.Tests
         public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
         public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
+        public MergeContextFactory MergeContextFactory => _scope.ServiceProvider.GetService<MergeContextFactory>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -222,6 +224,7 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<MergeContextFactory>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IAwardRepository, AwardRepository>();

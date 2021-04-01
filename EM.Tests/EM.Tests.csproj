@@ -545,6 +545,7 @@
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="OracleContextTestingExtensions.cs" />
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
@@ -572,7 +573,7 @@
     <Compile Include="MVCControllerTests\BaseControllerTests.cs" />
     <Compile Include="RepositoryTests\AccountingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AuditTableRepositoryTests.cs" />
-    <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
+    <Compile Include="BusinessLogicTests\Merge\MergerTests.cs" />
     <Compile Include="RepositoryTests\ConnectorRepositoryTests.cs" />
     <Compile Include="RepositoryTests\BrokerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CommunicationRepositoryTests.cs" />
