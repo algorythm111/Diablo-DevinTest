@@ -36,6 +36,7 @@ namespace EM.Imports.LSSales.Services
 
         private enum LsSalesErrorCode
         {
+            RowError,
             InvalidClientCompanyId, 
             InvalidRecordClientCompanyId,
             InvalidSaleDate,
@@ -97,7 +98,7 @@ namespace EM.Imports.LSSales.Services
                         }
                         else
                         {
-                            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.UnknownError, errorMessage: "Transaction Creation Failed");
+                            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.UnknownError, errorMessage: "Transaction Creation Failed", keyValue : record.LotId);
                         }
                     }
 
@@ -119,7 +120,7 @@ namespace EM.Imports.LSSales.Services
             var company = _companyRepository.GetCompanyByClientCompanyID(record.ClientCompanyId);
             if (company.Id == 0)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.", keyValue: record.ClientCompanyId);
             }
             else if (AllRequiredFieldsArePresentAndInCorrectFormat(record)
                 && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
@@ -136,7 +137,7 @@ namespace EM.Imports.LSSales.Services
             decimal? partnerId = 0;
             if (company.Id == 0)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Partner Client Company record not found.");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Partner Client Company record not found.", keyValue: record.ClientCompanyId);
             }
             else
             {
@@ -144,7 +145,7 @@ namespace EM.Imports.LSSales.Services
             }
             if (partnerId == null || partnerId == 0)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Company not registered as partner");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Company not registered as partner", keyValue : record.ClientCompanyId);
             }
             return (decimal)partnerId;
         }
@@ -159,7 +160,7 @@ namespace EM.Imports.LSSales.Services
             }
             else
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.LongSharesNotEnabled, errorMessage: "Longshares feature not enabled for company");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.LongSharesNotEnabled, errorMessage: "Longshares feature not enabled for company",keyValue: record.ClientCompanyId);
             }
             return false;
         }
@@ -191,7 +192,7 @@ namespace EM.Imports.LSSales.Services
             {
                 return true;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidLotId, errorMessage: "Invalid LotId");
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidLotId, errorMessage: "Invalid LotId", keyValue : record.LotId);
             return false;
         }
 
@@ -203,12 +204,12 @@ namespace EM.Imports.LSSales.Services
 
             if (lot.STATUS != activeStatusStr)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InActiveLot, errorMessage: "Lot is Inactive");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InActiveLot, errorMessage: "Lot is Inactive", keyValue: record.LotId);
                 return false;
             }
             if (lot.LOTDATE > date)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidSaleDate, errorMessage: "Sale date cannot be before lot date");
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidSaleDate, errorMessage: "Sale date cannot be before lot date", keyValue: record.SaleDate);
                 return false;
             }
             return true;
@@ -222,7 +223,7 @@ namespace EM.Imports.LSSales.Services
             {
                 return true;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidNumberOfShares, errorMessage: "Not enough shares present in Lot");
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidNumberOfShares, errorMessage: "Not enough shares present in Lot", keyValue: record.NumberOfShares);
             return false;
         }
     }

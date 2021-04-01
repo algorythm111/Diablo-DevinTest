@@ -85,7 +85,7 @@ namespace EM.Imports.Common.Services
                 value = result;
                 return true;
             };
-            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null", keyValue: fieldValue);
             return false;
         }
     }
