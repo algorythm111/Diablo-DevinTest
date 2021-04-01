@@ -1058,7 +1058,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", bool summary = false, char includePIU = 'Y')
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", bool summary = false)
         {
 
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
@@ -1066,7 +1066,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("REPORTTODATE", exitDate.Date),
-                    new OracleParameter("IncludePIU", includePIU.ToString()),
+                    new OracleParameter("IncludePIU", incProfitInterest),
                     new OracleParameter("IsSummary", summary?"Y":"N"),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
 
