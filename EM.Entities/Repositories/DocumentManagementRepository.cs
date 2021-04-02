@@ -81,7 +81,7 @@ namespace EM.Entities.Repositories
         private readonly ITransactionDal _transactionDal;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly IAppMonitoringEventService _appMonitoringEventService;
-        private readonly MergeContextFactory _mergeContextFactory;
+        //private readonly MergeContextFactory _mergeContextFactory;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
@@ -4828,7 +4828,7 @@ namespace EM.Entities.Repositories
             //Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
             //Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
 
-            var mergeParams = new MergeContextParams() { CompanyId = companyId };
+            var mergeParams = new MergeContextParams();
             if (entityId.HasValue)
             {
                 if (entityType == RecipientLinkType.StockOption) mergeParams.StockOptionId = entityId.Value;
@@ -4838,7 +4838,10 @@ namespace EM.Entities.Repositories
                 if (entityType == RecipientLinkType.Exercise) mergeParams.ExerciseId = entityId.Value;
             }
 
-            //var merger = new Merger(_mergeContextFactory.Create(mergeParams));
+            var mergeContext = MergeContext.Create()
+                .WithCompanyId(companyId);
+
+            var merge = new Merger(mergeContext);
 
             if (extension == "doc" || extension == "docx" || extension == "msword")
             {
@@ -4851,7 +4854,7 @@ namespace EM.Entities.Repositories
                     //    wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
                     //}
 
-                    //merger.Merge(wordDocument);
+                    merge.WordDocument(wordDocument);
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
@@ -4905,7 +4908,7 @@ namespace EM.Entities.Repositories
                 //    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
                 //}
 
-                //MergeDoc = merger.Merge(MergeDoc);
+                MergeDoc = merge.String(MergeDoc);
 
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class EnvelopeCodeTag : MergeTag
     {
@@ -9,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return Context.DocumentEnvelope.Value.EnvelopeCode;
         }
     }
 }

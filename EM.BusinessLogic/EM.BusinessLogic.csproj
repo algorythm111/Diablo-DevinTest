@@ -674,6 +674,7 @@
     <Compile Include="Merge\MergeContext.cs" />
     <Compile Include="Merge\MergeContextFactory.cs" />
     <Compile Include="Merge\MergeContextParams.cs" />
+    <Compile Include="Merge\MergeToken.cs" />
     <Compile Include="Merge\Merger.cs" />
     <Compile Include="Merge\Tags\DummyTag.cs" />
     <Compile Include="Merge\Tags\AddressLineTag.cs" />
@@ -702,6 +703,7 @@
     <Compile Include="Merge\Tags\GrantNumberTag.cs" />
     <Compile Include="Merge\Tags\GrantPriceTag.cs" />
     <Compile Include="Merge\Tags\GrantTypeTag.cs" />
+    <Compile Include="Merge\Tags\CachedTag.cs" />
     <Compile Include="Merge\Tags\HexTokenTag.cs" />
     <Compile Include="Merge\Tags\HireDateTag.cs" />
     <Compile Include="Merge\Tags\LastNameTag.cs" />

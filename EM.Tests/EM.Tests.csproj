@@ -426,6 +426,7 @@
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Merge\MergerTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
@@ -573,7 +574,7 @@
     <Compile Include="MVCControllerTests\BaseControllerTests.cs" />
     <Compile Include="RepositoryTests\AccountingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AuditTableRepositoryTests.cs" />
-    <Compile Include="BusinessLogicTests\Merge\MergerTests.cs" />
+    <Compile Include="BusinessLogicTests\Merge\MergerIntegrationTests.cs" />
     <Compile Include="RepositoryTests\ConnectorRepositoryTests.cs" />
     <Compile Include="RepositoryTests\BrokerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CommunicationRepositoryTests.cs" />

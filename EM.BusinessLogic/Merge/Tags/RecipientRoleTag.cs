@@ -1,4 +1,4 @@
-﻿using System;
+﻿using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -9,7 +9,10 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            var value = Context.DocumentPackage.Value.Recipients
+                .FirstOrDefault(x => x.Id == Context.ContextParams.DocumentEnvelopeRecipientId)?.Role;
+
+            return value;
         }
     }
 }

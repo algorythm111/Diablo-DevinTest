@@ -1,13 +1,11 @@
-﻿using System.Linq;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class DummyTag : MergeTag
     {
-        private string value;
+        private readonly string value;
 
-        public DummyTag(string key, string value)
-            : base(null, key)
+        public DummyTag(string value, params string[] keys)
+            : base(null, keys)
         {
             this.value = value;
         }

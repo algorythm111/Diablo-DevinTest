@@ -1,15 +1,17 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Helpers;
+using EM.Entities.Notifications;
 using EM.Entities.TokenStore;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -225,6 +227,47 @@ namespace EM.Entities.Repositories
                 token.TOKENVALIDITYID = GetTokenValidityId(TokenValidity.Used);
                 context.SaveChanges();
             }
+        }
+
+        [Trace]
+        public void RelateToken(decimal queueId, int tokenId)
+        {
+            var queueData = context.NOTIFICATION_QUEUE
+                .Where(x => x.QUEUEID == queueId)
+                .Select(x => new
+                {
+                    x.NotificationQueueType,
+                    x.ENTITYID,
+                    x.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
+                    TokenGroupTypeIds = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                        .Where(y => y.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Token)
+                        .SelectMany(y => y.NOTIFICATION_GROUP.NOTIFICATION_TYPE_GROUPS)
+                        .Select(y => y.TYPEID)
+                })
+                .FirstOrDefault();
+            if (queueData == null)
+            {
+                throw new InvalidOperationException($"Notification queue record not found by ID (Queue ID: {queueId}).");
+            }
+
+            var revokeTokenIds = context.NOTIFICATION_TOKENS
+                .Where(x => x.NOTIFICATION_QUEUE.NotificationQueueType == queueData.NotificationQueueType
+                    && x.NOTIFICATION_QUEUE.ENTITYID == queueData.ENTITYID
+                    && (x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID == queueData.TYPEID
+                        || queueData.TokenGroupTypeIds.Contains(x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID)))
+                .Select(x => x.TOKENSTOREID).AsEnumerable();
+
+            RevokeTokens(revokeTokenIds);
+
+            var entity = new NOTIFICATION_TOKEN
+            {
+                NOTIFICATIONTOKENID = context.GetSequence("seq_notification_token").GetNextVal(),
+                QUEUEID = queueId,
+                TOKENSTOREID = tokenId
+            };
+
+            context.NOTIFICATION_TOKENS.Add(entity);
+            context.SaveChanges();
         }
 
         [Trace]

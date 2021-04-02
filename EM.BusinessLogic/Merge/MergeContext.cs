@@ -1,10 +1,13 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -22,32 +25,26 @@ namespace EM.BusinessLogic.Merge
         public Lazy<OptionExercise> OptionExercise { get; private set; }
         public Lazy<IRestrictedAward> RestrictedAward { get; private set; }
         public Lazy<SeedCapitalIssuance> SeedCapitalIssuance { get; private set; }
-        public Lazy<IPackage> Package { get; private set; }
+        public Lazy<PackageDetailDTO> DocumentPackage { get; private set; }
+        public Lazy<EnvelopeDetailDTO> DocumentEnvelope { get; private set; }
+        public Lazy<List<EnvelopeRecipientDTO>> DocumentEnvelopeRecipients { get; private set; }
         public Lazy<Dictionary<string, string>> PartnerDictionary { get; private set; }
 
-        private readonly IEquityHolderRepository equityHolderRepository;
-        private readonly IAwardRepository awardRepository;
-        private readonly ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
-        private readonly IPartnerIntegrationRepository partnerIntegrationRepository;
-        private readonly ITransactionRepository transactionRepository;
+        public ITokenStoreRepository TokenStoreRepository { get; private set; }
 
-        public MergeContext(
-            MergeContextParams mergeContextParams,
-            IEquityHolderRepository equityHolderRepository,
-            IAwardRepository awardRepository,
-            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository,
-            ITransactionRepository transactionRepository
-            )
+        private ICompanyRepository companyRepository;
+        private IEquityHolderRepository equityHolderRepository;
+        private IAwardRepository awardRepository;
+        private ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
+        private IPartnerIntegrationRepository partnerIntegrationRepository;
+        private ITransactionRepository transactionRepository;
+        private IDocumentManagementService documentManagementService;
+
+        internal MergeContext(MergeContextParams mergeContextParams)
         {
-            this.ContextParams = mergeContextParams;
+            ContextParams = mergeContextParams;
 
-            this.awardRepository = awardRepository;
-            this.equityHolderRepository = equityHolderRepository;
-            this.partnerIntegrationRepository = partnerIntegrationRepository;
-            this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
-            this.transactionRepository = transactionRepository;
-
+            Company = new Lazy<Company>(GetCompany);
             EquityHolder = new Lazy<EquityHolder>(GetEquityHolder);
             PartnerDictionary = new Lazy<Dictionary<string, string>>(GetPartnerDictionary);
             RestrictedAward = new Lazy<IRestrictedAward>(GetRestrictedAward);
@@ -55,6 +52,141 @@ namespace EM.BusinessLogic.Merge
             StockOption = new Lazy<IStockOption>(GetStockOption);
             OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
             Award = new Lazy<IAward>(GetAward);
+            DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
+            DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
+            DocumentEnvelopeRecipients = new Lazy<List<EnvelopeRecipientDTO>>(GetEnvelopeRecipients);
+        }
+
+        public MergeContext WithPartnerId(int? partnerId)
+        {
+            ContextParams.PartnerId = partnerId;
+            return this;
+        }
+
+        public MergeContext WithCompanyId(int? companyId)
+        {
+            ContextParams.CompanyId = companyId;
+            return this;
+        }
+
+        public MergeContext WithEquityHolderId(int? EquityHolderId)
+        {
+            ContextParams.EquityHolderId = EquityHolderId;
+            return this;
+        }
+
+        public MergeContext WithNotificationQueueId(int? notificationQueueId)
+        {
+            ContextParams.NotificationQueueId = notificationQueueId;
+            return this;
+        }
+
+        public MergeContext WithStockOptionId(int? id)
+        {
+            ContextParams.StockOptionId = id;
+            return this;
+        }
+
+        public MergeContext WithRsAwardId(int? id)
+        {
+            ContextParams.RsAwardId = id;
+            return this;
+        }
+
+        public MergeContext WithExerciseId(int? id)
+        {
+            ContextParams.ExerciseId = id;
+            return this;
+        }
+
+        public MergeContext WithSecurityIssueId(int? id)
+        {
+            ContextParams.SecurityIssueId = id;
+            return this;
+        }
+
+        public MergeContext WithSeedCapitalIssueId(int? id)
+        {
+            ContextParams.SeedCapitalIssueId = id;
+            return this;
+        }
+
+        public MergeContext WithDocumentPackageId(int? id)
+        {
+            ContextParams.DocumentPackageId = id;
+            return this;
+        }
+
+        public MergeContext WithDocumentEnvelopeId(int? id)
+        {
+            ContextParams.DocumentPackageId = id;
+            return this;
+        }
+
+        public MergeContext WithDocumentEnvelopeRecipientId(int? id)
+        {
+            ContextParams.DocumentEnvelopeRecipientId = id;
+            return this;
+        }
+
+        /// <summary>
+        /// <example>Example: .WithTag("email@example.com", "EmailAddress", "Email")</example>
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="keys"></param>
+        /// <returns></returns>
+        public MergeContext UsingTag(string value, params string[] keys)
+        {
+            ContextParams.MergeTags.Add(new DummyTag(value, keys));
+            return this;
+        }
+
+        public MergeContext Using(ICompanyRepository companyRepository)
+        {
+            this.companyRepository = companyRepository;
+            return this;
+        }
+
+        public MergeContext Using(IEquityHolderRepository equityHolderRepository)
+        {
+            this.equityHolderRepository = equityHolderRepository;
+            return this;
+        }
+
+        public MergeContext Using(IAwardRepository awardRepository)
+        {
+            this.awardRepository = awardRepository;
+            return this;
+        }
+
+        public MergeContext Using(ISeedCapitalTransactionRepository seedCapitalTransactionRepository)
+        {
+            this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
+            return this;
+        }
+
+        public MergeContext Using(IPartnerIntegrationRepository partnerIntegrationRepository)
+        {
+            this.partnerIntegrationRepository = partnerIntegrationRepository;
+            return this;
+        }
+
+        public MergeContext Using(ITransactionRepository transactionRepository)
+        {
+            this.transactionRepository = transactionRepository;
+            return this;
+        }
+
+        public MergeContext Using(IDocumentManagementService documentManagementService)
+        {
+            this.documentManagementService = documentManagementService;
+            return this;
+        }
+
+        public MergeContext Using(ITokenStoreRepository TokenStoreRepository)
+        {
+            this.TokenStoreRepository = TokenStoreRepository;
+            return this;
         }
 
         private int PartnerId
@@ -107,7 +239,7 @@ namespace EM.BusinessLogic.Merge
                 if (ContextParams.StockOptionId.HasValue) return StockOption.Value.CompanyId;
                 if (ContextParams.RsAwardId.HasValue) return RestrictedAward.Value.CompanyId;
                 if (ContextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.CompanyId;
-                if (ContextParams.DocumentPackageId.HasValue) return (int)Package.Value.CompanyId;
+                if (ContextParams.DocumentPackageId.HasValue) return (int)DocumentPackage.Value.CompanyId;
                 if (ContextParams.ExerciseId.HasValue) return OptionExercise.Value.CompanyId;
 
                 throw new Exception("No CompanyId");
@@ -138,6 +270,32 @@ namespace EM.BusinessLogic.Merge
             }
         }
 
+        private int PackageId
+        {
+            get
+            {
+                if (ContextParams.DocumentPackageId.HasValue) return ContextParams.DocumentPackageId.Value;
+
+                throw new Exception("No DocumentPackageId");
+            }
+        }
+
+
+        private int DocumentEnvelopeId
+        {
+            get
+            {
+                if (ContextParams.DocumentEnvelopeId.HasValue) return ContextParams.DocumentEnvelopeId.Value;
+
+                throw new Exception("No DocumentEnvelopeId");
+            }
+        }
+
+        private Company GetCompany()
+        {
+            var entity = companyRepository.GetCompanyById(CompanyId);
+            return entity;
+        }
 
         private EquityHolder GetEquityHolder()
         {
@@ -188,6 +346,29 @@ namespace EM.BusinessLogic.Merge
         {
             var entity = seedCapitalTransactionRepository.Get(SeedCapitalIssueId, CompanyId, new CancellationToken()).Result;
             return entity;
+        }
+
+        private PackageDetailDTO GetDocumentPackage()
+        {
+            var entity = documentManagementService.GetPackageTemplate(CompanyId, PackageId);
+            return entity;
+        }
+
+        private EnvelopeDetailDTO GetDocumentEnvelope()
+        {
+            var entity = documentManagementService.GetEnvelopeDetail(CompanyId, DocumentEnvelopeId);
+            return entity;
+        }
+
+        private List<EnvelopeRecipientDTO> GetEnvelopeRecipients()
+        {
+            var entity = documentManagementService.GetEnvelopeRecipients(CompanyId, DocumentEnvelopeId);
+            return entity;
+        }
+
+        public static MergeContext Create()
+        {
+            return new MergeContext(new MergeContextParams());
         }
     }
 }

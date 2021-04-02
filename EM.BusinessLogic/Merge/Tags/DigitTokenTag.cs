@@ -2,14 +2,29 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class DigitTokenTag : MergeTag
+    public class DigitTokenTag : CachedTag
     {
+        private const int tokenMaxAttempts = 3;
+        private static readonly TimeSpan TimeToLive = TimeSpan.FromMinutes(10);
+
         public DigitTokenTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetCacheValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            if (parameters?.Length > 0 && int.TryParse(parameters[0], out int len))
+            {
+                var queueId = Context.ContextParams.NotificationQueueId;
+                if (queueId.HasValue)
+                {
+                    var expiration = DateTime.Now + TimeToLive;
+                    var token = Context.TokenStoreRepository.CreateDigitToken(len, expiration, tokenMaxAttempts);
+                    Context.TokenStoreRepository.RelateToken(queueId.Value, token.Id);
+                    return token.TokenValue;
+                }
+            }
+
+            return null;
         }
     }
 }

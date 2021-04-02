@@ -7,7 +7,7 @@
 
         public override string GetValue(params string[] parameters)
         {
-            return Context.Package.Value.Description;
+            return Context.DocumentPackage.Value.Description;
         }
     }
 }

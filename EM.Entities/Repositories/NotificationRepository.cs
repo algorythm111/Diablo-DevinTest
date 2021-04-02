@@ -5,6 +5,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
@@ -58,13 +59,24 @@ namespace EM.Entities.Repositories
         private readonly ILogger<NotificationRepository> _logger;
         private readonly IFeatureService _featureService;
         private readonly IEmConfiguration _emConfiguration;
+        //private readonly MergeContextFactory _mergeContextFactory;
 
-        public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
-            IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
-            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService,
-            IEmConfiguration emConfiguration)
-            : base(databaseContext)
+        public NotificationRepository(
+            IOracleContext databaseContext,
+            INotificationDal notificationDal,
+            ISendgrid sendgrid,
+            ITokenStoreRepository tokenStore,
+            IEquityHolderRepository equityHolderRepository,
+            ICompanyRepository companyRepository,
+            IFeatureRepository featureRepository,
+            IPartnerIntegrationRepository partnerIntegrationRepository,
+            INotificationQualifierRepository notificationQualifierRepository,
+            NotificationEnumTranslator notificationEnumTranslator,
+            ILogger<NotificationRepository> logger,
+            IFeatureService featureService,
+            IEmConfiguration emConfiguration/*,
+            MergeContextFactory mergeContextFactory*/
+            ) : base(databaseContext)
         {
             _companyRepository = companyRepository;
             _equityHolderRepository = equityHolderRepository;
@@ -87,6 +99,7 @@ namespace EM.Entities.Repositories
             _logger = logger;
             _featureService = featureService;
             _emConfiguration = emConfiguration;
+            //_mergeContextFactory = mergeContextFactory;
         }
 
         [Transaction]
@@ -446,10 +459,13 @@ namespace EM.Entities.Repositories
 
         #region Render Email Templates
         [Trace]
-        private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, Dictionary<string, string> replacementDictionary)
+        private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, /*Dictionary<string, string> replacementDictionary*/ Merger merger)
         {
-            string emailSubject = ProcessTemplate(emailTemplate.SubjectTemplate, replacementDictionary);
-            string emailBody = ProcessTemplate(emailTemplate.BodyTemplate, replacementDictionary);
+            //string emailSubject = ProcessTemplate(emailTemplate.SubjectTemplate, replacementDictionary);
+            //string emailBody = ProcessTemplate(emailTemplate.BodyTemplate, replacementDictionary);
+
+            string emailSubject = merger.String(emailTemplate.SubjectTemplate);
+            string emailBody = merger.String(emailTemplate.BodyTemplate);
 
             RenderedEmail renderedEmail = new RenderedEmail()
             {
@@ -891,18 +907,33 @@ namespace EM.Entities.Repositories
                     LogQueueItemProcessingFailure(queueId);
                 }
 
-                Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
-                replacementDictionary.Add(nameof(entity.EmailAddress), entity.EmailAddress);
+                var mergeContext = MergeContext.Create()
+                    .Using(_equityHolderRepository)
+                    .Using(_companyRepository)
+                    .Using(_tokenStore)
+                    .WithCompanyId((int?)entity.CompanyId)
+                    .WithEquityHolderId((int?)entity.EquityHolderId)
+                    .WithNotificationQueueId((int?)queueId)
+                    .UsingTag(entity.EmailAddress, nameof(entity.EmailAddress))
+                    .UsingTag(entity.FirstName, nameof(entity.FirstName))
+                    .UsingTag(entity.LastName, nameof(entity.LastName))
+                    .UsingTag(entity.Phone, nameof(entity.Phone))
+                    .UsingTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
 
-                AddReplacementDictionaryValuesForCompany(replacementDictionary, entity.CompanyId.Value);
+                var merger = new Merger(mergeContext);
 
-                AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, entity.EquityHolderId, entity.CompanyId.Value);
+                //Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
+                //replacementDictionary.Add(nameof(entity.EmailAddress), entity.EmailAddress);
 
-                #region Merge overrides into replacement dictionary
-                if (!string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
-                if (!string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
-                if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
-                #endregion
+                //AddReplacementDictionaryValuesForCompany(replacementDictionary, entity.CompanyId.Value);
+
+                //AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, entity.EquityHolderId, entity.CompanyId.Value);
+
+                //#region Merge overrides into replacement dictionary
+                //if (!string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
+                //if (!string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
+                //if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
+                //#endregion
 
                 var emailTemplate = new EmailTemplate()
                 {
@@ -910,15 +941,27 @@ namespace EM.Entities.Repositories
                     SubjectTemplate = entity.Subject
                 };
 
-                var placeHolders = GetAllPlaceHolders(emailTemplate);
+                // var placeHolders = GetAllPlaceHolders(emailTemplate);
 
-                AddReplacementDictionaryValuesForCopyrightYear(placeHolders, replacementDictionary);
-                AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerDictionary);
-                AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(config.HexadecimalTokenTimeToLiveMinutes), 3);
-                AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(config.DigitTokenTimeToLiveMinutes), 3);
+                //AddReplacementDictionaryValuesForCopyrightYear(placeHolders, replacementDictionary);
+                //AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerDictionary);
+                //AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(config.HexadecimalTokenTimeToLiveMinutes), 3);
+                //AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(config.DigitTokenTimeToLiveMinutes), 3);
 
                 #region Handle signing session link
-                if (placeHolders.Contains(nameof(entity.SigningSessionLink)))
+                //if (placeHolders.Contains(nameof(entity.SigningSessionLink)))
+                //{
+                //    if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
+                //    {
+                //        _logger.LogError("Required replacement value for merge tag {MergeTagName} not found (Queue ID: {QueueId}).", nameof(entity.SigningSessionLink), queueId);
+                //        LogQueueItemProcessingFailure(queueId);
+                //        return;
+                //    }
+                //    AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
+                //}
+
+                if (merger.GetMergeTags(emailTemplate.BodyTemplate, nameof(entity.SigningSessionLink)).Any()
+                    || merger.GetMergeTags(emailTemplate.SubjectTemplate, nameof(entity.SigningSessionLink)).Any())
                 {
                     if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
                     {
@@ -926,11 +969,11 @@ namespace EM.Entities.Repositories
                         LogQueueItemProcessingFailure(queueId);
                         return;
                     }
-                    AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
                 }
+
                 #endregion
 
-                RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
+                RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, /*replacementDictionary*/ merger);
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
 
                 if (inSandboxMode)
@@ -1382,7 +1425,7 @@ namespace EM.Entities.Repositories
         private string GenerateDigitToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateDigitToken(length, expiration, maxAttempts);
-            RelateToken(queueId, token.Id);
+            _tokenStore.RelateToken(queueId, token.Id);
             return token.TokenValue;
         }
 
@@ -1390,49 +1433,8 @@ namespace EM.Entities.Repositories
         private string GenerateHexToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateHexToken(length, expiration, maxAttempts);
-            RelateToken(queueId, token.Id);
+            _tokenStore.RelateToken(queueId, token.Id);
             return token.TokenValue;
-        }
-
-        [Trace]
-        private void RelateToken(decimal queueId, int tokenId)
-        {
-            var queueData = context.NOTIFICATION_QUEUE
-                .Where(x => x.QUEUEID == queueId)
-                .Select(x => new
-                {
-                    x.NotificationQueueType,
-                    x.ENTITYID,
-                    x.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
-                    TokenGroupTypeIds = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
-                        .Where(y => y.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Token)
-                        .SelectMany(y => y.NOTIFICATION_GROUP.NOTIFICATION_TYPE_GROUPS)
-                        .Select(y => y.TYPEID)
-                })
-                .FirstOrDefault();
-            if (queueData == null)
-            {
-                throw new InvalidOperationException($"Notification queue record not found by ID (Queue ID: {queueId}).");
-            }
-
-            var revokeTokenIds = context.NOTIFICATION_TOKENS
-                .Where(x => x.NOTIFICATION_QUEUE.NotificationQueueType == queueData.NotificationQueueType
-                    && x.NOTIFICATION_QUEUE.ENTITYID == queueData.ENTITYID
-                    && (x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID == queueData.TYPEID
-                        || queueData.TokenGroupTypeIds.Contains(x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.TYPEID)))
-                .Select(x => x.TOKENSTOREID).AsEnumerable();
-
-            _tokenStore.RevokeTokens(revokeTokenIds);
-
-            var entity = new NOTIFICATION_TOKEN
-            {
-                NOTIFICATIONTOKENID = context.GetSequence("seq_notification_token").GetNextVal(),
-                QUEUEID = queueId,
-                TOKENSTOREID = tokenId
-            };
-
-            context.NOTIFICATION_TOKENS.Add(entity);
-            context.SaveChanges();
         }
 
         [Transaction]

@@ -2305,30 +2305,57 @@ namespace EM.Tests.EntityTests.Repositories
             IAppMonitoringEventService appMonitoringEventService = null,
             MergeContextFactory mergeContextFactory = null)
         {
-            return new DocumentManagementRepository(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
-                logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService/*, mergeContextFactory*/);
-    }
+            return new DocumentManagementRepository(
+                oracleContext,
+                lookUpCategoryTranslator,
+                communicationRepository,
+                equityHolderQueryFactory,
+                logger,
+                notificationEnumTranslator,
+                securityEnumTranslator,
+                documentManagementDal,
+                oracleFunctions,
+                equityHolderEnumTranslator,
+                contactInfoDal,
+                grantDal,
+                transactionDal,
+                awardEnumTranslator,
+                appMonitoringEventService/*,
+                mergeContextFactory*/);
+        }
 
-    private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
-        LookUpCategoryTranslator lookUpCategoryTranslator = null,
-        ICommunicationRepository communicationRepository = null,
-        IEquityHolderQueryFactory equityHolderQueryFactory = null,
-        ILogger<DocumentManagementRepository> logger = null,
-        NotificationEnumTranslator notificationEnumTranslator = null,
-        SecurityEnumTranslator securityEnumTranslator = null,
-        IDocumentManagementDal documentManagementDal = null,
-        IOracleFunctions oracleFunctions = null,
-        IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-        IContactInfoDal contactInfoDal = null,
-        IGrantDal grantDal = null,
-        ITransactionDal transactionDal = null,
-        IAwardEnumTranslator awardEnumTranslator = null,
-        IAppMonitoringEventService appMonitoringEventService = null)
-    {
-        return Substitute.ForPartsOf<DocumentManagementRepository>(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
-            logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-            equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService);
+        private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
+            LookUpCategoryTranslator lookUpCategoryTranslator = null,
+            ICommunicationRepository communicationRepository = null,
+            IEquityHolderQueryFactory equityHolderQueryFactory = null,
+            ILogger<DocumentManagementRepository> logger = null,
+            NotificationEnumTranslator notificationEnumTranslator = null,
+            SecurityEnumTranslator securityEnumTranslator = null,
+            IDocumentManagementDal documentManagementDal = null,
+            IOracleFunctions oracleFunctions = null,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
+            IContactInfoDal contactInfoDal = null,
+            IGrantDal grantDal = null,
+            ITransactionDal transactionDal = null,
+            IAwardEnumTranslator awardEnumTranslator = null,
+            IAppMonitoringEventService appMonitoringEventService = null)
+        {
+            return Substitute.ForPartsOf<DocumentManagementRepository>(
+                oracleContext,
+                lookUpCategoryTranslator,
+                communicationRepository,
+                equityHolderQueryFactory,
+                logger,
+                notificationEnumTranslator,
+                securityEnumTranslator,
+                documentManagementDal,
+                oracleFunctions,
+                equityHolderEnumTranslator,
+                contactInfoDal,
+                grantDal,
+                transactionDal,
+                awardEnumTranslator,
+                appMonitoringEventService);
+        }
     }
-}
 }

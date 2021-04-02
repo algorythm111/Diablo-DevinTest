@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Merge
         public int? DocumentEnvelopeId { get; set; } // DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID
         public int? DocumentEnvelopeRecipientId { get; set; } // DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPERECIPIENTID
         public int? PartnerId { get; set; }
+        public int? NotificationQueueId { get; set; }
 
         public List<MergeTag> MergeTags { get; set; } = new List<MergeTag>();
     }

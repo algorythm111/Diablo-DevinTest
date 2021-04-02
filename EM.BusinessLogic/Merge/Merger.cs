@@ -23,18 +23,38 @@ namespace EM.BusinessLogic.Merge
         public Merger(MergeContext context)
         {
             Tags = new List<MergeTag>();
-            Tags.AddRange(context.ContextParams.MergeTags);
+            if (context.ContextParams?.MergeTags?.Count > 0)
+            {
+                Tags.AddRange(context.ContextParams.MergeTags);
+            }
             Tags.AddRange(CreateMergeTags(context));
             Log.Verbose("Created Merger with {numberOfTags} tags", Tags.Count);
         }
 
-        public string Merge(string input)
+        public IEnumerable<MergeToken> GetMergeTags(string input, params string[] keys)
+        {
+            var all = regex.Matches(input).Cast<Match>().Select(x => ParseTag(x.Value));
+
+            if (keys.Any())
+            {
+                return all.Where(x => keys.Any(k => x.MergeTag.Keys.Contains(k)));
+            }
+
+            return all;
+        }
+
+        public IEnumerable<MergeToken> GetMergeTags<T>(string input) where T : MergeTag
+        {
+            return GetMergeTags(input).Where(x => x.MergeTag.GetType().IsAssignableFrom(typeof(T)));
+        }
+
+        public string String(string input)
         {
             var output = regex.Replace(input, match => ReplaceTag(match.Value));
             return output;
         }
 
-        public void Merge(WordDocument input)
+        public void WordDocument(WordDocument input)
         {
             var selections = input.FindAll(regex);
 
@@ -47,32 +67,45 @@ namespace EM.BusinessLogic.Merge
 
         private string ReplaceTag(string tag)
         {
-            var (key, parameters, defaultValue) = ParseTag(tag);
-            var mergeTag = Tags.FirstOrDefault(x => x.Keys.Contains(key));
+            var mergeToken = ParseTag(tag);
 
-            if (mergeTag != null)
+            if (mergeToken.MergeTag == null)
             {
-                try
-                {
-                    return mergeTag.GetValue(parameters) ?? defaultValue;
-                }
-                catch (Exception e)
-                {
-                    Log.Error(e, "Error replacing tag: {tag}", tag);
-                }
+                // do not replace if tag not found
+                return tag;
             }
 
-            return tag;
+            try
+            {
+                var value = mergeToken.MergeTag.GetValue(mergeToken.Parameters);
+                if (value != null)
+                {
+                    return value;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Error replacing tag: {tag}", tag);
+            }
+
+            return mergeToken.DefaultValue ?? tag;
         }
 
-        // [[FirstNAME]]
-        // [[FULLNAME]]
-        // [[Partner:PhoneNumberStockPlanServicesTeam|800-598-2635]]
-        // [[HexToken:64:2:444|#]]
-        // [[DigitToken:6|#]]
-        private (string key, string[] parameters, string defaultValue) ParseTag(string tag)
+        /// <summary>
+        /// Parses a tag.
+        /// </summary>
+        /// <param name="tag">A string representation of a tag in the following format: [[tagName:param1:param2|defaultValue]]</param>
+        /// <returns></returns>
+        /// <example>
+        /// [[FirstNAME]]
+        /// [[FULLNAME]]
+        /// [[Partner:PhoneNumberStockPlanServicesTeam|800-598-2635]]
+        /// [[HexToken:64:2:444|#]]
+        /// [[DigitToken:6|#]]
+        /// </example>
+        private MergeToken ParseTag(string tag)
         {
-            string key = null;
+            MergeTag mergeTag = null;
             string defaultValue = null;
             List<string> parameters = new List<string>();
 
@@ -95,26 +128,19 @@ namespace EM.BusinessLogic.Merge
                     parameters = b.Skip(1).ToList();
                 }
 
-                key = b[0];
-
+                var key = b[0];
                 var endingNumber = Regex.Match(key, @"\d+$").Value;
-                if (!string.IsNullOrWhiteSpace(endingNumber))
-                {
-                    key = key.Substring(0, key.Length - endingNumber.Length);
-                    parameters = parameters.Prepend(endingNumber).ToList();
-                }
+                var indexedKey = string.IsNullOrWhiteSpace(endingNumber)
+                    ? key
+                    : key.Substring(0, key.Length - endingNumber.Length);
+
+                mergeTag = Tags.FirstOrDefault(
+                    x => (x.Keys.Contains(key) && !x.Indexed) || (x.Keys.Contains(indexedKey) && x.Indexed));
+
+                if (mergeTag != null && mergeTag.Indexed) parameters = parameters.Prepend(endingNumber).ToList();
             }
 
-            return (key, parameters.ToArray(), defaultValue);
-        }
-
-        public static string Replace(string input, MergeContextParams mergeContextParams, MergeContextFactory MergeContextFactory)
-        {
-            var mergeContext = MergeContextFactory.Create(mergeContextParams);
-            var merger = new Merger(mergeContext);
-            var merged = merger.Merge(input);
-
-            return merged;
+            return new MergeToken(mergeTag, defaultValue, parameters.ToArray());
         }
 
         private static List<MergeTag> CreateMergeTags(MergeContext context)
