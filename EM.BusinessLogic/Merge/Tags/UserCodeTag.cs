@@ -7,16 +7,18 @@ namespace EM.BusinessLogic.Merge.Tags
         public UserCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override bool Indexed => true;
+
         public override string GetValue(params string[] parameters)
         {
-            if (parameters != null && parameters.Any())
+            if (parameters?.Length > 0)
             {
-                return Context.EquityHolder.Value?.EquityHolderBrokerData.UserCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
+                var equityHolder = Context.EquityHolder.Value;
+                var userCodes = equityHolder?.EquityHolderBrokerData.UserCodes;
+                return userCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
             }
 
             return null;
         }
-
-        public override bool Indexed => true;
     }
 }

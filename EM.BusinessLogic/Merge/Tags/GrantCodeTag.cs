@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            if (parameters != null && parameters.Any())
+            if (parameters?.Length > 0)
             {
                 return Context.Award.Value?.GrantCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
             }

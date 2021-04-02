@@ -43,6 +43,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData("[[Partner:XXXXX|MyValue]]", "MyValue")]
         [InlineData("[[Partner:XXXXX|555-55-55]]", "555-55-55")]
         [InlineData("[[Partner:PhoneNumberStockPlanServicesTeam|555-55-55]]", "800-598-2635")]
+        [InlineData("[[Partner:PHONENUMBERSTOCKPLANSERVICESTEAM|555-55-55]]", "800-598-2635")]
         public void MergePartnerTag(string i, string e)
         {
             // Arrange

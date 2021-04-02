@@ -44,17 +44,17 @@ namespace EM.BusinessLogic.Merge
         {
             ContextParams = mergeContextParams;
 
+            Award = new Lazy<IAward>(GetAward);
             Company = new Lazy<Company>(GetCompany);
+            DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
+            DocumentEnvelopeRecipients = new Lazy<List<EnvelopeRecipientDTO>>(GetEnvelopeRecipients);
+            DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
             EquityHolder = new Lazy<EquityHolder>(GetEquityHolder);
+            OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
             PartnerDictionary = new Lazy<Dictionary<string, string>>(GetPartnerDictionary);
             RestrictedAward = new Lazy<IRestrictedAward>(GetRestrictedAward);
             SeedCapitalIssuance = new Lazy<SeedCapitalIssuance>(GetSeedCapitalIssuance);
             StockOption = new Lazy<IStockOption>(GetStockOption);
-            OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
-            Award = new Lazy<IAward>(GetAward);
-            DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
-            DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
-            DocumentEnvelopeRecipients = new Lazy<List<EnvelopeRecipientDTO>>(GetEnvelopeRecipients);
         }
 
         public MergeContext WithPartnerId(int? partnerId)
@@ -339,7 +339,7 @@ namespace EM.BusinessLogic.Merge
         private Dictionary<string, string> GetPartnerDictionary()
         {
             var entity = partnerIntegrationRepository.GetPartnerDictionary(PartnerId);
-            return entity;
+            return new Dictionary<string, string>(entity, StringComparer.OrdinalIgnoreCase);
         }
 
         private SeedCapitalIssuance GetSeedCapitalIssuance()
