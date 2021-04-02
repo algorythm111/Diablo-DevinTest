@@ -13,7 +13,9 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            var date = Context.StockOption.Value.OptionExpirationDate;
+            var value = Format(date);
+            return value;
         }
     }
 }

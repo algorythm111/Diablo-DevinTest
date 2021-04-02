@@ -11,6 +11,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Theory]
         [Trait("TestCategory", "IntegrationTest")]
         [InlineData("[[FirstName]]", "John")]
+        [InlineData("[[FullName]]", "Smith, John")]
         [InlineData("[[FirstName]] [[LastName]], [[AddressLine1]] [[AddressLine2]]", "John Smith, 12, Main avenue Fake city, MH")]
         public void MergeEquityHolderTag(string i, string e)
         {
@@ -24,7 +25,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var p = new MergeContextParams()
             {
                 CompanyId = companyId,
-                EquityHoderId = equityHolder.Id,
+                EquityHolderId = equityHolder.Id,
             };
 
             // Act
@@ -39,6 +40,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData("[[Partner:HtmlSpsDoNotReply]]", "This is an automated email, and we won't receive your message if you reply. To contact us, please call 800-665-5221, option 1.")]
         [InlineData("[[Partner:LS_Quotes]]", "/v2/marketdata/quotes")]
         [InlineData("[[Partner:XXXXX|MyValue]]", "MyValue")]
+        [InlineData("[[Partner:XXXXX|555-55-55]]", "555-55-55")]
+        [InlineData("[[Partner:PhoneNumberStockPlanServicesTeam|555-55-55]]", "800-598-2635")]
+        // [[HexToken:64:2:444|#]]
+        // [[DigitToken:6|#]]
         public void MergePartnerTag(string i, string e)
         {
             // Arrange

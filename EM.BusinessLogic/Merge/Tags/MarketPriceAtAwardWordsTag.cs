@@ -1,27 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Humanizer;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
     public class MarketPriceAtAwardWordsTag : MergeTag
     {
-        private readonly MarketPriceAtAwardTag marketPriceAtAwardTag;
-
         public MarketPriceAtAwardWordsTag(MergeContext mergeContext)
-            : base(mergeContext)
-        {
-            marketPriceAtAwardTag = new MarketPriceAtAwardTag(mergeContext);
-        }
+            : base(mergeContext) { }
 
         public override string GetValue(params string[] parameters)
         {
-            var decimalValue = decimal.Parse(marketPriceAtAwardTag.GetValue());
-            // return decimalValue.ToWords(); // TODO install Humanizer lib from nuget
-
-            throw new NotImplementedException();
+            var value = (int)Context.RestrictedAward.Value.MarketPriceAtAward;
+            return value.ToWords();
         }
     }
 }

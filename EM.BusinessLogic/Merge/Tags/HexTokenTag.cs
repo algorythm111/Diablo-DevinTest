@@ -2,9 +2,9 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class HexToken : MergeTag
+    public class HexTokenTag : MergeTag
     {
-        public HexToken(MergeContext mergeContext)
+        public HexTokenTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
         public override string GetValue(params string[] parameters)

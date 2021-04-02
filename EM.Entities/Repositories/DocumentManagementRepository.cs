@@ -13,6 +13,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -80,6 +81,7 @@ namespace EM.Entities.Repositories
         private readonly ITransactionDal _transactionDal;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly IAppMonitoringEventService _appMonitoringEventService;
+        private readonly MergeContextFactory _mergeContextFactory;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
@@ -96,6 +98,7 @@ namespace EM.Entities.Repositories
             ITransactionDal transactionDal,
             IAwardEnumTranslator awardEnumTranslator,
             IAppMonitoringEventService appMonitoringEventService
+            //MergeContextFactory mergeContextFactory
             ) : base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
@@ -112,6 +115,7 @@ namespace EM.Entities.Repositories
             _transactionDal = transactionDal;
             _awardEnumTranslator = awardEnumTranslator;
             _appMonitoringEventService = appMonitoringEventService;
+            //_mergeContextFactory = mergeContextFactory;
         }
 
         #region link
@@ -4821,8 +4825,20 @@ namespace EM.Entities.Repositories
             }
 
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-            Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
-            Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
+            //Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+            //Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
+
+            var mergeParams = new MergeContextParams() { CompanyId = companyId };
+            if (entityId.HasValue)
+            {
+                if (entityType == RecipientLinkType.StockOption) mergeParams.StockOptionId = entityId.Value;
+                if (entityType == RecipientLinkType.RsAward) mergeParams.RsAwardId = entityId.Value;
+                if (entityType == RecipientLinkType.SeedCapitalIssue) mergeParams.SeedCapitalIssueId = entityId.Value;
+                if (entityType == RecipientLinkType.EquityHolder) mergeParams.EquityHolderId = entityId.Value;
+                if (entityType == RecipientLinkType.Exercise) mergeParams.ExerciseId = entityId.Value;
+            }
+
+            //var merger = new Merger(_mergeContextFactory.Create(mergeParams));
 
             if (extension == "doc" || extension == "docx" || extension == "msword")
             {
@@ -4830,10 +4846,12 @@ namespace EM.Entities.Repositories
                 {
                     var wordDocument = new WordDocument(memStream, FormatType.Docx);
 
-                    foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
-                    {
-                        wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
-                    }
+                    //foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
+                    //{
+                    //    wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
+                    //}
+
+                    //merger.Merge(wordDocument);
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
@@ -4882,10 +4900,12 @@ namespace EM.Entities.Repositories
                     MergeDoc += (char)x;
                 }
 
-                foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
-                {
-                    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
-                }
+                //foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
+                //{
+                //    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
+                //}
+
+                //MergeDoc = merger.Merge(MergeDoc);
 
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)

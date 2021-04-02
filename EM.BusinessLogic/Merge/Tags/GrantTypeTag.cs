@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return Context.Award.Value.AwardType.ToString();
         }
     }
 }

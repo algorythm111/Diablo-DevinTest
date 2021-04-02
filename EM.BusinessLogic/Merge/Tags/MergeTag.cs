@@ -2,17 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        // [[FirstNAME]], [[FULLNAME]]
-        // [[Partner:PhoneNumberStockPlanServicesTeam|800-598-2635]]
-        // [[HexToken:64:2:444|#]], [[DigitToken:6|#]]
-
         public List<string> Keys { get; } = new List<string>();
 
         protected MergeContext Context;

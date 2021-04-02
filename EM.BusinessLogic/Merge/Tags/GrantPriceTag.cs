@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class GrantPriceTag : MergeTag
     {
@@ -13,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return Context.StockOption.Value.GrantPrice.ToString();
         }
     }
 }

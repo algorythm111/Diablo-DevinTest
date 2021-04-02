@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override string GetValue(params string[] parameters)
         {
-            if (parameters.Any())
+            if (parameters != null && parameters.Any())
             {
                 var key = parameters[0];
 

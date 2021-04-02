@@ -1,0 +1,17 @@
+﻿using System;
+using System.Globalization;
+
+namespace EM.BusinessLogic.Merge.Tags
+{
+    public class CopyrightYearTag : MergeTag
+    {
+        public CopyrightYearTag(MergeContext mergeContext)
+            : base(mergeContext) { }
+
+        public override string GetValue(params string[] parameters)
+        {
+            var value = DateTime.Now.Year.ToString(CultureInfo.CurrentCulture);
+            return value;
+        }
+    }
+}
