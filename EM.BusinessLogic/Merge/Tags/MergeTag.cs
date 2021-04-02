@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        public List<string> Keys { get; } = new List<string>();
+        private List<string> Keys { get; } = new List<string>();
 
         protected MergeContext Context;
 
@@ -28,6 +28,11 @@ namespace EM.BusinessLogic.Merge.Tags
 
                 Keys.Add(key);
             }
+        }
+
+        public bool MatchesKey(string key)
+        {
+            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
         }
 
         public abstract string GetValue(params string[] parameters);

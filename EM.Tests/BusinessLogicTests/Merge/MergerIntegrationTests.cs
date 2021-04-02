@@ -31,7 +31,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var merge = new Merger(mergeContext);
 
             // Act
-            var output = merge.String(i);
+            var output = merge.Text(i);
 
             // Assert
             Assert.Equal(e, output);
@@ -50,7 +50,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var merge = new Merger(mergeContext);
 
             // Act
-            var output = merge.String(i);
+            var output = merge.Text(i);
 
             // Assert
             Assert.Equal(e, output);
@@ -70,8 +70,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var merger = new Merger(mergeContext);
 
             // Act
-            var output1 = merger.String(i);
-            var output2 = merger.String(i);
+            var output1 = merger.Text(i);
+            var output2 = merger.Text(i);
 
             Assert.NotNull(output1);
             Assert.Equal(output1, output2);

@@ -26,7 +26,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void GetMergeTagsByKey(string i, string k, int c)
         {
             // Act
-            var output = merge.GetMergeTags(i, k).Count();
+            var output = merge.GetMergeTokens(i, k).Count();
 
             // Assert
             Assert.Equal(c, output);
@@ -34,27 +34,28 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
         [Theory]
         [InlineData("[[LastName]]", 0)]
-        [InlineData("[[FirstName]]", 1)]
-        [InlineData("[[FirstName]] [[FirstName]]", 2)]
+        [InlineData("[[FULLNAME]]", 1)]
+        [InlineData("[[FullName]] [[DISPLAYNAME]]", 2)]
         public void GetMergeTagsByType(string i, int c)
         {
             // Act
-            var output = merge.GetMergeTags<FirstNameTag>(i).Count();
+            var output = merge.GetMergeTokens<DisplayNameTag>(i).Count();
 
             // Assert
             Assert.Equal(c, output);
         }
 
         [Theory]
-        [InlineData("[[HexToken:64|#]]", typeof(HexTokenTag), "64", "#")]
-        public void GetMergeTagParams(string i, Type t, string p, string d)
+        [InlineData("[[HexToken:64|#]]", typeof(HexTokenTag), "#", "64")]
+        [InlineData("[[DigitToken:1:2:3:4:5|12345]]", typeof(DigitTokenTag), "12345", "1", "2", "3", "4", "5")]
+        public void GetMergeTagParams(string i, Type t, string d, params string[] p)
         {
             // Act
-            var output = merge.GetMergeTags(i).Single();
+            var output = merge.GetMergeTokens(i).Single();
 
             // Assert
             Assert.Equal(t, output.MergeTag.GetType());
-            Assert.Equal(p, output.Parameters[0]);
+            Assert.Equal(p, output.Parameters);
             Assert.Equal(d, output.DefaultValue);
         }
     }

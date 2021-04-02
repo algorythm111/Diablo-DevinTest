@@ -4908,7 +4908,7 @@ namespace EM.Entities.Repositories
                 //    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
                 //}
 
-                MergeDoc = merge.String(MergeDoc);
+                MergeDoc = merge.Text(MergeDoc);
 
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)

@@ -464,8 +464,8 @@ namespace EM.Entities.Repositories
             //string emailSubject = ProcessTemplate(emailTemplate.SubjectTemplate, replacementDictionary);
             //string emailBody = ProcessTemplate(emailTemplate.BodyTemplate, replacementDictionary);
 
-            string emailSubject = merger.String(emailTemplate.SubjectTemplate);
-            string emailBody = merger.String(emailTemplate.BodyTemplate);
+            string emailSubject = merger.Text(emailTemplate.SubjectTemplate);
+            string emailBody = merger.Text(emailTemplate.BodyTemplate);
 
             RenderedEmail renderedEmail = new RenderedEmail()
             {
@@ -960,8 +960,8 @@ namespace EM.Entities.Repositories
                 //    AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
                 //}
 
-                if (merger.GetMergeTags(emailTemplate.BodyTemplate, nameof(entity.SigningSessionLink)).Any()
-                    || merger.GetMergeTags(emailTemplate.SubjectTemplate, nameof(entity.SigningSessionLink)).Any())
+                if (merger.GetMergeTokens(emailTemplate.BodyTemplate, nameof(entity.SigningSessionLink)).Any()
+                    || merger.GetMergeTokens(emailTemplate.SubjectTemplate, nameof(entity.SigningSessionLink)).Any())
                 {
                     if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
                     {

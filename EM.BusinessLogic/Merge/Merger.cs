@@ -31,26 +31,26 @@ namespace EM.BusinessLogic.Merge
             Log.Verbose("Created Merger with {numberOfTags} tags", Tags.Count);
         }
 
-        public IEnumerable<MergeToken> GetMergeTags(string input, params string[] keys)
+        public IEnumerable<MergeToken> GetMergeTokens(string input, params string[] keys)
         {
-            var all = regex.Matches(input).Cast<Match>().Select(x => ParseTag(x.Value));
+            var mergeTokens = regex.Matches(input).Cast<Match>().Select(x => ParseMergeToken(x.Value));
 
             if (keys.Any())
             {
-                return all.Where(x => keys.Any(k => x.MergeTag.Keys.Contains(k)));
+                return mergeTokens.Where(x => keys.Any(k => x.MergeTag.MatchesKey(k)));
             }
 
-            return all;
+            return mergeTokens;
         }
 
-        public IEnumerable<MergeToken> GetMergeTags<T>(string input) where T : MergeTag
+        public IEnumerable<MergeToken> GetMergeTokens<T>(string input) where T : MergeTag
         {
-            return GetMergeTags(input).Where(x => x.MergeTag.GetType().IsAssignableFrom(typeof(T)));
+            return GetMergeTokens(input).Where(x => x.MergeTag.GetType().IsAssignableFrom(typeof(T)));
         }
 
-        public string String(string input)
+        public string Text(string input)
         {
-            var output = regex.Replace(input, match => ReplaceTag(match.Value));
+            var output = regex.Replace(input, match => ReplaceTokenWithTagValue(match.Value));
             return output;
         }
 
@@ -61,13 +61,13 @@ namespace EM.BusinessLogic.Merge
             foreach (var textSelection in selections)
             {
                 var tag = textSelection.SelectedText;
-                input.Replace(tag, ReplaceTag(tag), false, true);
+                input.Replace(tag, ReplaceTokenWithTagValue(tag), false, true);
             }
         }
 
-        private string ReplaceTag(string tag)
+        private string ReplaceTokenWithTagValue(string tag)
         {
-            var mergeToken = ParseTag(tag);
+            var mergeToken = ParseMergeToken(tag);
 
             if (mergeToken.MergeTag == null)
             {
@@ -94,7 +94,7 @@ namespace EM.BusinessLogic.Merge
         /// <summary>
         /// Parses a tag.
         /// </summary>
-        /// <param name="tag">A string representation of a tag in the following format: [[tagName:param1:param2|defaultValue]]</param>
+        /// <param name="token">A string representation of a tag in the following format: [[tagName:param1:param2|defaultValue]]</param>
         /// <returns></returns>
         /// <example>
         /// [[FirstNAME]]
@@ -103,18 +103,18 @@ namespace EM.BusinessLogic.Merge
         /// [[HexToken:64:2:444|#]]
         /// [[DigitToken:6|#]]
         /// </example>
-        private MergeToken ParseTag(string tag)
+        private MergeToken ParseMergeToken(string token)
         {
             MergeTag mergeTag = null;
             string defaultValue = null;
             List<string> parameters = new List<string>();
 
-            if (!string.IsNullOrWhiteSpace(tag))
+            if (!string.IsNullOrWhiteSpace(token))
             {
-                if (tag.StartsWith(beginMarker)) tag = tag.Substring(beginMarker.Length);
-                if (tag.EndsWith(endMarker)) tag = tag.Substring(0, tag.Length - endMarker.Length);
+                if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
+                if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
 
-                var a = tag.Split('|');
+                var a = token.Split('|');
 
                 if (a.Length > 1)
                 {
@@ -135,7 +135,7 @@ namespace EM.BusinessLogic.Merge
                     : key.Substring(0, key.Length - endingNumber.Length);
 
                 mergeTag = Tags.FirstOrDefault(
-                    x => (x.Keys.Contains(key) && !x.Indexed) || (x.Keys.Contains(indexedKey) && x.Indexed));
+                    x => (x.MatchesKey(key) && !x.Indexed) || (x.MatchesKey(indexedKey) && x.Indexed));
 
                 if (mergeTag != null && mergeTag.Indexed) parameters = parameters.Prepend(endingNumber).ToList();
             }
