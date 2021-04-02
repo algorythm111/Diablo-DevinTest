@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public MergerTests()
         {
             // Arrange
-            var mergeContext = Substitute.For<MergeContext>(null, null, null, null, null, null, null, null);
+            var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
             merge = new Merger(mergeContext);
         }
 
