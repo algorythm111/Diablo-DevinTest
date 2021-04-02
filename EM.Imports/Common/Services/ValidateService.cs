@@ -53,10 +53,10 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue)
+        public bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string keyValue = null)
         {
             if (!string.IsNullOrWhiteSpace(fieldValue)) return true;
-            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.MissingMandatoryValue, errorCode, fieldName: fieldName);
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.MissingMandatoryValue, errorCode, fieldName: fieldName, keyValue : keyValue ?? "");
             return false;
         }
 
@@ -71,7 +71,7 @@ namespace EM.Imports.Common.Services
                     date = tempDate;
                     return true;
             };
-            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null", keyValue: fieldValue ?? "null");
             return false;
         }
 
