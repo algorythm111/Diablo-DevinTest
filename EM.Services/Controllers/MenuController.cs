@@ -164,7 +164,7 @@ namespace EM.Services.Controllers
             const string issuerIdentifier = "https://certent.com";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("SaleforceSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
-            string resipientUri = ConfigurationManager.AppSettings.Get("SaleforceRecipientUri");
+            string resipientUri = ConfigurationManager.AppSettings.Get("Saleforce_SSO_Url_For_Post");
             string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
 
             try
