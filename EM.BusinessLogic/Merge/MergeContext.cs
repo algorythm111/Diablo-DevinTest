@@ -73,6 +73,12 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
+        public MergeContext WithPartnerDictionary(Dictionary<string, string> partnerDictionary)
+        {
+            PartnerDictionary = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(partnerDictionary));
+            return this;
+        }
+
         public MergeContext WithCompanyId(int? companyId)
         {
             contextParams.CompanyId = companyId;
@@ -162,6 +168,12 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
+        /// <summary>
+        /// Overrides the value of given tag.
+        /// </summary>
+        /// <param name="tagType"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
         public MergeContext Overriding(Type tagType, string value)
         {
             if (!tagType.IsSubclassOf(typeof(MergeTag)))
@@ -180,6 +192,12 @@ namespace EM.BusinessLogic.Merge
         public MergeContext Using(ICompanyRepository companyRepository)
         {
             this.companyRepository = companyRepository;
+            return this;
+        }
+
+        public MergeContext Using(ICompanyContactService companyContactService)
+        {
+            this.companyContactService = companyContactService;
             return this;
         }
 

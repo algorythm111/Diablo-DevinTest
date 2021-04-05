@@ -319,6 +319,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
+    <Compile Include="BackgroundJobs\INotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IOptionExerciseJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
@@ -672,12 +673,11 @@
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Merge\MergeException.cs" />
+    <Compile Include="Merge\MergeToken.cs" />
     <Compile Include="Merge\NoEntityException.cs" />
     <Compile Include="Merge\NoContextException.cs" />
     <Compile Include="Merge\MergeContext.cs" />
-    <Compile Include="Merge\MergeContextFactory.cs" />
     <Compile Include="Merge\MergeContextParams.cs" />
-    <Compile Include="Merge\MergeToken.cs" />
     <Compile Include="Merge\Merger.cs" />
     <Compile Include="Merge\Tags\NumberOfSharesWordsTag.cs" />
     <Compile Include="Merge\Tags\NumberOfSharesTag.cs" />
@@ -755,6 +755,8 @@
     <Compile Include="Migrations\MigrationType.cs" />
     <Compile Include="NetSuite\CertificateLoader.cs" />
     <Compile Include="NetSuite\SAMLHelper.cs" />
+    <Compile Include="Notifications\Configuration.cs" />
+    <Compile Include="Notifications\EntityData.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
@@ -949,6 +951,9 @@
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Securities\Enums\DividendPayout.cs" />
     <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
+    <Compile Include="Interfaces\Services\INotificationService.cs" />
+    <Compile Include="Services\MergeService.cs" />
+    <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Transactions\Queries\SeedCapitalIssuanceQuery.cs" />
     <Compile Include="Securities\SecuritySchedule.cs" />
     <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />

@@ -9,7 +9,7 @@ using Xunit;
 namespace EM.Tests.BusinessLogicTests.Merge
 {
     [Trait("TestCategory", "IntegrationTest")]
-    public class MergerIntegrationTests : BaseTest
+    public class MergeIntegrationTests : BaseTest
     {
         [Theory]
         [InlineData("[[FirstName]]", "John")]
@@ -24,7 +24,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
             Assert.True(result.Successful, string.Join("; ", result.Errors));
 
-            var mergeContext = MergeContextFactory.Create()
+            var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
                 .WithEquityHolderId(equityHolder.Id);
 
@@ -47,7 +47,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void MergePartnerTag(string i, string e)
         {
             // Arrange
-            var mergeContext = MergeContextFactory.Create().WithPartnerId(10);
+            var mergeContext = MergeService.CreateMergeContext().WithPartnerId(10);
             var merge = new Merger(mergeContext);
 
             // Act
@@ -67,7 +67,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             {
                 NotificationQueueId = Database.NOTIFICATION_QUEUE.OrderByDescending(x => x.QUEUEID).First().QUEUEID.ToInt(),
             };
-            var mergeContext = MergeContextFactory.Create(mergeContextParams);
+            var mergeContext = MergeService.CreateMergeContext(mergeContextParams);
             var merger = new Merger(mergeContext);
 
             // Act

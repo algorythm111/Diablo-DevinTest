@@ -3,7 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Merge
 {
-    public class MergeContextFactory
+    public class MergeService
     {
         private readonly IEquityHolderRepository equityHolderRepository;
         private readonly IAwardRepository awardRepository;
@@ -12,15 +12,19 @@ namespace EM.BusinessLogic.Merge
         private readonly ITransactionRepository transactionRepository;
         private readonly ITokenStoreRepository tokenStoreRepository;
         private readonly IDocumentManagementService documentManagementService;
+        private readonly ICompanyContactService companyContactService;
+        private readonly ICompanyRepository companyRepository;
 
-        public MergeContextFactory(
+        public MergeService(
             IEquityHolderRepository equityHolderRepository,
             IAwardRepository awardRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository,
             ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
             ITransactionRepository transactionRepository,
             ITokenStoreRepository tokenStoreRepository,
-            IDocumentManagementService documentManagementService
+            IDocumentManagementService documentManagementService,
+            ICompanyContactService companyContactService,
+            ICompanyRepository companyRepository
             )
         {
             this.equityHolderRepository = equityHolderRepository;
@@ -30,14 +34,16 @@ namespace EM.BusinessLogic.Merge
             this.transactionRepository = transactionRepository;
             this.tokenStoreRepository = tokenStoreRepository;
             this.documentManagementService = documentManagementService;
+            this.companyContactService = companyContactService;
+            this.companyRepository = companyRepository;
         }
 
-        public MergeContext Create()
+        public MergeContext CreateMergeContext()
         {
-            return Create(new MergeContextParams());
+            return CreateMergeContext(new MergeContextParams());
         }
 
-        public MergeContext Create(MergeContextParams mergeContextParams)
+        public MergeContext CreateMergeContext(MergeContextParams mergeContextParams)
         {
             return new MergeContext(mergeContextParams)
                 .Using(equityHolderRepository)
@@ -46,7 +52,9 @@ namespace EM.BusinessLogic.Merge
                 .Using(partnerIntegrationRepository)
                 .Using(transactionRepository)
                 .Using(tokenStoreRepository)
-                .Using(documentManagementService);
+                .Using(documentManagementService)
+                .Using(companyContactService)
+                .Using(companyRepository);
         }
     }
 }

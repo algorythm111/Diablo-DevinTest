@@ -87,6 +87,7 @@ using EM.Imports.UploadDocuments.DataAccess;
 using Certent.EM.Correlation.Abstractions;
 using Certent.EM.Correlation.NewRelic;
 using Certent.EM.Correlation.NewRelicProvider;
+using EM.BusinessLogic.Merge;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -195,7 +196,7 @@ namespace EM.Services
                     // Default timezone: UTC
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
-                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
                     //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
                     //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
@@ -281,7 +282,8 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            #region database mappings
+            collection.AddScoped<MergeService>();
+            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -410,12 +412,13 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
-            #endregion
+
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();

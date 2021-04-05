@@ -65,14 +65,14 @@ namespace EM.BusinessLogic.Merge
             }
         }
 
-        private string ReplaceTokenWithTagValue(string tag)
+        private string ReplaceTokenWithTagValue(string token)
         {
-            var mergeToken = ParseMergeToken(tag);
+            var mergeToken = ParseMergeToken(token);
 
             if (mergeToken.MergeTag == null)
             {
                 // do not replace if tag not found
-                return tag;
+                return token;
             }
 
             try
@@ -85,10 +85,10 @@ namespace EM.BusinessLogic.Merge
             }
             catch (Exception e)
             {
-                Log.Error(e, "Error replacing tag: {tag}", tag);
+                Log.Error(e, "Error replacing tag: {tag}", token);
             }
 
-            return mergeToken.DefaultValue ?? tag;
+            return mergeToken.DefaultValue ?? token;
         }
 
         /// <summary>

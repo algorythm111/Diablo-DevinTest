@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Services;
 using EM.DTO.Notifications;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -40,6 +41,7 @@ namespace EM.Services.Controllers
         private readonly ISendgrid _sendgrid;
         private readonly IFeatureService _featureService;
         private readonly ICorrelationService _correlationService;
+        private readonly NotificationService _notificationService;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -51,6 +53,7 @@ namespace EM.Services.Controllers
             NotificationEnumTranslator notificationEnumTranslator,
             ISendgrid sendGrid,
             IFeatureService featureService,
+            NotificationService notificationService,
             ICorrelationService correlationService)
         {
             _logger = logger;
@@ -62,6 +65,7 @@ namespace EM.Services.Controllers
             _sendgrid = sendGrid;
             _featureService = featureService;
             _correlationService = correlationService;
+            _notificationService = notificationService;
         }
 
         /// <summary>
@@ -255,7 +259,7 @@ namespace EM.Services.Controllers
                 {
                     return Request.CreateResponse(status, result);
                 }
-                return Request.CreateResponse(_notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId.Value.ToInt(), false, DateTime.Now));
+                return Request.CreateResponse(_notificationService.QuickSendNotification(equityHolderId, typeTemplateId.Value.ToInt(), false, DateTime.Now));
             }
             catch (Exception ex)
             {

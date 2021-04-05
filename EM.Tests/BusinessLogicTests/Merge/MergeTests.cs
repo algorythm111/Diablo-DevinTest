@@ -2,17 +2,18 @@
 using EM.BusinessLogic.Merge.Tags;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Merge
 {
     [Trait("TestCategory", "UnitTest")]
-    public class MergerTests : BaseTest
+    public class MergeTests : BaseTest
     {
         private readonly Merger merge;
 
-        public MergerTests()
+        public MergeTests()
         {
             // Arrange
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
@@ -57,6 +58,26 @@ namespace EM.Tests.BusinessLogicTests.Merge
             Assert.Equal(t, output.MergeTag.GetType());
             Assert.Equal(p, output.Parameters);
             Assert.Equal(d, output.DefaultValue);
+        }
+
+        [Fact]
+        public void MergePartnerTagFromCache()
+        {
+            var dic = new Dictionary<string, string>()
+            {
+                {"Tag1", "Value1" },
+                {"Tag3", "Value3" },
+                {"Tag2", "Value2" },
+            };
+
+            var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
+            mergeContext.WithPartnerDictionary(dic);
+
+            var merge = new Merger(mergeContext);
+
+            var output = merge.Text("[[Partner:Tag1]] [[Partner:Tag2]] [[Partner:Tag3]]");
+
+            Assert.Equal("Value1 Value2 Value3", output);
         }
     }
 }

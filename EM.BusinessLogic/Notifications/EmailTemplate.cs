@@ -1,9 +1,4 @@
 ﻿using EM.BusinessLogic.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Notifications
 {
@@ -11,6 +6,11 @@ namespace EM.BusinessLogic.Notifications
     {
         public string SubjectTemplate { get; set; }
         public string BodyTemplate { get; set; }
+
+        public EmailTemplate()
+        {
+
+        }
 
         public EmailTemplate(string subject, string body)
         {

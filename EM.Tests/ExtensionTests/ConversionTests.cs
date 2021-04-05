@@ -10,10 +10,10 @@ namespace EM.Tests.ExtensionTests
         [Trait("TestCategory", "UnitTest")]
         public void ToUnixEpochTimeSecondsTest()
         {
-            DateTime testTime = new DateTime(2015,11,5,1,30,30);
+            DateTime testTime = new DateTime(2015, 11, 5, 1, 30, 30, DateTimeKind.Utc);
             var epoch = testTime.ToUnixEpochTimeSeconds();
 
-            Assert.Equal(1446715830,epoch);
+            Assert.Equal(1446687030, epoch);
         }
 
 
@@ -21,10 +21,10 @@ namespace EM.Tests.ExtensionTests
         [Trait("TestCategory", "UnitTest")]
         public void ToUnixEpochTimeMilliSecondsTest()
         {
-            DateTime testTime = new DateTime(2015, 11, 5, 1, 30, 30);
+            DateTime testTime = new DateTime(2015, 11, 5, 1, 30, 30, DateTimeKind.Utc);
             var epoch = testTime.ToUnixEpochTimeMilliSeconds();
 
-            Assert.Equal(1446715830000,epoch);
+            Assert.Equal(1446687030000, epoch);
         }
     }
 }

@@ -187,7 +187,9 @@ namespace EM.Tests
         public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
         public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
-        public MergeContextFactory MergeContextFactory => _scope.ServiceProvider.GetService<MergeContextFactory>();
+        public MergeService MergeService => _scope.ServiceProvider.GetService<MergeService>();
+        public INotificationService NotificationService => _scope.ServiceProvider.GetService<NotificationService>();
+        public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<NotificationBackgroundJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -224,7 +226,8 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<MergeContextFactory>();
+            collection.AddScoped<MergeService>();
+            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IAwardRepository, AwardRepository>();

@@ -2302,8 +2302,7 @@ namespace EM.Tests.EntityTests.Repositories
             IGrantDal grantDal = null,
             ITransactionDal transactionDal = null,
             IAwardEnumTranslator awardEnumTranslator = null,
-            IAppMonitoringEventService appMonitoringEventService = null,
-            MergeContextFactory mergeContextFactory = null)
+            IAppMonitoringEventService appMonitoringEventService = null)
         {
             return new DocumentManagementRepository(
                 oracleContext,
@@ -2320,8 +2319,7 @@ namespace EM.Tests.EntityTests.Repositories
                 grantDal,
                 transactionDal,
                 awardEnumTranslator,
-                appMonitoringEventService/*,
-                mergeContextFactory*/);
+                appMonitoringEventService);
         }
 
         private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
