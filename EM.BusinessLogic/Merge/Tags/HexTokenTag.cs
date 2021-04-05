@@ -14,14 +14,11 @@ namespace EM.BusinessLogic.Merge.Tags
         {
             if (parameters?.Length > 0 && int.TryParse(parameters[0], out int len))
             {
-                var queueId = Context.ContextParams.NotificationQueueId;
-                if (queueId.HasValue)
-                {
-                    var expiration = DateTime.Today + TimeToLive;
-                    var token = Context.TokenStoreRepository.CreateHexToken(len, expiration, tokenMaxAttempts);
-                    Context.TokenStoreRepository.RelateToken(queueId.Value, token.Id);
-                    return token.TokenValue;
-                }
+                var queueId = Context.NotificationQueueId;
+                var expiration = DateTime.Today + TimeToLive;
+                var token = Context.TokenStoreRepository.CreateHexToken(len, expiration, tokenMaxAttempts);
+                Context.TokenStoreRepository.RelateToken(queueId, token.Id);
+                return token.TokenValue;
             }
 
             return null;

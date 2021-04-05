@@ -5,7 +5,7 @@
         public GrantNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.Award.Value.AwardNumber;
         }

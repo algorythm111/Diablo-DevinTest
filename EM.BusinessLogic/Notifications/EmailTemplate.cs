@@ -11,5 +11,11 @@ namespace EM.BusinessLogic.Notifications
     {
         public string SubjectTemplate { get; set; }
         public string BodyTemplate { get; set; }
+
+        public EmailTemplate(string subject, string body)
+        {
+            BodyTemplate = body;
+            SubjectTemplate = subject;
+        }
     }
 }

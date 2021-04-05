@@ -6,11 +6,12 @@ namespace EM.BusinessLogic.Merge
     public class MergeContextParams
     {
         public int? CompanyId { get; set; }
+        public int? CompanyContactId { get; set; }
         public int? EquityHolderId { get; set; }
         public int? StockOptionId { get; set; }
         public int? RsAwardId { get; set; }
         public int? ExerciseId { get; set; }
-        public int? SecurityIssueId { get; set; }
+        public int? SecurityTransactionId { get; set; }
         public int? SeedCapitalIssueId { get; set; }
         public int? DocumentPackageId { get; set; } // DOCUMENT_PACKAGE.DOCUMENTPACKAGEID
         public int? DocumentEnvelopeId { get; set; } // DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID

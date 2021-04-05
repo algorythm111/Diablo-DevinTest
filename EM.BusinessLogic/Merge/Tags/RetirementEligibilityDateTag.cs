@@ -5,7 +5,7 @@
         public RetirementEligibilityDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var date = Context.EquityHolder.Value.RetirementEligibilityDate;
             return Format(date);

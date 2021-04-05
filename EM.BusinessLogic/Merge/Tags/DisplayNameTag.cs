@@ -5,7 +5,7 @@
         public DisplayNameTag(MergeContext mergeContext)
             : base(mergeContext, "DisplayName", "FullName") { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.DisplayName.Trim();
         }

@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
@@ -907,18 +908,26 @@ namespace EM.Entities.Repositories
                     LogQueueItemProcessingFailure(queueId);
                 }
 
+                var emailTemplate = new EmailTemplate(entity.Subject, entity.Body);
+
                 var mergeContext = MergeContext.Create()
                     .Using(_equityHolderRepository)
                     .Using(_companyRepository)
                     .Using(_tokenStore)
+                    .WithCompanyContactId((int?)entity.CompanyContactId)
                     .WithCompanyId((int?)entity.CompanyId)
                     .WithEquityHolderId((int?)entity.EquityHolderId)
+                    .WithExerciseId((int?)entity.ExerciseId)
                     .WithNotificationQueueId((int?)queueId)
-                    .UsingTag(entity.EmailAddress, nameof(entity.EmailAddress))
-                    .UsingTag(entity.FirstName, nameof(entity.FirstName))
-                    .UsingTag(entity.LastName, nameof(entity.LastName))
-                    .UsingTag(entity.Phone, nameof(entity.Phone))
-                    .UsingTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
+                    .WithRsAwardId((int?)entity.RsAwardId)
+                    .WithSecurityTransactionId((int?)entity.SecurityIssueId)
+                    .WithSeedCapitalIssueId((int?)entity.SeedCapitalSecurityIssueId)
+                    .WithStockOptionId((int?)entity.StockOptionId)
+                    .Overriding(typeof(EmailAddressTag), entity.EmailAddress)
+                    .Overriding(typeof(FirstNameTag), entity.FirstName)
+                    .Overriding(typeof(LastNameTag), entity.LastName)
+                    .Overriding(typeof(PhoneTag), entity.Phone)
+                    .UsingCustomTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
 
                 var merger = new Merger(mergeContext);
 
@@ -935,11 +944,11 @@ namespace EM.Entities.Repositories
                 //if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
                 //#endregion
 
-                var emailTemplate = new EmailTemplate()
-                {
-                    BodyTemplate = entity.Body,
-                    SubjectTemplate = entity.Subject
-                };
+                //var emailTemplate = new EmailTemplate()
+                //{
+                //    BodyTemplate = entity.Body,
+                //    SubjectTemplate = entity.Subject
+                //};
 
                 // var placeHolders = GetAllPlaceHolders(emailTemplate);
 
@@ -1807,11 +1816,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = c.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1834,11 +1843,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = e.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1861,11 +1870,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
                 ExerciseId = e.EXERCISEID,
                 FirstName = r.FIRSTNAME,
-                GrantId = e.GRANTID,
+                StockOptionId = e.GRANTID,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1888,11 +1897,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = a.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = a.RSAWARDID,
+                RsAwardId = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1915,11 +1924,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = s.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = s.SECURITYISSUEID,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1942,11 +1951,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = s.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = s.ID,
                 SigningSessionLink = r.VENDORURL,
@@ -1969,11 +1978,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = g.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = g.GRANTID,
+                StockOptionId = g.GRANTID,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -1996,11 +2005,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = null,
                 ExerciseId = null,
                 FirstName = r.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = r.LASTNAME,
                 Phone = r.SMSPHONE,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
@@ -2023,11 +2032,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = e.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = null,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = null,
                 Phone = null,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
@@ -2050,11 +2059,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = g.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = null,
-                GrantId = g.GRANTID,
+                StockOptionId = g.GRANTID,
                 LastName = null,
                 Phone = null,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
@@ -2077,11 +2086,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = a.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = null,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = null,
                 Phone = null,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = a.RSAWARDID,
+                RsAwardId = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
@@ -2105,11 +2114,11 @@ namespace EM.Entities.Repositories
                 EquityHolderId = pr.EQUITYHOLDERID,
                 ExerciseId = null,
                 FirstName = pr.EMS_EQUITYHOLDER.FIRSTNAME,
-                GrantId = null,
+                StockOptionId = null,
                 LastName = pr.EMS_EQUITYHOLDER.LASTNAME,
                 Phone = null,
                 QueueStateId = q.QUEUESTATEID,
-                RsAwardid = null,
+                RsAwardId = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
@@ -2158,11 +2167,11 @@ namespace EM.Entities.Repositories
             public decimal? EquityHolderId { get; set; }
             public decimal? ExerciseId { get; set; }
             public string FirstName { get; set; }
-            public decimal? GrantId { get; set; }
+            public decimal? StockOptionId { get; set; }
             public string LastName { get; set; }
             public string Phone { get; set; }
             public decimal QueueStateId { get; set; }
-            public decimal? RsAwardid { get; set; }
+            public decimal? RsAwardId { get; set; }
             public decimal? SecurityIssueId { get; set; }
             public decimal? SeedCapitalSecurityIssueId { get; set; }
             public string SigningSessionLink { get; set; }

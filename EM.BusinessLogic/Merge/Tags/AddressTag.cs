@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -11,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public AddressTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var address = Context.EquityHolder.Value.ResidentialAddress;
 

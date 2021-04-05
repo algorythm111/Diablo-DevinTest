@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class StateTag : MergeTag
     {
         public StateTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext, "State", "ResState", "ResStateOrProv") { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.State;
         }

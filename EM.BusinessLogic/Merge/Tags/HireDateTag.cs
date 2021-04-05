@@ -5,7 +5,7 @@
         public HireDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var date = Context.EquityHolder.Value.EquityHolderCompanyInfo.HireDate;
             return Format(date);

@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public PartnerTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             if (parameters != null && parameters.Any())
             {

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Companies.Enums;
+using Humanizer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,9 +8,11 @@ namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        private List<string> Keys { get; } = new List<string>();
+        internal string OverrideValue { get; set; }
 
-        protected MergeContext Context;
+        protected MergeContext Context { get; private set; }
+
+        private List<string> Keys { get; } = new List<string>();
 
         public MergeTag(MergeContext mergeContext, params string[] keys)
         {
@@ -35,9 +38,42 @@ namespace EM.BusinessLogic.Merge.Tags
             return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
         }
 
-        public abstract string GetValue(params string[] parameters);
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="parameters"></param>
+        /// <returns></returns>
+        /// <exception cref="NoContextException"></exception>
+        /// <exception cref="NoEntityException"></exception>
+        public string Resolve(params string[] parameters)
+        {
+            if (OverrideValue != null)
+            {
+                return OverrideValue;
+            }
+
+            return GetValue(parameters);
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <param name="parameters"></param>
+        /// <returns></returns>
+        /// <exception cref="NoContextException"></exception>
+        /// <exception cref="NoEntityException"></exception>
+        protected abstract string GetValue(params string[] parameters);
 
         public virtual bool Indexed { get; } = false;
+
+        protected string Words(int v)
+        {
+            return v.ToWords();
+        }
+
+        protected string Words(decimal v)
+        {
+            return ((int)v).ToWords();
+        }
 
         protected string Format(DateTime? dateTime)
         {

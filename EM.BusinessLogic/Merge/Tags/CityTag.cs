@@ -9,9 +9,9 @@ namespace EM.BusinessLogic.Merge.Tags
     public class CityTag : MergeTag
     {
         public CityTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext, "City", "ResCity") { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.City;
         }

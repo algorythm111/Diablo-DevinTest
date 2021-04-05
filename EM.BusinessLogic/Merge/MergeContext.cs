@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.DTO.Companies;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using System;
@@ -16,14 +18,14 @@ namespace EM.BusinessLogic.Merge
 {
     public class MergeContext
     {
-        public MergeContextParams ContextParams { get; private set; }
-
         public Lazy<Company> Company { get; private set; }
+        public Lazy<CompanyContactDTO> CompanyContact { get; private set; }
         public Lazy<EquityHolder> EquityHolder { get; private set; }
         public Lazy<IAward> Award { get; private set; }
         public Lazy<IStockOption> StockOption { get; private set; }
         public Lazy<OptionExercise> OptionExercise { get; private set; }
         public Lazy<IRestrictedAward> RestrictedAward { get; private set; }
+        public Lazy<SecurityTransaction> SecurityTransaction { get; private set; }
         public Lazy<SeedCapitalIssuance> SeedCapitalIssuance { get; private set; }
         public Lazy<PackageDetailDTO> DocumentPackage { get; private set; }
         public Lazy<EnvelopeDetailDTO> DocumentEnvelope { get; private set; }
@@ -38,14 +40,19 @@ namespace EM.BusinessLogic.Merge
         private ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
         private IPartnerIntegrationRepository partnerIntegrationRepository;
         private ITransactionRepository transactionRepository;
+
         private IDocumentManagementService documentManagementService;
+        private ICompanyContactService companyContactService;
+
+        private readonly MergeContextParams contextParams;
 
         internal MergeContext(MergeContextParams mergeContextParams)
         {
-            ContextParams = mergeContextParams;
+            contextParams = mergeContextParams;
 
             Award = new Lazy<IAward>(GetAward);
             Company = new Lazy<Company>(GetCompany);
+            CompanyContact = new Lazy<CompanyContactDTO>(GetCompanyContact);
             DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
             DocumentEnvelopeRecipients = new Lazy<List<EnvelopeRecipientDTO>>(GetEnvelopeRecipients);
             DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
@@ -53,79 +60,93 @@ namespace EM.BusinessLogic.Merge
             OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
             PartnerDictionary = new Lazy<Dictionary<string, string>>(GetPartnerDictionary);
             RestrictedAward = new Lazy<IRestrictedAward>(GetRestrictedAward);
+            SecurityTransaction = new Lazy<SecurityTransaction>(GetSecurityTransaction);
             SeedCapitalIssuance = new Lazy<SeedCapitalIssuance>(GetSeedCapitalIssuance);
             StockOption = new Lazy<IStockOption>(GetStockOption);
         }
 
+        public IList<MergeTag> CustomTags => new List<MergeTag>(contextParams.MergeTags);
+
         public MergeContext WithPartnerId(int? partnerId)
         {
-            ContextParams.PartnerId = partnerId;
+            contextParams.PartnerId = partnerId;
             return this;
         }
 
         public MergeContext WithCompanyId(int? companyId)
         {
-            ContextParams.CompanyId = companyId;
+            contextParams.CompanyId = companyId;
+            return this;
+        }
+
+        public MergeContext WithCompanyContactId(int? companyContactId)
+        {
+            contextParams.CompanyContactId = companyContactId;
             return this;
         }
 
         public MergeContext WithEquityHolderId(int? EquityHolderId)
         {
-            ContextParams.EquityHolderId = EquityHolderId;
+            contextParams.EquityHolderId = EquityHolderId;
             return this;
         }
 
         public MergeContext WithNotificationQueueId(int? notificationQueueId)
         {
-            ContextParams.NotificationQueueId = notificationQueueId;
+            contextParams.NotificationQueueId = notificationQueueId;
             return this;
         }
 
         public MergeContext WithStockOptionId(int? id)
         {
-            ContextParams.StockOptionId = id;
+            contextParams.StockOptionId = id;
             return this;
         }
 
         public MergeContext WithRsAwardId(int? id)
         {
-            ContextParams.RsAwardId = id;
+            contextParams.RsAwardId = id;
             return this;
         }
 
         public MergeContext WithExerciseId(int? id)
         {
-            ContextParams.ExerciseId = id;
+            contextParams.ExerciseId = id;
             return this;
         }
 
-        public MergeContext WithSecurityIssueId(int? id)
+        /// <summary>
+        /// AKA SecurityIssueId
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public MergeContext WithSecurityTransactionId(int? id)
         {
-            ContextParams.SecurityIssueId = id;
+            contextParams.SecurityTransactionId = id;
             return this;
         }
 
         public MergeContext WithSeedCapitalIssueId(int? id)
         {
-            ContextParams.SeedCapitalIssueId = id;
+            contextParams.SeedCapitalIssueId = id;
             return this;
         }
 
         public MergeContext WithDocumentPackageId(int? id)
         {
-            ContextParams.DocumentPackageId = id;
+            contextParams.DocumentPackageId = id;
             return this;
         }
 
         public MergeContext WithDocumentEnvelopeId(int? id)
         {
-            ContextParams.DocumentPackageId = id;
+            contextParams.DocumentPackageId = id;
             return this;
         }
 
         public MergeContext WithDocumentEnvelopeRecipientId(int? id)
         {
-            ContextParams.DocumentEnvelopeRecipientId = id;
+            contextParams.DocumentEnvelopeRecipientId = id;
             return this;
         }
 
@@ -135,9 +156,24 @@ namespace EM.BusinessLogic.Merge
         /// <param name="value"></param>
         /// <param name="keys"></param>
         /// <returns></returns>
-        public MergeContext UsingTag(string value, params string[] keys)
+        public MergeContext UsingCustomTag(string value, params string[] keys)
         {
-            ContextParams.MergeTags.Add(new DummyTag(value, keys));
+            contextParams.MergeTags.Add(new DummyTag(value, keys));
+            return this;
+        }
+
+        public MergeContext Overriding(Type tagType, string value)
+        {
+            if (!tagType.IsSubclassOf(typeof(MergeTag)))
+            {
+                throw new ArgumentException($"{tagType} does not derive from {nameof(MergeTag)}", nameof(tagType));
+            }
+
+            var mergeTag = (MergeTag)Activator.CreateInstance(tagType, null);
+            mergeTag.OverrideValue = value;
+
+            contextParams.MergeTags.Add(mergeTag);
+
             return this;
         }
 
@@ -189,181 +225,265 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
-        private int PartnerId
+        public int PartnerId
         {
             get
             {
-                if (ContextParams.PartnerId.HasValue) return ContextParams.PartnerId.Value;
+                if (contextParams.PartnerId.HasValue) return contextParams.PartnerId.Value;
 
-                throw new Exception("No PartnerId");
+                throw new NoContextException("Missing context parameter", nameof(PartnerId));
             }
         }
 
-        private int RsAwardId
+        public int RsAwardId
         {
             get
             {
-                if (ContextParams.RsAwardId.HasValue) return ContextParams.RsAwardId.Value;
+                if (contextParams.RsAwardId.HasValue) return contextParams.RsAwardId.Value;
 
-                throw new Exception("No RsAwardId");
+                throw new NoContextException("Missing context parameter", nameof(RsAwardId));
             }
         }
 
-        private int StockOptionId
+        public int StockOptionId
         {
             get
             {
-                if (ContextParams.StockOptionId.HasValue) return ContextParams.StockOptionId.Value;
-                if (ContextParams.ExerciseId.HasValue) return OptionExercise.Value.AwardId;
+                if (contextParams.StockOptionId.HasValue) return contextParams.StockOptionId.Value;
+                if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.AwardId;
 
-                throw new Exception("No StockOptionId");
+                throw new NoContextException("Missing context parameter", nameof(StockOptionId));
             }
         }
 
-        private int ExerciseId
+        public int ExerciseId
         {
             get
             {
-                if (ContextParams.ExerciseId.HasValue) return ContextParams.ExerciseId.Value;
+                if (contextParams.ExerciseId.HasValue) return contextParams.ExerciseId.Value;
 
-                throw new Exception("No ExerciseId");
+                throw new NoContextException("Missing context parameter", nameof(ExerciseId));
             }
         }
 
-        private int CompanyId
+        public int SecurityTransactionId
         {
             get
             {
-                if (ContextParams.CompanyId.HasValue) return ContextParams.CompanyId.Value;
-                if (ContextParams.EquityHolderId.HasValue) return EquityHolder.Value.CompanyId;
-                if (ContextParams.StockOptionId.HasValue) return StockOption.Value.CompanyId;
-                if (ContextParams.RsAwardId.HasValue) return RestrictedAward.Value.CompanyId;
-                if (ContextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.CompanyId;
-                if (ContextParams.DocumentPackageId.HasValue) return (int)DocumentPackage.Value.CompanyId;
-                if (ContextParams.ExerciseId.HasValue) return OptionExercise.Value.CompanyId;
+                if (contextParams.SecurityTransactionId.HasValue) return contextParams.SecurityTransactionId.Value;
 
-                throw new Exception("No CompanyId");
+                throw new NoContextException("Missing context parameter", nameof(SecurityTransactionId));
             }
         }
 
-        private int EquityHolderId
+        public int NotificationQueueId
         {
             get
             {
-                if (ContextParams.EquityHolderId.HasValue) return ContextParams.EquityHolderId.Value;
-                if (ContextParams.StockOptionId.HasValue) return StockOption.Value.EquityHolder.Id;
-                if (ContextParams.RsAwardId.HasValue) return RestrictedAward.Value.EquityHolder.Id;
-                if (ContextParams.ExerciseId.HasValue) return OptionExercise.Value.EquityHolderId;
-                if (ContextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.EquityHolderId;
+                if (contextParams.NotificationQueueId.HasValue) return contextParams.NotificationQueueId.Value;
 
-                throw new Exception("No EquityHoderId");
+                throw new NoContextException("Missing context parameter", nameof(NotificationQueueId));
             }
         }
 
-        private int SeedCapitalIssueId
+        public int CompanyId
         {
             get
             {
-                if (ContextParams.SeedCapitalIssueId.HasValue) return ContextParams.SeedCapitalIssueId.Value;
+                if (contextParams.CompanyId.HasValue) return contextParams.CompanyId.Value;
+                if (contextParams.EquityHolderId.HasValue) return EquityHolder.Value.CompanyId;
+                if (contextParams.StockOptionId.HasValue) return StockOption.Value.CompanyId;
+                if (contextParams.RsAwardId.HasValue) return RestrictedAward.Value.CompanyId;
+                if (contextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.CompanyId;
+                if (contextParams.DocumentPackageId.HasValue) return (int)DocumentPackage.Value.CompanyId;
+                if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.CompanyId;
+                if (contextParams.CompanyContactId.HasValue) return CompanyContact.Value.CompanyId;
 
-                throw new Exception("No SeedCapitalIssueId");
+                throw new NoContextException("Missing context parameter", nameof(CompanyId));
             }
         }
 
-        private int PackageId
+        public int CompanyContactId
         {
             get
             {
-                if (ContextParams.DocumentPackageId.HasValue) return ContextParams.DocumentPackageId.Value;
+                if (contextParams.CompanyContactId.HasValue) return contextParams.CompanyContactId.Value;
 
-                throw new Exception("No DocumentPackageId");
+                throw new NoContextException("Missing context parameter", nameof(CompanyContactId));
+            }
+        }
+
+        public int EquityHolderId
+        {
+            get
+            {
+                if (contextParams.EquityHolderId.HasValue) return contextParams.EquityHolderId.Value;
+                if (contextParams.StockOptionId.HasValue) return StockOption.Value.EquityHolder.Id;
+                if (contextParams.RsAwardId.HasValue) return RestrictedAward.Value.EquityHolder.Id;
+                if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.EquityHolderId;
+                if (contextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.EquityHolderId;
+                if (contextParams.CompanyContactId.HasValue && CompanyContact.Value.EquityHolderId.HasValue) return CompanyContact.Value.EquityHolderId.Value;
+
+                throw new NoContextException("Missing context parameter", nameof(EquityHolderId));
+            }
+        }
+
+        public int SeedCapitalIssueId
+        {
+            get
+            {
+                if (contextParams.SeedCapitalIssueId.HasValue) return contextParams.SeedCapitalIssueId.Value;
+
+                throw new NoContextException("Missing context parameter", nameof(SeedCapitalIssueId));
+            }
+        }
+
+        public int PackageId
+        {
+            get
+            {
+                if (contextParams.DocumentPackageId.HasValue) return contextParams.DocumentPackageId.Value;
+
+                throw new NoContextException("Missing context parameter", nameof(PackageId));
             }
         }
 
 
-        private int DocumentEnvelopeId
+        public int DocumentEnvelopeId
         {
             get
             {
-                if (ContextParams.DocumentEnvelopeId.HasValue) return ContextParams.DocumentEnvelopeId.Value;
+                if (contextParams.DocumentEnvelopeId.HasValue) return contextParams.DocumentEnvelopeId.Value;
 
-                throw new Exception("No DocumentEnvelopeId");
+                throw new NoContextException("Missing context parameter", nameof(DocumentEnvelopeId));
+            }
+        }
+
+        public int DocumentEnvelopeRecipientId
+        {
+            get
+            {
+                if (contextParams.DocumentEnvelopeRecipientId.HasValue) return contextParams.DocumentEnvelopeRecipientId.Value;
+
+                throw new NoContextException("Missing context parameter", nameof(DocumentEnvelopeRecipientId));
             }
         }
 
         private Company GetCompany()
         {
             var entity = companyRepository.GetCompanyById(CompanyId);
+            ThrowIfNull(entity, CompanyId);
+            return entity;
+        }
+
+        private CompanyContactDTO GetCompanyContact()
+        {
+            var entity = companyContactService.GetContact(CompanyId, CompanyContactId);
+            ThrowIfNull(entity, CompanyId);
             return entity;
         }
 
         private EquityHolder GetEquityHolder()
         {
             var entity = equityHolderRepository.FindById(EquityHolderId, CompanyId, DateTime.Now);
+            ThrowIfNull(entity, EquityHolderId);
             return entity;
         }
 
         private IAward GetAward()
         {
-            if (ContextParams.StockOptionId.HasValue)
+            if (contextParams.StockOptionId.HasValue)
             {
                 return StockOption.Value;
             }
 
-            else if (ContextParams.RsAwardId.HasValue)
+            else if (contextParams.RsAwardId.HasValue)
             {
                 return RestrictedAward.Value;
             }
 
-            return null;
+            throw new NoContextException($"Missing {nameof(StockOptionId)} or {nameof(RsAwardId)} context parameter");
         }
 
         private IStockOption GetStockOption()
         {
             var entity = awardRepository.GetStockOption(CompanyId, StockOptionId);
+            ThrowIfNull(entity, StockOptionId);
             return entity;
         }
 
         private OptionExercise GetOptionExercise()
         {
             var entity = transactionRepository.GetExercise(CompanyId, ExerciseId);
+            ThrowIfNull(entity, ExerciseId);
+            return entity;
+        }
+
+        private SecurityTransaction GetSecurityTransaction()
+        {
+            var entity = transactionRepository.GetSecurityTransaction(CompanyId, SecurityTransactionId);
+            ThrowIfNull(entity, SecurityTransactionId);
             return entity;
         }
 
         private IRestrictedAward GetRestrictedAward()
         {
             var entity = awardRepository.GetRestrictedAward(CompanyId, RsAwardId);
+            ThrowIfNull(entity, RsAwardId);
             return entity;
         }
 
         private Dictionary<string, string> GetPartnerDictionary()
         {
             var entity = partnerIntegrationRepository.GetPartnerDictionary(PartnerId);
+            ThrowIfNull(entity, PartnerId);
             return new Dictionary<string, string>(entity, StringComparer.OrdinalIgnoreCase);
         }
 
         private SeedCapitalIssuance GetSeedCapitalIssuance()
         {
             var entity = seedCapitalTransactionRepository.Get(SeedCapitalIssueId, CompanyId, new CancellationToken()).Result;
+            ThrowIfNull(entity, SeedCapitalIssueId);
             return entity;
         }
 
         private PackageDetailDTO GetDocumentPackage()
         {
             var entity = documentManagementService.GetPackageTemplate(CompanyId, PackageId);
+            ThrowIfNull(entity, PackageId);
             return entity;
         }
 
         private EnvelopeDetailDTO GetDocumentEnvelope()
         {
             var entity = documentManagementService.GetEnvelopeDetail(CompanyId, DocumentEnvelopeId);
+            ThrowIfNull(entity, DocumentEnvelopeId);
             return entity;
         }
 
         private List<EnvelopeRecipientDTO> GetEnvelopeRecipients()
         {
             var entity = documentManagementService.GetEnvelopeRecipients(CompanyId, DocumentEnvelopeId);
+            ThrowIfNull(entity, DocumentEnvelopeId);
             return entity;
+        }
+
+        private void ThrowIfNull(BaseEntity entity, int entityId)
+        {
+            if (entity == null || entity.Id == default)
+            {
+                var entityName = entity.GetType().Name;
+                throw new NoEntityException("Entity not found", entityName, entityId);
+            }
+        }
+
+        private void ThrowIfNull(object entity, int entityId)
+        {
+            if (entity == null)
+            {
+                var entityName = entity.GetType().Name;
+                throw new NoEntityException("Entity not found", entityName, entityId);
+            }
         }
 
         public static MergeContext Create()

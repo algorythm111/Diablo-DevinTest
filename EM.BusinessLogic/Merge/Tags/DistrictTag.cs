@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public DistrictTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.District;
         }

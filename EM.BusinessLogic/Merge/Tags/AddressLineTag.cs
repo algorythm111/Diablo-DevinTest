@@ -5,11 +5,11 @@ namespace EM.BusinessLogic.Merge.Tags
     public class AddressLineTag : MergeTag
     {
         public AddressLineTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext, "AddressLine", "ResAddr") { }
 
         public override bool Indexed => true;
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var address = Context.EquityHolder.Value.ResidentialAddress;
 

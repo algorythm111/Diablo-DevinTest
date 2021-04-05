@@ -1,15 +1,13 @@
-﻿using Humanizer;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class SharesGrantedWordsTag : MergeTag
     {
         public SharesGrantedWordsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
-            return ((int)Context.StockOption.Value.SharesGranted).ToWords();
+            return Words(Context.StockOption.Value.SharesGranted);
         }
     }
 }

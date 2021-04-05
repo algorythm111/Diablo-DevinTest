@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public GrantDateWordsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var date = Context.Award.Value?.GrantDate;
             if (date.HasValue)

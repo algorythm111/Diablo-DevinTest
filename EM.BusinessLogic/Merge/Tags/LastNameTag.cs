@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public LastNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.LastName;
         }

@@ -23,9 +23,9 @@ namespace EM.BusinessLogic.Merge
         public Merger(MergeContext context)
         {
             Tags = new List<MergeTag>();
-            if (context.ContextParams?.MergeTags?.Count > 0)
+            if (context.CustomTags.Count > 0)
             {
-                Tags.AddRange(context.ContextParams.MergeTags);
+                Tags.AddRange(context.CustomTags);
             }
             Tags.AddRange(CreateMergeTags(context));
             Log.Verbose("Created Merger with {numberOfTags} tags", Tags.Count);
@@ -77,7 +77,7 @@ namespace EM.BusinessLogic.Merge
 
             try
             {
-                var value = mergeToken.MergeTag.GetValue(mergeToken.Parameters);
+                var value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
                 if (value != null)
                 {
                     return value;
@@ -149,12 +149,17 @@ namespace EM.BusinessLogic.Merge
             {
                 new AddressLineTag(context),
                 new AddressTag(context),
+                new BranchTag(context),
+                new CertificateNumberTag(context),
                 new CityTag(context),
                 new CompanyNameTag(context),
                 new CopyrightYearTag(context),
+                new CountryCodeTag(context),
                 new CountryTag(context),
+                new CurrentDateTag(context),
                 new CusipTag(context),
                 new DateOfBirthTag(context),
+                new DepartmentTag(context),
                 new DigitTokenTag(context),
                 new DisplayNameTag(context),
                 new DistrictTag(context),
@@ -175,11 +180,14 @@ namespace EM.BusinessLogic.Merge
                 new GrantTypeTag(context),
                 new HexTokenTag(context),
                 new HireDateTag(context),
+                new IssueDateTag(context),
                 new LastNameTag(context),
                 new MarketPriceAtAwardTag(context),
                 new MarketPriceAtAwardWordsTag(context),
                 new MiddleNameTag(context),
                 new NickNameTag(context),
+                new NumberOfSharesTag(context),
+                new NumberOfSharesWordsTag(context),
                 new OwnerNameTag(context),
                 new PackageDescriptionTag(context),
                 new PackageNameTag(context),
@@ -189,15 +197,23 @@ namespace EM.BusinessLogic.Merge
                 new PrincipalIssuedTag(context),
                 new RecipientRoleTag(context),
                 new ReferenceFieldTag(context),
+                new RelationshipTag(context),
                 new RetirementEligibilityDateTag(context),
+                new SectionTag(context),
+                new SecurityNameTag(context),
                 new SeedCapitalIdNumberTag(context),
                 new SeedIssueDateTag(context),
                 new SharesGrantedTag(context),
                 new SharesGrantedWordsTag(context),
                 new StateTag(context),
                 new StockOptionPlanNameTag(context),
+                new SubsidiaryTag(context),
+                new TaxIdTag(context),
+                new TitleTag(context),
+                new TransferAgentAccountNumberTag(context),
                 new UserCodeTag(context),
                 new VestingStartDateTag(context),
+                new VestingTemplateNameTag(context),
             };
         }
     }

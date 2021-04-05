@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class DummyTag : MergeTag
     {
@@ -10,7 +12,7 @@
             this.value = value;
         }
 
-        public override string GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return value;
         }
