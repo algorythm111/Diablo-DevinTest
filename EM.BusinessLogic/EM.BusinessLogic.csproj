@@ -1183,7 +1183,6 @@
     <Compile Include="Lookup\Validation\LookupExchangeRateChangesValidator.cs" />
     <Compile Include="Menus\MenuItem.cs" />
     <Compile Include="Menus\MenuSearchResult.cs" />
-    <Compile Include="Notifications\EmailTemplate.cs" />
     <Compile Include="Notifications\Enums\NotificationTrackingState.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueState.cs" />
     <Compile Include="Notifications\Enums\NotificationTemplateType.cs" />

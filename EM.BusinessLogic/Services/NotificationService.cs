@@ -115,8 +115,6 @@ namespace EM.BusinessLogic.Services
                     notificationRepository.LogQueueItemProcessingFailure(queueId);
                 }
 
-                var emailTemplate = new EmailTemplate(entity.Subject, entity.Body);
-
                 var mergeContext = mergeService.CreateMergeContext()
                     .WithCompanyContactId((int?)entity.CompanyContactId)
                     .WithCompanyId((int?)entity.CompanyId)
@@ -137,8 +135,8 @@ namespace EM.BusinessLogic.Services
                 var merge = new Merger(mergeContext);
 
                 // Handle signing session link
-                if (merge.GetMergeTokens(emailTemplate.BodyTemplate, nameof(entity.SigningSessionLink)).Any()
-                    || merge.GetMergeTokens(emailTemplate.SubjectTemplate, nameof(entity.SigningSessionLink)).Any())
+                if (merge.GetMergeTokens(entity.Body, nameof(entity.SigningSessionLink)).Any()
+                    || merge.GetMergeTokens(entity.Subject, nameof(entity.SigningSessionLink)).Any())
                 {
                     if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
                     {
@@ -150,8 +148,8 @@ namespace EM.BusinessLogic.Services
 
                 var renderedEmail = new RenderedEmail()
                 {
-                    Subject = merge.Text(emailTemplate.SubjectTemplate),
-                    Body = merge.Text(emailTemplate.BodyTemplate)
+                    Subject = merge.Text(entity.Subject),
+                    Body = merge.Text(entity.Body)
                 };
 
                 var sendResult = await notificationRepository.SendEmailAsync(queueId, inSandboxMode, recipients, renderedEmail, config, sendgridApiKey);
