@@ -63,21 +63,21 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact]
         public void MergePartnerTagFromCache()
         {
-            var dic = new Dictionary<string, string>()
-            {
-                {"Tag1", "Value1" },
-                {"Tag3", "Value3" },
-                {"Tag2", "Value2" },
-            };
+            // Arrange
+            var dic = new Dictionary<string, string>() { { "Tag1", "Value1" }, { "Tag3", "Value3" } };
+            string input = "[[Partner:Tag1]] [[Partner:Tag2|DefaultValue2]] [[Partner:Tag3|DefaultValue3]]";
+            string expectedOutput = "Value1 DefaultValue2 Value3";
 
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
             mergeContext.WithPartnerDictionary(dic);
 
             var merge = new Merger(mergeContext);
 
-            var output = merge.Text("[[Partner:Tag1]] [[Partner:Tag2]] [[Partner:Tag3]]");
+            // Act
+            var output = merge.Text(input);
 
-            Assert.Equal("Value1 Value2 Value3", output);
+            // Assert
+            Assert.Equal(expectedOutput, output);
         }
     }
 }
