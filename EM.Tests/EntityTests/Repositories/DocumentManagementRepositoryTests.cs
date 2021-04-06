@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Translators;
-using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.DTO.Common;
 using EM.DTO.Documents;
