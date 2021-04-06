@@ -51,6 +51,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly IPlanRepository _planRepository;
         private readonly IPlanRoundingProvider _planRoundingProvider;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
         public TransactionRepository(
             IOracleContext databaseContext,
@@ -63,7 +64,8 @@ namespace EM.Entities.Repositories
             ILongSharesQueryFactory longSharesQuery,
             ILongSharesLotRepository longSharesLotRepository,
             IPlanRepository planRepository,
-            IPlanRoundingProvider planRoundingProvider
+            IPlanRoundingProvider planRoundingProvider,
+            IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -76,6 +78,7 @@ namespace EM.Entities.Repositories
             _longSharesLotRepository = longSharesLotRepository;
             _planRepository = planRepository;
             _planRoundingProvider = planRoundingProvider;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         /// <summary>
@@ -1218,6 +1221,24 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Unable to delete selected security transactions");
                 result.AddError("Unable to delete selected security transactions");
                 return result;
+            }
+
+            foreach (var entity in entities)
+            {
+                try
+                {
+                    // delete all document package links of this security issue
+                    var deleteResult = _documentManagementRepository
+                        .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {deleteResult} document package link(s) to SecurityIssue ID: {securityIssueId} for Company ID: {companyId}",
+                        deleteResult, entity.SECURITYISSUEID, companyId);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Error deleting document package links for SecurityIssue ID: {securityIssueId}", entity.SECURITYISSUEID);
+                    result.Warnings.Add("Unable to delete document package security transaction links.");
+                }
             }
 
             return result;

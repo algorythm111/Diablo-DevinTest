@@ -29,15 +29,18 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly IAwardRepository _awardRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
-            IAwardRepository awardRepository
+            IAwardRepository awardRepository,
+            IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
             _awardRepository = awardRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         [Transaction]
@@ -942,6 +945,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
+
             // make sure we are associated with the plan
             var entity =
                 context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
@@ -969,6 +973,20 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Error deleting plan");
                 result.AddError("Unable to delete plan");
+                return result;
+            }
+            try
+            {
+                var deleteResult = _documentManagementRepository
+                    .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Plan, planId, companyId);
+                result.RecordsChanged += deleteResult;
+                Log.Information("Automatically deleted {deleteResult} document package link(s) to Plan ID: {planId} for Company ID: {companyId}",
+                    deleteResult, planId, companyId);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Error deleting document package plan links");
+                result.Warnings.Add("Unable to delete document package plan links");
             }
 
             return result;

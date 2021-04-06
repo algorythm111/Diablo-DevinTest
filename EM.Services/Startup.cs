@@ -282,8 +282,6 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<MergeService>();
-            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -348,6 +346,7 @@ namespace EM.Services
             collection.AddScoped<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
+            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
@@ -412,6 +411,7 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
+            collection.AddScoped<MergeService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();

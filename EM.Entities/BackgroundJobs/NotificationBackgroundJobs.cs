@@ -29,9 +29,7 @@ namespace EM.Entities.BackgroundJobs
             this.notificationService = notificationService;
         }
 
-        /// <summary>
-        /// This method was moved here from <see cref="notificationRepository"/>.
-        /// </summary>
+        // This method moved here from NotificationRepository
         [Transaction]
         public void ProcessNotificationQueueItems()
         {

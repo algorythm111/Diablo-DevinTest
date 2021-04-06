@@ -20,12 +20,15 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
+        private readonly IDocumentManagementRepository documentManagementRepository;
+
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        public LookupRepository(IOracleContext dbContext) : base(dbContext)
+        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository) : base(dbContext)
         {
+            this.documentManagementRepository = documentManagementRepository;
         }
 
         /// <summary>
@@ -1500,6 +1503,15 @@ namespace EM.Entities.Repositories
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
                     result.RecordsChanged += context.SaveChanges();
+                    
+                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                    {
+                        var deleteResult = documentManagementRepository
+                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
+                        result.RecordsChanged += deleteResult;
+                        Log.Information("Automatically deleted {deleteResult} document package link(s) to GrantPackageCode ID: {lookupValueId} for Company ID: {companyId}",
+                            deleteResult, lookupValueId, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {

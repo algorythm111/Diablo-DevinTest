@@ -37,6 +37,7 @@ namespace EM.Entities.Repositories
         private readonly BlackoutPeriodElectionTranslator blackoutTrxTranslator;
         private readonly IFeatureRepository featureRepository;
         private readonly ICompanyRepository companyRepository;
+        private readonly IDocumentManagementRepository documentManagementRepository;
 
         public SecuritiesRepository(
             IUserRepository userRepository,
@@ -45,7 +46,8 @@ namespace EM.Entities.Repositories
             SecurityEnumTranslator securityEnumTranslator,
             BlackoutPeriodElectionTranslator blackoutTrxTranslator,
             IFeatureRepository featureRepository,
-            ICompanyRepository companyRepository
+            ICompanyRepository companyRepository,
+            IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
             this.userRepository = userRepository;
@@ -54,6 +56,7 @@ namespace EM.Entities.Repositories
             this.blackoutTrxTranslator = blackoutTrxTranslator;
             this.featureRepository = featureRepository;
             this.companyRepository = companyRepository;
+            this.documentManagementRepository = documentManagementRepository;
         }
 
         [Transaction]
@@ -192,17 +195,32 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("Could not find the security to delete.");
                 return result;
             }
-            try
+
+            using (var transaction = context.Database.BeginTransaction())
             {
-                context.BS__EMS_SECURITIES.Remove(entity);
-                result.RecordsChanged += context.SaveChanges();
+                try
+                {
+                    context.BS__EMS_SECURITIES.Remove(entity);
+                    result.RecordsChanged += context.SaveChanges();
+
+                    // delete document package security links
+                    var deleteResult = documentManagementRepository
+                        .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Security, securityId, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {deleteResult} document package link(s) to Security ID: {securityId} for Company ID: {companyId}",
+                        deleteResult, securityId, companyId);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error deleting the security");
+                    result.Errors.Add("Error deleting the security");
+                    transaction.Rollback();
+                    return result;
+                }
+
+                transaction.Commit();
             }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Error deleting the security");
-                result.Errors.Add("Error deleting the security");
-                return result;
-            }
+
             return result;
         }
 
