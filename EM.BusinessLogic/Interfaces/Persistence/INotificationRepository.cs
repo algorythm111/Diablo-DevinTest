@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Communications;
+﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
-
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -22,10 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
-        // void ProcessNotificationQueueItems(List<decimal> queueIds);
-        // Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds);
         string GetSendgridWebhookKey();
-        //void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
         void QueueItemsForProcessing();
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);

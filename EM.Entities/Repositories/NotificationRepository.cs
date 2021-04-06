@@ -5,8 +5,6 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Merge;
-using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
@@ -30,23 +28,18 @@ using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data.Entity;
-using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class NotificationRepository : SessionInfoRepository, INotificationRepository
     {
-        private const string CopyrightYearPlaceholderToken = "CopyrightYear";
-
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
@@ -460,80 +453,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        // DEAD
-        //[Trace]
-        //private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, Dictionary<string, string> replacementDictionary)
-        //{
-        //    string emailSubject = ProcessTemplate(emailTemplate.SubjectTemplate, replacementDictionary);
-        //    string emailBody = ProcessTemplate(emailTemplate.BodyTemplate, replacementDictionary);
-
-        //    RenderedEmail renderedEmail = new RenderedEmail()
-        //    {
-        //        Subject = emailSubject,
-        //        Body = emailBody
-        //    };
-        //    return renderedEmail;
-        //}
-
-        // DEAD
-        //[Trace]
-        //private string ProcessTemplate(string template, Dictionary<string, string> data)
-        //{
-        //    return Regex.Replace(template, "\\[\\[(.*?)\\]\\]", (match) =>
-        //    {
-        //        if (match.Groups.Count >= 1)
-        //        {
-        //            var placeholder = match.Groups[1].Value;
-        //            if (string.IsNullOrWhiteSpace(placeholder))
-        //            {
-        //                _logger.LogWarning("Placeholder is null or white space.");
-        //            }
-        //            else
-        //            {
-        //                string key = placeholder.Trim();
-        //                string defaultValue = null;
-        //                if (placeholder.Contains("|"))
-        //                {
-        //                    var indexOfPipe = placeholder.IndexOf('|');
-        //                    key = indexOfPipe > 0 ? placeholder.Substring(0, indexOfPipe) : string.Empty;
-        //                    defaultValue = indexOfPipe < (placeholder.Length - 1) ? placeholder.Substring(indexOfPipe + 1).Trim() : string.Empty;
-        //                }
-        //                if (string.IsNullOrWhiteSpace(key) || !data.ContainsKey(key))
-        //                {
-        //                    _logger.LogWarning("Placeholder key not found (Key: {Key}).", key ?? "null");
-        //                }
-        //                else
-        //                {
-        //                    var value = data[key];
-        //                    if (string.IsNullOrWhiteSpace(value))
-        //                    {
-        //                        _logger.LogWarning("Value found for placeholder is null or white space (Key: {Key}).", key ?? "null");
-        //                    }
-        //                    else
-        //                    {
-        //                        return value;
-        //                    }
-        //                }
-        //                if (defaultValue != null)
-        //                {
-        //                    _logger.LogInformation("Default value used for placeholder replacement (Key: {Key}, Default: {DefaultValue}).", key ?? "null", defaultValue);
-        //                    return defaultValue;
-        //                }
-        //            }
-        //        }
-        //        return match.Value;
-        //    });
-        //}
-
-        // DEAD
-        //[Trace]
-        //private List<string> GetAllPlaceHolders(EmailTemplate emailTemplate)
-        //{
-        //    var list = Regex.Matches(emailTemplate.SubjectTemplate + emailTemplate.BodyTemplate, "\\[\\[(.*?)\\]\\]")
-        //        .Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
-        //    return list;
-        //}
-
         [Transaction]
         public decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
         {
@@ -561,208 +480,6 @@ namespace EM.Entities.Repositories
             return entity.QUEUEID;
         }
 
-        // DEAD
-        //[Trace]
-        //private void AddReplacementDictionaryValuesForEquityHolder(Dictionary<string, string> dictionary, decimal? equityHolderId, decimal companyId)
-        //{
-        //    if (dictionary == null)
-        //    {
-        //        dictionary = new Dictionary<string, string>();
-        //    }
-        //    if (equityHolderId.HasValue)
-        //    {
-        //        try
-        //        {
-        //            var equityHolder = _equityHolderRepository.FindById(equityHolderId.Value.ToInt(), companyId.ToInt(), DateTime.Today);
-        //            dictionary.Add(nameof(equityHolder.DateOfBirth), (equityHolder != null && equityHolder.DateOfBirth.HasValue) ? equityHolder.DateOfBirth.Value.ToString("d") : string.Empty);
-        //            dictionary.Add(nameof(equityHolder.EquityHolderCode), equityHolder?.EquityHolderCode ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.FirstName), equityHolder?.FirstName ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.LastName), equityHolder?.LastName ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.MiddleName), equityHolder?.MiddleName ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.NickName), equityHolder?.NickName ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.OwnerName), equityHolder?.OwnerName ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.RetirementEligibilityDate), (equityHolder != null && equityHolder.RetirementEligibilityDate.HasValue) ? equityHolder.RetirementEligibilityDate.Value.ToString("d") : string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.AddressLine1), equityHolder?.ResidentialAddress?.AddressLine1 ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.AddressLine2), equityHolder?.ResidentialAddress?.AddressLine2 ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.AddressLine3), equityHolder?.ResidentialAddress?.AddressLine3 ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.AddressLine4), equityHolder?.ResidentialAddress?.AddressLine4 ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.City), equityHolder?.ResidentialAddress?.City ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.Country), equityHolder?.ResidentialAddress?.Country ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.District), equityHolder?.ResidentialAddress?.District ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.Fax), equityHolder?.ResidentialAddress?.Fax ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.Phone), equityHolder?.ResidentialAddress?.Phone ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.PostalCode), equityHolder?.ResidentialAddress?.PostalCode ?? string.Empty);
-        //            dictionary.Add(nameof(equityHolder.ResidentialAddress.State), equityHolder?.ResidentialAddress?.State ?? string.Empty);
-        //            string key;
-        //            string value;
-        //            for (int i = 1; i <= 12; i++)
-        //            {
-        //                key = "UserCode" + i.ToString();
-        //                value = null;
-        //                if (equityHolder != null && equityHolder.EquityHolderBrokerData != null && equityHolder.EquityHolderBrokerData.UserCodes != null)
-        //                {
-        //                    value = equityHolder.EquityHolderBrokerData.UserCodes.FirstOrDefault(x => x.ObjectKey.Equals(key, StringComparison.InvariantCultureIgnoreCase))?.ValueFromCode;
-        //                }
-        //                dictionary.Add(key, value ?? string.Empty);
-        //            }
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            _logger.LogError(ex, "Unable to get participant info");
-        //        }
-        //    }
-        //}
-
-        // DEAD
-        //[Trace]
-        //private void AddReplacementDictionaryValuesForCompany(Dictionary<string, string> dictionary, decimal companyId)
-        //{
-        //    if (dictionary == null)
-        //    {
-        //        dictionary = new Dictionary<string, string>();
-        //    }
-        //    try
-        //    {
-        //        var company = _companyRepository.GetCompanyById(companyId.ToInt());
-        //        dictionary.Add(nameof(company.CompanyName), company?.CompanyName ?? string.Empty);
-        //        dictionary.Add(nameof(company.CUSIP), company?.CUSIP ?? string.Empty);
-        //        dictionary.Add(nameof(company.FixSettings.FixTickerSymbol), company?.FixSettings?.FixTickerSymbol ?? string.Empty);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Unable to get company info");
-        //    }
-        //}
-
-        // DEAD
-        //[Trace]
-        //private void AddReplacementDictionaryValuesForPartner(List<string> placeHolders, Dictionary<string, string> dictionary, Dictionary<string, string> partnerDictionary)
-        //{
-        //    if (dictionary == null)
-        //    {
-        //        dictionary = new Dictionary<string, string>();
-        //    }
-        //    try
-        //    {
-        //        if (partnerDictionary != null && partnerDictionary.Any())
-        //        {
-        //            string[] split;
-        //            string partnerKey;
-        //            string key;
-        //            foreach (var partnerPlaceholder in placeHolders.Where(x => x.StartsWith("Partner:")))
-        //            {
-        //                split = partnerPlaceholder.Split(new char[] { ':', '|' }, StringSplitOptions.RemoveEmptyEntries);
-        //                if ((split != null) && (split.Length >= 2))
-        //                {
-        //                    key = $"{split[0]}:{split[1]}";
-        //                    partnerKey = split[1].Trim();
-        //                    if (!dictionary.ContainsKey(key))
-        //                    {
-        //                        if (partnerDictionary.ContainsKey(partnerKey))
-        //                        {
-        //                            dictionary.Add(key, partnerDictionary[partnerKey]);
-        //                        }
-        //                    }
-        //                }
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Unable to get partner info");
-        //    }
-        //}
-
-        // DEAD
-        //[Trace]
-        //private void AddReplacementDictionaryValuesForHexTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
-        //{
-        //    if (dictionary == null)
-        //    {
-        //        dictionary = new Dictionary<string, string>();
-        //    }
-        //    try
-        //    {
-        //        int length;
-        //        string key;
-        //        var tokens = new Dictionary<int, string>();
-        //        foreach (var hexToken in placeHolders.Where(x => x.StartsWith("HexToken:")))
-        //        {
-        //            var split = hexToken.Split(new char[] { ':', '|' });
-        //            if ((split != null) && (split.Length >= 2) && int.TryParse(split[1].Trim(), out length))
-        //            {
-        //                key = $"{split[0]}:{split[1]}";
-        //                if (!dictionary.ContainsKey(key))
-        //                {
-        //                    if (!tokens.ContainsKey(length))
-        //                    {
-        //                        tokens.Add(length, GenerateHexToken(queueId, length, expiration, maxAttempts));
-        //                    }
-        //                    dictionary.Add(key, tokens[length]);
-        //                }
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Unable to get HEX token info");
-        //    }
-        //}
-
-        // DEAD
-        //[Trace]
-        //private void AddReplacementDictionaryValuesForDigitTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
-        //{
-        //    if (dictionary == null)
-        //    {
-        //        dictionary = new Dictionary<string, string>();
-        //    }
-        //    try
-        //    {
-        //        int length;
-        //        string key;
-        //        var tokens = new Dictionary<int, string>();
-        //        foreach (var hexToken in placeHolders.Where(x => x.StartsWith("DigitToken:")))
-        //        {
-        //            var split = hexToken.Split(new char[] { ':', '|' });
-        //            if ((split != null) && (split.Length >= 2) && int.TryParse(split[1].Trim(), out length))
-        //            {
-        //                key = $"{split[0]}:{split[1]}";
-        //                if (!dictionary.ContainsKey(key))
-        //                {
-        //                    if (!tokens.ContainsKey(length))
-        //                    {
-        //                        tokens.Add(length, GenerateDigitToken(queueId, length, expiration, maxAttempts));
-        //                    }
-        //                    dictionary.Add(key, tokens[length]);
-        //                }
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Unable to get digit token info");
-        //    }
-        //}
-
-        [Trace]
-        private static void AddReplacementDictionaryValuesForCopyrightYear(IEnumerable<string> placeholders,
-            IDictionary<string, string> replacementDictionary)
-        {
-            if (replacementDictionary == null)
-            {
-                replacementDictionary = new Dictionary<string, string>();
-            }
-
-            if (!placeholders.Any(p => p.Equals(CopyrightYearPlaceholderToken, StringComparison.Ordinal)))
-            {
-                return;
-            }
-
-            var copyrightYear = DateTime.Now.Year.ToString(CultureInfo.CurrentCulture);
-            replacementDictionary.Add(CopyrightYearPlaceholderToken, copyrightYear);
-        }
-
         [Transaction]
         public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId)
         {
@@ -780,33 +497,6 @@ namespace EM.Entities.Repositories
                 { ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
             };
         }
-
-        // MOVED TO NotificationService
-        //[Transaction]
-        //public void ProcessNotificationQueueItems(List<decimal> queueIds)
-        //{
-        //    ProcessNotificationQueueItemsAsync(queueIds).Wait();
-        //}
-
-        // DEAD
-        //[Transaction]
-        //public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
-        //{
-        //    //Retrieve schema properties
-        //    string sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
-        //    var inSandboxMode = string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON";
-        //    string sendgridApiKey = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_APIKEY")?.VALUE;
-
-        //    if (string.IsNullOrWhiteSpace(sendgridApiKey))
-        //    {
-        //        _logger.LogError("Schema properties not configured correctly for processing notification queue record");
-        //    }
-
-        //    var cache = new Dictionary<(decimal companyId, decimal typeTemplateId), (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)>();
-
-        //    IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, sendgridApiKey, inSandboxMode, cache));
-        //    await Task.WhenAll(tasks);
-        //}
 
         [Transaction]
         public string GetSendgridWebhookKey()
@@ -890,138 +580,6 @@ namespace EM.Entities.Repositories
             return _notificationDal.GetTypeTemplateFeatureIds(typeTemplateId).ToList();
         }
 
-        // DEAD
-        //[Trace]
-        //private async Task ProcessNotificationQueueItemAsync(
-        //    decimal queueId,
-        //    string sendgridApiKey,
-        //    bool inSandboxMode,
-        //    Dictionary<(decimal companyId, decimal typeTemplateId), (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)> cache)
-        //{
-        //    try
-        //    {
-        //        var entity = GetEntityData(queueId);
-        //        var recipients = GetRecipients(entity);
-
-        //        #region Caching of company & partner level data across multiple queue records
-        //        if (!cache.ContainsKey((entity.CompanyId.Value, entity.TypeTemplateId)))
-        //        {
-        //            _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TypeTemplateId, out Partner typeTemplatePartner);
-        //            var featureIds = _notificationDal.GetTypeTemplateFeatureIds(entity.TypeTemplateId);
-        //            bool enabled = true;
-        //            foreach (var featureId in featureIds)
-        //            {
-        //                if (!IsFeatureEnabled(entity.CompanyId.Value, featureId, typeTemplatePartner, entity.CompanyDedicatedFixBroker))
-        //                {
-        //                    enabled = false;
-        //                    break;
-        //                }
-        //            }
-        //            var dictionary = typeTemplatePartner == null ? null : _partnerIntegrationRepository.GetPartnerDictionary(typeTemplatePartner.Id);
-        //            cache.Add((entity.CompanyId.Value, entity.TypeTemplateId),
-        //                (GetNotificationConfiguration(entity.CompanyId.Value, typeTemplatePartner?.Id, dictionary), enabled, dictionary));
-        //        }
-        //        (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary) = cache[(entity.CompanyId.Value, entity.TypeTemplateId)];
-        //        #endregion
-
-        //        if (!featureEnabled)
-        //        {
-        //            _logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Queue ID: {QueueId}).", entity.CompanyId.Value, queueId);
-        //            LogQueueItemProcessingFailure(queueId);
-        //        }
-
-        //        Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
-        //        replacementDictionary.Add(nameof(entity.EmailAddress), entity.EmailAddress);
-
-        //        AddReplacementDictionaryValuesForCompany(replacementDictionary, entity.CompanyId.Value);
-
-        //        AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, entity.EquityHolderId, entity.CompanyId.Value);
-
-        //        #region Merge overrides into replacement dictionary
-        //        if (!string.IsNullOrWhiteSpace(entity.FirstName)) AddOrUpdate(replacementDictionary, nameof(entity.FirstName), entity.FirstName);
-        //        if (!string.IsNullOrWhiteSpace(entity.LastName)) AddOrUpdate(replacementDictionary, nameof(entity.LastName), entity.LastName);
-        //        if (!string.IsNullOrWhiteSpace(entity.Phone)) AddOrUpdate(replacementDictionary, nameof(entity.Phone), entity.Phone);
-        //        #endregion
-
-        //        var emailTemplate = new EmailTemplate()
-        //        {
-        //            BodyTemplate = entity.Body,
-        //            SubjectTemplate = entity.Subject
-        //        };
-
-        //        var placeHolders = GetAllPlaceHolders(emailTemplate);
-
-        //        AddReplacementDictionaryValuesForCopyrightYear(placeHolders, replacementDictionary);
-        //        AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerDictionary);
-        //        AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(config.HexadecimalTokenTimeToLiveMinutes), 3);
-        //        AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(config.DigitTokenTimeToLiveMinutes), 3);
-
-        //        #region Handle signing session link
-        //        if (placeHolders.Contains(nameof(entity.SigningSessionLink)))
-        //        {
-        //            if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
-        //            {
-        //                _logger.LogError("Required replacement value for merge tag {MergeTagName} not found (Queue ID: {QueueId}).", nameof(entity.SigningSessionLink), queueId);
-        //                LogQueueItemProcessingFailure(queueId);
-        //                return;
-        //            }
-        //            AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
-        //        }
-        //        #endregion
-
-        //        RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
-        //        Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
-
-        //        if (inSandboxMode)
-        //        {
-        //            //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
-        //            //This beats the separation of concerns but limited due to existing design.
-        //            LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
-        //        }
-
-        //        bool result;
-        //        if (recipients.Count() > 1)
-        //        {
-        //            result = await _sendgrid.SendSingleEmailToMultipleRecipients(
-        //                recipients,
-        //                renderedEmail,
-        //                certentIdentifierDictionary,
-        //                sendgridApiKey,
-        //                config.SenderEmail,
-        //                config.SenderName,
-        //                config.BccEmail,
-        //                config.Headers).ConfigureAwait(false);
-        //        }
-        //        else
-        //        {
-        //            result = await _sendgrid.SendEmail(
-        //                recipients.FirstOrDefault(),
-        //                renderedEmail,
-        //                certentIdentifierDictionary,
-        //                sendgridApiKey,
-        //                config.SenderEmail,
-        //                config.SenderName,
-        //                config.BccEmail,
-        //                config.Headers).ConfigureAwait(false);
-        //        }
-
-        //        if (!result)
-        //        {
-        //            _logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
-        //            LogQueueItemProcessingFailure(queueId);
-        //            return;
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Unable to process notification (Queue ID: {QueueId}).", queueId);
-        //        LogQueueItemProcessingFailure(queueId);
-        //        return;
-        //    }
-
-        //    LogEmailProviderAcceptance(queueId);
-        //}
-
         [Transaction]
         public async Task<bool> SendEmailAsync(
             decimal queueId,
@@ -1075,22 +633,6 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-
-        // DEAD
-        //[Trace]
-        //private void AddOrUpdate<TKey, TValue>(IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
-        //{
-        //    if (dictionary == null) throw new ArgumentNullException(nameof(dictionary));
-        //    if (default(TKey) == null && key == null) throw new ArgumentNullException(nameof(key));
-        //    if (dictionary.ContainsKey(key))
-        //    {
-        //        dictionary[key] = value;
-        //    }
-        //    else
-        //    {
-        //        dictionary.Add(key, value);
-        //    }
-        //}
 
         [Trace]
         public Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary)
@@ -1471,51 +1013,6 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.Now;
             context.SaveChanges();
         }
-
-        // DEAD
-        //[Trace]
-        //private string GenerateDigitToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
-        //{
-        //    var token = _tokenStore.CreateDigitToken(length, expiration, maxAttempts);
-        //    _tokenStore.RelateToken(queueId, token.Id);
-        //    return token.TokenValue;
-        //}
-
-        // DEAD
-        //[Trace]
-        //private string GenerateHexToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
-        //{
-        //    var token = _tokenStore.CreateHexToken(length, expiration, maxAttempts);
-        //    _tokenStore.RelateToken(queueId, token.Id);
-        //    return token.TokenValue;
-        //}
-
-        // MOVED TO NotificationBackgroundJobs
-        //[Transaction]
-        //public void ProcessNotificationQueueItems()
-        //{
-        //    try
-        //    {
-        //        var readyStateId = _notificationQueueStateIds.Value[NotificationQueueState.Ready];
-        //        var processingStateId = _notificationQueueStateIds.Value[NotificationQueueState.Processing];
-        //        var readyRecords = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == readyStateId).ToList();
-        //        foreach (var record in readyRecords)
-        //        {
-        //            record.QUEUESTATEID = processingStateId;
-        //            record.LASTMODDATETIME = DateTime.Now;
-        //        }
-        //        context.SaveChanges();
-
-        //        var queueIds = readyRecords.Select(x => x.QUEUEID).ToList();
-
-        //        //RESOLVE: Is Waiting a bad feature for async methods? The async method chain starts at sendgrid method send.
-        //        ProcessNotificationQueueItems(queueIds);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Hangfire: Unable to Process Notification Queue Items");
-        //    }
-        //}
 
         [Transaction]
         public void ChangeQueueStatusOfItemsReadyToBeProcessed()
