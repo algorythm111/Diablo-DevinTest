@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Merge.Tags
                 company.CompanyAddress.State,
                 company.CompanyAddress.PostalCode,
                 company.CompanyAddress.Country,
-            }.Where(x => !string.IsNullOrWhiteSpace(x);
+            }.Where(x => !string.IsNullOrWhiteSpace(x));
 
             return string.Join(", ", lines);
         }

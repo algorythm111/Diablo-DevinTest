@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Merge
 
         public IEnumerable<MergeToken> GetMergeTokens<T>(string input) where T : MergeTag
         {
-            return GetMergeTokens(input).Where(x => x.MergeTag.GetType().IsAssignableFrom(typeof(T)));
+            return GetMergeTokens(input).Where(x => x.MergeTag.GetType() == typeof(T));
         }
 
         public string Text(string input)

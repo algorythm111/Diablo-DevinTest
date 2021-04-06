@@ -44,6 +44,22 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Assert
             Assert.Equal(c, output);
+        }    
+        
+        [Theory]
+        [InlineData("[[]]", 0, 0)]
+        [InlineData("[[MaxShares]]", 1, 0)]
+        [InlineData("[[MaxShares]] [[MaxSharesWords]]", 1, 1)]
+        [InlineData("[[MaxSharesWords]] [[MaxSharesWords]]", 0, 2)]
+        public void GetMergeTagsByDerivedType(string i, int e1, int e2)
+        {
+            // Act
+            var c1 = merge.GetMergeTokens<MaxSharesTag>(i).Count();
+            var c2 = merge.GetMergeTokens<MaxSharesWordsTag>(i).Count();
+
+            // Assert
+            Assert.Equal(e1, c1);
+            Assert.Equal(e2, c2);
         }
 
         [Theory]
