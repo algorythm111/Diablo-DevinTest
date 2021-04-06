@@ -975,6 +975,7 @@ namespace EM.Entities.Repositories
                 result.AddError("Unable to delete plan");
                 return result;
             }
+
             try
             {
                 var deleteResult = _documentManagementRepository

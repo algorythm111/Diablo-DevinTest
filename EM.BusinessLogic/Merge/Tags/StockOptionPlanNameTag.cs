@@ -3,7 +3,7 @@
     public class StockOptionPlanNameTag : MergeTag
     {
         public StockOptionPlanNameTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext, "StockOptionPlanName", "PlanName") { }
 
         protected override string GetValue(params string[] parameters)
         {

@@ -249,7 +249,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.PartnerId.HasValue) return contextParams.PartnerId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(PartnerId));
+                throw new MissingContextException("Missing context parameter", nameof(PartnerId));
             }
         }
 
@@ -259,7 +259,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.RsAwardId.HasValue) return contextParams.RsAwardId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(RsAwardId));
+                throw new MissingContextException("Missing context parameter", nameof(RsAwardId));
             }
         }
 
@@ -270,7 +270,7 @@ namespace EM.BusinessLogic.Merge
                 if (contextParams.StockOptionId.HasValue) return contextParams.StockOptionId.Value;
                 if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.AwardId;
 
-                throw new NoContextException("Missing context parameter", nameof(StockOptionId));
+                throw new MissingContextException("Missing context parameter", nameof(StockOptionId));
             }
         }
 
@@ -280,7 +280,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.ExerciseId.HasValue) return contextParams.ExerciseId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(ExerciseId));
+                throw new MissingContextException("Missing context parameter", nameof(ExerciseId));
             }
         }
 
@@ -290,7 +290,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.SecurityTransactionId.HasValue) return contextParams.SecurityTransactionId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(SecurityTransactionId));
+                throw new MissingContextException("Missing context parameter", nameof(SecurityTransactionId));
             }
         }
 
@@ -300,7 +300,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.NotificationQueueId.HasValue) return contextParams.NotificationQueueId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(NotificationQueueId));
+                throw new MissingContextException("Missing context parameter", nameof(NotificationQueueId));
             }
         }
 
@@ -317,7 +317,7 @@ namespace EM.BusinessLogic.Merge
                 if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.CompanyId;
                 if (contextParams.CompanyContactId.HasValue) return CompanyContact.Value.CompanyId;
 
-                throw new NoContextException("Missing context parameter", nameof(CompanyId));
+                throw new MissingContextException("Missing context parameter", nameof(CompanyId));
             }
         }
 
@@ -327,7 +327,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.CompanyContactId.HasValue) return contextParams.CompanyContactId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(CompanyContactId));
+                throw new MissingContextException("Missing context parameter", nameof(CompanyContactId));
             }
         }
 
@@ -342,7 +342,7 @@ namespace EM.BusinessLogic.Merge
                 if (contextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.EquityHolderId;
                 if (contextParams.CompanyContactId.HasValue && CompanyContact.Value.EquityHolderId.HasValue) return CompanyContact.Value.EquityHolderId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(EquityHolderId));
+                throw new MissingContextException("Missing context parameter", nameof(EquityHolderId));
             }
         }
 
@@ -352,7 +352,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.SeedCapitalIssueId.HasValue) return contextParams.SeedCapitalIssueId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(SeedCapitalIssueId));
+                throw new MissingContextException("Missing context parameter", nameof(SeedCapitalIssueId));
             }
         }
 
@@ -362,7 +362,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.DocumentPackageId.HasValue) return contextParams.DocumentPackageId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(PackageId));
+                throw new MissingContextException("Missing context parameter", nameof(PackageId));
             }
         }
 
@@ -373,7 +373,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.DocumentEnvelopeId.HasValue) return contextParams.DocumentEnvelopeId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(DocumentEnvelopeId));
+                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeId));
             }
         }
 
@@ -383,7 +383,7 @@ namespace EM.BusinessLogic.Merge
             {
                 if (contextParams.DocumentEnvelopeRecipientId.HasValue) return contextParams.DocumentEnvelopeRecipientId.Value;
 
-                throw new NoContextException("Missing context parameter", nameof(DocumentEnvelopeRecipientId));
+                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeRecipientId));
             }
         }
 
@@ -420,7 +420,7 @@ namespace EM.BusinessLogic.Merge
                 return RestrictedAward.Value;
             }
 
-            throw new NoContextException($"Missing {nameof(StockOptionId)} or {nameof(RsAwardId)} context parameter");
+            throw new MissingContextException($"Missing {nameof(StockOptionId)} or {nameof(RsAwardId)} context parameter");
         }
 
         private IStockOption GetStockOption()
@@ -491,7 +491,7 @@ namespace EM.BusinessLogic.Merge
             if (entity == null || entity.Id == default)
             {
                 var entityName = entity.GetType().Name;
-                throw new NoEntityException("Entity not found", entityName, entityId);
+                throw new MissingEntityException("Entity not found", entityName, entityId);
             }
         }
 
@@ -500,7 +500,7 @@ namespace EM.BusinessLogic.Merge
             if (entity == null)
             {
                 var entityName = entity.GetType().Name;
-                throw new NoEntityException("Entity not found", entityName, entityId);
+                throw new MissingEntityException("Entity not found", entityName, entityId);
             }
         }
 

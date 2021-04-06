@@ -2,28 +2,28 @@
 
 namespace EM.BusinessLogic.Merge
 {
-    public class NoContextException : MergeException
+    public class MissingContextException : MergeException
     {
         private readonly string fieldName;
 
-        public NoContextException()
+        public MissingContextException()
         {
 
         }
 
-        public NoContextException(string message)
+        public MissingContextException(string message)
             : base(message)
         {
 
         }
 
-        public NoContextException(string message, Exception inner)
+        public MissingContextException(string message, Exception inner)
             : base(message, inner)
         {
 
         }
 
-        public NoContextException(string message, string fieldName)
+        public MissingContextException(string message, string fieldName)
             : base(message)
         {
             this.fieldName = fieldName;

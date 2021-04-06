@@ -2,29 +2,29 @@
 
 namespace EM.BusinessLogic.Merge
 {
-    public class NoEntityException : MergeException
+    public class MissingEntityException : MergeException
     {
         private readonly string entityName;
         private readonly int? entityId;
 
-        public NoEntityException()
+        public MissingEntityException()
         {
 
         }
 
-        public NoEntityException(string message)
+        public MissingEntityException(string message)
             : base(message)
         {
 
         }
 
-        public NoEntityException(string message, Exception inner)
+        public MissingEntityException(string message, Exception inner)
             : base(message, inner)
         {
 
         }
 
-        public NoEntityException(string message, string entityName, int entityId)
+        public MissingEntityException(string message, string entityName, int entityId)
             : base(message)
         {
             this.entityName = entityName;

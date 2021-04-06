@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -13,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return Context.Award.Value?.GrantActionSetup.GetDescription();
         }
     }
 }

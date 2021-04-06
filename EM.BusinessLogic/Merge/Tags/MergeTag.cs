@@ -43,8 +43,8 @@ namespace EM.BusinessLogic.Merge.Tags
         /// </summary>
         /// <param name="parameters"></param>
         /// <returns></returns>
-        /// <exception cref="NoContextException"></exception>
-        /// <exception cref="NoEntityException"></exception>
+        /// <exception cref="MissingContextException"></exception>
+        /// <exception cref="MissingEntityException"></exception>
         public string Resolve(params string[] parameters)
         {
             if (OverrideValue != null)
@@ -59,8 +59,8 @@ namespace EM.BusinessLogic.Merge.Tags
         /// </summary>
         /// <param name="parameters"></param>
         /// <returns></returns>
-        /// <exception cref="NoContextException"></exception>
-        /// <exception cref="NoEntityException"></exception>
+        /// <exception cref="MissingContextException"></exception>
+        /// <exception cref="MissingEntityException"></exception>
         protected abstract string GetValue(params string[] parameters);
 
         public virtual bool Indexed { get; } = false;
