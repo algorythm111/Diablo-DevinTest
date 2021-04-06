@@ -424,6 +424,7 @@
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
+    <Compile Include="BusinessLogicTests\Imports\LsSalesImportTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />

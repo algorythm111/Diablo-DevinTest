@@ -53,25 +53,39 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue)
+        public bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string keyValue = null)
         {
             if (!string.IsNullOrWhiteSpace(fieldValue)) return true;
-            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.MissingMandatoryValue, errorCode, fieldName: fieldName);
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.MissingMandatoryValue, errorCode, fieldName: fieldName, keyValue : keyValue ?? "");
             return false;
         }
 
         [Transaction]
-        public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string format, out DateTime? date)
+        public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string[] formats, out DateTime? date)
         {
             date = null;
             if (!string.IsNullOrWhiteSpace(fieldValue)
-                && !string.IsNullOrWhiteSpace(format)
-                && DateTime.TryParseExact(fieldValue, format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
+                && !(formats == null || formats.Length == 0)
+                && DateTime.TryParseExact(fieldValue, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
             {
-                date = tempDate;
+                    date = tempDate;
+                    return true;
+            };
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null", keyValue: fieldValue ?? "null");
+            return false;
+        }
+
+        [Transaction]
+        public bool TryParseDecimal(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, out decimal? value)
+        {
+            value = null;
+            if (!string.IsNullOrWhiteSpace(fieldValue)
+                && decimal.TryParse(fieldValue,out decimal result))
+            {
+                value = result;
                 return true;
             };
-            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null", keyValue: fieldValue);
             return false;
         }
     }

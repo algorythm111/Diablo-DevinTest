@@ -660,6 +660,7 @@
     <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_ERRORLOG_CACHE_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_LSSALES_STAGING_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_MASTERINPUT_Configuration.cs" />
     <Compile Include="Brokers\EMS_AUTOEXSVC.cs" />
     <Compile Include="Brokers\EMS_AUTOEX_COMPANY_CONFIG.cs" />
@@ -675,6 +676,7 @@
     <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
     <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
+    <Compile Include="Importer\IMP_LSSALES_STAGING.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
     <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />

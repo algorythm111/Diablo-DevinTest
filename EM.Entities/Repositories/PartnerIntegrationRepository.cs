@@ -54,6 +54,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public decimal? GetPartnerIdByCompanyId(decimal companyId)
+        {
+            return context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == companyId)?.PARTNERID;
+        }
+
+        [Transaction]
         public Dictionary<string,string> GetPartnerDictionary(int partnerId)
         {
             var dictionary = new Dictionary<string, string>();

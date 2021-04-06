@@ -553,6 +553,7 @@ namespace EM.Entities
         #region Imports
         DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
         DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
+        DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
         #endregion
 
         // brought over from IdentityDbContext

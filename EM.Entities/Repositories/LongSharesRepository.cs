@@ -866,6 +866,45 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public decimal GetOutstandingSharesInLot(decimal lotId)
+        {
+            var lot = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                .Where(l => l.LOTID == lotId).FirstOrDefault();
+
+            var projector = GetTrxProjector();
+            List<LotTransaction> activeLotTrx = lot.EMS_LONG_SHARES_TRANSACTION
+                               .Select(t => projector.Invoke(t))
+                               .ToList();
+
+            var sum = CategorizeLSTransactionShares(activeLotTrx);
+            var availableShares = CalculateSharesAvailableForSale(
+                lot.NUMBEROFSHARES.GetValueOrDefault(),
+                sum.TransferedIntoPartner,
+                sum.Sold,
+                sum.PendingSale,
+                sum.TransferedOutPartner);
+
+            return availableShares;
+        }
+
+        public decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice)
+        {
+            decimal trxId = 0;
+            try
+            {
+                var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, numberOfShares, lotId, salePrice, DateTime.Now, 0, DateTime.Now);
+                rsSaleTrx.SHARESREQUESTED = numberOfShares;
+                trxId = CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unable to create longshare sale transaction for lot {LOTID} ", lotId);
+            }
+            return trxId;
+        }
+
         [Transaction]
         public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {

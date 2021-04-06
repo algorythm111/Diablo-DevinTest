@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<Partner> GetAllPartners();
         Partner GetPartnerByUserId(int userId);
         Dictionary<string, string> GetPartnerDictionary(int partnerId);
+        decimal? GetPartnerIdByCompanyId(decimal companyId);
         int? GetPartnerIdByUserId(int userId);
         bool HasPartnerRelationShip(int companyId, int partnerId);
         bool TryGetNotificationPartnerId(decimal typetemplateid, out Partner partner);

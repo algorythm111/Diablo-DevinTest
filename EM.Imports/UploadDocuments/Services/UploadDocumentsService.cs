@@ -28,7 +28,7 @@ namespace EM.Imports.UploadDocuments.Services
         private readonly IImportService _importService;
         private readonly IValidateService _validateService;
 
-        private const string DateFormat = "MM/dd/yyyy";
+        private readonly string[] DateFormats = { "M/d/yyyy", "MM/d/yyyy", "M/dd/yyyy", "MM/dd/yyyy" };
         private const string DateFormatOracle = "MM/DD/YYYY";
         private const string DefaultMimeType = "application/octet-stream";
         private readonly List<string> AllowedMimeTypes;
@@ -242,7 +242,7 @@ namespace EM.Imports.UploadDocuments.Services
         {
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedGrantDateRequired, nameof(record.LinkedGrantDate), record.LinkedGrantDate))
             {
-                return _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidLinkedGrantDate, nameof(record.LinkedGrantDate), record.LinkedGrantDate, DateFormat, out DateTime? date);
+                return _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidLinkedGrantDate, nameof(record.LinkedGrantDate), record.LinkedGrantDate, DateFormats, out DateTime? date);
             }
             return false;
         }
