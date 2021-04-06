@@ -13,9 +13,9 @@ namespace EM.BusinessLogic.Merge
         public int? ExerciseId { get; set; }
         public int? SecurityTransactionId { get; set; }
         public int? SeedCapitalIssueId { get; set; }
-        public int? DocumentPackageId { get; set; } // DOCUMENT_PACKAGE.DOCUMENTPACKAGEID
-        public int? DocumentEnvelopeId { get; set; } // DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID
-        public int? DocumentEnvelopeRecipientId { get; set; } // DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPERECIPIENTID
+        public int? DocumentPackageId { get; set; }
+        public int? DocumentEnvelopeId { get; set; }
+        public int? DocumentEnvelopeRecipientId { get; set; }
         public int? PartnerId { get; set; }
         public int? NotificationQueueId { get; set; }
 

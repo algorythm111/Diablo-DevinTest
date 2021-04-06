@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Equityholders;
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Merge;
 using EM.Utilities.Extensions;
 using System;
@@ -11,6 +12,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
     [Trait("TestCategory", "IntegrationTest")]
     public class MergeIntegrationTests : BaseTest
     {
+        private const int companyId = 106371; // ABCC Sample Company -Certent
+        private const int planId = 72665; //  ABCC LTIP 2016-AAA
+        private const int partnerId = 10;
+
         [Theory]
         [InlineData("[[FirstName]]", "John")]
         [InlineData("[[FullName]]", "Smith, John")]
@@ -18,8 +23,6 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void MergeEquityHolderTag(string i, string e)
         {
             // Arrange
-            int companyId = 106371; // ABCC
-
             var equityHolder = CreateEquityHolder();
             var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
             Assert.True(result.Successful, string.Join("; ", result.Errors));
@@ -27,6 +30,34 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
                 .WithEquityHolderId(equityHolder.Id);
+
+            var merge = new Merger(mergeContext);
+
+            // Act
+            var output = merge.Text(i);
+
+            // Assert
+            Assert.Equal(e, output);
+        }
+
+        [Theory]
+        [InlineData(
+            "[[FullName]] got [[MarketPriceAtAward]] ([[MarketPriceAtAwardWords]]) shares on [[GrantDateWords]]",
+            "Smith, John got 100 (one hundred) shares on April 1st, 2020")]
+        public void MergeAwardTag(string i, string e)
+        {
+            // Arrange
+            var equityHolder = CreateEquityHolder();
+            var equityHolderResult = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
+            Assert.True(equityHolderResult.Successful, string.Join("; ", equityHolderResult.Errors));
+
+            var award = CreateRsa(equityHolder.Id, planId);
+            var result = AwardRepository.CreateRestrictedAward(companyId, 0, award);
+            Assert.True(result.Successful, string.Join("; ", result.Errors));
+
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId)
+                .WithRsAwardId(award.Id);
 
             var merge = new Merger(mergeContext);
 
@@ -47,7 +78,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void MergePartnerTag(string i, string e)
         {
             // Arrange
-            var mergeContext = MergeService.CreateMergeContext().WithPartnerId(10);
+            var mergeContext = MergeService.CreateMergeContext().WithPartnerId(partnerId);
             var merge = new Merger(mergeContext);
 
             // Act
@@ -104,5 +135,27 @@ namespace EM.Tests.BusinessLogicTests.Merge
             return equityHolder;
         }
 
+        private RSA CreateRsa(int equityHolderId, int planId)
+        {
+            DateTime date = new DateTime(2020, 4, 1);
+            var vestingTemplateId = 0;
+
+            var award = new RSA();
+
+            award.GrantDate = date;
+            award.VestingStartDate = date;
+            award.AccountingCreateDate = date;
+            award.EquityHolder = new EquityHolder()
+            {
+                Id = equityHolderId
+            };
+            award.PlanId = planId;
+            award.VestingTemplateId = vestingTemplateId;
+
+            award.SharesGranted = 100;
+            award.MarketPriceAtAward = 100;
+
+            return award;
+        }
     }
 }

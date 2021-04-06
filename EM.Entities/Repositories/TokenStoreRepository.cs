@@ -229,7 +229,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Trace]
+        [Transaction]
         public void RelateToken(decimal queueId, int tokenId)
         {
             var queueData = context.NOTIFICATION_QUEUE
