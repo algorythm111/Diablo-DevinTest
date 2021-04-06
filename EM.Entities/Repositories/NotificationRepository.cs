@@ -561,12 +561,6 @@ namespace EM.Entities.Repositories
             return entity.QUEUEID;
         }
 
-        [Transaction]
-        public int SaveChanges()
-        {
-            return context.SaveChanges();
-        }
-
         // DEAD
         //[Trace]
         //private void AddReplacementDictionaryValuesForEquityHolder(Dictionary<string, string> dictionary, decimal? equityHolderId, decimal companyId)

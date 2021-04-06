@@ -33,7 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
         IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
         decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
-        int SaveChanges();
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 
@@ -54,13 +53,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId);
         Notifications.Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary);
         List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
-        Task<bool> SendEmailAsync(
-            decimal queueId,
-            bool inSandboxMode,
-            IEnumerable<string> recipients,
-            RenderedEmail renderedEmail,
-            Notifications.Configuration config,
-            string sendgridApiKey
-            );
+        Task<bool> SendEmailAsync(decimal queueId, bool inSandboxMode, IEnumerable<string> recipients, RenderedEmail renderedEmail, Notifications.Configuration config, string sendgridApiKey);
     }
 }
