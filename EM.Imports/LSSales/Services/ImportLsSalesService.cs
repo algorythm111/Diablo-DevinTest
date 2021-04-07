@@ -226,7 +226,7 @@ namespace EM.Imports.LSSales.Services
         private bool LotHasEnoughShares(LsSaleRecord record)
         {
             var availableShares = _longsharesRepository.GetOutstandingSharesInLot(decimal.Parse(record.LotId));
-            if (decimal.Parse(record.NumberOfShares) < availableShares)
+            if (decimal.Parse(record.NumberOfShares) <= availableShares)
             {
                 return true;
             }
