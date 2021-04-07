@@ -176,9 +176,10 @@ namespace EM.Imports.LSSales.Services
                 & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.LotId), record.LotId, record.ParticipantId)
                 && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.SalePrice), record.SalePrice, out decimal? salePriceValue)
-                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
-                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.LotId), record.LotId, out decimal? lotIdValue)
-                && numberOfSharesValue.HasValue && numberOfSharesValue.Value > 0)
+                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidNumberOfShares, nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
+                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidLotId, nameof(record.LotId), record.LotId, out decimal? lotIdValue)
+                && numberOfSharesValue.HasValue && numberOfSharesValue.Value > 0
+                && salePriceValue.HasValue && salePriceValue.Value > 0)
             {
                 return true;
             }
@@ -211,6 +212,11 @@ namespace EM.Imports.LSSales.Services
             if (lot.LOTDATE > date)
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidSaleDate, errorMessage: "Sale date cannot be before lot date", keyValue: record.SaleDate);
+                return false;
+            }
+            if(date > DateTime.Now.Date)
+            {
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidSaleDate, errorMessage: "Sale date cannot be future dated", keyValue: record.SaleDate);
                 return false;
             }
             return true;
