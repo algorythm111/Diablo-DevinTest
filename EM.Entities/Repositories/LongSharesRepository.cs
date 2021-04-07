@@ -888,13 +888,14 @@ namespace EM.Entities.Repositories
             return availableShares;
         }
 
-        public decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice)
+        public decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice, DateTime? saleDate)
         {
             decimal trxId = 0;
             try
             {
                 var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, numberOfShares, lotId, salePrice, DateTime.Now, 0, DateTime.Now);
                 rsSaleTrx.SHARESREQUESTED = numberOfShares;
+                rsSaleTrx.FULFILLDATETIME = saleDate;
                 trxId = CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
                 context.SaveChanges();
             }
