@@ -90,7 +90,8 @@ namespace EM.Imports.LSSales.Services
 
                     if (IsValid(record, clientCompanyId))
                     {
-                        var trxId = _longsharesRepository.CreateLongShareSaleTransaction(decimal.Parse(record.NumberOfShares), decimal.Parse(record.LotId), decimal.Parse(record.SalePrice));
+                        _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date);
+                        var trxId = _longsharesRepository.CreateLongShareSaleTransaction(decimal.Parse(record.NumberOfShares), decimal.Parse(record.LotId), decimal.Parse(record.SalePrice), date);
                         if (trxId > 0)
                         {
                             _longsharesRepository.HandleCompletedAndSoldLsTransactions(new List<decimal> { trxId });

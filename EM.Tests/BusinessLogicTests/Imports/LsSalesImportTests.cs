@@ -53,7 +53,7 @@ namespace EM.Tests.BusinessLogicTests.Imports
             ILongSharesRepository longSharesRepository = Substitute.For<ILongSharesRepository>();
             IPartnerIntegrationRepository partnerIntegrationRepository = Substitute.For<IPartnerIntegrationRepository>();
 
-            longSharesRepository.CreateLongShareSaleTransaction(default, default, default).ReturnsForAnyArgs(1);
+            longSharesRepository.CreateLongShareSaleTransaction(default, default, default,default).ReturnsForAnyArgs(1);
 
             importLsSalesDal.BeginTransaction().Returns(dbContextTransactionProxy);
             
@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessLogicTests.Imports
             
             //Feature Enabled has a private set and hence one error always happens for this test
             // Assert
-            longSharesRepository.DidNotReceiveWithAnyArgs().CreateLongShareSaleTransaction(default, default, default);
+            longSharesRepository.DidNotReceiveWithAnyArgs().CreateLongShareSaleTransaction(default, default, default,default);
             importDal.ReceivedWithAnyArgs(errorCount).InsertErrorLog(default);
         }
 
