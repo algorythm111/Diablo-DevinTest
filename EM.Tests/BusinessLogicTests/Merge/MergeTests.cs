@@ -110,10 +110,33 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData("3/3/2023", "third of March two thousand and twenty-three")]
         [InlineData("4/7/2024", "seventh of April two thousand and twenty-four")]
         [InlineData("12/31/2025", "thirty-first of December two thousand and twenty-five")]
-        public void DateToWordsConverterTest(string d, string e)
+        public void DateToWordsTest(string d, string e)
         {
             var date = DateTime.Parse(d, CultureInfo.InvariantCulture);
             var r = new ToWordsConverter().Convert(date);
+            Assert.Equal(e, r);
+        }
+
+        [Theory]
+        [InlineData(0, "zero")]
+        [InlineData(0.0, "zero")]
+        [InlineData(0.1, "zero and one tenth")]
+        [InlineData(1, "one")]
+        [InlineData(10, "ten")]
+        [InlineData(100, "one hundred")]
+        [InlineData(1.1, "one and one tenth")]
+        [InlineData(1.02, "one and two hundredth")]
+        [InlineData(1.003, "one and three thousandth")]
+        [InlineData(1.0004, "one and four ten thousandth")]
+        [InlineData(1.00005, "one and five hundred thousandth")]
+        [InlineData(1.000006, "one and six millionth")]
+        [InlineData(1.0000007, "one and seven ten millionth")]
+        [InlineData(1.00000008, "one and eight hundred millionth")]
+        [InlineData(1.000000009, "one and nine billionth")]
+        [InlineData(123.456, "one hundred and twenty-three and four hundred and fifty-six thousandth")]
+        public void DecimalToWordsTest(decimal i, string e)
+        {
+            var r = new ToWordsConverter().Convert(i);
             Assert.Equal(e, r);
         }
     }

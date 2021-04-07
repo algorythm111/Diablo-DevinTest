@@ -76,18 +76,19 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected string Format(DateTime dateTime)
         {
-            var dateFormat = Context.Company.Value.DateFormat;
+            var dateFormat = Context.Company.Value?.DateFormat;
             var format = TranslateDateFormat(dateFormat);
 
-            return dateTime.ToString(format);
+            return dateTime.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        private static string TranslateDateFormat(DateFormatEnum dateFormat)
+        private static string TranslateDateFormat(DateFormatEnum? dateFormat)
         {
             switch (dateFormat)
             {
-                case DateFormatEnum.Ddmmyyyy: return "DD/MM/YYYY";
-                case DateFormatEnum.Mmddyyyy: return "MM/DD/YYYY";
+                case null:
+                case DateFormatEnum.Mmddyyyy: return "MM/dd/yyyy";
+                case DateFormatEnum.Ddmmyyyy: return "dd/MM/yyyy";
             }
 
             throw new ArgumentException("Cannot translate " + dateFormat + " to a DateFormat string");

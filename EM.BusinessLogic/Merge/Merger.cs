@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Merge
         private static readonly string endMarker = "]]";
         private static readonly string beginMarkerEscaped = Regex.Escape(beginMarker);
         private static readonly string endMarkerEscaped = Regex.Escape(endMarker);
-        private static readonly string pattern = $@"{beginMarkerEscaped}[a-zA-Z0-9#_\:\|\-]+{endMarkerEscaped}";
+        private static readonly string pattern = $@"{beginMarkerEscaped}[a-zA-Z0-9 #_\:\|\-]+{endMarkerEscaped}";
         private static readonly Regex regex = new Regex(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<Merger>();

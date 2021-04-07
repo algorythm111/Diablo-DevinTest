@@ -24,8 +24,23 @@ namespace EM.BusinessLogic.Merge
 
         public string Convert(decimal number)
         {
-            // TODO spell decimal places
-            return ((int)number).ToWords(CultureInfo.InvariantCulture);
+            int whole = (int)number;
+            string wholeWords = whole.ToWords(CultureInfo.InvariantCulture);
+
+            int count = BitConverter.GetBytes(decimal.GetBits(number)[3])[2];
+
+            if (count == 0)
+            {
+                return wholeWords;
+            }
+
+            int pow = (int)Math.Pow(10, count);
+            int fraction = (int)(number % 1.0m * pow);
+
+            string fractionWords = fraction.ToWords(CultureInfo.InvariantCulture);
+            string ordinalWords = pow.ToOrdinalWords(CultureInfo.InvariantCulture);
+
+            return $"{wholeWords} and {fractionWords} {ordinalWords}";
         }
     }
 }

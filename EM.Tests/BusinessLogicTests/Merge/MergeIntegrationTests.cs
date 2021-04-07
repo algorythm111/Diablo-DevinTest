@@ -42,8 +42,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
         [Theory]
         [InlineData(
-            "[[FullName]] got [[MarketPriceAtAward]] ([[MarketPriceAtAwardWords]]) shares on [[GrantDateWords]]",
-            "Smith, John got 100 (one hundred) shares on April 1st, 2020")]
+            "[[FullName]] got [[MarketPriceAtAward]] ([[MarketPriceAtAwardWords]]) shares on [[GrantDate]] ([[GrantDateWords]])",
+            "Smith, John got 100 (one hundred) shares on 04/01/2020 (first of April two thousand and twenty)")]
         public void MergeAwardTag(string i, string e)
         {
             // Arrange
@@ -73,6 +73,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData("[[Partner:LS_Quotes]]", "/v2/marketdata/quotes")]
         [InlineData("[[Partner:XXXXX|MyValue]]", "MyValue")]
         [InlineData("[[Partner:XXXXX|555-55-55]]", "555-55-55")]
+        [InlineData("[[Partner:XXXXX|Phone 555-55-55]]", "Phone 555-55-55")]
         [InlineData("[[Partner:PhoneNumberStockPlanServicesTeam|555-55-55]]", "800-598-2635")]
         [InlineData("[[Partner:PHONENUMBERSTOCKPLANSERVICESTEAM|555-55-55]]", "800-598-2635")]
         public void MergePartnerTag(string i, string e)
