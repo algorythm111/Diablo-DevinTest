@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.OptionExercise.Value?.TotalExerciseCost?.ToString();
+            return Context.OptionExercise.Value.TotalExerciseCost?.ToString();
         }
     }
 }

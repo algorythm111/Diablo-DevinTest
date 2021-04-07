@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.Award.Value?.GrantActionSetup.GetDescription();
+            return Context.Award.Value.GrantActionSetup.GetDescription();
         }
     }
 }

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Merge.Tags;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Xunit;
 
@@ -18,6 +19,13 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Arrange
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
             merge = new Merger(mergeContext);
+        }
+
+        [Fact]
+        public void YearTag()
+        {
+            var result = merge.Text("\u00a9 [[CopyrightYear]]");
+            Assert.Equal($"\u00a9 {DateTime.Today.Year}", result);
         }
 
         [Theory]
@@ -44,8 +52,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Assert
             Assert.Equal(c, output);
-        }    
-        
+        }
+
         [Theory]
         [InlineData("[[]]", 0, 0)]
         [InlineData("[[MaxShares]]", 1, 0)]
@@ -94,6 +102,19 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Assert
             Assert.Equal(expectedOutput, output);
+        }
+
+        [Theory]
+        [InlineData("1/1/2021", "first of January two thousand and twenty-one")]
+        [InlineData("2/2/2022", "second of February two thousand and twenty-two")]
+        [InlineData("3/3/2023", "third of March two thousand and twenty-three")]
+        [InlineData("4/7/2024", "seventh of April two thousand and twenty-four")]
+        [InlineData("12/31/2025", "thirty-first of December two thousand and twenty-five")]
+        public void DateToWordsConverterTest(string d, string e)
+        {
+            var date = DateTime.Parse(d, CultureInfo.InvariantCulture);
+            var r = new ToWordsConverter().Convert(date);
+            Assert.Equal(e, r);
         }
     }
 }

@@ -11,7 +11,7 @@
 
             if (int.TryParse(maxShares, out int value))
             {
-                return Words(value);
+                return new ToWordsConverter().Convert(value);
             }
 
             return null;

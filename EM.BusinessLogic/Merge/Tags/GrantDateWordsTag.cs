@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Humanizer;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public class GrantDateWordsTag : MergeTag
     {
@@ -14,14 +7,8 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            var date = Context.Award.Value?.GrantDate;
-            if (date.HasValue)
-            {
-                var value = date.Value.ToOrdinalWords();
-                return value;
-            }
-
-            return null;
+            var date = Context.Award.Value.GrantDate;
+            return new ToWordsConverter().Convert(date);
         }
     }
 }

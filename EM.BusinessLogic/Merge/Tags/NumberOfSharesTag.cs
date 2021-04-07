@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.SecurityTransaction.Value?.SharesIssued.ToString();
+            return Context.SecurityTransaction.Value.SharesIssued.ToString();
         }
     }
 }

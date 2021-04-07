@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.StockOption.Value?.UnvestedShares.ToString();
+            return Context.StockOption.Value.UnvestedShares.ToString();
         }
     }
 }

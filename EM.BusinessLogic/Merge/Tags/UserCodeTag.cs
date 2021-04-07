@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Merge.Tags
             if (parameters?.Length > 0)
             {
                 var equityHolder = Context.EquityHolder.Value;
-                var userCodes = equityHolder?.EquityHolderBrokerData.UserCodes;
+                var userCodes = equityHolder.EquityHolderBrokerData.UserCodes;
                 return userCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
             }
 

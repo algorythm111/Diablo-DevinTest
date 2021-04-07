@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.Award.Value?.AwardComment;
+            return Context.Award.Value.AwardComment;
         }
     }
 }

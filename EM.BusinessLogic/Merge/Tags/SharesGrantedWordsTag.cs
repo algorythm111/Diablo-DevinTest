@@ -7,7 +7,8 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Words(Context.StockOption.Value.SharesGranted);
+            decimal value = Context.StockOption.Value.SharesGranted;
+            return new ToWordsConverter().Convert(value);
         }
     }
 }

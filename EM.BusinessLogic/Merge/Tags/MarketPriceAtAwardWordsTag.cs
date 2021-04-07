@@ -7,8 +7,8 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            var value = Context.RestrictedAward.Value.MarketPriceAtAward;
-            return Words(value);
+            decimal value = Context.RestrictedAward.Value.MarketPriceAtAward;
+            return new ToWordsConverter().Convert(value);
         }
     }
 }

@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Merge.Tags
         {
             if (parameters?.Length > 0)
             {
-                return Context.Award.Value?.GrantCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
+                return Context.Award.Value.GrantCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
             }
 
             return null;

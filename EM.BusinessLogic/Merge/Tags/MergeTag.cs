@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Companies.Enums;
-using Humanizer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,10 +32,7 @@ namespace EM.BusinessLogic.Merge.Tags
             }
         }
 
-        public bool MatchesKey(string key)
-        {
-            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
-        }
+        public virtual bool Indexed { get; } = false;
 
         /// <summary>
         /// 
@@ -55,6 +51,11 @@ namespace EM.BusinessLogic.Merge.Tags
             return GetValue(parameters);
         }
 
+        public bool MatchesKey(string key)
+        {
+            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
+        }
+
         /// <summary>
         /// </summary>
         /// <param name="parameters"></param>
@@ -62,18 +63,6 @@ namespace EM.BusinessLogic.Merge.Tags
         /// <exception cref="MissingContextException"></exception>
         /// <exception cref="MissingEntityException"></exception>
         protected abstract string GetValue(params string[] parameters);
-
-        public virtual bool Indexed { get; } = false;
-
-        protected string Words(int v)
-        {
-            return v.ToWords();
-        }
-
-        protected string Words(decimal v)
-        {
-            return ((int)v).ToWords();
-        }
 
         protected string Format(DateTime? dateTime)
         {

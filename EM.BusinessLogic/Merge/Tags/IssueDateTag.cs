@@ -1,4 +1,5 @@
-﻿
+﻿using System;
+
 namespace EM.BusinessLogic.Merge.Tags
 {
     public class IssueDateTag : MergeTag
@@ -8,7 +9,8 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            return Format(Context.SecurityTransaction.Value?.IssueDate);
+            DateTime? issueDate = Context.SecurityTransaction.Value.IssueDate;
+            return Format(issueDate);
         }
     }
 }
