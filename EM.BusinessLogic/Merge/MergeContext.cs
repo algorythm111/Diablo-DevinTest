@@ -181,10 +181,13 @@ namespace EM.BusinessLogic.Merge
                 throw new ArgumentException($"{tagType} does not derive from {nameof(MergeTag)}", nameof(tagType));
             }
 
-            var mergeTag = (MergeTag)Activator.CreateInstance(tagType, null);
-            mergeTag.OverrideValue = value;
+            if (value != null)
+            {
+                var mergeTag = (MergeTag)Activator.CreateInstance(tagType, new object[] { null });
+                mergeTag.OverrideValue = value;
 
-            contextParams.MergeTags.Add(mergeTag);
+                contextParams.MergeTags.Add(mergeTag);
+            }
 
             return this;
         }

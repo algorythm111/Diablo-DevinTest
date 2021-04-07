@@ -105,6 +105,20 @@ namespace EM.Tests.BusinessLogicTests.Merge
         }
 
         [Theory]
+        [InlineData(typeof(EmailAddressTag), "[[EmailAddress]]", "mail@example.com", "mail@example.com")]
+        [InlineData(typeof(EmailAddressTag), "[[FirstName]]", "John", "[[FirstName]]")]
+        public void MergeTagOverrideTest(Type t, string i, string o, string e)
+        {
+            var mergeContext = Substitute.For<MergeContext>(new MergeContextParams())
+                .Overriding(t, o);
+            var merge = new Merger(mergeContext);
+
+            var output = merge.Text(i);
+            Assert.Equal(e, output);
+
+        }
+
+        [Theory]
         [InlineData("1/1/2021", "first of January two thousand and twenty-one")]
         [InlineData("2/2/2022", "second of February two thousand and twenty-two")]
         [InlineData("3/3/2023", "third of March two thousand and twenty-three")]

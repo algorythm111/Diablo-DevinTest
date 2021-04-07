@@ -88,6 +88,22 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Assert
             Assert.Equal(e, output);
         }
+               
+        [Theory]
+        [InlineData("[[Partner:UrlOnboarding-XXX|https://www.tdameritrade.com/stockplanservices/sol?uuid=]][[HexToken:64|#]]", 
+            "https://www.tdameritrade.com/stockplanservices/sol?uuid=")]
+        public void MergePartnerTagDefaults(string i, string c)
+        {
+            // Arrange
+            var mergeContext = MergeService.CreateMergeContext().WithPartnerId(partnerId);
+            var merge = new Merger(mergeContext);
+
+            // Act
+            var output = merge.Text(i);
+
+            // Assert
+            Assert.Contains(c, output);
+        }
 
         [Theory]
         [InlineData("[[HexToken:64|#]]", 64)]

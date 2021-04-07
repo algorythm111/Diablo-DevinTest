@@ -188,8 +188,8 @@ namespace EM.Tests
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
         public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
         public MergeService MergeService => _scope.ServiceProvider.GetService<MergeService>();
-        public INotificationService NotificationService => _scope.ServiceProvider.GetService<NotificationService>();
-        public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<NotificationBackgroundJobs>();
+        public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
+        public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -351,6 +351,7 @@ namespace EM.Tests
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
