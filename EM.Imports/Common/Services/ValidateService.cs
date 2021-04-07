@@ -83,7 +83,10 @@ namespace EM.Imports.Common.Services
                 && decimal.TryParse(fieldValue,out decimal result))
             {
                 value = result;
-                return true;
+                if(value > 0)
+                {
+                    return true;
+                }
             };
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null", keyValue: fieldValue);
             return false;
