@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Merge.Tags;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Merge
@@ -12,10 +14,13 @@ namespace EM.Tests.BusinessLogicTests.Merge
     [Trait("TestCategory", "UnitTest")]
     public class MergeTests : BaseTest
     {
+        private ILogger<MergeTests> logger;
         private readonly Merger merge;
 
         public MergeTests()
         {
+            logger = GetLogger<MergeTests>();
+
             // Arrange
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams());
             merge = new Merger(mergeContext);
@@ -152,6 +157,40 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             var r = new ToWordsConverter().Convert(i);
             Assert.Equal(e, r);
+        }
+
+        [Fact(Skip = "DEV Utility Test")]
+        public void ListTags()
+        {
+            var tagType = typeof(MergeTag);
+            var tagTypes = tagType.Assembly.GetTypes()
+                .Where(x => x.IsVisible && !x.IsAbstract && x.Namespace == tagType.Namespace)
+                .OrderBy(x => x.Name);
+
+            var tags = tagTypes.SelectMany(x =>
+            {
+                var propInfo = tagType.GetProperty("Keys", BindingFlags.NonPublic | BindingFlags.Instance);
+
+                if (propInfo != null)
+                {
+                    var tagInstance = (MergeTag)Activator.CreateInstance(x, new object[] { null });
+                    if (propInfo.GetValue(tagInstance) is IEnumerable<string> keys)
+                    {
+                        if (tagInstance.Indexed)
+                        {
+                            return keys.SelectMany(k => Enumerable.Range(1, 10).Select(i => k + i));
+                        }
+                        return keys;
+                    }
+                }
+
+                return Enumerable.Empty<string>();
+            });
+
+
+            var list = string.Join(Environment.NewLine, tags.Select(x => $"{x}: [[{x}]]"));
+
+            logger.LogDebug(list);
         }
     }
 }

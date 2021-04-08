@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return Context.VestingTemplate.Value.Description;
         }
     }
 }

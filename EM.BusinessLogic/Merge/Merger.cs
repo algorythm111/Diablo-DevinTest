@@ -89,9 +89,10 @@ namespace EM.BusinessLogic.Merge
             catch (Exception e)
             {
                 Log.Error(e, "Error replacing tag: {tag}", token);
+                return mergeToken.DefaultValue ?? token;
             }
 
-            return mergeToken.DefaultValue ?? token;
+            return mergeToken.DefaultValue ?? string.Empty;
         }
 
         /// <summary>

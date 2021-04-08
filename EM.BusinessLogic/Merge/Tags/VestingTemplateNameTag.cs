@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.Award.Value.VestingTemplateName;
+            return Context.VestingTemplate.Value.ScheduleName;
         }
     }
 }

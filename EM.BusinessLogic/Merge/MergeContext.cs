@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Merge
         public Lazy<EquityHolder> EquityHolder { get; private set; }
         public Lazy<IAward> Award { get; private set; }
         public Lazy<IStockOption> StockOption { get; private set; }
+        public Lazy<VestingTemplate> VestingTemplate { get; private set; }
         public Lazy<OptionExercise> OptionExercise { get; private set; }
         public Lazy<IRestrictedAward> RestrictedAward { get; private set; }
         public Lazy<SecurityTransaction> SecurityTransaction { get; private set; }
@@ -63,6 +64,7 @@ namespace EM.BusinessLogic.Merge
             SecurityTransaction = new Lazy<SecurityTransaction>(GetSecurityTransaction);
             SeedCapitalIssuance = new Lazy<SeedCapitalIssuance>(GetSeedCapitalIssuance);
             StockOption = new Lazy<IStockOption>(GetStockOption);
+            VestingTemplate = new Lazy<VestingTemplate>(GetVestingTemplate);
         }
 
         public IList<MergeTag> CustomTags => new List<MergeTag>(contextParams.MergeTags);
@@ -157,7 +159,7 @@ namespace EM.BusinessLogic.Merge
         }
 
         /// <summary>
-        /// <example>Example: .WithTag("email@example.com", "EmailAddress", "Email")</example>
+        /// <example>Example: .UsingCustomTag("email@example.com", "EmailAddress", "Email")</example>
         /// </summary>
         /// <param name="value"></param>
         /// <param name="keys"></param>
@@ -274,6 +276,16 @@ namespace EM.BusinessLogic.Merge
                 if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.AwardId;
 
                 throw new MissingContextException("Missing context parameter", nameof(StockOptionId));
+            }
+        }
+
+        public int VestingTemplateId
+        {
+            get
+            {
+                return Award.Value.VestingTemplateId;
+
+                throw new MissingContextException("Missing context parameter", nameof(VestingTemplateId));
             }
         }
 
@@ -413,12 +425,12 @@ namespace EM.BusinessLogic.Merge
 
         private IAward GetAward()
         {
-            if (contextParams.StockOptionId.HasValue)
+            if (StockOption.IsValueCreated || contextParams.StockOptionId.HasValue || contextParams.ExerciseId.HasValue)
             {
                 return StockOption.Value;
             }
 
-            else if (contextParams.RsAwardId.HasValue)
+            else if (RestrictedAward.IsValueCreated || contextParams.RsAwardId.HasValue)
             {
                 return RestrictedAward.Value;
             }
@@ -429,6 +441,13 @@ namespace EM.BusinessLogic.Merge
         private IStockOption GetStockOption()
         {
             var entity = awardRepository.GetStockOption(CompanyId, StockOptionId);
+            ThrowIfNull(entity, StockOptionId);
+            return entity;
+        }
+
+        private VestingTemplate GetVestingTemplate()
+        {
+            var entity = awardRepository.GetVestingTemplateDetail(CompanyId, VestingTemplateId);
             ThrowIfNull(entity, StockOptionId);
             return entity;
         }

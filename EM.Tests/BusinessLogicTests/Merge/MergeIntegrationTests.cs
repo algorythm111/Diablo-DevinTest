@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Merge;
 using EM.Utilities.Extensions;
+using Syncfusion.DocIO.DLS;
 using System;
 using System.IO;
 using System.Linq;
@@ -88,9 +89,9 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Assert
             Assert.Equal(e, output);
         }
-               
+
         [Theory]
-        [InlineData("[[Partner:UrlOnboarding-XXX|https://www.tdameritrade.com/stockplanservices/sol?uuid=]][[HexToken:64|#]]", 
+        [InlineData("[[Partner:UrlOnboarding-XXX|https://www.tdameritrade.com/stockplanservices/sol?uuid=]][[HexToken:64|#]]",
             "https://www.tdameritrade.com/stockplanservices/sol?uuid=")]
         public void MergePartnerTagDefaults(string i, string c)
         {
@@ -125,6 +126,34 @@ namespace EM.Tests.BusinessLogicTests.Merge
             Assert.NotNull(output1);
             Assert.Equal(output1, output2);
             Assert.Equal(l, output1.Length);
+        }
+
+        [Fact]
+        public void MergeWordDocument()
+        {
+            var path = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Directory.GetCurrentDirectory())), @"Files\MergeTags.docx");
+            var outputFileName = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "-merged" + Path.GetExtension(path));
+
+            var mergeContext = MergeService.CreateMergeContext().WithCompanyId(companyId);
+
+            var exercise = TransactionRepository.GetExercises(companyId, 1, 1).FirstOrDefault();
+            if (exercise != null)
+            {
+                mergeContext.WithExerciseId(exercise.Id);
+            }
+
+            var securityIssuance = TransactionRepository.GetSecurityTransactions(companyId, 1, 1).FirstOrDefault();
+            if (securityIssuance != null)
+            {
+                mergeContext.WithSecurityTransactionId(securityIssuance.Id);
+            }
+
+            var merge = new Merger(mergeContext);
+
+            var doc = new WordDocument(path, Syncfusion.DocIO.FormatType.Automatic);
+            merge.WordDocument(doc);
+
+            doc.Save(outputFileName);
         }
 
         private EquityHolder CreateEquityHolder()
