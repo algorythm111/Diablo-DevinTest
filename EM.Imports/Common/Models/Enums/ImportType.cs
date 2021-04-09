@@ -3,6 +3,7 @@
     public enum ImportType
     {
         None,
-        UploadDocuments
+        UploadDocuments,
+        LsSales
     }
 }

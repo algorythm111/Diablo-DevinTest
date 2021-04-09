@@ -41,6 +41,10 @@ using EM.Imports.Common.Factories;
 using EM.Imports.Common.Factories.Interfaces;
 using EM.Imports.Common.Services;
 using EM.Imports.Common.Services.Interfaces;
+using EM.Imports.LSSales.DataAccess;
+using EM.Imports.LSSales.DataAccess.Interfaces;
+using EM.Imports.LSSales.Services;
+using EM.Imports.LSSales.Services.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
@@ -419,6 +423,8 @@ namespace EM.Tests
             collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
             collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
             collection.AddScoped<IValidateService, ValidateService>();
+            collection.AddScoped<IImportLsSalesService, ImportLsSalesService>();
+            collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
             #endregion
 
             //Add .Net Core Style Configuration

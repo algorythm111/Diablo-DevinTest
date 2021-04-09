@@ -59,5 +59,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource);
         void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds);
         DateTime GetLongSharesMartketCloseTimeWithOffset();
+        decimal GetOutstandingSharesInLot(decimal lotId);
+        decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice, DateTime? saleDate);
     }
 }
