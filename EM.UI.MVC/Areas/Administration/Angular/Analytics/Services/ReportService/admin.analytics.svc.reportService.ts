@@ -101,6 +101,13 @@ namespace admin.analytics {
                         results[0].filters.push(includeProfitInterestUnits);
                     }
 
+                    //Move Include Seed Capital Issuances to the last
+                    const includeSeedCapitalIssuances = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'IncludeSeedCapitalIssuances');
+                    if (includeSeedCapitalIssuances >= 0) {
+                        const includeProfitInterestUnits = results[0].filters.splice(includeSeedCapitalIssuances, 1)[0];
+                        results[0].filters.push(includeProfitInterestUnits);
+                    }
+
                     // Move Show Ownership With Zero Proceeds to last
                     const showOwnershipWithZeroProceedsFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'ShowOwnershipWithZeroProceeds');
                     if (showOwnershipWithZeroProceedsFilterIndex >= 0) {
