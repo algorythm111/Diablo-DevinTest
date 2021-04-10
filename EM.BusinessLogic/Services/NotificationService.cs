@@ -95,7 +95,7 @@ namespace EM.BusinessLogic.Services
                 }
 
                 if (entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing)
-                    && entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing))
+                    && entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Immediate))
                 {
                     logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).",
                         queueId, entity.QueueStateId);
