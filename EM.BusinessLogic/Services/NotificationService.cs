@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -86,6 +87,27 @@ namespace EM.BusinessLogic.Services
             {
                 var entity = notificationRepository.GetEntityData(queueId);
                 var recipients = notificationRepository.GetRecipients(entity);
+
+                if (entity == null)
+                {
+                    logger.LogError("Queue entity data not found (Queue ID: {QueueId}).", queueId);
+                    notificationRepository.LogQueueItemProcessingFailure(queueId);
+                    return;
+                }
+
+                if (entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing)
+                    && entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing))
+                {
+                    logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).", queueId, entity.QueueStateId);
+                    return;
+                }
+
+                if (!entity.CompanyId.HasValue)
+                {
+                    logger.LogError("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
+                    notificationRepository.LogQueueItemProcessingFailure(queueId);
+                    return;
+                }
 
                 // Caching of company & partner level data across multiple queue records
                 if (!cache.ContainsKey((entity.CompanyId.Value, entity.TypeTemplateId)))

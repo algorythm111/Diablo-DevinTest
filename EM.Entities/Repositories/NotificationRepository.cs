@@ -551,27 +551,6 @@ namespace EM.Entities.Repositories
                         GetPreclearanceData()
                     );
 
-            if (entity == null)
-            {
-                _logger.LogError("Queue entity data not found (Queue ID: {QueueId}).", queueId);
-                LogQueueItemProcessingFailure(queueId);
-                return entity;
-            }
-
-            if (entity.QueueStateId != GetNotificationQueueStateId(NotificationQueueState.Processing)
-                && entity.QueueStateId != GetNotificationQueueStateId(NotificationQueueState.Processing))
-            {
-                _logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).", queueId, entity.QueueStateId);
-                return entity;
-            }
-
-            if (!entity.CompanyId.HasValue)
-            {
-                _logger.LogError("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
-                LogQueueItemProcessingFailure(queueId);
-                return entity;
-            }
-
             return entity;
         }
 
