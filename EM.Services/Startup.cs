@@ -87,6 +87,10 @@ using EM.Imports.UploadDocuments.DataAccess;
 using Certent.EM.Correlation.Abstractions;
 using Certent.EM.Correlation.NewRelic;
 using Certent.EM.Correlation.NewRelicProvider;
+using EM.Imports.LSSales.DataAccess;
+using EM.Imports.LSSales.Services;
+using EM.Imports.LSSales.DataAccess.Interfaces;
+using EM.Imports.LSSales.Services.Interfaces;
 using EM.BusinessLogic.Merge;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -555,6 +559,8 @@ namespace EM.Services
             collection.AddScoped<IImportService, ImportService>();
             collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
             collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
+            collection.AddScoped<IImportLsSalesService, ImportLsSalesService>();
             collection.AddScoped<IValidateService, ValidateService>();
             #endregion
 

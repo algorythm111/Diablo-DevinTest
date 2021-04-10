@@ -2,6 +2,8 @@ namespace admin.analytics {
 
     class AdminAnalyticsReportModalController {
 
+        errorMessage = "Seed Capital issuance(s) do not have a Conversion Price Per Share entered.";
+
         public static readonly $inject = [
             'reportSvc',
             'reportGatewaySvc',
@@ -103,6 +105,18 @@ namespace admin.analytics {
                     return 'check';
                 case 'info':
                     return 'spinner fa-spin';
+            }
+        }
+
+        dropDownSelectChange(filterName, selectedValue) {
+            var isFieldValid = true;
+            // TODO - need to process an issuance (SAFE or Convertible Debt) where there is no Conversion Price Per Share
+            if (filterName === "INCLUDE SEED CAPITAL ISSUANCES") {
+                if (selectedValue.value === "SAFE" || selectedValue.value === "Convertible Debt") {
+                    isFieldValid = false;
+                }
+                this.$scope.launchReportForm.$valid = isFieldValid;
+                this.$scope.launchReportForm["INCLUDE SEED CAPITAL ISSUANCES"].$setValidity('custom-error', isFieldValid);
             }
         }
     }

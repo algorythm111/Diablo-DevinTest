@@ -146,50 +146,50 @@ namespace EM.Tests.BusinessLogicTests.Imports
                     new object[] { '\u205F', null, false, 1 },
                     new object[] { '\u3000', null, false, 1 },
                     new object[] { "01/01/2020", null, false, 1 },
-                    new object[] { null, string.Empty, false, 1  },
-                    new object[] { null, '\u0009', false, 1 },
-                    new object[] { null, '\u000A', false, 1 },
-                    new object[] { null, '\u000B', false, 1 },
-                    new object[] { null, '\u000C', false, 1 },
-                    new object[] { null, '\u000D', false, 1 },
-                    new object[] { null, '\u0020', false, 1 },
-                    new object[] { null, '\u0085', false, 1 },
-                    new object[] { null, '\u00A0', false, 1 },
-                    new object[] { null, '\u1680', false, 1 },
-                    new object[] { null, '\u2000', false, 1 },
-                    new object[] { null, '\u2001', false, 1 },
-                    new object[] { null, '\u2002', false, 1 },
-                    new object[] { null, '\u2003', false, 1 },
-                    new object[] { null, '\u2004', false, 1 },
-                    new object[] { null, '\u2005', false, 1 },
-                    new object[] { null, '\u2006', false, 1 },
-                    new object[] { null, '\u2007', false, 1 },
-                    new object[] { null, '\u2008', false, 1 },
-                    new object[] { null, '\u2009', false, 1 },
-                    new object[] { null, '\u200A', false, 1 },
-                    new object[] { null, '\u2028', false, 1 },
-                    new object[] { null, '\u2029', false, 1 },
-                    new object[] { null, '\u202F', false, 1 },
-                    new object[] { null, '\u205F', false, 1 },
-                    new object[] { null, '\u3000', false, 1 },
-                    new object[] { "2020/01/20", "MM/dd/yyyy", false, 1 },
-                    new object[] { "01/20/2020", "yyyy/MM/dd", false, 1 },
-                    new object[] { "20/01/2020", "MM/dd/yyyy", false, 1 },
-                    new object[] { "02/29/2019", "MM/dd/yyyy", false, 1 },
-                    new object[] { "04/31/2020", "MM/dd/yyyy", false, 1 },
-                    new object[] { "02/29/2020", "MM/dd/yyyy", true, 0 },
-                    new object[] { "01/20/2020", "MM/dd/yyyy", true, 0 }
+                    new object[] { null, new string[] { }, false, 1  },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { null, new string[] { "\u0009" }, false, 1 },
+                    new object[] { "2020/01/20", new string[] { "MM/dd/yyyy" }, false, 1 },
+                    new object[] { "01/20/2020", new string[] { "yyyy/MM/dd" }, false, 1 },
+                    new object[] { "20/01/2020", new string[] { "MM/dd/yyyy" }, false, 1 },
+                    new object[] { "02/29/2019", new string[] { "MM/dd/yyyy" }, false, 1 },
+                    new object[] { "04/31/2020", new string[] { "MM/dd/yyyy" }, false, 1 },
+                    new object[] { "02/29/2020", new string[] { "MM/dd/yyyy" }, true, 0 },
+                    new object[] { "01/20/2020", new string[] { "MM/dd/yyyy" }, true, 0 }
                 };
 
             [Theory]
             [MemberData(nameof(Data))]
-            public void ImportValidateTryParseDateTest(string value, string format, bool expected, int logCount)
+            public void ImportValidateTryParseDateTest(string value, string[] formats, bool expected, int logCount)
             {
                 IImportDal importDal = Substitute.For<IImportDal>();
 
                 var uut = CreateUUT(importDal, new WorkflowEnumTranslator());
 
-                Assert.Equal(uut.TryParseDate(default, default, default, default, value, format, out _), expected);
+                Assert.Equal(uut.TryParseDate(default, default, default, default, value, formats, out _), expected);
                 importDal.ReceivedWithAnyArgs(logCount).InsertErrorLog(default);
             }
         }
