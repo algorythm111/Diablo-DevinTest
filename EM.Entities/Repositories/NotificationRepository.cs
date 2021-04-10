@@ -604,12 +604,6 @@ namespace EM.Entities.Repositories
                     config.Headers).ConfigureAwait(false);
             }
 
-            if (!result)
-            {
-                _logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
-                LogQueueItemProcessingFailure(queueId);
-            }
-
             return result;
         }
 

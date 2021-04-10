@@ -86,7 +86,6 @@ namespace EM.BusinessLogic.Services
             try
             {
                 var entity = notificationRepository.GetEntityData(queueId);
-                var recipients = notificationRepository.GetRecipients(entity);
 
                 if (entity == null)
                 {
@@ -98,7 +97,8 @@ namespace EM.BusinessLogic.Services
                 if (entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing)
                     && entity.QueueStateId != notificationRepository.GetNotificationQueueStateId(NotificationQueueState.Processing))
                 {
-                    logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).", queueId, entity.QueueStateId);
+                    logger.LogWarning("Incorrect queue state encountered. Skipping record and leaving current state intact (Queue ID: {QueueId}, State ID: {QueueStateId}).",
+                        queueId, entity.QueueStateId);
                     return;
                 }
 
@@ -133,7 +133,8 @@ namespace EM.BusinessLogic.Services
 
                 if (!featureEnabled)
                 {
-                    logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Queue ID: {QueueId}).", entity.CompanyId.Value, queueId);
+                    logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Queue ID: {QueueId}).",
+                        entity.CompanyId.Value, queueId);
                     notificationRepository.LogQueueItemProcessingFailure(queueId);
                 }
 
@@ -174,9 +175,12 @@ namespace EM.BusinessLogic.Services
                     Body = merge.Text(entity.Body)
                 };
 
+                var recipients = notificationRepository.GetRecipients(entity);
                 var sendResult = await notificationRepository.SendEmailAsync(queueId, inSandboxMode, recipients, renderedEmail, config, sendgridApiKey);
                 if (!sendResult)
                 {
+                    logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
+                    notificationRepository.LogQueueItemProcessingFailure(queueId);
                     return;
                 }
             }
