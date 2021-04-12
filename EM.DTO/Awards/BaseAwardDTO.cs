@@ -66,6 +66,7 @@ namespace EM.DTO.Awards
 
         public BrokerDataDTO BrokerData { get; set; }
         public List<GeneralCodesDTO> GrantCodes { get; set; }
+        public List<GeneralCodesDTO> ConnectorKeyValues { get; set; }
 
         public bool HasLongSharesLots { get; set; }
 

@@ -390,7 +390,11 @@
     <Compile Include="Brokers\Configurations\EMS_BROKER_INTERFACE_LIST_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_ERROR_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_INTERFACE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_AWARD_PROP_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_CACHE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_GRANT_PROP_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_KEYNAME_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_KEY_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_STATE_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_DATATYPE_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_TYPE_Configuration.cs" />
@@ -411,7 +415,11 @@
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_EVENT_LOG_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_Configuration.cs" />
     <Compile Include="Brokers\EMS_BROKER_VALIDATION_ERROR.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_AWARD_PROP.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_CACHE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_GRANT_PROP.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_KEY.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_KEYNAME.cs" />
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE_STATE.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_FILE_DATATYPE.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_FILE_TYPE.cs" />
