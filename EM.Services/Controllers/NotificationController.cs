@@ -7,6 +7,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Services;
 using EM.DTO.Notifications;
@@ -41,7 +42,7 @@ namespace EM.Services.Controllers
         private readonly ISendgrid _sendgrid;
         private readonly IFeatureService _featureService;
         private readonly ICorrelationService _correlationService;
-        private readonly NotificationService _notificationService;
+        private readonly INotificationService _notificationService;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -53,7 +54,7 @@ namespace EM.Services.Controllers
             NotificationEnumTranslator notificationEnumTranslator,
             ISendgrid sendGrid,
             IFeatureService featureService,
-            NotificationService notificationService,
+            INotificationService notificationService,
             ICorrelationService correlationService)
         {
             _logger = logger;
