@@ -87,7 +87,7 @@
                                            ng-model="ctrl.grantService.grant.purchasePrice" format-numbers />
                                 </div>
                             </div>
-                            
+
                             <!--GRANT PRICE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
                                  ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'">
@@ -310,7 +310,7 @@
                                            name="exitVestTriggerMultiple" element-modifier="inputValModifier"
                                            ng-model="ctrl.grantService.grant.exitVestTriggerMultiple"
                                            ng-disabled="ctrl.grantService.grant.piuVestingType !== 'Time Based'"
-                                           min="1" max="1000"/>
+                                           min="1" max="1000" />
 
                                 </div>
                             </div>
@@ -898,22 +898,22 @@
                                 </div>
                             </div>
                             <!-- Commented out in case it's decided in the future to allow usage of broker codes 2 - 10.'
-                                <div ng-repeat="brokerCode in ctrl.grantService.grant.brokerData.brokerCodes track by $index">
-                                <div class="clearfix" ng-if="$index % 3 == 0"></div>
-                                <div class="col-sm-4">
-                                    <div class="form form-group" ng-if="brokerCode.controlType === 'text'">
-                                        <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
-                                        <input class="form-control input-sm" type="text" id="brokerCode.objectKey-{{$index}}" maxlength="250" ng-model="brokerCode.valueFromCode" ng-required="brokerCode.isRequired" element-modifier="inputValModifier">
-                                    </div>
-                                    <div class="form form-group" ng-if="brokerCode.controlType === 'checkbox'">
-                                        <label>&nbsp;</label>
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="brokerCode.objectKey-{{$index}}" ng-model="brokerCode.checkboxValueFromCode">
-                                            <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> -->
+                    <div ng-repeat="brokerCode in ctrl.grantService.grant.brokerData.brokerCodes track by $index">
+                    <div class="clearfix" ng-if="$index % 3 == 0"></div>
+                    <div class="col-sm-4">
+                        <div class="form form-group" ng-if="brokerCode.controlType === 'text'">
+                            <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
+                            <input class="form-control input-sm" type="text" id="brokerCode.objectKey-{{$index}}" maxlength="250" ng-model="brokerCode.valueFromCode" ng-required="brokerCode.isRequired" element-modifier="inputValModifier">
+                        </div>
+                        <div class="form form-group" ng-if="brokerCode.controlType === 'checkbox'">
+                            <label>&nbsp;</label>
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="brokerCode.objectKey-{{$index}}" ng-model="brokerCode.checkboxValueFromCode">
+                                <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
                         </div>
                     </div>
                 </uib-accordion-group>
@@ -938,6 +938,34 @@
                                         <div class="checkbox checkbox-primary">
                                             <input type="checkbox" id="grantCode.objectKey-{{$index}}" ng-model="grantCode.checkboxValueFromCode">
                                             <label class="control-label" for="grantCode.objectKey-{{$index}}">{{grantCode.objectValue}}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+                <!-- ConnectorKeyValues -->
+                <uib-accordion-group class="card card-default" ng-if="ctrl.grantService.grant.connectorKeyValues && ctrl.grantService.grant.connectorKeyValues.length > 0 && !ctrl.connectorKeyValuesSection.disabled" is-open="ctrl.connectorKeyValuesSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border no-border">Partner Grant Level User Defined Fields</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.connectorKeyValuesSection.open, 'glyphicon-chevron-right': !ctrl.connectorKeyValuesSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div ng-repeat="connectorKeyValue in ctrl.grantService.grant.connectorKeyValues track by $index">
+                                <div class="clearfix" ng-if="$index % 3 == 0"></div>
+                                <div class="col-sm-4">
+                                    <div class="form form-group" ng-if="connectorKeyValue.controlType === 'text'">
+                                        <label class="control-label" for="connectorKeyValue.objectKey-{{$index}}">{{connectorKeyValue.objectValue}}</label>
+                                        <input class="form-control input-sm" type="text" id="connectorKeyValue.objectKey-{{$index}}" maxlength="250" ng-model="connectorKeyValue.valueFromCode" ng-required="connectorKeyValue.isRequired" element-modifier="inputValModifier">
+                                    </div>
+                                    <div class="form form-group" ng-if="connectorKeyValue.controlType === 'checkbox'">
+                                        <label>&nbsp;</label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="connectorKeyValue.objectKey-{{$index}}" ng-model="connectorKeyValue.checkboxValueFromCode">
+                                            <label class="control-label" for="connectorKeyValue.objectKey-{{$index}}">{{connectorKeyValue.objectValue}}</label>
                                         </div>
                                     </div>
                                 </div>

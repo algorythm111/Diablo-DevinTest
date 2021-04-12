@@ -407,6 +407,10 @@ namespace EM.Entities
         public DbSet<EMS_FVO_FROM_AWARDS_FILE> EMS_FVO_FROM_AWARDS_FILES { get; set; }
         public DbSet<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENTS { get; set; }
         public DbSet<EMS_AWARD_GRANT_CODE> EMS_AWARD_GRANT_CODES { get; set; }
+        public DbSet<EMS_CONNECTOR_KEYNAME> EMS_CONNECTOR_KEYNAMES { get; set; }
+        public DbSet<EMS_CONNECTOR_KEY> EMS_CONNECTOR_KEYS { get; set; }
+        public DbSet<EMS_CONNECTOR_AWARD_PROP> EMS_CONNECTOR_AWARD_PROPS { get; set; }
+        public DbSet<EMS_CONNECTOR_GRANT_PROP> EMS_CONNECTOR_GRANT_PROPS { get; set; }
         public DbSet<EMS_AWARD_LABEL> EMS_AWARD_LABELS { get; set; }
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
