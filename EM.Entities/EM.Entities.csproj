@@ -363,6 +363,7 @@
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="BackgroundJobs\NotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />

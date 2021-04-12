@@ -23,6 +23,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
@@ -190,6 +191,9 @@ namespace EM.Tests
         public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
         public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
+        public MergeService MergeService => _scope.ServiceProvider.GetService<MergeService>();
+        public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
+        public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -226,6 +230,8 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<MergeService>();
+            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IAwardRepository, AwardRepository>();
@@ -349,6 +355,7 @@ namespace EM.Tests
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();

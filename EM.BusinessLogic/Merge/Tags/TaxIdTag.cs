@@ -1,0 +1,13 @@
+﻿namespace EM.BusinessLogic.Merge.Tags
+{
+    public class TaxIdTag : MergeTag
+    {
+        public TaxIdTag(MergeContext mergeContext)
+            : base(mergeContext) { }
+
+        protected override string GetValue(params string[] parameters)
+        {
+            return Context.EquityHolder.Value.TaxID;
+        }
+    }
+}
