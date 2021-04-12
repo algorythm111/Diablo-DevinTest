@@ -74,7 +74,6 @@ namespace EM.BusinessLogic.Awards
 
         public BrokerData BrokerData { get; set; }
         public List<GeneralCodes> GrantCodes { get; set; }
-        // TODO: WZ
         public List<GeneralCodes> ConnectorKeyValues { get; set; }
 
         public bool HasLongSharesLots { get; set; }
