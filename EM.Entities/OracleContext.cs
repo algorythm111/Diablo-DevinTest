@@ -1064,6 +1064,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_INTERFACE_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_RELATIONSHIP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_KEYNAME_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_KEY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_AWARD_PROP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_GRANT_PROP_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_CONTROL_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_TABLE_Configuration());
             #endregion
