@@ -1785,6 +1785,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 	}
+
 	public class SeriesIssueTable
 	{
 		public string IssueID { get; set; }
