@@ -2663,7 +2663,14 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID) == SecurityIssueTypes.StockAppreciationRight)
 							nop = 0;
 						else if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID).In(SecurityIssueTypes.OptionPlan, SecurityIssueTypes.Warrant))
+                        {
 							nop = s.tl.VestedUnits.Value - s.tl.UnitsExercised.Value + s.tl.UnvestedUnits.Value * vap;
+							//For cash settled awards,  unvested units should include the units exercised when accelerating
+							if (s.tl.AwardType.In("CRSU", "CPSU"))
+							{
+								nop = s.tl.VestedUnits.Value + (s.tl.UnvestedUnits.Value - s.tl.UnitsExercised.Value) * vap;
+							}
+						}
 						else
 							nop = (decimal)s.tl.UnitsUnexercised;
 
