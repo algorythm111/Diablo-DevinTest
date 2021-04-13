@@ -13,7 +13,16 @@ namespace EM.BusinessLogic.Merge.Tags
         {
             if (parameters?.Length > 0)
             {
-                return Context.Award.Value.GrantCodes.FirstOrDefault(x => x.ObjectKey == parameters[0])?.ObjectValue;
+                var award = Context.Award.Value;
+                var grantCode = award.GrantCodes.FirstOrDefault(x => x.ObjectKey == $"GRANTCODE{parameters[0]}");
+                if (grantCode != null)
+                {
+                    switch (grantCode.ControlType)
+                    {
+                        case "text": return grantCode.ValueFromCode;
+                        case "checkbox": return grantCode.CheckboxValueFromCode ? "YES" : "NO";
+                    }
+                }
             }
 
             return null;
