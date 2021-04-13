@@ -525,10 +525,5 @@ namespace EM.BusinessLogic.Merge
                 throw new MissingEntityException("Entity not found", entityName, entityId);
             }
         }
-
-        public static MergeContext Create()
-        {
-            return new MergeContext(new MergeContextParams());
-        }
     }
 }

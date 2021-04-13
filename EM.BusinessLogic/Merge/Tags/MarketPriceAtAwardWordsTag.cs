@@ -2,13 +2,24 @@
 {
     public class MarketPriceAtAwardWordsTag : MergeTag
     {
+        private readonly MarketPriceAtAwardTag marketPriceAtAwardTag;
+
         public MarketPriceAtAwardWordsTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext)
+        {
+            marketPriceAtAwardTag = new MarketPriceAtAwardTag(Context);
+        }
 
         protected override string GetValue(params string[] parameters)
         {
-            decimal value = Context.RestrictedAward.Value.MarketPriceAtAward;
-            return new ToWordsConverter().Convert(value);
+            var price = marketPriceAtAwardTag.GetMarketPriceAtAward();
+
+            if (price.HasValue)
+            {
+                return new ToWordsConverter().Convert(price.Value);
+            }
+
+            return null;
         }
     }
 }

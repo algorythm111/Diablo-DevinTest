@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.StockOption.Value.GrantPrice.ToString();
+            return FormatCurrency(Context.StockOption.Value.GrantPrice);
         }
     }
 }

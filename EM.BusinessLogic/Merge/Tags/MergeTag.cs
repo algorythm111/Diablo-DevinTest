@@ -82,6 +82,12 @@ namespace EM.BusinessLogic.Merge.Tags
             return dateTime.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        protected string FormatCurrency(decimal value)
+        {
+            // TODO format based on Company settings
+            return value.ToString("C");
+        }
+
         private static string TranslateDateFormat(DateFormatEnum? dateFormat)
         {
             switch (dateFormat)
