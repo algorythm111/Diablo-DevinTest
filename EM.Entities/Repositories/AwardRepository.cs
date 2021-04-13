@@ -19,6 +19,7 @@ using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
+using EM.Entities.Connectors;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -35,9 +36,9 @@ namespace EM.Entities.Repositories
     public class AwardRepository : SessionInfoRepository, IAwardRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
-
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
+        private static readonly string truths = "Y|N|true|false"; 
 
         public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
@@ -5215,6 +5216,39 @@ namespace EM.Entities.Repositories
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
                     award.GrantCodes = grantCodes;
 
+                    //connectorKeyValues Grant section 
+                    var connectorKeyValues = new List<GeneralCodes>();
+                    if (context.EMS_CONNECTOR_GRANT_PROPS.FirstOrDefault(a => a.GRANTID == awardId) != null)
+                    {
+                        var joinPropsKeyKeyName = (
+                            from gp in context.EMS_CONNECTOR_GRANT_PROPS.Where(a => a.GRANTID == awardId)
+                            join k in context.EMS_CONNECTOR_KEYS on gp.CONNECTORKEYID equals k.CONNECTORKEYID
+                            join kn in context.EMS_CONNECTOR_KEYNAMES on k.CONNECTORKEYNAMEID equals kn.CONNECTORKEYNAMEID
+                            select new
+                            {
+                                PropId = gp.CONNECTORGRANTPROPID,
+                                KeyId = k.CONNECTORKEYID,
+                                KeyName = kn.KEYNAME,
+                                Value = gp.VALUE
+                            }).OrderBy(a => a.KeyName).ToList();
+
+                        foreach (var dat in joinPropsKeyKeyName)
+                        {
+                            var code = new GeneralCodes() { Id = dat.PropId.ToInt(), ObjectKey = dat.KeyName.ToUpper(), ObjectValue = dat.KeyName, ControlType = "text", IsRequired = false, ValueFromCode = dat.Value };
+                            if (truths.IndexOf(dat.Value) == -1)
+                            {
+                                code.ControlType = "text";
+                            }
+                            else
+                            {
+                                code.ControlType = "checkbox";
+                                code.CheckboxValueFromCode = code.IsChecked = (dat.Value == "Y" || dat.Value.ToLower() == "true") ? true : false;
+                            }
+                            connectorKeyValues.Add(code);
+                        }
+                        award.ConnectorKeyValues = connectorKeyValues;
+                    }
+
                     // only load award labels for single awards as it is a very expensive operation
                     var modificationLinks = GetModificationLinks(awardId.ToInt(), "O");
                     award.LinkedCancelledGrant = modificationLinks["CancelledAwardNumber"];
@@ -5515,6 +5549,34 @@ namespace EM.Entities.Repositories
 
                 codeAward.LASTMODDATETIME = DateTime.Now;
             }
+
+            // update connectorKeyValues 
+            if (entity.ConnectorKeyValues != null && entity.ConnectorKeyValues.Any())
+            {
+                entity.ConnectorKeyValues.ForEach(connectorKeyValue =>
+                {
+                    var prop = context.EMS_CONNECTOR_GRANT_PROPS.FirstOrDefault(gp => gp.CONNECTORGRANTPROPID == connectorKeyValue.Id && gp.GRANTID == entity.Id);
+                    if (prop != null)
+                    {
+                        if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
+                            prop.VALUE = connectorKeyValue.ValueFromCode;
+                        else
+                            prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
+                        prop.LASTMODIFIEDDATE = DateTime.Now;
+                    }
+                });
+            }
+        }
+
+        [Trace]
+        private string TranslateConnectorKeyValue(bool isChecked, string oldValue) 
+        { 
+            if(oldValue.Length == 1)
+            {
+                return isChecked ? "Y" : "N"; 
+            } else {
+                return isChecked ? "true" : "false";
+            }
         }
 
         [Trace]
@@ -5574,6 +5636,7 @@ namespace EM.Entities.Repositories
 
                 code.LASTMODDATETIME = DateTime.Now;
             }
+
             if (entity.GrantCodes != null && entity.GrantCodes.Any())
             {
                 var codeAward = context.EMS_AWARD_GRANT_CODES.FirstOrDefault(a => a.COMPANYID == companyId && a.GRANTAWARDID == entity.Id && a.AWARDTYPE == "R");
@@ -5621,6 +5684,23 @@ namespace EM.Entities.Repositories
                 });
 
                 codeAward.LASTMODDATETIME = DateTime.Now;
+            }
+
+            // update connectorKeyValues 
+            if (entity.ConnectorKeyValues != null && entity.ConnectorKeyValues.Any())
+            {
+                entity.ConnectorKeyValues.ForEach(connectorKeyValue =>
+                {
+                    var prop = context.EMS_CONNECTOR_AWARD_PROPS.FirstOrDefault(gp => gp.CONNECTORAWARDPROPID == connectorKeyValue.Id && gp.RSAWARDID == entity.Id);
+                    if (prop != null)
+                    {
+                        if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
+                            prop.VALUE = connectorKeyValue.ValueFromCode;
+                        else
+                            prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
+                        prop.LASTMODIFIEDDATE = DateTime.Now;
+                    }
+                });
             }
         }
 
@@ -6160,8 +6240,40 @@ namespace EM.Entities.Repositories
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
                     award.GrantCodes = grantCodes;
 
-                    // only load award labels for single awards as it is a very expensive operation
+                    //connectorKeyValues Award section 
+                    var connectorKeyValues = new List<GeneralCodes>();
+                    if (context.EMS_CONNECTOR_AWARD_PROPS.FirstOrDefault(a => a.RSAWARDID == awardId) != null)
+                    {
+                        var joinPropsKeyKeyName = (
+                        from gp in context.EMS_CONNECTOR_AWARD_PROPS.Where(a => a.RSAWARDID == awardId)
+                        join k in context.EMS_CONNECTOR_KEYS on gp.CONNECTORKEYID equals k.CONNECTORKEYID
+                        join kn in context.EMS_CONNECTOR_KEYNAMES on k.CONNECTORKEYNAMEID equals kn.CONNECTORKEYNAMEID
+                        select new
+                        {
+                            PropId = gp.CONNECTORAWARDPROPID,
+                            KeyId = k.CONNECTORKEYID,
+                            KeyName = kn.KEYNAME,
+                            Value = gp.VALUE
+                        }).OrderBy(a => a.KeyName).ToList();
 
+                        foreach (var dat in joinPropsKeyKeyName)
+                        {
+                            var code = new GeneralCodes() { Id = dat.PropId.ToInt(), ObjectKey = dat.KeyName.ToUpper(), ObjectValue = dat.KeyName, ControlType = "text", IsRequired = false, ValueFromCode = dat.Value };
+                            if (truths.IndexOf(dat.Value) == -1)
+                            {
+                                code.ControlType = "text";
+                            }
+                            else
+                            {
+                                code.ControlType = "checkbox";
+                                code.CheckboxValueFromCode = code.IsChecked = (dat.Value == "Y" || dat.Value.ToLower() == "true") ? true : false;
+                            }
+                            connectorKeyValues.Add(code);
+                        }
+                        award.ConnectorKeyValues = connectorKeyValues;
+                    }
+
+                    // only load award labels for single awards as it is a very expensive operation
                     var modificationLinks = GetModificationLinks(awardId.ToInt(), "R");
                     award.LinkedCancelledGrant = modificationLinks["CancelledAwardNumber"];
                     award.LinkedRegrant = modificationLinks["RegrantAwardNumber"];

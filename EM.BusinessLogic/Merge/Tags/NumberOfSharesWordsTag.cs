@@ -2,12 +2,17 @@
 {
     public class NumberOfSharesWordsTag : MergeTag
     {
+        private readonly NumberOfSharesTag numberOfSharesTag;
+
         public NumberOfSharesWordsTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext)
+        {
+            numberOfSharesTag = new NumberOfSharesTag(Context);
+        }
 
         protected override string GetValue(params string[] parameters)
         {
-            decimal value = Context.SecurityTransaction.Value.SharesIssued;
+            decimal value = numberOfSharesTag.GetSharesIssued();
             return new ToWordsConverter().Convert(value);
         }
     }

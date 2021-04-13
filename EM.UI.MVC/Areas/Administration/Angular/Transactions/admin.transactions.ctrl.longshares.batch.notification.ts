@@ -4,7 +4,7 @@
 
             public static readonly $inject = ['$uibModalInstance'];
             constructor(private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService) { }
-            okAction = () => {
+            ok = () => {
                 this.$uibModalInstance.close();
             }
         }

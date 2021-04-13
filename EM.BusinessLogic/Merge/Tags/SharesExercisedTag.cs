@@ -7,7 +7,8 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.StockOption.Value.ExercisedShares.ToString();
+            decimal value = Context.StockOption.Value.ExercisedShares;
+            return FormatNumber(value);
         }
     }
 }

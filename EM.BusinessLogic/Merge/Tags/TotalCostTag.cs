@@ -7,7 +7,14 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.OptionExercise.Value.TotalExerciseCost?.ToString();
+            decimal? totalExerciseCost = Context.OptionExercise.Value.TotalExerciseCost;
+
+            if (totalExerciseCost.HasValue)
+            {
+                return FormatCurrency(totalExerciseCost.Value);
+            }
+
+            return null;
         }
     }
 }

@@ -498,6 +498,18 @@
                         vm.grant.grantCodes = grantCodes;
                     }
 
+                    if (vm.grant.connectorKeyValues) {
+                        const connectorKeyValues = [];
+                        let grantItem = null;
+                        for (let k = 0; k < vm.grant.connectorKeyValues.length; k++) {
+                            if (vm.grant.connectorKeyValues[k].objectKey.length > 0) {
+                                grantItem = vm.grant.connectorKeyValues[k];
+                                connectorKeyValues.push(grantItem);
+                            }
+                        }
+                        vm.grant.connectorKeyValues = connectorKeyValues;
+                    }
+
                     if (vm.grant.optionExpirationDate) {
                         vm.grant.optionExpirationDate = new Date(vm.grant.optionExpirationDate);
                     }

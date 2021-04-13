@@ -7,7 +7,7 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            return Context.OptionExercise.Value.FMVonExerciseDate.ToString();
+            return FormatCurrency(Context.OptionExercise.Value.FMVonExerciseDate);
         }
     }
 }

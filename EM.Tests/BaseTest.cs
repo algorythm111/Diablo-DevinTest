@@ -191,7 +191,7 @@ namespace EM.Tests
         public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
         public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
-        public MergeService MergeService => _scope.ServiceProvider.GetService<MergeService>();
+        public IMergeService MergeService => _scope.ServiceProvider.GetService<IMergeService>();
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
 
@@ -230,7 +230,7 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<MergeService>();
+            collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();

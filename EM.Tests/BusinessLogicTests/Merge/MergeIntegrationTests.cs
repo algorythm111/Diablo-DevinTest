@@ -43,8 +43,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
         [Theory]
         [InlineData(
-            "[[FullName]] got [[MarketPriceAtAward]] ([[MarketPriceAtAwardWords]]) shares on [[GrantDate]] ([[GrantDateWords]])",
-            "Smith, John got 100 (one hundred) shares on 04/01/2020 (first of April two thousand and twenty)")]
+            "[[FullName]] got [[SharesGranted]] ([[SharesGrantedWords]]) shares for [[MarketPriceAtAward]] ([[MarketPriceAtAwardWords]]) on [[GrantDate]] ([[GrantDateWords]])",
+            "Smith, John got 1,324.0123 (one thousand three hundred and twenty-four and one hundred and twenty-three ten thousandth) shares for $100.00 (one hundred) on 04/01/2020 (first of April two thousand and twenty)")]
         public void MergeAwardTag(string i, string e)
         {
             // Arrange
@@ -198,7 +198,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             award.PlanId = planId;
             award.VestingTemplateId = vestingTemplateId;
 
-            award.SharesGranted = 100;
+            award.SharesGranted = 1324.01230m;
             award.MarketPriceAtAward = 100;
 
             return award;

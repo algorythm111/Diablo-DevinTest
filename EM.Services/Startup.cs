@@ -415,7 +415,7 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
-            collection.AddScoped<MergeService>();
+            collection.AddScoped<IMergeService, MergeService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
