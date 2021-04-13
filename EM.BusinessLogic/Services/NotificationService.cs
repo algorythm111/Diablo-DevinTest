@@ -6,6 +6,7 @@ using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using System;
@@ -41,21 +42,22 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter)
         {
-            var result = notificationRepository.QuickSendNotification(
-                equityHolderId, typeTemplateId, isManual, sendAfter, ProcessNotificationQueueItems);
+            var result = notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId, isManual, sendAfter);
+
+            BackgroundJob.Enqueue<INotificationService>(s => s.ProcessNotificationQueueItems(result.CreatedIds));
 
             return result;
         }
 
         [Transaction]
-        public void ProcessNotificationQueueItems(List<decimal> queueIds)
+        public void ProcessNotificationQueueItems(List<int> queueIds)
         {
             ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
 
         [Transaction]
-        public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
+        public async Task ProcessNotificationQueueItemsAsync(List<int> queueIds)
         {
             //Retrieve schema properties
             var inSandboxMode = schemaPropertiesRepository.GetSchemaPropertyValueByName("SENDGRID_SANDBOXMODE").ToUpper() == "ON";

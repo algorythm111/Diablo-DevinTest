@@ -46,7 +46,7 @@ namespace EM.Entities.BackgroundJobs
                 }
                 context.SaveChanges();
 
-                var queueIds = readyRecords.Select(x => x.QUEUEID).ToList();
+                var queueIds = readyRecords.Select(x => (int)x.QUEUEID).ToList();
 
                 //RESOLVE: Is Waiting a bad feature for async methods? The async method chain starts at sendgrid method send.
                 notificationService.ProcessNotificationQueueItems(queueIds);
