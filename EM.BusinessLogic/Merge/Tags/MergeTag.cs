@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Companies.Enums;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
@@ -77,9 +78,9 @@ namespace EM.BusinessLogic.Merge.Tags
         protected string Format(DateTime dateTime)
         {
             var dateFormat = Context.Company.Value?.DateFormat;
-            var format = TranslateDateFormat(dateFormat);
+            var format = GetDateFormat(dateFormat);
 
-            return dateTime.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
+            return dateTime.ToString(format, CultureInfo.InvariantCulture);
         }
 
         protected string FormatCurrency(decimal value)
@@ -88,7 +89,13 @@ namespace EM.BusinessLogic.Merge.Tags
             return value.ToString("C");
         }
 
-        private static string TranslateDateFormat(DateFormatEnum? dateFormat)
+        protected string FormatNumber(decimal number)
+        {
+            int decimalCount = BitConverter.GetBytes(decimal.GetBits(number)[3])[2];
+            return number.ToString("N" + decimalCount);
+        }
+
+        private static string GetDateFormat(DateFormatEnum? dateFormat)
         {
             switch (dateFormat)
             {

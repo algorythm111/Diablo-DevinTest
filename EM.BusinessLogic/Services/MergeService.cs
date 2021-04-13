@@ -3,7 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Merge
 {
-    public class MergeService
+    public class MergeService : IMergeService
     {
         private readonly IEquityHolderRepository equityHolderRepository;
         private readonly IAwardRepository awardRepository;

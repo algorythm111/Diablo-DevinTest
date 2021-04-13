@@ -7,8 +7,8 @@
 
         protected override string GetValue(params string[] parameters)
         {
-            var value = Context.SeedCapitalIssuance.Value.PrincipalIssued.ToString();
-            return value;
+            var value = Context.SeedCapitalIssuance.Value.PrincipalIssued;
+            return FormatNumber(value);
         }
     }
 }

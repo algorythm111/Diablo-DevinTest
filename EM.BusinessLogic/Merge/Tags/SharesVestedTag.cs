@@ -1,13 +1,37 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Awards;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class SharesVestedTag : MergeTag
     {
         public SharesVestedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public decimal? GetSharesVested()
+        {
+            var award = Context.Award.Value;
+
+            if (award is IStockOption stockOption)
+            {
+                return stockOption.SharesVested;
+            }
+            if (award is IRestrictedAward restrictedAward)
+            {
+                return restrictedAward.SharesVested;
+            }
+
+            return null;
+        }
+
         protected override string GetValue(params string[] parameters)
         {
-            return Context.StockOption.Value.SharesVested.ToString();
+            decimal? sharesVested = GetSharesVested();
+            if (sharesVested.HasValue)
+            {
+                return FormatNumber(sharesVested.Value);
+            }
+
+            return null;
         }
     }
 }
