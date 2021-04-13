@@ -983,6 +983,7 @@
     <Compile Include="Securities\Enums\DividendPayout.cs" />
     <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
     <Compile Include="Interfaces\Services\INotificationService.cs" />
+    <Compile Include="Interfaces\Services\IMergeService.cs" />
     <Compile Include="Services\MergeService.cs" />
     <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Transactions\Queries\SeedCapitalIssuanceQuery.cs" />

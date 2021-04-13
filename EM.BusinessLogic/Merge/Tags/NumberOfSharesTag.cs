@@ -6,9 +6,15 @@ namespace EM.BusinessLogic.Merge.Tags
         public NumberOfSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public decimal GetSharesIssued()
+        {
+            return Context.SecurityTransaction.Value.SharesIssued;
+        }
+
         protected override string GetValue(params string[] parameters)
         {
-            return Context.SecurityTransaction.Value.SharesIssued.ToString();
+            var shares = GetSharesIssued();
+            return FormatNumber(shares);
         }
     }
 }

@@ -2,13 +2,24 @@
 {
     public class SharesGrantedWordsTag : MergeTag
     {
+        private readonly SharesGrantedTag sharesGrantedTag;
+
         public SharesGrantedWordsTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+            : base(mergeContext)
+        {
+            sharesGrantedTag = new SharesGrantedTag(Context);
+        }
 
         protected override string GetValue(params string[] parameters)
         {
-            decimal value = Context.StockOption.Value.SharesGranted;
-            return new ToWordsConverter().Convert(value);
+            decimal? value = sharesGrantedTag.GetSharesGranted();
+
+            if (value.HasValue)
+            {
+                return new ToWordsConverter().Convert(value.Value);
+            }
+
+            return null;
         }
     }
 }
