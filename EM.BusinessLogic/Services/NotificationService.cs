@@ -22,14 +22,14 @@ namespace EM.BusinessLogic.Services
         private readonly ISchemaPropertiesRepository schemaPropertiesRepository;
         private readonly INotificationRepository notificationRepository;
         private readonly IPartnerIntegrationRepository partnerIntegrationRepository;
-        private readonly MergeService mergeService;
+        private readonly IMergeService mergeService;
 
         public NotificationService(
             ILogger<NotificationService> logger,
             INotificationRepository notificationRepository,
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository,
-            MergeService mergeService
+            IMergeService mergeService
             )
         {
             this.logger = logger;
