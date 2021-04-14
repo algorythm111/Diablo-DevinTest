@@ -5,37 +5,40 @@ namespace EM.BusinessLogic.Merge
 {
     public class MergeService : IMergeService
     {
-        private readonly IEquityHolderRepository equityHolderRepository;
         private readonly IAwardRepository awardRepository;
-        private readonly IPartnerIntegrationRepository partnerIntegrationRepository;
-        private readonly ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
-        private readonly ITransactionRepository transactionRepository;
-        private readonly ITokenStoreRepository tokenStoreRepository;
-        private readonly IDocumentManagementService documentManagementService;
         private readonly ICompanyContactService companyContactService;
         private readonly ICompanyRepository companyRepository;
+        private readonly IDocumentManagementService documentManagementService;
+        private readonly IEquityHolderRepository equityHolderRepository;
+        private readonly ILookupRepository lookupRepository;
+        private readonly IPartnerIntegrationRepository partnerIntegrationRepository;
+        private readonly ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
+        private readonly ITokenStoreRepository tokenStoreRepository;
+        private readonly ITransactionRepository transactionRepository;
 
         public MergeService(
-            IEquityHolderRepository equityHolderRepository,
             IAwardRepository awardRepository,
+            ICompanyContactService companyContactService,
+            ICompanyRepository companyRepository,
+            IDocumentManagementService documentManagementService,
+            IEquityHolderRepository equityHolderRepository,
+            ILookupRepository lookupRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository,
             ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
-            ITransactionRepository transactionRepository,
             ITokenStoreRepository tokenStoreRepository,
-            IDocumentManagementService documentManagementService,
-            ICompanyContactService companyContactService,
-            ICompanyRepository companyRepository
+            ITransactionRepository transactionRepository
             )
         {
-            this.equityHolderRepository = equityHolderRepository;
             this.awardRepository = awardRepository;
-            this.partnerIntegrationRepository = partnerIntegrationRepository;
-            this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
-            this.transactionRepository = transactionRepository;
-            this.tokenStoreRepository = tokenStoreRepository;
-            this.documentManagementService = documentManagementService;
             this.companyContactService = companyContactService;
             this.companyRepository = companyRepository;
+            this.documentManagementService = documentManagementService;
+            this.equityHolderRepository = equityHolderRepository;
+            this.lookupRepository = lookupRepository;
+            this.partnerIntegrationRepository = partnerIntegrationRepository;
+            this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
+            this.tokenStoreRepository = tokenStoreRepository;
+            this.transactionRepository = transactionRepository;
         }
 
         public MergeContext CreateMergeContext()
@@ -46,15 +49,16 @@ namespace EM.BusinessLogic.Merge
         public MergeContext CreateMergeContext(MergeContextParams mergeContextParams)
         {
             return new MergeContext(mergeContextParams)
-                .Using(equityHolderRepository)
                 .Using(awardRepository)
-                .Using(seedCapitalTransactionRepository)
-                .Using(partnerIntegrationRepository)
-                .Using(transactionRepository)
-                .Using(tokenStoreRepository)
-                .Using(documentManagementService)
                 .Using(companyContactService)
-                .Using(companyRepository);
+                .Using(companyRepository)
+                .Using(documentManagementService)
+                .Using(equityHolderRepository)
+                .Using(lookupRepository)
+                .Using(partnerIntegrationRepository)
+                .Using(seedCapitalTransactionRepository)
+                .Using(tokenStoreRepository)
+                .Using(transactionRepository);
         }
     }
 }

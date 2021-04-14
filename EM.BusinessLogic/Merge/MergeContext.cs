@@ -4,6 +4,7 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.SeedCapital;
@@ -12,6 +13,7 @@ using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace EM.BusinessLogic.Merge
@@ -32,6 +34,7 @@ namespace EM.BusinessLogic.Merge
         public Lazy<EnvelopeDetailDTO> DocumentEnvelope { get; private set; }
         public Lazy<List<EnvelopeRecipientDTO>> DocumentEnvelopeRecipients { get; private set; }
         public Lazy<Dictionary<string, string>> PartnerDictionary { get; private set; }
+        public Lazy<string> CurrencySymbol { get; private set; }
 
         public ITokenStoreRepository TokenStoreRepository { get; private set; }
 
@@ -41,6 +44,7 @@ namespace EM.BusinessLogic.Merge
         private ISeedCapitalTransactionRepository seedCapitalTransactionRepository;
         private IPartnerIntegrationRepository partnerIntegrationRepository;
         private ITransactionRepository transactionRepository;
+        private ILookupRepository lookupRepository;
 
         private IDocumentManagementService documentManagementService;
         private ICompanyContactService companyContactService;
@@ -65,6 +69,7 @@ namespace EM.BusinessLogic.Merge
             SeedCapitalIssuance = new Lazy<SeedCapitalIssuance>(GetSeedCapitalIssuance);
             StockOption = new Lazy<IStockOption>(GetStockOption);
             VestingTemplate = new Lazy<VestingTemplate>(GetVestingTemplate);
+            CurrencySymbol = new Lazy<string>(GetCurrencySymbol);
         }
 
         public IList<MergeTag> CustomTags => new List<MergeTag>(contextParams.MergeTags);
@@ -197,6 +202,12 @@ namespace EM.BusinessLogic.Merge
         public MergeContext Using(ICompanyRepository companyRepository)
         {
             this.companyRepository = companyRepository;
+            return this;
+        }
+
+        public MergeContext Using(ILookupRepository lookupRepository)
+        {
+            this.lookupRepository = lookupRepository;
             return this;
         }
 
@@ -407,6 +418,20 @@ namespace EM.BusinessLogic.Merge
             var entity = companyRepository.GetCompanyById(CompanyId);
             ThrowIfNull(entity, CompanyId);
             return entity;
+        }
+
+        private string GetCurrencySymbol()
+        {
+            var entity = lookupRepository.GetLookupCategoriesByLookupId(/*(int)LookupCategory.CountryCurrency*/21, CompanyId);
+            ThrowIfNull(entity, CompanyId);
+
+            var currencySymbol = entity.LookupValues
+                .FirstOrDefault(x => x.Value == Company.Value.Currency)
+                ?.Description
+                ?.Split('|')
+                ?.FirstOrDefault();
+
+            return string.IsNullOrWhiteSpace(currencySymbol) ? "$" : currencySymbol;
         }
 
         private CompanyContactDTO GetCompanyContact()

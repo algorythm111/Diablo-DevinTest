@@ -85,8 +85,12 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected string FormatCurrency(decimal value)
         {
-            // TODO format based on Company settings
-            return value.ToString("C");
+            var currencySymbol = Context.CurrencySymbol.Value;
+            int decimalCount = BitConverter.GetBytes(decimal.GetBits(value)[3])[2];
+            decimalCount = Math.Max(decimalCount, 2); // minimum 2 decimals (cents)
+            var result = $"{currencySymbol}{value.ToString("N" + decimalCount)}";
+
+            return result;
         }
 
         protected string FormatNumber(decimal number)

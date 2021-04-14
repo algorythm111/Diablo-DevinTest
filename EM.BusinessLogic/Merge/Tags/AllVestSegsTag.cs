@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
@@ -10,16 +11,21 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            var lines = Context.Award.Value.VestingSchedules.Select(x =>
+            var vestingSchedule = Context.Award.Value.VestingSchedules
+                .OrderByDescending(x => x.VestingStart)
+                .FirstOrDefault(x => x.VestingStart <= DateTime.Now);
+
+            var lines = vestingSchedule?.VestingSegments
+                .Select(x => $"{Format(x.VestDate)}\t{FormatNumber(x.Shares)}");
+
+            if (lines != null)
             {
-                var h = $"{Shares(x.Shares)} vested as of {Format(x.VestingStart)}";
-                var t = x.VestingSegments.Select(s => $"\t#{s.SegmentNumber}\t{Shares(s.Shares)}\t{Format(s.VestDate)}");
-                return h + Environment.NewLine + string.Join(Environment.NewLine, t);
-            });
+                var result = new List<string>() { "Date\t\tShares Vested" };
+                result.AddRange(lines);
+                return string.Join(Environment.NewLine, result);
+            }
 
-            return string.Join(Environment.NewLine + Environment.NewLine, lines);
+            return null;
         }
-
-        private string Shares(decimal x) => x > 1 ? $"{x} shares" : $"{x} share";
     }
 }
