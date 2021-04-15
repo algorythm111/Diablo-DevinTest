@@ -207,7 +207,7 @@ namespace EM.UI.MVC.Controllers
 
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var redirectLocation = redirectHelper.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet, ui.Data.HasInvestorViewRole, ui.Data.InvestorViewUrl);
+            var redirectLocation = redirectHelper.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet, ui.Data.HasInvestorViewRole, ui.Data.InvestorViewUrl);
             _logger.Debug("Login complete, redirecting...");
             return redirectLocation;
         }
@@ -365,7 +365,7 @@ namespace EM.UI.MVC.Controllers
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
+            var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
             _logger.Warning("profile selection complete ...");
 
             if (noRedirect && redirectLocation is RedirectResult redirect)

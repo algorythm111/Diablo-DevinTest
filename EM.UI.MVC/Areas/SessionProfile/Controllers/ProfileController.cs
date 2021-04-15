@@ -71,7 +71,7 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
                     if (ui.Data.IsEmployeeOnly || ui.Data.IsSSOEnabled)
                     {
                         var redirector = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-                        var redirect = redirector.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles);
+                        var redirect = redirector.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles);
                         return redirect;
                     }
 

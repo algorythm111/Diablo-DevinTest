@@ -28,7 +28,8 @@ namespace EM.UI.MVC.Helpers
         [Transaction]
         public ActionResult DetermineRedirect(bool isEmployeeOnly, 
             bool useLegacyPortal, 
-            HttpRequestBase request, 
+            HttpRequestBase request,
+            int sessionId,
             bool isSSO, 
             bool hasMultipleRoles, 
             bool hasMultipleCompanies = false, 
@@ -59,7 +60,7 @@ namespace EM.UI.MVC.Helpers
                 }
                 var newLocation = baseUri + ConfigurationManager.AppSettings["NEW_PPT_PORTAL"];
                 var newUri = new Uri(newLocation);
-                var actualNewUrl = newUri.AbsolutePath + "?suid=" + suid;
+                var actualNewUrl = $"{newUri.AbsolutePath}?sessionid={sessionId}";
                 return new RedirectResult(actualNewUrl);
             }
 
@@ -97,7 +98,14 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public ActionResult DetermineEmRedirect(bool isEmployeeOnly, bool useLegacyPortal, HttpRequestBase request, bool isSso, bool hasMultipleRoles, bool hasMultipleCompanies = false, bool useNewLook = false)
+        public ActionResult DetermineEmRedirect(bool isEmployeeOnly, 
+            bool useLegacyPortal, 
+            HttpRequestBase request,
+            int sessionId,
+            bool isSso, 
+            bool hasMultipleRoles, 
+            bool hasMultipleCompanies = false, 
+            bool useNewLook = false)
         {
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
@@ -121,7 +129,7 @@ namespace EM.UI.MVC.Helpers
                 }
                 var newLocation = baseUri + ConfigurationManager.AppSettings["NEW_PPT_PORTAL"];
                 var newUri = new Uri(newLocation);
-                var actualNewUrl = newUri.AbsolutePath + "?suid=" + suid;
+                var actualNewUrl = $"{newUri.AbsolutePath}?sessionid={sessionId}";
                 return new RedirectResult(actualNewUrl);
             }
 
