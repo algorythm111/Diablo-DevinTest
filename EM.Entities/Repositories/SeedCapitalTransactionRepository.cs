@@ -692,6 +692,10 @@ namespace EM.Entities.Repositories
             if (security.InterestRateVariesOverTime && entity.InterestRates != null && entity.InterestRates.Any()) {
                 security.InterestRates.AddRange(entity.InterestRates.Select(Map));
             }
+            if(security.SecurityType.Equals(SecurityType.ConvertibleDebt) && entity.InterestRateSchedules != null && entity.InterestRateSchedules.Any())
+            {
+                security.InterestRateSchedules.AddRange(entity.InterestRateSchedules.Select(Map));
+            }
 
             return security;
         }
@@ -718,6 +722,24 @@ namespace EM.Entities.Repositories
                        SecurityId = entity.SecurityId.ToInt(),
                        To = entity.To.Date
                    };
+        }
+
+        [Trace]
+        private static InterestRateSchedule Map(EMS_INTEREST_RATE_SCHEDULE entity)
+        {
+            if (entity == null)
+            {
+                return null;
+            }
+
+            return new InterestRateSchedule
+            {
+                InterestRateScheduleId = entity.InterestRateScheduleId,
+                StartDate = entity.StartDate,
+                ExpirationDate = entity.ExpirationDate,
+                InterestRate = entity.InterestRate,
+                SecurityId = entity.SecurityId.ToInt()
+            };
         }
 
         [Trace]

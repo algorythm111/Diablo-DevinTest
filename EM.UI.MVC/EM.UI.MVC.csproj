@@ -436,6 +436,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.rsDocuments.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.seedcapital.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />

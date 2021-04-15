@@ -9,6 +9,7 @@ namespace EM.DTO.Securities
         {
             CurrentAuthorizedShares = null;
             InterestRates = new List<InterestRateDto>();
+            InterestRateSchedules = new List<InterestRateScheduleDto>();
         }
 
         public string AccrualDays { get; set; }
@@ -56,6 +57,7 @@ namespace EM.DTO.Securities
         public string InterestPaymentMethod { get; set; }
         public decimal? InterestRate { get; set; }
         public List<InterestRateDto> InterestRates { get; }
+        public List<InterestRateScheduleDto> InterestRateSchedules { get; }
         public bool InterestRateVariesOverTime { get; set; }
         public decimal MaxAuthorizedPrincipal { get; set; }
         public decimal? PostMoneyValuation { get; set; }

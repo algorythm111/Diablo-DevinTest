@@ -326,6 +326,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
 
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
