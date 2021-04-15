@@ -764,6 +764,7 @@ namespace EM.Entities
         public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
+        public DbSet<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
         public DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         #endregion
@@ -1488,6 +1489,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PROPOSED_SEEDCAPITAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
+            modelBuilder.Configurations.Add(new EMS_INTEREST_RATE_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_PAYMENT_Configuration());
             #endregion

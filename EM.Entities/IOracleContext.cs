@@ -501,6 +501,7 @@ namespace EM.Entities
         DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
+        DbSet<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
 
