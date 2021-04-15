@@ -881,6 +881,7 @@ namespace EM.Services.Controllers
             var user = _userRepo.FindUserSessionFullDetailBySUID(SessionVars.SUID);
             if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
             var dto = Mapper.Map<UserSessionUIDetailDTO>(user);
+            dto.SessionID = SessionVars.SessionID;
             dto.IsEmployeeOnly = _userRepo.CheckEmployeeOnlyRole(SessionVars.UserID);
             dto.IsUXFlagSet = SessionVars.AdvisorCompanyId > 0
                 ? _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.AdvisorCompanyId)

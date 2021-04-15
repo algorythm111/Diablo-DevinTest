@@ -405,7 +405,7 @@
             promise.then(acctUi => {
                 let url;
                 if (!acctUi.useLegacyParticipantPortal) {
-                    url = '/sys/ParticipantPortal2?suid=' + acctUi.suid;
+                    url = `/sys/ParticipantPortal2?sessionid=${acctUi.sessionID}`;
                     $window.location.href = url;
                 } else {
                     url = '/sys/participant/default.aspx?suid=' + acctUi.suid;
