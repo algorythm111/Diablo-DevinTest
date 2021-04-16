@@ -143,7 +143,9 @@
         }
 
         deletePlan() {
-            this.$confirm({ text: 'Deleting a Plan is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?' }, { size: 'sm' })
+            (this.selectedPlans.filter(item => !item.isProposed).length > 0 ? 
+                this.$confirm({ text: 'Deleting a Plan is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?' }, { size: 'sm' }) :
+                    this.$confirm({ text: 'Deleting a Proposed Plan is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?' }, { size: 'sm' }))
             .then(() => this.onConfirmDeleting());
         }
 

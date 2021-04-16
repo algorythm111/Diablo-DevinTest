@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.TokenStore;
-using EM.BusinessLogic.TokenStore.Enums;
 using System;
 using System.Collections.Generic;
 
@@ -19,5 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         //bool TokenExists(string tokenValue);
         //bool TryGetTokenValidity(string tokenValue, out TokenValidity tokenValidity);
         void UseToken(decimal tokenId);
+        void RelateToken(decimal queueId, int tokenId);
     }
 }

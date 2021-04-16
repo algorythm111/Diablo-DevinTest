@@ -89,6 +89,7 @@ declare namespace settings.securities {
         interestPaymentMethod: any; //InterestPaymentMethodType;
         interestRate?: number;
         interestRates: any[]; // InterestRate[];
+        interestRateSchedules: any[];
         interestRateVariesOverTime: boolean;
         maxAuthorizedPrincipal: number;
         postMoneyValuation?: number;

@@ -41,6 +41,8 @@ namespace EM.BusinessLogic.ESPP
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public int EquityholderId { get; set; }
+        public decimal? PrevCarryForward { get; set; }
+        public decimal? CurrentContribUsed { get; set; }
         //public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepository, int companyId, int userId, int isTrial)
         //{
         //    var validationResult = Validate(validationRepository);

@@ -17,15 +17,29 @@
         me.planProvisionSection = { open: true };
         me.brokerSettings = { open: true };
         me.grantCodesSection = { open: true };
+        me.connectorKeyValuesSection = { open: true };
+
         me.toggleAllText = "Collapse All";
         me.toggleAll = function () {
             if (me.toggleAllText === "Collapse All") {
-                me.profileSection.open = me.olgaSection.open = me.rsDefaultsSection.open =
-                me.pricingDetailsSection.open = me.planProvisionSection.open = me.brokerSettings.open = false;
+                me.profileSection.open =
+                    me.olgaSection.open =
+                    me.rsDefaultsSection.open =
+                    me.pricingDetailsSection.open =
+                    me.planProvisionSection.open =
+                me.brokerSettings.open =
+                me.grantCodesSection.open =
+                me.connectorKeyValuesSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
-                me.profileSection.open = me.olgaSection.open = me.rsDefaultsSection.open =
-                me.pricingDetailsSection.open = me.planProvisionSection.open =  me.brokerSettings.open = true;
+                me.profileSection.open =
+                    me.olgaSection.open =
+                    me.rsDefaultsSection.open =
+                    me.pricingDetailsSection.open =
+                    me.planProvisionSection.open =
+                    me.brokerSettings.open =
+                    me.grantCodesSection.open =
+                    me.connectorKeyValuesSection.open = true;
                 me.toggleAllText = "Collapse All";
             }
         }
@@ -208,7 +222,5 @@
         me.htmlToPlaintext = function (text) {
             return text && text !== "null" ? String(text).replace(/<[^>]+>/gm, '') : '';
         }
-
     }
-
 })();

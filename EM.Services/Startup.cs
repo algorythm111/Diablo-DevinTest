@@ -91,6 +91,7 @@ using EM.Imports.LSSales.DataAccess;
 using EM.Imports.LSSales.Services;
 using EM.Imports.LSSales.DataAccess.Interfaces;
 using EM.Imports.LSSales.Services.Interfaces;
+using EM.BusinessLogic.Merge;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -199,7 +200,7 @@ namespace EM.Services
                     // Default timezone: UTC
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
-                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
                     //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
                     //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
@@ -285,7 +286,6 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            #region database mappings
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -350,6 +350,7 @@ namespace EM.Services
             collection.AddScoped<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
+            collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
@@ -414,12 +415,14 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
-            #endregion
+            collection.AddScoped<IMergeService, MergeService>();
+
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();

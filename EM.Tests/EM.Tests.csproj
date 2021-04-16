@@ -201,6 +201,10 @@
     <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.2.9.0\lib\net46\Serilog.dll</HintPath>
     </Reference>
+    <Reference Include="Syncfusion.DocIO.Base, Version=13.4450.0.53, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\EM.BusinessLogic\Libs\Syncfusion.DocIO.Base.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.AppContext, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.AppContext.4.3.0\lib\net463\System.AppContext.dll</HintPath>
@@ -427,6 +431,7 @@
     <Compile Include="BusinessLogicTests\Imports\LsSalesImportTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
@@ -546,6 +551,7 @@
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="OracleContextTestingExtensions.cs" />
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
@@ -573,7 +579,7 @@
     <Compile Include="MVCControllerTests\BaseControllerTests.cs" />
     <Compile Include="RepositoryTests\AccountingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AuditTableRepositoryTests.cs" />
-    <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
+    <Compile Include="BusinessLogicTests\Merge\MergeIntegrationTests.cs" />
     <Compile Include="RepositoryTests\ConnectorRepositoryTests.cs" />
     <Compile Include="RepositoryTests\BrokerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CommunicationRepositoryTests.cs" />

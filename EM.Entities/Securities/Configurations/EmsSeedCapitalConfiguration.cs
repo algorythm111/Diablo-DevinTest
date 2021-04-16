@@ -76,6 +76,9 @@ namespace EM.Entities.Securities.Configurations
             HasMany(s => s.InterestRates)
                 .WithRequired(r => r.SeedCapital)
                 .HasForeignKey(r => r.SecurityId);
+            HasMany(s => s.InterestRateSchedules)
+                .WithRequired(r => r.SeedCapital)
+                .HasForeignKey(r => r.SecurityId);
             HasRequired(s => s.SecurityType)
                 .WithMany()
                 .HasForeignKey(s => s.SecurityTypeId);

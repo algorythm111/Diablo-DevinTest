@@ -407,6 +407,10 @@ namespace EM.Entities
         public DbSet<EMS_FVO_FROM_AWARDS_FILE> EMS_FVO_FROM_AWARDS_FILES { get; set; }
         public DbSet<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENTS { get; set; }
         public DbSet<EMS_AWARD_GRANT_CODE> EMS_AWARD_GRANT_CODES { get; set; }
+        public DbSet<EMS_CONNECTOR_KEYNAME> EMS_CONNECTOR_KEYNAMES { get; set; }
+        public DbSet<EMS_CONNECTOR_KEY> EMS_CONNECTOR_KEYS { get; set; }
+        public DbSet<EMS_CONNECTOR_AWARD_PROP> EMS_CONNECTOR_AWARD_PROPS { get; set; }
+        public DbSet<EMS_CONNECTOR_GRANT_PROP> EMS_CONNECTOR_GRANT_PROPS { get; set; }
         public DbSet<EMS_AWARD_LABEL> EMS_AWARD_LABELS { get; set; }
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
@@ -760,6 +764,7 @@ namespace EM.Entities
         public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
+        public DbSet<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
         public DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         #endregion
@@ -1061,6 +1066,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_INTERFACE_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_RELATIONSHIP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_KEYNAME_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_KEY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_AWARD_PROP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_GRANT_PROP_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_CONTROL_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_TABLE_Configuration());
             #endregion
@@ -1480,6 +1489,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PROPOSED_SEEDCAPITAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
+            modelBuilder.Configurations.Add(new EMS_INTEREST_RATE_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_PAYMENT_Configuration());
             #endregion

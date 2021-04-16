@@ -67,9 +67,9 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void ProcessNotificationQueueItemAsyncTest()
+        public async void ProcessNotificationQueueItemAsyncTest()
         {
-            NotificationRepository.ProcessNotificationQueueItemsAsync(new List<decimal>() { 1 });
+            await NotificationService.ProcessNotificationQueueItemsAsync(new List<int>() { 1 });
         }
 
         [Fact(Skip = "Ignore")]
@@ -140,7 +140,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void ProcessNotificationQueueItemsTest()
         {
-            NotificationRepository.ProcessNotificationQueueItems();
+            NotificationBackgroundJobs.ProcessNotificationQueueItems();
         }
 
         [Fact(Skip = "Ignore")]
@@ -174,7 +174,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
-            NotificationRepository.ProcessNotificationQueueItems();
+            NotificationBackgroundJobs.ProcessNotificationQueueItems();
         }
 
         [Fact]
@@ -189,7 +189,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
-            NotificationRepository.ProcessNotificationQueueItems();
+            NotificationBackgroundJobs.ProcessNotificationQueueItems();
         }
     }
 }

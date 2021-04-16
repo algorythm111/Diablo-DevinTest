@@ -13,6 +13,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
@@ -561,6 +562,9 @@ namespace EM.Entities.Repositories
             await DeleteVariableInterestRatesAsync(entity, token);
             await CreateVariableInterestRatesAsync(entity, seedCapital, token);
 
+            await DeleteInterestRateSchedulesAsync(entity, token);
+            await CreateInterestRateSchedulesAsync(entity, seedCapital, token);
+
             int companyRepId, employeeRepId;
             GetCompanyAndEmployeeRepIds(seedCapital, userId, roleId, equityHolderId, out companyRepId,
                 out employeeRepId);
@@ -630,8 +634,8 @@ namespace EM.Entities.Repositories
         private IQueryable<EmsSeedCapital> BaseSeedCapitalQuery(int companyId, int? securityId, bool readOnly = true)
         {
             var query = readOnly
-                ? context.SeedCapital.Include(d => d.InterestRates).Include(s => s.SecurityType).AsNoTracking()
-                : context.SeedCapital.Include(d => d.InterestRates).Include(s => s.SecurityType).AsQueryable();
+                ? context.SeedCapital.Include(d => d.InterestRates).Include(r => r.InterestRateSchedules).Include(s => s.SecurityType).AsNoTracking()
+                : context.SeedCapital.Include(d => d.InterestRates).Include(r => r.InterestRateSchedules).Include(s => s.SecurityType).AsQueryable();
 
             return query.Where(s => (!securityId.HasValue || s.Id == securityId.Value) &&
                                     s.CompanyId == companyId);
@@ -692,6 +696,21 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private async Task CreateInterestRateSchedulesAsync(EmsSeedCapital entity, SeedCapital security,
+            CancellationToken token)
+        {
+            if (security.SecurityType.Equals(SecurityType.ConvertibleDebt))
+            {
+                foreach (var rate in security.InterestRateSchedules)
+                {
+                    var interestRateScheduleEntity = MapObjectToEntity(rate);
+                    interestRateScheduleEntity.InterestRateScheduleId = await GetNewInterestRateScheduleKeyAsync(context, token);
+                    entity.InterestRateSchedules.Add(interestRateScheduleEntity);
+                }
+            }
+        }
+
+        [Trace]
         private async Task DeleteVariableInterestRatesAsync(EmsSeedCapital entity, CancellationToken token)
         {
             var rates = await context.VariableInterestRates.Where(r => r.SecurityId == entity.Id)
@@ -699,6 +718,17 @@ namespace EM.Entities.Repositories
             foreach (var rate in rates)
             {
                 context.VariableInterestRates.Remove(rate);
+            }
+        }
+
+        [Trace]
+        private async Task DeleteInterestRateSchedulesAsync(EmsSeedCapital entity, CancellationToken token)
+        {
+            var interestRateSchedules = await context.InterestRateSchedules.Where(r => r.SecurityId == entity.Id)
+                                     .ToListAsync(token);
+            foreach (var interestRateSchedule in interestRateSchedules)
+            {
+                context.InterestRateSchedules.Remove(interestRateSchedule);
             }
         }
 
@@ -826,6 +856,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private static Task<int> GetNewInterestRateScheduleKeyAsync(IOracleContext context, CancellationToken token)
+        {
+            const string commandText = "SELECT SEQ_EMS_INTEREST_RATE_SCHEDULE.NextVal FROM DUAL";
+            return context.Database.SqlQuery<long>(commandText).FirstOrDefaultAsync(token)
+                .ContinueWith(task => Convert.ToInt32(task.Result), token);
+        }
+
+        [Trace]
         private static RoleEnum GetRole(int roleId)
         {
             try
@@ -895,6 +933,10 @@ namespace EM.Entities.Repositories
             if (seedCapital.InterestRateVariesOverTime)
             {
                 seedCapital.InterestRates.AddRange(entity.InterestRates.Select(MapEntityToObject));
+            }
+            if (seedCapital.SecurityType.Equals(SecurityType.ConvertibleDebt))
+            {
+                seedCapital.InterestRateSchedules.AddRange(entity.InterestRateSchedules.Select(MapEntityToObject));
             }
 
             return seedCapital;
@@ -1000,6 +1042,32 @@ namespace EM.Entities.Repositories
                 Rate = rate.Rate,
                 SecurityId = rate.SecurityId,
                 To = rate.To.Date
+            };
+        }
+
+        [Trace]
+        private static InterestRateSchedule MapEntityToObject(EMS_INTEREST_RATE_SCHEDULE entity)
+        {
+            return new InterestRateSchedule
+            {
+                InterestRateScheduleId = entity.InterestRateScheduleId,
+                StartDate = entity.StartDate,
+                ExpirationDate = entity.ExpirationDate,
+                InterestRate = entity.InterestRate,
+                SecurityId = entity.SecurityId.ToInt()
+            };
+        }
+
+        [Trace]
+        private static EMS_INTEREST_RATE_SCHEDULE MapObjectToEntity(InterestRateSchedule interestRateSchedule)
+        {
+            return new EMS_INTEREST_RATE_SCHEDULE
+            {
+                InterestRateScheduleId = interestRateSchedule.InterestRateScheduleId,
+                StartDate = interestRateSchedule.StartDate,
+                ExpirationDate = interestRateSchedule.ExpirationDate,
+                InterestRate = interestRateSchedule.InterestRate,
+                SecurityId = interestRateSchedule.SecurityId
             };
         }
 

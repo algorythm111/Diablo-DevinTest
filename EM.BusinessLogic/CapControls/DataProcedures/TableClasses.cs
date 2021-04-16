@@ -1785,6 +1785,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 	}
+
 	public class SeriesIssueTable
 	{
 		public string IssueID { get; set; }
@@ -1803,6 +1804,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool? IsPlaceholder { get; set; }
 		public string ExternalKey { get; set; }
 		public bool IsLeadInvestor { get; set; }
+		public string AwardType { get; set; }
 		public SeriesIssueTable Clone()
 		{
 			return new SeriesIssueTable()
@@ -1822,7 +1824,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IssueGUID = this.IssueGUID,
 				IsPlaceholder = this.IsPlaceholder,
 				ExternalKey = this.ExternalKey,
-				IsLeadInvestor = this.IsLeadInvestor
+				IsLeadInvestor = this.IsLeadInvestor,
+				AwardType = this.AwardType
 			};
 		}
 		public static SeriesIssueTable FromDataRow(DataRow row)
@@ -1844,7 +1847,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IssueGUID = DataAccess.IfDbNull<Guid>(row["issueGUID"]),
 				IsPlaceholder = DataAccess.IfDbNull<bool?>(row["isPlaceholder"]),
 				ExternalKey = DataAccess.IfDbNull<string>(row["ExternalKey"]),
-				IsLeadInvestor = DataAccess.IfDbNull<bool>(row["isLeadInvestor"])
+				IsLeadInvestor = DataAccess.IfDbNull<bool>(row["isLeadInvestor"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<SeriesIssueTable> FromDataTable(DataTable table)
@@ -1870,7 +1874,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("isPlaceholder", typeof(bool));
 			table.Columns.Add("ExternalKey", typeof(string));
 			table.Columns.Add("isLeadInvestor", typeof(bool));
-			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor));
+			table.Columns.Add("awardType", typeof(string));
+			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor, l.AwardType));
 			return table;
 		}
 		public override string ToString()
@@ -1881,7 +1886,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			string format = Utility.BuildFormatString(16, d12List);
 			return string.Format(format,
 				IssueID, SecuritySeriesID, AffiliateID, UnitsIssued, ClientProvidedID, OriginalIssueDate, CancellationDate, SeriesIssueStatusID,
-				AttachmentGroupID, VestStartDate, DaysAfterTermination, VestAccelerationPercent, IssueGUID.ToTestGuid(IssueID), IsPlaceholder, ExternalKey, IsLeadInvestor);
+				AttachmentGroupID, VestStartDate, DaysAfterTermination, VestAccelerationPercent, IssueGUID.ToTestGuid(IssueID), IsPlaceholder, 
+				ExternalKey, IsLeadInvestor, AwardType);
 		}
 	}
 	public class SeriesIssueLedgerTable

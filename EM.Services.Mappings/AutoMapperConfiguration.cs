@@ -456,6 +456,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInterestCalculationFrequencyTypeProfile());
                 config.AddProfile(new ToInterestPaymentMethodTypeProfile());
                 config.AddProfile(new ToInterestRateDtoProfile());
+                config.AddProfile(new ToInterestRateScheduleDtoProfile());
                 config.AddProfile(new ToSeedCapitalIssuanceDtoProfile());
                 config.AddProfile(new ToSeedCapitalSecurityTransactionDTOProfile());
                 config.AddProfile(new ToSeedCapitalSecurityTransactionWithOptionsDTOProfile());
@@ -834,6 +835,7 @@ namespace EM.Services.Mappings
                 // convertible securities
                 config.AddProfile(new FromSeedCapitalDtoProfile());
                 config.AddProfile(new FromInterestRateDtoProfile());
+                config.AddProfile(new FromInterestRateScheduleDtoProfile());
                 config.AddProfile(new FromSeedCapitalConversionDtoProfile());
                 config.AddProfile(new FromSeedCapitalSecurityTransactionDtoProfile());
                 config.AddProfile(new FromNewSeedCapitalPaymentsDto());

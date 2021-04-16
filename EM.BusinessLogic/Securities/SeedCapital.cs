@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Securities
         public SeedCapital()
         {
             InterestRates = new List<InterestRate>();
+            InterestRateSchedules = new List<InterestRateSchedule>();
         }
 
         public AccrualDaysType AccrualDays { get; set; }
@@ -43,6 +44,7 @@ namespace EM.BusinessLogic.Securities
         public InterestPaymentMethodType InterestPaymentMethod { get; set; }
         public decimal? InterestRate { get; set; }
         public List<InterestRate> InterestRates { get; set; }
+        public List<InterestRateSchedule> InterestRateSchedules { get; set; }
         public bool InterestRateVariesOverTime { get; set; }
         public decimal MaxAuthorizedPrincipal { get; set; }
         public decimal? PostMoneyValuation { get; set; }

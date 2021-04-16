@@ -1043,8 +1043,10 @@ namespace EM.Entities.Repositories
         [Trace]
         private void RegisterReportExecutors()
         {
-            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
-            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
+            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, true);
+            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value));
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
@@ -1056,7 +1058,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary = false, char includePIU = 'Y')
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", bool summary = false)
         {
 
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
@@ -1064,7 +1066,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("REPORTTODATE", exitDate.Date),
-                    new OracleParameter("IncludePIU", includePIU.ToString()),
+                    new OracleParameter("IncludePIU", incProfitInterest),
                     new OracleParameter("IsSummary", summary?"Y":"N"),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
 
@@ -1186,14 +1188,14 @@ namespace EM.Entities.Repositories
         public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
-            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest");
+            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             if (outcomeScenario.ReportFilterItems.Count() > 0)
                 return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
             else
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
-                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTime.Parse(exitDate), this);
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, this);
             }
         }
 

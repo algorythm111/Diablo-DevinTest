@@ -1503,7 +1503,7 @@ namespace EM.Entities.Repositories
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
                     result.RecordsChanged += context.SaveChanges();
-
+                    
                     if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                     {
                         var deleteResult = documentManagementRepository

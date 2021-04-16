@@ -1,0 +1,13 @@
+﻿namespace EM.BusinessLogic.Merge.Tags
+{
+    public class SectionTag : MergeTag
+    {
+        public SectionTag(MergeContext mergeContext)
+            : base(mergeContext) { }
+
+        protected override string GetValue(params string[] parameters)
+        {
+            return Context.EquityHolder.Value.EquityHolderCompanyInfo.Section;
+        }
+    }
+}

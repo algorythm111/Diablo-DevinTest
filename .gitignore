@@ -326,6 +326,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
 
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
@@ -367,3 +368,4 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.rsDocuments.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
+/EM.Tests/Files/MergeTags-merged.docx

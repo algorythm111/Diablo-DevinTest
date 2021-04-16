@@ -64,6 +64,12 @@
     <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
     </Reference>
+    <Reference Include="Hangfire.Core, Version=1.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.5.3\lib\net45\Hangfire.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Humanizer, Version=2.8.0.0, Culture=neutral, PublicKeyToken=979442b78dfc278e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Humanizer.Core.2.8.26\lib\netstandard2.0\Humanizer.dll</HintPath>
+    </Reference>
     <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
       <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
     </Reference>
@@ -106,6 +112,9 @@
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
     <Reference Include="Polly, Version=7.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
       <HintPath>..\packages\Polly.7.1.0\lib\netstandard2.0\Polly.dll</HintPath>
     </Reference>
@@ -136,6 +145,7 @@
     <Reference Include="StarkbankEcdsa, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b2e6337a5d77bfbc, processorArchitecture=MSIL">
       <HintPath>..\packages\starkbank-ecdsa.1.3.0\lib\net452\StarkbankEcdsa.dll</HintPath>
     </Reference>
+    <Reference Include="Syncfusion.DocIO.Base, Version=13.4450.0.53, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL" />
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -315,6 +325,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
+    <Compile Include="BackgroundJobs\INotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IOptionExerciseJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
@@ -667,12 +678,116 @@
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Merge\ToWordsConverter.cs" />
+    <Compile Include="Merge\MergeException.cs" />
+    <Compile Include="Merge\MergeToken.cs" />
+    <Compile Include="Merge\MissingEntityException.cs" />
+    <Compile Include="Merge\MissingContextException.cs" />
+    <Compile Include="Merge\MergeContext.cs" />
+    <Compile Include="Merge\MergeContextParams.cs" />
+    <Compile Include="Merge\Merger.cs" />
+    <Compile Include="Merge\Tags\MaxSharesWordsTag.cs" />
+    <Compile Include="Merge\Tags\MaxSharesTag.cs" />
+    <Compile Include="Merge\Tags\AnnualSumSegsTag.cs" />
+    <Compile Include="Merge\Tags\AllVestSegsTag.cs" />
+    <Compile Include="Merge\Tags\SharesExercisedTag.cs" />
+    <Compile Include="Merge\Tags\SharesVestedTag.cs" />
+    <Compile Include="Merge\Tags\SharesUnvestedTag.cs" />
+    <Compile Include="Merge\Tags\TotalCostTag.cs" />
+    <Compile Include="Merge\Tags\FmvAtExerciseTag.cs" />
+    <Compile Include="Merge\Tags\ExerciseDateTag.cs" />
+    <Compile Include="Merge\Tags\GrantCommentTag.cs" />
+    <Compile Include="Merge\Tags\HostCountryTag.cs" />
+    <Compile Include="Merge\Tags\HomeCountryTag.cs" />
+    <Compile Include="Merge\Tags\RegisteredNameTag.cs" />
+    <Compile Include="Merge\Tags\VestingTemplateDescTag.cs" />
+    <Compile Include="Merge\Tags\WorkCountryTag.cs" />
+    <Compile Include="Merge\Tags\WorkCountryCodeTag.cs" />
+    <Compile Include="Merge\Tags\WorkPostalCodeTag.cs" />
+    <Compile Include="Merge\Tags\WorkStateTag.cs" />
+    <Compile Include="Merge\Tags\WorkDistrictTag.cs" />
+    <Compile Include="Merge\Tags\WorkAddressLineTag.cs" />
+    <Compile Include="Merge\Tags\WorkCityTag.cs" />
+    <Compile Include="Merge\Tags\IssuerCorporationTag.cs" />
+    <Compile Include="Merge\Tags\CompanyTaxIdTag.cs" />
+    <Compile Include="Merge\Tags\NumberOfSharesWordsTag.cs" />
+    <Compile Include="Merge\Tags\NumberOfSharesTag.cs" />
+    <Compile Include="Merge\Tags\IssueDateTag.cs" />
+    <Compile Include="Merge\Tags\CountryCodeTag.cs" />
+    <Compile Include="Merge\Tags\CurrentDateTag.cs" />
+    <Compile Include="Merge\Tags\RelationshipTag.cs" />
+    <Compile Include="Merge\Tags\SectionTag.cs" />
+    <Compile Include="Merge\Tags\CertificateNumberTag.cs" />
+    <Compile Include="Merge\Tags\SecurityNameTag.cs" />
+    <Compile Include="Merge\Tags\SubsidiaryTag.cs" />
+    <Compile Include="Merge\Tags\DepartmentTag.cs" />
+    <Compile Include="Merge\Tags\TaxIdTag.cs" />
+    <Compile Include="Merge\Tags\TransferAgentAccountNumberTag.cs" />
+    <Compile Include="Merge\Tags\TitleTag.cs" />
+    <Compile Include="Merge\Tags\BranchTag.cs" />
+    <Compile Include="Merge\Tags\DummyTag.cs" />
+    <Compile Include="Merge\Tags\AddressLineTag.cs" />
+    <Compile Include="Merge\Tags\AddressTag.cs" />
+    <Compile Include="Merge\Tags\CopyrightYearTag.cs" />
+    <Compile Include="Merge\Tags\CityTag.cs" />
+    <Compile Include="Merge\Tags\CompanyNameTag.cs" />
+    <Compile Include="Merge\Tags\CountryTag.cs" />
+    <Compile Include="Merge\Tags\CusipTag.cs" />
+    <Compile Include="Merge\Tags\DateOfBirthTag.cs" />
+    <Compile Include="Merge\Tags\DigitTokenTag.cs" />
+    <Compile Include="Merge\Tags\DisplayNameTag.cs" />
+    <Compile Include="Merge\Tags\DistrictTag.cs" />
+    <Compile Include="Merge\Tags\EmailAddressTag.cs" />
+    <Compile Include="Merge\Tags\EnvelopeCodeTag.cs" />
+    <Compile Include="Merge\Tags\EquityHolderCodeTag.cs" />
+    <Compile Include="Merge\Tags\FaxTag.cs" />
+    <Compile Include="Merge\Tags\FirstNameTag.cs" />
+    <Compile Include="Merge\Tags\FixTickerSymbolTag.cs" />
+    <Compile Include="Merge\Tags\FullNameAndAddressTag.cs" />
+    <Compile Include="Merge\Tags\GrantActionSetupTag.cs" />
+    <Compile Include="Merge\Tags\GrantCodeTag.cs" />
+    <Compile Include="Merge\Tags\GrantDateTag.cs" />
+    <Compile Include="Merge\Tags\GrantDateWordsTag.cs" />
+    <Compile Include="Merge\Tags\GrantExpirationDateTag.cs" />
+    <Compile Include="Merge\Tags\GrantNumberTag.cs" />
+    <Compile Include="Merge\Tags\GrantPriceTag.cs" />
+    <Compile Include="Merge\Tags\GrantTypeTag.cs" />
+    <Compile Include="Merge\Tags\CachedTag.cs" />
+    <Compile Include="Merge\Tags\HexTokenTag.cs" />
+    <Compile Include="Merge\Tags\HireDateTag.cs" />
+    <Compile Include="Merge\Tags\LastNameTag.cs" />
+    <Compile Include="Merge\Tags\MarketPriceAtAwardTag.cs" />
+    <Compile Include="Merge\Tags\MarketPriceAtAwardWordsTag.cs" />
+    <Compile Include="Merge\Tags\MergeTag.cs" />
+    <Compile Include="Merge\Tags\MiddleNameTag.cs" />
+    <Compile Include="Merge\Tags\NickNameTag.cs" />
+    <Compile Include="Merge\Tags\OwnerNameTag.cs" />
+    <Compile Include="Merge\Tags\PackageDescriptionTag.cs" />
+    <Compile Include="Merge\Tags\PackageNameTag.cs" />
+    <Compile Include="Merge\Tags\PartnerTag.cs" />
+    <Compile Include="Merge\Tags\PhoneTag.cs" />
+    <Compile Include="Merge\Tags\PostalCodeTag.cs" />
+    <Compile Include="Merge\Tags\PrincipalIssuedTag.cs" />
+    <Compile Include="Merge\Tags\RecipientRoleTag.cs" />
+    <Compile Include="Merge\Tags\ReferenceFieldTag.cs" />
+    <Compile Include="Merge\Tags\RetirementEligibilityDateTag.cs" />
+    <Compile Include="Merge\Tags\SeedCapitalIdNumberTag.cs" />
+    <Compile Include="Merge\Tags\SeedIssueDateTag.cs" />
+    <Compile Include="Merge\Tags\SharesGrantedTag.cs" />
+    <Compile Include="Merge\Tags\SharesGrantedWordsTag.cs" />
+    <Compile Include="Merge\Tags\StateTag.cs" />
+    <Compile Include="Merge\Tags\StockOptionPlanNameTag.cs" />
+    <Compile Include="Merge\Tags\UserCodeTag.cs" />
+    <Compile Include="Merge\Tags\VestingTemplateNameTag.cs" />
+    <Compile Include="Merge\Tags\VestingStartDateTag.cs" />
     <Compile Include="Migrations\MigratedDataType.cs" />
     <Compile Include="Migrations\MigrationScheduleType.cs" />
     <Compile Include="Migrations\MigrationStatus.cs" />
     <Compile Include="Migrations\MigrationType.cs" />
     <Compile Include="NetSuite\CertificateLoader.cs" />
     <Compile Include="NetSuite\SAMLHelper.cs" />
+    <Compile Include="Notifications\Configuration.cs" />
+    <Compile Include="Notifications\EntityData.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
@@ -867,6 +982,11 @@
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Securities\Enums\DividendPayout.cs" />
     <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
+    <Compile Include="Interfaces\Services\INotificationService.cs" />
+    <Compile Include="Securities\InterestRateSchedule.cs" />
+    <Compile Include="Interfaces\Services\IMergeService.cs" />
+    <Compile Include="Services\MergeService.cs" />
+    <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Transactions\Queries\SeedCapitalIssuanceQuery.cs" />
     <Compile Include="Securities\SecuritySchedule.cs" />
     <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />
@@ -1096,7 +1216,6 @@
     <Compile Include="Lookup\Validation\LookupExchangeRateChangesValidator.cs" />
     <Compile Include="Menus\MenuItem.cs" />
     <Compile Include="Menus\MenuSearchResult.cs" />
-    <Compile Include="Notifications\EmailTemplate.cs" />
     <Compile Include="Notifications\Enums\NotificationTrackingState.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueState.cs" />
     <Compile Include="Notifications\Enums\NotificationTemplateType.cs" />

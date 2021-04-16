@@ -13,5 +13,6 @@
         public bool HasMultipleCompanies { get; set; }
         public string InvestorViewUrl { get; set; }
         public bool HasInvestorViewRole { get; set; }
+        public int SessionID { get; set; }
     }
 }

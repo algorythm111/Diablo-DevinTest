@@ -2303,9 +2303,22 @@ namespace EM.Tests.EntityTests.Repositories
             IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
-            return new DocumentManagementRepository(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
-                logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService);
+            return new DocumentManagementRepository(
+                oracleContext,
+                lookUpCategoryTranslator,
+                communicationRepository,
+                equityHolderQueryFactory,
+                logger,
+                notificationEnumTranslator,
+                securityEnumTranslator,
+                documentManagementDal,
+                oracleFunctions,
+                equityHolderEnumTranslator,
+                contactInfoDal,
+                grantDal,
+                transactionDal,
+                awardEnumTranslator,
+                appMonitoringEventService);
         }
 
         private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
@@ -2324,9 +2337,22 @@ namespace EM.Tests.EntityTests.Repositories
             IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
-            return Substitute.ForPartsOf<DocumentManagementRepository>(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
-                logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService);
+            return Substitute.ForPartsOf<DocumentManagementRepository>(
+                oracleContext,
+                lookUpCategoryTranslator,
+                communicationRepository,
+                equityHolderQueryFactory,
+                logger,
+                notificationEnumTranslator,
+                securityEnumTranslator,
+                documentManagementDal,
+                oracleFunctions,
+                equityHolderEnumTranslator,
+                contactInfoDal,
+                grantDal,
+                transactionDal,
+                awardEnumTranslator,
+                appMonitoringEventService);
         }
     }
 }

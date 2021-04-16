@@ -63,6 +63,7 @@
                     && this.validationContext.rightsForm;
             },
             newVariableInterestRateForm: true,
+            newInterestRateScheduleForm: true,
             /** should the tabs stay an ugly red due to errors? */
             persistTabErrors: false,
             seedCapitalForm: true,
@@ -558,6 +559,7 @@
                 interestPaymentMethod: data.interestPaymentMethod,
                 interestRate: data.interestRate || null,
                 interestRates: [],
+                interestRateSchedules: data.interestRateSchedules,
                 interestRateVariesOverTime: data.interestRateVariesOverTime,
                 maxAuthorizedPrincipal: data.maxAuthorizedPrincipal || null,
                 postMoneyValuation: data.postMoneyValuation || null,
@@ -581,6 +583,13 @@
             if (model.interestRates.length > 0) {
                 model.interestRates = model.interestRates.sort(this.VariableInterestRate.sorter);
             }
+
+            for (let index = 0; index < model.interestRateSchedules.length; index++) {
+                model.interestRateSchedules[index].startDate = new Date(model.interestRateSchedules[index].startDate);
+                model.interestRateSchedules[index].expirationDate = new Date(model.interestRateSchedules[index].expirationDate);
+            }
+
+            model.interestRateSchedules.sort((a, b) => a.interestRateScheduleId < b.interestRateScheduleId ? -1 : a.interestRateScheduleId > b.interestRateScheduleId ? 1 : 0)
 
             return model;
         }
@@ -606,6 +615,7 @@
             model.interestCompounding = false;
             model.interestPaymentMethod = SecuritySvc.constants.interestPaymentMethods[0].value;
             model.interestRates = [];
+            model.interestRateSchedules = [];
             model.interestRateVariesOverTime = false;
             model.maxAuthorizedPrincipal = null;
             model.postMoneyValuation = null;

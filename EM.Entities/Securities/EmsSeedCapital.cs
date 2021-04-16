@@ -13,6 +13,7 @@ namespace EM.Entities.Securities
         {
             // ReSharper disable VirtualMemberCallInConstructor
             InterestRates = new List<EmsVariableInterestRate>();
+            InterestRateSchedules = new List<EMS_INTEREST_RATE_SCHEDULE>();
             SeedCapitalConversions = new List<EMS_SEEDCAPITAL_CONVERSIONS>();
             SeedCapitalIssuances = new List<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
             // ReSharper enable VirtualMemberCallInConstructor
@@ -35,6 +36,7 @@ namespace EM.Entities.Securities
         public string InterestPaymentMethod { get; set; }
         public decimal? InterestRate { get; set; }
         public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }
+        public virtual ICollection<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         public string InterestRateVariesOverTime { get; set; }
         public decimal? LastModfiedCompanyId { get; set; }
         public DateTime? LastModifiedDateTime { get; set; }

@@ -103,7 +103,7 @@
                 data: () => ({
                     title: 'PIU Exit Table-Summary',
                     reportCode: 'PIU_EXIT_TABLE_SUMMARY',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
+                    filterCodes: ['ReportDateRange', 'IncProfitInterest', 'IncludeSeedCapitalIssuances', 'ReportType'],
                     isInteractive: false
                 })
             });
@@ -114,7 +114,7 @@
                 data: () => ({
                     title: 'PIU Exit Table-Detail',
                     reportCode: 'PIU_EXIT_TABLE_DETAIL',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
+                    filterCodes: ['ReportDateRange', 'IncProfitInterest', 'IncludeSeedCapitalIssuances', 'ReportType'],
                     isInteractive: false
                 })
             });
