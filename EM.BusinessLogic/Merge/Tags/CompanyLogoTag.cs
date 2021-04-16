@@ -18,11 +18,11 @@ namespace EM.BusinessLogic.Merge.Tags
         {
             var bytes = Context.Company.Value.ParticipantPortalConfiguration.CompanyLogo;
 
-            using (var steam = new MemoryStream(bytes))
-            using (var image = Image.FromStream(steam))
+            using (var stream = new MemoryStream(bytes))
+            using (var image = Image.FromStream(stream))
             {
-                image.Save(steam, ImageFormat.Png);
-                var b64String = Convert.ToBase64String(steam.ToArray());
+                image.Save(stream, ImageFormat.Png);
+                var b64String = Convert.ToBase64String(stream.ToArray());
                 var dataUrl = "data:image/png;base64," + b64String;
                 return string.Format(template, dataUrl);
             }

@@ -71,7 +71,8 @@ namespace EM.BusinessLogic.Merge
             foreach (var textSelection in selections)
             {
                 var tag = textSelection.SelectedText;
-                input.Replace(tag, ReplaceTokenWithTagValue(tag, false), false, true);
+                var replacement = ReplaceTokenWithTagValue(tag, false);
+                input.Replace(tag, replacement, false, true);
             }
         }
 
