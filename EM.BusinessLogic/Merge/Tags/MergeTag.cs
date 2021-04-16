@@ -35,6 +35,8 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public virtual bool Indexed { get; } = false;
 
+        public virtual bool RequireHtmlEncoding { get; } = true;
+
         /// <summary>
         /// 
         /// </summary>

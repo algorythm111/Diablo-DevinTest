@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Web;
 
 namespace EM.BusinessLogic.Merge
 {
@@ -53,7 +54,13 @@ namespace EM.BusinessLogic.Merge
 
         public string Text(string input)
         {
-            var output = regex.Replace(input, match => ReplaceTokenWithTagValue(match.Value));
+            var output = regex.Replace(input, match => ReplaceTokenWithTagValue(match.Value, false));
+            return output;
+        }
+
+        public string Html(string html)
+        {
+            var output = regex.Replace(html, match => ReplaceTokenWithTagValue(match.Value, true));
             return output;
         }
 
@@ -64,11 +71,11 @@ namespace EM.BusinessLogic.Merge
             foreach (var textSelection in selections)
             {
                 var tag = textSelection.SelectedText;
-                input.Replace(tag, ReplaceTokenWithTagValue(tag), false, true);
+                input.Replace(tag, ReplaceTokenWithTagValue(tag, false), false, true);
             }
         }
 
-        private string ReplaceTokenWithTagValue(string token)
+        private string ReplaceTokenWithTagValue(string token, bool htmlEncode)
         {
             var mergeToken = ParseMergeToken(token);
 
@@ -83,6 +90,11 @@ namespace EM.BusinessLogic.Merge
                 var value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
                 if (value != null)
                 {
+                    if (htmlEncode && mergeToken.MergeTag.RequireHtmlEncoding)
+                    {
+                        value = HttpUtility.HtmlEncode(value);
+                    }
+
                     return value;
                 }
             }
@@ -158,6 +170,7 @@ namespace EM.BusinessLogic.Merge
                 new BranchTag(context),
                 new CertificateNumberTag(context),
                 new CityTag(context),
+                new CompanyLogoTag(context),
                 new CompanyNameTag(context),
                 new CompanyTaxIdTag(context),
                 new CopyrightYearTag(context),

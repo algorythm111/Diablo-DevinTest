@@ -112,11 +112,9 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void MergeCacheTag(string i, int l)
         {
             // Arrange
-            var mergeContextParams = new MergeContextParams()
-            {
-                NotificationQueueId = Database.NOTIFICATION_QUEUE.OrderByDescending(x => x.QUEUEID).First().QUEUEID.ToInt(),
-            };
-            var mergeContext = MergeService.CreateMergeContext(mergeContextParams);
+            var notificationQueueId = Database.NOTIFICATION_QUEUE.OrderByDescending(x => x.QUEUEID).First().QUEUEID.ToInt();
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithNotificationQueueId(notificationQueueId);
             var merger = new Merger(mergeContext);
 
             // Act
@@ -154,6 +152,55 @@ namespace EM.Tests.BusinessLogicTests.Merge
             merge.WordDocument(doc);
 
             doc.Save(outputFileName);
+        }
+
+        [Fact]
+        public void MergeHtml()
+        {
+            var input = "[[FirstName]] [[LastName]]";
+            var expectedText = "<span>John</span> </html>Smith";
+            var expectedHtml = "&lt;span&gt;John&lt;/span&gt; &lt;/html&gt;Smith";
+
+            // Arrange
+            var equityHolder = CreateEquityHolder();
+            equityHolder.FirstName = "<span>John</span>";
+            equityHolder.LastName = "</html>Smith";
+            var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
+            Assert.True(result.Successful, string.Join("; ", result.Errors));
+
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId)
+                .WithEquityHolderId(equityHolder.Id);
+
+            // Act
+            var merge = new Merger(mergeContext);
+            var outputText = merge.Text(input);
+            var outputHtml = merge.Html(input);
+
+            // Assert
+            Assert.Equal(expectedText, outputText);
+            Assert.Equal(expectedHtml, outputHtml);
+        }
+
+        [Fact]
+        public void MergeCompanyLogo()
+        {
+            var input = "[[CompanyLogo]]";
+            var expectedPattern = @"<img src=""data:image/png;base64,[A-Za-z0-9\+/]+=="" alt=""Company logo"" />";
+
+            // Arrange
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId);
+
+            // Act
+            var merge = new Merger(mergeContext);
+            var outputText = merge.Text(input);
+            var outputHtml = merge.Html(input);
+
+            // Assert
+            Assert.Matches(expectedPattern, outputText);
+            Assert.Matches(expectedPattern, outputHtml);
+            Assert.Equal(outputText, outputHtml);
         }
 
         private EquityHolder CreateEquityHolder()
