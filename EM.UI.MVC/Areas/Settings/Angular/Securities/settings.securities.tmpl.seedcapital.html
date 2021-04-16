@@ -81,7 +81,7 @@
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-md-4" ng-if="capital.getCurrentSecurityType() !== 'safe' && capital.getCurrentSecurityType() !== 'convertible debt'">
+                    <div class="col-sm-6 col-md-4" ng-if="capital.getCurrentSecurityType() !== 'safe'">
                         <div class="form-group">
                             <label class="control-label">INTEREST RATE %</label>
                             <input class="form-control input-sm" element-modifier="inputValModifier" name="interestRateVariesOverTime"
@@ -289,7 +289,7 @@
                 </div>
             </div>
         </div>
-        <div ng-show="capital.getCurrentSecurityType() == 'convertible debt'">
+        <div ng-show="false">
             <div class="card">
                 <div class="card-heading">
                     Interest Rate Schedule
