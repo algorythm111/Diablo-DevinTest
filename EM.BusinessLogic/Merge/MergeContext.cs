@@ -4,7 +4,6 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.SeedCapital;
@@ -181,7 +180,7 @@ namespace EM.BusinessLogic.Merge
         /// <param name="tagType"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public MergeContext Overriding(Type tagType, string value)
+        public MergeContext Overriding(Type tagType, object value)
         {
             if (!tagType.IsSubclassOf(typeof(MergeTag)))
             {

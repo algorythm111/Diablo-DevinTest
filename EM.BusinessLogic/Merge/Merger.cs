@@ -1,8 +1,13 @@
 ﻿using EM.BusinessLogic.Merge.Tags;
+using EM.BusinessLogic.Notifications;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
+using System.Net.Mime;
 using System.Text.RegularExpressions;
 using System.Web;
 
@@ -36,7 +41,7 @@ namespace EM.BusinessLogic.Merge
         {
             var mergeTokens = regex.Matches(input)
                 .Cast<Match>()
-                .Select(x => ParseMergeToken(x.Value))
+                .Select(x => GetMergeToken(x.Value, Tags))
                 .Where(x => x.MergeTag != null);
 
             if (keys.Any())
@@ -54,13 +59,102 @@ namespace EM.BusinessLogic.Merge
 
         public string Text(string input)
         {
-            var output = regex.Replace(input, match => ReplaceTokenWithTagValue(match.Value, false));
+            var output = regex.Replace(input, delegate (Match match)
+            {
+                // replace text
+                if (TryResolveTag(match.Value, out object value, out _))
+                {
+                    if (value is string stringValue)
+                    {
+                        return stringValue;
+                    }
+                }
+
+                return match.Value;
+            });
+
             return output;
         }
 
         public string Html(string html)
         {
-            var output = regex.Replace(html, match => ReplaceTokenWithTagValue(match.Value, true));
+            var output = regex.Replace(html, delegate (Match match)
+            {
+                if (TryResolveTag(match.Value, out object value, out bool isDefault))
+                {
+                    // replace text
+                    if (value is string stringValue)
+                    {
+                        return isDefault ? stringValue : HttpUtility.HtmlEncode(stringValue);
+                    }
+
+                    // replace image
+                    if (value is Image image)
+                    {
+                        const string template = "<img src=\"data:image/png;base64,{0}\" />";
+
+                        using (MemoryStream stream = new MemoryStream())
+                        {
+                            image.Save(stream, ImageFormat.Png);
+                            byte[] imageBytes = stream.ToArray();
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            return string.Format(template, base64String);
+                        }
+                    }
+                }
+
+                return match.Value;
+            });
+
+            return output;
+        }
+
+        public string Email(string body, out IList<EmailAttachment> mergeAttachments)
+        {
+            var attachments = new List<EmailAttachment>();
+
+            var output = regex.Replace(body, delegate (Match match)
+            {
+                if (TryResolveTag(match.Value, out object value, out bool isDefault))
+                {
+                    // replace text
+                    if (value is string stringValue)
+                    {
+                        // encode replaced value, do not encode default value
+                        return isDefault ? stringValue : HttpUtility.HtmlEncode(stringValue);
+                    }
+
+                    // replace image
+                    if (value is Image image)
+                    {
+                        const string template = "<img src=\"cid:{0}\" />";
+                        const string contentType = "image/png";
+                        string contentId = Guid.NewGuid().ToString();
+
+                        using (MemoryStream stream = new MemoryStream())
+                        {
+                            image.Save(stream, ImageFormat.Png);
+
+                            var attachement = new EmailAttachment
+                            {
+                                ContentId = contentId,
+                                ContentType = new ContentType(contentType),
+                                Content = stream.ToArray(),
+                                Name = match.Value,
+                            };
+
+                            attachments.Add(attachement);
+                        }
+
+                        return string.Format(template, contentId);
+                    }
+                }
+
+                return match.Value;
+            });
+
+            mergeAttachments = new List<EmailAttachment>(attachments);
+
             return output;
         }
 
@@ -70,42 +164,66 @@ namespace EM.BusinessLogic.Merge
 
             foreach (var textSelection in selections)
             {
-                var tag = textSelection.SelectedText;
-                var replacement = ReplaceTokenWithTagValue(tag, false);
-                input.Replace(tag, replacement, false, true);
+                var token = textSelection.SelectedText;
+
+                if (TryResolveTag(token, out object value, out _))
+                {
+                    // replace text
+                    if (value is string stringValue)
+                    {
+                        input.Replace(token, stringValue, false, true);
+                    }
+
+                    // replace image
+                    else if (value is Image image)
+                    {
+                        WParagraph paragraph = new WParagraph(input);
+                        TextBodyPart textBodyPart = new TextBodyPart(input);
+
+                        paragraph.AppendPicture(image);
+                        textBodyPart.BodyItems.Add(paragraph);
+
+                        input.Replace(token, textBodyPart, false, true);
+                    }
+                }
             }
         }
 
-        private string ReplaceTokenWithTagValue(string token, bool htmlEncode)
+        private bool TryResolveTag(string token, out object value, out bool isDefault)
         {
-            var mergeToken = ParseMergeToken(token);
+            value = null;
+            isDefault = false;
+            var mergeToken = GetMergeToken(token, Tags);
 
             if (mergeToken.MergeTag == null)
             {
-                // do not replace if tag not found
-                return token;
+                return false; // tag not found
             }
 
             try
             {
-                var value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
-                if (value != null)
-                {
-                    if (htmlEncode && mergeToken.MergeTag.RequireHtmlEncoding)
-                    {
-                        value = HttpUtility.HtmlEncode(value);
-                    }
-
-                    return value;
-                }
+                value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
             }
             catch (Exception e)
             {
                 Log.Error(e, "Error replacing tag: {tag}", token);
-                return mergeToken.DefaultValue ?? token;
+                return false; // tag error
             }
 
-            return mergeToken.DefaultValue ?? string.Empty;
+            if (value != null)
+            {
+                return true; // success with tag value
+            }
+
+            value = mergeToken.DefaultValue;
+            if (value != null)
+            {
+                isDefault = true;
+                return true; // success with default value 
+            }
+
+            value = string.Empty;
+            return true; // success with empty value
         }
 
         /// <summary>
@@ -120,7 +238,7 @@ namespace EM.BusinessLogic.Merge
         /// [[HexToken:64:2:444|#]]
         /// [[DigitToken:6|#]]
         /// </example>
-        private MergeToken ParseMergeToken(string token)
+        private static MergeToken GetMergeToken(string token, IEnumerable<MergeTag> tags)
         {
             MergeTag mergeTag = null;
             string defaultValue = null;
@@ -151,7 +269,7 @@ namespace EM.BusinessLogic.Merge
                     ? key
                     : key.Substring(0, key.Length - endingNumber.Length);
 
-                mergeTag = Tags.FirstOrDefault(
+                mergeTag = tags.FirstOrDefault(
                     x => (x.MatchesKey(key) && !x.Indexed) || (x.MatchesKey(indexedKey) && x.Indexed));
 
                 if (mergeTag != null && mergeTag.Indexed) parameters = parameters.Prepend(endingNumber).ToList();

@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public RecipientRoleTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var value = Context.DocumentPackage.Value.Recipients
                 .FirstOrDefault(x => x.Id == Context.DocumentEnvelopeRecipientId)?.Role;

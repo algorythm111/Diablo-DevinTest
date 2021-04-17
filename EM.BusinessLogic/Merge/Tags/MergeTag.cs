@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        internal string OverrideValue { get; set; }
+        internal object OverrideValue { get; set; }
 
         protected MergeContext Context { get; private set; }
 
@@ -35,8 +35,6 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public virtual bool Indexed { get; } = false;
 
-        public virtual bool RequireHtmlEncoding { get; } = true;
-
         /// <summary>
         /// 
         /// </summary>
@@ -44,7 +42,7 @@ namespace EM.BusinessLogic.Merge.Tags
         /// <returns></returns>
         /// <exception cref="MissingContextException"></exception>
         /// <exception cref="MissingEntityException"></exception>
-        public string Resolve(params string[] parameters)
+        public object Resolve(params string[] parameters)
         {
             if (OverrideValue != null)
             {
@@ -65,7 +63,7 @@ namespace EM.BusinessLogic.Merge.Tags
         /// <returns></returns>
         /// <exception cref="MissingContextException"></exception>
         /// <exception cref="MissingEntityException"></exception>
-        protected abstract string GetValue(params string[] parameters);
+        protected abstract object GetValue(params string[] parameters);
 
         protected string Format(DateTime? dateTime)
         {

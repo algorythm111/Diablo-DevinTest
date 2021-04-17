@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override bool Indexed => true;
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var address = Context.EquityHolder.Value.BusinessAddress;
 

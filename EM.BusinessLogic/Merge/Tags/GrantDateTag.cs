@@ -5,7 +5,7 @@
         public GrantDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var date = Context.Award.Value.GrantDate;
             var value = Format(date);

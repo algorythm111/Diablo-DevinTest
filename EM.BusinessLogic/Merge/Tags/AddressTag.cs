@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public AddressTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var address = Context.EquityHolder.Value.ResidentialAddress;
 

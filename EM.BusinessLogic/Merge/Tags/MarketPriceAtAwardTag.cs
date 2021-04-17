@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var marketPriceAtAward = GetMarketPriceAtAward();
 

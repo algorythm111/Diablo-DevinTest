@@ -5,7 +5,7 @@
         public PrincipalIssuedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var value = Context.SeedCapitalIssuance.Value.PrincipalIssued;
             return FormatNumber(value);

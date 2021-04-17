@@ -5,7 +5,7 @@
         public WorkStateTag(MergeContext mergeContext)
             : base(mergeContext, "WorkState", "WorkStateOrProv") { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.BusinessAddress.State;
         }

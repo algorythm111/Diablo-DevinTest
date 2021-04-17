@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public CopyrightYearTag(MergeContext mergeContext)
             : base(mergeContext, "CopyrightYear", "CurrentYear") { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var value = DateTime.Now.Year.ToString(CultureInfo.CurrentCulture);
             return value;

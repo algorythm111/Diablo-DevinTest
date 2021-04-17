@@ -5,7 +5,7 @@
         public CountryTag(MergeContext mergeContext)
             : base(mergeContext, "Country", "ResCountry") { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.Country;
         }

@@ -792,6 +792,7 @@
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
+    <Compile Include="Notifications\EmailAttachment.cs" />
     <Compile Include="Notifications\SendgridEvent.cs" />
     <Compile Include="Notifications\SendGridWebhookBodyReader.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />

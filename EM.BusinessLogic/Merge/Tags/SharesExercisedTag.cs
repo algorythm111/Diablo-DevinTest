@@ -5,7 +5,7 @@
         public SharesExercisedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             decimal value = Context.StockOption.Value.ExercisedShares;
             return FormatNumber(value);

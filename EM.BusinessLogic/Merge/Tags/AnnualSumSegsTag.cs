@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public AnnualSumSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var lines = Context.Award.Value.VestingSchedules
                 .SelectMany(x => x.VestingSegments)

@@ -7,7 +7,12 @@ namespace EM.BusinessLogic.Merge.Tags
         public MaxSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        public decimal? GetMaxShares()
+        {
+            throw new NotImplementedException();
+        }
+
+        protected override object GetValue(params string[] parameters)
         {
             throw new NotImplementedException();
         }

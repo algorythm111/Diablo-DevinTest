@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.Merge.Tags
             nameTag = new DisplayNameTag(mergeContext);
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var fullName = nameTag.Resolve();
             var address = addressTag.Resolve();

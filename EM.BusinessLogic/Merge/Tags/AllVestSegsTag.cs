@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public AllVestSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var vestingSchedule = Context.Award.Value.VestingSchedules
                 .OrderByDescending(x => x.VestingStart)

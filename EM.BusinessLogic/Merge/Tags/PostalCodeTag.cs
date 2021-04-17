@@ -5,7 +5,7 @@
         public PostalCodeTag(MergeContext mergeContext)
             : base(mergeContext, "PostalCode", "ResPostalCode") { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.PostalCode;
         }

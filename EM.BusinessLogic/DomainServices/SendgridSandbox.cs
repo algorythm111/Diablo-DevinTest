@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Interfaces;
+using NewRelic.Api.Agent;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
@@ -7,10 +9,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Threading.Tasks;
-using NewRelic.Api.Agent;
 using System.Net.Http.Headers;
-using EM.Utilities.Interfaces;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -45,6 +45,7 @@ namespace EM.BusinessLogic.DomainServices
             var toAddress = new EmailAddress(email);
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
             var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            AddAttachments(msg, renderedEmail.Attachments);
             //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
             //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
             msg.SetSandBoxMode(true);
@@ -64,6 +65,7 @@ namespace EM.BusinessLogic.DomainServices
             var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
             var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            AddAttachments(msg, renderedEmail.Attachments);
             //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
             //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
             msg.SetSandBoxMode(true);
@@ -72,6 +74,20 @@ namespace EM.BusinessLogic.DomainServices
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
             return response.StatusCode == HttpStatusCode.OK;
+        }
+
+        private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
+        {
+            var attachments = mergeAttachments.Select(x => new Attachment()
+            {
+                Content = Convert.ToBase64String(x.Content),
+                ContentId = x.ContentId,
+                Disposition = "inline",
+                Type = x.ContentType.MediaType,
+                Filename = x.Name,
+            });
+
+            sendGridMessage.AddAttachments(attachments);
         }
 
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)

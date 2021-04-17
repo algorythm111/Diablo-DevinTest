@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
             this.value = value;
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return value;
         }

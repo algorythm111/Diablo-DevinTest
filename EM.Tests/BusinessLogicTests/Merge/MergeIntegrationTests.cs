@@ -1,11 +1,14 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Notifications;
 using EM.Utilities.Extensions;
 using Syncfusion.DocIO.DLS;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Merge
@@ -152,6 +155,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             merge.WordDocument(doc);
 
             doc.Save(outputFileName);
+            doc.Close();
         }
 
         [Fact]
@@ -182,11 +186,28 @@ namespace EM.Tests.BusinessLogicTests.Merge
             Assert.Equal(expectedHtml, outputHtml);
         }
 
+        [Theory]
+        [InlineData("[[CompanyLogo]]", "[[CompanyLogo]]")]
+        [InlineData("[[CompanyLogo]] [[CompanyName]] [[CompanyLogo]]", "[[CompanyLogo]] ABCC Sample Company -Certent [[CompanyLogo]]")]
+        public void MergeCompanyLogoIntoText(string i, string e)
+        {
+            // Arrange
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId);
+
+            // Act
+            var merge = new Merger(mergeContext);
+            var outputText = merge.Text(i);
+
+            // Assert
+            Assert.Equal(e, outputText);
+        }
+
         [Fact]
-        public void MergeCompanyLogo()
+        public void MergeCompanyLogoIntoHtml()
         {
             var input = "[[CompanyLogo]]";
-            var expectedPattern = @"<img src=""data:image/png;base64,[A-Za-z0-9\+/]+=="" alt=""Company logo"" />";
+            var expectedHtmlPattern = @"<img src=""data:image/png;base64,[A-Za-z0-9\+/]+=="" />";
 
             // Arrange
             var mergeContext = MergeService.CreateMergeContext()
@@ -194,13 +215,30 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Act
             var merge = new Merger(mergeContext);
-            var outputText = merge.Text(input);
             var outputHtml = merge.Html(input);
 
             // Assert
-            Assert.Matches(expectedPattern, outputText);
-            Assert.Matches(expectedPattern, outputHtml);
-            Assert.Equal(outputText, outputHtml);
+            Assert.Matches(expectedHtmlPattern, outputHtml);
+        }
+
+        [Fact]
+        public void MergeCompanyLogoIntoEmail()
+        {
+            var input = "[[CompanyLogo]]";
+            var expectedPattern = @"<img src=""cid:(.+)"" />";
+
+            // Arrange
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId);
+
+            // Act
+            var merge = new Merger(mergeContext);
+            var outputEmail = merge.Email(input, out IList<EmailAttachment> attachments);
+            var contentId = Regex.Match(outputEmail, expectedPattern).Groups[1].Value;
+
+            // Assert
+            Assert.Matches(expectedPattern, outputEmail);
+            Assert.Equal(contentId, attachments[0].ContentId);
         }
 
         private EquityHolder CreateEquityHolder()

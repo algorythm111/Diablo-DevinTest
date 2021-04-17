@@ -10,13 +10,13 @@
             maxSharesTag = new MaxSharesTag(mergeContext);
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
-            var maxShares = maxSharesTag.Resolve(parameters);
+            var maxShares = maxSharesTag.GetMaxShares();
 
-            if (int.TryParse(maxShares, out int value))
+            if (maxShares.HasValue)
             {
-                return new ToWordsConverter().Convert(value);
+                return new ToWordsConverter().Convert(maxShares.Value);
             }
 
             return null;

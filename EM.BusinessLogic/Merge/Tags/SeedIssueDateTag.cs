@@ -5,7 +5,7 @@
         public SeedIssueDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var date = Context.SeedCapitalIssuance.Value.DateIssued;
             return Format(date);

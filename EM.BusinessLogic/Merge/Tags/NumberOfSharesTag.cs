@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return Context.SecurityTransaction.Value.SharesIssued;
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             var shares = GetSharesIssued();
             return FormatNumber(shares);

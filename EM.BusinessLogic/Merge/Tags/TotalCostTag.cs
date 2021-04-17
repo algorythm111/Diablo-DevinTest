@@ -5,7 +5,7 @@
         public TotalCostTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             decimal? totalExerciseCost = Context.OptionExercise.Value.TotalExerciseCost;
 

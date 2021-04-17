@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public GrantActionSetupTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Context.Award.Value.GrantActionSetup.GetDescription();
         }

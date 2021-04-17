@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public CurrentDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Format(DateTime.Today);
         }

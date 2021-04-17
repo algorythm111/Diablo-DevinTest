@@ -5,7 +5,7 @@
         public DistrictTag(MergeContext mergeContext)
             : base(mergeContext, "District", "ResDistrict", "ResDistrictOrRegion") { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.District;
         }

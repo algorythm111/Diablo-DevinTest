@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected abstract string GetCacheValue(params string[] parameters);
 
-        protected override string GetValue(params string[] parameters)
+        protected override object GetValue(params string[] parameters)
         {
             if (cache.TryGetValue(parameters, out string cached))
             {
