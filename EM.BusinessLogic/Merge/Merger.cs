@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.Merge
                                 ContentId = contentId,
                                 ContentType = new ContentType(contentType),
                                 Content = stream.ToArray(),
-                                Name = match.Value,
+                                FileName = StripMarkers(match.Value) + ".png",
                             };
 
                             attachments.Add(attachement);
@@ -246,9 +246,7 @@ namespace EM.BusinessLogic.Merge
 
             if (!string.IsNullOrWhiteSpace(token))
             {
-                if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
-                if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
-
+                token = StripMarkers(token);
                 var a = token.Split('|');
 
                 if (a.Length > 1)
@@ -276,6 +274,13 @@ namespace EM.BusinessLogic.Merge
             }
 
             return new MergeToken(mergeTag, defaultValue, parameters.ToArray());
+        }
+
+        private static string StripMarkers(string token)
+        {
+            if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
+            if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
+            return token;
         }
 
         private static List<MergeTag> CreateMergeTags(MergeContext context)

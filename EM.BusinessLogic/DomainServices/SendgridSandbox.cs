@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.DomainServices
                 ContentId = x.ContentId,
                 Disposition = "inline",
                 Type = x.ContentType.MediaType,
-                Filename = x.Name,
+                Filename = x.FileName,
             });
 
             sendGridMessage.AddAttachments(attachments);
