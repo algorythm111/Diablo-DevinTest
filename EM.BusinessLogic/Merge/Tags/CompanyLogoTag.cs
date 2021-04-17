@@ -12,10 +12,8 @@ namespace EM.BusinessLogic.Merge.Tags
         protected override object GetValue(params string[] parameters)
         {
             var bytes = Context.Company.Value.ParticipantPortalConfiguration.CompanyLogo;
-
             var stream = new MemoryStream(bytes);
             var image = Image.FromStream(stream);
-            image.Save(stream, ImageFormat.Png);
             return image;
         }
     }

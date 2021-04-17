@@ -129,21 +129,30 @@ namespace EM.BusinessLogic.Merge
                     {
                         const string template = "<img src=\"cid:{0}\" />";
                         const string contentType = "image/png";
-                        string contentId = Guid.NewGuid().ToString();
+                        string id = Guid.NewGuid().ToString().ToUpper().Replace("-", ".");
+                        string fileName = RemoveInvalidFileNameChars(StripMarkers(match.Value)) + ".png";
+                        string contentId = fileName + "@" + id;
 
                         using (MemoryStream stream = new MemoryStream())
                         {
                             image.Save(stream, ImageFormat.Png);
 
-                            var attachement = new EmailAttachment
+                            var content = stream.ToArray();
+                            var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(content));
+                            if (attachment == null)
                             {
-                                ContentId = contentId,
-                                ContentType = new ContentType(contentType),
-                                Content = stream.ToArray(),
-                                FileName = StripMarkers(match.Value) + ".png",
-                            };
-
-                            attachments.Add(attachement);
+                                attachments.Add(new EmailAttachment
+                                {
+                                    ContentId = contentId,
+                                    ContentType = new ContentType(contentType),
+                                    Content = content,
+                                    FileName = fileName,
+                                });
+                            }
+                            else
+                            {
+                                contentId = attachment.ContentId;
+                            }
                         }
 
                         return string.Format(template, contentId);
@@ -281,6 +290,11 @@ namespace EM.BusinessLogic.Merge
             if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
             if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
             return token;
+        }
+
+        private static string RemoveInvalidFileNameChars(string filename)
+        {
+            return string.Concat(filename.Split(Path.GetInvalidFileNameChars()));
         }
 
         private static List<MergeTag> CreateMergeTags(MergeContext context)

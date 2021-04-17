@@ -224,8 +224,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact]
         public void MergeCompanyLogoIntoEmail()
         {
-            var input = "[[CompanyLogo]]";
-            var expectedPattern = @"<img src=""cid:(.+)"" />";
+            var input = "[[CompanyLogo]] [[CompanyLogo]]";
+            var expectedPattern = @"<img src=""cid:(.+)"" /> <img src=""cid:(.+)"" />";
 
             // Arrange
             var mergeContext = MergeService.CreateMergeContext()
@@ -234,11 +234,14 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Act
             var merge = new Merger(mergeContext);
             var outputEmail = merge.Email(input, out IList<EmailAttachment> attachments);
-            var contentId = Regex.Match(outputEmail, expectedPattern).Groups[1].Value;
+            var contentId1 = Regex.Match(outputEmail, expectedPattern).Groups[1].Value;
+            var contentId2 = Regex.Match(outputEmail, expectedPattern).Groups[2].Value;
 
             // Assert
             Assert.Matches(expectedPattern, outputEmail);
-            Assert.Equal(contentId, attachments[0].ContentId);
+            Assert.Equal(contentId1, attachments[0].ContentId);
+            Assert.Equal(contentId2, attachments[0].ContentId);
+            Assert.Equal(1, attachments.Count);
         }
 
         private EquityHolder CreateEquityHolder()
