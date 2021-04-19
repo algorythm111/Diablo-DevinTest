@@ -30,6 +30,7 @@ namespace EM.DTO.ESPP
         public ulong? CorrelationId { get; set; }
         public string FractionRefund { get; set; }
         public string OverlimitRefund { get; set; }
+        public string TerminationContributionTreatment { get; set; } //enum
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
         public string InitialElection { get; set; }

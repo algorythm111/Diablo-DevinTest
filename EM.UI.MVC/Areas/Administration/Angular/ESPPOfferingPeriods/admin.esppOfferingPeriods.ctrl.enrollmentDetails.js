@@ -31,7 +31,7 @@
 
         vm.enrollmentActionList  = [
             {
-                displayName: "SAVE RESIDUAL HANDLING",
+                displayName: "SAVE",
                 action: save,
                 safeForReadOnly: false
             }           
