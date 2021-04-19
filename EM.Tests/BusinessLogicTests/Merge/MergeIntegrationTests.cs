@@ -80,81 +80,34 @@ namespace EM.Tests.BusinessLogicTests.Merge
             Assert.Equal(e, output);
         }
 
-        [Fact]
-        public void MergeDocManagementTag()
+        [Fact(Skip = "Dev Test")]
+        public void MergeDocumentPackageTags()
         {
-            // Arrange
             var companyId = 157670; // 157670 Production QA Automation Document Management
-            var planId = 95695; // 95695 Doc Management 2010 Test Plan
-            var userId = 0; // don't care about the user
-            var roleId = 22; // SOA
+            var packageId = 1000074;
+            var envelopeId = 1000060;
+            var envelopeRecipientId = 1000074;
 
-            FeatureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, companyId);
+            var packageName = "PACKAGE NAME";
+            var packageDescription = "DESCRIPTION";
+            var envelopeCode = "ENV-18";
+            var recipientRole = "Signer";
 
-            // Create an equity holder
-            var equityHolder = CreateEquityHolder();
-            var equityHolderResult = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, userId);
-            AssertSuccess(equityHolderResult);
-
-            // Create grant package code
-            var grantPackageCode = CreateGrantPackageCode();
-            var grantPackageCodeResult = LookupRepository.SaveLookup(grantPackageCode, companyId, userId, roleId);
-            AssertSuccess(grantPackageCodeResult);
-            var grantPackageCodeId = grantPackageCodeResult.CreatedIds.Single();
-
-            // Create award
-            var award = CreateRsa(equityHolder.Id, planId);
-            award.GrantPackageCode = grantPackageCode.Value;
-            AwardRepository.CreateRestrictedAward(companyId, userId, award);
-            AwardRepository.ActivatePendingRS(award.Id, companyId, userId);
-
-            // Create package
-            var package = CreateGrantAcceptancePackage(companyId, grantPackageCodeId);
-            package.Name = grantPackageCode.Value; // ???
-            var packageResult = DocumentManagementService.CreatePackage(package, userId, companyId);
-            AssertSuccess(packageResult);
-
-            // Release package
-            var a = new List<LinkedGrantPackageCodeEnvelopeDTO>() { new LinkedGrantPackageCodeEnvelopeDTO()
-                {
-                    DisplayName = equityHolder.DisplayName,
-                    EntityId = award.Id,
-                    EquityHolderCode = equityHolder.EquityHolderCode,
-                    FirstName = equityHolder.FirstName,
-                    GrantDate = award.GrantDate,
-                    GrantNumber=  award.AwardNumber,
-                    GrantPackageCode = award.GrantPackageCode,
-                     GrantStatus = "Inactive",
-                     GrantType = award.AwardType.ToString(),
-                     LastName = equityHolder.LastName,
-                     LinkType = RecipientLinkType.RsAward,
-                     PlanId = planId,
-                     PlanName = award.PlanName,
-                     PlanSequenceNumber = 1,
-                     Status = EnvelopeStatus.Pending,
-                     StatusDate = null,
-                }
-            };
-
-            var res = DocumentManagementService.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, (int)package.Id, a).Result;
-            AssertSuccess(res);
-
-            // DocumentManagementService.GetEnvelopeRecipients(companyId, (int)envs.pageData.First().EnvelopeId);
-            // var envs = DocumentManagementService.GetLinkedGrantPackageCodeEnvelopes(companyId, (int)package.Id, 1, 1, null, null);
-
-            // Create merger
+            // Arrange
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
-                .WithDocumentPackageId((int)package.Id);
+                .WithDocumentPackageId(packageId)
+                .WithDocumentEnvelopeId(envelopeId)
+                .WithDocumentEnvelopeRecipientId(envelopeRecipientId);
             var merge = new Merger(mergeContext);
 
             // Act
-            var i = "[[PACKAGENAME]] [[PACKAGEDESCRIPTION]] [[ENVELOPECODE]] [[RECIPIENTROLE]]";
-            var e = $"{package.Name} {package.Description} ENV-1 SIGNER";
-            var output = merge.Text(i);
+            var input = "[[PACKAGENAME]] [[PACKAGEDESCRIPTION]] [[ENVELOPECODE]] [[RECIPIENTROLE]]";
+            var expected = $"{packageName} {packageDescription} {envelopeCode} {recipientRole}";
+            var output = merge.Text(input);
 
             // Assert
-            Assert.Equal(e, output);
+            Assert.Equal(expected, output);
         }
 
         [Theory]
@@ -333,6 +286,46 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             recipient.Links.Add(link);
             package.Recipients.Add(recipient);
+
+            return package;
+        }
+
+        private SignaturePackage CreateSignaturePackage(int companyId, int grantPackageCodeId)
+        {
+            var package = new SignaturePackage()
+            {
+                CompanyId = companyId,
+                Description = "Package description",
+                Name = Guid.NewGuid().ToString().Replace('-', ' ').ToUpperInvariant(),
+                Recipients = new List<IRecipient>() {
+                    new DynamicRecipient
+                    {
+                        Authentication = RecipientAuth.Portal,
+                        Links = new List<ILink>(){
+                            new EquityHolderLink()
+                            {
+                                EquityHolderId = grantPackageCodeId,
+                            }
+                        },
+                        DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                        Role = RecipientRole.Signer,
+                        RecipientIndex = 1,
+                    }
+                },
+                Documents = new List<Document>() {
+                    new Document()
+                    {
+                        Data = new byte[0],
+                        CategoryId = 14,
+                        ContentLength = 0,
+                        ContentType = "text/html",
+                        Description = "Desc",
+                        FileName = "FileName.doc",
+                        Name = "Doc Name",
+                        DocumentIndex = 1,
+                    }
+                }
+            };
 
             return package;
         }
