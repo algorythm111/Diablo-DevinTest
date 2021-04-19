@@ -1337,7 +1337,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1364,7 +1367,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1391,7 +1397,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1418,7 +1427,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1445,7 +1457,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1472,7 +1487,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1499,7 +1517,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 
@@ -1526,7 +1547,10 @@ namespace EM.Entities.Repositories
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID,
-                PreclearanceId = null
+                PreclearanceId = null,
+                DocumentPackageId = r.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                DocumentEnvelopeId = r.DOCUMENTENVELOPEID,
+                DocumentEnvelopeRecipientId = r.DOCUMENTENVELOPERECIPIENTID,
             };
         }
 

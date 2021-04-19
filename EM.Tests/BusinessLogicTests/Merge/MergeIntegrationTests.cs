@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Merge;
 using EM.Utilities.Extensions;
 using Syncfusion.DocIO.DLS;
@@ -25,8 +26,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -49,12 +49,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var equityHolderResult = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(equityHolderResult.Successful, string.Join("; ", equityHolderResult.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var award = CreateRsa(equityHolder.Id, planId);
-            var result = AwardRepository.CreateRestrictedAward(companyId, 0, award);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(AwardRepository.CreateRestrictedAward(companyId, 0, award));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -67,6 +65,36 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Assert
             Assert.Equal(e, output);
+        }
+
+        [Fact(Skip = "Dev Test")]
+        public void MergeDocumentPackageTags()
+        {
+            var companyId = 157670; // 157670 Production QA Automation Document Management
+            var packageId = 1000074;
+            var envelopeId = 1000060;
+            var envelopeRecipientId = 1000074;
+
+            var packageName = "PACKAGE NAME";
+            var packageDescription = "DESCRIPTION";
+            var envelopeCode = "ENV-18";
+            var recipientRole = "Signer";
+
+            // Arrange
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId)
+                .WithDocumentPackageId(packageId)
+                .WithDocumentEnvelopeId(envelopeId)
+                .WithDocumentEnvelopeRecipientId(envelopeRecipientId);
+            var merge = new Merger(mergeContext);
+
+            // Act
+            var input = "[[PACKAGENAME]] [[PACKAGEDESCRIPTION]] [[ENVELOPECODE]] [[RECIPIENTROLE]]";
+            var expected = $"{packageName} {packageDescription} {envelopeCode} {recipientRole}";
+            var output = merge.Text(input);
+
+            // Assert
+            Assert.Equal(expected, output);
         }
 
         [Theory]
@@ -177,7 +205,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             equityHolder.ResidentialAddress.AddressLine2 = "Fake city, MH";
             equityHolder.ResidentialAddress.AsOfDate = date;
 
-
+            equityHolder.EmailAddress = "equityHolder@examle.com";
             return equityHolder;
         }
 
@@ -188,6 +216,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             var award = new RSA();
 
+            award.AwardNumber = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 25);
             award.GrantDate = date;
             award.VestingStartDate = date;
             award.AccountingCreateDate = date;
@@ -200,8 +229,14 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             award.SharesGranted = 1324.01230m;
             award.MarketPriceAtAward = 100;
+            award.GrantActionSetup = BusinessLogic.Plans.Enums.GrantActionSetup.AcceptanceRequired;
 
             return award;
+        }
+
+        private static void AssertSuccess(ISaveResult res)
+        {
+            Assert.True(res.Successful, string.Join("; ", res.Errors));
         }
     }
 }
