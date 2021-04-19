@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public string GetEnvironmentUrl()
         {
-            return HttpContext.Current.Request.Url.GetLeftPart(UriPartial.Authority);
+            return HttpContext.Current?.Request.Url.GetLeftPart(UriPartial.Authority) ?? "https://engspl4.certent.com/";
         }
     }
 }
