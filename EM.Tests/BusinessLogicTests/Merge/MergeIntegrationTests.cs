@@ -1,20 +1,10 @@
 ﻿using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.Documents;
-using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Merge;
-using EM.DTO.Documents;
-using EM.DTO.Documents.Enums;
-using EM.Entities.Enums;
 using EM.Utilities.Extensions;
 using Syncfusion.DocIO.DLS;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Xunit;
@@ -36,8 +26,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -60,12 +49,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var equityHolderResult = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(equityHolderResult.Successful, string.Join("; ", equityHolderResult.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var award = CreateRsa(equityHolder.Id, planId);
-            var result = AwardRepository.CreateRestrictedAward(companyId, 0, award);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(AwardRepository.CreateRestrictedAward(companyId, 0, award));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -245,99 +232,6 @@ namespace EM.Tests.BusinessLogicTests.Merge
             award.GrantActionSetup = BusinessLogic.Plans.Enums.GrantActionSetup.AcceptanceRequired;
 
             return award;
-        }
-
-        private GrantAcceptancePackage CreateGrantAcceptancePackage(int companyId, int grantPackageCodeId)
-        {
-            var package = new GrantAcceptancePackage()
-            {
-                CompanyId = companyId,
-                Description = "GrantAcceptancePackage description",
-                Name = Guid.NewGuid().ToString().Replace('-', ' ').ToUpperInvariant(),
-                Recipients = new List<IRecipient>(),
-                Documents = new List<Document>() {
-                    new Document()
-                    {
-                        Data = new byte[0],
-                        CategoryId = 14,
-                        ContentLength = 0,
-                        ContentType = "text/html",
-                        Description = "Desc",
-                        FileName = "FileName.doc",
-                        Name = "Doc Name",
-                        DocumentIndex = 1,
-                    }
-                }
-            };
-
-            var link = new GrantPackageCodeLink
-            {
-                GrantPackageCodeId = grantPackageCodeId
-            };
-
-            var recipient = new DynamicRecipient
-            {
-                Authentication = RecipientAuth.Portal,
-                Links = new List<ILink>(),
-                DynamicType = RecipientDynamicType.LinkedGrantPackageCodes,
-                Role = RecipientRole.Signer,
-                RecipientIndex = 1,
-            };
-
-            recipient.Links.Add(link);
-            package.Recipients.Add(recipient);
-
-            return package;
-        }
-
-        private SignaturePackage CreateSignaturePackage(int companyId, int grantPackageCodeId)
-        {
-            var package = new SignaturePackage()
-            {
-                CompanyId = companyId,
-                Description = "Package description",
-                Name = Guid.NewGuid().ToString().Replace('-', ' ').ToUpperInvariant(),
-                Recipients = new List<IRecipient>() {
-                    new DynamicRecipient
-                    {
-                        Authentication = RecipientAuth.Portal,
-                        Links = new List<ILink>(){
-                            new EquityHolderLink()
-                            {
-                                EquityHolderId = grantPackageCodeId,
-                            }
-                        },
-                        DynamicType = RecipientDynamicType.LinkedEquityHolders,
-                        Role = RecipientRole.Signer,
-                        RecipientIndex = 1,
-                    }
-                },
-                Documents = new List<Document>() {
-                    new Document()
-                    {
-                        Data = new byte[0],
-                        CategoryId = 14,
-                        ContentLength = 0,
-                        ContentType = "text/html",
-                        Description = "Desc",
-                        FileName = "FileName.doc",
-                        Name = "Doc Name",
-                        DocumentIndex = 1,
-                    }
-                }
-            };
-
-            return package;
-        }
-
-        private static LookupCategoryValueDomain CreateGrantPackageCode()
-        {
-            return new LookupCategoryValueDomain
-            {
-                Id = (int)LookupCategory.GrantPackageCode,
-                Value = Guid.NewGuid().ToString().Replace("-", "").ToUpperInvariant(),
-                Description = "Grant Package Code description",
-            };
         }
 
         private static void AssertSuccess(ISaveResult res)
