@@ -4182,6 +4182,7 @@ namespace EM.Entities.Repositories
                         sysentrysource = x.SYSENTRYSOURCE,
                         FractionRefund = x.FRACTIONREFUND,
                         OverlimitRefund = x.OVERLIMITREFUND,
+                        TermContribTreatment = x.TERMCONTRIBTREATMENT == null ? x.ESPP_OFFERING_PERIOD.TERM_CONTRIB_TREATMENT: x.TERMCONTRIBTREATMENT,
                         withdrawsuspendoption = x.ESPP_OFFERING_PERIOD.CEASE_PARTICIPATE_SEL_GROUP,
                         withdrawdays = x.ESPP_OFFERING_PERIOD.SEL_GROUP4_WITHDRAW_DAYS,
                         DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
@@ -4207,6 +4208,7 @@ namespace EM.Entities.Repositories
                 enrollment.withdrawdays = entity.withdrawdays;
                 enrollment.FractionRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.FractionRefund == null ? "N" : entity.FractionRefund);
                 enrollment.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.OverlimitRefund == null ? "N" : entity.OverlimitRefund);
+                enrollment.TerminationContributionTreatment = translator.TranslateTerminationContributionTreatment(entity.TermContribTreatment);
                 DateFormatEnum DateFormat = DateFormatTranslator.TranslateDateFormat(entity.DateFormat);
 
                 var rolledFromCount = context.Database.SqlQuery<int>("select count(*) from espp_activation a, espp_offering_period op where a.fromopid = op.offeringperiodid and op.roll_forward_to_new_offering in ('Y', 'O')" +
@@ -5345,6 +5347,7 @@ namespace EM.Entities.Repositories
             var translator = new ESPPEnumTranslator();
             enrl.FRACTIONREFUND = translator.TranslatePlanPostPurchaseResidualHandling(enrollment.FractionRefund);
             enrl.OVERLIMITREFUND = translator.TranslatePlanPostPurchaseResidualHandling(enrollment.OverlimitRefund);
+            enrl.TERMCONTRIBTREATMENT = translator.TranslateTerminationContributionTreatment(enrollment.TerminationContributionTreatment);
 
             try
             {
@@ -5352,8 +5355,8 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Residual handling changes to Enrollment.", ex);
-                result.Errors.Add("Unable to save Residual handling changes to Enrollment.");
+                Log.Error("Error saving changes to Enrollment.", ex);
+                result.Errors.Add("Unable to save changes to Enrollment.");
                 return result;
             }
             return result;
