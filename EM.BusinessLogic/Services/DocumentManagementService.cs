@@ -858,7 +858,7 @@ namespace EM.BusinessLogic.Services
                     {
                         Id = l.Id,
                         AwardNumber = l.GrantNumber,
-                        AwardType = _grantEnumTranslator.TranslateAwardType(l.GrantType).ToString(),
+                        AwardType = l.GrantType,
                         GrantDate = l.GrantDate,
                         GrantStatus = _grantEnumTranslator.TranslateGrantStatus(l.GrantStatus).ToString(),
                         PlanName = l.PlanName,
@@ -2790,7 +2790,7 @@ namespace EM.BusinessLogic.Services
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                (p, e, events, recipients, linkToCode, _, awardTypeCode) => new EnvelopeDetailDtoQuery()
+                (p, e, events, recipients, linkToCode, _, awardType) => new EnvelopeDetailDtoQuery()
                 {
                     PackageId = p.Id,
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
@@ -2801,12 +2801,8 @@ namespace EM.BusinessLogic.Services
                     LinkType = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).RecipientLinkType,
                     ReleaseDate = events.Where(ee => ee.EnvelopeEventType == EnvelopeEventType.Released).Max(ee => (DateTimeOffset?)ee.TimeStamp),
                     LinkToCode = linkToCode,
-                    AwardTypeCode = awardTypeCode,
+                    AwardType = awardType,
                 });
-
-            var awardType = string.IsNullOrWhiteSpace(data.AwardTypeCode)
-                ? null
-                : _grantEnumTranslator.TranslateAwardType(data.AwardTypeCode).ToString();
 
             return new EnvelopeDetailDTO()
             {
@@ -2819,7 +2815,7 @@ namespace EM.BusinessLogic.Services
                 LinkType = data.LinkType?.ToString(),
                 ReleaseDate = data.ReleaseDate,
                 LinkToCode = data.LinkToCode,
-                AwardType = awardType,
+                AwardType = data.AwardType,
             };
         }
 
@@ -6268,7 +6264,7 @@ namespace EM.BusinessLogic.Services
             public RecipientLinkType? LinkType { get; set; }
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
-            public string AwardTypeCode { get; set; }
+            public string AwardType { get; set; }
         }
 
         private class Validator<T>
