@@ -1587,7 +1587,6 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.modal.prorateContinueVestConfirm.html" />
     <Content Include="Content\assets\certent\favicon.ico" />
     <Content Include="Content\assets\certent\trans-background.png" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.seedcapital.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.svc.seedCapitalGateway.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.seedcapital.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.variableInterestRate.js" />
