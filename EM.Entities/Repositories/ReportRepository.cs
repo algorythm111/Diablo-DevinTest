@@ -247,6 +247,10 @@ namespace EM.Entities.Repositories
             entity.SUPPRESSREPORTPARAMETERSONCSV = batchReport.SuppressReportParametersOnCSV ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = batchReport.UserId;
+            entity.FTPFLAG = batchReport.FtpReport ? "Y" : "N";
+            entity.FTPDOMAIN = batchReport.FtpProfile.FtpDomain;
+            entity.FTPPASSWORD = batchReport.FtpProfile.Password;
+            entity.FTPUSERNAME = batchReport.FtpProfile.Username;
 
             try
             {
