@@ -43,7 +43,7 @@ namespace EM.Tests.EntityTests.Repositories
                     var now = DateTimeOffset.Now;
                     yield return toTuple(ConfigureEnvelopeData(e =>
                     {
-                    }, now), "abc", "subcode");
+                    }, now), "abc", null);
                     yield return toTuple(ConfigureEnvelopeData(e =>
                     {
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType = RecipientLinkType.StockOption;
@@ -63,7 +63,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IEnumerable<(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected)> datas()
                 {
                     var now = DateTimeOffset.Now;
-                    yield return toTuple(ConfigurePackageData(x => { }, now), "cda", "sub code");
+                    yield return toTuple(ConfigurePackageData(x => { }, now), "cda", null);
                     yield return toTuple(ConfigurePackageData(x =>
                     {
                         x.DOCUMENT_PKG_RCPT_LINK = new DocumentPackageRecipientLinkStockOption()

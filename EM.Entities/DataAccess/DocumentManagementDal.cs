@@ -195,16 +195,6 @@ namespace EM.Entities.DataAccess
         }
 
         [Transaction]
-        public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
-        {
-            Expression<Func<string, string>> awardTypeEnumTranslator = _awardTypeEnumStringTranslator.Value;
-            return (rlt, cc, eqh, exer, rs, secIssue, seedIssue, so, rste, piu) =>
-                rlt == RecipientLinkType.RsAward ? awardTypeEnumTranslator.Invoke(rs.RESTRICTEDSTOCKTYPECODE) :
-                rlt == RecipientLinkType.StockOption ? awardTypeEnumTranslator.Invoke(so.OPTIONTYPECODE) :
-                null;
-        }
-
-        [Transaction]
         public Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator()
         {
             return _awardTypeEnumTranslator.Value;

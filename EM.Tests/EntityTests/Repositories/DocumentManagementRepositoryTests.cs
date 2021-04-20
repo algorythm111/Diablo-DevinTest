@@ -59,11 +59,13 @@ namespace EM.Tests.EntityTests.Repositories
                 int page = 1;
                 int pageSize = 15;
 
+                IGrantDal grantDal = Substitute.For<IGrantDal>();
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
+                grantDal.RsAwardAwardTypeSelector().Returns(x => subCode);
+                grantDal.StockOptionAwardTypeSelector().Returns(x => subCode);
                 documentManagementDal.AttachedAttributeSelector().Returns(this.StringReturningExpression(attachmentId));
-                documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
                 documentManagementDal.EntityLinkIdSelector().Returns(x => 0);
@@ -77,7 +79,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleFunctions.F_CONCAT.Returns((s1, s2) => s1 + s2);
 
                 // Act
-                DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
+                DocumentManagementRepository uut = CreateUUT(grantDal: grantDal, documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
                 (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryList(companyId, filters, sortDTO, page, pageSize);
 
                 // Assert
@@ -96,11 +98,13 @@ namespace EM.Tests.EntityTests.Repositories
                 int page = 1;
                 int pageSize = 15;
 
+                IGrantDal grantDal = Substitute.For<IGrantDal>();
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
+                grantDal.RsAwardAwardTypeSelector().Returns(x => subCode);
+                grantDal.StockOptionAwardTypeSelector().Returns(x => subCode);
                 documentManagementDal.AttachedAttributeSelector().Returns(this.StringReturningExpression(attachmentId));
-                documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
                 documentManagementDal.EntityLinkIdSelector().Returns(x => 0);
@@ -114,7 +118,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleFunctions.F_CONCAT.Returns((s1, s2) => s1 + s2);
 
                 // Act
-                DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
+                DocumentManagementRepository uut = CreateUUT(grantDal: grantDal, documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
                 (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryList(companyId, filters, sortDTO, page, pageSize);
 
                 // Assert

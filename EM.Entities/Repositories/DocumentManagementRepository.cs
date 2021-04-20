@@ -1246,7 +1246,7 @@ namespace EM.Entities.Repositories
           int pageSize)
         {
             var attachedAttributeSelector = _documentManagementDal.AttachedAttributeSelector();
-            var subCodeSelector = _documentManagementDal.SubCodeSelector();
+            var subCodeSelector = SubCodeSelector();
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
             var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
@@ -1319,12 +1319,6 @@ namespace EM.Entities.Repositories
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
-
-            Expression<Func<string>> translateAwardType(AwardType awardType)
-            {
-                string stringAwardType = awardType.ToString();
-                return () => stringAwardType;
-            }
         }
 
         /// <summary>
@@ -5713,6 +5707,18 @@ namespace EM.Entities.Repositories
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
             return e => e == null ? null : F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke((int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER, null));
+        }
+
+        [Trace]
+        private Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
+        {
+            var rsAwardTypeSelector = _grantDal.RsAwardAwardTypeSelector();
+            var stockOptionAwardTypeSelector = _grantDal.StockOptionAwardTypeSelector();
+
+            return (rlt, cc, eqh, exer, rs, secIssue, seedIssue, so, rste, piu) =>
+                rlt == RecipientLinkType.RsAward ? rsAwardTypeSelector.Invoke(rs) :
+                rlt == RecipientLinkType.StockOption ? stockOptionAwardTypeSelector.Invoke(so) :
+                null;
         }
 
         [Transaction]
