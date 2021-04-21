@@ -159,7 +159,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             Assert.Equal(e, r);
         }
 
-        [Fact(Skip = "DEV Utility Test")]
+        [Fact(Skip = "Dev Utility Test")]
         public void ListTags()
         {
             var tagType = typeof(MergeTag);

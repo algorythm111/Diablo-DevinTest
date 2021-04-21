@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.Services
                 var renderedEmail = new RenderedEmail()
                 {
                     Subject = merge.Text(entity.Subject),
-                    Body = merge.Text(entity.Body)
+                    Body = merge.Html(entity.Body)
                 };
 
                 var recipients = notificationRepository.GetRecipients(entity);
