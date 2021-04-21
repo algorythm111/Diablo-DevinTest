@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Merge.Tags
         protected override string GetValue(params string[] parameters)
         {
             var value = Context.EnvelopeRecipients.Value
-                .FirstOrDefault(x => x.Id == Context.EnvelopeRecipientId)?.RecipientRole.ToString();
+                .Single(x => x.Id == Context.EnvelopeRecipientId).RecipientRole.ToString();
 
             return value;
         }
