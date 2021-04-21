@@ -92,7 +92,7 @@
                 data: () => ({
                     title: 'Terms & Conditions',
                     reportCode: 'SEC_TERMS_CONDTS',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
+                    filterCodes: ['ReportType'],
                     isInteractive: false
                 })
             });
