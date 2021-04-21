@@ -84,7 +84,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Get envelope recipients
             var recipients = Database.DOCUMENT_ENVELOPE_RECIPIENTS
                 .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
-                .Select(x => new { x.DOCUMENTENVELOPERECIPIENTID, x.RecipientRole })
+                .Select(x => new { Id = (int)x.DOCUMENTENVELOPERECIPIENTID, x.RecipientRole })
                 .ToList();
             Assert.NotEmpty(recipients);
 
@@ -98,8 +98,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             foreach (var recipient in recipients)
             {
-                var recipientId = (int?)recipient.DOCUMENTENVELOPERECIPIENTID;
-                mergeContext.WithDocumentEnvelopeRecipientId(recipientId);
+                mergeContext.WithDocumentEnvelopeRecipientId(recipient.Id);
                 var merge = new Merger(mergeContext);
 
                 // Act
@@ -201,9 +200,9 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact]
         public void MergeHtml()
         {
-            var input = "[[FirstName]] [[LastName]]";
-            var expectedText = "<span>John</span> </html>Smith";
-            var expectedHtml = "&lt;span&gt;John&lt;/span&gt; &lt;/html&gt;Smith";
+            var input = "<b>[[FirstName]]</b> [[LastName]]";
+            var expectedText = "<b><span>John</span></b> </html>Smith";
+            var expectedHtml = "<b>&lt;span&gt;John&lt;/span&gt;</b> &lt;/html&gt;Smith";
 
             // Arrange
             var equityHolder = CreateEquityHolder();

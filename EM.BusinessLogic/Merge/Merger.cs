@@ -54,22 +54,23 @@ namespace EM.BusinessLogic.Merge
 
         public string Text(string input)
         {
-            var output = regex.Replace(input, delegate (Match match)
+            var output = regex.Replace(input, match =>
             {
-                // replace text
                 if (TryResolveTag(match.Value, out string value, out _))
                 {
+                    // replace text
                     return value;
                 }
 
                 return match.Value;
             });
+
             return output;
         }
 
         public string Html(string html)
         {
-            var output = regex.Replace(html, delegate (Match match)
+            var output = regex.Replace(html, match =>
             {
                 if (TryResolveTag(match.Value, out string value, out bool isDefault))
                 {
