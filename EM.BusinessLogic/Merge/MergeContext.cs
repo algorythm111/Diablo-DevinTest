@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -32,6 +33,7 @@ namespace EM.BusinessLogic.Merge
         public Lazy<SeedCapitalIssuance> SeedCapitalIssuance { get; private set; }
         public Lazy<PackageDetailDTO> DocumentPackage { get; private set; }
         public Lazy<EnvelopeDetailDTO> DocumentEnvelope { get; private set; }
+        public Lazy<List<EnvelopeRecipient>> EnvelopeRecipients { get; private set; }
         public Lazy<Dictionary<string, string>> PartnerDictionary { get; private set; }
         public Lazy<string> CurrencySymbol { get; private set; }
 
@@ -44,6 +46,7 @@ namespace EM.BusinessLogic.Merge
         private IPartnerIntegrationRepository partnerIntegrationRepository;
         private ITransactionRepository transactionRepository;
         private ILookupRepository lookupRepository;
+        private IDocumentManagementRepository documentManagementRepository;
 
         private IDocumentManagementService documentManagementService;
         private ICompanyContactService companyContactService;
@@ -58,6 +61,7 @@ namespace EM.BusinessLogic.Merge
             Company = new Lazy<Company>(GetCompany);
             CompanyContact = new Lazy<CompanyContactDTO>(GetCompanyContact);
             DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
+            EnvelopeRecipients = new Lazy<List<EnvelopeRecipient>>(GetEnvelopeRecipients);
             DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
             EquityHolder = new Lazy<EquityHolder>(GetEquityHolder);
             OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
@@ -251,6 +255,12 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
+        public MergeContext Using(IDocumentManagementRepository documentManagementRepository)
+        {
+            this.documentManagementRepository = documentManagementRepository;
+            return this;
+        }
+
         public MergeContext Using(ITokenStoreRepository TokenStoreRepository)
         {
             this.TokenStoreRepository = TokenStoreRepository;
@@ -391,23 +401,23 @@ namespace EM.BusinessLogic.Merge
         }
 
 
-        public int DocumentEnvelopeId
+        public int EnvelopeId
         {
             get
             {
                 if (contextParams.DocumentEnvelopeId.HasValue) return contextParams.DocumentEnvelopeId.Value;
 
-                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeId));
+                throw new MissingContextException("Missing context parameter", nameof(EnvelopeId));
             }
         }
 
-        public int DocumentEnvelopeRecipientId
+        public int EnvelopeRecipientId
         {
             get
             {
                 if (contextParams.DocumentEnvelopeRecipientId.HasValue) return contextParams.DocumentEnvelopeRecipientId.Value;
 
-                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeRecipientId));
+                throw new MissingContextException("Missing context parameter", nameof(EnvelopeRecipientId));
             }
         }
 
@@ -519,8 +529,15 @@ namespace EM.BusinessLogic.Merge
 
         private EnvelopeDetailDTO GetDocumentEnvelope()
         {
-            var entity = documentManagementService.GetEnvelopeDetail(CompanyId, DocumentEnvelopeId);
-            ThrowIfNull(entity, DocumentEnvelopeId);
+            var entity = documentManagementService.GetEnvelopeDetail(CompanyId, EnvelopeId);
+            ThrowIfNull(entity, EnvelopeId);
+            return entity;
+        }
+
+        private List<EnvelopeRecipient> GetEnvelopeRecipients()
+        {
+            var entity = documentManagementRepository.GetEnvelopeRecipients(EnvelopeId).ToList();
+            ThrowIfNull(entity, EnvelopeId);
             return entity;
         }
 

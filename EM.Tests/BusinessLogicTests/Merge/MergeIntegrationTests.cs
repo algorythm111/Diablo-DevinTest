@@ -70,31 +70,46 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact(Skip = "Dev Test")]
         public void MergeDocumentPackageTags()
         {
-            var companyId = 157670; // 157670 Production QA Automation Document Management
-            var packageId = 1000074;
-            var envelopeId = 1000060;
-            var envelopeRecipientId = 1000074;
-
-            var packageName = "PACKAGE NAME";
-            var packageDescription = "DESCRIPTION";
-            var envelopeCode = "ENV-18";
-            var recipientRole = "Signer";
-
             // Arrange
+            const int companyId = 113651; // QA-Test 3
+            const int packageId = 1000090;
+            const int envelopeId = 1000083;
+
+            // Get package details
+            var package = Database.DOCUMENT_PACKAGES
+                .Where(x => x.DOCUMENTPACKAGEID == packageId)
+                .Select(x => new { x.NAME, x.DESCRIPTION })
+                .Single();
+
+            // Get envelope recipients
+            var recipients = Database.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
+                .Select(x => new { x.DOCUMENTENVELOPERECIPIENTID, x.RecipientRole })
+                .ToList();
+            Assert.NotEmpty(recipients);
+
+            // Get envelope
+            var envelope = DocumentManagementService.GetEnvelopeDetail(companyId, envelopeId);
+
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
                 .WithDocumentPackageId(packageId)
-                .WithDocumentEnvelopeId(envelopeId)
-                .WithDocumentEnvelopeRecipientId(envelopeRecipientId);
-            var merge = new Merger(mergeContext);
+                .WithDocumentEnvelopeId(envelopeId);
 
-            // Act
-            var input = "[[PACKAGENAME]] [[PACKAGEDESCRIPTION]] [[ENVELOPECODE]] [[RECIPIENTROLE]]";
-            var expected = $"{packageName} {packageDescription} {envelopeCode} {recipientRole}";
-            var output = merge.Text(input);
+            foreach (var recipient in recipients)
+            {
+                var recipientId = (int?)recipient.DOCUMENTENVELOPERECIPIENTID;
+                mergeContext.WithDocumentEnvelopeRecipientId(recipientId);
+                var merge = new Merger(mergeContext);
 
-            // Assert
-            Assert.Equal(expected, output);
+                // Act
+                const string input = "Package: [[PACKAGENAME]], Desc: [[PACKAGEDESCRIPTION]], Code: [[ENVELOPECODE]], Role: [[RECIPIENTROLE]]";
+                var output = merge.Text(input);
+
+                // Assert
+                var expected = $"Package: {package.NAME}, Desc: {package.DESCRIPTION}, Code: {envelope.EnvelopeCode}, Role: {recipient.RecipientRole}";
+                Assert.Equal(expected, output);
+            }
         }
 
         [Theory]
