@@ -61,9 +61,9 @@
                     && this.validationContext.splitsForm
                     && this.validationContext.blackoutPeriodsForm
                     && this.validationContext.rightsForm)
-                    && this.securityDetail.securityType.toLowerCase() === "convertible debt"
+                    && (this.securityDetail.securityType.toLowerCase() === "convertible debt"
                     ? this.validationContext.newInterestRateScheduleForm
-                    : true;
+                    : true);
             },
             newVariableInterestRateForm: true,
             newInterestRateScheduleForm: true,
