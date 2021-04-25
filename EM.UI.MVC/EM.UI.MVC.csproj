@@ -491,7 +491,7 @@
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.automatedNotifications.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.editNotification.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationNew.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.editNotification.html" />

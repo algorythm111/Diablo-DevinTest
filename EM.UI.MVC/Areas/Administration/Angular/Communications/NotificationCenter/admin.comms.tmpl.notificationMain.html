@@ -1,5 +1,4 @@
-﻿
-<div class="container-fluid title-bar-container">
+﻿<div class="container-fluid title-bar-container">
     <div class="row">
         <div class="col-sm-12">
             <ul class="nav nav-tabs nav-tabs-title" role="tablist">
@@ -12,32 +11,20 @@
                 <li role="presentation">
                     <a role="tab" ui-sref="NotificationCenter.History" ui-sref-active="tab-title-active">History</a>
                 </li>
-                
-                <!-- Onboarding Features -->
-                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
+                <li role="presentation" ng-if="ctrl.isActivationNotificationEnable">
                     <a role="tab" ui-sref="NotificationCenter.ActivationNotifications" ui-sref-active="tab-title-active">Activation Notifications</a>
                 </li>
-                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
+                <li role="presentation" ng-if="ctrl.isNotificationStatusEnabled">
                     <a role="tab" ui-sref="NotificationCenter.NotificationStatus" ui-sref-active="tab-title-active">Notification Status</a>
                 </li>
-                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
-                  <a role="tab" ui-sref="NotificationCenter.AutomatedNotifications" ui-sref-active="tab-title-active">
-                    Notification Template Setup
-                  </a>
+                <li role="presentation" ng-if="ctrl.isNotificationTemplateEnabled">
+                    <a role="tab" ui-sref="NotificationCenter.AutomatedNotifications" ui-sref-active="tab-title-active">Notification Template Setup</a>
                 </li>
             </ul>
-
         </div>
-
     </div>
-
     <hr class="no-margin-top" />
-
     <br />
-
     <!-- tab views -->
-
-        <div ui-view="main"></div>
-
-
+    <div ui-view="main"></div>
 </div><!-- End title bar -->

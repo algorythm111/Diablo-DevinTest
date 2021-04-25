@@ -99,7 +99,23 @@ namespace EM.Entities.Repositories
                 paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS" || p == "SETTINGS.PLANS.PLANDETAILS.RIGHTS");
             }
 
-            return paths;
+            var isOnboardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
+            var isLongSharesEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
+            var isDocumentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
+
+            if (!isOnboardingEnabled)
+            {
+                paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS");
+            }
+
+            if (!isOnboardingEnabled || !isLongSharesEnabled || !isDocumentManagementEnabled || !pleclearanceRequestFeature.Enabled)
+            {
+                paths.RemoveAll(
+                    p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
+                      || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
+            }
+
+            return paths.OrderBy(x => x).ToList();
         }
 
         /// <summary>
