@@ -1286,13 +1286,18 @@ namespace EM.Entities.Repositories
                     (x, ra) => new { x.q, x.e, x.g, ra = ra == null ? null : equityHolderSelector.Invoke(x.q, ra.EMS_EQUITYHOLDER) })
                 .LeftJoin(
                     context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId),
-                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID},
-                    er => new { Type = NotificationQueueType.DocumentEnvelopeRecipientId, ID = er.DOCUMENTENVELOPERECIPIENTID},
-                    (x, er) => new {x.q, x.e, x.g, x.ra, er = er == null ? null : recipientSelector.Invoke(x.q, er) })
-                .Select(x => x.e ?? x.g ?? x.ra ?? x.er)
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    er => new { Type = NotificationQueueType.DocumentEnvelopeRecipientId, ID = er.DOCUMENTENVELOPERECIPIENTID },
+                    (x, er) => new { x.q, x.e, x.g, x.ra, er = er == null ? null : recipientSelector.Invoke(x.q, er) })
+                .LeftJoin(
+                    context.PRECLEARANCE_REQUESTS.Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId),
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    ra => new { Type = NotificationQueueType.PreclearanceRequestId, ID = ra.PRECLEARANCEID },
+                    (x, pc) => new { x.q, x.e, x.g, x.ra, x.er, pc = pc == null ? null : equityHolderSelector.Invoke(x.q, pc.EMS_EQUITYHOLDER) })
+                .Select(x => x.e ?? x.g ?? x.ra ?? x.er ?? x.pc)
                 .Where(x => x != null)
-                .OrderByDescending(q => q.status.ToUpper() == notificationQueueStateQueued)
-                .ThenByDescending(n => n.sendAfter);
+                .OrderByDescending(x => x.status.ToUpper() == notificationQueueStateQueued)
+                .ThenByDescending(x => x.sendAfter);
 
             var result = query.ToList();
             return result;

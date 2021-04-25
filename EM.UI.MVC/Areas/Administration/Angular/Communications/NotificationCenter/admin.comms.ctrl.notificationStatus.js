@@ -14,7 +14,6 @@
         // list-page variables
         vm.notificationStatusLogs = [];
 
-        vm.isDataLoaded = false;
         vm.preventRowClick = true;
         vm.pageName = "Notification Status";   
 
@@ -32,7 +31,6 @@
         ];
 
         vm.getNotificationLog = function () {
-            vm.isDataLoaded = false;
             var dataPromise = vm.notificationService.getNotificationLog();
             vm.datasourcePromise = dataPromise;
             vm.datasourcePromise.then(function (response) {
@@ -50,7 +48,6 @@
                 })
                 vm.notificationStatusLogs = response.data;
             });
-            vm.isDataLoaded = true;
         }
         vm.getNotificationLog();
     }
