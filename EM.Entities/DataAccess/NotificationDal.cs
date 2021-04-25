@@ -106,26 +106,6 @@ namespace EM.Entities.DataAccess
         }
 
         [Transaction]
-        public IQueryable<T> GetNonDocumentEnvelopeRecipientQueueData<T>(decimal companyId, Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector) where T : class
-        {
-            return _context.NOTIFICATION_QUEUE
-                .LeftJoin(_context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId),
-                    q => new { Type = q.NotificationQueueType, ID = q.ENTITYID },
-                    e => new { Type = NotificationQueueType.EquityHolderId, ID = e.EQUITYHOLDERID },
-                    (q, e) => new { q, e = e == null ? null : equityHolderSelector.Invoke(q, e) })
-                .LeftJoin(_context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId),
-                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
-                    g => new { Type = NotificationQueueType.GrantId, ID = g.GRANTID },
-                    (x, g) => new { x.q, x.e, g = g == null ? null : equityHolderSelector.Invoke(x.q, g.EMS_EQUITYHOLDER) })
-                .LeftJoin(_context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId),
-                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
-                    ra => new { Type = NotificationQueueType.RsAwardId, ID = ra.RSAWARDID },
-                    (x, ra) => new { x.q, x.e, x.g, ra = ra == null ? null : equityHolderSelector.Invoke(x.q, ra.EMS_EQUITYHOLDER) })
-                .Select(x => x.e ?? x.g ?? x.ra)
-                .Where(x => x != null);
-        }
-
-        [Transaction]
         public NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId)
         {
             return _context.NOTIFICATION_AUTOMATIONS.FirstOrDefault(x => x.NOTIFICATIONAUTOMATIONID == notificationAutomationId);
