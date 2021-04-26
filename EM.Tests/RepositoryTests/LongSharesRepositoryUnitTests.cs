@@ -118,8 +118,9 @@ namespace EM.Tests.RepositoryTests
             var brokerRepository = Substitute.For<IBrokerRepository>();
             var oracleDbContext = Substitute.For<IOracleContext>();
             var orderRepository = Substitute.For<IOrderRepository>();
+            var transactionRepository = Substitute.For<ITransactionRepository>();
             var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
-                null, brokerRepository);
+                null, brokerRepository, transactionRepository: transactionRepository);
 
             brokerRepository.GetBrokerId(companyId).Returns(brokerId);
             brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
@@ -145,6 +146,7 @@ namespace EM.Tests.RepositoryTests
                 Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
                 .Returns((orderId, createOrderErrors));
 
+            transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, Arg.Any<DateTime>()).Returns(new List<BusinessLogic.Transactions.Order>());
             // Act
             result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
                 userId, webserviceHost, false);
@@ -427,8 +429,9 @@ namespace EM.Tests.RepositoryTests
             var brokerRepository = Substitute.For<IBrokerRepository>();
             var oracleDbContext = Substitute.For<IOracleContext>();
             var orderRepository = Substitute.For<IOrderRepository>();
+            var transactionRepository = Substitute.For<ITransactionRepository>();
             var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
-                null, brokerRepository);
+                null, brokerRepository, transactionRepository: transactionRepository);
 
             brokerRepository.GetBrokerId(companyId).Returns(brokerId);
             brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
@@ -457,6 +460,9 @@ namespace EM.Tests.RepositoryTests
                 suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
                 Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
                 .Returns((orderId, Enumerable.Empty<string>()));
+
+
+            transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, Arg.Any<DateTime>()).Returns(new List<BusinessLogic.Transactions.Order>());
 
             // Act
             result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
@@ -3332,11 +3338,12 @@ namespace EM.Tests.RepositoryTests
             ISecuritiesRepository securitiesRepository = null,
             IPartnerIntegrationRepository partnerIntegrationRepository = null,
             ISchemaPropertiesRepository schemaPropertiesRepository = null,
+            ITransactionRepository transactionRepository = null,
             ILogger<LongSharesRepository> logger = null)
         {
             var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.For<LongSharesRepository>(
-                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
+                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, transactionRepository, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository, schemaPropertiesRepository, subLogger);
