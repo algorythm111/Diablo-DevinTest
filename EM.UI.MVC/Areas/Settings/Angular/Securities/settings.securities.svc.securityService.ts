@@ -571,6 +571,7 @@
                 securityType: data.securityType,
                 seedCapitalStartingNumber: data.seedCapitalStartingNumber,
                 sequenceNumber: data.sequenceNumber || null,
+                singleInterestRate: data.singleInterestRate, 
                 valuationCap: data.valuationCap || null,
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
@@ -625,6 +626,7 @@
             model.preMoneyValuation = null;
             model.securityName = "";
             model.securityType = "Convertible Debt";
+            model.singleInterestRate = true;
             model.valuationCap = null;
         }
 

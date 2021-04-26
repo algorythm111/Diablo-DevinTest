@@ -53,6 +53,7 @@ namespace EM.Entities.Securities
         public virtual ICollection<EMS_SEEDCAPITAL_SECURITY_ISSUE> SeedCapitalIssuances { get; set; }
         public int SeedCapitalStartingNumber { get; set; }
         public decimal SequenceNumber { get; set; }
+        public string SingleInterestRate { get; set; }
         public decimal? ValuationCap { get; set; }
     }
 }

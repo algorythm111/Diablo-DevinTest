@@ -54,6 +54,7 @@ namespace EM.BusinessLogic.Securities
         public int SecurityTypeId { get; set; }
         public int SeedCapitalStartingNumber { get; set; }
         public int SequenceNumber { get; set; }
+        public bool SingleInterestRate { get; set; }
         public decimal? ValuationCap { get; set; }
 
         public bool IsProposed { get; set; }
