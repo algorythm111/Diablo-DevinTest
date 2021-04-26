@@ -8,7 +8,7 @@
 
         }
 
-        public get isActivationNotificationEnable() {
+        public get isActivationNotificationEnabled() {
             return this.$localStorage.userProfileLocal.accessibleMenus
                 .indexOf('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS') > -1;
         }
