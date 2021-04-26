@@ -10,12 +10,7 @@
         var vm = this;
 
         vm.notificationService = notificationService;
-
-        // list-page variables
-        vm.notificationStatusLogs = [];
-
-        vm.preventRowClick = true;
-        vm.pageName = "Notification Status";   
+        vm.actionList = [];
 
         vm.columnDefs = [
             { field: "equityholdercode", displayName: "EQUITYHOLDERCODE", visible: false },
@@ -34,7 +29,6 @@
             var dataPromise = vm.notificationService.getNotificationLog();
             vm.datasourcePromise = dataPromise;
             vm.datasourcePromise.then(function (response) {
-
                 response.data.forEach(function (item) {
                     if (item.sendAfter) {
                         item.sendAfter = new Date(item.sendAfter);
@@ -46,7 +40,6 @@
                         item.lastModifiedDate = new Date(item.lastModifiedDate);
                     }
                 })
-                vm.notificationStatusLogs = response.data;
             });
         }
         vm.getNotificationLog();
