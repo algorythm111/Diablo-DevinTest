@@ -52,12 +52,12 @@ namespace EM.Entities.Repositories
         public CapTableInfo GetLastUpdateInfo(int companyId)
         {
             var entity = (context.EMS_COMPANY_EXTENDED
-                .Join(context.BS__EMS_USERS, company => new {A = company.LASTCAPANALYTICSUSERID},
-                    user => new {A = (decimal?) user.USERID}, (company, user) => new {company, user})
+                .Join(context.BS__EMS_USERS, company => new { A = company.LASTCAPANALYTICSUSERID },
+                    user => new { A = (decimal?)user.USERID }, (company, user) => new { company, user })
                 .Where(c => c.company.COMPANYID == companyId)
-                .Select(a => new {LastRunTime = a.company.LASTCAPANALYTICSRUNTIME, LastRunLoginId = a.user.LOGINID})).FirstOrDefault();
+                .Select(a => new { LastRunTime = a.company.LASTCAPANALYTICSRUNTIME, LastRunLoginId = a.user.LOGINID })).FirstOrDefault();
 
-            if (entity == null) return new CapTableInfo{LastRunTime = new DateTime(1900, 1, 1) };
+            if (entity == null) return new CapTableInfo { LastRunTime = new DateTime(1900, 1, 1) };
 
             var capTableInfo = new CapTableInfo
             {
@@ -396,7 +396,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-              Log.Error(ex, "error");
+                Log.Error(ex, "error");
 #if DEBUG
                 Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId);
 #endif
@@ -626,7 +626,7 @@ namespace EM.Entities.Repositories
             bpp.ClientID = clientID;
             bpp.ExitDate = exitDate;
 
-            BreakPointsData bpd = new BreakPointsData(bpp, true, false,this);
+            BreakPointsData bpd = new BreakPointsData(bpp, true, false, this);
             List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
                                              select new BreakpointReport()
                                              {
@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
         public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y")
         {
             List<int> investorList = new List<int>();
-            if (investor != null && investor.Count>0 && investor[0].ToLower() == "all")
+            if (investor != null && investor.Count > 0 && investor[0].ToLower() == "all")
             {
                 var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == clientID).Select(x => new { participantId = x.EQUITYHOLDERID });
                 foreach (var participant in participantEntities)
@@ -665,7 +665,7 @@ namespace EM.Entities.Repositories
 
             ppo.LoadParams();
 
-            PersonalOutcomeData data = new PersonalOutcomeData(ppo,false,this);
+            PersonalOutcomeData data = new PersonalOutcomeData(ppo, false, this);
 
             var po = MapRawToBusinessObject(data, showAll, investorList);
 
@@ -709,10 +709,10 @@ namespace EM.Entities.Repositories
 
                         if (d.Carveout.Count > 0)
                         {
-                            CarveOutDTO closingtotal = new CarveOutDTO(d.Carveout.First().SeriesID,"Total", "", 0);
+                            CarveOutDTO closingtotal = new CarveOutDTO(d.Carveout.First().SeriesID, "Total", "", 0);
                             foreach (var e in d.Carveout)
                             {
-                                CarveOutDTO f = new CarveOutDTO(e.SeriesID,e.Name, e.Method, e.Proceeds);
+                                CarveOutDTO f = new CarveOutDTO(e.SeriesID, e.Name, e.Method, e.Proceeds);
                                 investor.CarveOutList.Add(f);
                                 closingtotal.Proceeds += e.Proceeds;
                             }
@@ -725,11 +725,11 @@ namespace EM.Entities.Repositories
                             investor.CarveOutList.Add(closingtotal);
                         }
 
-                    if (d.CommonDetail.Count > 0)
-                    {
-                        CommonDTO commonTotal = new CommonDTO();
-                        commonTotal.Name = "Totals";
-                        commonTotal.Id = PersonalOutcome.GetNumbers(d.CommonDetail.First().SeriesID).ToInt();
+                        if (d.CommonDetail.Count > 0)
+                        {
+                            CommonDTO commonTotal = new CommonDTO();
+                            commonTotal.Name = "Totals";
+                            commonTotal.Id = PersonalOutcome.GetNumbers(d.CommonDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.CommonDetail)
                             {
@@ -756,11 +756,11 @@ namespace EM.Entities.Repositories
                             investor.CommonList.Add(commonTotal);
                         }
 
-                    if (d.RestrictDetail.Count > 0)
-                    {
-                        RestrictDTO restrictTotal = new RestrictDTO();
-                        restrictTotal.Name = "Totals";
-                        restrictTotal.Id = PersonalOutcome.GetNumbers(d.RestrictDetail.First().SeriesID).ToInt();
+                        if (d.RestrictDetail.Count > 0)
+                        {
+                            RestrictDTO restrictTotal = new RestrictDTO();
+                            restrictTotal.Name = "Totals";
+                            restrictTotal.Id = PersonalOutcome.GetNumbers(d.RestrictDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.RestrictDetail)
                             {
@@ -782,11 +782,11 @@ namespace EM.Entities.Repositories
                             investor.RestrictList.Add(restrictTotal);
                         }
 
-                    if (d.ExDetail.Count > 0)
-                    {
-                        ExerciseDTO exercisetotal = new ExerciseDTO();
-                        exercisetotal.Name = "Totals";
-                        exercisetotal.Id = PersonalOutcome.GetNumbers(d.ExDetail.First().SeriesID).ToInt();
+                        if (d.ExDetail.Count > 0)
+                        {
+                            ExerciseDTO exercisetotal = new ExerciseDTO();
+                            exercisetotal.Name = "Totals";
+                            exercisetotal.Id = PersonalOutcome.GetNumbers(d.ExDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.ExDetail)
                             {
@@ -816,11 +816,11 @@ namespace EM.Entities.Repositories
                             investor.ExerciseList.Add(exercisetotal);
                         }
 
-                    if (d.ExConDetail.Count > 0)
-                    {
-                        ConvertibleDTO convertibleTotal = new ConvertibleDTO();
-                        convertibleTotal.Name = "Totals";
-                        convertibleTotal.Id = PersonalOutcome.GetNumbers(d.ExConDetail.First().SeriesID).ToInt();
+                        if (d.ExConDetail.Count > 0)
+                        {
+                            ConvertibleDTO convertibleTotal = new ConvertibleDTO();
+                            convertibleTotal.Name = "Totals";
+                            convertibleTotal.Id = PersonalOutcome.GetNumbers(d.ExConDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.ExConDetail)
                             {
@@ -850,11 +850,11 @@ namespace EM.Entities.Repositories
                             investor.ConvertableList.Add(convertibleTotal);
                         }
 
-                    if (d.PrefDetail.Count > 0)
-                    {
-                        PreferredDTO preferredTotal = new PreferredDTO();
-                        preferredTotal.Name = "Totals";
-                        preferredTotal.Id = PersonalOutcome.GetNumbers(d.PrefDetail.First().SeriesID).ToInt();
+                        if (d.PrefDetail.Count > 0)
+                        {
+                            PreferredDTO preferredTotal = new PreferredDTO();
+                            preferredTotal.Name = "Totals";
+                            preferredTotal.Id = PersonalOutcome.GetNumbers(d.PrefDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.PrefDetail)
                             {
@@ -868,7 +868,7 @@ namespace EM.Entities.Repositories
 
                             investor.TotalList.AddRange(investor.PreferredList
                                 .GroupBy(l => l.Name)
-                                .Select(cl => new TotalDTO(cl.First().Name,cl.Sum(s=>s.Issued),cl.Sum(p=>p.Proceeds),cl.Sum(cb=>cb.CostBasis)))
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.Issued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
                             preferredTotal.CalcedReturn =
@@ -876,11 +876,11 @@ namespace EM.Entities.Repositories
                             investor.PreferredList.Add(preferredTotal);
                         }
 
-                    if (d.SarsDetail.Count > 0)
-                    {
-                        SARDTO sarTotal = new SARDTO();
-                        sarTotal.Name = "Totals";
-                        sarTotal.Id = PersonalOutcome.GetNumbers(d.SarsDetail.First().SeriesID).ToInt();
+                        if (d.SarsDetail.Count > 0)
+                        {
+                            SARDTO sarTotal = new SARDTO();
+                            sarTotal.Name = "Totals";
+                            sarTotal.Id = PersonalOutcome.GetNumbers(d.SarsDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.SarsDetail)
                             {
@@ -962,10 +962,10 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID)
         {
-            
+
             List<OutcomeAnalysisSelection> oaList = new List<OutcomeAnalysisSelection>();
-            oaList.Add(new OutcomeAnalysisSelection(25008, 18549, Guid.Parse("5604a4ee-3172-43a8-b9e7-ddb5f729db10"), "$100MM Exit", DateTime.Parse("4/1/2020 13:24"), DateTime.Parse("04/01/2020 1:24PM"), 
-                                                    DateTime.Parse("9/16/2020 8:19"), DateTime.Parse("09 / 16 / 2020 8:19AM"), -1, 0, "j000505", "j000505", "Private", true, false, false, 
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18549, Guid.Parse("5604a4ee-3172-43a8-b9e7-ddb5f729db10"), "$100MM Exit", DateTime.Parse("4/1/2020 13:24"), DateTime.Parse("04/01/2020 1:24PM"),
+                                                    DateTime.Parse("9/16/2020 8:19"), DateTime.Parse("09 / 16 / 2020 8:19AM"), -1, 0, "j000505", "j000505", "Private", true, false, false,
                                                     100000000, DateTime.Parse("4/1/2020 0:00"), DateTime.Parse("4/1/2020"), "No", "No", true));
             oaList.Add(new OutcomeAnalysisSelection(25008, 18583, Guid.Parse("6a274f06-f686-4750-8123-feae55eda3bb"), "$10MM value", DateTime.Parse("9/22/2020 8:16"), DateTime.Parse("09/22/2020 8:16AM"),
                                                     DateTime.Parse("9/22/2020 8:16"), DateTime.Parse("09 / 22 / 2020 8:16AM"), -1, 0, "j000505", "j000505", "Private", true, false, false,
@@ -1012,7 +1012,7 @@ namespace EM.Entities.Repositories
             }).ToList();
 
             var rnd = new Random();
-            foreach(var item in wfAnalysis)
+            foreach (var item in wfAnalysis)
             {
                 for (var i = 0; i < 50; i++)
                 {
@@ -1050,7 +1050,7 @@ namespace EM.Entities.Repositories
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value));
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
-                filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value=="true",
+                filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value == "true",
                 filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList(),
                 filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id);
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
@@ -1100,7 +1100,7 @@ namespace EM.Entities.Repositories
                 {
                     int c = headerKey.Where(x => x.Key == headertext.Replace("Preferred_", "Preferred")).Count();
 
-                    headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0?" (" + (c + 1) + ")":"").ToString(), "Preferred");
+                    headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Preferred");
                 }
                 else if (headertext.Contains("OwnershipAtTrigger_"))
                     headerKey.Add(headertext.Replace("OwnershipAtTrigger_ VestTrigger_", "Ownership At "), "OwnershipAtTrigger");
@@ -1256,7 +1256,7 @@ namespace EM.Entities.Repositories
 
             var COs = new List<CarveOutAdjustment>();
             var CO = new CarveOutAdjustment();
-            CO.carveOutName  = "Test Carve-Out 1";
+            CO.carveOutName = "Test Carve-Out 1";
             CO.carveOutDescription = "Fixed Carve-Out";
             CO.carveOutAmount = 2510000M;
             CO.carveOutAllocation = 0;
@@ -1474,7 +1474,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public DataSet ReturnCompanyData(int companyId, string tableNames)
+        public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport)
         {
             DataSet resultset = new DataSet();
             using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
@@ -1531,7 +1531,7 @@ namespace EM.Entities.Repositories
                 var p42 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p43 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p44 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p45 = new OracleParameter("p_ssCertWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);                
+                var p45 = new OracleParameter("p_ssCertWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p46 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p47 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p48 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
@@ -1542,6 +1542,8 @@ namespace EM.Entities.Repositories
                 var p53 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p56 = new OracleParameter("in_scenarioId", scenarioId);
+                var p57 = new OracleParameter("in_exitDateForReport", exitDateForReport);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
@@ -1598,6 +1600,8 @@ namespace EM.Entities.Repositories
                 command.Parameters.Add(p53);
                 command.Parameters.Add(p54);
                 command.Parameters.Add(p55);
+                command.Parameters.Add(p56);
+                command.Parameters.Add(p57);
 
                 try
                 {
@@ -1610,6 +1614,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     Log.Error(ex, "Unable to get the company data for Analytics reports");
+                    dataCon.Close();
                 }
             }
 
@@ -1630,13 +1635,13 @@ namespace EM.Entities.Repositories
 
             var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id); 
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
 
             var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
-            
+
             return GetWaterfallAnalysisReport(
                 companyId,
                 enterpriseValueFrom,
