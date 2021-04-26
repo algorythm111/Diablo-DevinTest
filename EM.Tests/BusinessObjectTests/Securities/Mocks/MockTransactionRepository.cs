@@ -611,6 +611,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         public List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId)
         {
             throw new NotImplementedException();
-        }        
+        }
+
+        public List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
