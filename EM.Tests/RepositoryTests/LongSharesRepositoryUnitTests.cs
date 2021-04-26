@@ -133,7 +133,7 @@ namespace EM.Tests.RepositoryTests
             longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
-             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell)
+             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell, 0)
                 .Returns(true);
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
@@ -171,12 +171,12 @@ namespace EM.Tests.RepositoryTests
             if (expectCheckBalanceToBeCalled)
             {
                 longSharesRepository.Received().CheckAccountSharesBalance(companyId, accountNumber,
-                    Arg.Any<string>(), numberOfSharesToSell);
+                    Arg.Any<string>(), numberOfSharesToSell, 0);
             }
             else
             {
                 longSharesRepository.DidNotReceive().CheckAccountSharesBalance(companyId, accountNumber,
-                    Arg.Any<string>(), numberOfSharesToSell);
+                    Arg.Any<string>(), numberOfSharesToSell, 0);
             }
         }
 
@@ -261,7 +261,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectSuccess, result.Successful);
             uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
             uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
-                Arg.Any<string>(), Arg.Any<decimal>());
+                Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>());
             orderRepository.DidNotReceive()
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
@@ -373,7 +373,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(string.IsNullOrEmpty(expectedError), result.Successful);
             uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
             uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
-                Arg.Any<string>(), Arg.Any<decimal>());
+                Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>());
             orderRepository.DidNotReceive()
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
@@ -442,7 +442,7 @@ namespace EM.Tests.RepositoryTests
             longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
-            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), 10)
+            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), 10, 0)
                .Returns(true);
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
