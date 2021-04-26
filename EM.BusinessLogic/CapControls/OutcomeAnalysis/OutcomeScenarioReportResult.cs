@@ -135,6 +135,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
             var clientData = new AllClientData(companyId,capControlsRep);
+            clientData.scenarioIdForReport = scenarioId;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
@@ -149,6 +150,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
             calcEngine.Scenario.EnterpriseValue = enterpriseValue;
+            clientData.scenarioIdForReport = 0;
+            clientData.exitDateForReport = exitDate;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
