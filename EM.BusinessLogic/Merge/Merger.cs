@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.Merge
                     // replace image
                     if (value.IsImage)
                     {
-                        const string template = "<img alt=\"{0}\" src=\"data:image/png;base64,{1}\"/>";
+                        const string template = "<img alt=\"{0}\" src=\"data:{1};base64,{2}\"/>";
 
                         using (var stream = new MemoryStream(value.ImageData))
                         using (var image = Image.FromStream(stream))
@@ -90,7 +90,7 @@ namespace EM.BusinessLogic.Merge
                             image.Save(stream, ImageFormat.Png);
                             byte[] imageBytes = stream.ToArray();
                             string base64String = Convert.ToBase64String(imageBytes);
-                            return string.Format(template, value.Text, base64String);
+                            return string.Format(template, value.Text, value.ImageDataMimeType, base64String);
                         }
                     }
 
@@ -119,32 +119,24 @@ namespace EM.BusinessLogic.Merge
                     if (value.IsImage)
                     {
                         const string template = "<img alt=\"{0}\" src=\"cid:{1}\"/>";
-                        const string contentType = "image/png";
                         string id = Guid.NewGuid().ToString().ToUpper().Replace("-", ".");
                         string fileName = RemoveInvalidFileNameChars(StripMarkers(match.Value)) + ".png";
                         string contentId = fileName + "@" + id;
 
-                        using (var stream = new MemoryStream(value.ImageData))
-                        using (var image = Image.FromStream(stream))
+                        var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(value.ImageData));
+                        if (attachment == null)
                         {
-                            image.Save(stream, ImageFormat.Png);
-
-                            var content = stream.ToArray();
-                            var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(content));
-                            if (attachment == null)
+                            attachments.Add(new EmailAttachment
                             {
-                                attachments.Add(new EmailAttachment
-                                {
-                                    ContentId = contentId,
-                                    ContentType = new ContentType(contentType),
-                                    Content = content,
-                                    FileName = fileName,
-                                });
-                            }
-                            else
-                            {
-                                contentId = attachment.ContentId;
-                            }
+                                ContentId = contentId,
+                                ContentType = new ContentType(value.ImageDataMimeType),
+                                Content = value.ImageData,
+                                FileName = fileName,
+                            });
+                        }
+                        else
+                        {
+                            contentId = attachment.ContentId;
                         }
 
                         return string.Format(template, value.Text, contentId);
@@ -224,6 +216,7 @@ namespace EM.BusinessLogic.Merge
                     var imageTagValue = imageTag.Resolve(mergeToken.Parameters);
                     result.ImageData = imageTagValue.ImageData;
                     result.Text = imageTagValue.ImageDescription;
+                    result.ImageDataMimeType = imageTagValue.MimeType;
                 }
             }
             catch (Exception e)
@@ -414,6 +407,7 @@ namespace EM.BusinessLogic.Merge
         {
             public string Text { get; internal set; }
             public byte[] ImageData { get; internal set; }
+            public string ImageDataMimeType { get; internal set; }
 
             public bool IsDefault { get; internal set; }
             public bool IsImage => ImageData != null && ImageData.Length > 0;
