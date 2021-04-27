@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class MarketPriceAtAwardWordsTag : StringTag
     {
@@ -16,7 +18,7 @@
 
             if (price.HasValue)
             {
-                return new ToWordsConverter().Convert(price.Value);
+                return Formatters.ConvertToWords(price.Value);
             }
 
             return null;

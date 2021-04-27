@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class MaxSharesWordsTag : StringTag
     {
@@ -16,7 +18,7 @@
 
             if (maxShares.HasValue)
             {
-                return new ToWordsConverter().Convert(maxShares.Value);
+                return Formatters.ConvertToWords(maxShares.Value);
             }
 
             return null;

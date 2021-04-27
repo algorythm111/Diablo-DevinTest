@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Merge.Tags
 {

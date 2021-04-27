@@ -1,15 +1,16 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CurrentDateTag : StringTag
+    public class CurrentDateTag : DateTag
     {
         public CurrentDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            return Format(DateTime.Today);
+            return DateTime.Today;
         }
     }
 }

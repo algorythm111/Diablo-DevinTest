@@ -1,16 +1,13 @@
-﻿using EM.BusinessLogic.Merge.Tags;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
-using System.Net.Mime;
 using System.Text.RegularExpressions;
-using System.Web;
 
 namespace EM.BusinessLogic.Merge
 {
@@ -84,7 +81,7 @@ namespace EM.BusinessLogic.Merge
                     {
                         const string template = "<img alt=\"{0}\" src=\"data:{1};base64,{2}\"/>";
                         string b64String = Convert.ToBase64String(value.ImageBytes);
-                        return string.Format(template, value.HtmlEncodedText.Value, value.MimeType, b64String);
+                        return string.Format(template, value.HtmlEncodedText.Value, value.MediaType, b64String);
                     }
 
                     // replace text
@@ -122,7 +119,7 @@ namespace EM.BusinessLogic.Merge
                             attachments.Add(new EmailAttachment
                             {
                                 ContentId = contentId,
-                                ContentType = new ContentType(value.MimeType),
+                                MediaType = value.MediaType,
                                 Content = value.ImageBytes,
                                 FileName = fileName,
                             });
@@ -187,11 +184,11 @@ namespace EM.BusinessLogic.Merge
 
         private bool TryResolveTag(string token, out TagValue result)
         {
-            result = TagValue.Empty;
             var mergeToken = GetMergeToken(token, Tags);
 
             if (mergeToken.MergeTag == null)
             {
+                result = TagValue.Null;
                 return false; // tag not found
             }
 
@@ -216,6 +213,7 @@ namespace EM.BusinessLogic.Merge
                 return true; // success with default value 
             }
 
+            result = TagValue.Empty;
             return true; // success with empty value
         }
 

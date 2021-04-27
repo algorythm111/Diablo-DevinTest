@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 using System.Globalization;
 
 namespace EM.BusinessLogic.Merge.Tags

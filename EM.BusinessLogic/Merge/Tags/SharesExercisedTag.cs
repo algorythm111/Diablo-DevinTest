@@ -1,14 +1,16 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesExercisedTag : StringTag
+    public class SharesExercisedTag : NumberTag
     {
         public SharesExercisedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
             decimal value = Context.StockOption.Value.ExercisedShares;
-            return FormatNumber(value);
+            return value;
         }
     }
 }

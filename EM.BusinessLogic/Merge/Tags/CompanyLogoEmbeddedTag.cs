@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Merge.Tags
                 var scaledImage = ScaleImage(image, MaxWidth, MaxHeight);
                 scaledImage.Save(scaledStream, ImageFormat);
 
-                return new TagValue(scaledStream.ToArray(), GetMimeType(ImageFormat), description);
+                return new TagValue(scaledStream.ToArray(), GetMediaType(ImageFormat), description);
             }
         }
 
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return newImage;
         }
 
-        private static string GetMimeType(ImageFormat imageFormat)
+        private static string GetMediaType(ImageFormat imageFormat)
         {
             ImageCodecInfo[] codecs = ImageCodecInfo.GetImageDecoders();
             return codecs.First(codec => codec.FormatID == imageFormat.Guid).MimeType;

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -132,7 +133,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void DateToWordsTest(string d, string e)
         {
             var date = DateTime.Parse(d, CultureInfo.InvariantCulture);
-            var r = new ToWordsConverter().Convert(date);
+            var r = Formatters.ConvertToWords(date);
             Assert.Equal(e, r);
         }
 
@@ -155,7 +156,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData(123.456, "one hundred and twenty-three and four hundred and fifty-six thousandth")]
         public void DecimalToWordsTest(decimal i, string e)
         {
-            var r = new ToWordsConverter().Convert(i);
+            var r = Formatters.ConvertToWords(i);
             Assert.Equal(e, r);
         }
 

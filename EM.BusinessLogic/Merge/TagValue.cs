@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge
     {
         public string Text { get; }
         public byte[] ImageBytes { get; }
-        public string MimeType { get; }
+        public string MediaType { get; }
         public Exception Exception { get; }
         public bool IsDefault { get; private set; }
 
@@ -22,11 +22,11 @@ namespace EM.BusinessLogic.Merge
         {
         }
 
-        public TagValue(byte[] imageBytes, string mimeType, string imageDescription)
+        public TagValue(byte[] imageBytes, string mediaType, string imageDescription)
         {
             ImageBytes = imageBytes;
             Text = imageDescription;
-            MimeType = mimeType;
+            MediaType = mediaType;
 
             // do not encode default value
             HtmlEncodedText = new Lazy<string>(() => IsDefault ? Text : HttpUtility.HtmlEncode(Text));
@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.Merge
         public bool HasValue => HasText || HasImage;
 
         public static TagValue Empty => new TagValue(string.Empty);
+        public static TagValue Null => new TagValue((string)null);
 
         public static TagValue Default(string defaultValue)
         {

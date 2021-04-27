@@ -1,13 +1,15 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FmvAtExerciseTag : StringTag
+    public class FmvAtExerciseTag : CurrencyTag
     {
         public FmvAtExerciseTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            return FormatCurrency(Context.OptionExercise.Value.FMVonExerciseDate);
+            return Context.OptionExercise.Value.FMVonExerciseDate;
         }
     }
 }

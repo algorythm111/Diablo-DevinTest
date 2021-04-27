@@ -1,4 +1,4 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Abstractions
 {
     public abstract class StringTag : MergeTag
     {

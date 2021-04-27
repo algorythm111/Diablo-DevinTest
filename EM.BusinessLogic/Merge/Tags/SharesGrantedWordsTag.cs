@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class SharesGrantedWordsTag : StringTag
     {
@@ -16,7 +18,7 @@
 
             if (value.HasValue)
             {
-                return new ToWordsConverter().Convert(value.Value);
+                return Formatters.ConvertToWords(value.Value);
             }
 
             return null;

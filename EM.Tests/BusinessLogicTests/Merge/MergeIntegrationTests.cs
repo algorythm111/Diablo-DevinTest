@@ -178,19 +178,15 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var path = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Directory.GetCurrentDirectory())), @"Files\MergeTags.docx");
             var outputFileName = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "-merged" + Path.GetExtension(path));
 
-            var mergeContext = MergeService.CreateMergeContext().WithCompanyId(companyId);
-
             var exercise = TransactionRepository.GetExercises(companyId, 1, 1).FirstOrDefault();
-            if (exercise != null)
-            {
-                mergeContext.WithExerciseId(exercise.Id);
-            }
-
             var securityIssuance = TransactionRepository.GetSecurityTransactions(companyId, 1, 1).FirstOrDefault();
-            if (securityIssuance != null)
-            {
-                mergeContext.WithSecurityTransactionId(securityIssuance.Id);
-            }
+            var notificationQueueId = Database.NOTIFICATION_QUEUE.OrderByDescending(x => x.QUEUEID).First().QUEUEID.ToInt();
+
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId)
+                .WithExerciseId(exercise?.Id)
+                .WithSecurityTransactionId(securityIssuance?.Id)
+                .WithNotificationQueueId(notificationQueueId);
 
             var merge = new Merger(mergeContext);
 

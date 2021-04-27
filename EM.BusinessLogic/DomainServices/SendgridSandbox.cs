@@ -83,7 +83,7 @@ namespace EM.BusinessLogic.DomainServices
                 Content = Convert.ToBase64String(x.Content),
                 ContentId = x.ContentId,
                 Disposition = "inline",
-                Type = x.ContentType.MediaType,
+                Type = x.MediaType,
                 Filename = x.FileName,
             });
 

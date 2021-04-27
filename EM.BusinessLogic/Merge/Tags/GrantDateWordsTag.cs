@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
     public class GrantDateWordsTag : StringTag
     {
@@ -8,7 +10,7 @@
         protected override string GetValue(params string[] parameters)
         {
             var date = Context.Award.Value.GrantDate;
-            return new ToWordsConverter().Convert(date);
+            return Formatters.ConvertToWords(date);
         }
     }
 }
