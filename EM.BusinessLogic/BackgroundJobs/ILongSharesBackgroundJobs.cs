@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.BackgroundJobs
         void ProcessQueuedLotTransactions();
         void SendBeginProcessingNotification();
         void CompleteUnprocessedSoldLsTransactions();
+        void QueueBatchedLotsForProcessing();
     }
 }
