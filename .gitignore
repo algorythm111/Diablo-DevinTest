@@ -276,6 +276,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.ctrl.performanceTrueUpMain.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.details.ctrl.js
 
 # Status page TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
