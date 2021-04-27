@@ -1,44 +1,33 @@
-﻿using EM.BusinessLogic.Companies.Enums;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-
-namespace EM.BusinessLogic.Merge.Tags
+﻿namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class StringTag : MergeTag
     {
-        internal string OverrideValue { get; set; }
-
         public StringTag(MergeContext mergeContext, params string[] keys)
             : base(mergeContext, keys)
         {
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        public string Resolve(params string[] parameters)
+        public override TagValue Resolve(params string[] parameters)
         {
             if (OverrideValue != null)
             {
                 return OverrideValue;
             }
 
-            return GetValue(parameters);
+            var value = GetValue(parameters);
+
+            return new TagValue(value);
         }
 
         /// <summary>
+        /// Overrides tag value with given value. Removes the override when value is null.
         /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        protected abstract string GetValue(params string[] parameters);
+        /// <param name="value"></param>
+        public void Override(string value)
+        {
+            OverrideValue = value == null ? null : new TagValue(value);
+        }
 
+        protected abstract string GetValue(params string[] parameters);
     }
 }

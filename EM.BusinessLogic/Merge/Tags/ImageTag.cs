@@ -2,22 +2,12 @@
 {
     public abstract class ImageTag : MergeTag
     {
-        internal ImageTagValue OverrideValue { get; set; }
-
         public ImageTag(MergeContext mergeContext, params string[] keys)
             : base(mergeContext, keys)
         {
-
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        public ImageTagValue Resolve(params string[] parameters)
+        public override TagValue Resolve(params string[] parameters)
         {
             if (OverrideValue != null)
             {
@@ -27,13 +17,6 @@
             return GetValue(parameters);
         }
 
-        /// <summary>
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        protected abstract ImageTagValue GetValue(params string[] parameters);
-
+        protected abstract TagValue GetValue(params string[] parameters);
     }
 }

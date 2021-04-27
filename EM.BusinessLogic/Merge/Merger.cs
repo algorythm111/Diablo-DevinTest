@@ -80,24 +80,17 @@ namespace EM.BusinessLogic.Merge
                 if (TryResolveTag(match.Value, out TagValue value))
                 {
                     // replace image
-                    if (value.IsImage)
+                    if (value.HasImage)
                     {
                         const string template = "<img alt=\"{0}\" src=\"data:{1};base64,{2}\"/>";
-
-                        using (var stream = new MemoryStream(value.ImageData))
-                        using (var image = Image.FromStream(stream))
-                        {
-                            image.Save(stream, ImageFormat.Png);
-                            byte[] imageBytes = stream.ToArray();
-                            string base64String = Convert.ToBase64String(imageBytes);
-                            return string.Format(template, value.Text, value.ImageDataMimeType, base64String);
-                        }
+                        string b64String = Convert.ToBase64String(value.ImageBytes);
+                        return string.Format(template, value.HtmlEncodedText.Value, value.MimeType, b64String);
                     }
 
                     // replace text
-                    else
+                    else if (value.HasText)
                     {
-                        return value.IsDefault ? value.Text : HttpUtility.HtmlEncode(value.Text);
+                        return value.HtmlEncodedText.Value;
                     }
                 }
 
@@ -116,21 +109,21 @@ namespace EM.BusinessLogic.Merge
                 if (TryResolveTag(match.Value, out TagValue value))
                 {
                     // replace image
-                    if (value.IsImage)
+                    if (value.HasImage)
                     {
                         const string template = "<img alt=\"{0}\" src=\"cid:{1}\"/>";
                         string id = Guid.NewGuid().ToString().ToUpper().Replace("-", ".");
                         string fileName = RemoveInvalidFileNameChars(StripMarkers(match.Value)) + ".png";
                         string contentId = fileName + "@" + id;
 
-                        var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(value.ImageData));
+                        var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(value.ImageBytes));
                         if (attachment == null)
                         {
                             attachments.Add(new EmailAttachment
                             {
                                 ContentId = contentId,
-                                ContentType = new ContentType(value.ImageDataMimeType),
-                                Content = value.ImageData,
+                                ContentType = new ContentType(value.MimeType),
+                                Content = value.ImageBytes,
                                 FileName = fileName,
                             });
                         }
@@ -139,14 +132,13 @@ namespace EM.BusinessLogic.Merge
                             contentId = attachment.ContentId;
                         }
 
-                        return string.Format(template, value.Text, contentId);
+                        return string.Format(template, value.HtmlEncodedText.Value, contentId);
                     }
 
                     // replace text
-                    else
+                    else if (value.HasText)
                     {
-                        // encode replaced value, do not encode default value
-                        return value.IsDefault ? value.Text : HttpUtility.HtmlEncode(value.Text);
+                        return value.HtmlEncodedText.Value;
                     }
                 }
 
@@ -169,24 +161,23 @@ namespace EM.BusinessLogic.Merge
                 if (TryResolveTag(token, out TagValue value))
                 {
                     // replace image
-                    if (value.IsImage)
+                    if (value.HasImage)
                     {
                         WParagraph paragraph = new WParagraph(input);
                         TextBodyPart textBodyPart = new TextBodyPart(input);
 
-                        using (var stream = new MemoryStream(value.ImageData))
-                        using (var image = Image.FromStream(stream))
+                        WPicture picture = (WPicture)paragraph.AppendPicture(value.ImageBytes);
+                        if (value.HasText)
                         {
-                            WPicture picture = (WPicture)paragraph.AppendPicture(image);
-                            picture.AddCaption(value.Text, CaptionNumberingFormat.Alphabetic, CaptionPosition.AboveImage);
-                            textBodyPart.BodyItems.Add(paragraph);
-
-                            input.Replace(token, textBodyPart, false, true);
+                            picture.AddCaption(value.Text, CaptionNumberingFormat.Roman, CaptionPosition.AboveImage);
                         }
+                        textBodyPart.BodyItems.Add(paragraph);
+
+                        input.Replace(token, textBodyPart, false, true);
                     }
 
                     // replace text
-                    else
+                    else if (value.HasText)
                     {
                         input.Replace(token, value.Text, false, true);
                     }
@@ -196,8 +187,7 @@ namespace EM.BusinessLogic.Merge
 
         private bool TryResolveTag(string token, out TagValue result)
         {
-            result = new TagValue();
-
+            result = TagValue.Empty;
             var mergeToken = GetMergeToken(token, Tags);
 
             if (mergeToken.MergeTag == null)
@@ -207,38 +197,25 @@ namespace EM.BusinessLogic.Merge
 
             try
             {
-                if (mergeToken.MergeTag is StringTag stringTag)
+                result = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
+                if (result.HasValue)
                 {
-                    result.Text = stringTag.Resolve(mergeToken.Parameters);
-                }
-                else if (mergeToken.MergeTag is ImageTag imageTag)
-                {
-                    var imageTagValue = imageTag.Resolve(mergeToken.Parameters);
-                    result.ImageData = imageTagValue.ImageData;
-                    result.Text = imageTagValue.ImageDescription;
-                    result.ImageDataMimeType = imageTagValue.MimeType;
+                    return true; // success with tag value
                 }
             }
             catch (Exception e)
             {
                 Log.Error(e, "Error replacing tag: {tag}", token);
-                result.Exception = e;
+                result = new TagValue(e);
                 return false; // tag error
             }
 
-            if (result.Text != null || result.IsImage)
+            result = TagValue.Default(mergeToken.DefaultValue);
+            if (result.HasText)
             {
-                return true; // success with tag value
-            }
-
-            result.Text = mergeToken.DefaultValue;
-            if (result.Text != null)
-            {
-                result.IsDefault = true;
                 return true; // success with default value 
             }
 
-            result.Text = string.Empty;
             return true; // success with empty value
         }
 
@@ -304,7 +281,7 @@ namespace EM.BusinessLogic.Merge
             return string.Concat(filename.Split(Path.GetInvalidFileNameChars()));
         }
 
-        private static List<MergeTag> CreateMergeTags(MergeContext context)
+        private static IList<MergeTag> CreateMergeTags(MergeContext context)
         {
             return new List<MergeTag>()
             {
@@ -401,18 +378,6 @@ namespace EM.BusinessLogic.Merge
                 new WorkPostalCodeTag(context),
                 new WorkStateTag(context),
             };
-        }
-
-        private class TagValue
-        {
-            public string Text { get; internal set; }
-            public byte[] ImageData { get; internal set; }
-            public string ImageDataMimeType { get; internal set; }
-
-            public bool IsDefault { get; internal set; }
-            public bool IsImage => ImageData != null && ImageData.Length > 0;
-
-            public Exception Exception { get; internal set; }
         }
     }
 }

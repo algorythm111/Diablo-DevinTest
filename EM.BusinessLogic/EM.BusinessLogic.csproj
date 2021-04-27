@@ -680,8 +680,8 @@
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Merge\Tags\CompanyLogoEmbeddedTag.cs" />
     <Compile Include="Merge\Tags\ImageTag.cs" />
-    <Compile Include="Merge\Tags\ImageTagValue.cs" />
     <Compile Include="Merge\Tags\StringTag.cs" />
+    <Compile Include="Merge\TagValue.cs" />
     <Compile Include="Merge\ToWordsConverter.cs" />
     <Compile Include="Merge\MergeException.cs" />
     <Compile Include="Merge\MergeToken.cs" />

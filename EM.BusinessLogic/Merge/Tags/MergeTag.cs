@@ -8,34 +8,36 @@ namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        protected MergeContext Context { get; private set; }
+        public virtual bool Indexed { get; } = false;
 
-        private List<string> Keys { get; } = new List<string>();
+        protected MergeContext Context { get; private set; }
+        protected TagValue OverrideValue { get; set; }
+
+        private readonly List<string> keys = new List<string>();
 
         public MergeTag(MergeContext mergeContext, params string[] keys)
         {
             this.Context = mergeContext;
 
-            Keys.AddRange(keys);
-
-            if (!Keys.Any())
+            this.keys.AddRange(keys);
+            if (!this.keys.Any())
             {
-                var key = this.GetType().Name;
-
-                if (key.EndsWith("Tag"))
-                {
-                    key = key.Substring(0, key.Length - 3);
-                }
-
-                Keys.Add(key);
+                this.keys.Add(GetKeyFromClassName());
             }
         }
 
-        public virtual bool Indexed { get; } = false;
+        /// <summary>
+        /// Resolves tag value.
+        /// </summary>
+        /// <param name="parameters"></param>
+        /// <returns></returns>
+        /// <exception cref="MissingContextException"></exception>
+        /// <exception cref="MissingEntityException"></exception>
+        public abstract TagValue Resolve(params string[] parameters);
 
         public bool MatchesKey(string key)
         {
-            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
+            return keys.Contains(key, StringComparer.OrdinalIgnoreCase);
         }
 
         protected string Format(DateTime? dateTime)
@@ -70,6 +72,17 @@ namespace EM.BusinessLogic.Merge.Tags
         {
             int decimalCount = BitConverter.GetBytes(decimal.GetBits(number)[3])[2];
             return number.ToString("N" + decimalCount);
+        }
+
+        private string GetKeyFromClassName()
+        {
+            const string suffix = "Tag";
+            var key = GetType().Name;
+            if (key.EndsWith(suffix))
+            {
+                key = key.Substring(0, key.Length - suffix.Length);
+            }
+            return key;
         }
 
         private static string GetDateFormat(DateFormatEnum? dateFormat)

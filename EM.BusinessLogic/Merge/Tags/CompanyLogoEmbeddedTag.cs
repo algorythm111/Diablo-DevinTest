@@ -20,10 +20,11 @@ namespace EM.BusinessLogic.Merge.Tags
             companyNameTag = new CompanyNameTag(mergeContext);
         }
 
-        protected override ImageTagValue GetValue(params string[] parameters)
+        protected override TagValue GetValue(params string[] parameters)
         {
-            var companyName = companyNameTag.Resolve();
-            var bytes = Context.Company.Value.ParticipantPortalConfiguration.CompanyLogo;
+            string companyName = companyNameTag.Resolve().Text;
+            string description = $"{companyName} Logo";
+            byte[] bytes = Context.Company.Value.ParticipantPortalConfiguration.CompanyLogo;
 
             using (var stream = new MemoryStream(bytes))
             using (var image = Image.FromStream(stream))
@@ -32,12 +33,7 @@ namespace EM.BusinessLogic.Merge.Tags
                 var scaledImage = ScaleImage(image, MaxWidth, MaxHeight);
                 scaledImage.Save(scaledStream, ImageFormat);
 
-                return new ImageTagValue()
-                {
-                    ImageData = scaledStream.ToArray(),
-                    ImageDescription = $"{companyName} Logo",
-                    MimeType = GetMimeType(ImageFormat),
-                };
+                return new TagValue(scaledStream.ToArray(), GetMimeType(ImageFormat), description);
             }
         }
 

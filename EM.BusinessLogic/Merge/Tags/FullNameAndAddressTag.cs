@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -20,8 +16,8 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            var fullName = nameTag.Resolve();
-            var address = addressTag.Resolve();
+            var fullName = nameTag.Resolve().Text;
+            var address = addressTag.Resolve().Text;
 
             return fullName + Environment.NewLine + address;
         }
