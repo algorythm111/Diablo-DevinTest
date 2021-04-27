@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class PackageNameTag : MergeTag
+    public class PackageNameTag : StringTag
     {
         public PackageNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.DocumentPackage.Value.Name;
         }

@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantPriceTag : MergeTag
+    public class GrantPriceTag : StringTag
     {
         public GrantPriceTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return FormatCurrency(Context.StockOption.Value.GrantPrice);
         }

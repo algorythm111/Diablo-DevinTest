@@ -154,10 +154,10 @@ namespace EM.BusinessLogic.Services
                     .WithDocumentEnvelopeId((int?)entity.DocumentEnvelopeId)
                     .WithDocumentEnvelopeRecipientId((int?)entity.DocumentEnvelopeRecipientId)
                     .WithPartnerDictionary(partnerDictionary)
-                    .Overriding(typeof(EmailAddressTag), entity.EmailAddress)
-                    .Overriding(typeof(FirstNameTag), entity.FirstName)
-                    .Overriding(typeof(LastNameTag), entity.LastName)
-                    .Overriding(typeof(PhoneTag), entity.Phone)
+                    .Overriding<EmailAddressTag>(entity.EmailAddress)
+                    .Overriding<FirstNameTag>(entity.FirstName)
+                    .Overriding<LastNameTag>(entity.LastName)
+                    .Overriding<PhoneTag>(entity.Phone)
                     .UsingCustomTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
 
                 var merge = new Merger(mergeContext);

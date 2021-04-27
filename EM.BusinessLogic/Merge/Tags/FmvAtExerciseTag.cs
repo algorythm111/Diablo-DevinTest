@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FmvAtExerciseTag : MergeTag
+    public class FmvAtExerciseTag : StringTag
     {
         public FmvAtExerciseTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return FormatCurrency(Context.OptionExercise.Value.FMVonExerciseDate);
         }

@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class WorkCountryCodeTag : MergeTag
+    public class WorkCountryCodeTag : StringTag
     {
         public WorkCountryCodeTag(MergeContext mergeContext)
             : base(mergeContext, "WorkCountryCode") { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.BusinessAddress.CountryCode;
         }

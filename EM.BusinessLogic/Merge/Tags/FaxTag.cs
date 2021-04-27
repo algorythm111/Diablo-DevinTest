@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FaxTag : MergeTag
+    public class FaxTag : StringTag
     {
         public FaxTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.Fax;
         }

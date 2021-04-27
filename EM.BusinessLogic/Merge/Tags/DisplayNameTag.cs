@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class DisplayNameTag : MergeTag
+    public class DisplayNameTag : StringTag
     {
         public DisplayNameTag(MergeContext mergeContext)
             : base(mergeContext, "DisplayName", "FullName") { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.DisplayName.Trim();
         }

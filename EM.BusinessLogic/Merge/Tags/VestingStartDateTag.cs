@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class VestingStartDateTag : MergeTag
+    public class VestingStartDateTag : StringTag
     {
         public VestingStartDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Format(Context.Award.Value.VestingStartDate);
         }

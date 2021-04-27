@@ -2,12 +2,12 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CurrentDateTag : MergeTag
+    public class CurrentDateTag : StringTag
     {
         public CurrentDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Format(DateTime.Today);
         }

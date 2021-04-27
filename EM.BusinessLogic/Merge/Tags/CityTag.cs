@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CityTag : MergeTag
+    public class CityTag : StringTag
     {
         public CityTag(MergeContext mergeContext)
             : base(mergeContext, "City", "ResCity") { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.ResidentialAddress.City;
         }

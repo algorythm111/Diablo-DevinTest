@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MarketPriceAtAwardTag : MergeTag
+    public class MarketPriceAtAwardTag : StringTag
     {
         public MarketPriceAtAwardTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var marketPriceAtAward = GetMarketPriceAtAward();
 

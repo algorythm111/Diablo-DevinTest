@@ -8,8 +8,6 @@ namespace EM.BusinessLogic.Merge.Tags
 {
     public abstract class MergeTag
     {
-        internal object OverrideValue { get; set; }
-
         protected MergeContext Context { get; private set; }
 
         private List<string> Keys { get; } = new List<string>();
@@ -35,35 +33,10 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public virtual bool Indexed { get; } = false;
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        public object Resolve(params string[] parameters)
-        {
-            if (OverrideValue != null)
-            {
-                return OverrideValue;
-            }
-
-            return GetValue(parameters);
-        }
-
         public bool MatchesKey(string key)
         {
             return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
         }
-
-        /// <summary>
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
-        /// <exception cref="MissingContextException"></exception>
-        /// <exception cref="MissingEntityException"></exception>
-        protected abstract object GetValue(params string[] parameters);
 
         protected string Format(DateTime? dateTime)
         {

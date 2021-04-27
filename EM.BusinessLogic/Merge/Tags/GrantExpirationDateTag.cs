@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantExpirationDateTag : MergeTag
+    public class GrantExpirationDateTag : StringTag
     {
         public GrantExpirationDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var date = Context.StockOption.Value.OptionExpirationDate;
             var value = Format(date);

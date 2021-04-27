@@ -1,7 +1,7 @@
 ﻿
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class NumberOfSharesTag : MergeTag
+    public class NumberOfSharesTag : StringTag
     {
         public NumberOfSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return Context.SecurityTransaction.Value.SharesIssued;
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var shares = GetSharesIssued();
             return FormatNumber(shares);

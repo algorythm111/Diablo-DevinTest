@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class TotalCostTag : MergeTag
+    public class TotalCostTag : StringTag
     {
         public TotalCostTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             decimal? totalExerciseCost = Context.OptionExercise.Value.TotalExerciseCost;
 

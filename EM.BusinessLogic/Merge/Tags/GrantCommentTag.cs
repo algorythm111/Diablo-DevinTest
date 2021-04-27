@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantCommentTag : MergeTag
+    public class GrantCommentTag : StringTag
     {
         public GrantCommentTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.Award.Value.AwardComment;
         }

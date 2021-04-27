@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class ExerciseDateTag : MergeTag
+    public class ExerciseDateTag : StringTag
     {
         public ExerciseDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Format(Context.OptionExercise.Value.ExerciseDate);
         }

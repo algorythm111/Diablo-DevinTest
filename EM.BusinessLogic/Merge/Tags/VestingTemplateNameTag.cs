@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class VestingTemplateNameTag : MergeTag
+    public class VestingTemplateNameTag : StringTag
     {
         public VestingTemplateNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.VestingTemplate.Value.ScheduleName;
         }

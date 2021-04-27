@@ -17,6 +17,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
     [Trait("TestCategory", "IntegrationTest")]
     public class MergeIntegrationTests : BaseTest
     {
+        private const string companyName = "ABCC Sample Company -Certent Logo";
         private const int companyId = 106371; // ABCC Sample Company -Certent
         private const int planId = 72665; //  ABCC LTIP 2016-AAA
         private const int partnerId = 10;
@@ -211,8 +212,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var equityHolder = CreateEquityHolder();
             equityHolder.FirstName = "<span>John</span>";
             equityHolder.LastName = "</html>Smith";
-            var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -226,12 +226,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Assert
             Assert.Equal(expectedText, outputText);
             Assert.Equal(expectedHtml, outputHtml);
-            doc.Close();
         }
 
         [Theory]
-        [InlineData("[[CompanyLogo]]", "[[CompanyLogo]]")]
-        [InlineData("[[CompanyLogo]] [[CompanyName]] [[CompanyLogo]]", "[[CompanyLogo]] ABCC Sample Company -Certent [[CompanyLogo]]")]
+        [InlineData("[[CompanyLogoEmbedded]]", companyName)]
         public void MergeCompanyLogoIntoText(string i, string e)
         {
             // Arrange
@@ -249,8 +247,8 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact]
         public void MergeCompanyLogoIntoHtml()
         {
-            var input = "[[CompanyLogo]]";
-            var expectedHtmlPattern = @"<img src=""data:image/png;base64,[A-Za-z0-9\+/]+=="" />";
+            var input = "[[CompanyLogoEmbedded]]";
+            var expectedPattern = $@"<img alt=""{companyName}"" src=""data:image/png;base64,[A-Za-z0-9\+/]+={{0,2}}""/>";
 
             // Arrange
             var mergeContext = MergeService.CreateMergeContext()
@@ -261,14 +259,14 @@ namespace EM.Tests.BusinessLogicTests.Merge
             var outputHtml = merge.Html(input);
 
             // Assert
-            Assert.Matches(expectedHtmlPattern, outputHtml);
+            Assert.Matches(expectedPattern, outputHtml);
         }
 
         [Fact]
         public void MergeCompanyLogoIntoEmail()
         {
-            var input = "[[CompanyLogo]] [[CompanyLogo]]";
-            var expectedPattern = @"<img src=""cid:(.+)"" /> <img src=""cid:(.+)"" />";
+            var input = "[[CompanyLogoEmbedded]] [[CompanyLogoEmbedded]]";
+            var expectedPattern = $@"<img alt=""{companyName}"" src=""cid:(.+)""/> <img alt=""{companyName}"" src=""cid:(.+)""/>";
 
             // Arrange
             var mergeContext = MergeService.CreateMergeContext()

@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantDateWordsTag : MergeTag
+    public class GrantDateWordsTag : StringTag
     {
         public GrantDateWordsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var date = Context.Award.Value.GrantDate;
             return new ToWordsConverter().Convert(date);

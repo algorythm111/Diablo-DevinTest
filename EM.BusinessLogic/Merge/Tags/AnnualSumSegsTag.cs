@@ -3,12 +3,12 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AnnualSumSegsTag : MergeTag
+    public class AnnualSumSegsTag : StringTag
     {
         public AnnualSumSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var lines = Context.Award.Value.VestingSchedules
                 .SelectMany(x => x.VestingSegments)

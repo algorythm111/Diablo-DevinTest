@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesVestedTag : MergeTag
+    public class SharesVestedTag : StringTag
     {
         public SharesVestedTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             decimal? sharesVested = GetSharesVested();
             if (sharesVested.HasValue)

@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class EquityHolderCodeTag : MergeTag
+    public class EquityHolderCodeTag : StringTag
     {
         public EquityHolderCodeTag(MergeContext mergeContext)
             : base(mergeContext, "ParticipantId", "EquityHolderCode") { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.EquityHolderCode;
         }

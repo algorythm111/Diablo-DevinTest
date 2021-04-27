@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FullNameAndAddressTag : MergeTag
+    public class FullNameAndAddressTag : StringTag
     {
         private readonly DisplayNameTag nameTag;
         private readonly AddressTag addressTag;
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.Merge.Tags
             nameTag = new DisplayNameTag(mergeContext);
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var fullName = nameTag.Resolve();
             var address = addressTag.Resolve();

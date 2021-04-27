@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CertificateNumberTag : MergeTag
+    public class CertificateNumberTag : StringTag
     {
         public CertificateNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.SecurityTransaction.Value.CertificateNumber?.ToString();
         }

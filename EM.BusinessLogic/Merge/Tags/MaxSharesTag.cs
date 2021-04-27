@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MaxSharesTag : MergeTag
+    public class MaxSharesTag : StringTag
     {
         public MaxSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
             throw new NotImplementedException();
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var maxShares = GetMaxShares();
 

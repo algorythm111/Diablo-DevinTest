@@ -2,14 +2,14 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class UserCodeTag : MergeTag
+    public class UserCodeTag : StringTag
     {
         public UserCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
         public override bool Indexed => true;
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             if (parameters?.Length > 0)
             {

@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MaxSharesWordsTag : MergeTag
+    public class MaxSharesWordsTag : StringTag
     {
         private readonly MaxSharesTag maxSharesTag;
 
@@ -10,7 +10,7 @@
             maxSharesTag = new MaxSharesTag(mergeContext);
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var maxShares = maxSharesTag.GetMaxShares();
 

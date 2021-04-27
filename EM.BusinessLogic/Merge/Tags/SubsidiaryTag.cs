@@ -1,11 +1,11 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SubsidiaryTag : MergeTag
+    public class SubsidiaryTag : StringTag
     {
         public SubsidiaryTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.EquityHolderCompanyInfo.Subsidiary;
         }

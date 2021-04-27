@@ -2,12 +2,12 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class RecipientRoleTag : MergeTag
+    public class RecipientRoleTag : StringTag
     {
         public RecipientRoleTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var value = Context.EnvelopeRecipients.Value
                 .Single(x => x.Id == Context.EnvelopeRecipientId).RecipientRole.ToString();

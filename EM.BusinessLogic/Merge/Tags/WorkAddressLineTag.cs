@@ -2,14 +2,14 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class WorkAddressLineTag : MergeTag
+    public class WorkAddressLineTag : StringTag
     {
         public WorkAddressLineTag(MergeContext mergeContext)
             : base(mergeContext, "WorkAddressLine", "WorkAddr") { }
 
         public override bool Indexed => true;
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var address = Context.EquityHolder.Value.BusinessAddress;
 

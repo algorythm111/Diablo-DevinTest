@@ -4,12 +4,12 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AllVestSegsTag : MergeTag
+    public class AllVestSegsTag : StringTag
     {
         public AllVestSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var vestingSchedule = Context.Award.Value.VestingSchedules
                 .OrderByDescending(x => x.VestingStart)

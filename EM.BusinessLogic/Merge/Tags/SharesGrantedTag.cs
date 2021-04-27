@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesGrantedTag : MergeTag
+    public class SharesGrantedTag : StringTag
     {
         public SharesGrantedTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var number = GetSharesGranted();
 

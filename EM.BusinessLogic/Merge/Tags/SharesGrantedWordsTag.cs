@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesGrantedWordsTag : MergeTag
+    public class SharesGrantedWordsTag : StringTag
     {
         private readonly SharesGrantedTag sharesGrantedTag;
 
@@ -10,7 +10,7 @@
             sharesGrantedTag = new SharesGrantedTag(Context);
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             decimal? value = sharesGrantedTag.GetSharesGranted();
 

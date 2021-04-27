@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MarketPriceAtAwardWordsTag : MergeTag
+    public class MarketPriceAtAwardWordsTag : StringTag
     {
         private readonly MarketPriceAtAwardTag marketPriceAtAwardTag;
 
@@ -10,7 +10,7 @@
             marketPriceAtAwardTag = new MarketPriceAtAwardTag(Context);
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var price = marketPriceAtAwardTag.GetMarketPriceAtAward();
 

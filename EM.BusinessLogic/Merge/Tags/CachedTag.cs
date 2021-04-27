@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public abstract class CachedTag : MergeTag
+    public abstract class CachedTag : StringTag
     {
         private readonly IDictionary<string[], string> cache =
             new Dictionary<string[], string>(new StringArrayEqualityComparer());
@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected abstract string GetCacheValue(params string[] parameters);
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             if (cache.TryGetValue(parameters, out string cached))
             {

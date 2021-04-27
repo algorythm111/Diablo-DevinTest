@@ -110,12 +110,12 @@ namespace EM.Tests.BusinessLogicTests.Merge
         }
 
         [Theory]
-        [InlineData(typeof(EmailAddressTag), "[[EmailAddress]]", "mail@example.com", "mail@example.com")]
-        [InlineData(typeof(EmailAddressTag), "[[FirstName]]", "John", "[[FirstName]]")]
-        public void MergeTagOverrideTest(Type t, string i, string o, string e)
+        [InlineData("[[EmailAddress]]", "mail@example.com", "mail@example.com")]
+        [InlineData("[[FirstName]]", "John", "[[FirstName]]")]
+        public void MergeTagOverrideTest(string i, string o, string e)
         {
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams())
-                .Overriding(t, o);
+                .Overriding<EmailAddressTag>(o);
             var merge = new Merger(mergeContext);
 
             var output = merge.Text(i);

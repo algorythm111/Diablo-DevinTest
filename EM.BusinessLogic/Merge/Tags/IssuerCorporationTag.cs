@@ -2,12 +2,12 @@
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class IssuerCorporationTag : MergeTag
+    public class IssuerCorporationTag : StringTag
     {
         public IssuerCorporationTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             var company = Context.Company.Value;
 
