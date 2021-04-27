@@ -1044,9 +1044,9 @@ namespace EM.Entities.Repositories
         private void RegisterReportExecutors()
         {
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
-                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, true);
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, filters.FirstOrDefault(item => item.FilterCode == "IncludeSeedCapitalIssuances" && item.ReportFilterItems.Count > 0)?.ReportFilterItems[0].Id, true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
-                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, false);
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, filters.FirstOrDefault(item => item.FilterCode == "IncludeSeedCapitalIssuances" && item.ReportFilterItems.Count > 0)?.ReportFilterItems[0].Id, false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value));
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
@@ -1058,16 +1058,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", bool summary = false)
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", string incSeedCapital = "Y", bool summary = false)
         {
-
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
-                @"begin SP_EMS_RPT_PIU_EXIT(p_companyid => :COMPANYID, p_rptenddate =>:REPORTTODATE, p_includePIU => :IncludePIU, p_isSummary =>:IsSummary, out_recordset => :RECORDSET); end;",
+                @"begin SP_EMS_RPT_PIU_EXIT(p_companyid => :COMPANYID, p_rptenddate =>:REPORTTODATE, p_includePIU => :IncludePIU, p_isSummary =>:IsSummary, p_includeSeed => :IncludeSeed, out_recordset => :RECORDSET); end;",
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("REPORTTODATE", exitDate.Date),
                     new OracleParameter("IncludePIU", incProfitInterest),
                     new OracleParameter("IsSummary", summary?"Y":"N"),
+                    new OracleParameter("IncludeSeed", incSeedCapital == null?"Y":incSeedCapital),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
 
             var piuExit = MapRawToBusinessObject(piuExitRaw);
@@ -1109,6 +1109,7 @@ namespace EM.Entities.Repositories
                 else if (headertext == "PricePerShare") headerKey.Add("Price Per Share", "PricePerShare");
                 else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIUs", "TimeBasedPIU");
                 else if (headertext == "PerformancePIU") headerKey.Add("Performance-Based PIUs", "PerformancePIU");
+                else if (headertext == "SeedCapital") headerKey.Add("Seed Capital", "SeedCapital");
                 else if (headertext == "TotalIssued") headerKey.Add("Total Issued", "TotalIssued");
                 else if (headertext == "CommonOwnership") headerKey.Add("Common Ownership", "CommonOwnership");
                 else if (headertext == "CommonWithConvertible") headerKey.Add("Common With Convertible", "CommonWithConvertible");
