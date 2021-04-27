@@ -686,6 +686,7 @@ namespace EM.Entities.Repositories
                                SecurityTypeId = Convert.ToInt32(entity.SecurityTypeId),
                                SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
                                SequenceNumber = Convert.ToInt32(entity.SequenceNumber),
+                               SingleInterestRate = entity.SingleInterestRate.ToBoolean(),
                                ValuationCap = entity.ValuationCap
                            };
 

@@ -14,7 +14,14 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override object GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            var maxShares = GetMaxShares();
+
+            if (maxShares.HasValue)
+            {
+                return FormatNumber(maxShares.Value);
+            }
+
+            return null;
         }
     }
 }

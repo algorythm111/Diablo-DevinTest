@@ -1,9 +1,7 @@
-﻿<div class="card card-default">
-    <div ng-if="ctrl.isDataLoaded" class="card-body">
-        <list-page name="{{ctrl.pageName}}"
-                   datasourcepromise="ctrl.datasourcePromise"
-                   columndefs="ctrl.columnDefs"
-                   preventRowClick="ctrl.preventRowClick">
-        </list-page>
-    </div>
-</div>
+﻿<list-page name="Notification Status"
+           class="tabbedList"
+           datasourcepromise="ctrl.datasourcePromise"
+           columndefs="ctrl.columnDefs"
+           actionlist="ctrl.actionList"
+           preventrowclick="true">
+</list-page>

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Notifications;
 using EM.Utilities.Extensions;
@@ -28,8 +29,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var result = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -52,12 +52,10 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             // Arrange
             var equityHolder = CreateEquityHolder();
-            var equityHolderResult = EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0);
-            Assert.True(equityHolderResult.Successful, string.Join("; ", equityHolderResult.Errors));
+            AssertSuccess(EquityHolderRepository.CreateEquityHolder(equityHolder, companyId, 0));
 
             var award = CreateRsa(equityHolder.Id, planId);
-            var result = AwardRepository.CreateRestrictedAward(companyId, 0, award);
-            Assert.True(result.Successful, string.Join("; ", result.Errors));
+            AssertSuccess(AwardRepository.CreateRestrictedAward(companyId, 0, award));
 
             var mergeContext = MergeService.CreateMergeContext()
                 .WithCompanyId(companyId)
@@ -70,6 +68,50 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             // Assert
             Assert.Equal(e, output);
+        }
+
+        [Fact(Skip = "Dev Test")]
+        public void MergeDocumentPackageTags()
+        {
+            // Arrange
+            const int companyId = 113651; // QA-Test 3
+            const int packageId = 1000090;
+            const int envelopeId = 1000083;
+
+            // Get package details
+            var package = Database.DOCUMENT_PACKAGES
+                .Where(x => x.DOCUMENTPACKAGEID == packageId)
+                .Select(x => new { x.NAME, x.DESCRIPTION })
+                .Single();
+
+            // Get envelope recipients
+            var recipients = Database.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
+                .Select(x => new { Id = (int)x.DOCUMENTENVELOPERECIPIENTID, x.RecipientRole })
+                .ToList();
+            Assert.NotEmpty(recipients);
+
+            // Get envelope
+            var envelope = DocumentManagementService.GetEnvelopeDetail(companyId, envelopeId);
+
+            var mergeContext = MergeService.CreateMergeContext()
+                .WithCompanyId(companyId)
+                .WithDocumentPackageId(packageId)
+                .WithDocumentEnvelopeId(envelopeId);
+
+            foreach (var recipient in recipients)
+            {
+                mergeContext.WithDocumentEnvelopeRecipientId(recipient.Id);
+                var merge = new Merger(mergeContext);
+
+                // Act
+                const string input = "Package: [[PACKAGENAME]], Desc: [[PACKAGEDESCRIPTION]], Code: [[ENVELOPECODE]], Role: [[RECIPIENTROLE]]";
+                var output = merge.Text(input);
+
+                // Assert
+                var expected = $"Package: {package.NAME}, Desc: {package.DESCRIPTION}, Code: {envelope.EnvelopeCode}, Role: {recipient.RecipientRole}";
+                Assert.Equal(expected, output);
+            }
         }
 
         [Theory]
@@ -161,9 +203,9 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [Fact]
         public void MergeHtml()
         {
-            var input = "[[FirstName]] [[LastName]]";
-            var expectedText = "<span>John</span> </html>Smith";
-            var expectedHtml = "&lt;span&gt;John&lt;/span&gt; &lt;/html&gt;Smith";
+            var input = "<b>[[FirstName]]</b> [[LastName]]";
+            var expectedText = "<b><span>John</span></b> </html>Smith";
+            var expectedHtml = "<b>&lt;span&gt;John&lt;/span&gt;</b> &lt;/html&gt;Smith";
 
             // Arrange
             var equityHolder = CreateEquityHolder();
@@ -184,6 +226,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             // Assert
             Assert.Equal(expectedText, outputText);
             Assert.Equal(expectedHtml, outputHtml);
+            doc.Close();
         }
 
         [Theory]
@@ -265,7 +308,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
             equityHolder.ResidentialAddress.AddressLine2 = "Fake city, MH";
             equityHolder.ResidentialAddress.AsOfDate = date;
 
-
+            equityHolder.EmailAddress = "equityHolder@examle.com";
             return equityHolder;
         }
 
@@ -276,6 +319,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             var award = new RSA();
 
+            award.AwardNumber = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 25);
             award.GrantDate = date;
             award.VestingStartDate = date;
             award.AccountingCreateDate = date;
@@ -288,8 +332,14 @@ namespace EM.Tests.BusinessLogicTests.Merge
 
             award.SharesGranted = 1324.01230m;
             award.MarketPriceAtAward = 100;
+            award.GrantActionSetup = BusinessLogic.Plans.Enums.GrantActionSetup.AcceptanceRequired;
 
             return award;
+        }
+
+        private static void AssertSuccess(ISaveResult res)
+        {
+            Assert.True(res.Successful, string.Join("; ", res.Errors));
         }
     }
 }

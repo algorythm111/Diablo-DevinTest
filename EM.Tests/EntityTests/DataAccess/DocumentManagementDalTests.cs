@@ -28,7 +28,7 @@ namespace EM.Tests.EntityTests.DataAccess
     {
         public static IEnumerable<object[]> AttachedAttributeSelector_Should_SelectData_Datas()
         {
-            return datas().Select(x => new object[] { x.recipientLinkType, x.companyContact, x.equityHolder, x.stockOptionExercise, x.rsAward, x.securityIssue, x.seedCapitalSecurityIssue, x.optionGrant, x.rsTaxableEvent, x.piuRepurchase, x.expectedAttachmentId, x.expectedSubCode });
+            return datas().Select(x => new object[] { x.recipientLinkType, x.companyContact, x.equityHolder, x.stockOptionExercise, x.rsAward, x.securityIssue, x.seedCapitalSecurityIssue, x.optionGrant, x.rsTaxableEvent, x.piuRepurchase, x.expectedAttachmentId });
 
             IEnumerable<(RecipientLinkType recipientLinkType,
             COMPANY_CONTACT companyContact,
@@ -40,8 +40,7 @@ namespace EM.Tests.EntityTests.DataAccess
             BS__EMS_OPTION_GRANT optionGrant,
             EMS_RS_TAXABLE_EVENT rsTaxableEvent,
             EMS_STOCK_REPURCHASE piuRepurchase,
-            string expectedAttachmentId,
-            string expectedSubCode)> datas()
+            string expectedAttachmentId)> datas()
             {
                 yield return (
                     RecipientLinkType.CompanyContact,
@@ -54,7 +53,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "lname, fname", null);
+                    "lname, fname");
                 yield return (
                     RecipientLinkType.CompanyContact,
                     new COMPANY_CONTACT() { ContactInfo = new BS__EMS_CONTACT_INFO() { FIRSTNAME = "fname", LASTNAME = "lname" } },
@@ -66,7 +65,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "lname, fname", null);
+                    "lname, fname");
                 yield return (
                     RecipientLinkType.EquityHolder,
                     new COMPANY_CONTACT() { },
@@ -78,7 +77,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "lname, fname", null);
+                    "lname, fname");
                 yield return (
                     RecipientLinkType.Exercise,
                     new COMPANY_CONTACT() { },
@@ -90,7 +89,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "3", null);
+                    "3");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -102,7 +101,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.SSAR.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -114,7 +113,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.CSAR.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -126,7 +125,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PNQ.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -138,7 +137,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSA.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -150,7 +149,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSA.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -162,7 +161,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSP.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -174,7 +173,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSP.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -186,7 +185,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -198,7 +197,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.RSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -210,7 +209,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSS.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -222,7 +221,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.CRSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -234,7 +233,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -246,7 +245,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.CPSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -258,7 +257,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.DSU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -270,7 +269,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSA.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -282,7 +281,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.UKU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -294,7 +293,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.UKA.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -306,7 +305,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSSB.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -318,7 +317,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSSM.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -330,7 +329,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSUB.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -342,7 +341,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PSUM.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -354,7 +353,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.CPSUB.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -366,7 +365,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.CPSUM.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -378,7 +377,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", AwardType.PIU.ToString());
+                    "award num");
                 yield return (
                     RecipientLinkType.SecurityIssue,
                     new COMPANY_CONTACT() { },
@@ -390,7 +389,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "81", null);
+                    "81");
                 yield return (
                     RecipientLinkType.SeedCapitalIssue,
                     new COMPANY_CONTACT() { },
@@ -402,7 +401,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "81", null);
+                    "81");
                 yield return (
                     RecipientLinkType.StockOption,
                     new COMPANY_CONTACT() { },
@@ -414,7 +413,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "I" },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "grant num", AwardType.ISO.ToString());
+                    "grant num");
                 yield return (
                     RecipientLinkType.StockOption,
                     new COMPANY_CONTACT() { },
@@ -426,7 +425,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "ISO" },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "grant num", AwardType.ISO.ToString());
+                    "grant num");
                 yield return (
                     RecipientLinkType.StockOption,
                     new COMPANY_CONTACT() { },
@@ -438,7 +437,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "N" },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "grant num", AwardType.NQSO.ToString());
+                    "grant num");
                 yield return (
                     RecipientLinkType.StockOption,
                     new COMPANY_CONTACT() { },
@@ -450,7 +449,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "NQSO" },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "grant num", AwardType.NQSO.ToString());
+                    "grant num");
                 yield return (
                     RecipientLinkType.RsEvent,
                     new COMPANY_CONTACT() { },
@@ -462,7 +461,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { TRANSACTIONREFERENCEID = 7 },
                     new EMS_STOCK_REPURCHASE() { },
-                    "7", null);
+                    "7");
                 yield return (
                     RecipientLinkType.PIURepurchase,
                     new COMPANY_CONTACT() { },
@@ -474,7 +473,7 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { ID = 8 },
-                    "8", null);
+                    "8");
             }
         }
 
@@ -490,8 +489,7 @@ namespace EM.Tests.EntityTests.DataAccess
             BS__EMS_OPTION_GRANT optionGrant,
             EMS_RS_TAXABLE_EVENT rsTaxableEvent,
             EMS_STOCK_REPURCHASE piuRepurchase,
-            string expectedAttachmentId,
-            string expectedSubCode)
+            string expectedAttachmentId)
         {
             // Arrange
             IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
@@ -504,19 +502,9 @@ namespace EM.Tests.EntityTests.DataAccess
             var uut = CreateUUT(oracleFunctions: oracleFunctions, awardEnumTranslator: awardEnumTranslator);
             var attachmentIdResult = uut.AttachedAttributeSelector().Compile()(recipientLinkType, companyContact, equityHolder, stockOptionExercise, rsAward,
                 securityIssue, seedCapitalSecurityIssue, optionGrant, rsTaxableEvent, piuRepurchase);
-            var subCodeResult = uut.SubCodeSelector().Compile()(recipientLinkType, companyContact, equityHolder, stockOptionExercise, rsAward,
-                securityIssue, seedCapitalSecurityIssue, optionGrant, rsTaxableEvent, piuRepurchase);
 
             // Assert
             attachmentIdResult.Should().Be(expectedAttachmentId);
-            try
-            {
-                subCodeResult.Should().Be(expectedSubCode);
-            }
-            catch
-            {
-                throw;
-            }
         }
 
         private DocumentManagementDal CreateUUT(IOracleContext oracleContext = null,

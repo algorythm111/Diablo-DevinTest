@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Merge
         private readonly IAwardRepository awardRepository;
         private readonly ICompanyContactService companyContactService;
         private readonly ICompanyRepository companyRepository;
+        private readonly IDocumentManagementRepository documentManagementRepository;
         private readonly IDocumentManagementService documentManagementService;
         private readonly IEquityHolderRepository equityHolderRepository;
         private readonly ILookupRepository lookupRepository;
@@ -20,6 +21,7 @@ namespace EM.BusinessLogic.Merge
             IAwardRepository awardRepository,
             ICompanyContactService companyContactService,
             ICompanyRepository companyRepository,
+            IDocumentManagementRepository documentManagementRepository,
             IDocumentManagementService documentManagementService,
             IEquityHolderRepository equityHolderRepository,
             ILookupRepository lookupRepository,
@@ -32,6 +34,7 @@ namespace EM.BusinessLogic.Merge
             this.awardRepository = awardRepository;
             this.companyContactService = companyContactService;
             this.companyRepository = companyRepository;
+            this.documentManagementRepository = documentManagementRepository;
             this.documentManagementService = documentManagementService;
             this.equityHolderRepository = equityHolderRepository;
             this.lookupRepository = lookupRepository;
@@ -52,6 +55,7 @@ namespace EM.BusinessLogic.Merge
                 .Using(awardRepository)
                 .Using(companyContactService)
                 .Using(companyRepository)
+                .Using(documentManagementRepository)
                 .Using(documentManagementService)
                 .Using(equityHolderRepository)
                 .Using(lookupRepository)

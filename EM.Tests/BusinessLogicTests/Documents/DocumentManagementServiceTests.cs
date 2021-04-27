@@ -1729,7 +1729,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         LinkType = recipientLinkType.ToString(),
                         PackageId = packageData.Id,
                         ReleaseDate = releasedDate,
-                        StatusDate = statusDate
+                        StatusDate = statusDate,
+                        AwardType = "",
                     });
             }
         }

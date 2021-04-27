@@ -491,9 +491,9 @@
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.automatedNotifications.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.editNotification.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationNew.js" />
-    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.editNotification.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.notificationNew.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.activationNotifications.html" />
@@ -1587,7 +1587,6 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.modal.prorateContinueVestConfirm.html" />
     <Content Include="Content\assets\certent\favicon.ico" />
     <Content Include="Content\assets\certent\trans-background.png" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.seedcapital.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.svc.seedCapitalGateway.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.seedcapital.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.variableInterestRate.js" />

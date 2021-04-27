@@ -67,38 +67,27 @@
         };
 
         vm.addNewInterestRateSchedule = function () {
-            if (vm.securitiesService.validationContext.newInterestRateScheduleForm) {
-                var newInterestRateSchedule = {
-                    startDate: vm.newInterestRateScheduleStartDate,
-                    expirationDate: vm.newInterestRateScheduleExpirationDate,
-                    interestRate: vm.newInterestRateScheduleInterestRate,
-                    securityId: -1
-                }
-                if (angular.isDefined(vm.securitiesService.seedCapital.id)) {
-                    newInterestRateSchedule.securityId = vm.securitiesService.seedCapital.id;
-                }
+            var newInterestRateSchedule = {
+                startDate: vm.startDate,
+                expirationDate: vm.expirationDate,
+                interestRate: vm.interestRate,
+                securityId: -1
+            }
+            if (angular.isDefined(vm.securitiesService.seedCapital.id)) {
+                newInterestRateSchedule.securityId = vm.securitiesService.seedCapital.id;
+            }
 
-                vm.uiAlertsService.clearAlerts();
+            vm.uiAlertsService.clearAlerts();
 
-                if (!vm.validateNewInterestRateSchedule(newInterestRateSchedule)) {
-                    return false;
-                }
-
-                vm.securitiesService.seedCapital.interestRateSchedules.push(newInterestRateSchedule);
-                vm.newInterestRateScheduleStartDate = null;
-                vm.newInterestRateScheduleExpirationDate = null;
-                vm.newInterestRateScheduleInterestRate = null;
-                return true;
-            } else {
-                vm.uiAlertsService.clearAlerts();
-                vm.securitiesService.validationContext.persistTabErrors = true;
-                vm.uiAlertsService.addNewAlert({
-                    message: "There are missing or invalid fields required for save.",
-                    type: "danger"
-                });
-                vm.$scope.$broadcast("subManualValidation", true);
+            if (!vm.validateNewInterestRateSchedule(newInterestRateSchedule)) {
                 return false;
             }
+
+            vm.securitiesService.seedCapital.interestRateSchedules.push(newInterestRateSchedule);
+            vm.startDate = null;
+            vm.expirationDate = null;
+            vm.interestRate = null;
+            return true;
         };
 
         /**
@@ -174,6 +163,84 @@
         };
 
         /**
+         * Handles the change event for the Interest Rate Schedule "Start Date" and "Expiration Date".
+         */
+        vm.onInterestRateScheduleDateChange = function (index) {
+
+            vm.uiAlertsService.clearAlerts();
+            let isFieldValid = true;
+            this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+
+            let changedStartDateName = "convertibleDebt_InterestRateScheduleStartDate".concat('-', index.toString());
+            let changedExpirationDateName = "convertibleDebt_InterestRateScheduleExpirationDate".concat('-', index.toString());
+            vm.securitiesService.seedCapital.interestRateSchedules[index].startDate = this.$scope.newInterestRateScheduleForm[changedStartDateName].$$rawModelValue;
+            vm.securitiesService.seedCapital.interestRateSchedules[index].expirationDate = this.$scope.newInterestRateScheduleForm[changedExpirationDateName].$$rawModelValue;
+
+            for (let i = 0; i < vm.securitiesService.seedCapital.interestRateSchedules.length; i++) {
+                let startDate = vm.securitiesService.seedCapital.interestRateSchedules[i].startDate;
+                let expirationDate = vm.securitiesService.seedCapital.interestRateSchedules[i].expirationDate;
+                if (!!expirationDate) {
+                    if (startDate >= expirationDate) {
+                        isFieldValid = false;
+                    }
+
+                    let expirationDateName = "convertibleDebt_InterestRateScheduleExpirationDate".concat('-', i.toString());
+                    validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm[expirationDateName]);
+                    this.$scope.newInterestRateScheduleForm[expirationDateName].$setValidity('min', expirationDate > startDate);
+                }
+            }
+            if (!isFieldValid) {
+                vm.uiAlertsService.addNewAlert({
+                    message: "The interest rate schedule 'Expiration Date' must come after the 'Start Date'.",
+                    type: "danger"
+                });
+                return isFieldValid;
+            }
+
+            if (vm.securitiesService.seedCapital.interestRateSchedules.length > 1) {
+                var lastInterestRateSchedules = vm.securitiesService.seedCapital.interestRateSchedules[0];
+                for (let i = 1; i < vm.securitiesService.seedCapital.interestRateSchedules.length; i++) {
+                    let startDate = vm.securitiesService.seedCapital.interestRateSchedules[i].startDate;
+                    if (!!lastInterestRateSchedules.expirationDate) {
+                        if (lastInterestRateSchedules.expirationDate >= startDate) {
+                            isFieldValid = false;
+                        }
+                        let startDateDateName = "convertibleDebt_InterestRateScheduleStartDate".concat('-', i.toString());
+                        validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm[startDateDateName]);
+                        this.$scope.newInterestRateScheduleForm[startDateDateName].$setValidity('min', startDate > lastInterestRateSchedules.expirationDate);
+                        lastInterestRateSchedules = vm.securitiesService.seedCapital.interestRateSchedules[i];
+                    }
+                }
+            }
+            if (!isFieldValid) {
+                vm.uiAlertsService.addNewAlert({
+                    message: "The interest rate schedule 'Start Date' must come after the previous 'Expiration Date'.",
+                    type: "danger"
+                });
+                return isFieldValid;
+            }
+
+            return isFieldValid;
+        }
+
+        /**
+         * Handles the change event for the new Interest Rate Schedule data.
+         */
+        vm.onNewInterestRateScheduleChange = function () {
+            var newInterestRateSchedule = {
+                startDate: this.$scope.newInterestRateScheduleForm["capital.startDate"].$$rawModelValue,
+                expirationDate: this.$scope.newInterestRateScheduleForm["capital.expirationDate"].$$rawModelValue,
+                interestRate: this.$scope.newInterestRateScheduleForm["capital.interestRate"].$$rawModelValue,
+                securityId: -1
+            }
+            if (angular.isDefined(vm.securitiesService.seedCapital.id)) {
+                newInterestRateSchedule.securityId = vm.securitiesService.seedCapital.id;
+            }
+
+            vm.validateNewInterestRateSchedule(newInterestRateSchedule);
+        }
+
+        /**
          * Validates the specified new variable interest rate against the current collection
          * of variable interest rates checking for things such as duplicates and overlap.
          * @param {VariableInterestRate} newRate The vairable interest rate object to validate.
@@ -220,8 +287,85 @@
          * @returns {boolean} true if the specified interest rate schedule is valid; otherwise, false.
          */
         vm.validateNewInterestRateSchedule = function (newInterestRateSchedule) {
-            //TODO 
-            return true;
+
+            vm.uiAlertsService.clearAlerts();
+            let isFieldValid = true;
+            this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+
+            if (vm.securitiesService.seedCapital.interestRateSchedules && vm.securitiesService.seedCapital.interestRateSchedules.length > 0) {
+                var interestRateSchedulesLength = vm.securitiesService.seedCapital.interestRateSchedules.length;
+                var lastItem = vm.securitiesService.seedCapital.interestRateSchedules[interestRateSchedulesLength - 1];
+                if (!lastItem.expirationDate) {
+                    isFieldValid = false;
+                    this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+                }
+
+                let expirationDateName = "convertibleDebt_InterestRateScheduleExpirationDate".concat('-', (interestRateSchedulesLength - 1).toString());
+                validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm[expirationDateName]);
+                this.$scope.newInterestRateScheduleForm[expirationDateName].$setValidity('required', isFieldValid);
+
+                if (!isFieldValid) {
+                    vm.uiAlertsService.addNewAlert({
+                        message: "The existing interest rate must have an 'Expiration Date' in order to save a new row.",
+                        type: "danger"
+                    });
+                    return isFieldValid;
+                }
+
+                if (newInterestRateSchedule.startDate <= lastItem.expirationDate) {
+                    isFieldValid = false;
+                    this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+                }
+
+                validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm["capital.startDate"]);
+                this.$scope.newInterestRateScheduleForm["capital.startDate"].$setValidity('min', lastItem.expirationDate < newInterestRateSchedule.startDate);
+
+                if (!isFieldValid) {
+                    vm.uiAlertsService.addNewAlert({
+                        message: "The new interest rate 'Start Date' must come after the existing 'Expiration Date' (" + moment(lastItem.expirationDate).format('MM/DD/YYYY') + ").",
+                        type: "danger"
+                    });
+                    return isFieldValid;
+                }
+                if (!!newInterestRateSchedule.expirationDate) {
+                    if (newInterestRateSchedule.startDate >= newInterestRateSchedule.expirationDate) {
+                        isFieldValid = false;
+                        this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+                    }
+
+                    validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm["capital.expirationDate"]);
+                    this.$scope.newInterestRateScheduleForm["capital.expirationDate"].$setValidity('min', newInterestRateSchedule.expirationDate > newInterestRateSchedule.startDate);
+
+                    if (!isFieldValid) {
+                        vm.uiAlertsService.addNewAlert({
+                            message: "The new interest rate 'Expiration Date' must come after the new 'Start Date'(" + moment(newInterestRateSchedule.startDate).format('MM/DD/YYYY') + ").",
+                            type: "danger"
+                        });
+                        return isFieldValid;
+                    }
+                }
+            }
+
+            if (!newInterestRateSchedule.startDate || !newInterestRateSchedule.interestRate) {
+                isFieldValid = false;
+                this.$scope.newInterestRateScheduleForm.$valid = isFieldValid;
+            }
+
+            validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm["capital.startDate"]);
+            this.$scope.newInterestRateScheduleForm["capital.startDate"].$setValidity('required', isFieldValid);
+
+            validationService.setFieldDirty(this.$scope.newInterestRateScheduleForm["capital.interestRate"]);
+            this.$scope.newInterestRateScheduleForm["capital.interestRate"].$setValidity('required', isFieldValid);
+
+            if (!isFieldValid) {
+                vm.uiAlertsService.addNewAlert({
+                    message: "The interest rate schedule 'Start Date' and 'Interest Rate %' are required fields.",
+                    type: "danger"
+                });
+                return isFieldValid;
+            }
+
+            return isFieldValid;
         };
 
         //#endregion

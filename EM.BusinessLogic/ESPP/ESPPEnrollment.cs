@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.ESPP
         public ulong? CorrelationId { get; set; }
         public ESPPPlanPostPurchaseResidualHandling FractionRefund { get; set; }
         public ESPPPlanPostPurchaseResidualHandling OverlimitRefund { get; set; }
+        public TerminationContributionTreatment? TerminationContributionTreatment { get; set; }
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
         public string InitialElection { get; set; }

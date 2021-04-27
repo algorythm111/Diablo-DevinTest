@@ -61,9 +61,9 @@ namespace EM.BusinessLogic.Merge
         {
             var output = regex.Replace(input, delegate (Match match)
             {
-                // replace text
                 if (TryResolveTag(match.Value, out object value, out _))
                 {
+                    // replace text
                     if (value is string stringValue)
                     {
                         return stringValue;

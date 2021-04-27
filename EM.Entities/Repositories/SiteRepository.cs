@@ -28,7 +28,6 @@ namespace EM.Entities.Repositories
     {
         private readonly IUserRepository _userRepository;
         private readonly IFeatureRepository _featureRepository;
-        private readonly ICompanyRepository _companyRepository;
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SiteRepository>();
 
@@ -46,15 +45,14 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public SiteRepository(IOracleContext databaseContext
-            , IUserRepository userRepository
-            , IFeatureRepository featureRepository
-            , ICompanyRepository companyRepository)
+        public SiteRepository(
+            IOracleContext databaseContext,
+            IUserRepository userRepository,
+            IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
             _featureRepository = featureRepository;
-            _companyRepository = companyRepository;
         }
 
         [Transaction]
@@ -92,14 +90,31 @@ namespace EM.Entities.Repositories
                                   || p == "ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION");
             }
 
-            var capTableAnalyticsFeature = _companyRepository.IsCapTableAnalyticsEnabled(companyId) && _userRepository.IsCapTableAnalyticsEnabled(userId);
+            var capTableAnalyticsFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId).Enabled
+                && _userRepository.IsCapTableAnalyticsEnabled(userId);
 
             if (!capTableAnalyticsFeature)
             {
                 paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS" || p == "SETTINGS.PLANS.PLANDETAILS.RIGHTS");
             }
 
-            return paths;
+            var isOnboardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
+            var isLongSharesEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
+            var isDocumentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
+
+            if (!isOnboardingEnabled)
+            {
+                paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS");
+            }
+
+            if (!isOnboardingEnabled && !isLongSharesEnabled && !isDocumentManagementEnabled && !pleclearanceRequestFeature.Enabled)
+            {
+                paths.RemoveAll(
+                    p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
+                      || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
+            }
+
+            return paths.OrderBy(x => x).ToList();
         }
 
         /// <summary>

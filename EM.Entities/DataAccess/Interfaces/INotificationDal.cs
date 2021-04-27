@@ -25,7 +25,6 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<NOTIFICATION_TYPE_TEMPLATE> GetDefaultNotificationTypeTemplates(string code);
         IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType);
         IQueryable<decimal> GetFeatureIdsFromNotificationTypeCode(string code);
-        IQueryable<T> GetNonDocumentEnvelopeRecipientQueueData<T>(decimal companyId, Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector) where T : class;
         NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId);
         IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled();
         IQueryable<NOTIFICATION_AUTOMATION> GetNotificationAutomations(decimal companyId, string typeCode);
