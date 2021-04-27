@@ -413,6 +413,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
@@ -1426,7 +1427,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapitalSvc.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.tmpl.html" />
