@@ -1,15 +1,16 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantCodeTag : MergeTag
+    public class GrantCodeTag : StringTag
     {
         public GrantCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
         public override bool Indexed => true;
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             if (parameters?.Length > 0)
             {

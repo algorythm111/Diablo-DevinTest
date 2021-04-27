@@ -1,8 +1,9 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MaxSharesTag : MergeTag
+    public class MaxSharesTag : NumberTag
     {
         public MaxSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -12,9 +13,9 @@ namespace EM.BusinessLogic.Merge.Tags
             throw new NotImplementedException();
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            throw new NotImplementedException();
+            return GetMaxShares();
         }
     }
 }

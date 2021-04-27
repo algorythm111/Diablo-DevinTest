@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -110,12 +111,12 @@ namespace EM.Tests.BusinessLogicTests.Merge
         }
 
         [Theory]
-        [InlineData(typeof(EmailAddressTag), "[[EmailAddress]]", "mail@example.com", "mail@example.com")]
-        [InlineData(typeof(EmailAddressTag), "[[FirstName]]", "John", "[[FirstName]]")]
-        public void MergeTagOverrideTest(Type t, string i, string o, string e)
+        [InlineData("[[EmailAddress]]", "mail@example.com", "mail@example.com")]
+        [InlineData("[[FirstName]]", "John", "[[FirstName]]")]
+        public void MergeTagOverrideTest(string i, string o, string e)
         {
             var mergeContext = Substitute.For<MergeContext>(new MergeContextParams())
-                .Overriding(t, o);
+                .Overriding<EmailAddressTag>(o);
             var merge = new Merger(mergeContext);
 
             var output = merge.Text(i);
@@ -132,7 +133,7 @@ namespace EM.Tests.BusinessLogicTests.Merge
         public void DateToWordsTest(string d, string e)
         {
             var date = DateTime.Parse(d, CultureInfo.InvariantCulture);
-            var r = new ToWordsConverter().Convert(date);
+            var r = Formatters.ConvertToWords(date);
             Assert.Equal(e, r);
         }
 
@@ -155,11 +156,11 @@ namespace EM.Tests.BusinessLogicTests.Merge
         [InlineData(123.456, "one hundred and twenty-three and four hundred and fifty-six thousandth")]
         public void DecimalToWordsTest(decimal i, string e)
         {
-            var r = new ToWordsConverter().Convert(i);
+            var r = Formatters.ConvertToWords(i);
             Assert.Equal(e, r);
         }
 
-        [Fact(Skip = "DEV Utility Test")]
+        [Fact(Skip = "Dev Utility Test")]
         public void ListTags()
         {
             var tagType = typeof(MergeTag);

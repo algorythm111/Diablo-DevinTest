@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesGrantedWordsTag : MergeTag
+    public class SharesGrantedWordsTag : StringTag
     {
         private readonly SharesGrantedTag sharesGrantedTag;
 
@@ -10,13 +12,13 @@
             sharesGrantedTag = new SharesGrantedTag(Context);
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             decimal? value = sharesGrantedTag.GetSharesGranted();
 
             if (value.HasValue)
             {
-                return new ToWordsConverter().Convert(value.Value);
+                return Formatters.ConvertToWords(value.Value);
             }
 
             return null;

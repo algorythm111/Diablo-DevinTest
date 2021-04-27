@@ -1,20 +1,15 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class TotalCostTag : MergeTag
+    public class TotalCostTag : CurrencyTag
     {
         public TotalCostTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            decimal? totalExerciseCost = Context.OptionExercise.Value.TotalExerciseCost;
-
-            if (totalExerciseCost.HasValue)
-            {
-                return FormatCurrency(totalExerciseCost.Value);
-            }
-
-            return null;
+            return Context.OptionExercise.Value.TotalExerciseCost;
         }
     }
 }

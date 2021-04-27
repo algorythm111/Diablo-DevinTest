@@ -1,8 +1,9 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using EM.BusinessLogic.Awards;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SharesVestedTag : MergeTag
+    public class SharesVestedTag : NumberTag
     {
         public SharesVestedTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -23,15 +24,9 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override object GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            decimal? sharesVested = GetSharesVested();
-            if (sharesVested.HasValue)
-            {
-                return FormatNumber(sharesVested.Value);
-            }
-
-            return null;
+            return GetSharesVested();
         }
     }
 }

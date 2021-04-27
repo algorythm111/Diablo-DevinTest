@@ -1,11 +1,13 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CompanyTaxIdTag : MergeTag
+    public class CompanyTaxIdTag : StringTag
     {
         public CompanyTaxIdTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.Company.Value.TaxId;
         }

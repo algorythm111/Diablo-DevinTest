@@ -1,14 +1,17 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SeedIssueDateTag : MergeTag
+    public class SeedIssueDateTag : DateTag
     {
         public SeedIssueDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
             var date = Context.SeedCapitalIssuance.Value.DateIssued;
-            return Format(date);
+            return date;
         }
     }
 }

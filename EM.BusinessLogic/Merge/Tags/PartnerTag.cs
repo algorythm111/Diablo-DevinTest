@@ -1,13 +1,14 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class PartnerTag : MergeTag
+    public class PartnerTag : StringTag
     {
         public PartnerTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             if (parameters != null && parameters.Any())
             {

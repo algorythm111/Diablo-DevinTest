@@ -1,13 +1,13 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class VestingTemplateDescTag : MergeTag
+    public class VestingTemplateDescTag : StringTag
     {
         public VestingTemplateDescTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.VestingTemplate.Value.Description;
         }

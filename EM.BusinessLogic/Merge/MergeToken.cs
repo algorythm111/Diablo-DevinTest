@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Merge.Tags;
+﻿using EM.BusinessLogic.Merge.Abstractions;
 
 namespace EM.BusinessLogic.Merge
 {

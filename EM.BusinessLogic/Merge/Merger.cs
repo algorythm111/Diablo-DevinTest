@@ -1,15 +1,13 @@
-﻿using EM.BusinessLogic.Merge.Tags;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
+using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
-using System.Net.Mime;
 using System.Text.RegularExpressions;
-using System.Web;
 
 namespace EM.BusinessLogic.Merge
 {
@@ -59,15 +57,11 @@ namespace EM.BusinessLogic.Merge
 
         public string Text(string input)
         {
-            var output = regex.Replace(input, delegate (Match match)
+            var output = regex.Replace(input, match =>
             {
-                // replace text
-                if (TryResolveTag(match.Value, out object value, out _))
+                if (TryResolveTag(match.Value, out TagValue value))
                 {
-                    if (value is string stringValue)
-                    {
-                        return stringValue;
-                    }
+                    return value.Text;
                 }
 
                 return match.Value;
@@ -78,28 +72,22 @@ namespace EM.BusinessLogic.Merge
 
         public string Html(string html)
         {
-            var output = regex.Replace(html, delegate (Match match)
+            var output = regex.Replace(html, match =>
             {
-                if (TryResolveTag(match.Value, out object value, out bool isDefault))
+                if (TryResolveTag(match.Value, out TagValue value))
                 {
-                    // replace text
-                    if (value is string stringValue)
+                    // replace image
+                    if (value.HasImage)
                     {
-                        return isDefault ? stringValue : HttpUtility.HtmlEncode(stringValue);
+                        const string template = "<img alt=\"{0}\" src=\"data:{1};base64,{2}\"/>";
+                        string b64String = Convert.ToBase64String(value.ImageBytes);
+                        return string.Format(template, value.HtmlEncodedText.Value, value.MediaType, b64String);
                     }
 
-                    // replace image
-                    if (value is Image image)
+                    // replace text
+                    else if (value.HasText)
                     {
-                        const string template = "<img src=\"data:image/png;base64,{0}\" />";
-
-                        using (MemoryStream stream = new MemoryStream())
-                        {
-                            image.Save(stream, ImageFormat.Png);
-                            byte[] imageBytes = stream.ToArray();
-                            string base64String = Convert.ToBase64String(imageBytes);
-                            return string.Format(template, base64String);
-                        }
+                        return value.HtmlEncodedText.Value;
                     }
                 }
 
@@ -109,51 +97,52 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
-        public string Email(string body, out IList<EmailAttachment> mergeAttachments)
+        public string Email(string htmlBody, out IList<EmailAttachment> inlineAttachments)
         {
             var attachments = new List<EmailAttachment>();
 
-            var output = regex.Replace(body, delegate (Match match)
+            var output = regex.Replace(htmlBody, match =>
             {
-                if (TryResolveTag(match.Value, out object value, out bool isDefault))
+                if (TryResolveTag(match.Value, out TagValue value))
                 {
-                    // replace text
-                    if (value is string stringValue)
-                    {
-                        // encode replaced value, do not encode default value
-                        return isDefault ? stringValue : HttpUtility.HtmlEncode(stringValue);
-                    }
-
                     // replace image
-                    if (value is Image image)
+                    if (value.HasImage)
                     {
-                        const string template = "<img src=\"cid:{0}\" />";
-                        const string contentType = "image/png";
-                        string contentId = Guid.NewGuid().ToString();
+                        const string template = "<img alt=\"{0}\" src=\"cid:{1}\"/>";
+                        string id = Guid.NewGuid().ToString().ToUpper().Replace("-", ".");
+                        string fileName = RemoveInvalidFileNameChars(StripMarkers(match.Value)) + ".png";
+                        string contentId = fileName + "@" + id;
 
-                        using (MemoryStream stream = new MemoryStream())
+                        var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(value.ImageBytes));
+                        if (attachment == null)
                         {
-                            image.Save(stream, ImageFormat.Png);
-
-                            var attachement = new EmailAttachment
+                            attachments.Add(new EmailAttachment
                             {
                                 ContentId = contentId,
-                                ContentType = new ContentType(contentType),
-                                Content = stream.ToArray(),
-                                FileName = StripMarkers(match.Value) + ".png",
-                            };
-
-                            attachments.Add(attachement);
+                                MediaType = value.MediaType,
+                                Content = value.ImageBytes,
+                                FileName = fileName,
+                            });
+                        }
+                        else
+                        {
+                            contentId = attachment.ContentId;
                         }
 
-                        return string.Format(template, contentId);
+                        return string.Format(template, value.HtmlEncodedText.Value, contentId);
+                    }
+
+                    // replace text
+                    else if (value.HasText)
+                    {
+                        return value.HtmlEncodedText.Value;
                     }
                 }
 
                 return match.Value;
             });
 
-            mergeAttachments = new List<EmailAttachment>(attachments);
+            inlineAttachments = new List<EmailAttachment>(attachments);
 
             return output;
         }
@@ -166,63 +155,65 @@ namespace EM.BusinessLogic.Merge
             {
                 var token = textSelection.SelectedText;
 
-                if (TryResolveTag(token, out object value, out _))
+                if (TryResolveTag(token, out TagValue value))
                 {
-                    // replace text
-                    if (value is string stringValue)
-                    {
-                        input.Replace(token, stringValue, false, true);
-                    }
-
                     // replace image
-                    else if (value is Image image)
+                    if (value.HasImage)
                     {
                         WParagraph paragraph = new WParagraph(input);
                         TextBodyPart textBodyPart = new TextBodyPart(input);
 
-                        paragraph.AppendPicture(image);
+                        WPicture picture = (WPicture)paragraph.AppendPicture(value.ImageBytes);
+                        if (value.HasText)
+                        {
+                            picture.AddCaption(value.Text, CaptionNumberingFormat.Roman, CaptionPosition.AboveImage);
+                        }
                         textBodyPart.BodyItems.Add(paragraph);
 
                         input.Replace(token, textBodyPart, false, true);
+                    }
+
+                    // replace text
+                    else if (value.HasText)
+                    {
+                        input.Replace(token, value.Text, false, true);
                     }
                 }
             }
         }
 
-        private bool TryResolveTag(string token, out object value, out bool isDefault)
+        private bool TryResolveTag(string token, out TagValue result)
         {
-            value = null;
-            isDefault = false;
             var mergeToken = GetMergeToken(token, Tags);
 
             if (mergeToken.MergeTag == null)
             {
+                result = TagValue.Null;
                 return false; // tag not found
             }
 
             try
             {
-                value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
+                result = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
+                if (result.HasValue)
+                {
+                    return true; // success with tag value
+                }
             }
             catch (Exception e)
             {
                 Log.Error(e, "Error replacing tag: {tag}", token);
+                result = new TagValue(e);
                 return false; // tag error
             }
 
-            if (value != null)
+            result = TagValue.Default(mergeToken.DefaultValue);
+            if (result.HasText)
             {
-                return true; // success with tag value
-            }
-
-            value = mergeToken.DefaultValue;
-            if (value != null)
-            {
-                isDefault = true;
                 return true; // success with default value 
             }
 
-            value = string.Empty;
+            result = TagValue.Empty;
             return true; // success with empty value
         }
 
@@ -283,7 +274,12 @@ namespace EM.BusinessLogic.Merge
             return token;
         }
 
-        private static List<MergeTag> CreateMergeTags(MergeContext context)
+        private static string RemoveInvalidFileNameChars(string filename)
+        {
+            return string.Concat(filename.Split(Path.GetInvalidFileNameChars()));
+        }
+
+        private static IList<MergeTag> CreateMergeTags(MergeContext context)
         {
             return new List<MergeTag>()
             {
@@ -294,7 +290,7 @@ namespace EM.BusinessLogic.Merge
                 new BranchTag(context),
                 new CertificateNumberTag(context),
                 new CityTag(context),
-                new CompanyLogoTag(context),
+                new CompanyLogoEmbeddedTag(context),
                 new CompanyNameTag(context),
                 new CompanyTaxIdTag(context),
                 new CopyrightYearTag(context),

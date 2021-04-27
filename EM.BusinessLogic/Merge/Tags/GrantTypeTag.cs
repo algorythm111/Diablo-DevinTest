@@ -1,11 +1,13 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantTypeTag : MergeTag
+    public class GrantTypeTag : StringTag
     {
         public GrantTypeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.Award.Value.AwardType.ToString();
         }

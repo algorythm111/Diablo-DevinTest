@@ -1,11 +1,13 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FixTickerSymbolTag : MergeTag
+    public class FixTickerSymbolTag : StringTag
     {
         public FixTickerSymbolTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override object GetValue(params string[] parameters)
+        protected override string GetValue(params string[] parameters)
         {
             return Context.Company.Value.FixSettings.FixTickerSymbol;
         }

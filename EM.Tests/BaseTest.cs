@@ -129,7 +129,7 @@ namespace EM.Tests
 
         public IMetricsRepository MetricsRepository => _scope.ServiceProvider.GetService<IMetricsRepository>();
         public IAuditTableRepository AuditTableRepository => _scope.ServiceProvider.GetService<IAuditTableRepository>();
-        public ISchemaPropertiesRepository SchemaPropertiesRepository => _scope.ServiceProvider.GetService<SchemaPropertiesRepository>();
+        public ISchemaPropertiesRepository SchemaPropertiesRepository => _scope.ServiceProvider.GetService<ISchemaPropertiesRepository>();
         public ICompanyInformationRepository CompanyInformationRepository => _scope.ServiceProvider.GetService<CompanyInformationRepository>();
         public IESPPEligibilityRepository ESPPEligibilityRepository => _scope.ServiceProvider.GetService<IESPPEligibilityRepository>();
         public IESPPEnrollmentRepository ESPPEnrollmentRepository => _scope.ServiceProvider.GetService<IESPPEnrollmentRepository>();

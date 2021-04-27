@@ -1246,7 +1246,7 @@ namespace EM.Entities.Repositories
           int pageSize)
         {
             var attachedAttributeSelector = _documentManagementDal.AttachedAttributeSelector();
-            var subCodeSelector = _documentManagementDal.SubCodeSelector();
+            var subCodeSelector = SubCodeSelector();
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
             var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
@@ -1319,12 +1319,6 @@ namespace EM.Entities.Repositories
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
-
-            Expression<Func<string>> translateAwardType(AwardType awardType)
-            {
-                string stringAwardType = awardType.ToString();
-                return () => stringAwardType;
-            }
         }
 
         /// <summary>
@@ -4101,7 +4095,8 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
-            Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> subCodeSelector = _documentManagementDal.SubCodeSelector();
+            Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeSelector = _grantDal.RsAwardAwardTypeSelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeSelector = _grantDal.StockOptionAwardTypeSelector();
 
             T data = this.context.DOCUMENT_ENVELOPES
                 .Where(e => e.DOCUMENTENVELOPEID == envelopeId)
@@ -4174,7 +4169,8 @@ namespace EM.Entities.Repositories
 
                                      where er.RecipientType == RecipientType.Dynamic
                                      select
-                                      subCodeSelector.Invoke(erl.RecipientLinkType, null, null, null, rsa, null, null, so, null, null)
+                                      erl.RecipientLinkType == RecipientLinkType.StockOption ? soAwardTypeSelector.Invoke(so) :
+                                      erl.RecipientLinkType == RecipientLinkType.RsAward ? rsAwardTypeSelector.Invoke(rsa) : null
                             ).FirstOrDefault(),
                     Id = (int)e.DOCUMENTENVELOPEID
                 })
@@ -5535,13 +5531,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> GetOptionGrantQuerySelector(bool excludeOracle19 = false)
         {
+            Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeSelector = _grantDal.StockOptionAwardTypeSelector();
+
             if (excludeOracle19)
             {
                 return g => g == null ? null : new GrantQuery()
                 {
                     GrantDate = g.GRANTDATE,
                     GrantNumber = g.GRANTNUMBER,
-                    GrantType = g.OPTIONTYPECODE,
+                    GrantType = soAwardTypeSelector.Invoke(g),
                     GrantPackageCode = null,
                     GrantPackageCodeId = (int?)g.GRANTPACKAGECODEID,
                     Id = (int)g.GRANTID,
@@ -5555,7 +5553,7 @@ namespace EM.Entities.Repositories
             {
                 GrantDate = g.GRANTDATE,
                 GrantNumber = g.GRANTNUMBER,
-                GrantType = g.OPTIONTYPECODE,
+                GrantType = soAwardTypeSelector.Invoke(g),
                 GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == g.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                 GrantPackageCodeId = (int?)g.GRANTPACKAGECODEID,
                 Id = (int)g.GRANTID,
@@ -5569,13 +5567,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<EMS_RS_AWARD, GrantQuery>> GetRSGrantQuerySelector(bool excludeOracle19 = false)
         {
+            Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
+
             if (excludeOracle19)
             {
                 return r => r == null ? null : new GrantQuery()
                 {
                     GrantDate = r.AWARDDATE,
                     GrantNumber = r.AWARDNUMBER,
-                    GrantType = r.RESTRICTEDSTOCKTYPECODE,
+                    GrantType = rsAwardTypeTranslator.Invoke(r),
                     GrantPackageCode = null,
                     GrantPackageCodeId = (int?)r.GRANTPACKAGECODEID,
                     Id = (int)r.RSAWARDID,
@@ -5589,7 +5589,7 @@ namespace EM.Entities.Repositories
             {
                 GrantDate = r.AWARDDATE,
                 GrantNumber = r.AWARDNUMBER,
-                GrantType = r.RESTRICTEDSTOCKTYPECODE,
+                GrantType = rsAwardTypeTranslator.Invoke(r),
                 GrantPackageCode = this.context.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPID == r.GRANTPACKAGECODEID).Max(lv => lv.VALUE),
                 GrantPackageCodeId = (int?)r.GRANTPACKAGECODEID,
                 Id = (int)r.RSAWARDID,
@@ -5707,6 +5707,18 @@ namespace EM.Entities.Repositories
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
             return e => e == null ? null : F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke((int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER, null));
+        }
+
+        [Trace]
+        private Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
+        {
+            var rsAwardTypeSelector = _grantDal.RsAwardAwardTypeSelector();
+            var stockOptionAwardTypeSelector = _grantDal.StockOptionAwardTypeSelector();
+
+            return (rlt, cc, eqh, exer, rs, secIssue, seedIssue, so, rste, piu) =>
+                rlt == RecipientLinkType.RsAward ? rsAwardTypeSelector.Invoke(rs) :
+                rlt == RecipientLinkType.StockOption ? stockOptionAwardTypeSelector.Invoke(so) :
+                null;
         }
 
         [Transaction]

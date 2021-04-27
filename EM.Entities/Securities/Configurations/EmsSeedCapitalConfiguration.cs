@@ -61,6 +61,8 @@ namespace EM.Entities.Securities.Configurations
             Property(s => s.SeedCapitalStartingNumber).HasColumnName("SEEDCAPITALSTARTNUMBER").IsRequired();
             Property(s => s.SequenceNumber).HasColumnName("SEQUENCENUM").HasPrecision(38, 0)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Computed);
+            Property(s => s.SingleInterestRate).HasColumnName("SINGLEINTERESTRATE")
+                .HasMaxLength(1).IsFixedLength().IsRequired().IsUnicode(false);
             Property(s => s.ValuationCap).HasColumnName("VALUATIONCAP").HasPrecision(38, 0);
 
             // Navigation Properties
