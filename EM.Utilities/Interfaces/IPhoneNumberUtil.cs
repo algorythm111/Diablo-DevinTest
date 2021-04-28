@@ -3,5 +3,6 @@
     public interface IPhoneNumberUtil
     {
         (int countryCode, ulong nationalNumber) GetCountryCodeAndNationalNumber(string e164PhoneNumber);
+        bool IsValidNumber(string e164PhoneNumber);
     }
 }

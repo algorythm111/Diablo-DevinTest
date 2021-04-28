@@ -1,9 +1,5 @@
-﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.Utilities;
+using FluentValidation;
 
 namespace EM.BusinessLogic.CompanyContacts.Validators
 {
@@ -11,8 +7,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
     {
         public PhoneValidator()
         {
-            this.RuleFor(s => s)
-                .Matches(@"^\d{10,14}$");
+            RuleFor(s => s).Must(s => new PhoneNumberUtilProxy().IsValidNumber(s));
         }
     }
 }

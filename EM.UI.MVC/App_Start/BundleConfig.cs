@@ -79,8 +79,10 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.min.js")
-                .IncludeDirectory("~/Areas/Globals", "*.js")
-            );
+                .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
+                .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
+                .Include("~/Content/node_modules/ng-intl-tel-input/dist/ng-intl-tel-input.js")
+                .IncludeDirectory("~/Areas/Globals", "*.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
@@ -153,6 +155,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
+                .Include("~/Content/node_modules/intl-tel-input/build/css/intlTelInput.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
