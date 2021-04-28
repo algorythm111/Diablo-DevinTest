@@ -165,17 +165,17 @@ namespace EM.Tests.BusinessLogicTests.Merge
         {
             var tagType = typeof(MergeTag);
             var tagTypes = tagType.Assembly.GetTypes()
-                .Where(x => x.IsVisible && !x.IsAbstract && x.Namespace == tagType.Namespace)
+                .Where(x => x.IsVisible && !x.IsAbstract && tagType.IsAssignableFrom(x))
                 .OrderBy(x => x.Name);
 
             var tags = tagTypes.SelectMany(x =>
             {
-                var propInfo = tagType.GetProperty("Keys", BindingFlags.NonPublic | BindingFlags.Instance);
+                var info = tagType.GetField("keys", BindingFlags.NonPublic | BindingFlags.Instance);
 
-                if (propInfo != null)
+                if (info != null)
                 {
                     var tagInstance = (MergeTag)Activator.CreateInstance(x, new object[] { null });
-                    if (propInfo.GetValue(tagInstance) is IEnumerable<string> keys)
+                    if (info.GetValue(tagInstance) is IEnumerable<string> keys)
                     {
                         if (tagInstance.Indexed)
                         {
