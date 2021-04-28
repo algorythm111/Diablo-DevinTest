@@ -113,7 +113,7 @@ namespace admin.analytics {
             // TODO - need to process an issuance (SAFE or Convertible Debt) where there is no Conversion Price Per Share
             if (filterName === "INCLUDE SEED CAPITAL ISSUANCES") {
                 if (selectedValue.value === "SAFE" || selectedValue.value === "Convertible Debt") {
-                    isFieldValid = false;
+                    isFieldValid = true;
                 }
                 this.$scope.launchReportForm.$valid = isFieldValid;
                 this.$scope.launchReportForm["INCLUDE SEED CAPITAL ISSUANCES"].$setValidity('custom-error', isFieldValid);
