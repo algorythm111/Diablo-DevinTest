@@ -81,6 +81,8 @@ using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using NewRelic.Api.Agent;
 using System.Runtime.CompilerServices;
+using EM.Entities.InvestorView;
+using EM.Entities.InvestorView.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -834,6 +836,8 @@ namespace EM.Entities
         public DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
         #endregion
 
+        public DbSet<INV_VIEW_COMPANY_LINK> INV_VIEW_COMPANY_LINKS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1569,6 +1573,9 @@ namespace EM.Entities
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
+
+            // Investor View
+            modelBuilder.Configurations.Add(new INV_VIEW_COMPANY_LINK_Configuration());
 
             #region Imports
             modelBuilder.Configurations.Add(new IMP_ATTACHMENTS_STAGING_Configuration());
