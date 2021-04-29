@@ -26,6 +26,7 @@ namespace EM.DTO.CapControls
         public List<TotalCommonAfterConversionDTO> CSATotalCommonAfterConversions;
         public List<CSATotalAmountAvailableToCommonDTO> CSATotalAmountAvailableToCommon;
         public decimal PricePerCommonShare;
+        public bool IsAPFAppliedOnAnyExercise;
 
         public class CarveOutAdjustmentDTO
         {
