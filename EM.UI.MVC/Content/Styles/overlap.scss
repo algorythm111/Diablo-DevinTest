@@ -1,5 +1,8 @@
-﻿.fade {
-    transition: opacity linear;
+﻿@media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+    /* IE10+ CSS styles go here */
+    .fade {
+        transition: opacity linear;
+    }
 }
 
 /* Override for the intl-tel-input lib */

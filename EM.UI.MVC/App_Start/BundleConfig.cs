@@ -84,8 +84,7 @@ namespace EM.UI.MVC
             // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
             bundles.Add(new Bundle("~/bundles/phone")
                 .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
-                .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
-                .Include("~/Content/node_modules/ng-intl-tel-input/dist/ng-intl-tel-input.js"));
+                .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)

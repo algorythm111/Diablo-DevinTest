@@ -4,11 +4,8 @@
             "gateway",
             "uic",
             'ui.utils.masks',
-            "admin.documentmanagement.contactinfo",
-            "ngIntlTelInput"
-        ]).config(["ngIntlTelInputProvider", ngIntlTelInputProvider => {
-            ngIntlTelInputProvider.set({ autoFormat: true });
-        }]);
+            "admin.documentmanagement.contactinfo"
+        ]);
 
     angular.module("settings.company.contacts")
         .run([

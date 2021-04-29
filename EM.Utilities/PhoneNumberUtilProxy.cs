@@ -26,11 +26,24 @@ namespace EM.Utilities
         }
 
         [Transaction]
+        public bool TryFormatNumber(string number, out string formattedNumber)
+        {
+            if (TryParse(number, out PhoneNumber phoneNumber))
+            {
+                formattedNumber = PhoneNumberUtil.GetInstance().Format(phoneNumber, PhoneNumberFormat.E164);
+                return true;
+            }
+
+            formattedNumber = null;
+            return false;
+        }
+
+        [Transaction]
         public bool IsValidNumber(string e164PhoneNumber)
         {
             if (TryParse(e164PhoneNumber, out PhoneNumber phoneNumber))
             {
-                return _phoneNumberUtil.IsValidNumber(phoneNumber);
+                return PhoneNumberUtil.GetInstance().IsValidNumber(phoneNumber);
             }
 
             return false;
@@ -41,7 +54,7 @@ namespace EM.Utilities
         {
             try
             {
-                phoneNumber = _phoneNumberUtil.Parse(number, null);
+                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, null);
                 return true;
             }
             catch (NumberParseException)
