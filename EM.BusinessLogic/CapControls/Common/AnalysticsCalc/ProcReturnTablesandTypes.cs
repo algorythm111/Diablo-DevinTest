@@ -73,6 +73,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal? UnitsIssued { get; set; }   // 15
         public string ClientProvidedID { get; set; }    // 16
         public decimal? ExPrevious { get; set; }    // 17
+        public bool? IsAPFApplied { get; set; }
         public override string ToString()
         {
             //	Create decimal formats
@@ -88,7 +89,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             string format = Utility.BuildFormatString(18, formatList);
             return string.Format(format, IssueID, IssueName, InvestorID, InvestorName, SecuritySeriesID, SecuritySeriesName,
                 ExercisePrice, NumberOfOptions, GrantType, NumberOfRights, WarrantConvertsInto, WarrantIntoCommon,
-                WarrantIntoSeniority, WarrantIntoSeriesName, OriginalIssueDate, UnitsIssued, ClientProvidedID, ExPrevious);
+                WarrantIntoSeniority, WarrantIntoSeriesName, OriginalIssueDate, UnitsIssued, ClientProvidedID, ExPrevious, IsAPFApplied);
         }
     }
 

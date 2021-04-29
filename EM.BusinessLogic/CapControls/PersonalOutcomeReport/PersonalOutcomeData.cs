@@ -256,16 +256,18 @@ namespace EM.BusinessLogic.CapControls
 
              if (ClientData == null)
                   ClientData = new AllClientData(prms.ClientID.ToInt(), capControlsRepository);
+			 ClientData.scenarioIdForReport = prms.ScenarioID;
              ClientData.PullData(this.GetType());
 
 			// Build Required data tables
 			GetData(prms, loadParent);
         }
-		public PersonalOutcomeData(int clientId, AllClientData clientData)
+		public PersonalOutcomeData(int clientId, AllClientData clientData, int? scenarioId)
 		{
 			ClientData = clientData;
 			if (ClientData == null)
 				ClientData = new AllClientData(clientId, 0);
+			ClientData.scenarioIdForReport = scenarioId == null ? 0 : scenarioId;
 			ClientData.PullData(this.GetType());
 		}
 		public PersonalOutcomeData(ManualResetEvent ev, int id)

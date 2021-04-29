@@ -281,17 +281,6 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				else if (vestStartDate.HasValue && startMonth.HasValue)
 					val = vestStartDate.Value.AddMonths(startMonth.Value - 1);
 				return val;
-				/*
-				WHEN SD.startDate IS NOT NULL
-					THEN SD.startDate
-				WHEN SD.isInstantlyVesting = 1
-					THEN SI.vestStartDate
-				WHEN SD.dayOfMonth IS NOT NULL
-					--- Don't subtract 1 from the startMonth in the case of daily
-					THEN DATEADD(DAY, SD.dayOfMonth, DATEADD(MONTH, SD.startMonth, SI.vestStartDate))
-				ELSE
-					DATEADD(MONTH, SD.startMonth -1, SI.vestStartDate)
-				 */
 			};
 			#endregion
 
@@ -305,15 +294,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					val = vestStartDate;
 				else if (vestStartDate.HasValue && endMonth.HasValue)
 					val = vestStartDate.Value.AddMonths(endMonth.Value).AddDays(dayOfMonth ?? 0);
-				return val;
-				/*
-				WHEN SD.endDate IS NOT NULL
-					THEN SD.endDate
-				WHEN SD.isInstantlyVesting = 1
-					THEN SI.vestStartDate
-				ELSE
-					DATEADD(DAY, ISNULL(SD.dayOfMonth,0), DATEADD(MONTH, SD.endMonth, SI.vestStartDate))
-				*/
+				return val;				
 			};
 			#endregion
 
@@ -330,20 +311,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					(isInstantlyVesting.IsTrue() && startMonth == 0 && endMonth == 0) ||
 					(vestStartDate.AddMonths(endMonth).AddDays(dayOfMonth ?? 0) <= theCalcDate && (startMonth != 0 || startMonth == null || dayOfMonth.HasValue) && (endMonth != 0 || endMonth == null || dayOfMonth.HasValue)))
 					val = unitsVested;
-				return val;
-				/*
-				--- Run this case when the employee has been terminated (E.EmployeeTermination IS NOT NULL)
-				--- OR we're running a "what-if" scenario from the termination wizard (@dtTerminationDate IS NOT NULL)	WITH (NOLOCK)
-				WHEN ((COALESCE(SD.endDate, DATEADD(MONTH, SD.endMonth, SI.vestStartDate)) > ISNULL(@dtTerminationDate, CA.terminationDate)) AND ISNULL(@dtTerminationDate, CA.terminationDate) IS NOT NULL) AND SD.isInstantlyVesting = 0
-					THEN 0 --If latest vesting date is greater than termination date for terminated employee, then vesting halts.
-				WHEN (SD.endDate IS NOT NULL AND SD.endDate <= @dtCalcDate)
-					OR(SD.isInstantlyVesting = 1 AND SD.startMonth = 0 AND SD.endMonth = 0)
-					OR (DATEADD(DAY, ISNULL(SD.dayOfMonth, 0), DATEADD(MONTH, SD.endMonth, SI.vestStartDate)) <= @dtCalcDate
-						AND (SD.startMonth != 0 OR SD.startMonth IS NULL OR SD.dayOfMonth IS NOT NULL)
-						AND (SD.endMonth != 0 OR SD.endMonth IS NULL OR SD.dayOfMonth IS NOT NULL) )
-					THEN GVU.UnitsVested -- If falls within vesting period, then use the units for that period
-				ELSE 0		-- Else use zero
-				*/
+				return val;				
 			};
 			#endregion
 
@@ -423,7 +391,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					{
 						AffiliateID = d.Key.AffiliateID,
 						IssueID = d.Key.IssueID,						
-						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)
+						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)						
 					})
 					.ToList();
 				_vestedUnitsIssueCache.SetCache(issueID, affiliateID, calcDate, scenarioID, terminationDate, data);
@@ -1491,7 +1459,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					j.si.IssueID,
 					j.si.AffiliateID,
 					j.si.SecuritySeriesID,
-					NumberOfCommon = getNumberOfUnits(j.vu, j.si, j.ss)
+					NumberOfCommon = getNumberOfUnits(j.vu, j.si, j.ss),
+					j.si.IsAPFApplied
 				});
 			//	No .ToList(), only used once
 
@@ -1517,7 +1486,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					j.si.IssueID,
 					j.si.AffiliateID,
 					j.si.SecuritySeriesID,
-					NumberOfRestricted = getNumberOfUnits(j.vu, j.si, j.ss)
+					NumberOfRestricted = getNumberOfUnits(j.vu, j.si, j.ss),
+					j.si.IsAPFApplied
 				});
 			//	No .ToList(), only used once
 
@@ -2721,7 +2691,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							OriginalIssueDate = s.tl.IssueDate,
 							UnitsIssued = s.tl.UnitsIssued,
 							ClientProvidedID = s.tl.ClientProvidedID,
-							ExPrevious = s.tl.UnitsExercised
+							ExPrevious = s.tl.UnitsExercised,
+							IsAPFApplied = s.tl.IsAPFApplied
 						};
 					}
 				).ToList();

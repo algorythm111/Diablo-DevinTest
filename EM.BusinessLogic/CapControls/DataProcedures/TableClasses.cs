@@ -1805,7 +1805,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public string ExternalKey { get; set; }
 		public bool IsLeadInvestor { get; set; }
 		public string AwardType { get; set; }
-		public SeriesIssueTable Clone()
+        public bool? IsAPFApplied { get; set; }
+        public SeriesIssueTable Clone()
 		{
 			return new SeriesIssueTable()
 			{
@@ -1825,7 +1826,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IsPlaceholder = this.IsPlaceholder,
 				ExternalKey = this.ExternalKey,
 				IsLeadInvestor = this.IsLeadInvestor,
-				AwardType = this.AwardType
+				AwardType = this.AwardType,
+				IsAPFApplied = this.IsAPFApplied
 			};
 		}
 		public static SeriesIssueTable FromDataRow(DataRow row)
@@ -1848,7 +1850,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IsPlaceholder = DataAccess.IfDbNull<bool?>(row["isPlaceholder"]),
 				ExternalKey = DataAccess.IfDbNull<string>(row["ExternalKey"]),
 				IsLeadInvestor = DataAccess.IfDbNull<bool>(row["isLeadInvestor"]),
-				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"]),
+				IsAPFApplied = DataAccess.IfDbNull<bool>(row["isAPFApplied"])
 			};
 		}
 		public static List<SeriesIssueTable> FromDataTable(DataTable table)
@@ -1875,7 +1878,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("ExternalKey", typeof(string));
 			table.Columns.Add("isLeadInvestor", typeof(bool));
 			table.Columns.Add("awardType", typeof(string));
-			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor, l.AwardType));
+			table.Columns.Add("isAPFApplied", typeof(bool));
+			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor, l.AwardType, l.IsAPFApplied));
 			return table;
 		}
 		public override string ToString()
@@ -1887,7 +1891,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return string.Format(format,
 				IssueID, SecuritySeriesID, AffiliateID, UnitsIssued, ClientProvidedID, OriginalIssueDate, CancellationDate, SeriesIssueStatusID,
 				AttachmentGroupID, VestStartDate, DaysAfterTermination, VestAccelerationPercent, IssueGUID.ToTestGuid(IssueID), IsPlaceholder,
-				ExternalKey, IsLeadInvestor, AwardType);
+				ExternalKey, IsLeadInvestor, AwardType, IsAPFApplied);
 		}
 	}
 	public class SeriesIssueLedgerTable
