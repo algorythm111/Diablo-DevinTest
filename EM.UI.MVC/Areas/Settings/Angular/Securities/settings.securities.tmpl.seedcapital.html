@@ -313,7 +313,6 @@
                                     <label class="form-label" for="convertibleDebt_newInterestRateScheduleStartDate">START DATE</label>
                                     <date-picker-input date-model="capital.startDate"
                                                        data-placeholder="From" id="convertibleDebt_newInterestRateScheduleStartDate"
-                                                       date-change="capital.onNewInterestRateScheduleChange()"
                                                        input-name="capital.startDate"></date-picker-input>
                                 </div>
                             </div>
@@ -323,7 +322,6 @@
                                     <label class="form-label" for="convertibleDebt_newInterestRateScheduleExpirationDate">EXPIRATION DATE</label>
                                     <date-picker-input date-model="capital.expirationDate"
                                                        data-placeholder="To" id="convertibleDebt_newInterestRateScheduleExpirationDate"
-                                                       date-change="capital.onNewInterestRateScheduleChange()"
                                                        input-name="capital.expirationDate"></date-picker-input>
                                 </div>
                             </div>
@@ -332,7 +330,6 @@
                                     <label class="form-label" for="convertibleDebt_newInterestRateScheduleInterestRate">INTEREST RATE %</label>
                                     <input class="form-control input-sm" element-modifier="inputValModifier"
                                            id="convertibleDebt_newInterestRateScheduleInterestRate" name="capital.interestRate"
-                                           ng-change="capital.onNewInterestRateScheduleChange()"
                                            ng-model="capital.interestRate"
                                            type="number" />
                                 </div>
