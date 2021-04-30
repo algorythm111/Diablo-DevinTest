@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -28,22 +27,19 @@ namespace EM.Services.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
-        private readonly PhoneValidator _phoneValidator;
         private static readonly LazyEnumNameLookup<RecipientAuth> _docAuthTypes = new LazyEnumNameLookup<RecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
             ICompanyRepository companyRepository,
             ILookupRepository lookupRepository,
-            IContactInfoRepository contactInfoRepository,
-            PhoneValidator phoneValidator)
+            IContactInfoRepository contactInfoRepository)
         {
             _companyContactRepository = companyContactRepository;
             _equityHolderRepository = equityHolderRepository;
             _companyRepository = companyRepository;
             _lookupRepository = lookupRepository;
             _contactInfoRepository = contactInfoRepository;
-            _phoneValidator = phoneValidator;
         }
 
         [Transaction]
@@ -298,44 +294,6 @@ namespace EM.Services.Services
             }
 
             yield break;
-        }
-
-        [Trace]
-        private IEnumerable<string> Validate(ContactInfoCompanyContact companyContact)
-        {
-            if (string.IsNullOrWhiteSpace(companyContact.Email))
-            {
-                yield return "Email is required.";
-            }
-
-            if (string.IsNullOrWhiteSpace(companyContact.FirstName))
-            {
-                yield return "First name is required.";
-            }
-
-            if (string.IsNullOrWhiteSpace(companyContact.LastName))
-            {
-                yield return "Last name is required.";
-            }
-
-            if (!string.IsNullOrWhiteSpace(companyContact.Phone) && !_phoneValidator.Validate(companyContact.Phone).IsValid)
-            {
-                yield return "Phone number invalid.";
-            }
-
-            if (companyContact.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrWhiteSpace(companyContact.Phone))
-            {
-                yield return "Phone number is required when SMS Two-Factor is selected.";
-            }
-
-            switch (companyContact.AuthType)
-            {
-                case RecipientAuth.Portal:
-                    yield return "Participant Portal is not a valid selection for contact.";
-                    break;
-                default:
-                    break;
-            }
         }
 
         private class CompanyContactSaveResult : ISaveResultOfT<CompanyContactDTO>
