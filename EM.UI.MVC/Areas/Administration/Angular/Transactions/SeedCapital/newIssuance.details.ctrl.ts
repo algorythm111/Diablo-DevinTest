@@ -1,7 +1,7 @@
 ﻿(function () {
     "use strict";
 
-    newIssuanceDetailsController.$inject = ["newIssuanceService", "$scope", "uiAlertsService", "$state"];
+    newIssuanceDetailsController.$inject = ["newIssuanceService", "validationService", "$scope", "uiAlertsService", "$state"];
     angular.module("admin.transactions.seedcapital").controller("newIssuanceDetailsController", newIssuanceDetailsController);
 
     var constants = {
@@ -12,8 +12,9 @@
      * Creates a new instance of the Seed Captial New Issuance Details controller
      * @constructor
      */
-    function newIssuanceDetailsController(newIssuanceService, $scope, uiAlertsService, $state) {
+    function newIssuanceDetailsController(newIssuanceService, validationService, $scope, uiAlertsService, $state) {
         this.$scope = $scope;
+        this.validationService = validationService;
         this.service = newIssuanceService;
         this.service.validator.context.activeForm = constants.formName;
         this.uiAlertsService = uiAlertsService;
@@ -24,13 +25,14 @@
         }
     }
 
-    newIssuanceDetailsController.prototype.onInterestStartDateChange = function () {
+    newIssuanceDetailsController.prototype.onInterestStartDateChange = function (isInterestStartDateChanged) {
         this.uiAlertsService.clearAlerts();
         let isFieldValid = true;
-        var interestStartDateModelValue = this.$scope.newIssuanceDetails["interestStartDate"].$modelValue;
+        var interestStartDateModelValue = isInterestStartDateChanged ? this.$scope.newIssuanceDetails["interestStartDate"].$modelValue : this.service.model.interestStartDate;
         if (interestStartDateModelValue >= this.service.model.maxInterestStartDate) {
             isFieldValid = false;
         }
+        this.validationService.setFieldDirty(this.$scope.newIssuanceDetails['interestStartDate']);
         this.$scope.newIssuanceDetails['interestStartDate'].$setValidity('max', this.service.model.maxInterestStartDate > interestStartDateModelValue);
         this.service.validator.context.detailsTabIsValid = isFieldValid;
         this.$scope.newIssuanceDetails.$valid = isFieldValid;
@@ -59,6 +61,7 @@
         this.service.model.interestStartDate = new Date();
         this.service.model.seedCapitalId = this.service.model.securityIssued.id;
         this.service.model.valuationCap = this.service.model.securityIssued.valuationCap;
-        this.service.model.maxInterestStartDate = new Date(Date.parse(this.service.model.securityIssued.debtMaturityDate) - (1 * 24 * 60 * 60 * 1000));
+        this.service.model.maxInterestStartDate = new Date(Date.parse(this.service.model.securityIssued.debtMaturityDate));
+        this.onInterestStartDateChange(false);
     };
 })();

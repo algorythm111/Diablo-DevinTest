@@ -414,6 +414,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />

@@ -50,7 +50,7 @@
                         </div>
 
                         <div class="col-md-3 col-sm-6"
-                             ng-if="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
+                             ng-show="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
                             <div class="form-group">
                                 <label class="control-label">INTEREST START DATE</label>
                                 <date-picker-input date-model="details.service.model.interestStartDate"
@@ -58,7 +58,7 @@
                                                    element-modifier="inputValModifier"
                                                    is-required="true"
                                                    max-date="details.service.model.maxInterestStartDate"
-                                                   date-change="details.onInterestStartDateChange()">
+                                                   date-change="details.onInterestStartDateChange(true)">
                                 </date-picker-input>
                             </div>
                         </div>
