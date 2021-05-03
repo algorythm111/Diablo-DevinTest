@@ -556,7 +556,11 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
 
-        DbSet<INV_VIEW_COMPANY_LINK> INV_VIEW_COMPANY_LINKS { get; set; }
+        #region Investor View
+
+        DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
+
+        #endregion
 
         #region Imports
         DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
