@@ -1420,7 +1420,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.gateway.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.validation.svc.js" />
