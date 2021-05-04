@@ -1,0 +1,46 @@
+﻿@{
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+    ViewBag.Title = "Investor Firms";
+}
+
+<div id="settings.investorfirms">
+  <div ng-controller="investorFirmsHeaderController as headerCtrl">
+    <div class="container-fluid title-bar-container" ng-cloak>
+      <div class="row title-bar static-first-row">
+        <div class="col-sm-8 pull-left">
+          <h1>
+            <span class="ng-cloak">{{ headerCtrl.service.companyName }}</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="row static-third-row-tall">
+        <div class="col-sm-6 col-sm-offset-3">
+          <form-alert class="borderless"></form-alert>
+        </div>
+      </div>
+
+      <div class="row static-second-row-tall">
+        <div class="col-sm-12">
+          <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+            <li role="presentation">
+              <a data-target="#/Links" href="#" ui-sref="Links" ui-sref-active="tab-title-active">
+                Investor Firm Links
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-spacer"></div>
+
+    <div class="container static-header-view-container">
+      <div class="row">
+        <div class="col-sm-12">
+          <div ui-view></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

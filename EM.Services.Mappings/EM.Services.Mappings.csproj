@@ -691,6 +691,7 @@
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationImportFilterOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\InvestorView\ToInvestorFirmCompanyLinkDtoProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToCoverDataDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToCoverResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToDepositConfResultDTOProfile.cs" />
