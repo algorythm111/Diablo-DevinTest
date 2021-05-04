@@ -142,7 +142,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		private ProcedureDependency _mapping;
 		private Dictionary<TableNames, bool> _pulledData;
 		const string ProcedureDependencyMap = "ProcedureDependencyMap";
-
+        public DateTime exitDateForReport { get; set; }
+        public int? scenarioIdForReport { get; set; }
         private static string GetNumbers(string input)
         {
             return new string(input.Where(c => char.IsDigit(c)).ToArray());
@@ -248,7 +249,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				}
 
 				//	Get the data
-				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter);				
+				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter, scenarioIdForReport, exitDateForReport);				
 
 				//	Get each table
 				if (System.Diagnostics.Debugger.IsAttached)

@@ -4461,6 +4461,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate)
+        {
+            var predicate = PredicateBuilder.True<EMS_ORDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
+            predicate = predicate.And(x => context.BS__EMS_STOCK_OPTION_EXERCISES
+                .Any(e => e.EXERCISEID == x.EXERCISEID
+                    && e.EXERCISEDATE == exerciseDate 
+                    &&  (new[]{ "PROCEEDS", "STC" }.Contains(e.GRANTPRICEPAYMENTMETHOD) || new[]{ "PROCEEDS", "STC" }.Contains(e.TAXPAYMENTMETHOD))));
+            predicate = predicate.And(x => new[]{ "PROCEEDS", "STC" }.Contains(x.GRANTPRICEPAYMENTMETHOD) || new[]{ "PROCEEDS", "STC" }.Contains(x.TAXPAYMENTMETHOD));
+
+            var orders = QueryOrders(predicate);
+            return orders;
+        }
+
+        [Transaction]
         public Order GetOrder(int companyId, int orderId)
         {
             var predicate = PredicateBuilder.True<EMS_ORDER>();
@@ -4677,7 +4693,7 @@ namespace EM.Entities.Repositories
 
             return orders;
         }
-        #endregion
+        #endregion Orders
 
         [Transaction]
         public List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId)

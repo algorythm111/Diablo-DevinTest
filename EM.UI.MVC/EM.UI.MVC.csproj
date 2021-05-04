@@ -413,6 +413,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
@@ -499,9 +501,9 @@
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.automatedNotifications.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.editNotification.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationNew.js" />
-    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.editNotification.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.notificationNew.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.activationNotifications.html" />
@@ -1426,7 +1428,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.gateway.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.validation.svc.js" />
@@ -1434,7 +1435,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapitalSvc.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.tmpl.html" />

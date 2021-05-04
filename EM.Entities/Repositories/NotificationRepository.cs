@@ -1265,12 +1265,42 @@ namespace EM.Entities.Repositories
         public List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId)
         {
             string notificationQueueStateQueued = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
+            var equityHolderSelector = EquityHolderToNotificationStatus();
+            var recipientSelector = EnvelopeRecipientToNotificationStatus();
 
-            //ordering the IQueryable so that the queue items with queue state "Queued" are shown on top"
-            return _notificationDal.GetNonDocumentEnvelopeRecipientQueueData(companyId, EquityHolderToNotificationStatus())
-                .OrderByDescending(q => q.status.ToUpper() == notificationQueueStateQueued)
-                .ThenByDescending(n => n.sendAfter)
-                .ToList();
+            var query = context.NOTIFICATION_QUEUE
+                .LeftJoin(
+                    context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId),
+                    q => new { Type = q.NotificationQueueType, ID = q.ENTITYID },
+                    e => new { Type = NotificationQueueType.EquityHolderId, ID = e.EQUITYHOLDERID },
+                    (q, e) => new { q, e = e == null ? null : equityHolderSelector.Invoke(q, e) })
+                .LeftJoin(
+                    context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId),
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    g => new { Type = NotificationQueueType.GrantId, ID = g.GRANTID },
+                    (x, g) => new { x.q, x.e, g = g == null ? null : equityHolderSelector.Invoke(x.q, g.EMS_EQUITYHOLDER) })
+                .LeftJoin(
+                    context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId),
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    ra => new { Type = NotificationQueueType.RsAwardId, ID = ra.RSAWARDID },
+                    (x, ra) => new { x.q, x.e, x.g, ra = ra == null ? null : equityHolderSelector.Invoke(x.q, ra.EMS_EQUITYHOLDER) })
+                .LeftJoin(
+                    context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId),
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    er => new { Type = NotificationQueueType.DocumentEnvelopeRecipientId, ID = er.DOCUMENTENVELOPERECIPIENTID },
+                    (x, er) => new { x.q, x.e, x.g, x.ra, er = er == null ? null : recipientSelector.Invoke(x.q, er) })
+                .LeftJoin(
+                    context.PRECLEARANCE_REQUESTS.Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId),
+                    x => new { Type = x.q.NotificationQueueType, ID = x.q.ENTITYID },
+                    ra => new { Type = NotificationQueueType.PreclearanceRequestId, ID = ra.PRECLEARANCEID },
+                    (x, pc) => new { x.q, x.e, x.g, x.ra, x.er, pc = pc == null ? null : equityHolderSelector.Invoke(x.q, pc.EMS_EQUITYHOLDER) })
+                .Select(x => x.e ?? x.g ?? x.ra ?? x.er ?? x.pc)
+                .Where(x => x != null)
+                .OrderByDescending(x => x.status.ToUpper() == notificationQueueStateQueued)
+                .ThenByDescending(x => x.sendAfter);
+
+            var result = query.ToList();
+            return result;
         }
 
         [Transaction]
@@ -1685,6 +1715,26 @@ namespace EM.Entities.Repositories
                 firstName = e.FIRSTNAME,
                 lastName = e.LASTNAME,
                 emailaddress = e.EMAILADDRESS,
+                isManualEmail = q.MANUAL,
+                lastModifiedDate = q.LASTMODDATETIME,
+                templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                notificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
+                sendAfter = q.SENDAFTER,
+                status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
+                queueTimeStamp = q.QUEUETIMESTAMP
+            };
+        }
+
+        [Trace]
+        private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, NotificationStatus>> EnvelopeRecipientToNotificationStatus()
+        {
+            return (q, e) => new NotificationStatus()
+            {
+                equityholderid = default,
+                equityholdercode = default,
+                firstName = e.FIRSTNAME,
+                lastName = e.LASTNAME,
+                emailaddress = e.EMAIL,
                 isManualEmail = q.MANUAL,
                 lastModifiedDate = q.LASTMODDATETIME,
                 templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,

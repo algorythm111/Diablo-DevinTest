@@ -17,6 +17,8 @@
             $urlRouterProvider.when("", "NotificationCenter/Profile");
         }
 
+        $urlRouterProvider.when("/NotificationCenter", "/NotificationCenter/Profile");
+
         // OGC routing
         $stateProvider.state("OnlineGrantCommunications", {
             url: "/OGC",
@@ -57,6 +59,7 @@
 
         $stateProvider.state("NotificationCenter.History", {
             url: "/History",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter": {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.history.html",
@@ -70,6 +73,7 @@
 
         $stateProvider.state("NotificationCenter.Profile", {
             url: "/Profile",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter": {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.profile.html",
@@ -83,6 +87,7 @@
 
         $stateProvider.state("NotificationCenter.Administration", {
             url: "/Administration",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter" : {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.administration.html",
@@ -96,6 +101,7 @@
 
         $stateProvider.state("NotificationCenter.ActivationNotifications", {
             url: "/ActivationNotifications",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter": {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.activationNotifications.html",
@@ -109,6 +115,7 @@
 
         $stateProvider.state("NotificationCenter.NotificationStatus", {
             url: "/NotificationStatus",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter": {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationStatus.html",
@@ -122,6 +129,7 @@
 
         $stateProvider.state("NotificationCenter.AutomatedNotifications", {
             url: "/AutomatedNotifications",
+            parent: "NotificationCenter",
             views: {
                 "main@NotificationCenter": {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.automatedNotifications.html",

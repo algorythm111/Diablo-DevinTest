@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
         public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
+        public bool IsAPFAppliedOnAnyExercise { get; set; }
         public decimal PricePerCommonShare;
         private decimal conSharesIn = 0;
         private decimal sarPay = 0;
@@ -135,6 +136,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
             var clientData = new AllClientData(companyId,capControlsRep);
+            clientData.scenarioIdForReport = scenarioId;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
@@ -149,6 +151,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
             calcEngine.Scenario.EnterpriseValue = enterpriseValue;
+            clientData.scenarioIdForReport = 0;
+            clientData.exitDateForReport = exitDate;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
@@ -467,6 +471,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
                     optionProceeds.ProceedsName = o.Price.ToString() + " Options";
+                    if (o.IsAPFApplied && o.Shares > 0) optionProceeds.ProceedsName += " *";
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -477,6 +482,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         optionProceeds.ExerciseProceeds = o.Amount;
                         optInExAmount += o.Amount;
                     }
+                    if (!IsAPFAppliedOnAnyExercise && o.IsAPFApplied && o.Shares > 0) IsAPFAppliedOnAnyExercise = true;
                     ProceedsFromOptions.Add(optionProceeds);
                 }
 

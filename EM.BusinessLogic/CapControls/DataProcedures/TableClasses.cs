@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 {
 	public class SeriesIssueInclusionDatesTable
 	{
-        public string IssueID { get; set; }
+		public string IssueID { get; set; }
 		public DateTime? StartDate { get; set; }
 		public DateTime? EndDate { get; set; }
 		public SeriesIssueStatus SeriesIssueStatusID { get; set; }
@@ -171,7 +171,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class CarveoutRangesTable
 	{
 		public string SecuritySeriesID { get; set; }   // 0
-		//public short Ordinal { get; set; }  // 1
+													   //public short Ordinal { get; set; }  // 1
 		public decimal StartV { get; set; } // 2
 		public decimal COValue { get; set; }    // 3
 		public decimal? EndV { get; set; }  // 4
@@ -878,8 +878,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool LoginComplete { get; set; } // 2
 		public int RoleID { get; set; } // 3
 		public Guid? CreatedBy { get; set; }    // 4
-		//public string FirstName { get; set; }   // 5
-		//public string LastName { get; set; }    // 6
+												//public string FirstName { get; set; }   // 5
+												//public string LastName { get; set; }    // 6
 		public bool InternalAdmin { get; set; } // 7
 		public bool TrialUser { get; set; } // 9
 		public bool? RestrictCompanies { get; set; }    // 10
@@ -1328,10 +1328,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public DateTime ClosedDate { get; set; }    // 1
 		public decimal? ParValue { get; set; }  // 2
 		public decimal? PricePerUnit { get; set; }  // 3
-		//public decimal? UnitsOriginallyIssued { get; set; } // 4
-		//public byte AntidilutionProtectionTypeID { get; set; }  // 5
+													//public decimal? UnitsOriginallyIssued { get; set; } // 4
+													//public byte AntidilutionProtectionTypeID { get; set; }  // 5
 		public bool HasVotingRights { get; set; }   // 6
-		//public bool IsDownRound { get; set; }   // 7
+													//public bool IsDownRound { get; set; }   // 7
 		public decimal? VotingMultiple { get; set; }    // 8
 		public bool IsParticipating { get; set; }   // 9
 		public decimal? MoneyRaised { get; set; }   // 10
@@ -1341,33 +1341,33 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal? FixedCap { get; set; }  // 14
 		public decimal? PercentCap { get; set; }    // 15
 		public bool? IncludeDivCap { get; set; }    // 16
-                                                    //public bool? TrackMoneyOverTime { get; set; }   // 17
-        public static PreferredTable FromDataRow(DataRow row)
-        {
-            return new PreferredTable()
-            {
-                SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
-                ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
-                ParValue = DataAccess.IfDbNull<decimal?>(row["parValue"]),
-                PricePerUnit = DataAccess.IfDbNull<decimal?>(row["pricePerUnit"]),
-                //UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
-                //AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
-                HasVotingRights = DataAccess.IfDbNull<bool>(row["hasVotingRights"]),
-                //IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
-                VotingMultiple = DataAccess.IfDbNull<decimal?>(row["votingMultiple"]),
-                IsParticipating = DataAccess.IfDbNull<bool>(row["isParticipating"]),
-                MoneyRaised = DataAccess.IfDbNull<decimal?>(row["moneyRaised"]),
-                PreMoneyValuation = DataAccess.IfDbNull<decimal?>(row["preMoneyValuation"]),
-                PostMoneyValuation = DataAccess.IfDbNull<decimal?>(row["postMoneyValuation"]),
-                Seniority = DataAccess.IfDbNull<byte>(row["seniority"]),
-                FixedCap = DataAccess.IfDbNull<decimal?>(row["fixedCap"]),
-                PercentCap = DataAccess.IfDbNull<decimal?>(row["percentCap"]),
-                IncludeDivCap = DataAccess.IfDbNull<bool?>(row["includeDivCap"]),
-                //TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
-            };
-        }
-       
-        public PreferredTable Clone()
+													//public bool? TrackMoneyOverTime { get; set; }   // 17
+		public static PreferredTable FromDataRow(DataRow row)
+		{
+			return new PreferredTable()
+			{
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
+				ParValue = DataAccess.IfDbNull<decimal?>(row["parValue"]),
+				PricePerUnit = DataAccess.IfDbNull<decimal?>(row["pricePerUnit"]),
+				//UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
+				//AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
+				HasVotingRights = DataAccess.IfDbNull<bool>(row["hasVotingRights"]),
+				//IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
+				VotingMultiple = DataAccess.IfDbNull<decimal?>(row["votingMultiple"]),
+				IsParticipating = DataAccess.IfDbNull<bool>(row["isParticipating"]),
+				MoneyRaised = DataAccess.IfDbNull<decimal?>(row["moneyRaised"]),
+				PreMoneyValuation = DataAccess.IfDbNull<decimal?>(row["preMoneyValuation"]),
+				PostMoneyValuation = DataAccess.IfDbNull<decimal?>(row["postMoneyValuation"]),
+				Seniority = DataAccess.IfDbNull<byte>(row["seniority"]),
+				FixedCap = DataAccess.IfDbNull<decimal?>(row["fixedCap"]),
+				PercentCap = DataAccess.IfDbNull<decimal?>(row["percentCap"]),
+				IncludeDivCap = DataAccess.IfDbNull<bool?>(row["includeDivCap"]),
+				//TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
+			};
+		}
+
+		public PreferredTable Clone()
 		{
 			return new PreferredTable()
 			{
@@ -1708,19 +1708,19 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool Proposed { get; set; }
 		public bool Override { get; set; }
 		public bool Existing { get; set; }
-        public decimal? PoUnitsIssued { get; set; }
-        public DateTime? PoExerciseStartDate { get; set; }
-        public decimal? PoExercisePrice { get; set; }
-        public string PoOWScheduleID { get; set; }
-        public decimal? PoDebtIssued { get; set; }
-        public decimal? PoDebtConverted { get; set; }
-        public bool VestAccelerationVaries { get; set; }
-        public decimal? VestAccelerationPercent { get; set; }
-        //public Guid SecuritySeriesGUID { get; set; }
-        public decimal? SeriesSummaryOriginalUnits { get; set; }
-        public decimal? SeriesSummaryUnits { get; set; }
-        public string ExternalKey { get; set; }
-        public static SecuritySeriesTable FromDataRow(DataRow row)
+		public decimal? PoUnitsIssued { get; set; }
+		public DateTime? PoExerciseStartDate { get; set; }
+		public decimal? PoExercisePrice { get; set; }
+		public string PoOWScheduleID { get; set; }
+		public decimal? PoDebtIssued { get; set; }
+		public decimal? PoDebtConverted { get; set; }
+		public bool VestAccelerationVaries { get; set; }
+		public decimal? VestAccelerationPercent { get; set; }
+		//public Guid SecuritySeriesGUID { get; set; }
+		public decimal? SeriesSummaryOriginalUnits { get; set; }
+		public decimal? SeriesSummaryUnits { get; set; }
+		public string ExternalKey { get; set; }
+		public static SecuritySeriesTable FromDataRow(DataRow row)
 		{
 			return new SecuritySeriesTable()
 			{
@@ -1730,25 +1730,25 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				UnitsAuthorized = DataAccess.IfDbNull<decimal?>(row["unitsAuthorized"]),
 				SecurityIssueTypeID = DataAccess.IfDbNull<byte>(row["SecurityIssueTypeID"]),
 				IsCommon = DataAccess.IfDbNull<bool>(row["isCommon"]),
-                //Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"]),
-                //AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
-                VestsUponControlChange = DataAccess.IfDbNull<bool>(row["vestsUponControlChange"]),
-                Proposed = DataAccess.IfDbNull<bool>(row["proposed"]),
-                Override = DataAccess.IfDbNull<bool>(row["override"]),
-                Existing = DataAccess.IfDbNull<bool>(row["existing"]),
-                PoUnitsIssued = DataAccess.IfDbNull<decimal?>(row["poUnitsIssued"]),
-                PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
-                PoExercisePrice = DataAccess.IfDbNull<decimal?>(row["poExercisePrice"]),
-                PoOWScheduleID = DataAccess.IfDbNull<string>(row["poOWScheduleID"]),
-                PoDebtIssued = DataAccess.IfDbNull<decimal?>(row["poDebtIssued"]),
-                PoDebtConverted = DataAccess.IfDbNull<decimal?>(row["poDebtConverted"]),
-                VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
-                VestAccelerationPercent = DataAccess.IfDbNull<decimal?>(row["vestAccelerationPercent"]),
-                //SecuritySeriesGUID = DataAccess.IfDbNull<Guid>(row["securitySeriesGUID"]),
-                SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryOriginalUnits"]),
-                SeriesSummaryUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryUnits"]),
-                ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
-            };
+				//Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"]),
+				//AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
+				VestsUponControlChange = DataAccess.IfDbNull<bool>(row["vestsUponControlChange"]),
+				Proposed = DataAccess.IfDbNull<bool>(row["proposed"]),
+				Override = DataAccess.IfDbNull<bool>(row["override"]),
+				Existing = DataAccess.IfDbNull<bool>(row["existing"]),
+				PoUnitsIssued = DataAccess.IfDbNull<decimal?>(row["poUnitsIssued"]),
+				PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
+				PoExercisePrice = DataAccess.IfDbNull<decimal?>(row["poExercisePrice"]),
+				PoOWScheduleID = DataAccess.IfDbNull<string>(row["poOWScheduleID"]),
+				PoDebtIssued = DataAccess.IfDbNull<decimal?>(row["poDebtIssued"]),
+				PoDebtConverted = DataAccess.IfDbNull<decimal?>(row["poDebtConverted"]),
+				VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
+				VestAccelerationPercent = DataAccess.IfDbNull<decimal?>(row["vestAccelerationPercent"]),
+				//SecuritySeriesGUID = DataAccess.IfDbNull<Guid>(row["securitySeriesGUID"]),
+				SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryOriginalUnits"]),
+				SeriesSummaryUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryUnits"]),
+				ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
+			};
 		}
 		public static List<SecuritySeriesTable> FromDataTable(DataTable table)
 		{
@@ -1805,7 +1805,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public string ExternalKey { get; set; }
 		public bool IsLeadInvestor { get; set; }
 		public string AwardType { get; set; }
-		public SeriesIssueTable Clone()
+        public bool? IsAPFApplied { get; set; }
+        public SeriesIssueTable Clone()
 		{
 			return new SeriesIssueTable()
 			{
@@ -1825,7 +1826,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IsPlaceholder = this.IsPlaceholder,
 				ExternalKey = this.ExternalKey,
 				IsLeadInvestor = this.IsLeadInvestor,
-				AwardType = this.AwardType
+				AwardType = this.AwardType,
+				IsAPFApplied = this.IsAPFApplied
 			};
 		}
 		public static SeriesIssueTable FromDataRow(DataRow row)
@@ -1848,7 +1850,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IsPlaceholder = DataAccess.IfDbNull<bool?>(row["isPlaceholder"]),
 				ExternalKey = DataAccess.IfDbNull<string>(row["ExternalKey"]),
 				IsLeadInvestor = DataAccess.IfDbNull<bool>(row["isLeadInvestor"]),
-				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"]),
+				IsAPFApplied = DataAccess.IfDbNull<bool>(row["isAPFApplied"])
 			};
 		}
 		public static List<SeriesIssueTable> FromDataTable(DataTable table)
@@ -1875,7 +1878,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("ExternalKey", typeof(string));
 			table.Columns.Add("isLeadInvestor", typeof(bool));
 			table.Columns.Add("awardType", typeof(string));
-			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor, l.AwardType));
+			table.Columns.Add("isAPFApplied", typeof(bool));
+			list.ForEach(l => table.Rows.Add(l.IssueID, l.SecuritySeriesID, l.AffiliateID, l.UnitsIssued, l.ClientProvidedID, l.OriginalIssueDate, l.CancellationDate, l.SeriesIssueStatusID, l.AttachmentGroupID, l.VestStartDate, l.DaysAfterTermination, l.VestAccelerationPercent, l.IssueGUID, l.IsPlaceholder, l.ExternalKey, l.IsLeadInvestor, l.AwardType, l.IsAPFApplied));
 			return table;
 		}
 		public override string ToString()
@@ -1886,8 +1890,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			string format = Utility.BuildFormatString(16, d12List);
 			return string.Format(format,
 				IssueID, SecuritySeriesID, AffiliateID, UnitsIssued, ClientProvidedID, OriginalIssueDate, CancellationDate, SeriesIssueStatusID,
-				AttachmentGroupID, VestStartDate, DaysAfterTermination, VestAccelerationPercent, IssueGUID.ToTestGuid(IssueID), IsPlaceholder, 
-				ExternalKey, IsLeadInvestor, AwardType);
+				AttachmentGroupID, VestStartDate, DaysAfterTermination, VestAccelerationPercent, IssueGUID.ToTestGuid(IssueID), IsPlaceholder,
+				ExternalKey, IsLeadInvestor, AwardType, IsAPFApplied);
 		}
 	}
 	public class SeriesIssueLedgerTable
@@ -2296,7 +2300,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class SAR_FairMarketValueTable
 	{
 		public string IssueID { get; set; }
-		public int TransactionID { get; set; }
+		public string TransactionID { get; set; }
 		public decimal FMV { get; set; }
 		public decimal RightsExercised { get; set; }
 		public static SAR_FairMarketValueTable FromDataRow(DataRow row)
@@ -2304,7 +2308,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return new SAR_FairMarketValueTable()
 			{
 				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
-				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
+				TransactionID = DataAccess.IfDbNull<string>(row["transactionID"]),
 				FMV = DataAccess.IfDbNull<decimal>(row["FMV"]),
 				RightsExercised = DataAccess.IfDbNull<decimal>(row["rightsExercised"])
 			};

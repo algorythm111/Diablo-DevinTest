@@ -118,8 +118,9 @@ namespace EM.Tests.RepositoryTests
             var brokerRepository = Substitute.For<IBrokerRepository>();
             var oracleDbContext = Substitute.For<IOracleContext>();
             var orderRepository = Substitute.For<IOrderRepository>();
+            var transactionRepository = Substitute.For<ITransactionRepository>();
             var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
-                null, brokerRepository);
+                null, brokerRepository, transactionRepository: transactionRepository);
 
             brokerRepository.GetBrokerId(companyId).Returns(brokerId);
             brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
@@ -133,7 +134,7 @@ namespace EM.Tests.RepositoryTests
             longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
-             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell)
+             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell, 0)
                 .Returns(true);
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
@@ -145,6 +146,7 @@ namespace EM.Tests.RepositoryTests
                 Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
                 .Returns((orderId, createOrderErrors));
 
+            transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, Arg.Any<DateTime>()).Returns(new List<BusinessLogic.Transactions.Order>());
             // Act
             result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
                 userId, webserviceHost, false);
@@ -171,12 +173,12 @@ namespace EM.Tests.RepositoryTests
             if (expectCheckBalanceToBeCalled)
             {
                 longSharesRepository.Received().CheckAccountSharesBalance(companyId, accountNumber,
-                    Arg.Any<string>(), numberOfSharesToSell);
+                    Arg.Any<string>(), numberOfSharesToSell, 0);
             }
             else
             {
                 longSharesRepository.DidNotReceive().CheckAccountSharesBalance(companyId, accountNumber,
-                    Arg.Any<string>(), numberOfSharesToSell);
+                    Arg.Any<string>(), numberOfSharesToSell, 0);
             }
         }
 
@@ -261,7 +263,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectSuccess, result.Successful);
             uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
             uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
-                Arg.Any<string>(), Arg.Any<decimal>());
+                Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>());
             orderRepository.DidNotReceive()
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
@@ -373,7 +375,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(string.IsNullOrEmpty(expectedError), result.Successful);
             uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
             uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
-                Arg.Any<string>(), Arg.Any<decimal>());
+                Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>());
             orderRepository.DidNotReceive()
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
@@ -427,8 +429,9 @@ namespace EM.Tests.RepositoryTests
             var brokerRepository = Substitute.For<IBrokerRepository>();
             var oracleDbContext = Substitute.For<IOracleContext>();
             var orderRepository = Substitute.For<IOrderRepository>();
+            var transactionRepository = Substitute.For<ITransactionRepository>();
             var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
-                null, brokerRepository);
+                null, brokerRepository, transactionRepository: transactionRepository);
 
             brokerRepository.GetBrokerId(companyId).Returns(brokerId);
             brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
@@ -442,7 +445,7 @@ namespace EM.Tests.RepositoryTests
             longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
-            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), 10)
+            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), 10, 0)
                .Returns(true);
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
@@ -457,6 +460,9 @@ namespace EM.Tests.RepositoryTests
                 suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
                 Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
                 .Returns((orderId, Enumerable.Empty<string>()));
+
+
+            transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, Arg.Any<DateTime>()).Returns(new List<BusinessLogic.Transactions.Order>());
 
             // Act
             result = longSharesRepository.SubmitLotSale(saleRequest, suid, companyId, equityHolderId,
@@ -3332,11 +3338,12 @@ namespace EM.Tests.RepositoryTests
             ISecuritiesRepository securitiesRepository = null,
             IPartnerIntegrationRepository partnerIntegrationRepository = null,
             ISchemaPropertiesRepository schemaPropertiesRepository = null,
+            ITransactionRepository transactionRepository = null,
             ILogger<LongSharesRepository> logger = null)
         {
             var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.For<LongSharesRepository>(
-                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
+                dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, transactionRepository, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository, schemaPropertiesRepository, subLogger);

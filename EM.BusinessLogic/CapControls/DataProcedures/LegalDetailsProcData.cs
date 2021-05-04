@@ -572,7 +572,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						VotingRights = vr,
 						IssueName = j.gi.LegalName,
 						IsLeadInvestor = j.si.IsLeadInvestor ? "Yes" : "No",
-						AwardType = j.si.AwardType
+						AwardType = j.si.AwardType,
+						IsAPFApplied = j.si.IsAPFApplied
 					};
 					//	Lefts: c, ca, ce, etl, ogt, s, sis, siss, vu
 				})
@@ -644,8 +645,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string IssueName { get; set; }   // 57
 		public string IsLeadInvestor { get; set; } // 58
 		public string AwardType { get; set; }
+        public bool? IsAPFApplied { get; set; }
 
-		[Transaction]
+        [Transaction]
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);
@@ -661,7 +663,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				SeriesExerciseType, (byte?)GrantExerciseType, ClientProvidedID, ConvertsIntoSeriesName, ConvertsIntoSeriesID, ConvertsIntoSeriesGUID,
 				VestAccelerationVaries, VestAccelerationPercent, HasOwnershipChain, (byte)NotCancelCode, PlanTerminationDate, AllowExerciseBeforeVested,
 				OptionGrantTypeID, OptionGrantTypeDesc, HasSchedule, TotalAtt, UnitsIssuedPercent, CostBasis, PaperValue, VestedUnitsPercent,
-				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType);
+				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType, IsAPFApplied);
 		}
 	}
 
