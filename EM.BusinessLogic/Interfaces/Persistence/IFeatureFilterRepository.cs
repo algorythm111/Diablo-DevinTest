@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DocumentManagementLookupTable = 1,
         DocumentManagementAccessibleMenus = 2,
         DocumentManagementAccessibleMenusReplaced = 3,
+        InvestorViewAccessibleMenus = 6,
         ProfitInterestUnitsAccessibleMenus = 4,
         ParticipantUserGroupingAccessibleMenus = 5
     }
