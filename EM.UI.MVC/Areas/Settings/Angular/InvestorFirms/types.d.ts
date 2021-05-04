@@ -4,15 +4,10 @@
 /// <reference path="../../../../Content/node_modules/@types/angular-ui-router/index.d.ts"/>
 /// <reference path="../../../../Content/node_modules/@types/angular-ui-sortable/index.d.ts"/>
 /// <reference path="../../../../Content/node_modules/@types/angular/angular-component-router.d.ts"/>
+/// <reference path="../../../../Content/node_modules/@types/ui-grid/index.d.ts"/>
 
 declare namespace Settings.InvestorFirms {
     type LinkStatusType = "Active" | "Denied" | "Pending" | "Terminated";
-
-    interface ListPageColumnDefinition {
-        displayName: string;
-        field: string;
-        visible: boolean;
-    }
 
     interface InvestorFirmLinksDto {
         readonly companyName: string;
@@ -26,24 +21,23 @@ declare namespace Settings.InvestorFirms {
         readonly status: LinkStatusType;
     }
 
-    class InvestorFirmsLinksListController implements angular.OnActivate {
-        public readonly columnDefinitions: ListPageColumnDefinition[];
-        public readonly investorFirmLinks: InvestorFirmLinksDto[];
+    class InvestorFirmsLinksListController {
+        public readonly columnDefinitions: uiGrid.IColumnDef[];
         public readonly pageName: string;
         public readonly spinnerStatus: { active: boolean };
-
-        public $routerOnActivate(next?: angular.ComponentInstruction, previous?: angular.ComponentInstruction): any;
     }
 
     class InvestorFirmsGateway {
-        public getInvestorFirmLinksPromise(companyId: number): Promise<InvestorFirmLinksDto[]>;
+        public getInvestorFirmLinksPromise(companyId: number): ng.IPromise<DataResponse<InvestorFirmLinksDto[]>>;
     }
 
     class InvestorFirmsService  {
+        public readonly companyId: number;
         public readonly companyName: string;
-        public readonly investorFirmLinks: InvestorFirmLinksDto[];
-        public isInitialized: boolean;
 
-        public getInvestorFirmLinks(): Promise<void>;
+        public investorFirmLinks: InvestorFirmLinksDto[];
+        public selectedLinkRecords: InvestorFirmLinksDto[];
+
+        public getInvestorFirmLinks(): ng.IPromise<InvestorFirmLinksDto[]>;
     }
 }

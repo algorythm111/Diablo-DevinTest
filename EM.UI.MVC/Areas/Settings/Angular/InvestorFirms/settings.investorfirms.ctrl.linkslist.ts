@@ -1,42 +1,81 @@
 ﻿namespace Settings.InvestorFirms {
-    class InvestorFirmsLinksListController implements ng.IController {
-        public static readonly $inject = ["$q", "investorFirmsService"];
+    class InvestorFirmsLinksListController {
+        public static readonly $inject = ["investorFirmsService", "uiAlertsService", "uiGridConstants"];
 
-        public readonly columnDefinitions: ListPageColumnDefinition[] = [
-            { displayName: "ID", field: "id", visible: false },
-            { displayName: "INVESTOR FIRM NAME", field: "investorFirmName", visible: true },
-            { displayName: "LINK STATUS", field: "status", visible: true },
-            { displayName: "CREATED BY", field: "linkCreatedBy", visible: true },
-            { displayName: "LAST MODIFIED BY", field: "linkModifiedBy", visible: true },
-            { displayName: "LAST MODIFIED", field: "linkModified", visible: true }
-        ];
+        public readonly actionList = [];
+        public readonly columnDefinitions: uiGrid.IColumnDef[];
+        public readonly dataSourcePromise: ng.IPromise<InvestorFirmLinksDto[]>;
         public readonly pageName = "Investor Firm Links";
-        public readonly spinnerStatus = {
-            active: false
-        };
 
-        constructor(private readonly $q: angular.IQService,
-            private readonly investorFirmsService: InvestorFirmsService) {
-            this.initialize();
+        constructor(investorFirmsService: InvestorFirmsService, uiAlertsService: IUiAlertsService,
+            uiGridConstants: uiGrid.IUiGridConstants) {
+            this.columnDefinitions = this.createColumnDefinitions(uiGridConstants);
+            this.dataSourcePromise = investorFirmsService.getInvestorFirmLinks()
+                .catch((error: any) => {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(error);
+                });
         }
 
-        public get investorFirmLinks(): InvestorFirmLinksDto[] {
-            return this.investorFirmsService.investorFirmLinks;
-        }
-
-        private async initialize(): Promise<void> {
-            console.log("InvestorFirmsLinksListController.initialize");
-
-            this.spinnerStatus.active = true;
-
-            try {
-                await this.investorFirmsService.getInvestorFirmLinks();
-            } catch (error) {
-                // TODO
-                console.error(error);
-            } finally {
-                this.spinnerStatus.active = false;
-            }
+        private createColumnDefinitions(constants: uiGrid.IUiGridConstants): uiGrid.IColumnDef[] {
+            return [
+                {
+                    displayName: "INVESTOR FIRM NAME",
+                    field: "investorFirmName",
+                    name: "investorFirmName",
+                    type: "string",
+                    visible: true
+                },
+                {
+                    displayName: "INVESTOR COMPANY NAME",
+                    field: "investorCompanyName",
+                    name: "investorCompanyName",
+                    type: "string",
+                    visible: true
+                },
+                {
+                    displayName: "LINK STATUS",
+                    field: "status",
+                    name: "status",
+                    sort: { direction: constants.ASC, priority: 0 },
+                    type: "string",
+                    visible: true
+                },
+                {
+                    displayName: "CREATED BY",
+                    field: "linkCreatedBy",
+                    name: "linkCreatedBy",
+                    type: "string",
+                    visible: true
+                },
+                {
+                    cellClass: "grid-align-center",
+                    cellFilter: "date: 'MM/dd/yyyy'",
+                    displayName: "CREATED",
+                    field: "linkCreated",
+                    headerCellClass: "grid-align-center",
+                    name: "linkCreated",
+                    type: "date",
+                    visible: true
+                },
+                {
+                    displayName: "LAST MODIFIED BY",
+                    field: "linkModifiedBy",
+                    name: "linkModifiedBy",
+                    type: "string",
+                    visible: true
+                },
+                {
+                    cellClass: "grid-align-center",
+                    cellFilter: "date: 'MM/dd/yyyy'",
+                    displayName: "LAST MODIFIED",
+                    field: "linkModified",
+                    headerCellClass: "grid-align-center",
+                    name: "linkModified",
+                    type: "date",
+                    visible: true
+                }
+            ];
         }
     }
 

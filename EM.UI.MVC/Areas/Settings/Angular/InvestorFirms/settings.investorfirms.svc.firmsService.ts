@@ -1,17 +1,20 @@
 ﻿namespace Settings.InvestorFirms {
     class InvestorFirmsService {
         private readonly _userProfile: UserProfileLocalStorage;
-
-        private _investorFirmLinks: InvestorFirmLinksDto[];
-        private _isInitialized: boolean;
         
-        public static readonly $inject = ["$localStorage", "investorFirmsGateway"];
+        public static readonly $inject = ["$localStorage", "$q", "investorFirmsGateway"];
+
+        public readonly spinnerStatus = {
+            active: false
+        };
+
+        public investorFirmLinks: InvestorFirmLinksDto[] = [];
+        public selectedLinkRecords: InvestorFirmLinksDto[] = [];
 
         constructor($localStorage: LocalStorageService,
+            private readonly $q: ng.IQService,
             private readonly investorFirmsGateway: InvestorFirmsGateway) {
             this._userProfile = $localStorage?.userProfileLocal;
-            this._investorFirmLinks = [];
-            this._isInitialized = true;
         }
 
         public get companyId(): number {
@@ -22,26 +25,26 @@
             return this._userProfile.companyName;
         }
 
-        public get investorFirmLinks(): InvestorFirmLinksDto[] {
-            return this._investorFirmLinks;
-        }
+        public getInvestorFirmLinks(): ng.IPromise<InvestorFirmLinksDto[]> {
+            this.spinnerStatus.active = true;
 
-        public get isInitialized(): boolean {
-            return this._isInitialized;
-        }
+            const deferred = this.$q.defer<InvestorFirmLinksDto[]>();
+            const self: InvestorFirmsService = this;
 
-        public set isInitialized(value: boolean) {
-            this._isInitialized = value;
-        }
+            this.investorFirmsGateway.getInvestorFirmLinksPromise(this.companyId)
+                .then((response: DataResponse<InvestorFirmLinksDto[]>) => {
+                    self.investorFirmLinks = response.data;
+                    deferred.resolve(response.data);
+                })
+                .catch((error: any) => {
+                    self.investorFirmLinks = [];
+                    deferred.reject(error);
+                })
+                .finally(() => {
+                    self.spinnerStatus.active = false;
+                });
 
-        public async getInvestorFirmLinks(): Promise<void> {
-            try {
-                const result = await this.investorFirmsGateway.getInvestorFirmLinksPromise(this.companyId);
-                this._investorFirmLinks = [...result];
-            } catch (error) {
-                // TODO
-                this._investorFirmLinks = [];
-            }
+            return deferred.promise;
         }
     }
 
