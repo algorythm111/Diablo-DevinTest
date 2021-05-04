@@ -71,6 +71,7 @@ using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
 using System.Reflection;
+using EM.Services.Mappings.ToDTO.InvestorView;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings
@@ -1043,6 +1044,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeEventTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
+
+                // Investor View
+                config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());
             });
             log.Debug("Automapper initialization complete");
         }
