@@ -4,7 +4,7 @@
 
         public readonly actionList = [];
         public readonly columnDefinitions: uiGrid.IColumnDef[];
-        public readonly dataSourcePromise: ng.IPromise<InvestorFirmLinksDto[]>;
+        public readonly dataSourcePromise: ng.IPromise<void | InvestorFirmLinksDto[]>;
         public readonly pageName = "Investor Firm Links";
 
         constructor(investorFirmsService: InvestorFirmsService, uiAlertsService: IUiAlertsService,
