@@ -1,7 +1,7 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "$customConfirm"];
 
     function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, $customConfirm: IConfirmFactory) {
         const vm = this;
