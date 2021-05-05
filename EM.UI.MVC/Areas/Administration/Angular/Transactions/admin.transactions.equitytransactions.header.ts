@@ -12,7 +12,8 @@
         "exerciseStatusEnum",
         "$localStorage",
         "$confirm",
-        "roleEnum"
+        "roleEnum",
+        "$customConfirm"
     ];
 
     function ctrlFn(
@@ -26,6 +27,7 @@
         $localStorage: LocalStorageService,
         $confirm: IConfirmFactory,
         roleEnum: RoleEnum,
+        $customConfirm: IConfirmFactory
     ) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
@@ -211,9 +213,9 @@
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
-                    $confirm({
-                        text: `Share lots will be created and will be sent to the broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
-                           Warning: The allocation request cannot be reversed, Continue?` },
+                    $customConfirm({
+                        text: `Share lots will be created and will be sent to the broker for allocation to participants' accounts. <br /><br /> \
+                           <em><strong>Warning:</strong> The allocation request cannot be reversed, Continue?</em>` },
                         { size: "sm" })
                         .then(() => {
                             vm.persistExercise(shouldExit, true);
