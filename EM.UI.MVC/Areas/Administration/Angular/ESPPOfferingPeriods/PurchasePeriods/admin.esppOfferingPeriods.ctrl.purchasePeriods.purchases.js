@@ -4,9 +4,10 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsPurchasesController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope",
+        "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "$customConfirm"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, $customConfirm) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -121,10 +122,9 @@
 
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
-                $confirm({
-                    text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. " 
-                        + String.fromCharCode(10)
-                        + "Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?"
+                $customConfirm({
+                    text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> " 
+                        + "<em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?</em>"
                     },
                     { size: "sm" })
                     .then(function () {
@@ -137,11 +137,10 @@
         vm.preApproveSelectedPurchase = function () {
             var confirmMessage = "Do you want to approve selected purchase(s)?";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. "
-                    + String.fromCharCode(10)
-                    + "Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?";
+                confirmMessage = "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> "
+                    + "<em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?</em>";
             }
-            $confirm({ text: confirmMessage },  { size: "sm" })
+            $customConfirm({ text: confirmMessage },  { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
@@ -324,12 +323,12 @@
             });
         }
         function deleteEntirePurchase() {
-            var confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed";
+            var confirmMessage = "Are you sure you want to delete the entire purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered after this purchase will be removed.</em>";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+                confirmMessage = "Are you sure you want to delete the entire purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
 
-            $confirm({ text: confirmMessage },
+            $customConfirm({ text: confirmMessage },
                 { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
@@ -437,11 +436,11 @@
 
         /*"deleteSelectedPurchases" function will be called when the link "Delete Selected" is clicked in Actions menu. */
         function deleteSelectedPurchases() {
-            var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
+            var confirmMessage = "Are you sure you want to delete the selected purchase(s)?<br /><br /> <em><strong>Warning:</strong> Contributions entered after this purchase will be removed.</em>";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Are you sure you want to delete the selected purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+                confirmMessage = "Are you sure you want to delete the selected purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
-            $confirm({ text: confirmMessage },
+            $customConfirm({ text: confirmMessage },
                 { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
@@ -538,12 +537,12 @@
          * "deleteSelectedPurchases" function will pass a list of transaction ids chosen for deletion instead of sending them one by one.
          * */
         function deleteSelected() {
-            var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
+            var confirmMessage = "Are you sure you want to delete the selected purchase(s)?<br /><br /> <em><strong>Warning:</strong> Contributions entered after this purchase will be removed.</em>";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Are you sure you want to delete the selected purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+                confirmMessage = "Are you sure you want to delete the selected purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
 
-            $confirm({ text: confirmMessage },
+            $customConfirm({ text: confirmMessage },
              { size: "sm" })
              .then(function () {
                  uiAlertsService.clearAlerts();
