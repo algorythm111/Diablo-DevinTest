@@ -13,7 +13,7 @@
         "$localStorage",
         "$confirm",
         "roleEnum",
-        "$customConfirm"
+        "customModalTemplateProvider"
     ];
 
     function ctrlFn(
@@ -27,7 +27,7 @@
         $localStorage: LocalStorageService,
         $confirm: IConfirmFactory,
         roleEnum: RoleEnum,
-        $customConfirm: IConfirmFactory
+        customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider
     ) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
@@ -213,10 +213,10 @@
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
-                    $customConfirm({
+                    $confirm({
                         text: `Share lots will be created and will be sent to the broker for allocation to participants' accounts. <br /><br /> \
                            <em><strong>Warning:</strong> The allocation request cannot be reversed, Continue?</em>` },
-                        { size: "sm" })
+                        { size: "sm", template: customModalTemplateProvider.template })
                         .then(() => {
                             vm.persistExercise(shouldExit, true);
                         }, () => {
