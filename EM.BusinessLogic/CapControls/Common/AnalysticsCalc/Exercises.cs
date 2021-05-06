@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.CapControls.Common
                                                 (row["DebtIntoSeniority"] == DBNull.Value) ? 0 : Convert.ToInt32(row["DebtIntoSeniority"]), row["DebtIntoSeriesName"].ToString(),
                                                 Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(),
                                                 row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
-                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), Convert.ToBoolean(row["IsAPFApplied"])));
+                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), false));
 
                 }
             }
