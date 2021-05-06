@@ -88,7 +88,7 @@
             }
             var isValid = this.companySvc.validationContext.isValid();
             if (isValid) {
-                this.uiAlertsService.addNewAlert({ type: "info", message: "Saving..." });
+                this.uiAlertsService.clearAndSaving();
                 this.updateCompany(shouldExit);
             } else {
                 this.companySvc.validationContext.persistTabErrors = true;
@@ -121,7 +121,7 @@
             var promise = this.companySvc.updateCompany(company);
             promise.then((response) => {
                 if (!response.successful) {
-                    this.errorAlert(response.errors[0]);
+                    this.uiAlertsService.clearAndErrors("Company", response.errors);
                     return;
                 }
 
@@ -134,35 +134,12 @@
                     this.$scope.$broadcast("companySettings.save.success");
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
-                    this.errorAlert(err);
+                    this.uiAlertsService.createErrorAlert(err);
                 });
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();
-                this.errorAlert(err);
+                this.uiAlertsService.createErrorAlert(err);
             });
-        }
-
-        private errorAlert(resp) {
-            if (resp.status === 500) {
-                var alert = {} as any;
-                alert.type = "danger";
-                alert.message = "Error saving company";
-                this.uiAlertsService.addNewAlert(alert);
-            } else {
-                if (angular.isDefined(resp.data)) {
-                    resp.data.errors.forEach(function (item) {
-                        var errAlert = {} as any;
-                        errAlert.type = "danger";
-                        errAlert.message = item;
-                        this.uiAlertsService.addNewAlert(errAlert);
-                    });
-                } else {
-                    var errAlert = {} as any;
-                    errAlert.type = "danger";
-                    errAlert.message = "Error saving company";
-                    this.uiAlertsService.addNewAlert(errAlert);
-                }
-            }
         }
     }
 
