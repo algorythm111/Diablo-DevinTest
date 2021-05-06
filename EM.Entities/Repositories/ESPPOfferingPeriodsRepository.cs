@@ -4408,6 +4408,7 @@ namespace EM.Entities.Repositories
                         election.EnrollmentType = "Mid-cycle change";
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
+                    election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
