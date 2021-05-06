@@ -5,9 +5,9 @@
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsPurchasesController", ctrlFn);
 
     ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope",
-        "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "$customConfirm"];
+        "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "customModalTemplateProvider"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, $customConfirm) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, customModalTemplateProvider) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -122,11 +122,11 @@
 
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
-                $customConfirm({
+                $confirm({
                     text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> " 
                         + "<em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?</em>"
-                    },
-                    { size: "sm" })
+                },
+                    { size: "sm", template: customModalTemplateProvider.template })
                     .then(function () {
                         approvePurchase(null);
                     });
@@ -140,7 +140,7 @@
                 confirmMessage = "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> "
                     + "<em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?</em>";
             }
-            $customConfirm({ text: confirmMessage },  { size: "sm" })
+            $confirm({ text: confirmMessage }, { size: "sm", template: customModalTemplateProvider.template })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
@@ -328,8 +328,8 @@
                 confirmMessage = "Are you sure you want to delete the entire purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
 
-            $customConfirm({ text: confirmMessage },
-                { size: "sm" })
+            $confirm({ text: confirmMessage },
+                { size: "sm", template: customModalTemplateProvider.template })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
@@ -440,8 +440,8 @@
             if (vm.isLongSharesEnabled()) {
                 confirmMessage = "Are you sure you want to delete the selected purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
-            $customConfirm({ text: confirmMessage },
-                { size: "sm" })
+            $confirm({ text: confirmMessage },
+                { size: "sm", template: customModalTemplateProvider.template })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
@@ -542,8 +542,8 @@
                 confirmMessage = "Are you sure you want to delete the selected purchase?<br /><br /> <em><strong>Warning:</strong> Contributions entered, and long shares lots created after this purchase will be removed.</em>";
             }
 
-            $customConfirm({ text: confirmMessage },
-             { size: "sm" })
+            $confirm({ text: confirmMessage },
+                { size: "sm", template: customModalTemplateProvider.template })
              .then(function () {
                  uiAlertsService.clearAlerts();
                  vm.spinner.active = true;

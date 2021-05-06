@@ -272,6 +272,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.route.js

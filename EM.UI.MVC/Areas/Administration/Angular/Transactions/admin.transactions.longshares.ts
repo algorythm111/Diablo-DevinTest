@@ -2,9 +2,9 @@
     "use strict";
 
     angular.module("admin.transactions").controller("adminTransactionsLongSharesController", ctrlFn);
-    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc", "$localStorage", "roleEnum", "$customConfirm"];
+    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc", "$localStorage", "roleEnum", "customModalTemplateProvider"];
 
-    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal: ng.ui.bootstrap.IModalService, downloadFileSvc, $localStorage: LocalStorageService, roleEnum, $customConfirm: IConfirmFactory) {
+    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal: ng.ui.bootstrap.IModalService, downloadFileSvc, $localStorage: LocalStorageService, roleEnum, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         type createDepositType = 'all' | 'selected';
         const localStorage = $localStorage.userProfileLocal as UserProfileLocalStorage;
         const _isNewAdvisorRole = localStorage.roleId === roleEnum.NewAdvisor;
@@ -99,11 +99,11 @@
 
         this.createSharesDepositRequest = (lotIds: number[], depositType: createDepositType) => {
 
-            $customConfirm(
+            $confirm(
                 {
                     text: `All tax updates should be completed and reviewed prior to pressing OK below. <br /><br /> \
                            <em> <strong>Warning:</strong> Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?</em>` },
-                { size: 'sm' })
+                { size: 'sm', template: customModalTemplateProvider.template })
                 .then(() => {
                     this.spinnerStatus.active = true;
                     uiAlertsService.clearAlerts();

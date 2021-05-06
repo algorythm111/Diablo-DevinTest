@@ -1,9 +1,9 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "$customConfirm"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider"];
 
-    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, $customConfirm: IConfirmFactory) {
+    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         const vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
@@ -225,7 +225,7 @@
                 }
 
                 if (confirmMessages.length > 0) {
-                    $customConfirm({ text: confirmMessages.join(" ") }, { size: "sm" })
+                    $confirm({ text: confirmMessages.join(" ") }, { size: "sm", template: customModalTemplateProvider.template })
                         .then(function () {
                             vm.saveExercise();
                         });
