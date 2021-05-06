@@ -7,6 +7,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public MarketPriceAtAwardTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagClass TagClass => TagClass.Award;
+
         public decimal? GetMarketPriceAtAward()
         {
             var award = Context.Award.Value;

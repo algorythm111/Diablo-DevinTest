@@ -10,6 +10,8 @@
             maxSharesTag = new MaxSharesTag(mergeContext);
         }
 
+        public override TagClass TagClass => TagClass.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             var maxShares = maxSharesTag.GetMaxShares();

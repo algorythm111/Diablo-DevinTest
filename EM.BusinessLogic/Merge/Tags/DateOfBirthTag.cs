@@ -5,6 +5,8 @@
         public DateOfBirthTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagClass TagClass => TagClass.EquityHolder;
+        
         protected override string GetValue(params string[] parameters)
         {
             var date = Context.EquityHolder.Value.DateOfBirth;

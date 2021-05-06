@@ -7,6 +7,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public SharesGrantedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagClass TagClass => TagClass.Award;
+
         public decimal? GetSharesGranted()
         {
             var award = Context.Award.Value;

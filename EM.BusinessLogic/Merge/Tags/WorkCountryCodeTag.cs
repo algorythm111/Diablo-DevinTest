@@ -5,6 +5,8 @@
         public WorkCountryCodeTag(MergeContext mergeContext)
             : base(mergeContext, "WorkCountryCode") { }
 
+        public override TagClass TagClass => TagClass.EquityHolder;
+        
         protected override string GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.BusinessAddress.CountryCode;

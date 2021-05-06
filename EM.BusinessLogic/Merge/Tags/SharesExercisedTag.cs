@@ -5,6 +5,8 @@
         public SharesExercisedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagClass TagClass => TagClass.Award;
+        
         protected override string GetValue(params string[] parameters)
         {
             decimal value = Context.StockOption.Value.ExercisedShares;

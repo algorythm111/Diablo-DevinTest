@@ -194,6 +194,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToActivationNoticeRecipientsDTOProfile());
                 config.AddProfile(new ToAutomatedNotificationConfigurationDTOProfile());
                 config.AddProfile(new ToNotificationStatusDTOProfile());
+                config.AddProfile(new ToNotificationTemplateDTOProfile());
+                config.AddProfile(new ToMergeTagInfoDTOProfile());
 
                 // companies 
                 config.AddProfile(new ToDateFormatEnumDTOProfile());

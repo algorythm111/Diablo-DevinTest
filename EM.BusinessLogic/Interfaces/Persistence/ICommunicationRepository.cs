@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int CountESPPNotifications(int companyId);
 
         Notification GetNotification(int companyId, int notificationListId);
+        IList<NotificationTemplate> GetNotificationTemplates(int companyId);
 
         ISaveResult SaveNotification(Notification notification, int companyId, int userId);
         ISaveResult DeleteNotification(int companyId, int notificationListId);

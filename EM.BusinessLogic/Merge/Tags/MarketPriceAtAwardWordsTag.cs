@@ -10,6 +10,8 @@
             marketPriceAtAwardTag = new MarketPriceAtAwardTag(Context);
         }
 
+        public override TagClass TagClass => TagClass.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             var price = marketPriceAtAwardTag.GetMarketPriceAtAward();

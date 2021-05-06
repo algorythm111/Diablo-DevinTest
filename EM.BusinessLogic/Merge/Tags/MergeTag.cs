@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected MergeContext Context { get; private set; }
 
-        private List<string> Keys { get; } = new List<string>();
+        public List<string> Keys { get; private set; } = new List<string>();
 
         public MergeTag(MergeContext mergeContext, params string[] keys)
         {
@@ -33,7 +33,11 @@ namespace EM.BusinessLogic.Merge.Tags
             }
         }
 
+        public virtual TagClass TagClass { get; } = TagClass.Miscellaneous;
+
         public virtual bool Indexed { get; } = false;
+
+        public virtual IEnumerable<int> Indexes { get; } = Enumerable.Empty<int>();
 
         /// <summary>
         /// 

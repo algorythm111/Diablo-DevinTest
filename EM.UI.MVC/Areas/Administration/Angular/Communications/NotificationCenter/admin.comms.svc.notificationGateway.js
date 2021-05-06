@@ -20,7 +20,7 @@
         }
 
         me.getAllNotificationsById = function (id) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notifications/:id', {id: id});
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notifications/:id', { id: id });
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }
@@ -32,7 +32,7 @@
         }
 
         me.updateNotification = function (notificationDTO, notificationId) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notification/:notificationId', { notificationId: notificationId});
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notification/:notificationId', { notificationId: notificationId });
             var putPromise = apiResource.update(notificationDTO).$promise;
             return putPromise;
         }
@@ -78,10 +78,10 @@
             var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/notificationstatus');
             var getPromise = apiResource.query().$promise;
             return getPromise;
-        } 
+        }
 
         me.getActivationNoticeRecipients = function (typeTemplateId) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/activationnoticerecipients', {typeTemplateId: typeTemplateId}, false);
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/activationnoticerecipients', { typeTemplateId: typeTemplateId }, false);
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }
@@ -109,6 +109,17 @@
             return promise;
         }
 
+        me.getNotificationTemplates = function () {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/templates');
+            var promise = resource.query().$promise;
+            return promise;
+        }
+
+        me.getNotificationTemplateTags = function (id) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/template/:id/tags', { id: id });
+            var promise = resource.query().$promise;
+            return promise;
+        }
     }
 
 })();

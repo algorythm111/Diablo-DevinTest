@@ -358,7 +358,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantId"></param>
         /// <param name="optionType"></param>
         [Transaction]
-        public Document GetOgcDocument(int companyId, int documentId, bool viewGrantPackage = false, int? grantId = null, bool ? optionType = null)
+        public Document GetOgcDocument(int companyId, int documentId, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
             return _documentRepository.GetDocumentById(companyId, documentId, null, viewGrantPackage, grantId, optionType);
         }
@@ -472,7 +472,7 @@ namespace EM.Entities.Repositories
             var p2 = new OracleParameter("InAwardType", grantType);
             var p3 = new OracleParameter("InGrantID", grantId);
             var p4 = (returnType == "HTML" || returnType == "HTM") ? new OracleParameter("InDocumentType", "H") : new OracleParameter("InDocumentType", "T");
-            var parameters = new object[] {p1, p2, p3, p4};
+            var parameters = new object[] { p1, p2, p3, p4 };
 
             // call proc to generate the Name-Value Pair (NVP) list of sql columns with corresponding data 
             // NVP's are stored in a temp table for reading
@@ -1694,6 +1694,21 @@ namespace EM.Entities.Repositories
                 .Where(c => c.COMPANYID == companyId)
                 .Select(c => c.COMPANYDEDICATEDFIXBROKER)
                 .FirstOrDefault();
+        }
+
+        public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
+        {
+            var query = context.NOTIFICATION_TYPE_TEMPLATES
+                .Select(x => new NotificationTemplate()
+                {
+                    Id = (int)x.TYPETEMPLATEID,
+                    NotificationSubject = x.NOTIFICATION_TEMPLATE.SUBJECT,
+                    NotificationText = x.NOTIFICATION_TEMPLATE.BODY,
+                    TemplateCode = x.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                    NotificationName = x.NOTIFICATION_TYPE.NAME,
+                });
+
+            return query.ToList();
         }
 
         [Trace]

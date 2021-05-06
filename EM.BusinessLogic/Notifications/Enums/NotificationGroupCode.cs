@@ -2,6 +2,9 @@
 {
     public enum NotificationGroupCode
     {
-        OnBoarding
+        OnBoarding,
+        OnBoardingFeature,
+        DocumentManagementFeature,
+        PreClearanceFeature,
     }
 }

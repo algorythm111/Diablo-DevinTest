@@ -1,5 +1,10 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Merge.Tags;
+using EM.Utilities.Extensions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge
 {
@@ -63,6 +68,36 @@ namespace EM.BusinessLogic.Merge
                 .Using(seedCapitalTransactionRepository)
                 .Using(tokenStoreRepository)
                 .Using(transactionRepository);
+        }
+
+        public IList<MergeTagInfo> GetMergeTagInfos()
+        {
+            var tagType = typeof(MergeTag);
+            var tagTypes = tagType.Assembly.GetTypes()
+                .Where(x => x.IsVisible && !x.IsAbstract && tagType.IsAssignableFrom(x))
+                .Where(x => x.GetConstructors().Any(c => c.GetParameters().FirstOrDefault()?.ParameterType == typeof(MergeContext)));
+
+            var tagInfos = tagTypes.Select(x =>
+            {
+                var tagInstance = (MergeTag)Activator.CreateInstance(x, new object[] { null });
+                var keys = tagInstance.Indexed
+                    ? tagInstance.Keys.SelectMany(k => Enumerable.Range(1, 10).Select(i => k + i))
+                    : tagInstance.Keys;
+
+                return new MergeTagInfo()
+                {
+                    Indexed = tagInstance.Indexed,
+                    Keys = keys.ToList(),
+                    TagClass = tagInstance.TagClass,
+                    TagClassDescription = tagInstance.TagClass.GetDescription(),
+                };
+
+            });
+
+            return tagInfos
+                .OrderBy(x => x.TagClass.GetDescription())
+                .ThenBy(x => x.Keys.FirstOrDefault())
+                .ToList();
         }
     }
 }

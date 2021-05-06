@@ -9,6 +9,8 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override bool Indexed => true;
 
+        public override TagClass TagClass => TagClass.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             if (parameters?.Length > 0)

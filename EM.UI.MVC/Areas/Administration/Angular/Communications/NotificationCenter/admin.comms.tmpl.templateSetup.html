@@ -1,0 +1,115 @@
+﻿<div class="card-body">
+
+    <div class="row">
+        <!-- LEFT -->
+        <div class="col-md-3">
+            <h4>Select a notification template</h4>
+
+            <ul class="list-unstyled">
+                <li ng-repeat="template in ctrl.notificationTemplates">
+                    <a ng-click="ctrl.selectTemplate(template)">{{template.templateCode}}</a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- CENTER -->
+        <div class="col-md-6">
+            <div class="row">
+                <div class="col-md-10">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationCode">NOTIFICATION CODE</label>
+                        <input type="text"
+                               class="form-control input-sm"
+                               name="notificationCode"
+                               id="notificationCode"
+                               element-modifier="inputValModifier"
+                               ng-disabled="true"
+                               ng-model="ctrl.template.templateCode" />
+                    </div>
+                </div>
+                <div class="col-md-2 pull-right">
+                    <div class="form form-group">
+                        <button class="btn btn-primary comms-notification-save-btn"
+                                ng-click="ctrl.saveTemplate()"
+                                ng-disabled="true">
+                            SAVE
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-10">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationName">NOTIFICATION NAME</label>
+                        <input type="text"
+                               class="form-control input-sm"
+                               name="notificationName"
+                               id="notificationName"
+                               element-modifier="inputValModifier"
+                               ng-disabled="true"
+                               ng-model="ctrl.template.notificationName" />
+                    </div>
+                </div>
+                <div class="col-md-2 pull-right" ">
+                    <div class="form form-group">
+                        <label class="control-label">&nbsp;</label>
+                        <div class="checkbox checkbox-primary">
+                            <input id="notificationEnabled" ng-model="ctrl.notificationEnabled" type="checkbox" />
+                            <label class="control-label" for="notificationEnabled" ng-disabled="true">Enabled</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationTemplateSubjectLine">NOTIFICATION TEMPLATE SUBJECT LINE</label>
+                        <input type="text"
+                               class="form-control input-sm"
+                               name="notificationTemplateSubjectLine"
+                               id="notificationTemplateSubjectLine"
+                               element-modifier="inputValModifier"
+                               ng-disabled="true"
+                               ng-model="ctrl.template.notificationSubject" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationTemplateText">NOTIFICATION TEMPLATE TEXT</label>
+                        <textarea type="text"
+                                  style="height: 374px;"
+                                  class="form-control input-sm"
+                                  name="notificationTemplateText"
+                                  id="notificationTemplateText"
+                                  element-modifier="inputValModifier"
+                                  ng-disabled="true"
+                                  ng-model="ctrl.template.notificationText" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="col-md-3">
+            <h4>Available Merge Tags</h4>
+            <div ng-repeat="(tagClass, classTags) in ctrl.tags">
+                <label class="control-label collapse-toggle text-uppercase collapsed"
+                       data-toggle="collapse"
+                       aria-expanded="false"
+                       data-target="#mergeTagsCollapse-{{tagClass}}">
+                    <span class="glyphicon glyphicon-triangle-right" aria-toggle="true" /> {{tagClass}}
+                </label>
+                <ul style="padding-left: 1.5rem;" class="list-unstyled multi-collapse collapse" id="mergeTagsCollapse-{{tagClass}}">
+                    <li ng-repeat="tag in classTags">
+                        <a>{{tag.keys[0]}}</a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+</div>

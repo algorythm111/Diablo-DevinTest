@@ -376,3 +376,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.templateSetup.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.types.js

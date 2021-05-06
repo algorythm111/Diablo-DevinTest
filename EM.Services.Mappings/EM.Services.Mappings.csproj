@@ -547,6 +547,8 @@
     <Compile Include="ToDTO\Communications\ToNotificationCenterOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationPreferenceDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToMergeTagInfoDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToNotificationTemplateDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToWorkflowItemDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToDateFormatEnumDTOProfile.cs" />

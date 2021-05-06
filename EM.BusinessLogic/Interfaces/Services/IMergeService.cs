@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Merge;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Services
 {
@@ -6,5 +7,6 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         MergeContext CreateMergeContext();
         MergeContext CreateMergeContext(MergeContextParams mergeContextParams);
+        IList<MergeTagInfo> GetMergeTagInfos();
     }
 }

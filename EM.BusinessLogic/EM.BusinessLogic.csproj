@@ -494,6 +494,7 @@
     <Compile Include="Communications\ActivationNoticeTypeTemplate.cs" />
     <Compile Include="Communications\NotificationConfiguration.cs" />
     <Compile Include="Communications\NotificationStatus.cs" />
+    <Compile Include="Communications\NotificationTemplate.cs" />
     <Compile Include="Communications\Validation\OgcNotificationValidator.cs" />
     <Compile Include="Companies\CompanyExtendedShallow.cs" />
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
@@ -681,6 +682,8 @@
     <Compile Include="InvestorView\Enums\LinkStatusType.cs" />
     <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Merge\MergeTagInfo.cs" />
+    <Compile Include="Merge\TagClass.cs" />
     <Compile Include="Merge\ToWordsConverter.cs" />
     <Compile Include="Merge\MergeException.cs" />
     <Compile Include="Merge\MergeToken.cs" />

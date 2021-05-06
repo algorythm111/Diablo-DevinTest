@@ -10,6 +10,8 @@
             sharesGrantedTag = new SharesGrantedTag(Context);
         }
 
+        public override TagClass TagClass => TagClass.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             decimal? value = sharesGrantedTag.GetSharesGranted();
