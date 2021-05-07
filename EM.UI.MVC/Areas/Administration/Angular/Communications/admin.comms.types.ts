@@ -2,19 +2,19 @@ declare namespace admin.comms {
 
     /** EM.BusinessLogic.Merge.MergeTagInfo */
     export interface MergeTagInfo {
-        name: string;
+        group: string;
         indexed: boolean;
-        tagGroup: string;
-        tagGroupDescription: string;
         keys: string[];
+        name: string;
     }
 
     /** EM.BusinessLogic.Communications.NotificationTemplate */
     export interface NotificationTemplate {
-        id: number;
         body: string;
+        templateCode: string;
         description: boolean;
         groups: NotificationGroup[];
+        id: number;
         isEnabled: boolean;
         name: string;
         subject: string;
@@ -26,5 +26,18 @@ declare namespace admin.comms {
         OnBoardingFeature = "OnBoardingFeature",
         DocumentManagementFeature = "Document Management",
         PreClearanceFeature = "Preclearance",
+    }
+
+    /** EM.BusinessLogic.Merge.TagGroup */
+    const enum TagGroup {
+        Award = "Grant",
+        DocumentPackage = "Document Package",
+        Company = "Company",
+        EquityHolder = "Participant",
+        Miscellaneous = "Miscellaneous",
+        OptionExercise = "Stock Option Exercise",
+        Partner = "Partner",
+        SeedCapital = "Seed Capital",
+        SecurityTransaction = "Security Transaction",
     }
 }

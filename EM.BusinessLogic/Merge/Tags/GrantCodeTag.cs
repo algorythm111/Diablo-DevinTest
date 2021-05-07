@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -7,9 +8,9 @@ namespace EM.BusinessLogic.Merge.Tags
         public GrantCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override bool Indexed => true;
-
         public override TagGroup TagGroup => TagGroup.Award;
+
+        public override IEnumerable<int> IndexRange => Enumerable.Range(1, 10);
 
         protected override string GetValue(params string[] parameters)
         {

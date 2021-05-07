@@ -75,29 +75,28 @@ namespace EM.BusinessLogic.Merge
             var tagType = typeof(MergeTag);
             var tagTypes = tagType.Assembly.GetTypes()
                 .Where(x => x.IsVisible && !x.IsAbstract && tagType.IsAssignableFrom(x))
-                .Where(x => x.GetConstructors().Any(c => c.GetParameters().FirstOrDefault()?.ParameterType == typeof(MergeContext)));
+                .Where(x => x.GetConstructors().Any(c => c.GetParameters().FirstOrDefault()?.ParameterType == typeof(MergeContext)))
+                .OrderBy(x => x.Name);
 
-            var tagInfos = tagTypes.Select(x =>
+            var tagInfos = tagTypes.SelectMany(x =>
             {
                 var tagInstance = (MergeTag)Activator.CreateInstance(x, new object[] { null });
-                var keys = tagInstance.Indexed
-                    ? tagInstance.Keys.SelectMany(k => Enumerable.Range(1, 10).Select(i => k + i))
-                    : tagInstance.Keys;
 
-                return new MergeTagInfo()
+                if (tagInstance.Indexed)
                 {
-                    Indexed = tagInstance.Indexed,
-                    Keys = keys.ToList(),
-                    TagGroup = tagInstance.TagGroup,
-                    TagGroupDescription = tagInstance.TagGroup.GetDescription(),
-                };
+                    return tagInstance.IndexRange
+                        .GroupBy(i => tagInstance.Keys.Select(k => k + i))
+                        .Select(a => new MergeTagInfo(tagInstance.TagGroup, a.Key));
+                }
 
+                return new[] { new MergeTagInfo(tagInstance.TagGroup, tagInstance.Keys) };
             });
 
-            return tagInfos
-                .OrderBy(x => x.TagGroup.GetDescription())
-                .ThenBy(x => x.Keys.FirstOrDefault())
+            var result = tagInfos
+                .OrderBy(x => x.Group.GetDescription())
                 .ToList();
+
+            return result;
         }
     }
 }

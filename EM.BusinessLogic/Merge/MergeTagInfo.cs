@@ -1,13 +1,17 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge
 {
     public class MergeTagInfo
     {
-        public string Name { get; set; }
-        public bool Indexed { get; set; }
-        public TagGroup TagGroup { get; set; }
-        public string TagGroupDescription { get; set; }
+        public TagGroup Group { get; set; }
         public IList<string> Keys { get; set; }
+
+        public MergeTagInfo(TagGroup group, IEnumerable<string> keys)
+        {
+            Group = group;
+            Keys = keys.ToList();
+        }
     }
 }

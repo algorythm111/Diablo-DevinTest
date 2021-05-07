@@ -1,7 +1,7 @@
 ﻿<treasure-overlay-spinner active="!ctrl.initialized">
     <div class="card-body">
         <div class="row">
-            <!-- LEFT -->
+            <!-- LEFT: LIST -->
             <div class="col-md-3">
                 <h4>Select a notification template</h4>
 
@@ -12,15 +12,25 @@
                            data-target="#templates-collapse-{{::$index}}">
                         <span class="glyphicon glyphicon-triangle-right" aria-toggle="true" /> {{group}}
                     </label>
-                    <ul style="padding-left: 1.5rem;" class="list-unstyled multi-collapse collapse in" id="templates-collapse-{{::$index}}">
-                        <li ng-repeat="template in groupTemplates">
-                            <p><a ng-click="ctrl.selectTemplate(template)" title="{{template.description}}">{{template.templateCode}}</a></p>
-                        </li>
-                    </ul>
+                    <div style="padding-bottom: 10px;" class="multi-collapse collapse in" id="templates-collapse-{{::$index}}">
+                        <ul class="nav nav-pills nav-stacked">
+                            <li style="margin-top: 0px;"
+                                role="presentation"
+                                ng-repeat="template in groupTemplates"
+                                ng-class="{'active':ctrl.isActive(template)}">
+                                <a href=""
+                                   style="padding: 3px 15px;"
+                                   ng-click="ctrl.selectTemplate(template)"
+                                   title="{{template.description}}">
+                                    {{template.templateCode}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
-            <!-- CENTER -->
+            <!-- CENTER: DETAILS -->
             <div class="col-md-6">
                 <div class="row">
                     <div class="col-md-10">
@@ -129,10 +139,10 @@
                 </div>
             </div>
 
-            <!-- RIGHT -->
+            <!-- RIGHT: TAGS -->
             <div class="col-md-3" ng-if="ctrl.tags">
                 <h4>Available Merge Tags</h4>
-                <div ng-repeat="(group, groupTags) in ctrl.tags">
+                <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
                     <label class="control-label collapse-toggle text-uppercase collapsed"
                            data-toggle="collapse"
                            aria-expanded="false"
@@ -141,13 +151,11 @@
                     </label>
                     <ul style="padding-left: 1.5rem;" class="list-unstyled multi-collapse collapse" id="tags-collapse-{{::$index}}">
                         <li ng-repeat="tag in groupTags">
-                            <a>{{tag.keys[0]}}</a>
+                            <a href="" title="{{tag.keys.join(', ')}}">{{tag.keys[0]}}</a>
                         </li>
                     </ul>
                 </div>
-
             </div>
-
         </div>
     </div>
 </treasure-overlay-spinner>

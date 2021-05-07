@@ -35,9 +35,9 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public virtual TagGroup TagGroup { get; } = TagGroup.Miscellaneous;
 
-        public virtual bool Indexed { get; } = false;
+        public bool Indexed => IndexRange.Any();
 
-        public virtual IEnumerable<int> Indexes { get; } = Enumerable.Empty<int>();
+        public virtual IEnumerable<int> IndexRange { get; } = Enumerable.Empty<int>();
 
         /// <summary>
         /// 
