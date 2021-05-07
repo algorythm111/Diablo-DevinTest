@@ -5,7 +5,7 @@
         public CompanyNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagClass TagClass => TagClass.Company;
+        public override TagGroup TagGroup => TagGroup.Company;
          
         protected override string GetValue(params string[] parameters)
         {

@@ -7,15 +7,11 @@ namespace EM.BusinessLogic.Communications
     public class NotificationTemplate : BaseEntity
     {
         public string TemplateCode { get; set; }
-
-        public string NotificationName { get; set; }
-
-        public string NotificationSubject { get; set; }
-
-        public string NotificationText { get; set; }
-
         public bool IsEnabled { get; set; }
-
-        public IList<NotificationGroupCode> NotificationGroups { get; set; }
+        public string Body { get; set; }
+        public string Description { get; set; }
+        public string Name { get; set; }
+        public string Subject { get; set; }
+        public IList<NotificationGroupCode> Groups { get; set; }
     }
 }

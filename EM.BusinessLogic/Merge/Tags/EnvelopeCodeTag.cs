@@ -5,6 +5,8 @@
         public EnvelopeCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.DocumentPackage;
+
         protected override string GetValue(params string[] parameters)
         {
             return Context.DocumentEnvelope.Value.EnvelopeCode;

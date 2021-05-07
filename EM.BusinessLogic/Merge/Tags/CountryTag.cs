@@ -5,7 +5,7 @@
         public CountryTag(MergeContext mergeContext)
             : base(mergeContext, "Country", "ResCountry") { }
 
-        public override TagClass TagClass => TagClass.EquityHolder;
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
         
         protected override string GetValue(params string[] parameters)
         {

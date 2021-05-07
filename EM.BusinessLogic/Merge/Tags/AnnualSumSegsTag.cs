@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public AnnualSumSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagClass TagClass => TagClass.Award;
+        public override TagGroup TagGroup => TagGroup.Award;
         
         protected override string GetValue(params string[] parameters)
         {

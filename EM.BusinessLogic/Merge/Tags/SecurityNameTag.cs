@@ -5,7 +5,7 @@
         public SecurityNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagClass TagClass => TagClass.SecurityTransaction;
+        public override TagGroup TagGroup => TagGroup.SecurityTransaction;
          
         protected override string GetValue(params string[] parameters)
         {

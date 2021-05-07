@@ -1,17 +1,16 @@
-﻿namespace EM.DTO.Communications
+﻿using System.Collections.Generic;
+
+namespace EM.DTO.Communications
 {
     public class NotificationTemplateDTO
     {
         public int Id { get; set; }
-
-        public string TemplateCode { get; set; }
-
-        public string NotificationName { get; set; }
-
-        public string NotificationSubject { get; set; }
-
-        public string NotificationText { get; set; }
-
         public bool IsEnabled { get; set; }
+        public string Body { get; set; }
+        public string Description { get; set; }
+        public string Name { get; set; }
+        public string Subject { get; set; }
+        public string TemplateCode { get; set; }
+        public IList<string> Groups { get; set; }
     }
 }

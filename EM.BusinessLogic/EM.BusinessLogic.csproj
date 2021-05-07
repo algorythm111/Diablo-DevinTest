@@ -683,7 +683,7 @@
     <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Merge\MergeTagInfo.cs" />
-    <Compile Include="Merge\TagClass.cs" />
+    <Compile Include="Merge\TagGroup.cs" />
     <Compile Include="Merge\ToWordsConverter.cs" />
     <Compile Include="Merge\MergeException.cs" />
     <Compile Include="Merge\MergeToken.cs" />

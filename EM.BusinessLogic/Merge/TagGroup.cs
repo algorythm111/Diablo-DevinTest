@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Merge
 {
-    public enum TagClass
+    public enum TagGroup
     {
         [Description("Grant")]
         Award,

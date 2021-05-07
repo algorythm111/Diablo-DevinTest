@@ -5,7 +5,7 @@
         public SeedCapitalIdNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagClass TagClass => TagClass.SeedCapital;
+        public override TagGroup TagGroup => TagGroup.SeedCapital;
         
         protected override string GetValue(params string[] parameters)
         {

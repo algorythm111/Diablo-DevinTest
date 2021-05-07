@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override bool Indexed => true;
 
-        public override TagClass TagClass => TagClass.EquityHolder;
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
         
         protected override string GetValue(params string[] parameters)
         {

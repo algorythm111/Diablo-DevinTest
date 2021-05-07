@@ -5,7 +5,7 @@
         public PackageNameTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagClass TagClass => TagClass.DocumentPackage;
+        public override TagGroup TagGroup => TagGroup.DocumentPackage;
 
         protected override string GetValue(params string[] parameters)
         {

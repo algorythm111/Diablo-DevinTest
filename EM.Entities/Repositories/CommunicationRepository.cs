@@ -27,6 +27,7 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Features;
 
 namespace EM.Entities.Repositories
 {
@@ -1698,17 +1699,53 @@ namespace EM.Entities.Repositories
 
         public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
         {
-            var query = context.NOTIFICATION_TYPE_TEMPLATES
+            var notificationGroupSelector = GetNotificationGroupSelector();
+
+            var query = context.NOTIFICATION_TYPE_TEMPLATES.AsExpandable()
+                .LeftJoin(
+                    context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId),
+                    x => x.TYPETEMPLATEID,
+                    x => x.TYPETEMPLATEID,
+                    (NOTIFICATION_TYPE_TEMPLATE, NOTIFICATION_AUTOMATION) => new { NOTIFICATION_TYPE_TEMPLATE, NOTIFICATION_AUTOMATION })
                 .Select(x => new NotificationTemplate()
                 {
-                    Id = (int)x.TYPETEMPLATEID,
-                    NotificationSubject = x.NOTIFICATION_TEMPLATE.SUBJECT,
-                    NotificationText = x.NOTIFICATION_TEMPLATE.BODY,
-                    TemplateCode = x.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-                    NotificationName = x.NOTIFICATION_TYPE.NAME,
+                    IsEnabled = x.NOTIFICATION_AUTOMATION.ENABLED.ToUpper().Equals("Y"),
+                    Id = (int)x.NOTIFICATION_TYPE_TEMPLATE.TYPETEMPLATEID,
+                    Subject = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
+                    Body = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                    TemplateCode = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                    Name = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
+                    Description = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.DESCRIPTION,
+                    Groups = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                        .Select(g => notificationGroupSelector.Invoke(g.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE))
+                        .ToList()
                 });
 
             return query.ToList();
+        }
+
+        /// <summary>
+        /// Creates an <see cref="Expression"/> to translate the <see cref="NotificationGroupCode"/> from <see cref="string"/>.
+        /// </summary>
+        /// <returns></returns>
+        private Expression<Func<string, NotificationGroupCode>> GetNotificationGroupSelector()
+        {
+            return (code) =>
+                code == "OnBoarding" ? NotificationGroupCode.OnBoarding :
+                code == "OnBoardingFeature" ? NotificationGroupCode.OnBoardingFeature :
+                code == "PreClearanceFeature" ? NotificationGroupCode.PreClearanceFeature :
+                code == "DocumentManagementFeature" ? NotificationGroupCode.DocumentManagementFeature :
+                default;
+        }
+
+        // TODO optimize this method and move to FeatureRepo
+        private IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId)
+        {
+            return Enum.GetValues(typeof(FeatureCode))
+                .OfType<FeatureCode>()
+                .Select(x => _featureRepository.IsFeatureEnabled(x, companyId))
+                .Where(x => x.Enabled)
+                .ToList();
         }
 
         [Trace]

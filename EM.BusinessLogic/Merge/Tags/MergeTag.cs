@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Merge.Tags
             }
         }
 
-        public virtual TagClass TagClass { get; } = TagClass.Miscellaneous;
+        public virtual TagGroup TagGroup { get; } = TagGroup.Miscellaneous;
 
         public virtual bool Indexed { get; } = false;
 

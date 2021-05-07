@@ -88,14 +88,14 @@ namespace EM.BusinessLogic.Merge
                 {
                     Indexed = tagInstance.Indexed,
                     Keys = keys.ToList(),
-                    TagClass = tagInstance.TagClass,
-                    TagClassDescription = tagInstance.TagClass.GetDescription(),
+                    TagGroup = tagInstance.TagGroup,
+                    TagGroupDescription = tagInstance.TagGroup.GetDescription(),
                 };
 
             });
 
             return tagInfos
-                .OrderBy(x => x.TagClass.GetDescription())
+                .OrderBy(x => x.TagGroup.GetDescription())
                 .ThenBy(x => x.Keys.FirstOrDefault())
                 .ToList();
         }

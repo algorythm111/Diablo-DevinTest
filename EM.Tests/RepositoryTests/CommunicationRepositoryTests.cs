@@ -278,5 +278,17 @@ namespace EM.Tests.RepositoryTests
         //    }
         //}
         #endregion notification center test
+
+
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetNotificationTemplates()
+        {
+            //var companyId = 157670; // 157670 - Production QA Automation Document Management
+            var companyId = 152943; // 152943 - QA-TDA BOOMI QA TEST
+            var r = CommunicationRepository.GetNotificationTemplates(companyId);
+            Assert.NotEmpty(r);
+        }
     }
 }

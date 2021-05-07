@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public EquityHolderCodeTag(MergeContext mergeContext)
             : base(mergeContext, "ParticipantId", "EquityHolderCode") { }
 
-        public override TagClass TagClass => TagClass.EquityHolder;
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
 
         protected override string GetValue(params string[] parameters)
         {

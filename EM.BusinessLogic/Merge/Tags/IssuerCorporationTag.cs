@@ -1,4 +1,4 @@
-﻿using System.Linq;
+﻿using System;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -9,20 +9,7 @@ namespace EM.BusinessLogic.Merge.Tags
 
         protected override string GetValue(params string[] parameters)
         {
-            var company = Context.Company.Value;
-
-            var lines = new[]
-            {
-                company.CompanyName,
-                company.CompanyAddress.AddressLine1,
-                company.CompanyAddress.AddressLine2,
-                company.CompanyAddress.City,
-                company.CompanyAddress.State,
-                company.CompanyAddress.PostalCode,
-                company.CompanyAddress.Country,
-            }.Where(x => !string.IsNullOrWhiteSpace(x));
-
-            return string.Join(", ", lines);
+            throw new NotImplementedException();
         }
     }
 }

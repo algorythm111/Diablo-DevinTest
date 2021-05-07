@@ -10,7 +10,7 @@
             sharesGrantedTag = new SharesGrantedTag(Context);
         }
 
-        public override TagClass TagClass => TagClass.Award;
+        public override TagGroup TagGroup => TagGroup.Award;
 
         protected override string GetValue(params string[] parameters)
         {
