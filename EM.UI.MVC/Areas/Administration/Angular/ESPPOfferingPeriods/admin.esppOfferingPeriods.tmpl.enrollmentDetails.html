@@ -116,7 +116,7 @@
                                            ng-model="ctrl.enrollment.rolledTo" />
                                 </div>
                             </div>
-                            
+
                             <div class="col-sm-4">
                                 <div class="form form-group">
                                     <label class="control-label" for="limitResidualHandling">LIMIT RESIDUAL HANDLING</label>
@@ -135,7 +135,16 @@
                                     </select>
                                 </div>
                             </div>
-                           
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="TerminationContributionTreatment">TERMINATION CONTRIB. TREATMENT</label>
+                                    <select class="form-control input-sm" id="TerminationContributionTreatment" ng-model="ctrl.enrollment.terminationContributionTreatment">
+                                        <option value="Refund">Refund</option>
+                                        <option value="Purchase">Purchase</option>
+                                    </select>
+                                </div>
+                            </div>
+
                         </div>
 
                     </div>

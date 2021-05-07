@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteExercise(int companyId, int exerciseId);
         ISaveResult UpdateExerciseApproval(int companyId, int exerciseId, bool isApproved, int userId, int roleId);
         List<Order> GetOrders(int companyId); 
+        List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate); 
         Order GetOrder(int companyId, int orderId);
         ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode);
         ISaveResult ReloadTaxesForExercise(int companyId, int exerciseId, int userId);

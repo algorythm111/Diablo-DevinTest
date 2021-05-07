@@ -12,6 +12,7 @@
         EnableEsppTradeRestrictions,
         EnablePreClearance,
         ParticipantUserGrouping,
-        EnableCapTableAnalytics
+        EnableCapTableAnalytics,
+        InvestorFirmsEnabled
     }
 }

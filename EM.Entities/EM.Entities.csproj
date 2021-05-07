@@ -643,6 +643,7 @@
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
     <Compile Include="Helpers\FeatureFilterKeyEnumTranslator.cs" />
+    <Compile Include="Helpers\LinkStatusTypeTranslator.cs" />
     <Compile Include="Helpers\LongSharesEnumTranslator.cs" />
     <Compile Include="Helpers\PreclearanceEnumTranslator.cs" />
     <Compile Include="Helpers\ReflectionHelper.cs" />
@@ -969,6 +970,12 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_PROVIDER_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
+    <Compile Include="InvestorView\Configurations\INV_COMPANY_Configuration.cs" />
+    <Compile Include="InvestorView\Configurations\INV_FIRM_Configuration.cs" />
+    <Compile Include="InvestorView\Configurations\INV_FIRM_COMPANY_LINK_Configuration.cs" />
+    <Compile Include="InvestorView\INV_COMPANY.cs" />
+    <Compile Include="InvestorView\INV_FIRM.cs" />
+    <Compile Include="InvestorView\INV_FIRM_COMPANY_LINK.cs" />
     <Compile Include="IOracleContext.cs" />
     <Compile Include="IOracleFunctions.cs" />
     <Compile Include="IQueryableExtensions.cs" />
@@ -1183,6 +1190,7 @@
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />

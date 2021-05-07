@@ -8,15 +8,12 @@ namespace EM.Entities.ESPP
     [Table("ESPP_PAYROLL_ELECTION")]
     public partial class ESPP_PAYROLL_ELECTION
     {
-        [Key]
         [Column(Order = 0)]
         public decimal EQUITYHOLDERID { get; set; }
 
-        [Key]
         [Column(Order = 1)]
         public decimal ESPPPLANID { get; set; }
 
-        [Key]
         [Column(Order = 2)]
         public DateTime ASOFDATE { get; set; }
 
@@ -43,7 +40,7 @@ namespace EM.Entities.ESPP
 
         [StringLength(1)]
         public string REFUND { get; set; }
-        [Key]
+        
         [Column(Order = 3)]
         public decimal ENROLLMENTID { get; set; }
 
@@ -52,10 +49,12 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string WITHDRAW { get; set; }
 
-        [Key]
         [Column(Order = 4)]
         [StringLength(1)]
         public string ELECTIONTYPE { get; set; }
+
+        [Key]
+        public decimal PAYROLLELECTIONID { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 

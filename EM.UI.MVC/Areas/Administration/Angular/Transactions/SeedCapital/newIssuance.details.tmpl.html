@@ -1,116 +1,123 @@
-﻿<treasure-overlay-spinner active="details.service.isLoadingData">
-  <div class="row" id="newissuance.details" ng-form="newIssuanceDetails">
-    <div class="col-lg-offset-1 col-lg-10">
-      <div class="card">
-        <div class="card-heading">Basic Issuance Info</div>
-        <div class="card-body">
+﻿<div class="row" id="newissuance.details" ng-form="newIssuanceDetails">
+    <treasure-overlay-spinner active="details.service.isLoadingData">
+        <div class="col-lg-offset-1 col-lg-10">
+            <div class="card">
+                <div class="card-heading">Basic Issuance Info</div>
+                <div class="card-body">
 
-          <div class="row">
+                    <div class="row">
 
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">SECURITY ISSUED</label>
-                <select class="form-control input-sm" name="securityType" ng-change="details.onSecurityIssuedChange()" ng-model="details.service.model.securityIssued"
-                        ng-options="seed as seed.securityName for seed in details.service.options.seedCapitalList track by seed.id">
-                </select>
-              </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">SECURITY ISSUED</label>
+                                <select class="form-control input-sm" name="securityType" ng-change="details.onSecurityIssuedChange()" ng-model="details.service.model.securityIssued"
+                                        ng-options="seed as seed.securityName for seed in details.service.options.seedCapitalList track by seed.id">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">ISSUE DATE</label>
+                                <date-picker-input date-model="details.service.model.issueDate" input-name="issueDate" is-required="true"></date-picker-input>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">PRINCIPAL ISSUED</label>
+                                <input class="form-control input-sm" ng-model="details.service.model.debtIssued" type="number" ng-max="details.service.model.securityIssued.maxAuthorizedPrincipal" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">CONVERSION SECURITY</label>
+                                <select class="form-control input-sm" element-modifier="inputValModifier" name="conversionSecurity"
+                                        ng-model="details.service.model.conversionSecurity"
+                                        ng-options="security as security.value for security in details.service.options.conversionSecurities track by security.id"
+                                        required>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6"
+                             ng-if="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
+                            <div class="form-group">
+                                <label class="control-label">INTEREST RATE</label>
+                                <input class="form-control input-sm" ng-model="details.service.model.interestRate" type="number" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6"
+                             ng-show="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
+                            <div class="form-group">
+                                <label class="control-label">INTEREST START DATE</label>
+                                <date-picker-input date-model="details.service.model.interestStartDate"
+                                                   input-name="interestStartDate"
+                                                   element-modifier="inputValModifier"
+                                                   is-required="true"
+                                                   max-date="details.service.model.maxInterestStartDate"
+                                                   date-change="details.onInterestStartDateChange(true)">
+                                </date-picker-input>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">DISCOUNT %</label>
+                                <input class="form-control input-sm" ng-model="details.service.model.discountPercentage" type="number" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label class="control-label">VALUATION CAP</label>
+                                <input class="form-control input-sm" ng-model="details.service.model.valuationCap" type="number" />
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
+        </div>
 
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">ISSUE DATE</label>
-                <date-picker-input date-model="details.service.model.issueDate" input-name="issueDate" is-required="true"></date-picker-input>
-              </div>
-            </div>
+        <div class="col-lg-offset-1 col-lg-10">
+            <div class="card">
+                <div class="card-heading">Online Acceptance</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="control-label">GRANT PACKAGE CODE</label>
+                                <select class="form-control input-sm" ng-model="details.service.model.grantPackageCode"
+                                        ng-options="code.id as code.value for code in details.service.options.grantPackageCodes">
+                                    <option value="">None</option>
+                                </select>
+                            </div>
+                        </div>
 
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">PRINCIPAL ISSUED</label>
-                <input class="form-control input-sm" ng-model="details.service.model.debtIssued" type="number" ng-max="details.service.model.securityIssued.maxAuthorizedPrincipal"/>
-              </div>
-            </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="control-label">GRANT ACTION SETUP</label>
+                                <select class="form-control input-sm" ng-model="details.service.model.grantActionSetupCode"
+                                        ng-options="setup.id as setup.value for setup in details.service.options.grantActionSetup">
+                                </select>
+                            </div>
+                        </div>
 
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">CONVERSION SECURITY</label>
-                <select class="form-control input-sm" element-modifier="inputValModifier" name="conversionSecurity"
-                        ng-model="details.service.model.conversionSecurity"
-                        ng-options="security as security.value for security in details.service.options.conversionSecurities track by security.id"
-                        required>
-                </select>
-              </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="control-label">SPECIAL INSTRUCTIONS</label>
+                                <select class="form-control input-sm" ng-model="details.service.model.specialInstructionsCode"
+                                        ng-options="item.id as item.value for item in details.service.options.specialInstructions"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-
-              <div class="col-md-3 col-sm-6"
-                   ng-if="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
-              <div class="form-group">
-                <label class="control-label">INTEREST RATE</label>
-                <input class="form-control input-sm" ng-model="details.service.model.interestRate" type="number" />
-              </div>
-            </div>
-
-              <div class="col-md-3 col-sm-6"
-                   ng-if="details.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
-              <div class="form-group">
-                <label class="control-label">INTEREST START DATE</label>
-                <date-picker-input date-model="details.service.model.interestStartDate" input-name="interestStartDate" is-required="true"></date-picker-input>
-              </div>
-            </div>
-
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">DISCOUNT %</label>
-                <input class="form-control input-sm" ng-model="details.service.model.discountPercentage" type="number" />
-              </div>
-            </div>
-
-            <div class="col-md-3 col-sm-6">
-              <div class="form-group">
-                <label class="control-label">VALUATION CAP</label>
-                <input class="form-control input-sm" ng-model="details.service.model.valuationCap" type="number" />
-              </div>
-            </div>
-          </div>
 
         </div>
-      </div>
-    </div>
+    </treasure-overlay-spinner>
+</div>
 
-    <div class="col-lg-offset-1 col-lg-10">
-      <div class="card">
-        <div class="card-heading">Online Acceptance</div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-sm-4">
-              <div class="form-group">
-                <label class="control-label">GRANT PACKAGE CODE</label>
-                <select class="form-control input-sm" ng-model="details.service.model.grantPackageCode"
-                        ng-options="code.id as code.value for code in details.service.options.grantPackageCodes">
-                  <option value="">None</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-sm-4">
-              <div class="form-group">
-                <label class="control-label">GRANT ACTION SETUP</label>
-                <select class="form-control input-sm" ng-model="details.service.model.grantActionSetupCode"
-                        ng-options="setup.id as setup.value for setup in details.service.options.grantActionSetup">
-                </select>
-              </div>
-            </div>
-
-            <div class="col-sm-4">
-              <div class="form-group">
-                <label class="control-label">SPECIAL INSTRUCTIONS</label>
-                <select class="form-control input-sm" ng-model="details.service.model.specialInstructionsCode"
-                        ng-options="item.id as item.value for item in details.service.options.specialInstructions"></select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</treasure-overlay-spinner>

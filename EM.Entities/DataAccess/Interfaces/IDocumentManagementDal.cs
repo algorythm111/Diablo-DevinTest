@@ -66,8 +66,6 @@ namespace EM.Entities.DataAccess.Interfaces
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, decimal>> EntityLinkIdSelector();
         Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
         BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector();
-        Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
-            BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector();
         Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator();
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector();
     }

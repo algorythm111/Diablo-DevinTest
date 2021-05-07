@@ -96,6 +96,7 @@ declare namespace settings.securities {
         preMoneyValuation?: number;
         securityTypeId: number;
         seedCapitalStartingNumber: number;
+        singleInterestRate: boolean;
         valuationCap?: number;
     }
 

@@ -570,6 +570,13 @@ namespace EM.Services
             collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
 
+            #region Investor View
+
+            collection.AddScoped<IFeature, InvestorLinkingFeature>();
+            collection.AddScoped<IInvestorFirmsRepository, InvestorFirmsRepository>();
+
+            #endregion
+
             return collection.BuildServiceProvider(true);
         }
     }

@@ -39,6 +39,7 @@ using System.Collections.Generic;
 using EM.Entities.Preclearance;
 using System.Data;
 using EM.Entities.Analytics;
+using EM.Entities.InvestorView;
 using EM.Entities.Migrations;
 
 namespace EM.Entities
@@ -554,6 +555,12 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISIONS { get; set; }
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
+
+        #region Investor View
+
+        DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
+
+        #endregion
 
         #region Imports
         DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }

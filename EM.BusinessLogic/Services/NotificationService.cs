@@ -150,6 +150,9 @@ namespace EM.BusinessLogic.Services
                     .WithSecurityTransactionId((int?)entity.SecurityIssueId)
                     .WithSeedCapitalIssueId((int?)entity.SeedCapitalSecurityIssueId)
                     .WithStockOptionId((int?)entity.StockOptionId)
+                    .WithDocumentPackageId((int?)entity.DocumentPackageId)
+                    .WithDocumentEnvelopeId((int?)entity.DocumentEnvelopeId)
+                    .WithDocumentEnvelopeRecipientId((int?)entity.DocumentEnvelopeRecipientId)
                     .WithPartnerDictionary(partnerDictionary)
                     .Overriding(typeof(EmailAddressTag), entity.EmailAddress)
                     .Overriding(typeof(FirstNameTag), entity.FirstName)
@@ -174,7 +177,7 @@ namespace EM.BusinessLogic.Services
                 var renderedEmail = new RenderedEmail()
                 {
                     Subject = merge.Text(entity.Subject),
-                    Body = merge.Text(entity.Body)
+                    Body = merge.Html(entity.Body)
                 };
 
                 var recipients = notificationRepository.GetRecipients(entity);

@@ -27,5 +27,8 @@ namespace EM.BusinessLogic.Notifications
         public string Subject { get; set; }
         public decimal TypeTemplateId { get; set; }
         public decimal? PreclearanceId { get; set; }
+        public decimal? DocumentPackageId { get; set; }
+        public decimal? DocumentEnvelopeId { get; set; }
+        public decimal? DocumentEnvelopeRecipientId { get; set; }
     }
 }

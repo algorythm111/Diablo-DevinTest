@@ -54,13 +54,16 @@
             blackoutPeriodsForm: true,
             generalForm: true,
             isValid: () => {
-                return this.validationContext.activeForm === "SeedCapital"
+                return (this.validationContext.activeForm === "SeedCapital"
                     ? this.validationContext.seedCapitalForm
                     : this.validationContext.generalForm
                     && this.validationContext.authsharesForm
                     && this.validationContext.splitsForm
                     && this.validationContext.blackoutPeriodsForm
-                    && this.validationContext.rightsForm;
+                    && this.validationContext.rightsForm)
+                    && (this.securityDetail.securityType.toLowerCase() === "convertible debt"
+                    ? this.validationContext.newInterestRateScheduleForm
+                    : true);
             },
             newVariableInterestRateForm: true,
             newInterestRateScheduleForm: true,
@@ -568,6 +571,7 @@
                 securityType: data.securityType,
                 seedCapitalStartingNumber: data.seedCapitalStartingNumber,
                 sequenceNumber: data.sequenceNumber || null,
+                singleInterestRate: data.singleInterestRate, 
                 valuationCap: data.valuationCap || null,
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
@@ -586,7 +590,7 @@
 
             for (let index = 0; index < model.interestRateSchedules.length; index++) {
                 model.interestRateSchedules[index].startDate = new Date(model.interestRateSchedules[index].startDate);
-                model.interestRateSchedules[index].expirationDate = new Date(model.interestRateSchedules[index].expirationDate);
+                model.interestRateSchedules[index].expirationDate = model.interestRateSchedules[index].expirationDate ? new Date(model.interestRateSchedules[index].expirationDate) : null;
             }
 
             model.interestRateSchedules.sort((a, b) => a.interestRateScheduleId < b.interestRateScheduleId ? -1 : a.interestRateScheduleId > b.interestRateScheduleId ? 1 : 0)
@@ -622,6 +626,7 @@
             model.preMoneyValuation = null;
             model.securityName = "";
             model.securityType = "Convertible Debt";
+            model.singleInterestRate = true;
             model.valuationCap = null;
         }
 

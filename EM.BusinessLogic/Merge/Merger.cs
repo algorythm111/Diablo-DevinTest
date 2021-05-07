@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Web;
 
 namespace EM.BusinessLogic.Merge
 {
@@ -35,7 +36,7 @@ namespace EM.BusinessLogic.Merge
         {
             var mergeTokens = regex.Matches(input)
                 .Cast<Match>()
-                .Select(x => ParseMergeToken(x.Value))
+                .Select(x => GetMergeToken(x.Value, Tags))
                 .Where(x => x.MergeTag != null);
 
             if (keys.Any())
@@ -53,7 +54,33 @@ namespace EM.BusinessLogic.Merge
 
         public string Text(string input)
         {
-            var output = regex.Replace(input, match => ReplaceTokenWithTagValue(match.Value));
+            var output = regex.Replace(input, match =>
+            {
+                if (TryResolveTag(match.Value, out string value, out _))
+                {
+                    // replace text
+                    return value;
+                }
+
+                return match.Value;
+            });
+
+            return output;
+        }
+
+        public string Html(string html)
+        {
+            var output = regex.Replace(html, match =>
+            {
+                if (TryResolveTag(match.Value, out string value, out bool isDefault))
+                {
+                    // replace text
+                    return isDefault ? value : HttpUtility.HtmlEncode(value);
+                }
+
+                return match.Value;
+            });
+
             return output;
         }
 
@@ -63,36 +90,50 @@ namespace EM.BusinessLogic.Merge
 
             foreach (var textSelection in selections)
             {
-                var tag = textSelection.SelectedText;
-                input.Replace(tag, ReplaceTokenWithTagValue(tag), false, true);
+                var token = textSelection.SelectedText;
+                if (TryResolveTag(token, out string value, out _))
+                {
+                    // replace text
+                    input.Replace(token, value, false, true);
+                }
             }
         }
 
-        private string ReplaceTokenWithTagValue(string token)
+        private bool TryResolveTag(string token, out string value, out bool isDefault)
         {
-            var mergeToken = ParseMergeToken(token);
+            value = null;
+            isDefault = false;
+            var mergeToken = GetMergeToken(token, Tags);
 
             if (mergeToken.MergeTag == null)
             {
-                // do not replace if tag not found
-                return token;
+                return false; // tag not found
             }
 
             try
             {
-                var value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
-                if (value != null)
-                {
-                    return value;
-                }
+                value = mergeToken.MergeTag.Resolve(mergeToken.Parameters);
             }
             catch (Exception e)
             {
                 Log.Error(e, "Error replacing tag: {tag}", token);
-                return mergeToken.DefaultValue ?? token;
+                return false; // tag error
             }
 
-            return mergeToken.DefaultValue ?? string.Empty;
+            if (value != null)
+            {
+                return true; // success with tag value
+            }
+
+            value = mergeToken.DefaultValue;
+            if (value != null)
+            {
+                isDefault = true;
+                return true; // success with default value 
+            }
+
+            value = string.Empty;
+            return true; // success with empty value
         }
 
         /// <summary>
@@ -107,7 +148,7 @@ namespace EM.BusinessLogic.Merge
         /// [[HexToken:64:2:444|#]]
         /// [[DigitToken:6|#]]
         /// </example>
-        private MergeToken ParseMergeToken(string token)
+        private static MergeToken GetMergeToken(string token, IEnumerable<MergeTag> tags)
         {
             MergeTag mergeTag = null;
             string defaultValue = null;
@@ -115,9 +156,7 @@ namespace EM.BusinessLogic.Merge
 
             if (!string.IsNullOrWhiteSpace(token))
             {
-                if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
-                if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
-
+                token = StripMarkers(token);
                 var a = token.Split('|');
 
                 if (a.Length > 1)
@@ -138,13 +177,20 @@ namespace EM.BusinessLogic.Merge
                     ? key
                     : key.Substring(0, key.Length - endingNumber.Length);
 
-                mergeTag = Tags.FirstOrDefault(
+                mergeTag = tags.FirstOrDefault(
                     x => (x.MatchesKey(key) && !x.Indexed) || (x.MatchesKey(indexedKey) && x.Indexed));
 
                 if (mergeTag != null && mergeTag.Indexed) parameters = parameters.Prepend(endingNumber).ToList();
             }
 
             return new MergeToken(mergeTag, defaultValue, parameters.ToArray());
+        }
+
+        private static string StripMarkers(string token)
+        {
+            if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
+            if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
+            return token;
         }
 
         private static List<MergeTag> CreateMergeTags(MergeContext context)

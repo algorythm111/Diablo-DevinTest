@@ -557,6 +557,7 @@ namespace EM.Entities.Repositories
             entity.SecurityName = seedCapital.SecurityName;
             entity.SecurityTypeId = _securityEnumTranslator.TranslateSecurityType(seedCapital.SecurityType);
             entity.SeedCapitalStartingNumber = seedCapital.SeedCapitalStartingNumber;
+            entity.SingleInterestRate = seedCapital.SingleInterestRate.ToDbString();
             entity.ValuationCap = seedCapital.ValuationCap;
 
             await DeleteVariableInterestRatesAsync(entity, token);
@@ -614,6 +615,7 @@ namespace EM.Entities.Repositories
             entity.SECURITYNAME = seedCapital.SecurityName;
             entity.SECURITYTYPELOOKUPID = _securityEnumTranslator.TranslateSecurityType(seedCapital.SecurityType);
             entity.SEEDCAPITALSTARTNUMBER = seedCapital.SeedCapitalStartingNumber;
+            entity.SINGLEINTERESTRATE = seedCapital.SingleInterestRate.ToDbString();
             entity.VALUATIONCAP = seedCapital.ValuationCap;
 
             //await DeleteVariableInterestRatesAsync(entity, token);
@@ -927,6 +929,7 @@ namespace EM.Entities.Repositories
                 SecurityTypeId = entity.SecurityTypeId.ToInt(),
                 SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
                 SequenceNumber = entity.SequenceNumber.ToInt(),
+                SingleInterestRate = entity.SingleInterestRate.ToBoolean(),
                 ValuationCap = entity.ValuationCap
             };
 
@@ -975,6 +978,7 @@ namespace EM.Entities.Repositories
                 SecurityTypeId = entity.SECURITYTYPELOOKUPID.ToInt(),
                 SeedCapitalStartingNumber = entity.SEEDCAPITALSTARTNUMBER,
                 SequenceNumber = entity.SEQUENCENUM.ToInt(),
+                SingleInterestRate = entity.SINGLEINTERESTRATE.ToBoolean(),
                 ValuationCap = entity.VALUATIONCAP,
 
                 IsProposed = true,

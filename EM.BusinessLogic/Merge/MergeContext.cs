@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -32,7 +33,7 @@ namespace EM.BusinessLogic.Merge
         public Lazy<SeedCapitalIssuance> SeedCapitalIssuance { get; private set; }
         public Lazy<PackageDetailDTO> DocumentPackage { get; private set; }
         public Lazy<EnvelopeDetailDTO> DocumentEnvelope { get; private set; }
-        public Lazy<List<EnvelopeRecipientDTO>> DocumentEnvelopeRecipients { get; private set; }
+        public Lazy<List<EnvelopeRecipient>> EnvelopeRecipients { get; private set; }
         public Lazy<Dictionary<string, string>> PartnerDictionary { get; private set; }
         public Lazy<string> CurrencySymbol { get; private set; }
 
@@ -45,6 +46,7 @@ namespace EM.BusinessLogic.Merge
         private IPartnerIntegrationRepository partnerIntegrationRepository;
         private ITransactionRepository transactionRepository;
         private ILookupRepository lookupRepository;
+        private IDocumentManagementRepository documentManagementRepository;
 
         private IDocumentManagementService documentManagementService;
         private ICompanyContactService companyContactService;
@@ -59,7 +61,7 @@ namespace EM.BusinessLogic.Merge
             Company = new Lazy<Company>(GetCompany);
             CompanyContact = new Lazy<CompanyContactDTO>(GetCompanyContact);
             DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
-            DocumentEnvelopeRecipients = new Lazy<List<EnvelopeRecipientDTO>>(GetEnvelopeRecipients);
+            EnvelopeRecipients = new Lazy<List<EnvelopeRecipient>>(GetEnvelopeRecipients);
             DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
             EquityHolder = new Lazy<EquityHolder>(GetEquityHolder);
             OptionExercise = new Lazy<OptionExercise>(GetOptionExercise);
@@ -153,7 +155,7 @@ namespace EM.BusinessLogic.Merge
 
         public MergeContext WithDocumentEnvelopeId(int? id)
         {
-            contextParams.DocumentPackageId = id;
+            contextParams.DocumentEnvelopeId = id;
             return this;
         }
 
@@ -253,6 +255,12 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
+        public MergeContext Using(IDocumentManagementRepository documentManagementRepository)
+        {
+            this.documentManagementRepository = documentManagementRepository;
+            return this;
+        }
+
         public MergeContext Using(ITokenStoreRepository TokenStoreRepository)
         {
             this.TokenStoreRepository = TokenStoreRepository;
@@ -335,13 +343,13 @@ namespace EM.BusinessLogic.Merge
             get
             {
                 if (contextParams.CompanyId.HasValue) return contextParams.CompanyId.Value;
-                if (contextParams.EquityHolderId.HasValue) return EquityHolder.Value.CompanyId;
-                if (contextParams.StockOptionId.HasValue) return StockOption.Value.CompanyId;
-                if (contextParams.RsAwardId.HasValue) return RestrictedAward.Value.CompanyId;
-                if (contextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.CompanyId;
-                if (contextParams.DocumentPackageId.HasValue) return (int)DocumentPackage.Value.CompanyId;
-                if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.CompanyId;
-                if (contextParams.CompanyContactId.HasValue) return CompanyContact.Value.CompanyId;
+                if (contextParams.EquityHolderId.HasValue && EquityHolder.IsValueCreated) return EquityHolder.Value.CompanyId;
+                if (contextParams.StockOptionId.HasValue && StockOption.IsValueCreated) return StockOption.Value.CompanyId;
+                if (contextParams.RsAwardId.HasValue && RestrictedAward.IsValueCreated) return RestrictedAward.Value.CompanyId;
+                if (contextParams.SeedCapitalIssueId.HasValue && SeedCapitalIssuance.IsValueCreated) return SeedCapitalIssuance.Value.CompanyId;
+                if (contextParams.DocumentPackageId.HasValue && DocumentPackage.IsValueCreated) return (int)DocumentPackage.Value.CompanyId;
+                if (contextParams.ExerciseId.HasValue && OptionExercise.IsValueCreated) return OptionExercise.Value.CompanyId;
+                if (contextParams.CompanyContactId.HasValue && CompanyContact.IsValueCreated) return CompanyContact.Value.CompanyId;
 
                 throw new MissingContextException("Missing context parameter", nameof(CompanyId));
             }
@@ -366,7 +374,7 @@ namespace EM.BusinessLogic.Merge
                 if (contextParams.RsAwardId.HasValue) return RestrictedAward.Value.EquityHolder.Id;
                 if (contextParams.ExerciseId.HasValue) return OptionExercise.Value.EquityHolderId;
                 if (contextParams.SeedCapitalIssueId.HasValue) return SeedCapitalIssuance.Value.EquityHolderId;
-                if (contextParams.CompanyContactId.HasValue && CompanyContact.Value.EquityHolderId.HasValue) return CompanyContact.Value.EquityHolderId.Value;
+                if (contextParams.CompanyContactId.HasValue && CompanyContact.IsValueCreated && CompanyContact.Value.EquityHolderId.HasValue) return CompanyContact.Value.EquityHolderId.Value;
 
                 throw new MissingContextException("Missing context parameter", nameof(EquityHolderId));
             }
@@ -393,23 +401,23 @@ namespace EM.BusinessLogic.Merge
         }
 
 
-        public int DocumentEnvelopeId
+        public int EnvelopeId
         {
             get
             {
                 if (contextParams.DocumentEnvelopeId.HasValue) return contextParams.DocumentEnvelopeId.Value;
 
-                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeId));
+                throw new MissingContextException("Missing context parameter", nameof(EnvelopeId));
             }
         }
 
-        public int DocumentEnvelopeRecipientId
+        public int EnvelopeRecipientId
         {
             get
             {
                 if (contextParams.DocumentEnvelopeRecipientId.HasValue) return contextParams.DocumentEnvelopeRecipientId.Value;
 
-                throw new MissingContextException("Missing context parameter", nameof(DocumentEnvelopeRecipientId));
+                throw new MissingContextException("Missing context parameter", nameof(EnvelopeRecipientId));
             }
         }
 
@@ -521,15 +529,15 @@ namespace EM.BusinessLogic.Merge
 
         private EnvelopeDetailDTO GetDocumentEnvelope()
         {
-            var entity = documentManagementService.GetEnvelopeDetail(CompanyId, DocumentEnvelopeId);
-            ThrowIfNull(entity, DocumentEnvelopeId);
+            var entity = documentManagementService.GetEnvelopeDetail(CompanyId, EnvelopeId);
+            ThrowIfNull(entity, EnvelopeId);
             return entity;
         }
 
-        private List<EnvelopeRecipientDTO> GetEnvelopeRecipients()
+        private List<EnvelopeRecipient> GetEnvelopeRecipients()
         {
-            var entity = documentManagementService.GetEnvelopeRecipients(CompanyId, DocumentEnvelopeId);
-            ThrowIfNull(entity, DocumentEnvelopeId);
+            var entity = documentManagementRepository.GetEnvelopeRecipients(EnvelopeId).ToList();
+            ThrowIfNull(entity, EnvelopeId);
             return entity;
         }
 

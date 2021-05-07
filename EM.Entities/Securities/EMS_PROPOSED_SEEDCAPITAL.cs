@@ -71,6 +71,7 @@ namespace EM.Entities.Securities
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public decimal SEQUENCENUM { get; set; }
+        public string SINGLEINTERESTRATE { get; set; }
 
         public decimal? VALUATIONCAP { get; set; }
 

@@ -118,6 +118,12 @@ namespace EM.Entities.Securities.Configurations
             Property(s => s.SEQUENCENUM)
                 .HasPrecision(38, 0);
 
+            Property(s => s.SINGLEINTERESTRATE)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsRequired()
+                .IsUnicode(false);
+
             Property(s => s.VALUATIONCAP)
                 .HasPrecision(38, 0);
 

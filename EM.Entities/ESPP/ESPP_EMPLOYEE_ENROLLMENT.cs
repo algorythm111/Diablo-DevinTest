@@ -69,5 +69,7 @@ namespace EM.Entities.ESPP
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         public virtual ESPP_OFFERING_PERIOD ESPP_OFFERING_PERIOD { get; set; }
+        [StringLength(1)]
+        public string TERMCONTRIBTREATMENT { get; set; }
     }
 }

@@ -2903,10 +2903,11 @@ namespace EM.Entities.Repositories
         /// <param name="equityHolderId">The ID of the equity holder/participant.</param>
         /// <param name="tickerSymbol"></param>
         /// <param name="totalRequestedShares">The total number of shares that the participant wants to sell.</param>
+        /// <param name="stcOrSdsRequestedShares">The effective requested shares quantity for SDS and STC exercises for the current day.</param>
         /// <returns><c>true</c> if the account has enough shares to cover the sale request; otherwise <c>false</c>.</returns>
         [Transaction]
         public virtual bool CheckAccountSharesBalance(int companyId, string accountNumber, string tickerSymbol,
-            decimal totalRequestedShares)
+            decimal totalRequestedShares, decimal stcOrSdsRequestedShares)
         {
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
@@ -2925,7 +2926,7 @@ namespace EM.Entities.Repositories
             }
 
             return response != null && response.Securities.Any() &&
-                   response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
+                   response.Securities.Sum(s => s.Quantity) + stcOrSdsRequestedShares - totalRequestedShares >= 0;
         }
 
         [Transaction]
@@ -4467,11 +4468,15 @@ namespace EM.Entities.Repositories
                     return new LotSaleReviewResult(orderRequestValidation);
                 }
 
+                var orders = _transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, DateTime.Now.Date);
+                var stcOrSdsRequestedShares = orders.Sum(o => o.RequestedShares);
+
                 var hasBalance = CheckAccountSharesBalance(
                     companyId,
                     accountNumber,
                     ticker,
-                    totalSharesToSell);
+                    totalSharesToSell,
+                    stcOrSdsRequestedShares);
                 if (!hasBalance)
                 {
                     return new LotSaleReviewResult(LOT_SALE_SHARES_BALANCE_ERR);

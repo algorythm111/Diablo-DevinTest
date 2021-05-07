@@ -298,6 +298,7 @@
     <Compile Include="Integrations\IssuerIntegrationImportFilterOptionsDTO.cs" />
     <Compile Include="Integrations\IssuerIntegrationTransferStatusDTO.cs" />
     <Compile Include="Integrations\IssuerIntegrationTransferStatusErrorDTO.cs" />
+    <Compile Include="InvestorView\InvestorFirmCompanyLinkDto.cs" />
     <Compile Include="Log\LogRequestDTO.cs" />
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
     <Compile Include="LongShares\CoverResponseDTO.cs" />

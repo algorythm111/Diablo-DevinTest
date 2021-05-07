@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.CapControls
         public double TimeBasedPIU { get; set; }
         public Dictionary<string, double> VestTrigger = new Dictionary<string, double>();
         public double PerformancePIU { get; set; }
+        public double SeedCapital { get; set; }
         public double TotalIssued { get; set; }
         public double CommonOwnership { get; set; }
         public double CommonWithConvertible { get; set; }
