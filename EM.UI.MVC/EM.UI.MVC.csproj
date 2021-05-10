@@ -395,6 +395,7 @@
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.tmpl.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.templateSetup.ts" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.templateSetup.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.modal.saveConfirmation.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.dir.documentList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.saveConfirmation.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />

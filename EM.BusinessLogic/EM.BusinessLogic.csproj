@@ -684,6 +684,7 @@
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Merge\MergeTagInfo.cs" />
     <Compile Include="Merge\TagGroup.cs" />
+    <Compile Include="Merge\Tags\SigningSessionLinkTag.cs" />
     <Compile Include="Merge\ToWordsConverter.cs" />
     <Compile Include="Merge\MergeException.cs" />
     <Compile Include="Merge\MergeToken.cs" />
@@ -731,7 +732,6 @@
     <Compile Include="Merge\Tags\TransferAgentAccountNumberTag.cs" />
     <Compile Include="Merge\Tags\TitleTag.cs" />
     <Compile Include="Merge\Tags\BranchTag.cs" />
-    <Compile Include="Merge\Tags\DummyTag.cs" />
     <Compile Include="Merge\Tags\AddressLineTag.cs" />
     <Compile Include="Merge\Tags\AddressTag.cs" />
     <Compile Include="Merge\Tags\CopyrightYearTag.cs" />

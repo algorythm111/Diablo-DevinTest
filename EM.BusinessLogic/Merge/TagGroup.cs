@@ -7,8 +7,8 @@ namespace EM.BusinessLogic.Merge
         [Description("Grant")]
         Award,
 
-        [Description("Document Package")]
-        DocumentPackage,
+        [Description("Document Management")]
+        DocumentManagement,
 
         [Description("Company")]
         Company,

@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Merge.Tags
         public RecipientRoleTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        public override TagGroup TagGroup => TagGroup.DocumentPackage;
+        public override TagGroup TagGroup => TagGroup.DocumentManagement;
 
         protected override string GetValue(params string[] parameters)
         {

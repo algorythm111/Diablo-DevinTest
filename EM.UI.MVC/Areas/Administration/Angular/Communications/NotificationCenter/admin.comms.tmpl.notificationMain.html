@@ -17,11 +17,11 @@
                 <li role="presentation" ng-if="ctrl.isNotificationStatusEnabled">
                     <a role="tab" ui-sref="NotificationCenter.NotificationStatus" ui-sref-active="tab-title-active">Notification Status</a>
                 </li>
-                <li role="presentation" ng-if="ctrl.isNotificationTemplateEnabled">
+                <li role="presentation" ng-if="ctrl.isNotificationTemplateEnabled && false">
                     <a role="tab" ui-sref="NotificationCenter.AutomatedNotifications" ui-sref-active="tab-title-active">Notification Template Setup</a>
                 </li>
                 <li role="presentation" ng-if="ctrl.isNotificationTemplateEnabled">
-                    <a role="tab" ui-sref="NotificationCenter.TemplateSetup" ui-sref-active="tab-title-active">Notification Template Setup 2</a>
+                    <a role="tab" ui-sref="NotificationCenter.TemplateSetup" ui-sref-active="tab-title-active">Notification Template Setup</a>
                 </li>
             </ul>
         </div>

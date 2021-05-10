@@ -844,12 +844,12 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("notificationcenter/template/{id:int}/tags")]
+        [Route("notificationcenter/template/tags")]
         [ResponseType(typeof(List<MergeTagInfoDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationTemplateTags()
         {
-            var result = _mergeService.GetMergeTagInfos();
+            var result = _mergeService.GetMergeTagInfos(SessionVars.CompanyID);
             var dto = Mapper.Map<List<MergeTagInfoDTO>>(result);
             var response = Request.CreateResponseMessage(dto);
             return response;
@@ -860,12 +860,15 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPut]
-        [Route("notificationcenter/template/{id:int}")]
+        [Route("notificationcenter/template")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateNotificationTemplate()
+        public HttpResponseMessage UpdateNotificationTemplate(NotificationTemplateDTO model)
         {
-            throw new NotImplementedException();
+            var notificationTemplate = Mapper.Map<NotificationTemplate>(model);
+            var result = _communicationRepository.UpdateNotificationTemplate(notificationTemplate, SessionVars.CompanyID, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
         }
     }
 }

@@ -152,6 +152,7 @@
     <Compile Include="FromDTO\Communications\FromDocumentLinkDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromGrantPackageResponseDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromNotificationDTOProfile.cs" />
+    <Compile Include="FromDTO\Communications\FromNotificationTemplateDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromNotificationPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />

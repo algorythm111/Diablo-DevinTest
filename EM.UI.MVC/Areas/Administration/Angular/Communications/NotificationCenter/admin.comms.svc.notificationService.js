@@ -134,8 +134,13 @@
             return promise;
         }
 
-        me.getNotificationTemplateTags = function (id) {
-            var promise = notificationGatewayService.getNotificationTemplateTags(id);
+        me.updateNotificationTemplate = function (notificationTemplate) {
+            var promise = notificationGatewayService.updateNotificationTemplate(notificationTemplate);
+            return promise;
+        }
+
+        me.getNotificationTemplateTags = function () {
+            var promise = notificationGatewayService.getNotificationTemplateTags();
             return promise;
         }
     }

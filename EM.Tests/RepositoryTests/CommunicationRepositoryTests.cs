@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Notifications.Enums;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -281,14 +283,21 @@ namespace EM.Tests.RepositoryTests
 
 
 
-        [Fact]
+        [Theory]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetNotificationTemplates()
+        [InlineData(157670, "Production QA Automation Document Management", NotificationGroupCode.DocumentManagementFeature)]
+        [InlineData(152943, "QA-TDA BOOMI QA TEST", NotificationGroupCode.OnBoarding, NotificationGroupCode.OnBoardingFeature)]
+        [InlineData(108791, "QA-Test 2", NotificationGroupCode.OnBoarding, NotificationGroupCode.OnBoardingFeature, NotificationGroupCode.PreClearanceFeature)]
+        public void GetNotificationTemplates(int companyId, string companyName, params NotificationGroupCode[] codes)
         {
-            //var companyId = 157670; // 157670 - Production QA Automation Document Management
-            var companyId = 152943; // 152943 - QA-TDA BOOMI QA TEST
-            var r = CommunicationRepository.GetNotificationTemplates(companyId);
-            Assert.NotEmpty(r);
+            var templates = CommunicationRepository.GetNotificationTemplates(companyId);
+            Assert.NotEmpty(templates);
+
+            foreach (var template in templates)
+            {
+                // Assert.NotEmpty(template.Groups);
+                Assert.Subset(new HashSet<NotificationGroupCode>(codes), new HashSet<NotificationGroupCode>(template.Groups));
+            }
         }
     }
 }

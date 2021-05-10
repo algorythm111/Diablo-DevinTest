@@ -98,5 +98,31 @@ namespace EM.BusinessLogic.Merge
 
             return result;
         }
+
+        public IList<MergeTagInfo> GetPartnerMergeTagInfos(int partnerId)
+        {
+            var tag = new PartnerTag(null);
+            var dic = partnerIntegrationRepository.GetPartnerDictionary(partnerId);
+
+            var result = dic
+                .Select(x => new MergeTagInfo(tag.TagGroup, tag.Keys.Select(k => $"{k}:{x.Key}")))
+                .ToList();
+
+            return result;
+        }
+
+        public IList<MergeTagInfo> GetMergeTagInfos(int companyId)
+        {
+            var infos = GetMergeTagInfos()
+                .Where(x => x.Group != TagGroup.Partner)
+                .ToList();
+
+            var partnerIds = partnerIntegrationRepository.GetCompanyPartnerIds(companyId);
+            var partnerInfos = partnerIds.SelectMany(x => GetPartnerMergeTagInfos(x));
+            infos.AddRange(partnerInfos);
+
+            var result = infos.OrderBy(x => x.Group.GetDescription()).ToList();
+            return result;
+        }
     }
 }

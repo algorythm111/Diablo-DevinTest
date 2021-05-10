@@ -1002,6 +1002,7 @@ namespace EM.Services.Mappings
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
+                config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
                 

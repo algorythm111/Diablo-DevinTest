@@ -158,7 +158,7 @@ namespace EM.BusinessLogic.Services
                     .Overriding(typeof(FirstNameTag), entity.FirstName)
                     .Overriding(typeof(LastNameTag), entity.LastName)
                     .Overriding(typeof(PhoneTag), entity.Phone)
-                    .UsingCustomTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
+                    .Overriding(typeof(SigningSessionLinkTag), entity.SigningSessionLink);
 
                 var merge = new Merger(mergeContext);
 

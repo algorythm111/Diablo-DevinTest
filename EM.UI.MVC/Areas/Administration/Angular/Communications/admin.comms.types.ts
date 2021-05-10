@@ -16,6 +16,7 @@ declare namespace admin.comms {
         groups: NotificationGroup[];
         id: number;
         isEnabled: boolean;
+        isSystem: boolean;
         name: string;
         subject: string;
     }
@@ -31,7 +32,7 @@ declare namespace admin.comms {
     /** EM.BusinessLogic.Merge.TagGroup */
     const enum TagGroup {
         Award = "Grant",
-        DocumentPackage = "Document Package",
+        DocumentManagement = "Document Management",
         Company = "Company",
         EquityHolder = "Participant",
         Miscellaneous = "Miscellaneous",

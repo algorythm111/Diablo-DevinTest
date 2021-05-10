@@ -115,8 +115,14 @@
             return promise;
         }
 
-        me.getNotificationTemplateTags = function (id) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/template/:id/tags', { id: id });
+        me.updateNotificationTemplate = function (notificationTemplate) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/template');
+            var promise = resource.update(notificationTemplate).$promise;
+            return promise;
+        }
+
+        me.getNotificationTemplateTags = function () {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/template/tags');
             var promise = resource.query().$promise;
             return promise;
         }

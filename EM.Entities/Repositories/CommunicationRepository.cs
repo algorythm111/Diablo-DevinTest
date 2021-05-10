@@ -1699,29 +1699,75 @@ namespace EM.Entities.Repositories
 
         public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
         {
+            var features = GetEnabledFeatures(companyId);
+            var featureIds = features.Select(x => (decimal?)x.Feature.Id).ToList();
+            var partnerIds = features.Where(x => x.PartnerIds != null).SelectMany(x => x.PartnerIds).ToList();
+
             var notificationGroupSelector = GetNotificationGroupSelector();
 
             var query = context.NOTIFICATION_TYPE_TEMPLATES.AsExpandable()
+                .Where(x => x.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS.Any(g => featureIds.Contains(g.NOTIFICATION_GROUP.ENTITYID))
+                      || context.PARTINT_NOTIFICATIONS.Any(p => p.TYPETEMPLATEID == x.TYPETEMPLATEID && partnerIds.Contains((int)p.PARTNERID)))
                 .LeftJoin(
                     context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId),
                     x => x.TYPETEMPLATEID,
                     x => x.TYPETEMPLATEID,
-                    (NOTIFICATION_TYPE_TEMPLATE, NOTIFICATION_AUTOMATION) => new { NOTIFICATION_TYPE_TEMPLATE, NOTIFICATION_AUTOMATION })
+                    (ntt, na) => new { ntt, na })
                 .Select(x => new NotificationTemplate()
                 {
-                    IsEnabled = x.NOTIFICATION_AUTOMATION.ENABLED.ToUpper().Equals("Y"),
-                    Id = (int)x.NOTIFICATION_TYPE_TEMPLATE.TYPETEMPLATEID,
-                    Subject = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                    Body = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
-                    TemplateCode = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-                    Name = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
-                    Description = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.DESCRIPTION,
-                    Groups = x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                    IsEnabled = "Y".Equals(x.na.ENABLED, StringComparison.InvariantCultureIgnoreCase),
+                    IsSystem = "Y".Equals(x.ntt.NOTIFICATION_TYPE.SYSTEMTYPE, StringComparison.InvariantCultureIgnoreCase),
+                    Id = (int)x.ntt.TYPETEMPLATEID,
+                    Subject = x.ntt.NOTIFICATION_TEMPLATE.SUBJECT,
+                    Body = x.ntt.NOTIFICATION_TEMPLATE.BODY,
+                    TemplateCode = x.ntt.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                    Name = x.ntt.NOTIFICATION_TYPE.NAME,
+                    Description = x.ntt.NOTIFICATION_TYPE.DESCRIPTION,
+                    Groups = x.ntt.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
                         .Select(g => notificationGroupSelector.Invoke(g.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE))
                         .ToList()
                 });
 
-            return query.ToList();
+            var result = query.ToList();
+            return result;
+        }
+
+        public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
+        {
+            int id = 0;
+            string enabled = bo.IsEnabled ? "Y" : "N";
+            NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+                .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
+
+            if (entity != null)
+            {
+                entity.ENABLED = enabled;
+            }
+            else
+            {
+                id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+                context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+                {
+                    NOTIFICATIONAUTOMATIONID = id,
+                    COMPANYID = companyId,
+                    ENABLED = enabled,
+                    TYPETEMPLATEID = bo.Id,
+                });
+            }
+
+            var result = new SaveResult();
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+                result.CreatedIds.Add(id);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
+                result.Errors.Add("Unable to update notification template.");
+            }
+
+            return result;
         }
 
         /// <summary>

@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Communications
     {
         public string TemplateCode { get; set; }
         public bool IsEnabled { get; set; }
+        public bool IsSystem { get; set; }
         public string Body { get; set; }
         public string Description { get; set; }
         public string Name { get; set; }
