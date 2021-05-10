@@ -46,4 +46,8 @@
 		errors: { errorMessage: string, propertyName: string }[];
 		isValid: boolean;
 	}
+
+	export interface ICustomModalTemplateProvider {
+		template: string;
+    }
 }

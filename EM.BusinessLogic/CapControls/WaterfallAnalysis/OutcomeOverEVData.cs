@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				wiCalc.RunCalc((int)scenario.ScenarioID, adjustments, exericses, outcomes, scenario);
 				if (calcPersonalOutcome)
 				{
-					pd = new PersonalOutcomeData(prms.ClientID.Value, ClientData);
+					pd = new PersonalOutcomeData(prms.ClientID.Value, ClientData, prms.ScenarioID);
 					pd.FromWICalc(wiCalc, investors, showControl, cp);
 				}
 

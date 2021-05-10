@@ -34,15 +34,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate);
-        PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll=false, List<string> investor=null, string incProfitInterest = "Y");
+        PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y");
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
          string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);
-        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest, bool summary);
+        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest, string incSeedCapital, bool summary);
         OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId);
         OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate);
         OutcomeScenarioReportResult GetOutcomeScenarioReport_HardcodedData();
         List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, string[] securityIds, string[] equityHolderIds, bool showProceeds, int numberOfNodes);
-        DataSet ReturnCompanyData(int companyId, string tableNames);
+        DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport);
     }
 }

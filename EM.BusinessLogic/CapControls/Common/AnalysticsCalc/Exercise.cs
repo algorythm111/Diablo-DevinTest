@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public decimal ExPrevious { get; set; }
         public Guid UniqueID { get; set; }
         public decimal CostBasis { get; set; }
+        public bool IsAPFApplied { get; set; }
         public Exercise()
         {
             Include = false;
@@ -42,7 +43,7 @@ namespace EM.BusinessLogic.CapControls.Common
                             decimal conShares, decimal conConverted, decimal conUnconverted,
                             string convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
                             DateTime issueDate, int investorID, string securitySeriesID, string seriesName, string id,
-                            decimal issued, decimal exPrev)
+                            decimal issued, decimal exPrev, bool isAPFApplied)
         {
             Include = false;
             Price = curPrice;
@@ -55,6 +56,7 @@ namespace EM.BusinessLogic.CapControls.Common
             ConvertsInto = convertsInto;
             ConvertsToCommon = convertsCommon;
             ExPrevious = exPrev;
+            IsAPFApplied = isAPFApplied;
 
             if (ConvertsInto == null)
                 ConvertsToCommon = true;

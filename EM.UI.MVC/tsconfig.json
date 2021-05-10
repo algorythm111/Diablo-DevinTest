@@ -14,6 +14,9 @@
     "target": "es5",
     "typeRoots": [ "Content/node_modules/@types" ]
   },
+  "exclude": [
+    "./Content/node_modules"
+  ],
   "include": [
     "Areas/**/*",
     "Scripts/**/*"

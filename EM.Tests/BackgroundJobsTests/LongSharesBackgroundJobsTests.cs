@@ -37,6 +37,14 @@ namespace EM.Tests.BackgroundJobsTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
+        public void QueueBatchedLotsForProcessing()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            LongSharesBackgroundJobs.QueueBatchedLotsForProcessing();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ProcessQueuedLotTransactions()
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;

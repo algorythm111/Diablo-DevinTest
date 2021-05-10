@@ -58,6 +58,9 @@ namespace EM.Entities.ESPP.Configurations
                 Property(e => e.WITHDRAW)
                 .IsFixedLength()
                 .IsUnicode(false);
+                
+                Property(e => e.PAYROLLELECTIONID)
+                    .HasPrecision(38, 0);
         }
     }
 }

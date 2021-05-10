@@ -208,6 +208,7 @@ namespace EM.Services
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.QueueBatchedLotsForProcessing(), "45 12 * * *"); // every day at 12:45 PM UTC or 5:45 AM PDT/PST
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
@@ -568,6 +569,13 @@ namespace EM.Services
             collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
             collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
+
+            #region Investor View
+
+            collection.AddScoped<IFeature, InvestorLinkingFeature>();
+            collection.AddScoped<IInvestorFirmsRepository, InvestorFirmsRepository>();
+
+            #endregion
 
             return collection.BuildServiceProvider(true);
         }

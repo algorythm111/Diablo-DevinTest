@@ -245,6 +245,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
@@ -272,12 +273,16 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.ctrl.performanceTrueUpMain.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.details.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.header.ctrl.js
+
 
 # Status page TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
@@ -340,6 +345,7 @@ serilog.local.json
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/listpage.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/trustHtmlFilter.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
@@ -369,3 +375,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
 /EM.Tests/Files/MergeTags-merged.docx
+
+# Settings - Investor Firms
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js

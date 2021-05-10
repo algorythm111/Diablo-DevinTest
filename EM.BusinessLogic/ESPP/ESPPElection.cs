@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.ESPP
 {
     public class ESPPElection : BaseEntity
     {
+        public int? ElectionId { get; set; }
         public decimal? EnrollmentNumber { get; set; }
         public int EquityHolderId { get; set; }
         //public DateTime TerminationDate { get; set; }

@@ -224,23 +224,6 @@
         }
 
         /**
-         * Handles the change event for the new Interest Rate Schedule data.
-         */
-        vm.onNewInterestRateScheduleChange = function () {
-            var newInterestRateSchedule = {
-                startDate: this.$scope.newInterestRateScheduleForm["capital.startDate"].$$rawModelValue,
-                expirationDate: this.$scope.newInterestRateScheduleForm["capital.expirationDate"].$$rawModelValue,
-                interestRate: this.$scope.newInterestRateScheduleForm["capital.interestRate"].$$rawModelValue,
-                securityId: -1
-            }
-            if (angular.isDefined(vm.securitiesService.seedCapital.id)) {
-                newInterestRateSchedule.securityId = vm.securitiesService.seedCapital.id;
-            }
-
-            vm.validateNewInterestRateSchedule(newInterestRateSchedule);
-        }
-
-        /**
          * Validates the specified new variable interest rate against the current collection
          * of variable interest rates checking for things such as duplicates and overlap.
          * @param {VariableInterestRate} newRate The vairable interest rate object to validate.

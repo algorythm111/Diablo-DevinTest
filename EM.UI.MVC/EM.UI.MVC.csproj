@@ -413,12 +413,21 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.apf.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.settingsPerfSettings.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.ctrl.linkslist.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.route.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.svc.firmsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.svc.firmsService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\InvestorFirms\types.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.ts" />
@@ -435,6 +444,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.longshares.batch.notification.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.rsDocuments.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
+    <Content Include="Areas\Settings\Angular\InvestorFirms\settings.investorfirms.tmpl.linkslist.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.seedcapital.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
@@ -1420,7 +1430,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.gateway.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.service.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.validation.svc.js" />
@@ -1428,7 +1437,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapitalSvc.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.confirm.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.tmpl.html" />
@@ -1749,13 +1757,17 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\decorators\bind.decorator.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.gatewaySvc.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\global.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.customModalTemplateProvider.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />
@@ -1985,7 +1997,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.svc.companyGateway.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.configpptportal.html" />
@@ -3211,6 +3223,7 @@
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
     <Content Include="Content\Styles\overlap.scss" />
+    <Content Include="Areas\Settings\Views\InvestorFirms\Index.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3364,7 +3377,6 @@
     <Content Include="Content\legacy.scss" />
     <Content Include="Content\LegacyStyles\_bootstrapvariables-legacy.scss" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.scss" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.svc.gatewaySvc.js" />
     <Content Include="Content\Fonts\FontAwesome.otf" />
     <Content Include="Content\Fonts\fontawesome-webfont.woff2" />
     <Content Include="Content\Fonts\fontawesome-webfont.woff" />
@@ -3480,6 +3492,7 @@
     <Compile Include="Areas\Settings\Controllers\ESPPParticipantPortalController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />
+    <Compile Include="Areas\Settings\Controllers\InvestorFirmsController.cs" />
     <Compile Include="Areas\Settings\Controllers\UtilitiesController.cs" />
     <Compile Include="Areas\Settings\Controllers\SecurityController.cs" />
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />

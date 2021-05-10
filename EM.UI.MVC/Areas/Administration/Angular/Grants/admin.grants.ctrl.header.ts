@@ -3,10 +3,11 @@
 
     ctrlFn.$inject = [
         "grantValidationService", "grantService", "uiAlertsService", "$confirm", "$scope", "$state", "$q",
-        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout"
+        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout",
+        "customModalTemplateProvider"
     ];
     function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
-        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout) {
+        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         uiAlertsService.clearAlerts();
 
         var me = this;
@@ -478,9 +479,9 @@
             if (willCreateLots) {
                 // Display a confirmation message to create lot for new RS release event.
                 $confirm({
-                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
-                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s).` },
-                    { size: "sm" })
+                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> \
+                           <em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s).</em>` },
+                    { size: "sm", template: customModalTemplateProvider.template })
                     .then(function () {
                         me.processSelectedEventsForRS();
                     });
@@ -718,9 +719,9 @@
             if (willCreateLots) {
                 // Display a confirmation message to create lot for new perf.
                 $confirm({
-                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participant's accounts. ${String.fromCharCode(10)} \
-                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s).` },
-                    { size: "sm" })
+                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participant's accounts. <br /><br /> \
+                           <em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s).</em>` },
+                    { size: "sm", template: customModalTemplateProvider.template })
                     .then(function () {
                         processPerfEvents();
                     });

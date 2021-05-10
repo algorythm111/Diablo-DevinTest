@@ -663,7 +663,15 @@ namespace EM.UI.MVC.Controllers
                 Controller = "DashboardEditor",
                 Action = "Index"
             };
-
+            var investorFirms = new NavigationLinkViewModel
+            {
+                Action = "Index",
+                Area = "Settings",
+                Caption = "INVESTOR FIRMS",
+                Controller = "InvestorFirms",
+                IsVisible = whiteList.Contains("SETTINGS.INVESTORFIRMS"),
+                SortOrder = 11
+            };
 
             settings.SubLinks.Add(company);
             settings.SubLinks.Add(esppPlans);
@@ -676,7 +684,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(accounting);
             settings.SubLinks.Add(utilities);
             settings.SubLinks.Add(dashboardEditor);
-
+            settings.SubLinks.Add(investorFirms);
 
             model.NavigationLinks.Add(dashboard);
             model.NavigationLinks.Add(DeveloperOperatons);

@@ -173,6 +173,7 @@ namespace EM.Entities.Repositories
                     election.EnrollmentId = electionEntity.ENROLLMENTID.ToInt();
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.OfferingPeriodId = entity.OfferingPeriodId.ToInt();
+                    election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;

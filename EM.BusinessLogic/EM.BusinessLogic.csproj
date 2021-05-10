@@ -662,6 +662,7 @@
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
+    <Compile Include="Features\InvestorLinkingFeature.cs" />
     <Compile Include="Features\NotificationFeature.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
@@ -678,6 +679,8 @@
     <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
+    <Compile Include="InvestorView\Enums\LinkStatusType.cs" />
+    <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Merge\ToWordsConverter.cs" />
     <Compile Include="Merge\MergeException.cs" />
@@ -1742,6 +1745,7 @@
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <Compile Include="Interfaces\Persistence\IInvestorFirmsRepository.cs" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>

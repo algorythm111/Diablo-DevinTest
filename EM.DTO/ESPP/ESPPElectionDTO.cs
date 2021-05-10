@@ -5,6 +5,7 @@ namespace EM.DTO.ESPP
 {
     public class ESPPElectionDTO
     {
+        public int? ElectionId { get; set; }
         public decimal? EnrollmentNumber { get; set; }
         public int EquityHolderId { get; set; }
         public DateTime ElectionDate { get; set; }

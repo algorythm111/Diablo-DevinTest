@@ -68,7 +68,10 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .Include("~/Areas/Settings/Angular/Company/settings.company.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Company", "*.js", true)
-                );
+
+                .Include("~/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/InvestorFirms", "*.js", true)
+            );
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Settings/css")
