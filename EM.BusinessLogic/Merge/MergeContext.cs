@@ -185,11 +185,8 @@ namespace EM.BusinessLogic.Merge
         /// <returns></returns>
         public MergeContext Overriding<T>(string value) where T : StringTag
         {
-            var stringTag = (StringTag)Activator.CreateInstance(typeof(T), new object[] { null });
-            stringTag.Override(value);
-
-            contextParams.MergeTags.Add(stringTag);
-
+            var tag = new OverrideTag<T>(value);
+            contextParams.MergeTags.Add(tag);
             return this;
         }
 

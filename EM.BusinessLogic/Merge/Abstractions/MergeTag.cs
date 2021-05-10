@@ -9,18 +9,16 @@ namespace EM.BusinessLogic.Merge.Abstractions
         public virtual bool Indexed { get; } = false;
 
         protected MergeContext Context { get; private set; }
-        protected TagValue OverrideValue { get; set; }
-
-        private readonly List<string> keys = new List<string>();
+        public List<string> Keys { get; private set; } = new List<string>();
 
         public MergeTag(MergeContext mergeContext, params string[] keys)
         {
             this.Context = mergeContext;
 
-            this.keys.AddRange(keys);
-            if (!this.keys.Any())
+            this.Keys.AddRange(keys);
+            if (!this.Keys.Any())
             {
-                this.keys.Add(GetKeyFromClassName());
+                this.Keys.Add(GetKeyFromClassName());
             }
         }
 
@@ -35,7 +33,7 @@ namespace EM.BusinessLogic.Merge.Abstractions
 
         public bool MatchesKey(string key)
         {
-            return keys.Contains(key, StringComparer.OrdinalIgnoreCase);
+            return Keys.Contains(key, StringComparer.OrdinalIgnoreCase);
         }
 
         private string GetKeyFromClassName()

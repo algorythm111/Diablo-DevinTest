@@ -11,11 +11,6 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override TagValue Resolve(params string[] parameters)
         {
-            if (OverrideValue != null)
-            {
-                return OverrideValue;
-            }
-
             return GetValue(parameters);
         }
 

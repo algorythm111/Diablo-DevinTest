@@ -11,11 +11,6 @@ namespace EM.BusinessLogic.Merge.Abstractions
 
         public override TagValue Resolve(params string[] parameters)
         {
-            if (OverrideValue != null)
-            {
-                return OverrideValue;
-            }
-
             var dateTime = GetValue(parameters);
 
             if (dateTime.HasValue)

@@ -9,11 +9,6 @@
 
         public override TagValue Resolve(params string[] parameters)
         {
-            if (OverrideValue != null)
-            {
-                return OverrideValue;
-            }
-
             var value = GetValue(parameters);
 
             if (value.HasValue)

@@ -678,6 +678,7 @@
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Merge\Abstractions\OverrideTag.cs" />
     <Compile Include="Merge\Exceptions\TagArgumentException.cs" />
     <Compile Include="Merge\Formatters.cs" />
     <Compile Include="Merge\Tags\CompanyLogoEmbeddedTag.cs" />
