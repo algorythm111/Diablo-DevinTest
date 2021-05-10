@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class DisplayNameTag : MergeTag
+    public class DisplayNameTag : StringTag
     {
         public DisplayNameTag(MergeContext mergeContext)
             : base(mergeContext, "DisplayName", "FullName") { }

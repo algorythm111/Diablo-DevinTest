@@ -1,13 +1,16 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class ExerciseDateTag : MergeTag
+    public class ExerciseDateTag : DateTag
     {
         public ExerciseDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            return Format(Context.OptionExercise.Value.ExerciseDate);
+            return Context.OptionExercise.Value.ExerciseDate;
         }
     }
 }

@@ -1,9 +1,10 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AnnualSumSegsTag : MergeTag
+    public class AnnualSumSegsTag : StringTag
     {
         public AnnualSumSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }

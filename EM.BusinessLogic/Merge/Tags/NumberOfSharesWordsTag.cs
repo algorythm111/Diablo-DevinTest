@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class NumberOfSharesWordsTag : MergeTag
+    public class NumberOfSharesWordsTag : StringTag
     {
         private readonly NumberOfSharesTag numberOfSharesTag;
 
@@ -13,7 +15,7 @@
         protected override string GetValue(params string[] parameters)
         {
             decimal value = numberOfSharesTag.GetSharesIssued();
-            return new ToWordsConverter().Convert(value);
+            return Formatters.ConvertToWords(value);
         }
     }
 }

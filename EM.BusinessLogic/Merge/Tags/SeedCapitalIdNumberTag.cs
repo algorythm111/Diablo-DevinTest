@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SeedCapitalIdNumberTag : MergeTag
+    public class SeedCapitalIdNumberTag : StringTag
     {
         public SeedCapitalIdNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }

@@ -1,9 +1,10 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 using System.Globalization;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CopyrightYearTag : MergeTag
+    public class CopyrightYearTag : StringTag
     {
         public CopyrightYearTag(MergeContext mergeContext)
             : base(mergeContext, "CopyrightYear", "CurrentYear") { }

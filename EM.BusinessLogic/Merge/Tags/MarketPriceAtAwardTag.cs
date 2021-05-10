@@ -1,8 +1,9 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using EM.BusinessLogic.Awards;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MarketPriceAtAwardTag : MergeTag
+    public class MarketPriceAtAwardTag : CurrencyTag
     {
         public MarketPriceAtAwardTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -24,16 +25,9 @@ namespace EM.BusinessLogic.Merge.Tags
             return null;
         }
 
-        protected override string GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            var marketPriceAtAward = GetMarketPriceAtAward();
-
-            if (marketPriceAtAward.HasValue)
-            {
-                return FormatCurrency(marketPriceAtAward.Value);
-            }
-
-            return null;
+            return GetMarketPriceAtAward();
         }
     }
 }

@@ -1,14 +1,16 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class DateOfBirthTag : MergeTag
+    public class DateOfBirthTag : DateTag
     {
         public DateOfBirthTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            var date = Context.EquityHolder.Value.DateOfBirth;
-            return Format(date);
+            return Context.EquityHolder.Value.DateOfBirth;
         }
     }
 }

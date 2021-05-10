@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Exceptions;
+using System;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
@@ -20,8 +21,10 @@ namespace EM.BusinessLogic.Merge.Tags
                 Context.TokenStoreRepository.RelateToken(queueId, token.Id);
                 return token.TokenValue;
             }
-
-            return null;
+            else
+            {
+                throw new TagArgumentException("Invalid parameters", parameters);
+            }
         }
     }
 }

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class DummyTag : MergeTag
+    public class DummyTag : StringTag
     {
         private readonly string value;
 

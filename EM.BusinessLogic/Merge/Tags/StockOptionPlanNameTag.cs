@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class StockOptionPlanNameTag : MergeTag
+    public class StockOptionPlanNameTag : StringTag
     {
         public StockOptionPlanNameTag(MergeContext mergeContext)
             : base(mergeContext, "StockOptionPlanName", "PlanName") { }

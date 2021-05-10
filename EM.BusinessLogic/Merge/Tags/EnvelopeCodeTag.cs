@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class EnvelopeCodeTag : MergeTag
+    public class EnvelopeCodeTag : StringTag
     {
         public EnvelopeCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }

@@ -1,8 +1,9 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class WorkAddressLineTag : MergeTag
+    public class WorkAddressLineTag : StringTag
     {
         public WorkAddressLineTag(MergeContext mergeContext)
             : base(mergeContext, "WorkAddressLine", "WorkAddr") { }

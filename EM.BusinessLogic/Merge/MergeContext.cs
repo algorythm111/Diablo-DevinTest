@@ -5,7 +5,8 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Merge.Abstractions;
+using EM.BusinessLogic.Merge.Exceptions;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.SeedCapital;
@@ -178,26 +179,14 @@ namespace EM.BusinessLogic.Merge
         }
 
         /// <summary>
-        /// Overrides the value of given tag.
+        /// Overrides the value of a given <see cref="StringTag"/>.
         /// </summary>
-        /// <param name="tagType"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public MergeContext Overriding(Type tagType, string value)
+        public MergeContext Overriding<T>(string value) where T : StringTag
         {
-            if (!tagType.IsSubclassOf(typeof(MergeTag)))
-            {
-                throw new ArgumentException($"{tagType} does not derive from {nameof(MergeTag)}", nameof(tagType));
-            }
-
-            if (value != null)
-            {
-                var mergeTag = (MergeTag)Activator.CreateInstance(tagType, new object[] { null });
-                mergeTag.OverrideValue = value;
-
-                contextParams.MergeTags.Add(mergeTag);
-            }
-
+            var tag = new OverrideTag<T>(value);
+            contextParams.MergeTags.Add(tag);
             return this;
         }
 
