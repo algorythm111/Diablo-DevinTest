@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Merge.Abstractions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FirstNameTag : MergeTag
+    public class FirstNameTag : StringTag
     {
         public FirstNameTag(MergeContext mergeContext)
             : base(mergeContext) { }

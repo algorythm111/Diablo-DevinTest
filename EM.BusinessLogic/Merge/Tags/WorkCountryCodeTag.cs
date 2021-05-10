@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class WorkCountryCodeTag : MergeTag
+    public class WorkCountryCodeTag : StringTag
     {
         public WorkCountryCodeTag(MergeContext mergeContext)
             : base(mergeContext, "WorkCountryCode") { }

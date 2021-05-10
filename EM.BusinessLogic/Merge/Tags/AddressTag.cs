@@ -1,10 +1,11 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AddressTag : MergeTag
+    public class AddressTag : StringTag
     {
         public AddressTag(MergeContext mergeContext)
             : base(mergeContext) { }

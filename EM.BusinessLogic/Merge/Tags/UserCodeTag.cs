@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Merge.Abstractions;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class UserCodeTag : MergeTag
+    public class UserCodeTag : StringTag
     {
         public UserCodeTag(MergeContext mergeContext)
             : base(mergeContext) { }

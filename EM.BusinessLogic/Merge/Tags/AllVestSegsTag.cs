@@ -1,10 +1,11 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AllVestSegsTag : MergeTag
+    public class AllVestSegsTag : StringTag
     {
         public AllVestSegsTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -17,8 +18,10 @@ namespace EM.BusinessLogic.Merge.Tags
                 .OrderByDescending(x => x.VestingStart)
                 .FirstOrDefault(x => x.VestingStart <= DateTime.Now);
 
+            var dateFormat = Context.Company.Value?.DateFormat;
+
             var lines = vestingSchedule?.VestingSegments
-                .Select(x => $"{Format(x.VestDate)}\t{FormatNumber(x.Shares)}");
+                .Select(x => $"{Formatters.FormatDate(x.VestDate, dateFormat)}\t{Formatters.FormatNumber(x.Shares)}");
 
             if (lines != null)
             {

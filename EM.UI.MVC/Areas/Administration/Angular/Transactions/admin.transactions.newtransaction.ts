@@ -1,9 +1,9 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider"];
 
-    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm) {
+    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         const vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
@@ -213,8 +213,8 @@
                 const isCash = vm.exercise && vm.exercise.awardPaymentMethod === "Cash/Check" && vm.exercise.taxPaymentMethod === "Cash/Check";
                 const willCreateLot = exerStatus === "settled" || (exerStatus === "transacted" && !isWhtc && !isCash);
                 if (vm.canCreateLot && willCreateLot) {
-                    confirmMessages.push(`Share lots will be created and will be sent to the broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
-                           Warning: The allocation request cannot be reversed, Continue?`);
+                    confirmMessages.push(`Share lots will be created and will be sent to the broker for allocation to participants' accounts. <br /><br /> \
+                           <em><strong>Warning:</strong> The allocation request cannot be reversed, Continue?</em>`);
                 }
 
                 if (vm.exercise &&
@@ -225,7 +225,7 @@
                 }
 
                 if (confirmMessages.length > 0) {
-                    $confirm({ text: confirmMessages.join(" ") }, { size: "sm" })
+                    $confirm({ text: confirmMessages.join(" ") }, { size: "sm", template: customModalTemplateProvider.template })
                         .then(function () {
                             vm.saveExercise();
                         });

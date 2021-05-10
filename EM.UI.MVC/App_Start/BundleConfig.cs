@@ -82,6 +82,12 @@ namespace EM.UI.MVC
                 .IncludeDirectory("~/Areas/Globals", "*.js")
             );
 
+            // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
+            bundles.Add(new Bundle("~/bundles/phone")
+                .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
+                .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
+            );
+
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
                 .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
@@ -153,6 +159,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
+                .Include("~/Content/node_modules/intl-tel-input/build/css/intlTelInput.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

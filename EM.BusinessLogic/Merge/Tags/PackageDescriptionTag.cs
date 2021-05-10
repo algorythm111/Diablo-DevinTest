@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class PackageDescriptionTag : MergeTag
+    public class PackageDescriptionTag : StringTag
     {
         public PackageDescriptionTag(MergeContext mergeContext)
             : base(mergeContext) { }

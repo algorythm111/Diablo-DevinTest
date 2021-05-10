@@ -1,8 +1,9 @@
-﻿using EM.Utilities.Extensions;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantActionSetupTag : MergeTag
+    public class GrantActionSetupTag : StringTag
     {
         public GrantActionSetupTag(MergeContext mergeContext)
             : base(mergeContext) { }

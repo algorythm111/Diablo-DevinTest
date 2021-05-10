@@ -1,15 +1,17 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class VestingStartDateTag : MergeTag
+    public class VestingStartDateTag : DateTag
     {
-        public VestingStartDateTag(MergeContext mergeContext)
-            : base(mergeContext) { }
+        public VestingStartDateTag(MergeContext mergeContext) : base(mergeContext) { }
 
         public override TagGroup TagGroup => TagGroup.Award;
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            return Format(Context.Award.Value.VestingStartDate);
+            return Context.Award.Value.VestingStartDate;
         }
     }
 }

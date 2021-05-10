@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class CertificateNumberTag : MergeTag
+    public class CertificateNumberTag : StringTag
     {
         public CertificateNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }

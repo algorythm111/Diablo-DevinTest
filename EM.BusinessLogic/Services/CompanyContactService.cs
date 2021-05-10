@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -10,6 +9,7 @@ using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Documents.Enums;
 using EM.Utilities;
+using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -27,22 +27,19 @@ namespace EM.Services.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
-        private readonly PhoneValidator _phoneValidator;
         private static readonly LazyEnumNameLookup<RecipientAuth> _docAuthTypes = new LazyEnumNameLookup<RecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
             ICompanyRepository companyRepository,
             ILookupRepository lookupRepository,
-            IContactInfoRepository contactInfoRepository,
-            PhoneValidator phoneValidator)
+            IContactInfoRepository contactInfoRepository)
         {
             _companyContactRepository = companyContactRepository;
             _equityHolderRepository = equityHolderRepository;
             _companyRepository = companyRepository;
             _lookupRepository = lookupRepository;
             _contactInfoRepository = contactInfoRepository;
-            _phoneValidator = phoneValidator;
         }
 
         [Transaction]
@@ -86,19 +83,15 @@ namespace EM.Services.Services
         [Transaction]
         public ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact companyContact)
         {
-            var validations = Validate(companyContact).ToList();
-            if (validations.Any())
+            if (new PhoneNumberUtilProxy().TryFormatNumber(companyContact.Phone, out string phoneNumber))
             {
-                return new CompanyContactSaveResult()
-                {
-                    CreatedIds = null,
-                    Errors = null,
-                    Messages = validations,
-                    RecordsChanged = 0,
-                    Value = null,
-                    Warnings = null,
-                    Successful = false
-                };
+                companyContact.Phone = phoneNumber;
+            }
+
+            var validations = companyContact.Validate();
+            if (!validations.IsValid)
+            {
+                return CompanyContactSaveResult.Error(validations);
             }
 
             ContactInfoCompanyContact newContact = _companyContactRepository.CreateCompanyContact(companyContact.CompanyId, new CreateContactInfoContact()
@@ -182,19 +175,15 @@ namespace EM.Services.Services
         [Transaction]
         public ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact companyContact)
         {
-            var validations = this.Validate(companyContact).ToList();
-            if (validations.Any())
+            if (new PhoneNumberUtilProxy().TryFormatNumber(companyContact.Phone, out string phoneNumber))
             {
-                return new CompanyContactSaveResult()
-                {
-                    CreatedIds = null,
-                    Errors = null,
-                    Messages = validations,
-                    RecordsChanged = 0,
-                    Value = null,
-                    Warnings = null,
-                    Successful = false
-                };
+                companyContact.Phone = phoneNumber;
+            }
+
+            var validations = companyContact.Validate();
+            if (!validations.IsValid)
+            {
+                return CompanyContactSaveResult.Error(validations);
             }
 
             ContactInfoCompanyContact updated = _companyContactRepository.UpdateContact(companyContact.CompanyId, new UpdateContactInfoContact()
@@ -307,44 +296,6 @@ namespace EM.Services.Services
             yield break;
         }
 
-        [Trace]
-        private IEnumerable<string> Validate(ContactInfoCompanyContact companyContact)
-        {
-            if (string.IsNullOrWhiteSpace(companyContact.Email))
-            {
-                yield return "Email is required.";
-            }
-
-            if (string.IsNullOrWhiteSpace(companyContact.FirstName))
-            {
-                yield return "First name is required.";
-            }
-
-            if (string.IsNullOrWhiteSpace(companyContact.LastName))
-            {
-                yield return "Last name is required.";
-            }
-
-            if (!string.IsNullOrWhiteSpace(companyContact.Phone) && !_phoneValidator.Validate(companyContact.Phone).IsValid)
-            {
-                yield return "Phone number invalid.";
-            }
-
-            if (companyContact.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrWhiteSpace(companyContact.Phone))
-            {
-                yield return "Phone number is required when SMS Two-Factor is selected.";
-            }
-
-            switch (companyContact.AuthType)
-            {
-                case RecipientAuth.Portal:
-                    yield return "Participant Portal is not a valid selection for contact.";
-                    break;
-                default:
-                    break;
-            }
-        }
-
         private class CompanyContactSaveResult : ISaveResultOfT<CompanyContactDTO>
         {
             public CompanyContactDTO Value { get; set; }
@@ -354,6 +305,17 @@ namespace EM.Services.Services
             public IList<string> Warnings { get; set; }
             public int RecordsChanged { get; set; }
             public List<int> CreatedIds { get; set; }
+
+            public static CompanyContactSaveResult Error(ValidationResult validationResult)
+            {
+                return new CompanyContactSaveResult()
+                {
+                    //TODO find out why errors are stored in Messages property rather than in Error prop.
+                    Messages = validationResult.Errors.Select(x => x.ErrorMessage).ToList(),
+                    //Errors = validationResult.Errors.Select(x => x.ErrorMessage).ToList(),
+                    Successful = false
+                };
+            }
         }
     }
 }

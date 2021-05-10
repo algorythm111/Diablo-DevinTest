@@ -1,17 +1,18 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class GrantExpirationDateTag : MergeTag
+    public class GrantExpirationDateTag : DateTag
     {
         public GrantExpirationDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
         public override TagGroup TagGroup => TagGroup.Award;
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            var date = Context.StockOption.Value.OptionExpirationDate;
-            var value = Format(date);
-            return value;
+            return Context.StockOption.Value.OptionExpirationDate;
         }
     }
 }

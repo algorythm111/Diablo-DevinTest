@@ -1,7 +1,7 @@
 ﻿using EM.Utilities.Interfaces;
-using System;
-using PhoneNumbers;
 using NewRelic.Api.Agent;
+using PhoneNumbers;
+using System;
 
 namespace EM.Utilities
 {
@@ -23,6 +23,45 @@ namespace EM.Utilities
             var number = _phoneNumberUtil.Parse(e164PhoneNumber, null);
             if (!_phoneNumberUtil.IsValidNumber(number)) throw new ArgumentException("Phone number is invalid.", nameof(e164PhoneNumber));
             return (number.CountryCode, number.NationalNumber);
+        }
+
+        [Transaction]
+        public bool TryFormatNumber(string number, out string formattedNumber)
+        {
+            if (TryParse(number, out PhoneNumber phoneNumber))
+            {
+                formattedNumber = PhoneNumberUtil.GetInstance().Format(phoneNumber, PhoneNumberFormat.E164);
+                return true;
+            }
+
+            formattedNumber = null;
+            return false;
+        }
+
+        [Transaction]
+        public bool IsValidNumber(string e164PhoneNumber)
+        {
+            if (TryParse(e164PhoneNumber, out PhoneNumber phoneNumber))
+            {
+                return PhoneNumberUtil.GetInstance().IsValidNumber(phoneNumber);
+            }
+
+            return false;
+        }
+
+        [Trace]
+        private bool TryParse(string number, out PhoneNumber phoneNumber)
+        {
+            try
+            {
+                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, null);
+                return true;
+            }
+            catch (NumberParseException)
+            {
+                phoneNumber = null;
+                return false;
+            }
         }
     }
 }

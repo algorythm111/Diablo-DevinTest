@@ -1,7 +1,8 @@
-﻿
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class NumberOfSharesTag : MergeTag
+    public class NumberOfSharesTag : NumberTag
     {
         public NumberOfSharesTag(MergeContext mergeContext)
             : base(mergeContext) { }
@@ -13,10 +14,9 @@ namespace EM.BusinessLogic.Merge.Tags
 
         public override TagGroup TagGroup => TagGroup.Award;
 
-        protected override string GetValue(params string[] parameters)
+        protected override decimal? GetValue(params string[] parameters)
         {
-            var shares = GetSharesIssued();
-            return FormatNumber(shares);
+            return GetSharesIssued();
         }
     }
 }

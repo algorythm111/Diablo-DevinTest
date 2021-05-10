@@ -1,6 +1,9 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class RegisteredNameTag : MergeTag
+    public class RegisteredNameTag : StringTag
     {
         public RegisteredNameTag(MergeContext mergeContext)
             : base(mergeContext) { }

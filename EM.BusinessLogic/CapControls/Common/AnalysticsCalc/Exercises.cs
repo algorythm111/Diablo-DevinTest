@@ -160,16 +160,17 @@ namespace EM.BusinessLogic.CapControls.Common
 
                 if (!BaseList.ContainsKey(row["issueID"].ToString()))
                 {
-                    BaseList.Add(row["issueID"].ToString(),
-                                new Exercise((row["exercisePrice"] != DBNull.Value) ? (decimal)row["exercisePrice"] : (decimal)0,                                
-                                (decimal)row["numberOfOptions"], exType,
-                               (row["NumberOfRights"] != DBNull.Value) ? (decimal)row["NumberOfRights"] : (decimal)0, 0, 0, 0,
-                               ((row["WarrantConvertsInto"] != DBNull.Value) ? row["WarrantConvertsInto"].ToString() : null),
-                               Convert.ToBoolean(row["WarrantIntoCommon"]),
-                               ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
-                               Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
-                               Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), Convert.ToBoolean(row["IsAPFApplied"])));
 
+                    BaseList.Add(row["issueID"].ToString(),
+                            new Exercise((row["exercisePrice"] != DBNull.Value) ? (decimal)row["exercisePrice"] : (decimal)0,
+                            (decimal)row["numberOfOptions"], exType,
+                           (row["NumberOfRights"] != DBNull.Value) ? (decimal)row["NumberOfRights"] : (decimal)0, 0, 0, 0,
+                           ((row["WarrantConvertsInto"] != DBNull.Value) ? row["WarrantConvertsInto"].ToString() : null),
+                           Convert.ToBoolean(row["WarrantIntoCommon"]),
+                           ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
+                           Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
+                           Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]),
+                           (row["IsAPFApplied"] != DBNull.Value) ? Convert.ToBoolean(row["IsAPFApplied"]) : false ));
                 }
             }
         }
@@ -202,7 +203,7 @@ namespace EM.BusinessLogic.CapControls.Common
                                                 (row["DebtIntoSeniority"] == DBNull.Value) ? 0 : Convert.ToInt32(row["DebtIntoSeniority"]), row["DebtIntoSeriesName"].ToString(),
                                                 Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(),
                                                 row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
-                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), Convert.ToBoolean(row["IsAPFApplied"])));
+                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), false));
 
                 }
             }

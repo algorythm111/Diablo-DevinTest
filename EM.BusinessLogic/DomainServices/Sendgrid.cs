@@ -1,17 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Interfaces;
+using NewRelic.Api.Agent;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
-using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 //using SendGrid.Helpers.EventWebhook;
 using System.Net.Http.Headers;
-using EM.Utilities.Interfaces;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -46,6 +46,7 @@ namespace EM.BusinessLogic.DomainServices
             var toAddress = new EmailAddress(email);
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
             var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            AddAttachments(msg, renderedEmail.Attachments);
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
@@ -62,10 +63,24 @@ namespace EM.BusinessLogic.DomainServices
             var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
             var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-
+            AddAttachments(msg, renderedEmail.Attachments);
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
             return response.StatusCode == HttpStatusCode.Accepted;
+        }
+
+        private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
+        {
+            var attachments = mergeAttachments.Select(x => new Attachment()
+            {
+                Content = Convert.ToBase64String(x.Content),
+                ContentId = x.ContentId,
+                Disposition = "inline",
+                Type = x.MediaType,
+                Filename = x.FileName,
+            });
+
+            sendGridMessage.AddAttachments(attachments);
         }
 
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)

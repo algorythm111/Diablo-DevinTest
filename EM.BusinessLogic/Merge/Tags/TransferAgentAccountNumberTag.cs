@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class TransferAgentAccountNumberTag : MergeTag
+    public class TransferAgentAccountNumberTag : StringTag
     {
         public TransferAgentAccountNumberTag(MergeContext mergeContext)
             : base(mergeContext) { }

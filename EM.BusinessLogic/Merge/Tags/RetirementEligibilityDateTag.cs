@@ -1,16 +1,18 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class RetirementEligibilityDateTag : MergeTag
+    public class RetirementEligibilityDateTag : DateTag
     {
         public RetirementEligibilityDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
         public override TagGroup TagGroup => TagGroup.EquityHolder;
 
-        protected override string GetValue(params string[] parameters)
+        protected override DateTime? GetValue(params string[] parameters)
         {
-            var date = Context.EquityHolder.Value.RetirementEligibilityDate;
-            return Format(date);
+            return Context.EquityHolder.Value.RetirementEligibilityDate;
         }
     }
 }

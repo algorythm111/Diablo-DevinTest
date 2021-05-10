@@ -1,8 +1,8 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Abstractions;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class VestingTemplateDescTag : MergeTag
+    public class VestingTemplateDescTag : StringTag
     {
         public VestingTemplateDescTag(MergeContext mergeContext)
             : base(mergeContext) { }

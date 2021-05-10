@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SubsidiaryTag : MergeTag
+    public class SubsidiaryTag : StringTag
     {
         public SubsidiaryTag(MergeContext mergeContext)
             : base(mergeContext) { }
