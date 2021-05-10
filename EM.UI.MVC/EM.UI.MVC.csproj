@@ -452,6 +452,8 @@
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Areas\Administration\Angular\Analytics\WaterfallAnalysis\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
+    <Content Include="Content\assets\images\flags%402x.png" />
+    <Content Include="Content\assets\images\flags.png" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -1757,6 +1759,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.gatewaySvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\global.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />

@@ -5,9 +5,10 @@
 
 @section AddStyles {
     @RenderSection("AddStyles", required: false)
+    @Styles.Render("~/Settings/css")
 }
 @section AddHeadScripts {
-    @Styles.Render("~/Settings/css")
+    @Scripts.Render("~/bundles/phone")
     @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {
