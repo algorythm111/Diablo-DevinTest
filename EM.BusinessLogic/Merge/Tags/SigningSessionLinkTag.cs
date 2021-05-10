@@ -1,8 +1,9 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class SigningSessionLinkTag : MergeTag
+    public class SigningSessionLinkTag : StringTag
     {
         public SigningSessionLinkTag(MergeContext mergeContext)
             : base(mergeContext) { }

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using EM.Utilities.Extensions;
 using System;

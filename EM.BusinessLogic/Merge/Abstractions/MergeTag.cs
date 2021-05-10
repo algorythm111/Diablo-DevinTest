@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Merge.Exceptions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -6,10 +7,13 @@ namespace EM.BusinessLogic.Merge.Abstractions
 {
     public abstract class MergeTag
     {
-        public virtual bool Indexed { get; } = false;
+        public List<string> Keys { get; private set; } = new List<string>();
+
+        public virtual TagGroup TagGroup { get; } = TagGroup.Miscellaneous;
+
+        public virtual IEnumerable<int> IndexRange { get; } = Enumerable.Empty<int>();
 
         protected MergeContext Context { get; private set; }
-        public List<string> Keys { get; private set; } = new List<string>();
 
         public MergeTag(MergeContext mergeContext, params string[] keys)
         {
@@ -21,6 +25,8 @@ namespace EM.BusinessLogic.Merge.Abstractions
                 this.Keys.Add(GetKeyFromClassName());
             }
         }
+
+        public bool Indexed => IndexRange.Any();
 
         /// <summary>
         /// Resolves tag value.
