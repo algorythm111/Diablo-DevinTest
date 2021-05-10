@@ -132,7 +132,7 @@
                                         this.vm.selectedRows.map(sr => sr.id) :
                                         this.vm.selectedRows.map(sr => sr.id).concat(saveResult.createdIds);
                                     if (idsToSelect.length > 0) {
-                                        this.actions.selectRows(results.data.lookupValues.filter(lv => idsToSelect.includes(lv.id)));
+                                        this.actions.selectRows(results.data.lookupValues.filter(lv => idsToSelect.indexOf(lv.id) > -1));
                                     }
                                 }).finally(() => this.vm.spinner = false);
                             this.vm.isNewGrantPackageCode = false;
