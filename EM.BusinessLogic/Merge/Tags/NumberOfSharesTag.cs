@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Merge.Tags
             return Context.SecurityTransaction.Value.SharesIssued;
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override decimal? GetValue(params string[] parameters)
         {
             return GetSharesIssued();

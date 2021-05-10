@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public RetirementEligibilityDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
+
         protected override DateTime? GetValue(params string[] parameters)
         {
             return Context.EquityHolder.Value.RetirementEligibilityDate;

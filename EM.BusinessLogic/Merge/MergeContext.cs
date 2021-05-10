@@ -167,19 +167,7 @@ namespace EM.BusinessLogic.Merge
         }
 
         /// <summary>
-        /// <example>Example: .UsingCustomTag("email@example.com", "EmailAddress", "Email")</example>
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="keys"></param>
-        /// <returns></returns>
-        public MergeContext UsingCustomTag(string value, params string[] keys)
-        {
-            contextParams.MergeTags.Add(new DummyTag(value, keys));
-            return this;
-        }
-
-        /// <summary>
-        /// Overrides the value of a given <see cref="StringTag"/>.
+        /// Overrides the value of given tag.
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>

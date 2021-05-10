@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public IssuerCorporationTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.Company;
+
         protected override string GetValue(params string[] parameters)
         {
             var company = Context.Company.Value;

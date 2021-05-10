@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public SharesUnvestedTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         public decimal? GetUnvestedShares()
         {
             var award = Context.Award.Value;

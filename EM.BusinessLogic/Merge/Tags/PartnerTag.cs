@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public PartnerTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.Partner;
+
         protected override string GetValue(params string[] parameters)
         {
             if (parameters != null && parameters.Any())

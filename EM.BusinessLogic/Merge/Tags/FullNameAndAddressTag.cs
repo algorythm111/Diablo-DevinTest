@@ -15,6 +15,8 @@ namespace EM.BusinessLogic.Merge.Tags
             nameTag = new DisplayNameTag(mergeContext);
         }
 
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
+
         protected override string GetValue(params string[] parameters)
         {
             var fullName = nameTag.Resolve().Text;

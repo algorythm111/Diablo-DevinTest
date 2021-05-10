@@ -1,7 +1,16 @@
-﻿namespace EM.BusinessLogic.Notifications.Enums
+﻿using System.ComponentModel;
+
+namespace EM.BusinessLogic.Notifications.Enums
 {
     public enum NotificationGroupCode
     {
-        OnBoarding
+        OnBoarding,
+        OnBoardingFeature,
+
+        [Description("Document Management")]
+        DocumentManagementFeature,
+
+        [Description("Preclearance")]
+        PreClearanceFeature,
     }
 }

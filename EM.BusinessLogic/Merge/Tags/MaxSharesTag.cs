@@ -13,6 +13,8 @@ namespace EM.BusinessLogic.Merge.Tags
             throw new NotImplementedException();
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override decimal? GetValue(params string[] parameters)
         {
             return GetMaxShares();

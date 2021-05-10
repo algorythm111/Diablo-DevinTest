@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Merge.Tags
             sharesGrantedTag = new SharesGrantedTag(Context);
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             decimal? value = sharesGrantedTag.GetSharesGranted();

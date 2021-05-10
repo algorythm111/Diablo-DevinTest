@@ -494,6 +494,7 @@
     <Compile Include="Communications\ActivationNoticeTypeTemplate.cs" />
     <Compile Include="Communications\NotificationConfiguration.cs" />
     <Compile Include="Communications\NotificationStatus.cs" />
+    <Compile Include="Communications\NotificationTemplate.cs" />
     <Compile Include="Communications\Validation\OgcNotificationValidator.cs" />
     <Compile Include="Companies\CompanyExtendedShallow.cs" />
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
@@ -692,6 +693,9 @@
     <Compile Include="Merge\Abstractions\DateTag.cs" />
     <Compile Include="Merge\Abstractions\StringTag.cs" />
     <Compile Include="Merge\TagValue.cs" />
+    <Compile Include="Merge\MergeTagInfo.cs" />
+    <Compile Include="Merge\TagGroup.cs" />
+    <Compile Include="Merge\Tags\SigningSessionLinkTag.cs" />
     <Compile Include="Merge\MergeException.cs" />
     <Compile Include="Merge\MergeToken.cs" />
     <Compile Include="Merge\Exceptions\MissingEntityException.cs" />
@@ -738,7 +742,6 @@
     <Compile Include="Merge\Tags\TransferAgentAccountNumberTag.cs" />
     <Compile Include="Merge\Tags\TitleTag.cs" />
     <Compile Include="Merge\Tags\BranchTag.cs" />
-    <Compile Include="Merge\Tags\DummyTag.cs" />
     <Compile Include="Merge\Tags\AddressLineTag.cs" />
     <Compile Include="Merge\Tags\AddressTag.cs" />
     <Compile Include="Merge\Tags\CopyrightYearTag.cs" />

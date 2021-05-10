@@ -218,6 +218,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.notificationMain.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.notificationStatus.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.templateSetup.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.types.js
 
 # Scripts files converted to TypeScript
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js

@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public IssueDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.SecurityTransaction;
+
         protected override DateTime? GetValue(params string[] parameters)
         {
             var issueDate = Context.SecurityTransaction.Value.IssueDate;

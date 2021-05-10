@@ -128,6 +128,21 @@
             var historyPromise = notificationGatewayService.getHistoryPromise(pageSize, pageNum, filters, sort);
             return historyPromise;
         }
+
+        me.getNotificationTemplates = function () {
+            var promise = notificationGatewayService.getNotificationTemplates();
+            return promise;
+        }
+
+        me.updateNotificationTemplate = function (notificationTemplate) {
+            var promise = notificationGatewayService.updateNotificationTemplate(notificationTemplate);
+            return promise;
+        }
+
+        me.getNotificationTemplateTags = function () {
+            var promise = notificationGatewayService.getNotificationTemplateTags();
+            return promise;
+        }
     }
 
 })();

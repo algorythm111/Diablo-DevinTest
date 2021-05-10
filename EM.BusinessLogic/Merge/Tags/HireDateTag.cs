@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public HireDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
+
         protected override DateTime? GetValue(params string[] parameters)
         {
             var date = Context.EquityHolder.Value.EquityHolderCompanyInfo.HireDate;

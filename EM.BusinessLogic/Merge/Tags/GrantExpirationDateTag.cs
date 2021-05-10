@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public GrantExpirationDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override DateTime? GetValue(params string[] parameters)
         {
             return Context.StockOption.Value.OptionExpirationDate;

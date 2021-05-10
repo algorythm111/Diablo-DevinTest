@@ -140,6 +140,21 @@
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
             }
         });
+        
+
+        $stateProvider.state("NotificationCenter.TemplateSetup", {
+            url: "/TemplateSetup",
+            parent: "NotificationCenter",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.templateSetup.html",
+                    controller: "notificationTemplateSetupController as ctrl"
+                }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
+            }
+        });
 
         // Document Library routing
         $stateProvider.state("DocumentLibrary", {

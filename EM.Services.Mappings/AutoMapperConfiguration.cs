@@ -50,9 +50,11 @@ using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
 using EM.Services.Mappings.ToDTO.Integrations.Enums;
+using EM.Services.Mappings.ToDTO.InvestorView;
 using EM.Services.Mappings.ToDTO.LongShares;
 using EM.Services.Mappings.ToDTO.Lookup;
 using EM.Services.Mappings.ToDTO.Menu;
+using EM.Services.Mappings.ToDTO.Merge.Enums;
 using EM.Services.Mappings.ToDTO.Notifications;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
@@ -70,8 +72,6 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
-using System.Reflection;
-using EM.Services.Mappings.ToDTO.InvestorView;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings
@@ -194,6 +194,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToActivationNoticeRecipientsDTOProfile());
                 config.AddProfile(new ToAutomatedNotificationConfigurationDTOProfile());
                 config.AddProfile(new ToNotificationStatusDTOProfile());
+                config.AddProfile(new ToNotificationTemplateDTOProfile());
+                config.AddProfile(new ToMergeTagInfoDTOProfile());
 
                 // companies 
                 config.AddProfile(new ToDateFormatEnumDTOProfile());
@@ -1000,7 +1002,12 @@ namespace EM.Services.Mappings
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
+                config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
+                config.AddProfile(new ToNotificationGroupCodeEnumProfile());
+                
+                // Merge
+                config.AddProfile(new ToTagGroupEnumDTOProfile());
 
                 // Audits
                 config.AddProfile(new ToAuditSectionDTOProfile());

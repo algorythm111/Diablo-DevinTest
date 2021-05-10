@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Merge.Tags
             maxSharesTag = new MaxSharesTag(mergeContext);
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             var maxShares = maxSharesTag.GetMaxShares();

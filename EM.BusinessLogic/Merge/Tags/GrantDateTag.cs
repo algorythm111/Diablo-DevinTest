@@ -8,6 +8,8 @@ namespace EM.BusinessLogic.Merge.Tags
         public GrantDateTag(MergeContext mergeContext)
             : base(mergeContext) { }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override DateTime? GetValue(params string[] parameters)
         {
             var date = Context.Award.Value.GrantDate;

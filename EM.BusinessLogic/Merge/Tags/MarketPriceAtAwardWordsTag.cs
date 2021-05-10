@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Merge.Tags
             marketPriceAtAwardTag = new MarketPriceAtAwardTag(Context);
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             var price = marketPriceAtAwardTag.GetMarketPriceAtAward();
