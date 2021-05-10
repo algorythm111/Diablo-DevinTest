@@ -5,8 +5,12 @@ using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Communications
 {
+    /// <summary>
+    /// <see cref="MergeTagInfo"/> to <see cref="MergeTagInfoDTO"/>
+    /// </summary>
     public class ToMergeTagInfoDTOProfile : Profile
     {
+        /// <inheritdoc/> 
         [Trace]
         protected override void Configure()
         {

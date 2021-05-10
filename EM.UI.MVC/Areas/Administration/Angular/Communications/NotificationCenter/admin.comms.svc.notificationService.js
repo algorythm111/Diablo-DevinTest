@@ -47,7 +47,7 @@
             return deletePromise;
         }
 
-        me.getPreferences = function () {
+        me.getPreferences = function() {
             var getPromise = notificationGatewayService.getPreferences();
             return getPromise;
         }
@@ -78,7 +78,7 @@
                     }
                 }
             });
-            getPromise.finally(function () {
+            getPromise.finally(function() {
                 me.isLoadingPreferences = false;
             });
         }
@@ -93,7 +93,7 @@
             return getPromise;
         }
 
-        me.getIsFeatureEnabled = function (featureCode) {
+        me.getIsFeatureEnabled = function(featureCode) {
             var getPromise = notificationGatewayService.getIsFeatureEnabled(featureCode);
             return getPromise;
         }
@@ -111,10 +111,10 @@
         me.initNotificationConfiguration = function () {
             me.isLoadingNotificationConfiguration = true;
             return notificationGatewayService.getNotificationConfiguration()
-                .then(function (result) {
+                .then(function(result) {
                     me.notificationConfigurationDto = result;
                     me.notificationConfiguration.preferences = result.data.onboardingNotifications;
-                }).finally(function () {
+                }).finally(function() {
                     me.isLoadingNotificationConfiguration = false;
                 });
         }

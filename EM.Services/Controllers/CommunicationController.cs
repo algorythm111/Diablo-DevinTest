@@ -831,19 +831,6 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("notificationcenter/template/{id:int}")]
-        [ResponseType(typeof(NotificationTemplateDTO))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetNotificationTemplate()
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// Get notification template
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
         [Route("notificationcenter/template/tags")]
         [ResponseType(typeof(List<MergeTagInfoDTO>))]
         [Transaction(Web = true)]

@@ -5,8 +5,12 @@ using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Equityholders.Enums
 {
+    /// <summary>
+    /// <see cref="NotificationGroupCode"/> to <see cref="string"/>
+    /// </summary>
     public class ToNotificationGroupCodeEnumProfile : Profile
     {
+        /// <inheritdoc/>
         [Trace]
         protected override void Configure()
         {

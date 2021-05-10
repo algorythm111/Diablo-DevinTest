@@ -1699,7 +1699,7 @@ namespace EM.Entities.Repositories
 
         public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
         {
-            var features = GetEnabledFeatures(companyId);
+            var features = _featureRepository.GetEnabledFeatures(companyId);
             var featureIds = features.Select(x => (decimal?)x.Feature.Id).ToList();
             var partnerIds = features.Where(x => x.PartnerIds != null).SelectMany(x => x.PartnerIds).ToList();
 
@@ -1782,16 +1782,6 @@ namespace EM.Entities.Repositories
                 code == "PreClearanceFeature" ? NotificationGroupCode.PreClearanceFeature :
                 code == "DocumentManagementFeature" ? NotificationGroupCode.DocumentManagementFeature :
                 default;
-        }
-
-        // TODO optimize this method and move to FeatureRepo
-        private IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId)
-        {
-            return Enum.GetValues(typeof(FeatureCode))
-                .OfType<FeatureCode>()
-                .Select(x => _featureRepository.IsFeatureEnabled(x, companyId))
-                .Where(x => x.Enabled)
-                .ToList();
         }
 
         [Trace]
