@@ -146,6 +146,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 		[Transaction]
 		public DataSet spGetAnalyticsAll(DateTime? calcDate = null, int? scenarioID = null)
 		{
+			ClientData.exitDateForReport = (calcDate ?? DateTime.MinValue).Date;
 			ClientData.PullData(ProcedureNames.spGetAnalyticsAll);
 			DateTime theCalcDate = (calcDate ?? DateTime.Now).Date;
 
