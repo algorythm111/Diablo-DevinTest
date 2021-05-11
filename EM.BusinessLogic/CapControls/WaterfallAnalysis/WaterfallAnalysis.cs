@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public byte SecType { get; set; }
         public string SeriesId { get; set; }
         public List<SeriesData> SeriesData { get; set; }
+        public bool IsAPFApplied { get; set; }
 
     }
 

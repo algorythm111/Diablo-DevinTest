@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		{
 			//if (clientData == null)
 			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);
-			if (clientData.ScenarioId == null)
+			if (clientData.ScenarioId == null && clientData.exitDateForReport == DateTime.MinValue)
 				clientData = new AllClientData(clientId, clientData.capControlsRepository);
 			clientData.PullData(this.GetType());
 			return clientData;

@@ -470,8 +470,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
-                    optionProceeds.ProceedsName = o.Price.ToString() + " Options";
-                    if (o.IsAPFApplied && o.Shares > 0) optionProceeds.ProceedsName += " *";
+                    optionProceeds.ProceedsName = o.Price.ToString() + " Options" + (o.IsAPFApplied && o.Shares > 0 ? " *" : "");
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
