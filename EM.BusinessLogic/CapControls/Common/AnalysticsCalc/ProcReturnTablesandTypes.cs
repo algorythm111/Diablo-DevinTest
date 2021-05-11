@@ -316,6 +316,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public string ClientProvidedID { get; set; }
         public decimal UnitsIssued { get; set; }
         public decimal ExPrevious { get; set; }
+        public bool IsAPFApplied { get; set; }
 
         [Transaction]
         public override string ToString()
@@ -327,7 +328,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             return string.Format(format, IssueID, SecuritySeriesID, (byte)CalcTypeID, ConvertPPS, (byte)PaymentTypeID, InvestorID, Principal,
                                         (byte)FrequencyID, IsAmortized, ConvertSeriesID, ConvertDiscount, ConvertIntersectCT, DebtConverted,
                                         DebtUnconverted, DebtIntoCommon, DebtIntoSeniority, DebtIntoSeriesName, OriginalIssueDate,
-                                        SecuritySeriesName, ClientProvidedID, UnitsIssued, ExPrevious);
+                                        SecuritySeriesName, ClientProvidedID, UnitsIssued, ExPrevious, IsAPFApplied);
         }
     }
 

@@ -49,6 +49,7 @@ namespace EM.BusinessLogic.CapControls
 			public List<PreferredDTO> PreferredList;
 			public List<SAFEDTO> SAFEList;
 			public List<SARDTO> SARList;
+            public bool IsAPFAppliedOnAnyExercise;
 
             public InvestorDTO()
             {
@@ -292,6 +293,7 @@ namespace EM.BusinessLogic.CapControls
 			public decimal CostBasis { get; set; }
             public decimal ExercisedPreviously { get; set; }
 			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+            public bool IsAPFApplied { get; set; }
 
             public ExerciseDTO()
             {
@@ -302,8 +304,9 @@ namespace EM.BusinessLogic.CapControls
                 ExercisedCurrently = 0;
                 CostBasis = 0;
                 ExercisedPreviously = 0;
+                IsAPFApplied = false;
             }
-            public ExerciseDTO(string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal exercisedCurrently, decimal costBasis, decimal exercisedPreviously, string calcedReturn)
+            public ExerciseDTO(string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal exercisedCurrently, decimal costBasis, decimal exercisedPreviously, string calcedReturn, bool isApfApplied = false)
             {
                 Name = securityName;
                 IssuedDate = issuedDate;
@@ -315,12 +318,13 @@ namespace EM.BusinessLogic.CapControls
                 CostBasis = costBasis;
                 ExercisedPreviously = exercisedPreviously;
                 CalcedReturn = calcedReturn;
+                IsAPFApplied = isApfApplied;
             }
 
             public ExerciseDTO(ExerciseDetail rec)
             {
                 Id = GetNumbers(rec.SeriesID).ToInt();
-                Name = rec.SeriesName;
+                Name = rec.SeriesName + (rec.IsAPFApplied?" *":"");
                 IssuedDate = rec.IssueDate;
                 Issued = rec.Issued;
                 PricePerShare = rec.Price;
@@ -330,6 +334,7 @@ namespace EM.BusinessLogic.CapControls
                 ExercisedPreviously = rec.ExPrevious;
                 Vested = rec.Available;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.Proceeds);
+                IsAPFApplied = rec.IsAPFApplied;
             }
 
         }
