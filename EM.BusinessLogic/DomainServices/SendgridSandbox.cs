@@ -98,7 +98,7 @@ namespace EM.BusinessLogic.DomainServices
 
                 logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
                     response.StatusCode,
-                    content.Truncate(1024, "..."));
+                    content?.Truncate(1024, "..."));
             }
 
             return success;
