@@ -82,6 +82,7 @@ namespace EM.BusinessLogic.DomainServices
             var statusCode = response.StatusCode;
             logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);
 
+            // expecting to receive a 202 Accepted response (as opposed to the 200 OK response that is returned for successful sandbox requests)
             var success = statusCode == HttpStatusCode.Accepted;
             if (!success)
             {
