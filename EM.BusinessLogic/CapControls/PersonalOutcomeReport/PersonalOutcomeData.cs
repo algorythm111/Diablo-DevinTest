@@ -68,6 +68,7 @@ namespace EM.BusinessLogic.CapControls
 		public decimal ExCurrently { get; set; }
 		public decimal CostBasis { get; set; }
 		public decimal ExPrevious { get; set; }
+		public bool IsAPFApplied { get; set; }
 	}
 	public class ExerciseConDetail
 	{
@@ -885,6 +886,7 @@ namespace EM.BusinessLogic.CapControls
 									ed.Available = e.Shares;
 									ed.Price = e.Price;
 									ed.ExPrevious = e.ExPrevious;
+                                    ed.IsAPFApplied = e.IsAPFApplied;
 
 									bool incSum = false;
 									if (wiCalc.Exercises[e.Price].Include)

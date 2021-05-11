@@ -2692,7 +2692,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							UnitsIssued = s.tl.UnitsIssued,
 							ClientProvidedID = s.tl.ClientProvidedID,
 							ExPrevious = s.tl.UnitsExercised,
-							IsAPFApplied = s.tl.IsAPFApplied
+							IsAPFApplied = (s.tl.IsAPFApplied == null) ? false : s.tl.IsAPFApplied
 						};
 					}
 				).ToList();

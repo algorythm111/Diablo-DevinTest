@@ -750,9 +750,9 @@ namespace EM.Entities.Repositories
                                 .GroupBy(l => l.Name)
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
-
+                            */
                             commonTotal.CalcedReturn =
-                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);*/
+                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);
                             investor.CommonList.Add(commonTotal);
                         }
 
@@ -799,6 +799,7 @@ namespace EM.Entities.Repositories
                                 exercisetotal.ExercisedPreviously += e.ExPrevious;
                                 exercisetotal.Issued += e.Issued;
                                 exercisetotal.Vested += e.Available;
+                                if (e.IsAPFApplied && !investor.IsAPFAppliedOnAnyExercise) investor.IsAPFAppliedOnAnyExercise = true;
                             }
 
                             investor.TotalList.AddRange(investor.ExerciseList

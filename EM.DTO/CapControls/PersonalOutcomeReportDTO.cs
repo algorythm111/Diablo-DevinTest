@@ -29,6 +29,7 @@ namespace EM.DTO.CapControls
             public List<SAFEDTO> SAFEList;
             public List<SARDTO> SARList;
             public List<TotalDTO> TotalList;
+            public bool IsAPFAppliedOnAnyExercise;
         }
 
 		public class InvestorInformation
@@ -124,6 +125,7 @@ namespace EM.DTO.CapControls
             public decimal CostBasis { get; set; }
             public decimal ExercisedPreviously { get; set; }
             public string CalcedReturn { get; set; } //only on Total row "#.#x"
+            public bool IsAPFApplied { get; set; }
         }
 
 
