@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -27,6 +28,7 @@ namespace EM.BusinessLogic.DomainServices
             this.logger = logger;
         }
 
+        [Transaction]
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -80,12 +82,25 @@ namespace EM.BusinessLogic.DomainServices
             var success = response.StatusCode == HttpStatusCode.Accepted;
             if (!success)
             {
-                logger.LogError("SendEmail: SendEmailAsync failed - {@response}", response);
+                string content = "";
+                try
+                {
+                    content = response.Body.ReadAsStringAsync().Result;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred while reading the SendGrid response body");
+                }
+
+                logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
+                    response.StatusCode,
+                    content.Truncate(1024, "..."));
             }
 
             return success;
         }
 
+        [Trace]
         private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
         {
             var attachments = mergeAttachments.Select(x => new Attachment()
@@ -100,6 +115,7 @@ namespace EM.BusinessLogic.DomainServices
             sendGridMessage.AddAttachments(attachments);
         }
 
+        [Trace]
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)
         {
             //retry settings are hardcoded for now. Can be moved to config if ever needed. 
@@ -113,6 +129,7 @@ namespace EM.BusinessLogic.DomainServices
             return new SendGridClient(options);
         }
 
+        [Trace]
         private void SetMessageOptions(SendGridMessage msg, Dictionary<string, string> certentCustomArgsDictionary, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))

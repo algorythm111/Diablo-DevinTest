@@ -24,7 +24,6 @@ using EM.Entities.Securities;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
-using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -532,6 +531,7 @@ namespace EM.Entities.Repositories
             return recipients;
         }
 
+        [Transaction]
         public EntityData GetEntityData(decimal queueId)
         {
             EntityData entity = _notificationDal.GetQueueData(
@@ -553,6 +553,7 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
+        [Transaction]
         public List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
             return _notificationDal.GetTypeTemplateFeatureIds(typeTemplateId).ToList();

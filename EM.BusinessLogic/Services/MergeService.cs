@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,11 +51,13 @@ namespace EM.BusinessLogic.Merge
             this.transactionRepository = transactionRepository;
         }
 
+        [Transaction]
         public MergeContext CreateMergeContext()
         {
             return CreateMergeContext(new MergeContextParams());
         }
 
+        [Transaction]
         public MergeContext CreateMergeContext(MergeContextParams mergeContextParams)
         {
             return new MergeContext(mergeContextParams)
@@ -71,6 +74,7 @@ namespace EM.BusinessLogic.Merge
                 .Using(transactionRepository);
         }
 
+        [Transaction]
         public IList<MergeTagInfo> GetMergeTagInfos()
         {
             var tagType = typeof(MergeTag);
@@ -100,6 +104,7 @@ namespace EM.BusinessLogic.Merge
             return result;
         }
 
+        [Transaction]
         public IList<MergeTagInfo> GetPartnerMergeTagInfos(int partnerId)
         {
             var tag = new PartnerTag(null);
@@ -112,6 +117,7 @@ namespace EM.BusinessLogic.Merge
             return result;
         }
 
+        [Transaction]
         public IList<MergeTagInfo> GetMergeTagInfos(int companyId)
         {
             var infos = GetMergeTagInfos()
