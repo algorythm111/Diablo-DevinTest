@@ -56,7 +56,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 					startEV = 0;
 					endEV = Scenario.EnterpriseValue;
 					exitDate = Scenario.CloseDate;
+					clientData.scenarioIdForReport = scenarioID;
 				}
+                else
+                {
+					clientData.scenarioIdForReport = 0;
+					clientData.exitDateForReport = exitDate;
+				}
+
 
 				decimal rangeEnd = 1m;
 				IEnumerable<ChartSeries> data;

@@ -157,6 +157,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public Dictionary<string, decimal> Proceeds;
         public double VOC { get; set; }
         public double CallDelta { get; set; }
+        public bool IsAPFApplied { get; set; }
         public string Description
         {
             get
@@ -194,13 +195,13 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public double PriceCommon { get; set; }
         public SecurityIssueTypes IssueType { get; set; }
 
-        public SeriesBreakPoint(decimal ev, string seriesKey, string seriesName, BreakPointTypes bpType, double rndDiff)
+        public SeriesBreakPoint(decimal ev, string seriesKey, string seriesName, BreakPointTypes bpType, double rndDiff, bool isAPFApplied)
         {
             EV = ev;
             SeriesKey = seriesKey;
             SeriesName = seriesName;
             BPType = bpType;
-
+            IsAPFApplied = isAPFApplied;
             // PER CHARLES AND DANNY, if the breakpoint is pro-rata and the EV is $1 force it to $0
             if (bpType == BreakPointTypes.ProRata && (double)EV == rndDiff)
                 EV = 0;
@@ -220,7 +221,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public string FromKey { get; set; }
         public double CSEFairValue { get; set; }
         public double DebtPrin { get; set; }
-        public AggShareData(double shares, double asIf, string from, SecurityMacTypes secType, SecurityIssueTypes secIssueType, double outDebt, string fromKey, double outPrin)
+        public bool IsAPFApplied { get; set; }
+        public AggShareData(double shares, double asIf, string from, SecurityMacTypes secType, SecurityIssueTypes secIssueType, double outDebt, string fromKey, double outPrin, bool isAPFApplied)
         {
             Shares = shares;
             AsIfShares = asIf;
@@ -230,6 +232,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             OustandingDebt = outDebt;
             FromKey = fromKey;
             DebtPrin = outPrin;
+            IsAPFApplied = IsAPFApplied;
         }
     }
     public class BreakPoints
@@ -464,7 +467,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 // conversion
                 if (ExercisePoint.ContainsKey(kvp.Key))
                 {
-                    kvp.Value.BreakPoints.Add(new SeriesBreakPoint(zeroEV, kvp.Key, SeriesNames[kvp.Key.ToString()], globalMinCC, RndDiff));
+                    kvp.Value.BreakPoints.Add(new SeriesBreakPoint(zeroEV, kvp.Key, SeriesNames[kvp.Key.ToString()], globalMinCC, RndDiff, false));
                     AddBreakPoints(zeroEV, kvp.Key, SeriesNames[kvp.Key.ToString()], globalMinCC, wiCalc, zeroEV, kvp.Value.IssueType);
                 }
 
@@ -533,7 +536,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                         else
                             done = true;
                         //We need to add a new breakpoint to the list for this series
-                        kvp.Value.BreakPoints.Add(new SeriesBreakPoint(bpEV, kvp.Key, SeriesNames[kvp.Key.ToString()], maxCC, RndDiff));
+                        kvp.Value.BreakPoints.Add(new SeriesBreakPoint(bpEV, kvp.Key, SeriesNames[kvp.Key.ToString()], maxCC, RndDiff, false));
                         AddBreakPoints(bpEV, kvp.Key, SeriesNames[kvp.Key.ToString()], maxCC, wiCalc, bpEV, kvp.Value.IssueType);
 
                         maxEV = bpEV;
@@ -566,8 +569,18 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
             }
 
+            bool isAPFApplied = false;
+            foreach (KeyValuePair<decimal, Exercise> e in wiCalc.ExercisesOptions)
+            {
+                if(e.Value.IsAPFApplied)
+                {
+                    isAPFApplied = true;
+                    break;
+                }
+            }
+            
             // Add to complete list
-            SeriesBreakPoint orgBP = new SeriesBreakPoint(ev, key, name, bpType, RndDiff);
+            SeriesBreakPoint orgBP = new SeriesBreakPoint(ev, key, name, bpType, RndDiff, isAPFApplied);
             orgBP.IssueType = issType;
 
             if (key != "")
@@ -582,7 +595,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             // Get existing or create new ev breakpoint
             if (!AggBreakPoints.ContainsKey(orgBP.EV))
             {
-                sbp = new SeriesBreakPoint(orgBP.EV, "", "", BreakPointTypes.OutMoney, RndDiff);
+                sbp = new SeriesBreakPoint(orgBP.EV, "", "", BreakPointTypes.OutMoney, RndDiff, orgBP.IsAPFApplied);
                 sbp.PriceCommon = (wiCalc.PricePerCommonShare < 0) ? 0 : ((wiCalc.Liquidation) ? 0 : (double)wiCalc.PricePerCommonShare);
 
                 AggBreakPoints.Add(orgBP.EV, sbp);
@@ -830,7 +843,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                     ExercisePoint.Add(kvp.Key.ToString() + "|" + kvd.Key.ToString(), curEV);
                     kvd.Value.BreakPoints = new List<SeriesBreakPoint>();
-                    kvd.Value.BreakPoints.Add(new SeriesBreakPoint(curEV, kvp.Key.ToString(), SeriesNames[kvp.Key.ToString()], curBPType, RndDiff));
+                    kvd.Value.BreakPoints.Add(new SeriesBreakPoint(curEV, kvp.Key.ToString(), SeriesNames[kvp.Key.ToString()], curBPType, RndDiff, false));
 
                     // Add to the break points list
                     string key = kvp.Key.ToString() + "|" + kvd.Key.ToString();
@@ -861,7 +874,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                     MaxEV = curEV;
 
                 kvp.Value.BreakPoints = new List<SeriesBreakPoint>();
-                kvp.Value.BreakPoints.Add(new SeriesBreakPoint(curEV, kvp.Key, SeriesNames[kvp.Key], (kvp.Value.IsRedeem) ? BreakPointTypes.Redemption : curBPType, RndDiff));
+                kvp.Value.BreakPoints.Add(new SeriesBreakPoint(curEV, kvp.Key, SeriesNames[kvp.Key], (kvp.Value.IsRedeem) ? BreakPointTypes.Redemption : curBPType, RndDiff, false));
                 //				AllBreakPoints.Add(new SeriesBreakPoint(curEV, kvp.Key, SeriesNames[kvp.Key], (kvp.Value.IsRedeem) ? BreakPointTypes.Redemption : curBPType));
 
                 AddBreakPoints(curEV, kvp.Key, SeriesNames[kvp.Key], (kvp.Value.IsRedeem) ? BreakPointTypes.Redemption : curBPType, wiCalc, curEV, kvp.Value.IssueType);
@@ -1187,7 +1200,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
 
                 if (!SharesAgg.ContainsKey(key))
-                    SharesAgg.Add(key, new AggShareData(share, shareAI, "", SecurityMacTypes.Equity, o.IssueType, 0, (o.FromID != null ? o.FromID.ToString() + "|" + o.FromPrice.ToString() : ""), 0));
+                    SharesAgg.Add(key, new AggShareData(share, shareAI, "", SecurityMacTypes.Equity, o.IssueType, 0, (o.FromID != null ? o.FromID.ToString() + "|" + o.FromPrice.ToString() : ""), 0, false));
                 else
                 {
                     SharesAgg[key].Shares += share;
@@ -1237,7 +1250,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                             else if (e.ExType == ExerciseTypes.ConDebt)
                                 secType = SecurityIssueTypes.ConDebt;
 
-                            SharesAgg.Add(key, new AggShareData(shares, shares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, macType, secType, 0, "", 0));
+                            SharesAgg.Add(key, new AggShareData(shares, shares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, macType, secType, 0, "", 0, e.IsAPFApplied));
                         }
                         else
                         {
@@ -1269,7 +1282,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                         conv = (double)wiCalc.Outcomes[(e.ConvertsInto).ToString()].ConvFactor;
                         asIf = asIf * conv;
                     }
-                    SharesAgg.Add(key, new AggShareData((double)e.Shares, asIf, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.Warrant, SecurityIssueTypes.Warrant, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.Shares, asIf, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.Warrant, SecurityIssueTypes.Warrant, 0, "", 0, e.IsAPFApplied));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1286,7 +1299,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0, e.IsAPFApplied));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1303,7 +1316,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.Rights, (double)e.Rights, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.StockAppreciationRight, SecurityIssueTypes.StockAppreciationRight, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.Rights, (double)e.Rights, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.StockAppreciationRight, SecurityIssueTypes.StockAppreciationRight, 0, "", 0, e.IsAPFApplied));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1320,7 +1333,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0, e.IsAPFApplied));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1338,7 +1351,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 {
                     if (!SharesAgg.ContainsKey(key))
                     {
-                        SharesAgg.Add(key, new AggShareData((double)kvp.Value.Principal, (double)kvp.Value.Principal, "", SecurityMacTypes.Debt, SecurityIssueTypes.Debt, (double)kvp.Value.OustandingDebtValue, "", (double)kvp.Value.Principal));
+                        SharesAgg.Add(key, new AggShareData((double)kvp.Value.Principal, (double)kvp.Value.Principal, "", SecurityMacTypes.Debt, SecurityIssueTypes.Debt, (double)kvp.Value.OustandingDebtValue, "", (double)kvp.Value.Principal, false));
                         if (!PriceAgg.ContainsKey(key))
                             PriceAgg.Add(key, 1);
                     }

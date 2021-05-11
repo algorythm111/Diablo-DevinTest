@@ -633,7 +633,8 @@ namespace EM.Entities.Repositories
                                                  EnterpriseValue = Convert.ToDecimal(rw["EV"]),
                                                  PricePerShare = Convert.ToDecimal(rw["PPS"]),
                                                  SeriesName = rw["SeriesName"].ToString(),
-                                                 Description = rw["Description"].ToString()
+                                                 Description = rw["Description"].ToString(),
+                                                 IsAPFApplied = Convert.ToBoolean(rw["IsAPFApplied"])
                                              }).ToList();
 
             return brList;
@@ -1543,7 +1544,7 @@ namespace EM.Entities.Repositories
                 var p53 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p56 = new OracleParameter("in_scenarioId", scenarioId);
+                var p56 = new OracleParameter("in_scenarioId", scenarioId == null? 0 : scenarioId);
                 var p57 = new OracleParameter("in_exitDateForReport", exitDateForReport);
 
                 command.Parameters.Add(p1);
