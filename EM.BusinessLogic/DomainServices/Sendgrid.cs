@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
 using EM.Utilities.Interfaces;
+using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using SendGrid;
 using SendGrid.Helpers.Mail;
@@ -17,11 +18,13 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
+        private readonly ILogger<Sendgrid> logger;
         private readonly IEmConfiguration _emConfiguration;
 
-        public Sendgrid(IEmConfiguration emConfiguration)
+        public Sendgrid(ILogger<Sendgrid> logger, IEmConfiguration emConfiguration)
         {
             _emConfiguration = emConfiguration;
+            this.logger = logger;
         }
 
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
@@ -41,32 +44,46 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
-        {
-            var toAddress = new EmailAddress(email);
-            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-            AddAttachments(msg, renderedEmail.Attachments);
-            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
-
-            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.Accepted;
-        }
-
-        [Transaction]
-        public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
+        public async Task<bool> SendEmail(
+            IEnumerable<string> emails,
+            RenderedEmail renderedEmail,
+            Dictionary<string, string> certentCustomArgsDictionary,
+            string sendgridApiKey,
+            string emailSenderFromAddress,
+            string emailSenderDisplayName,
+            string emailSenderBccAddress,
+            Dictionary<string, string> headers = null)
         {
             if (emails == null || !emails.Any())
             {
+                logger.LogError("SendEmail: emails is empty - {emails}", emails);
                 return false;
             }
-            var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+
+            SendGridMessage msg = null;
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            if (emails.Count() > 1)
+            {
+                var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+                msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+            else
+            {
+                var toAddress = new EmailAddress(emails.Single());
+                msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+
             AddAttachments(msg, renderedEmail.Attachments);
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.Accepted;
+
+            var success = response.StatusCode == HttpStatusCode.Accepted;
+            if (!success)
+            {
+                logger.LogError("SendEmail: SendEmailAsync failed - {@response}", response);
+            }
+
+            return success;
         }
 
         private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
