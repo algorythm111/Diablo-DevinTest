@@ -1759,7 +1759,7 @@ namespace EM.Entities.Repositories
             try
             {
                 result.RecordsChanged += context.SaveChanges();
-                result.CreatedIds.Add(id);
+                if (id != default) result.CreatedIds.Add(id);
             }
             catch (Exception ex)
             {
