@@ -634,7 +634,7 @@ namespace EM.Entities.Repositories
                                                  PricePerShare = Convert.ToDecimal(rw["PPS"]),
                                                  SeriesName = rw["SeriesName"].ToString(),
                                                  Description = rw["Description"].ToString(),
-                                                 IsAPFApplied = Convert.ToBoolean(rw["IsAPFApplied"])
+                                                 IsAPFApplied = rw["IsAPFApplied"] == DBNull.Value ? false : Convert.ToBoolean(rw["IsAPFApplied"])
                                              }).ToList();
 
             return brList;
