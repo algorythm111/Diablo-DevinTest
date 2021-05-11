@@ -577,10 +577,7 @@ namespace EM.Entities.Repositories
                 LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
             }
 
-            bool result;
-            if (recipients.Count() > 1)
-            {
-                result = await _sendgrid.SendSingleEmailToMultipleRecipients(
+            bool result = await _sendgrid.SendEmail(
                     recipients,
                     renderedEmail,
                     certentIdentifierDictionary,
@@ -589,19 +586,6 @@ namespace EM.Entities.Repositories
                     config.SenderName,
                     config.BccEmail,
                     config.Headers).ConfigureAwait(false);
-            }
-            else
-            {
-                result = await _sendgrid.SendEmail(
-                    recipients.FirstOrDefault(),
-                    renderedEmail,
-                    certentIdentifierDictionary,
-                    sendgridApiKey,
-                    config.SenderEmail,
-                    config.SenderName,
-                    config.BccEmail,
-                    config.Headers).ConfigureAwait(false);
-            }
 
             return result;
         }
