@@ -79,7 +79,10 @@ namespace EM.BusinessLogic.DomainServices
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
 
-            var success = response.StatusCode == HttpStatusCode.Accepted;
+            var statusCode = response.StatusCode;
+            logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);
+
+            var success = statusCode == HttpStatusCode.Accepted;
             if (!success)
             {
                 string content = "";
@@ -93,7 +96,7 @@ namespace EM.BusinessLogic.DomainServices
                 }
 
                 logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
-                    response.StatusCode,
+                    statusCode,
                     content?.Truncate(1024, "..."));
             }
 
@@ -103,6 +106,12 @@ namespace EM.BusinessLogic.DomainServices
         [Trace]
         private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
         {
+            if (mergeAttachments == null || !mergeAttachments.Any())
+            {
+                // The SendGrid's attachments array, when used, must have at least one attachment.
+                return;
+            }
+
             var attachments = mergeAttachments.Select(x => new Attachment()
             {
                 Content = Convert.ToBase64String(x.Content),
