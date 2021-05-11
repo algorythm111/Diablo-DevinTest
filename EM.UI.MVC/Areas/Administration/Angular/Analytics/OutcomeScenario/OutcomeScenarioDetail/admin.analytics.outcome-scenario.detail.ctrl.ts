@@ -14,7 +14,7 @@
     class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
         //#region Fields: Public
-        public readonly MaxAllowedValue = 999999999999;
+        public readonly MaxAllowedValue = 999999999999.99;
         public scenarioId: number;
         public outcomeScenario: OutcomeScenario;
         public scenarioAdjustment: ScenarioAdjustment = {};
@@ -452,7 +452,7 @@
             if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {
                 errors.push('"Enterprise Value" must be positive');
             } else if (this.outcomeScenario.enterpriseValue > this.MaxAllowedValue) {
-                errors.push('"Enterprise Value" maximum value allowed is $999,999,999,999');
+                errors.push('"Enterprise Value" must be positive and less than $999,999,999,999.99');
             }
 
             if (this.outcomeScenario.enterpriseValue < (-1 * this.totalAdjustments)) {
