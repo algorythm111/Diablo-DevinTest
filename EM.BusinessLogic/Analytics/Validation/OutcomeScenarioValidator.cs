@@ -17,8 +17,8 @@ namespace EM.BusinessLogic.Analytics.Validation
             RuleFor(x => x.ExitDate).NotNull()
                 .WithMessage("\"Exit Date\" is required");
 
-            RuleFor(x => x.EnterpriseValue).InclusiveBetween(0, 999999999)
-                .WithMessage("\"Enterprise Value\" must be positive and less than 999,999,999");
+            RuleFor(x => x.EnterpriseValue).InclusiveBetween(0, 999999999999.99M)
+                .WithMessage("\"Enterprise Value\" must be positive and less than $999,999,999,999.99");
 
             RuleFor(x => x.InvestorBuyInValue)
                 .GreaterThanOrEqualTo(0)
