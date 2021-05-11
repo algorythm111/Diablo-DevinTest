@@ -13,6 +13,7 @@ using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.DTO.Companies;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -77,54 +78,63 @@ namespace EM.BusinessLogic.Merge
 
         public IList<MergeTag> CustomTags => new List<MergeTag>(contextParams.MergeTags);
 
+        [Transaction]
         public MergeContext WithPartnerId(int? partnerId)
         {
             contextParams.PartnerId = partnerId;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithPartnerDictionary(Dictionary<string, string> partnerDictionary)
         {
             PartnerDictionary = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(partnerDictionary));
             return this;
         }
 
+        [Transaction]
         public MergeContext WithCompanyId(int? companyId)
         {
             contextParams.CompanyId = companyId;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithCompanyContactId(int? companyContactId)
         {
             contextParams.CompanyContactId = companyContactId;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithEquityHolderId(int? EquityHolderId)
         {
             contextParams.EquityHolderId = EquityHolderId;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithNotificationQueueId(int? notificationQueueId)
         {
             contextParams.NotificationQueueId = notificationQueueId;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithStockOptionId(int? id)
         {
             contextParams.StockOptionId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithRsAwardId(int? id)
         {
             contextParams.RsAwardId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithExerciseId(int? id)
         {
             contextParams.ExerciseId = id;
@@ -136,30 +146,35 @@ namespace EM.BusinessLogic.Merge
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
+        [Transaction]
         public MergeContext WithSecurityTransactionId(int? id)
         {
             contextParams.SecurityTransactionId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithSeedCapitalIssueId(int? id)
         {
             contextParams.SeedCapitalIssueId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithDocumentPackageId(int? id)
         {
             contextParams.DocumentPackageId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithDocumentEnvelopeId(int? id)
         {
             contextParams.DocumentEnvelopeId = id;
             return this;
         }
 
+        [Transaction]
         public MergeContext WithDocumentEnvelopeRecipientId(int? id)
         {
             contextParams.DocumentEnvelopeRecipientId = id;
@@ -171,6 +186,7 @@ namespace EM.BusinessLogic.Merge
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public MergeContext Overriding<T>(string value) where T : StringTag
         {
             var tag = new OverrideTag<T>(value);
@@ -178,66 +194,77 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ICompanyRepository companyRepository)
         {
             this.companyRepository = companyRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ILookupRepository lookupRepository)
         {
             this.lookupRepository = lookupRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ICompanyContactService companyContactService)
         {
             this.companyContactService = companyContactService;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(IEquityHolderRepository equityHolderRepository)
         {
             this.equityHolderRepository = equityHolderRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(IAwardRepository awardRepository)
         {
             this.awardRepository = awardRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ISeedCapitalTransactionRepository seedCapitalTransactionRepository)
         {
             this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(IPartnerIntegrationRepository partnerIntegrationRepository)
         {
             this.partnerIntegrationRepository = partnerIntegrationRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ITransactionRepository transactionRepository)
         {
             this.transactionRepository = transactionRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(IDocumentManagementService documentManagementService)
         {
             this.documentManagementService = documentManagementService;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(IDocumentManagementRepository documentManagementRepository)
         {
             this.documentManagementRepository = documentManagementRepository;
             return this;
         }
 
+        [Transaction]
         public MergeContext Using(ITokenStoreRepository TokenStoreRepository)
         {
             this.TokenStoreRepository = TokenStoreRepository;
@@ -398,6 +425,7 @@ namespace EM.BusinessLogic.Merge
             }
         }
 
+        [Trace]
         private Company GetCompany()
         {
             var entity = companyRepository.GetCompanyById(CompanyId);
@@ -405,6 +433,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private string GetCurrencySymbol()
         {
             var entity = lookupRepository.GetLookupCategoriesByLookupId(/*(int)LookupCategory.CountryCurrency*/21, CompanyId);
@@ -419,6 +448,7 @@ namespace EM.BusinessLogic.Merge
             return string.IsNullOrWhiteSpace(currencySymbol) ? "$" : currencySymbol;
         }
 
+        [Trace]
         private CompanyContactDTO GetCompanyContact()
         {
             var entity = companyContactService.GetContact(CompanyId, CompanyContactId);
@@ -426,6 +456,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private EquityHolder GetEquityHolder()
         {
             var entity = equityHolderRepository.FindById(EquityHolderId, CompanyId, DateTime.Now);
@@ -433,6 +464,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private IAward GetAward()
         {
             if (StockOption.IsValueCreated || contextParams.StockOptionId.HasValue || contextParams.ExerciseId.HasValue)
@@ -448,6 +480,7 @@ namespace EM.BusinessLogic.Merge
             throw new MissingContextException($"Missing {nameof(StockOptionId)} or {nameof(RsAwardId)} context parameter");
         }
 
+        [Trace]
         private IStockOption GetStockOption()
         {
             var entity = awardRepository.GetStockOption(CompanyId, StockOptionId);
@@ -455,6 +488,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private VestingTemplate GetVestingTemplate()
         {
             var entity = awardRepository.GetVestingTemplateDetail(CompanyId, VestingTemplateId);
@@ -462,6 +496,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private OptionExercise GetOptionExercise()
         {
             var entity = transactionRepository.GetExercise(CompanyId, ExerciseId);
@@ -469,6 +504,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private SecurityTransaction GetSecurityTransaction()
         {
             var entity = transactionRepository.GetSecurityTransaction(CompanyId, SecurityTransactionId);
@@ -476,6 +512,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private IRestrictedAward GetRestrictedAward()
         {
             var entity = awardRepository.GetRestrictedAward(CompanyId, RsAwardId);
@@ -483,6 +520,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private Dictionary<string, string> GetPartnerDictionary()
         {
             var entity = partnerIntegrationRepository.GetPartnerDictionary(PartnerId);
@@ -490,6 +528,7 @@ namespace EM.BusinessLogic.Merge
             return new Dictionary<string, string>(entity, StringComparer.OrdinalIgnoreCase);
         }
 
+        [Trace]
         private SeedCapitalIssuance GetSeedCapitalIssuance()
         {
             var entity = seedCapitalTransactionRepository.Get(SeedCapitalIssueId, CompanyId, new CancellationToken()).Result;
@@ -497,6 +536,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private PackageDetailDTO GetDocumentPackage()
         {
             var entity = documentManagementService.GetPackageTemplate(CompanyId, PackageId);
@@ -504,6 +544,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private EnvelopeDetailDTO GetDocumentEnvelope()
         {
             var entity = documentManagementService.GetEnvelopeDetail(CompanyId, EnvelopeId);
@@ -511,6 +552,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private List<EnvelopeRecipient> GetEnvelopeRecipients()
         {
             var entity = documentManagementRepository.GetEnvelopeRecipients(EnvelopeId).ToList();
@@ -518,6 +560,7 @@ namespace EM.BusinessLogic.Merge
             return entity;
         }
 
+        [Trace]
         private void ThrowIfNull(BaseEntity entity, int entityId)
         {
             if (entity == null || entity.Id == default)
@@ -527,6 +570,7 @@ namespace EM.BusinessLogic.Merge
             }
         }
 
+        [Trace]
         private void ThrowIfNull(object entity, int entityId)
         {
             if (entity == null)

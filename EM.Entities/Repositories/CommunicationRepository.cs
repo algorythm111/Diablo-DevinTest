@@ -14,6 +14,7 @@ using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -26,8 +27,6 @@ using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
-using EM.BusinessLogic.Features;
 
 namespace EM.Entities.Repositories
 {
@@ -42,7 +41,11 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IFeatureRepository featureRepository) : base(databaseContext)
+        public CommunicationRepository(
+            IOracleContext databaseContext,
+            IDocumentRepository documentRepository,
+            IFeatureRepository featureRepository
+            ) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _featureRepository = featureRepository;
@@ -1697,6 +1700,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
+        [Transaction]
         public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
         {
             var features = _featureRepository.GetEnabledFeatures(companyId);
@@ -1732,6 +1736,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
         {
             int id = 0;
@@ -1774,6 +1779,7 @@ namespace EM.Entities.Repositories
         /// Creates an <see cref="Expression"/> to translate the <see cref="NotificationGroupCode"/> from <see cref="string"/>.
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Expression<Func<string, NotificationGroupCode>> GetNotificationGroupSelector()
         {
             return (code) =>

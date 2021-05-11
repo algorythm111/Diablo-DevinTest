@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
+using NewRelic.Api.Agent;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using System;
@@ -32,9 +33,10 @@ namespace EM.BusinessLogic.Merge
                 Tags.AddRange(context.CustomTags);
             }
             Tags.AddRange(CreateMergeTags(context));
-            Log.Verbose("Created Merger with {numberOfTags} tags", Tags.Count);
+            Log.Information("Created Merger with {numberOfTags} tags", Tags.Count);
         }
 
+        [Transaction]
         public IEnumerable<MergeToken> GetMergeTokens(string input, params string[] keys)
         {
             var mergeTokens = regex.Matches(input)
@@ -50,11 +52,13 @@ namespace EM.BusinessLogic.Merge
             return mergeTokens;
         }
 
+        [Transaction]
         public IEnumerable<MergeToken> GetMergeTokens<T>(string input) where T : MergeTag
         {
             return GetMergeTokens(input).Where(x => x.MergeTag.GetType() == typeof(T));
         }
 
+        [Transaction]
         public string Text(string input)
         {
             var output = regex.Replace(input, match =>
@@ -70,6 +74,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
+        [Transaction]
         public string Html(string html)
         {
             var output = regex.Replace(html, match =>
@@ -97,6 +102,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
+        [Transaction]
         public string Email(string htmlBody, out IList<EmailAttachment> inlineAttachments)
         {
             var attachments = new List<EmailAttachment>();
@@ -147,6 +153,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
+        [Transaction]
         public void WordDocument(WordDocument input)
         {
             var selections = input.FindAll(regex);
@@ -182,6 +189,7 @@ namespace EM.BusinessLogic.Merge
             }
         }
 
+        [Trace]
         private bool TryResolveTag(string token, out TagValue result)
         {
             var mergeToken = GetMergeToken(token, Tags);
@@ -229,6 +237,7 @@ namespace EM.BusinessLogic.Merge
         /// [[HexToken:64:2:444|#]]
         /// [[DigitToken:6|#]]
         /// </example>
+        [Trace]
         private static MergeToken GetMergeToken(string token, IEnumerable<MergeTag> tags)
         {
             MergeTag mergeTag = null;
@@ -267,6 +276,7 @@ namespace EM.BusinessLogic.Merge
             return new MergeToken(mergeTag, defaultValue, parameters.ToArray());
         }
 
+        [Trace]
         private static string StripMarkers(string token)
         {
             if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
@@ -274,11 +284,13 @@ namespace EM.BusinessLogic.Merge
             return token;
         }
 
+        [Trace]
         private static string RemoveInvalidFileNameChars(string filename)
         {
             return string.Concat(filename.Split(Path.GetInvalidFileNameChars()));
         }
 
+        [Trace]
         private static IList<MergeTag> CreateMergeTags(MergeContext context)
         {
             return new List<MergeTag>()
