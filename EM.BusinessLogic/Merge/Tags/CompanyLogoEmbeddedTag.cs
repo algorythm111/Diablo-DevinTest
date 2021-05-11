@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Merge.Tags
             companyNameTag = new CompanyNameTag(mergeContext);
         }
 
+        public override TagGroup TagGroup => TagGroup.Company;
+
         protected override TagValue GetValue(params string[] parameters)
         {
             string companyName = companyNameTag.Resolve().Text;
