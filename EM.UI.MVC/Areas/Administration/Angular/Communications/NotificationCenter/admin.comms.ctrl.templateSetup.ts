@@ -35,12 +35,7 @@
         }
 
         public get isSaveButtonVisible() {
-            return this.template && !this.template.isSystem;
-        }
-
-        public get isEnabledCheckboxVisible() {
-            return this.isSaveButtonVisible
-                && this.template?.groups?.indexOf(NotificationGroup.DocumentManagementFeature) < 0;
+            return this.template && (this.template.isDisableable || this.template.isEditable);
         }
 
         public get hasUnsavedChanges() {
@@ -57,10 +52,8 @@
         }
 
         public getIcon(template: NotificationTemplate) {
-            if (this.template.groups.indexOf(NotificationGroup.DocumentManagementFeature) === -1) {
-                return template.isSystem ? "glyphicon glyphicon-flash" : template.isEnabled
-                    ? "glyphicon glyphicon-check" : "glyphicon glyphicon-unchecked";
-            }
+            return template.isSystem ? "glyphicon glyphicon-flash" : template.isEnabled
+                ? "glyphicon glyphicon-check" : "glyphicon glyphicon-unchecked";
         }
 
         public onMergeTagsClick() {
