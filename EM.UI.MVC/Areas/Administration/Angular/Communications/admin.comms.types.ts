@@ -10,15 +10,17 @@ declare namespace admin.comms {
 
     /** EM.BusinessLogic.Communications.NotificationTemplate */
     export interface NotificationTemplate {
-        body: string;
-        templateCode: string;
-        description: boolean;
-        groups: NotificationGroup[];
         id: number;
+        isDisableable: boolean;
+        isEditable: boolean;
         isEnabled: boolean;
         isSystem: boolean;
+        body: string;
+        description: boolean;
         name: string;
         subject: string;
+        templateCode: string;
+        groups: NotificationGroup[];
     }
 
     /** EM.BusinessLogic.Notifications.Enums.NotificationGroupCode */

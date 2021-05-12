@@ -5,6 +5,8 @@ namespace EM.DTO.Communications
     public class NotificationTemplateDTO
     {
         public int Id { get; set; }
+        public bool IsDisableable { get; set; }
+        public bool IsEditable { get; set; }
         public bool IsEnabled { get; set; }
         public bool IsSystem { get; set; }
         public string Body { get; set; }

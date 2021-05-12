@@ -22,7 +22,7 @@
                                    ng-click="ctrl.selectTemplate(template, $event)"
                                    title="{{template.description}}">
                                     <span class="small" ng-class="ctrl.getIcon(template)" aria-hidden="true" />
-                                    <span>{{template.templateCode}}</span>
+                                    <span>{{template.name}}</span>
                                 </a>
                             </li>
                         </ul>
@@ -71,11 +71,11 @@
                                    ng-model="ctrl.template.name" />
                         </div>
                     </div>
-                    <div class="col-md-2 pull-right" ng-if="ctrl.isEnabledCheckboxVisible">
+                    <div class="col-md-2 pull-right" ng-if="ctrl.isSaveButtonVisible">
                         <div class="form form-group">
                             <label class="control-label">&nbsp;</label>
                             <div class="checkbox checkbox-primary">
-                                <input id="notificationEnabled" ng-model="ctrl.template.isEnabled" type="checkbox" />
+                                <input id="notificationEnabled" ng-model="ctrl.template.isEnabled" type="checkbox" ng-disabled="!ctrl.template.isDisableable" />
                                 <label class="control-label" for="notificationEnabled" ng-disabled="true">Enabled</label>
                             </div>
                         </div>
@@ -119,7 +119,7 @@
             </div>
 
             <!-- RIGHT: TAGS -->
-            <div class="col-md-3" ng-if="ctrl.tags && ctrl.template">
+            <div class="col-md-3" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
                 <h4 ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
                 <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
                     <label class="control-label collapse-toggle text-uppercase collapsed"
