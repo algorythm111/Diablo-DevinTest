@@ -10,8 +10,7 @@
         private readonly errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
         private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
-        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0'."
-        private readonly conversionPriceDescription  = "Conversion Price";
+        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals."
 
         public disabledBtnClass = "";
 
@@ -176,9 +175,7 @@
             // clear errors
             this.uiAlertsService.clearAlerts();
 
-            this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== this.conversionPriceDescription ? 0 : 0.000001;
-            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice ||
-                (this.securitySvc.securityDetail.dividendPaymentPriceCalc === this.conversionPriceDescription && !this.securitySvc.securityDetail.conversionPrice)) {
+            if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                 this.securitySvc.validationContext.generalForm = false;
             }
 
@@ -202,7 +199,7 @@
                     && !this.securitySvc.securityDetail.tickerSymbol) {
                     message = this.errorTickerSymbolRequired;
                 }
-                else if (!this.securitySvc.securityDetail.conversionPrice && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
+                else if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                     message = this.errorConversionPriceMustBeGraeterThanZero;
                 }
                 else {

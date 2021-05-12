@@ -195,7 +195,7 @@
                                        pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field can only have maximum 6 decimals"
                                        ng-model="ctrl.securitySvc.securityDetail.conversionShares" element-modifier="inputValModifier"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
-                                       ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
+                                       ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible', 'Preferred Stock - Convertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
                                        ng-change="ctrl.computeShares()" valuetype="price" format-numbers precision="6" />
                             </div>
                         </div>

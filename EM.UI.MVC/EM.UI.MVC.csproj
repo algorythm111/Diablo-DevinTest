@@ -2030,7 +2030,6 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.splits.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.prices.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.general.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
