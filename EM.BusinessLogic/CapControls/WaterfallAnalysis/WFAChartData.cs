@@ -43,27 +43,28 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			try
 			{
 				bool validScenario = scenarioID > 0;
-
+				bool isAnyAPFApplied = false;
 				int? pointPrm = points > 0 ? (int?)points : null;
-				decimal? incrPrm =  null;
+				decimal? incrPrm =  null;				
 
 				int clientId = companyId;
-				var clientData = GetWfaClientData(clientId, capControlsRep);
+				var clientData = GetWfaClientData(clientId, capControlsRep, scenarioID, exitDate);
 
 				if (scenarioID > 0)
 				{
-					OutcomeScenarioForReports Scenario = new OutcomeScenarioForReports(companyId, scenarioID, false, clientData);
+					OutcomeScenarioForReports Scenario = new OutcomeScenarioForReports(clientId, scenarioID, false, clientData);
 					startEV = 0;
 					endEV = Scenario.EnterpriseValue;
 					exitDate = Scenario.CloseDate;
 					clientData.scenarioIdForReport = scenarioID;
 				}
-                else
-                {
+				else
+				{
 					clientData.scenarioIdForReport = 0;
 					clientData.exitDateForReport = exitDate;
 				}
 
+				isAnyAPFApplied = clientData.v_cc_series_issueData.Where(x => x.IsAPFApplied == true).Count() > 0 ? true: false;
 
 				decimal rangeEnd = 1m;
 				IEnumerable<ChartSeries> data;
@@ -97,6 +98,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                     Type = series.Type,
                     SecType = series.SecType,
 					SeriesId = series.SeriesId,
+					IsAPFApplied = isAnyAPFApplied,
                     SeriesData = series.Data.Select(cd => new SeriesData()
                     {
                         //CalcDecision = cd.CalcDesc, //TODO:  uncomment this once the attribute type in SeriesData is changed from int to string
@@ -484,9 +486,18 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			return ssiFrom;
 		}
 
-		internal static AllClientData GetWfaClientData(int clientId, ICapControlsRepository capControlsRep)
+		internal static AllClientData GetWfaClientData(int clientId, ICapControlsRepository capControlsRep, int scenarioId, DateTime exitDate)
 		{
 			var clientData = new AllClientData(clientId, capControlsRep);
+			if (scenarioId > 0)
+			{				
+				clientData.scenarioIdForReport = scenarioId;
+			}
+			else
+			{
+				clientData.scenarioIdForReport = 0;
+				clientData.exitDateForReport = exitDate;
+			}
 			clientData.PullData(typeof(WFAChartData));
 			return clientData;
 		}
