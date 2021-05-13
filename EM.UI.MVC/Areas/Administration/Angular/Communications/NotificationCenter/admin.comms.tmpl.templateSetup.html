@@ -1,11 +1,11 @@
 ﻿<treasure-overlay-spinner active="!ctrl.initialized">
     <div class="row">
         <!-- LEFT: LIST -->
-        <div class="col-md-3">
+        <div class="col-md-4">
             <h4 class="noselect" ng-if="ctrl.templates" ng-click="ctrl.onTemplateTitleClick()">Select a notification template</h4>
 
             <div ng-repeat="(group, groupTemplates) in ctrl.templates">
-                <label class="control-label noselect text-uppercase"
+                <label class="control-label text-uppercase collapse-toggle"
                        role="button"
                        data-toggle="collapse"
                        aria-expanded="true"
@@ -16,12 +16,12 @@
                     <ul class="list-group">
                         <li role="button"
                             class="list-group-item"
+                            title="{{template.description}}"
                             ng-repeat="template in groupTemplates"
                             ng-class="{'active':ctrl.isActive(template)}"
-                            title="{{template.description}}"
                             ng-click="ctrl.selectTemplate(template, $event)">
-                            <span class="small" ng-class="ctrl.getIcon(template)" aria-hidden="true" />
                             <span>{{template.name}}</span>
+                            <span ng-if="template.isDisableable" class="small pull-right glyphicon" ng-class="ctrl.getGlyphIconClass(template)" aria-hidden="true" />
                         </li>
                     </ul>
                 </div>
@@ -117,10 +117,10 @@
         </div>
 
         <!-- RIGHT: TAGS -->
-        <div class="col-md-3" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
+        <div class="col-md-2" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
             <h4 class="noselect" ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
             <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
-                <label class="control-label noselect text-uppercase collapsed"
+                <label class="control-label collapse-toggle text-uppercase collapsed"
                        role="button"
                        data-toggle="collapse"
                        aria-expanded="false"

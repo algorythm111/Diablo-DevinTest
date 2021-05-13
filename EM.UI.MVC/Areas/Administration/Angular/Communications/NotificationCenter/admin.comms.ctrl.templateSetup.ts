@@ -51,9 +51,8 @@
             return !data || data.indexOf(group) > -1;
         }
 
-        public getIcon(template: NotificationTemplate) {
-            return template.isSystem ? "glyphicon glyphicon-flash" : template.isEnabled
-                ? "glyphicon glyphicon-check" : "glyphicon glyphicon-unchecked";
+        public getGlyphIconClass(template: NotificationTemplate) {
+            return template.isEnabled ? "glyphicon-check" : "glyphicon-unchecked";
         }
 
         public onMergeTagsClick() {
