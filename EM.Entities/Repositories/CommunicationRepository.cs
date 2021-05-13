@@ -1783,6 +1783,8 @@ namespace EM.Entities.Repositories
         private Expression<Func<string, NotificationGroupCode>> GetNotificationGroupSelector()
         {
             return (code) =>
+                code == "Transactions" ? NotificationGroupCode.Transactions :
+                code == "Expirations" ? NotificationGroupCode.Expirations :
                 code == "OnBoarding" ? NotificationGroupCode.OnBoarding :
                 code == "OnBoardingFeature" ? NotificationGroupCode.OnBoardingFeature :
                 code == "PreClearanceFeature" ? NotificationGroupCode.PreClearanceFeature :

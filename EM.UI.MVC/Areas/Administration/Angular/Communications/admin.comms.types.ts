@@ -23,6 +23,9 @@ declare namespace admin.comms {
 
     /** EM.BusinessLogic.Notifications.Enums.NotificationGroupCode */
     const enum NotificationGroup {
+        Ungrouped = "Ungrouped",
+        Transactions = "Transactions",
+        Expirations = "Expirations",
         OnBoarding = "OnBoarding",
         OnBoardingFeature = "OnBoardingFeature",
         DocumentManagementFeature = "Document Management",
