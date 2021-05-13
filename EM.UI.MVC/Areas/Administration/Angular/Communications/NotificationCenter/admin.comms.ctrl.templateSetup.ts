@@ -93,6 +93,10 @@
             }
         }
 
+        public insertTag(tag: MergeTagInfo) {
+            console.log('Inserting tag', tag);
+        }
+
         private saveTemplate(): IPromise<ISaveResult> {
             this.initialized = false;
             this.uiAlertsService.clearAndSaving();
