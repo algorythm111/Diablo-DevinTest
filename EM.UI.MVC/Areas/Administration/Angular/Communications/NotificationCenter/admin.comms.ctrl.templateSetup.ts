@@ -11,6 +11,9 @@
         private tagCollapseToggle: boolean;
         private templateCollapseToggle: boolean = true;
 
+        private parser = new DOMParser();
+        private serializer = new XMLSerializer();
+
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
             "$sce",
@@ -21,8 +24,7 @@
         ];
 
         constructor(
-            /** The SCEService is used in the template. */
-            public $sce: ng.ISCEService,
+            private $sce: ng.ISCEService,
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: IUiAlertsService,
@@ -40,6 +42,13 @@
 
         public get hasUnsavedChanges() {
             return this.savedTemplate !== angular.toJson(this.template);
+        }
+
+        public get body() {
+            var document = this.parser.parseFromString(this.template.body, "text/html");
+            document.querySelectorAll("a").forEach(a => a.target = "_blank");
+            var html = this.serializer.serializeToString(document);
+            return this.$sce.trustAsHtml(html);
         }
 
         public isActive(template: NotificationTemplate) {
