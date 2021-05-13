@@ -1732,8 +1732,31 @@ namespace EM.Entities.Repositories
                         .ToList()
                 });
 
-            var result = query.ToList();
-            return result;
+            var templates = query.ToList();
+
+            // Consider storing the below flags in Database
+            foreach (var template in templates)
+            {
+                if (template.IsSystem)
+                {
+                    template.IsEditable = false;
+                    template.IsDisableable = false;
+                    template.IsEnabled = true;
+                }
+                else if (template.Groups.Contains(NotificationGroupCode.DocumentManagementFeature))
+                {
+                    template.IsEditable = true;
+                    template.IsDisableable = false;
+                    template.IsEnabled = true;
+                }
+                else
+                {
+                    template.IsEditable = false;
+                    template.IsDisableable = true;
+                }
+            }
+
+            return templates;
         }
 
         [Transaction]
