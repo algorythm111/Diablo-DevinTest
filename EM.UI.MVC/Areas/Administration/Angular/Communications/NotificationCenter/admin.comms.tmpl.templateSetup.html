@@ -1,29 +1,30 @@
 ﻿<treasure-overlay-spinner active="!ctrl.initialized">
-    <div class="card-body">
+    <div class="container-fluid">
         <div class="row">
             <!-- LEFT: LIST -->
-            <div class="col-md-3">
-                <h4 ng-if="ctrl.templates" ng-click="ctrl.onTemplateTitleClick()">Select a notification template</h4>
+            <div class="col-lg-4 col-md-6">
+                <h4 class="noselect" ng-if="ctrl.templates" ng-click="ctrl.onTemplateTitleClick()">Select a notification template</h4>
 
                 <div ng-repeat="(group, groupTemplates) in ctrl.templates">
-                    <label class="control-label collapse-toggle text-uppercase"
-                           style="padding-top: 1rem;"
+                    <label class="control-label text-uppercase collapse-toggle"
+                           role="button"
                            data-toggle="collapse"
                            aria-expanded="true"
                            data-target="#templates-collapse-{{::$index}}">
                         <span class="glyphicon glyphicon-triangle-right" aria-toggle="true" /> {{group}}
                     </label>
                     <div class="templates-collapse multi-collapse collapse in" id="templates-collapse-{{::$index}}">
-                        <ul class="nav nav-pills nav-stacked">
-                            <li role="presentation"
+                        <ul class="list-group">
+                            <li role="button"
+                                class="list-group-item"
+                                title="{{template.description}}"
                                 ng-repeat="template in groupTemplates"
-                                ng-class="{'active':ctrl.isActive(template)}">
-                                <a href=""
-                                   ng-click="ctrl.selectTemplate(template, $event)"
-                                   title="{{template.description}}">
-                                    <span class="small" ng-class="ctrl.getIcon(template)" aria-hidden="true" />
-                                    <span>{{template.name}}</span>
-                                </a>
+                                ng-class="{'active':ctrl.isActive(template)}"
+                                ng-click="ctrl.selectTemplate(template, $event)">
+                                <span>{{template.name}}</span>
+                                <span ng-if="template.isSystem || template.isDisableable"
+                                      class="small pull-right glyphicon"
+                                      ng-class="ctrl.getGlyphIconClass(template)" aria-hidden="true" />
                             </li>
                         </ul>
                     </div>
@@ -31,7 +32,7 @@
             </div>
 
             <!-- CENTER: DETAILS -->
-            <div class="col-md-6">
+            <div class="col-lg-6 col-md-6">
                 <div class="row">
                     <div class="col-md-10">
                         <div class="form form-group">
@@ -71,7 +72,7 @@
                                    ng-model="ctrl.template.name" />
                         </div>
                     </div>
-                    <div class="col-md-2 pull-right" ng-if="ctrl.isSaveButtonVisible">
+                    <div class="col-md-2 pull-right">
                         <div class="form form-group">
                             <label class="control-label">&nbsp;</label>
                             <div class="checkbox checkbox-primary">
@@ -102,7 +103,7 @@
                             <label class="control-label" for="notificationTemplateText" ng-click="viewRawHtml = !viewRawHtml">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe ng-if="!viewRawHtml"
                                     style="border: 1px solid #ccc; display: block; width: 100%; height: 374px;"
-                                    srcdoc="{{ctrl.$sce.trustAsHtml(ctrl.template.body)}}"
+                                    srcdoc="{{ctrl.body}}"
                                     iframe-autoheight />
                             <textarea type="text"
                                       style="height: 374px;"
@@ -119,18 +120,19 @@
             </div>
 
             <!-- RIGHT: TAGS -->
-            <div class="col-md-3" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
-                <h4 ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
+            <div class="col-lg-2" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
+                <h4 class="noselect" ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
                 <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
                     <label class="control-label collapse-toggle text-uppercase collapsed"
+                           role="button"
                            data-toggle="collapse"
                            aria-expanded="false"
                            data-target="#tags-collapse-{{::$index}}">
                         <span class="glyphicon glyphicon-triangle-right" aria-toggle="true" /> {{group}}
                     </label>
-                    <ul style="padding-left: 1.5rem;" class="tags-collapse list-unstyled multi-collapse collapse" id="tags-collapse-{{::$index}}">
-                        <li ng-repeat="tag in groupTags">
-                            <a href="" title="{{tag.keys.join(', ')}}">{{tag.keys[0]}}</a>
+                    <ul style="padding-left: 1.5rem; line-height: normal;" class="tags-collapse list-unstyled multi-collapse collapse" id="tags-collapse-{{::$index}}">
+                        <li role="button" ng-repeat="tag in groupTags" title="{{tag.keys.join(', ')}}" ng-click="ctrl.insertTag(tag)">
+                            {{tag.keys[0]}}
                         </li>
                     </ul>
                 </div>

@@ -11,6 +11,9 @@
         private tagCollapseToggle: boolean;
         private templateCollapseToggle: boolean = true;
 
+        private parser = new DOMParser();
+        private serializer = new XMLSerializer();
+
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
             "$sce",
@@ -21,8 +24,7 @@
         ];
 
         constructor(
-            /** The SCEService is used in the template. */
-            public $sce: ng.ISCEService,
+            private $sce: ng.ISCEService,
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: IUiAlertsService,
@@ -42,6 +44,13 @@
             return this.savedTemplate !== angular.toJson(this.template);
         }
 
+        public get body() {
+            var document = this.parser.parseFromString(this.template.body, "text/html");
+            document.querySelectorAll("a").forEach(a => a.target = "_blank");
+            var html = this.serializer.serializeToString(document);
+            return this.$sce.trustAsHtml(html);
+        }
+
         public isActive(template: NotificationTemplate) {
             return this.template && this.template.id === template.id;
         }
@@ -51,9 +60,9 @@
             return !data || data.indexOf(group) > -1;
         }
 
-        public getIcon(template: NotificationTemplate) {
+        public getGlyphIconClass(template: NotificationTemplate) {
             return template.isSystem ? "glyphicon glyphicon-flash" : template.isEnabled
-                ? "glyphicon glyphicon-check" : "glyphicon glyphicon-unchecked";
+                ? "glyphicon-check" : "glyphicon-unchecked";
         }
 
         public onMergeTagsClick() {
@@ -91,6 +100,10 @@
             } else {
                 this.openTemplate(template);
             }
+        }
+
+        public insertTag(tag: MergeTagInfo) {
+            console.log('Inserting tag', tag);
         }
 
         private saveTemplate(): IPromise<ISaveResult> {
