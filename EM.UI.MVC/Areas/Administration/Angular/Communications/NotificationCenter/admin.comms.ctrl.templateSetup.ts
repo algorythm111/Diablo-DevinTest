@@ -61,7 +61,8 @@
         }
 
         public getGlyphIconClass(template: NotificationTemplate) {
-            return template.isEnabled ? "glyphicon-check" : "glyphicon-unchecked";
+            return template.isSystem ? "glyphicon glyphicon-flash" : template.isEnabled
+                ? "glyphicon-check" : "glyphicon-unchecked";
         }
 
         public onMergeTagsClick() {
