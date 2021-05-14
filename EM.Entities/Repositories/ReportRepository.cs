@@ -486,7 +486,7 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => x.ESPPFINANCIALREPORT == "N");
             }
-
+            predicate = predicate.And(x => !x.REPORTCODE.Equals("PIU_EXIT_TABLE_DETAIL") && !x.REPORTCODE.Equals("PIU_EXIT_TABLE_SUMMARY"));
             var entities =
                 context.EMS_REPORTS.AsExpandable().Where(predicate).Select(x => new
                 {
