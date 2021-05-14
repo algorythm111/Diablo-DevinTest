@@ -1,4 +1,7 @@
-﻿@{
+﻿@section AddHeadScripts {
+    @Scripts.Render("~/bundles/phone")
+}
+@{
     ViewBag.Title = "Company";
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
@@ -29,11 +32,11 @@
         </div>
 
         <div class="container static-header-view-container">
-                <settings-company-contacts-directives-contact-details allow-participant="{value: true}"
-                                                                     force-active="{value: false}"
-                                                                     contact="ctrl.detailsVm.contact"
-                                                                     contact-form-callback="ctrl.actions.contactFormFn"
-                                                                     saving="ctrl.vm.saving"></settings-company-contacts-directives-contact-details>
+            <settings-company-contacts-directives-contact-details allow-participant="{value: true}"
+                                                                  force-active="{value: false}"
+                                                                  contact="ctrl.detailsVm.contact"
+                                                                  contact-form-callback="ctrl.actions.contactFormFn"
+                                                                  saving="ctrl.vm.saving"></settings-company-contacts-directives-contact-details>
         </div>
     </div>
 </div>
