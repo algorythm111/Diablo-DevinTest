@@ -78,7 +78,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
-                .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.min.js")
                 .IncludeDirectory("~/Areas/Globals", "*.js")
             );
 

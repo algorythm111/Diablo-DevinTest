@@ -18,7 +18,6 @@
             , "userprofile"
             , "ui.grid.edit"
             , "angular-confirm"
-            , "ui.utils.masks"
             , "admin.documentManagement.listDirectives"
         ]);
         angular.element(document).ready(function () {
