@@ -1,4 +1,5 @@
-﻿using EM.DTO.Documents.Enums;
+﻿using EM.BusinessLogic.Common.Validation;
+using EM.DTO.Documents.Enums;
 using FluentValidation;
 
 namespace EM.BusinessLogic.CompanyContacts.Validators

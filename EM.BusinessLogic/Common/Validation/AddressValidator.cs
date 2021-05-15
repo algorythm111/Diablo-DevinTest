@@ -6,7 +6,9 @@ namespace EM.BusinessLogic.Common.Validation
     {
         public AddressValidator()
         {
-            
+            RuleFor(x => x.CellPhone)
+                .SetValidator(new PhoneValidator())
+                .Unless(x => string.IsNullOrEmpty(x.CellPhone));
         }
     }
 }

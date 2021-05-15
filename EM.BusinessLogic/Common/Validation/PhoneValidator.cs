@@ -1,7 +1,7 @@
 ﻿using EM.Utilities;
 using FluentValidation;
 
-namespace EM.BusinessLogic.CompanyContacts.Validators
+namespace EM.BusinessLogic.Common.Validation
 {
     public class PhoneValidator : AbstractValidator<string>
     {

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Companies;
@@ -8,9 +9,8 @@ using System.Collections.Generic;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
-    public abstract class CompanyContact : ICompanyContact
+    public abstract class CompanyContact : BaseEntity, ICompanyContact
     {
-        public int Id { get; set; }
         public int CompanyId { get; set; }
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
