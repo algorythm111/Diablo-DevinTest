@@ -1,5 +1,5 @@
-﻿using EM.BusinessLogic.Common.Validation;
-using EM.DTO.Documents.Enums;
+﻿using EM.DTO.Documents.Enums;
+using EM.Utilities;
 using FluentValidation;
 
 namespace EM.BusinessLogic.CompanyContacts.Validators
@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
             RuleFor(x => x.LastName).NotEmpty();
 
             RuleFor(x => x.Phone)
-                .SetValidator(new PhoneValidator())
+                .Must(x => new PhoneNumberUtilProxy().IsValidNumber(x))
                 .When(x => x.AuthType == RecipientAuth.SmsTwoFactor)
                 .WithMessage("A valid phone number is required when SMS Two-Factor is selected.");
 

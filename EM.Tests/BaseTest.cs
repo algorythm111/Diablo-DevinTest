@@ -329,7 +329,6 @@ namespace EM.Tests
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
             collection.AddScoped<IEnvironmentService, EnvironmentService>();
-            collection.AddScoped<PhoneValidator>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
