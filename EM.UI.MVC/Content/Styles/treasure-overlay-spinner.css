@@ -73,7 +73,7 @@
 
 .treasure-overlay-spinner {
   position: absolute;
-  z-index: 10;
+  z-index: 2;
   top: 50%;
   left: 50%;
   margin: -15px 0 0 -15px;
@@ -91,7 +91,7 @@ treasure-overlay-spinner.treasure-overlay-spinner-active-remove {
   position: absolute;
   min-height: 50px;
   min-width: 50px;
-  z-index: 10;
+  z-index: 2;
   top: -9999999px;
   left: -9999999px;
   width: 100%;
