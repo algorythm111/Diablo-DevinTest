@@ -31,7 +31,10 @@
             private $scope
         ) {
             this.getNotificationTemplates();
-            this.getTags();
+
+            // As per PO request, using the hard-coded list of tags.
+            // To get the full list of tag, use getTags() method.
+            this.getStaticKeys();
 
             this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
@@ -161,6 +164,7 @@
                 });
         }
 
+        /** Get the full list of tags from back-end. */
         private getTags(): IPromise<DataResponse<MergeTagInfo[]>> {
             return this.notificationService.getNotificationTemplateTags()
                 .then((results: DataResponse<MergeTagInfo[]>) => {
@@ -168,26 +172,110 @@
                 });
         }
 
+        /** Get a hard-coded subset of tags. */
+        private getStaticKeys() {
+            this.tags = this.tags || {};
+            for (let group of Object.keys(NotificationTemplateSetupController.Tags)) {
+                let array = NotificationTemplateSetupController.Tags[group] as string[];
+                this.tags[group] = array.map(x => { return { keys: [x], group: group } });
+            }
+        }
+
         private static filterData = {
             "TdaOnBoardingTwoFactor":/*           */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.EquityHolder],
             "TdaOnBoardingIntro":/*               */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.EquityHolder],
 
             "DocMgmtSignerPortal":/*              */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder],
-            "DocMgmtSignerExternal":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement],
+            "DocMgmtSignerExternal":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.CompanyContact],
             "DocMgmtViewerPortal":/*              */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder],
-            "DocMgmtViewerExternal":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement],
+            "DocMgmtViewerExternal":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.CompanyContact],
             "DocMgmtEnvelopeCompletedPortal":/*   */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder],
-            "DocMgmtEnvelopeCompletedExternal":/* */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement],
+            "DocMgmtEnvelopeCompletedExternal":/* */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.CompanyContact],
             "DocMgmtGrantAcceptSignerPortal":/*   */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder, TagGroup.Award],
             "DocMgmtSeedCapAcceptSignerPortal":/* */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder, TagGroup.SeedCapital],
             "DocMgmtEnvelopeDeclinedPortal":/*    */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder],
-            "DocMgmtEnvelopeDeclinedExternal":/*  */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement],
+            "DocMgmtEnvelopeDeclinedExternal":/*  */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.CompanyContact],
             "DocMgmtEnvelopeVoidedPortal":/*      */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.EquityHolder],
-            "DocMgmtEnvelopeVoidedExternal":/*    */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement],
+            "DocMgmtEnvelopeVoidedExternal":/*    */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.DocumentManagement, TagGroup.CompanyContact],
 
             "PreclearanceSubmitted":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.EquityHolder],
             "PreclearanceProcessed":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.EquityHolder],
             "PreclearanceRequested":/*            */[TagGroup.Partner, TagGroup.Miscellaneous, TagGroup.Company, TagGroup.EquityHolder],
+        };
+
+        private static Tags = {
+            [TagGroup.Company]: [
+                "COMPANYNAME"
+            ],
+
+            [TagGroup.EquityHolder]: [
+                "EQUITYHOLDERCODE",
+                "FIRSTNAME",
+                "LASTNAME",
+                "MIDDLENAME",
+                "NICKNAME",
+                "OWNERNAME",
+                "HIREDATE",
+                "RETIREMENTELIGIBILITYDATE",
+                "REFERENCEFIELD",
+                "USERCODE1",
+                "USERCODE2",
+                "USERCODE3",
+                "USERCODE4",
+                "USERCODE5",
+                "USERCODE6",
+                "USERCODE7",
+                "USERCODE8",
+                "USERCODE9",
+                "USERCODE10",
+                "USERCODE11",
+                "USERCODE12",
+            ],
+
+            [TagGroup.CompanyContact]: [
+                "FIRSTNAME",
+                "LASTNAME",
+                "EMAILADDRESS",
+                "PHONE",
+            ],
+
+            [TagGroup.Award]: [
+                "GRANTNUMBER",
+                "GRANTDATE",
+                "GRANTDATEWORDS",
+                "GRANTEXPIRATIONDATE",
+                "GRANTPRICE",
+                "GRANTTYPE",
+                "MARKETPRICEATAWARDWORDS",
+                "SHARESGRANTED",
+                "SHARESGRANTEDWORDS",
+                "STOCKOPTIONPLANNAME",
+                "VESTINGSTARTDATE",
+                "GRANTACTIONSETUP",
+                "GRANTCODE1",
+                "GRANTCODE2",
+                "GRANTCODE3",
+                "GRANTCODE4",
+                "GRANTCODE5",
+                "GRANTCODE6",
+                "GRANTCODE7",
+                "GRANTCODE8",
+                "GRANTCODE9",
+                "GRANTCODE10",
+            ],
+
+            [TagGroup.SeedCapital]: [
+                "PRINCIPALISSUED",
+                "SEEDCAPITALIDNUMBER",
+                "SEEDISSUEDATE",
+            ],
+
+            [TagGroup.DocumentManagement]: [
+                "PACKAGENAME",
+                "PACKAGEDESCRIPTION",
+                "ENVELOPECODE",
+                "RECIPIENTROLE",
+            ],
         };
     }
 
