@@ -45,19 +45,13 @@ namespace EM.Services.Services
         [Transaction]
         public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
         {
-            var validations = Validate(companyContact).ToList();
-            if (validations.Any())
+            if (!companyContact.IsValid)
             {
-                return new CompanyContactSaveResult()
+                var validationResult = companyContact.Validate(_equityHolderRepository, _companyContactRepository);
+                if (!validationResult.IsValid)
                 {
-                    CreatedIds = null,
-                    Errors = null,
-                    Messages = validations,
-                    RecordsChanged = 0,
-                    Value = null,
-                    Warnings = null,
-                    Successful = false
-                };
+                    return CompanyContactSaveResult.Error(validationResult);
+                }
             }
 
             EquityHolderCompanyContact newContact = _companyContactRepository.CreateCompanyContact(companyContact.CompanyId, new CreateEquityHolderCompanyContact()
@@ -137,19 +131,13 @@ namespace EM.Services.Services
         [Transaction]
         public ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact companyContact)
         {
-            var validations = this.Validate(companyContact).ToList();
-            if (validations.Any())
+            if (!companyContact.IsValid)
             {
-                return new CompanyContactSaveResult()
+                var validtionResult = companyContact.Validate(_equityHolderRepository, _companyContactRepository);
+                if (!validtionResult.IsValid)
                 {
-                    CreatedIds = null,
-                    Errors = null,
-                    Messages = validations,
-                    RecordsChanged = 0,
-                    Value = null,
-                    Warnings = null,
-                    Successful = false
-                };
+                    return CompanyContactSaveResult.Error(validtionResult);
+                }
             }
 
             EquityHolderCompanyContact updated = _companyContactRepository.UpdateContact(companyContact.CompanyId, new UpdateEquityHolderCompanyContact()
@@ -276,24 +264,6 @@ namespace EM.Services.Services
                 AuthType = _docAuthTypes.Value[companyContact.AuthType],
                 IsLinkedToPackageEnvelope = companyContact.IsLinkedToPackageEnvelope
             };
-        }
-
-        [Trace]
-        private IEnumerable<string> Validate(EquityHolderCompanyContact companyContact)
-        {
-            // If equity holder contact, verify equity holder exists. Everything else is derivied from equity holder.
-            EquityHolder eqh = _equityHolderRepository.FindById(companyContact.EquityHolderId, companyContact.CompanyId, DateTime.Now);
-            if (eqh == null)
-            {
-                yield return "Participant not found.";
-            }
-
-            if (_companyContactRepository.ContactExists(companyContact.CompanyId, companyContact.EquityHolderId))
-            {
-                yield return "Participant may not be linked to multiple company contacts.";
-            }
-
-            yield break;
         }
 
         private class CompanyContactSaveResult : ISaveResultOfT<CompanyContactDTO>

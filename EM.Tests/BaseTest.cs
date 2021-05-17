@@ -10,7 +10,7 @@ using Certent.EM.Hangfire.Abstractions;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.CompanyContacts.Validators;
+using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -329,7 +329,6 @@ namespace EM.Tests
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
             collection.AddScoped<IEnvironmentService, EnvironmentService>();
-            collection.AddScoped<PhoneValidator>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();

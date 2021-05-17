@@ -5,13 +5,13 @@ namespace uic {
         public require = 'ngModel';
         public link;
 
-        public static $inject = ['$window', '$parse'];
+        public static $inject = ['$window'];
 
         public static get Instance() {
-            return ($window, $parse) => new TelInputDirective($window, $parse);
+            return ($window) => new TelInputDirective($window);
         }
 
-        constructor(private $window: ng.IWindowService, private $parse) {
+        constructor(private $window: ng.IWindowService) {
             this.intlTelInputUtils = this.$window.intlTelInputUtils;
             this.link = this._link.bind(this);
 
@@ -28,6 +28,11 @@ namespace uic {
                 autoFormat: true,
                 initialCountry: 'us'
             });
+
+            // prevent autocomplete as there's no safe, cross-browser event we can react to, so it can
+            // easily put the plugin in an inconsistent state e.g. the wrong flag selected for the
+            // autocompleted number, which on submit could mean wrong number is saved (esp in nationalMode)
+            $(element[0]).attr("autocomplete", Math.random().toString(36).substring(2));
 
             // Validation
             ctrl.$validators.telInput = (value) => {
@@ -46,6 +51,8 @@ namespace uic {
             ctrl.$formatters.push((value: string) => {
                 if (value) {
                     element.intlTelInput('setNumber', value);
+                    var selectedCountryData = element.intlTelInput('getSelectedCountryData');
+                    return this.intlTelInputUtils.formatNumberByType(value, selectedCountryData.iso2, this.intlTelInputUtils.numberFormat.NATIONAL);
                 }
             });
 

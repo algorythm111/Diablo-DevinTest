@@ -19,7 +19,6 @@
         , 'ui.grid.edit'
         , 'ui.grid.validate'
         , 'angular-confirm'
-        , 'ui.utils.masks'
       ]);
     angular.element(document).ready(function () {
       angular.bootstrap(document.getElementById('admin.analytics'), ['admin.analytics']);

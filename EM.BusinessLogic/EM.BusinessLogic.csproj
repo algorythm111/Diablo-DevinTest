@@ -517,8 +517,8 @@
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
+    <Compile Include="CompanyContacts\Validators\EquityHolderCompanyContactValidator.cs" />
     <Compile Include="CompanyContacts\Validators\ContactInfoCompanyContactValidator.cs" />
-    <Compile Include="CompanyContacts\Validators\PhoneValidator.cs" />
     <Compile Include="Connectors\Connector.cs" />
     <Compile Include="Connectors\ConnectorCompanyFile.cs" />
     <Compile Include="Connectors\ConnectorCompanyProfile.cs" />

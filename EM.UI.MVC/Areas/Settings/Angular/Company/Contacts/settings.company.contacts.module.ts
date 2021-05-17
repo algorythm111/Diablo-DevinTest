@@ -3,7 +3,6 @@
         [
             "gateway",
             "uic",
-            'ui.utils.masks',
             "admin.documentmanagement.contactinfo"
         ]);
 })();
