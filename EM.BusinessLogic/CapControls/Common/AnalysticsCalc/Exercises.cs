@@ -243,12 +243,15 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
 
                 if (e.ExType == ExerciseTypes.Option)
-                {
-                    //                    string key = BuildKey(e);
+                {                    
                     if (OptionAggListWorking.ContainsKey(e.Price))
                     {
                         OptionAggListWorking[e.Price].Shares += e.Shares;
                         OptionAggListWorking[e.Price].Amount += e.Amount;
+                        if (!OptionAggListWorking[e.Price].IsAPFApplied && e.IsAPFApplied)
+                        {
+                            OptionAggListWorking[e.Price].IsAPFApplied = e.IsAPFApplied;
+                        }
                     }
                     else
                         OptionAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
