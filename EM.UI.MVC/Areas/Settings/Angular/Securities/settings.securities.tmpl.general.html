@@ -142,7 +142,7 @@
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
                                        pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field must be greater than '0' and can only have maximum 6 decimals"
-                                       min={{ctrl.securitySvc.securityDetail.minConversionPrice}}
+                                       min="{{ctrl.securitySvc.securityDetail.minConversionPrice}}"
                                        ng-model="ctrl.securitySvc.securityDetail.conversionPrice" element-modifier="inputValModifier"
                                        name="conversionPrice"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"

@@ -473,9 +473,7 @@
                         this.securityDetail.dividendsPaidConvertible = "Neither";
                     }
                     this.securityDetail = result.data;
-                    if (this.securityDetail.securityType === SecurityType.PreferredStockConvertible) {
-                        this.securityDetail.minConversionPrice = 0.000001;
-                    }
+                    this.securityDetail.minConversionPrice = this.securityDetail.securityType === SecurityType.PreferredStockConvertible ? 0.000001 : 0;
                 }).catch(error => {
                     this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });
