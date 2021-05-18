@@ -13,9 +13,14 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
             RuleFor(x => x.LastName).NotEmpty();
 
             RuleFor(x => x.Phone)
-                .Must(x => new PhoneNumberUtilProxy().IsValidNumber(x))
+                .NotEmpty()
                 .When(x => x.AuthType == RecipientAuth.SmsTwoFactor)
                 .WithMessage("A valid phone number is required when SMS Two-Factor is selected.");
+
+            RuleFor(x => x.Phone)
+                .Must(x => new PhoneNumberUtilProxy().IsValidNumber(x))
+                .Unless(x => string.IsNullOrEmpty(x.Phone))
+                .WithMessage("Please provide valid US or international phone number.");
 
             RuleFor(x => x.AuthType)
                 .NotEqual(RecipientAuth.Portal)
