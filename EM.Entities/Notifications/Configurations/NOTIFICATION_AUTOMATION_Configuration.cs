@@ -19,7 +19,7 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.TYPETEMPLATEID)
                 .HasPrecision(38, 0);
 
-            Property(e => e.USERDEFINED)
+            Property(e => e.TYPETEMPLATEEDITABLE)
              .IsFixedLength()
              .IsUnicode(false);
 

@@ -29,7 +29,7 @@ namespace EM.Entities.Notifications
         public DateTime? LASTRUN { get; set; }
 
         [StringLength(1)]
-        public string USERDEFINED { get; set; }
+        public string TYPETEMPLATEEDITABLE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
