@@ -32,35 +32,9 @@
             </div>
 
             <!-- CENTER: DETAILS -->
-            <div class="col-lg-6 col-md-6">
+            <div class="col-md-6">
                 <div class="row">
-                    <div class="col-md-10">
-                        <div class="form form-group">
-                            <label class="control-label" for="notificationCode">NOTIFICATION CODE</label>
-                            <input type="text"
-                                   class="form-control input-sm"
-                                   name="notificationCode"
-                                   id="notificationCode"
-                                   element-modifier="inputValModifier"
-                                   ng-disabled="true"
-                                   ng-model="ctrl.template.templateCode" />
-                        </div>
-                    </div>
-                    <div class="col-md-2 pull-right">
-                        <div class="form form-group">
-                            <button class="btn btn-primary btn-lg"
-                                    style="margin-top: 20px;"
-                                    ng-click="ctrl.saveTemplate()"
-                                    ng-if="ctrl.isSaveButtonVisible"
-                                    ng-disabled="!ctrl.hasUnsavedChanges">
-                                <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true" />
-                                SAVE
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-10">
+                    <div class="col-md-8">
                         <div class="form form-group">
                             <label class="control-label" for="notificationName">NOTIFICATION NAME</label>
                             <input type="text"
@@ -72,13 +46,24 @@
                                    ng-model="ctrl.template.name" />
                         </div>
                     </div>
-                    <div class="col-md-2 pull-right">
+                    <div class="col-md-2">
                         <div class="form form-group">
                             <label class="control-label">&nbsp;</label>
                             <div class="checkbox checkbox-primary">
                                 <input id="notificationEnabled" ng-model="ctrl.template.isEnabled" type="checkbox" ng-disabled="!ctrl.template.isDisableable" />
                                 <label class="control-label" for="notificationEnabled" ng-disabled="true">Enabled</label>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-right">
+                        <div class="form form-group">
+                            <button class="btn btn-primary btn-lg"
+                                    style="margin-top: 20px;"
+                                    ng-click="ctrl.saveTemplate()"
+                                    ng-if="ctrl.isSaveButtonVisible"
+                                    ng-disabled="!ctrl.hasUnsavedChanges">
+                                SAVE
+                            </button>
                         </div>
                     </div>
                 </div>
