@@ -3,9 +3,7 @@ declare namespace admin.comms {
     /** EM.BusinessLogic.Merge.MergeTagInfo */
     export interface MergeTagInfo {
         group: string;
-        indexed: boolean;
         keys: string[];
-        name: string;
     }
 
     /** EM.BusinessLogic.Communications.NotificationTemplate */
@@ -39,6 +37,7 @@ declare namespace admin.comms {
         Award = "Grant",
         DocumentManagement = "Document Management",
         Company = "Company",
+        CompanyContact = "Company Contact",
         EquityHolder = "Participant",
         Miscellaneous = "Miscellaneous",
         OptionExercise = "Stock Option Exercise",
