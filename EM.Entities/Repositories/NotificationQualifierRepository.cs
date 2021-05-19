@@ -29,6 +29,24 @@ namespace EM.Entities.Repositories
             _workflowEnumTranslator = workflowEnumTranslator;
         }
 
+        [Trace]
+        public List<NotificationTypeCode> GetNotificationTypeWithAutomationSupport()
+        {
+            /// DEVNOTE: This list must match the switch defined in <see cref="GetQualifiedEntityIds(decimal, decimal, DateTime, Partner)"/>
+            return new List<NotificationTypeCode>()
+            {
+                NotificationTypeCode.OnBoardingIntro,
+                NotificationTypeCode.OptionsGranted,
+                NotificationTypeCode.RSUsAwarded,
+                NotificationTypeCode.OptionsExpiring7Days,
+                NotificationTypeCode.OptionsExpiring14Days,
+                NotificationTypeCode.OptionsExpiring30Days,
+                NotificationTypeCode.OptionsExpiring60Days,
+                NotificationTypeCode.OptionsExpiring90Days,
+                NotificationTypeCode.OptionsExpiring180Days,
+            };
+        }
+
         [Transaction]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEntityIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
         {
@@ -41,6 +59,7 @@ namespace EM.Entities.Repositories
                 Log.Error($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
                 return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
+            // DEVNOTE: This switch must match the list defined in <see cref="GetNotificationTypeWithAutomationSupport()"/>
             switch (notificationTypeCode.Value)
             {
                 case NotificationTypeCode.OnBoardingIntro:

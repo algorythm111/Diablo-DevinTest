@@ -713,8 +713,9 @@ namespace EM.Entities.Repositories
             var partnerScheduleIdCache = new Dictionary<int, IDictionary<decimal, IEnumerable<decimal>>>();
             IEnumerable<decimal> scheduleIds;
             var typeTemplatePartners = new Dictionary<decimal, Partner>();
+            var automatedSupport = _notificationQualifierRepository.GetNotificationTypeWithAutomationSupport().Select(x => _notificationEnumTranslator.TranslateNotificationTypeCode(x)).ToList();
 
-            foreach (var entity in _notificationDal.GetNotificationAutomationEnabled())
+            foreach (var entity in _notificationDal.GetNotificationAutomationEnabled().Where(x => automatedSupport.Contains(x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE)))
             {
                 if (!typeTemplatePartners.ContainsKey(entity.TYPETEMPLATEID))
                 {
