@@ -65,6 +65,11 @@
                 ? "glyphicon-check" : "glyphicon-unchecked";
         }
 
+        public getGlyphIconTitle(template: NotificationTemplate) {
+            return template.isSystem ? "System" : template.isEnabled
+                ? "Enabled" : "Disabled";
+        }
+
         public onMergeTagsClick() {
             ($('.tags-collapse') as any).collapse((this.tagCollapseToggle = !this.tagCollapseToggle) ? 'show' : 'hide');
         }

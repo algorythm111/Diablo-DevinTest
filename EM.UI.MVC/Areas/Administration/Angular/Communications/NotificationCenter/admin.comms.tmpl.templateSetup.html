@@ -24,7 +24,9 @@
                                 <span>{{template.name}}</span>
                                 <span ng-if="template.isSystem || template.isDisableable"
                                       class="small pull-right glyphicon"
-                                      ng-class="ctrl.getGlyphIconClass(template)" aria-hidden="true" />
+                                      title="{{ctrl.getGlyphIconTitle(template)}}"
+                                      ng-class="ctrl.getGlyphIconClass(template)"
+                                      aria-hidden="true" />
                             </li>
                         </ul>
                     </div>
