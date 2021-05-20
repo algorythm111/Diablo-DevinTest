@@ -1717,8 +1717,7 @@ namespace EM.Entities.Repositories
                     x => x.TYPETEMPLATEID,
                     x => x.TYPETEMPLATEID,
                     (ntt, na) => new { ntt, na })
-                //.OrderBy(x => x.na)
-                .Distinct(x => x.ntt.NOTIFICATION_TYPE.TYPECODE)
+                .OrderBy(x => x.na == null)
                 .Select(x => new NotificationTemplate()
                 {
                     IsEnabled = "Y".Equals(x.na.ENABLED, StringComparison.InvariantCultureIgnoreCase),
@@ -1733,7 +1732,9 @@ namespace EM.Entities.Repositories
                     Groups = x.ntt.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
                         .Select(g => notificationGroupSelector.Invoke(g.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE))
                         .ToList()
-                });
+                })
+                .Distinct(x => x.TypeCode)
+                .OrderBy(x => x.Name);
 
             var templates = query.ToList();
 

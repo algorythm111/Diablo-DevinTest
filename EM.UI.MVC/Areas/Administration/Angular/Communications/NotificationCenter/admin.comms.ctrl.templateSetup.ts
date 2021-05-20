@@ -59,7 +59,7 @@
         }
 
         public isTagGroupVisible(group: TagGroup) {
-            const data = NotificationTemplateSetupController.filterData[this.template?.templateCode];
+            const data = NotificationTemplateSetupController.filterData[this.template?.typeCode];
             return !data || data.indexOf(group) > -1;
         }
 

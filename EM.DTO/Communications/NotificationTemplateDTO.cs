@@ -14,6 +14,7 @@ namespace EM.DTO.Communications
         public string Name { get; set; }
         public string Subject { get; set; }
         public string TemplateCode { get; set; }
+        public string TypeCode { get; set; }
         public IList<string> Groups { get; set; }
     }
 }
