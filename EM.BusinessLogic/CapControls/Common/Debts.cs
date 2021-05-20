@@ -506,6 +506,7 @@ namespace EM.BusinessLogic.CapControls.Common
 						row.EndEdit();
 					}
 
+					string debtType = row["debtType"].ToString();
 					// Run the debt schedule
 					if (bInclude)
 					{
@@ -522,22 +523,27 @@ namespace EM.BusinessLogic.CapControls.Common
 						{
 							debt = new DebtsDividends(Convert.ToDecimal(row["principal"]), (DebtFreqency)Convert.ToByte(row["FrequencyID"]), ct, row["ConvertInterestCT"] == DBNull.Value ? true : Convert.ToBoolean(row["ConvertInterestCT"]), (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), dsl, (ct == DebtCalcType.Amortize) ? maturityDate : endDate, DebtDivType.Debt);
 						}
-
-						debt.CreateDebtSchedule(dayYears);
-						//                        decimal curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), Convert.ToDecimal(row["principal"]), closeDate);
-						decimal curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), debt.Principal, endDate, dayYears);
-						totalDebtValue += curDV;
-
-						// Get interest value for Capitalization Scorecard
-						Debt curDebt = debt.GetDebtItem(debt.CalcType, debt.PaymentTypeID, debt.Principal, (DateTime)endDate, dayYears);
+						decimal curDV = 0;
 						decimal totalInterest = 0;
-						if (curDebt != null)
-						{
-							if ((debt.PaymentTypeID == DebtPaymentType.InterestAccrues) || (debt.PaymentTypeID == DebtPaymentType.NA))
-								totalInterest = curDebt.CumInterest;
-							else
-								totalInterest = curDebt.Interest;
-						}
+						//SAFE's dont have interest accrual.  So adding a condition here so the interest does not get calculated.
+						if (debtType != "Safe")
+                        {
+							debt.CreateDebtSchedule(dayYears);
+							//                        decimal curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), Convert.ToDecimal(row["principal"]), closeDate);
+							curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), debt.Principal, endDate, dayYears);
+							totalDebtValue += curDV;
+
+							// Get interest value for Capitalization Scorecard
+							Debt curDebt = debt.GetDebtItem(debt.CalcType, debt.PaymentTypeID, debt.Principal, (DateTime)endDate, dayYears);
+							
+							if (curDebt != null)
+							{
+								if ((debt.PaymentTypeID == DebtPaymentType.InterestAccrues) || (debt.PaymentTypeID == DebtPaymentType.NA))
+									totalInterest = curDebt.CumInterest;
+								else
+									totalInterest = curDebt.Interest;
+							}
+						}   
 
 						debt.ConvertPPS = Convert.ToDecimal(row["ConvertPPS"]);
 						debt.ConvertDiscount = Convert.ToDecimal(row["ConvertDiscount"]);

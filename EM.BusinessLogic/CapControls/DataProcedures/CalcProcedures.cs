@@ -803,7 +803,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							ClientProvidedID = j.si.ClientProvidedID,
 							OriginalIssueDate = j.si.OriginalIssueDate,
 							SeriesIssueStatusDesc = j.sis != null ? j.sis.SeriesIssueStatusDesc : null,
-							DaysInYear = (DebtDaysYears)j.d.DaysInYear
+							DaysInYear = (DebtDaysYears)j.d.DaysInYear,
+							DebtType = j.d.DebtType
 						};
 					}
 					)
