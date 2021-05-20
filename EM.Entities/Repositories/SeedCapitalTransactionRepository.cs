@@ -687,7 +687,8 @@ namespace EM.Entities.Repositories
                                SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
                                SequenceNumber = Convert.ToInt32(entity.SequenceNumber),
                                SingleInterestRate = entity.SingleInterestRate.ToBoolean(),
-                               ValuationCap = entity.ValuationCap
+                               ValuationCap = entity.ValuationCap,
+                               ModelingConversionPrice = entity.ModelingConversionPrice
                            };
 
             if (security.InterestRateVariesOverTime && entity.InterestRates != null && entity.InterestRates.Any()) {

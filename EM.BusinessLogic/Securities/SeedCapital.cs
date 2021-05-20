@@ -56,6 +56,7 @@ namespace EM.BusinessLogic.Securities
         public int SequenceNumber { get; set; }
         public bool SingleInterestRate { get; set; }
         public decimal? ValuationCap { get; set; }
+        public decimal ModelingConversionPrice { get; set; }
 
         public bool IsProposed { get; set; }
 
