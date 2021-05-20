@@ -22,6 +22,11 @@ namespace EM.Entities.Notifications.Configurations
             HasMany(e => e.NOTIFICATION_SCHEDULE)
                 .WithRequired(e => e.NOTIFICATION_AUTOMATION)
                 .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.NOTIFICATION_TYPE_TEMPLATE)
+                .WithMany()
+                .HasForeignKey(e => e.TYPETEMPLATEID)
+                .WillCascadeOnDelete(true);
         }
     }
 }

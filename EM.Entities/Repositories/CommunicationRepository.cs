@@ -1711,12 +1711,14 @@ namespace EM.Entities.Repositories
 
             var query = context.NOTIFICATION_TYPE_TEMPLATES.AsExpandable()
                 .Where(x => x.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS.Any(g => featureIds.Contains(g.NOTIFICATION_GROUP.ENTITYID))
-                      || context.PARTINT_NOTIFICATIONS.Any(p => p.TYPETEMPLATEID == x.TYPETEMPLATEID && partnerIds.Contains((int)p.PARTNERID)))
+                      || x.PARTINT_NOTIFICATIONS.Any(p => partnerIds.Contains((int)p.PARTNERID)))
                 .LeftJoin(
                     context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId),
                     x => x.TYPETEMPLATEID,
                     x => x.TYPETEMPLATEID,
                     (ntt, na) => new { ntt, na })
+                //.OrderBy(x => x.na)
+                .Distinct(x => x.ntt.NOTIFICATION_TYPE.TYPECODE)
                 .Select(x => new NotificationTemplate()
                 {
                     IsEnabled = "Y".Equals(x.na.ENABLED, StringComparison.InvariantCultureIgnoreCase),
@@ -1725,6 +1727,7 @@ namespace EM.Entities.Repositories
                     Subject = x.ntt.NOTIFICATION_TEMPLATE.SUBJECT,
                     Body = x.ntt.NOTIFICATION_TEMPLATE.BODY,
                     TemplateCode = x.ntt.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                    TypeCode = x.ntt.NOTIFICATION_TYPE.TYPECODE,
                     Name = x.ntt.NOTIFICATION_TYPE.NAME,
                     Description = x.ntt.NOTIFICATION_TYPE.DESCRIPTION,
                     Groups = x.ntt.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
