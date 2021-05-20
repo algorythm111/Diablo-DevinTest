@@ -55,5 +55,6 @@ namespace EM.Entities.Securities
         public decimal SequenceNumber { get; set; }
         public string SingleInterestRate { get; set; }
         public decimal? ValuationCap { get; set; }
+        public decimal ModelingConversionPrice { get; set; }
     }
 }

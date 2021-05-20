@@ -188,6 +188,12 @@
             }
         }
 
+        public updateModelConversionPrice() {
+            if (this.seedCapital.conversionPrice > 0 ) {
+                this.seedCapital.modelingConversionPrice = parseFloat(this.seedCapital.conversionPrice.toFixed(6));
+            }
+        }
+
         public isSeedCapitalSecurityType(securityType: SecurityType): boolean {
             return securityType == SecurityType.Safe || securityType == SecurityType.ConvertibleDebt;
         }
@@ -473,7 +479,7 @@
                         this.securityDetail.dividendsPaidConvertible = "Neither";
                     }
                     this.securityDetail = result.data;
-                    this.securityDetail.minConversionPrice = 0.000001;
+                    this.securityDetail.minConversionPrice = this.securityDetail.securityType === SecurityType.PreferredStockConvertible ? 0.000001 : 0;
                 }).catch(error => {
                     this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });
@@ -577,6 +583,7 @@
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
                 displaySecurityName: data.displaySecurityName,
+                modelingConversionPrice: data.modelingConversionPrice || null,
             };
 
             for (let index = 0; index < data.interestRates.length; index++) {
@@ -629,6 +636,7 @@
             model.securityType = "Convertible Debt";
             model.singleInterestRate = true;
             model.valuationCap = null;
+            model.modelingConversionPrice
         }
 
         /**

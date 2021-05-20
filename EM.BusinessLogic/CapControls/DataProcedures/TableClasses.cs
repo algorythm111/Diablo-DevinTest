@@ -958,6 +958,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool? ConvertInterestCT { get; set; }
 		public DateTime DefaultCommencementDate { get; set; }
 		public byte DaysInYear { get; set; }
+		public string DebtType { get; set; }
 		public DebtTable Clone()
 		{
 			return new DebtTable()
@@ -973,7 +974,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ConvertDiscount = this.ConvertDiscount,
 				ConvertInterestCT = this.ConvertInterestCT,
 				DefaultCommencementDate = this.DefaultCommencementDate,
-				DaysInYear = this.DaysInYear
+				DaysInYear = this.DaysInYear,
+				DebtType = this.DebtType
 			};
 		}
 		public static DebtTable FromDataRow(DataRow row)
@@ -991,7 +993,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ConvertDiscount = DataAccess.IfDbNull<decimal?>(row["ConvertDiscount"]),
 				ConvertInterestCT = DataAccess.IfDbNull<bool?>(row["ConvertInterestCT"]),
 				DefaultCommencementDate = DataAccess.IfDbNull<DateTime>(row["defaultCommencementDate"]),
-				DaysInYear = DataAccess.IfDbNull<byte>(row["daysInYear"])
+				DaysInYear = DataAccess.IfDbNull<byte>(row["daysInYear"]),
+				DebtType = DataAccess.IfDbNull<string>(row["debtType"])
 			};
 		}
 		public static List<DebtTable> FromDataTable(DataTable table)
