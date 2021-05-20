@@ -13,6 +13,7 @@
 
         private parser = new DOMParser();
         private serializer = new XMLSerializer();
+        //private tinymce: any;
 
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
@@ -21,6 +22,7 @@
             "notificationService",
             "uiAlertsService",
             "$scope",
+            "$timeout"
         ];
 
         constructor(
@@ -28,7 +30,8 @@
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: IUiAlertsService,
-            private $scope
+            private $scope,
+            private $timeout
         ) {
             this.getNotificationTemplates();
 
@@ -44,6 +47,10 @@
         }
 
         public get hasUnsavedChanges() {
+            //TODO: Get only if any active editor is present
+            if (tinymce.editors[0]) {
+                this.template.body = tinymce.get(tinymce.editors[0].id).getContent();
+            }
             return this.savedTemplate !== angular.toJson(this.template);
         }
 
@@ -112,6 +119,7 @@
 
         public insertTag(tag: MergeTagInfo) {
             console.log('Inserting tag', tag);
+            tinymce.get(tinymce.editors[0].id).execCommand('mceInsertContent', false,"[["+tag.keys[0] + "]]");
         }
 
         private saveTemplate(): IPromise<ISaveResult> {
@@ -150,6 +158,23 @@
         }
 
         private openTemplate(template: NotificationTemplate) {
+            tinymce.remove("#mytextarea");
+            if (template.isEditable) {
+                this.$timeout(() => {
+                    tinymce.init({
+                        selector: '#mytextarea',
+                        plugins: 'code fullscreen autoresize fullpage',
+                        toolbar: 'code',
+                        skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
+                        content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
+                        allow_conditional_comments: true,
+                        branding: false,
+                        init_instance_callback: function (editor) {
+                            editor.setContent(template.body);
+                        }
+                    });
+                }, 0);
+            }
             this.template = { ...template };
             this.trackChanges();
         }

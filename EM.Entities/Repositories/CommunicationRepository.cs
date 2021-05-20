@@ -1759,29 +1759,95 @@ namespace EM.Entities.Repositories
             return templates;
         }
 
+        //[Transaction]
+        //public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
+        //{
+        //    int id = 0;
+        //    string enabled = bo.IsEnabled ? "Y" : "N";
+        //    NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+        //        .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
+
+        //    if (entity != null)
+        //    {
+        //        entity.ENABLED = enabled;
+        //    }
+        //    else
+        //    {
+        //        id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+        //        context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+        //        {
+        //            NOTIFICATIONAUTOMATIONID = id,
+        //            COMPANYID = companyId,
+        //            ENABLED = enabled,
+        //            TYPETEMPLATEID = bo.Id,
+        //        });
+        //    }
+
+        //    var result = new SaveResult();
+        //    try
+        //    {
+        //        result.RecordsChanged += context.SaveChanges();
+        //        if (id != default) result.CreatedIds.Add(id);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
+        //        result.Errors.Add("Unable to update notification template.");
+        //    }
+
+        //    return result;
+        //}
+
+
         [Transaction]
         public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
         {
             int id = 0;
-            string enabled = bo.IsEnabled ? "Y" : "N";
-            NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
-                .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
 
-            if (entity != null)
+            string iseditable = bo.IsEditable ? "Y" : "N";
+            string enabled = bo.IsEnabled ? "Y" : "N";
+
+            if (bo.IsEditable)
             {
-                entity.ENABLED = enabled;
+                NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+                    .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
+
+                if (entity != null)
+                {
+                    entity.ENABLED = enabled;
+                }
+                else
+                {
+                    id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+                    context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+                    {
+                        NOTIFICATIONAUTOMATIONID = id,
+                        COMPANYID = companyId,
+                        ENABLED = enabled,
+                        TYPETEMPLATEID = bo.Id,
+                    });
+                }
             }
             else
             {
-                id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
-                context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+                NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+                   .FirstOrDefault(x => x.COMPANYID == companyId && x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == bo.TypeCode && x.TYPETEMPLATEEDITABLE == "Y");
+
+                if (entity != null)
                 {
-                    NOTIFICATIONAUTOMATIONID = id,
-                    COMPANYID = companyId,
-                    ENABLED = enabled,
-                    TYPETEMPLATEID = bo.Id,
-                });
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
+                    entity.ENABLED = enabled;
+                }
+                else
+                {
+                    // Do necessary inserts
+                    // Create new template
+                    // Create new type template record
+                    // create new automation with editable = 'Y'
+                }
+
             }
+
 
             var result = new SaveResult();
             try
