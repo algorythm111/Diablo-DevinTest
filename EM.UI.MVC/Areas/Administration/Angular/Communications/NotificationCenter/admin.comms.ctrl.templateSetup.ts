@@ -185,7 +185,7 @@
             document.querySelectorAll("*").forEach(x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
                     let attr = x.attributes[i];
-                    if (attr.name.startsWith("on") || attr.value.trim().toLocaleLowerCase().startsWith("javascript:")) {
+                    if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
                         attr.value = "";
                     }
                 }
