@@ -34,8 +34,10 @@
 
             // As per PO request, using the hard-coded list of tags.
             // To get the full list of tag, use getTags() method.
+            // this.getTags();
             this.getStaticKeys();
 
+            // In IE, default to text view
             this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
 
@@ -48,9 +50,7 @@
         }
 
         public get body() {
-            var document = this.parser.parseFromString(this.template.body, "text/html");
-            document.querySelectorAll("a").forEach(a => a.target = "_blank");
-            var html = this.serializer.serializeToString(document);
+            var html = this.sanitize(this.template.body);
             return this.$sce.trustAsHtml(html);
         }
 
@@ -167,6 +167,22 @@
                 }).finally(() => {
                     this.initialized = true;
                 });
+        }
+
+        private sanitize(str: string) {
+            var document = this.parser.parseFromString(str, "text/html");
+            document.querySelectorAll("a").forEach(a => a.target = "_blank");
+            document.querySelectorAll("script").forEach(x => x.remove());
+            document.querySelectorAll("*").forEach(x => {
+                for (let i = 0, len = x.attributes.length; i < len; i++) {
+                    let attr = x.attributes[i];
+                    if (attr.name.startsWith("on") || attr.value.trim().toLocaleLowerCase().startsWith("javascript:")) {
+                        attr.value = "";
+                    }
+                }
+            });
+            var result = this.serializer.serializeToString(document);
+            return result;
         }
 
         /** Get the full list of tags from back-end. */

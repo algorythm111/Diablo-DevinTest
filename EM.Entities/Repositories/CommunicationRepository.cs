@@ -1734,7 +1734,7 @@ namespace EM.Entities.Repositories
                         .ToList()
                 })
                 .Distinct(x => x.TypeCode)
-                .OrderBy(x => x.Name);
+                .OrderBy(x => !x.IsSystem);
 
             var templates = query.ToList();
 
