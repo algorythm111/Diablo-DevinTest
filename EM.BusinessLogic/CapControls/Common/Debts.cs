@@ -525,14 +525,15 @@ namespace EM.BusinessLogic.CapControls.Common
 						}
 						decimal curDV = 0;
 						decimal totalInterest = 0;
+
 						//SAFE's dont have interest accrual.  So adding a condition here so the interest does not get calculated.
 						if (debtType != "Safe")
-                        {
+						{
 							debt.CreateDebtSchedule(dayYears);
-							//                        decimal curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), Convert.ToDecimal(row["principal"]), closeDate);
+					
 							curDV = debt.GetDebtValue(ct, (DebtPaymentType)Convert.ToByte(row["paymentTypeID"]), debt.Principal, endDate, dayYears);
 							totalDebtValue += curDV;
-
+						
 							// Get interest value for Capitalization Scorecard
 							Debt curDebt = debt.GetDebtItem(debt.CalcType, debt.PaymentTypeID, debt.Principal, (DateTime)endDate, dayYears);
 							
@@ -543,7 +544,12 @@ namespace EM.BusinessLogic.CapControls.Common
 								else
 									totalInterest = curDebt.Interest;
 							}
-						}   
+						}
+                        else
+                        {
+							curDV = debt.Principal;
+
+						}
 
 						debt.ConvertPPS = Convert.ToDecimal(row["ConvertPPS"]);
 						debt.ConvertDiscount = Convert.ToDecimal(row["ConvertDiscount"]);

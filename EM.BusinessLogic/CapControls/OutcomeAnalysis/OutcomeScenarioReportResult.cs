@@ -779,7 +779,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         ProceedsFromDebt.Add(debt);
                     }
 
-                    if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
+                    if (calcEngine.ExercisesDebt.Count > 0)
                     {
                         ProceedConvertibleDebt debtTotal = new ProceedConvertibleDebt();
                         debtTotal.ProceedsName = "TOTAL PAYOUTS";
