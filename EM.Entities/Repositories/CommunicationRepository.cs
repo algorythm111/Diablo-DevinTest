@@ -1733,8 +1733,7 @@ namespace EM.Entities.Repositories
                         .Select(g => notificationGroupSelector.Invoke(g.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE))
                         .ToList()
                 })
-                .Distinct(x => x.TypeCode)
-                .OrderBy(x => !x.IsSystem);
+                .Distinct(x => x.TypeCode);
 
             var templates = query.ToList();
 

@@ -158,8 +158,17 @@
             this.initialized = false;
             return this.notificationService.getNotificationTemplates()
                 .then((results: DataResponse<NotificationTemplate[]>) => {
+                    // Group templates
                     this.templates = _.groupBy(results.data, x => x.groups.length ? x.groups[0] : "Uncategorized");
 
+                    // Sort templates within each group by typeCode, but system notifications are on top
+                    for (let group of Object.keys(this.templates)) {
+                        this.templates[group] = this.templates[group]
+                            .sort((a, b) => a.typeCode.localeCompare(b.typeCode, void 0, { numeric: true }))
+                            .sort((a, b) => a.isSystem ? -1 : 1);
+                    }
+
+                    // Open the first template
                     if (results.data.length) {
                         this.openTemplate(results.data[0]);
                     }
