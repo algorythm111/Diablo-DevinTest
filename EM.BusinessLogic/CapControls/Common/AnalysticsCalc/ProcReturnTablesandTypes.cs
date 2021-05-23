@@ -278,6 +278,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public DateTime? OriginalIssueDate { get; set; }
         public string SeriesIssueStatusDesc { get; set; }
         public DebtDaysYears DaysInYear { get; set; }
+        public string DebtType { get; set; }
 
         [Transaction]
         public override string ToString()
@@ -289,7 +290,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             return string.Format(format, SecuritySeriesID, IssueID, (byte)PaymentTypeID, (byte)CalcTypeID, Principal, (byte)FrequencyID, IsAmortized, DebtName,
                                     ConvertPPS, ConvertSeriesID, ConvertDiscount, ConvertInterestCT, TotalUnits, (byte)SecurityIssueTypeID, DebtConverted,
                                     DebtUnconverted, UnitsIssued, Name, IsConvertible, DebtIntoCommon, ComDate, MaturityDate, AffiliateID,
-                                    ClientProvidedID, OriginalIssueDate, SeriesIssueStatusDesc, (byte)DaysInYear);
+                                    ClientProvidedID, OriginalIssueDate, SeriesIssueStatusDesc, (byte)DaysInYear, DebtType);
         }
     }
     public class CascadeOptionAnalysisDebt

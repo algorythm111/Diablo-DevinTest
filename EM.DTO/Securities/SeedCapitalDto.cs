@@ -68,6 +68,7 @@ namespace EM.DTO.Securities
         public int SeedCapitalStartingNumber { get; set; }
         public int SequenceNumber { get; set; }
         public bool SingleInterestRate { get; set; }
+        public decimal ModelingConversionPrice { get; set; }
 
         /// <remarks>
         /// Used for compatibility so that <see cref="SeedCapitalDto"/> types and

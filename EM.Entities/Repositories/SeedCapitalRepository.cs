@@ -559,6 +559,7 @@ namespace EM.Entities.Repositories
             entity.SeedCapitalStartingNumber = seedCapital.SeedCapitalStartingNumber;
             entity.SingleInterestRate = seedCapital.SingleInterestRate.ToDbString();
             entity.ValuationCap = seedCapital.ValuationCap;
+            entity.ModelingConversionPrice = seedCapital.ModelingConversionPrice;
 
             await DeleteVariableInterestRatesAsync(entity, token);
             await CreateVariableInterestRatesAsync(entity, seedCapital, token);
@@ -930,7 +931,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
                 SequenceNumber = entity.SequenceNumber.ToInt(),
                 SingleInterestRate = entity.SingleInterestRate.ToBoolean(),
-                ValuationCap = entity.ValuationCap
+                ValuationCap = entity.ValuationCap,
+                ModelingConversionPrice = entity.ModelingConversionPrice
             };
 
             if (seedCapital.InterestRateVariesOverTime)

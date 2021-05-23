@@ -98,6 +98,7 @@ declare namespace settings.securities {
         seedCapitalStartingNumber: number;
         singleInterestRate: boolean;
         valuationCap?: number;
+        modelingConversionPrice: number;
     }
 
     export interface ISecurtiyOptions {
