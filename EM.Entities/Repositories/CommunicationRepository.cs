@@ -1807,7 +1807,7 @@ namespace EM.Entities.Repositories
             string iseditable = bo.IsEditable ? "Y" : "N";
             string enabled = bo.IsEnabled ? "Y" : "N";
 
-            if (bo.IsEditable)
+            if (!bo.IsEditable)
             {
                 NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
                     .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
@@ -1862,6 +1862,24 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private decimal CreateNotificationTemplate()
+        {
+
+            return 0;
+        }
+
+        private decimal CreateNewTypeTemplate()
+        {
+
+            return 0;
+        }
+
+        private decimal CreateNewNotificationAutomation()
+        {
+
+            return 0;
         }
 
         /// <summary>
