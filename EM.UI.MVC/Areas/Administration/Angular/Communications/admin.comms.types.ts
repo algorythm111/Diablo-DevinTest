@@ -18,6 +18,7 @@ declare namespace admin.comms {
         name: string;
         subject: string;
         templateCode: string;
+        typeCode: string;
         groups: NotificationGroup[];
     }
 

@@ -37,8 +37,10 @@
 
             // As per PO request, using the hard-coded list of tags.
             // To get the full list of tag, use getTags() method.
+            // this.getTags();
             this.getStaticKeys();
 
+            // In IE, default to text view
             this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
 
@@ -55,9 +57,7 @@
         }
 
         public get body() {
-            var document = this.parser.parseFromString(this.template.body, "text/html");
-            document.querySelectorAll("a").forEach(a => a.target = "_blank");
-            var html = this.serializer.serializeToString(document);
+            var html = this.sanitize(this.template.body);
             return this.$sce.trustAsHtml(html);
         }
 
@@ -66,7 +66,7 @@
         }
 
         public isTagGroupVisible(group: TagGroup) {
-            const data = NotificationTemplateSetupController.filterData[this.template?.templateCode];
+            const data = NotificationTemplateSetupController.filterData[this.template?.typeCode];
             return !data || data.indexOf(group) > -1;
         }
 
@@ -183,8 +183,17 @@
             this.initialized = false;
             return this.notificationService.getNotificationTemplates()
                 .then((results: DataResponse<NotificationTemplate[]>) => {
+                    // Group templates
                     this.templates = _.groupBy(results.data, x => x.groups.length ? x.groups[0] : "Uncategorized");
 
+                    // Sort templates within each group by typeCode, but system notifications are on top
+                    for (let group of Object.keys(this.templates)) {
+                        this.templates[group] = this.templates[group]
+                            .sort((a, b) => a.typeCode.localeCompare(b.typeCode, void 0, { numeric: true }))
+                            .sort((a, b) => a.isSystem ? -1 : 1);
+                    }
+
+                    // Open the first template
                     if (results.data.length) {
                         this.openTemplate(results.data[0]);
                     }
@@ -192,6 +201,22 @@
                 }).finally(() => {
                     this.initialized = true;
                 });
+        }
+
+        private sanitize(str: string) {
+            var document = this.parser.parseFromString(str, "text/html");
+            document.querySelectorAll("a").forEach(a => a.target = "_blank");
+            document.querySelectorAll("script").forEach(x => x.remove());
+            document.querySelectorAll("*").forEach(x => {
+                for (let i = 0, len = x.attributes.length; i < len; i++) {
+                    let attr = x.attributes[i];
+                    if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
+                        attr.value = "";
+                    }
+                }
+            });
+            var result = this.serializer.serializeToString(document);
+            return result;
         }
 
         /** Get the full list of tags from back-end. */
