@@ -36,6 +36,7 @@ namespace EM.Entities.Repositories
 
         private readonly IDocumentRepository _documentRepository;
         private readonly IFeatureRepository _featureRepository;
+        public readonly INotificationRepository _notificationRepository;
         /// <summary>
         /// default constructor
         /// </summary>
@@ -44,11 +45,13 @@ namespace EM.Entities.Repositories
         public CommunicationRepository(
             IOracleContext databaseContext,
             IDocumentRepository documentRepository,
-            IFeatureRepository featureRepository
+            IFeatureRepository featureRepository,
+            INotificationRepository notificationRepository
             ) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _featureRepository = featureRepository;
+            _notificationRepository = notificationRepository;
         }
 
         #region online grant communication center
@@ -1762,52 +1765,14 @@ namespace EM.Entities.Repositories
             return templates;
         }
 
-        //[Transaction]
-        //public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
-        //{
-        //    int id = 0;
-        //    string enabled = bo.IsEnabled ? "Y" : "N";
-        //    NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
-        //        .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
-
-        //    if (entity != null)
-        //    {
-        //        entity.ENABLED = enabled;
-        //    }
-        //    else
-        //    {
-        //        id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
-        //        context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
-        //        {
-        //            NOTIFICATIONAUTOMATIONID = id,
-        //            COMPANYID = companyId,
-        //            ENABLED = enabled,
-        //            TYPETEMPLATEID = bo.Id,
-        //        });
-        //    }
-
-        //    var result = new SaveResult();
-        //    try
-        //    {
-        //        result.RecordsChanged += context.SaveChanges();
-        //        if (id != default) result.CreatedIds.Add(id);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
-        //        result.Errors.Add("Unable to update notification template.");
-        //    }
-
-        //    return result;
-        //}
-
-
         [Transaction]
         public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
         {
             int id = 0;
             string iseditable = bo.IsEditable ? "Y" : "N";
             string enabled = bo.IsEnabled ? "Y" : "N";
+            var result = new SaveResult();
+
 
             if (!bo.IsEditable && bo.IsDisableable)
             {
@@ -1820,14 +1785,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
-                    context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
-                    {
-                        NOTIFICATIONAUTOMATIONID = id,
-                        COMPANYID = companyId,
-                        ENABLED = enabled,
-                        TYPETEMPLATEID = bo.Id,
-                    });
+                    id = _notificationRepository.CreateNewNotificationAutomation(companyId,bo.IsEnabled,bo.Id,true).ToInt();
                 }
             }
             else if(bo.IsEditable)
@@ -1835,7 +1793,7 @@ namespace EM.Entities.Repositories
                 NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
                    .FirstOrDefault(x => x.COMPANYID == companyId && x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == bo.TypeCode && x.TYPETEMPLATEEDITABLE == "Y");
 
-                if (entity != null)
+                if (entity != null && entity.TYPETEMPLATEEDITABLE == "Y")
                 {
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.LASTMODDATETIME = DateTime.Now;
@@ -1850,20 +1808,18 @@ namespace EM.Entities.Repositories
 
                     if(type!= null)
                     {
-                        decimal templateId = CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
-                        decimal typeTemplateId = CreateNewTypeTemplate(type.TYPEID, templateId);
-                        decimal notificationAutomationId = CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
+                        decimal templateId = _notificationRepository.CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
+                        decimal typeTemplateId = _notificationRepository.CreateNewTypeTemplate(type.TYPEID, templateId);
+                        decimal notificationAutomationId = _notificationRepository.CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
                     }
                     else
                     {
-                        //log failure
+                        Log.Error("Typecode not found: {bo.TypeCode} ", bo.TypeCode);
+                        result.Errors.Add("Unable to find notification type code.");
                     }
                 }
 
             }
-
-
-            var result = new SaveResult();
             try
             {
                 result.RecordsChanged += context.SaveChanges();
@@ -1876,52 +1832,6 @@ namespace EM.Entities.Repositories
             }
 
             return result;
-        }
-
-        private decimal CreateNotificationTemplate(string templateCode, string subject, string body,int userid)
-        {
-            int id = context.GetSequence("SEQ_NOTIFICATION_TEMPLATEID").GetNextVal().ToInt();
-            context.NOTIFICATION_TEMPLATES.Add(new NOTIFICATION_TEMPLATE()
-            {
-                TEMPLATEID = id,
-                TEMPLATECODE = templateCode,
-                SUBJECT = subject,
-                BODY = body,
-                LASTMODDATETIME = DateTime.Now,
-                LASTMODUSERID = userid
-            });
-            context.SaveChanges();
-            return id;
-        }
-
-        private decimal CreateNewTypeTemplate(decimal typeId, decimal templateId)
-        {
-            int id = context.GetSequence("seq_notification_typetmpltid").GetNextVal().ToInt();
-            context.NOTIFICATION_TYPE_TEMPLATES.Add(new NOTIFICATION_TYPE_TEMPLATE()
-            {
-                TYPETEMPLATEID = id,
-                TYPEID = typeId,
-                TEMPLATEID = templateId
-            });
-            context.SaveChanges();
-            return id;
-        }
-
-        private decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable)
-        {
-            int id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
-            string enabled = isEnabled ? "Y" : "N";
-            string canEditTypeTemplate = typeTemplateEditable ? "Y" : "N";
-            context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
-            {
-                NOTIFICATIONAUTOMATIONID = id,
-                COMPANYID = companyId,
-                ENABLED = enabled,
-                TYPETEMPLATEID = typeTemplateId,
-                TYPETEMPLATEEDITABLE = canEditTypeTemplate
-            });
-            context.SaveChanges();
-            return id;
         }
 
         /// <summary>
