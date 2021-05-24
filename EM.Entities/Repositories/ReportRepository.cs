@@ -1077,6 +1077,8 @@ namespace EM.Entities.Repositories
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
+                        string fileReportCode = "";
+                        string fileJobNo = "";
                         ///I think this part we can porting to BatchReportQueueEntry
                         string txtFileName = "";
                         string xlsxFileName = "";
@@ -1115,11 +1117,13 @@ namespace EM.Entities.Repositories
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + batchEntry.CcsvFileName + txtFileName + xlsxFileName + htmlFileName;
+                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName  + txtFileName + xlsxFileName + htmlFileName + batchEntry.CcsvFileName;
 
                         if (fileStart != "")
                         {
                             fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
+                            fileReportCode = fileStart.Substring(0, fileStart.IndexOf("_"));
+                            fileJobNo = fileStart.Substring(fileStart.IndexOf("_") + 1);
                         }
 
                         //if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
@@ -1134,8 +1138,7 @@ namespace EM.Entities.Repositories
                         if (fileStart != "")
                         {
 
-
-                            batchFiles = allFiles.Where(x => x.Contains(fileStart.ToUpper())).Select(x => x.ToUpper()).ToArray();
+                            batchFiles = allFiles.Where(x => x.Contains(fileReportCode.ToUpper()) && x.Contains(fileJobNo)).Select(x => x.ToUpper()).ToArray();
 
                             foreach (var file in batchFiles)
                             {
