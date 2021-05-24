@@ -1806,16 +1806,15 @@ namespace EM.Entities.Repositories
         public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
         {
             int id = 0;
-
             string iseditable = bo.IsEditable ? "Y" : "N";
             string enabled = bo.IsEnabled ? "Y" : "N";
 
-            if (!bo.IsEditable)
+            if (!bo.IsEditable && bo.IsDisableable)
             {
                 NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
                     .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
 
-                if (entity != null)
+                if (entity != null )
                 {
                     entity.ENABLED = enabled;
                 }
@@ -1831,7 +1830,7 @@ namespace EM.Entities.Repositories
                     });
                 }
             }
-            else
+            else if(bo.IsEditable)
             {
                 NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
                    .FirstOrDefault(x => x.COMPANYID == companyId && x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == bo.TypeCode && x.TYPETEMPLATEEDITABLE == "Y");
@@ -1839,14 +1838,26 @@ namespace EM.Entities.Repositories
                 if (entity != null)
                 {
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
-                    entity.ENABLED = enabled;
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.LASTMODDATETIME = DateTime.Now;
+                    if (bo.IsDisableable)
+                    {
+                        entity.ENABLED = enabled;
+                    }
                 }
                 else
                 {
-                    // Do necessary inserts
-                    // Create new template
-                    // Create new type template record
-                    // create new automation with editable = 'Y'
+                    var type = context.NOTIFICATION_TYPES.Where(n => n.TYPECODE == bo.TypeCode).FirstOrDefault();
+
+                    if(type!= null)
+                    {
+                        decimal templateId = CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
+                        decimal typeTemplateId = CreateNewTypeTemplate(type.TYPEID, templateId);
+                        decimal notificationAutomationId = CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
+                    }
+                    else
+                    {
+                        //log failure
+                    }
                 }
 
             }
@@ -1867,22 +1878,50 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private decimal CreateNotificationTemplate()
+        private decimal CreateNotificationTemplate(string templateCode, string subject, string body,int userid)
         {
-
-            return 0;
+            int id = context.GetSequence("SEQ_NOTIFICATION_TEMPLATEID").GetNextVal().ToInt();
+            context.NOTIFICATION_TEMPLATES.Add(new NOTIFICATION_TEMPLATE()
+            {
+                TEMPLATEID = id,
+                TEMPLATECODE = templateCode,
+                SUBJECT = subject,
+                BODY = body,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userid
+            });
+            context.SaveChanges();
+            return id;
         }
 
-        private decimal CreateNewTypeTemplate()
+        private decimal CreateNewTypeTemplate(decimal typeId, decimal templateId)
         {
-
-            return 0;
+            int id = context.GetSequence("seq_notification_typetmpltid").GetNextVal().ToInt();
+            context.NOTIFICATION_TYPE_TEMPLATES.Add(new NOTIFICATION_TYPE_TEMPLATE()
+            {
+                TYPETEMPLATEID = id,
+                TYPEID = typeId,
+                TEMPLATEID = templateId
+            });
+            context.SaveChanges();
+            return id;
         }
 
-        private decimal CreateNewNotificationAutomation()
+        private decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable)
         {
-
-            return 0;
+            int id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+            string enabled = isEnabled ? "Y" : "N";
+            string canEditTypeTemplate = typeTemplateEditable ? "Y" : "N";
+            context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+            {
+                NOTIFICATIONAUTOMATIONID = id,
+                COMPANYID = companyId,
+                ENABLED = enabled,
+                TYPETEMPLATEID = typeTemplateId,
+                TYPETEMPLATEEDITABLE = canEditTypeTemplate
+            });
+            context.SaveChanges();
+            return id;
         }
 
         /// <summary>
