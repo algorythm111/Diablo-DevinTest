@@ -965,6 +965,7 @@ namespace EM.Entities.Repositories
                 ConversionPrice = x.CONVERSIONPRICE,
                 ConversionShares = x.CONVERSIONRATIO,
                 ConversionSecurityId = x.CONVERSIONSECURITYID,
+                ModelingConversionPrice = x.CONVERSIONPRICE > 0 ? x.CONVERSIONPRICE : 1,
                 ExtraConvCost = x.ADDITIONALCONVERSIONCOST,
                 ParValue = x.PARVALUE,
                 PrincipalSum = x.PRINCIPALSUM,

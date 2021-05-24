@@ -86,6 +86,7 @@
         public isCreatingNewSecurity = false;
         public capTableAnalyticsEnabled: boolean;
         public VariableInterestRate: any;
+        public isProposed = this.$location.search().proposed; 
 
         private securityList = [];
         private sharePrecision: number;
@@ -125,7 +126,7 @@
 
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
-
+            
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
         }
@@ -189,8 +190,15 @@
         }
 
         public updateModelConversionPrice() {
-            if (this.seedCapital.conversionPrice > 0 ) {
-                this.seedCapital.modelingConversionPrice = parseFloat(this.seedCapital.conversionPrice.toFixed(6));
+            if (this.capTableAnalyticsEnabled) {
+                if (this.isProposedEnabled()) {
+                    this.seedCapital.conversionPrice = this.seedCapital.modelingConversionPrice;
+                } else {
+                    if (this.seedCapital.conversionPrice > 0) {
+                        this.seedCapital.modelingConversionPrice =
+                            parseFloat(this.seedCapital.conversionPrice.toFixed(6));
+                    }
+                }
             }
         }
 
@@ -636,7 +644,7 @@
             model.securityType = "Convertible Debt";
             model.singleInterestRate = true;
             model.valuationCap = null;
-            model.modelingConversionPrice
+            model.modelingConversionPrice = null;
         }
 
         /**
@@ -651,6 +659,14 @@
                 : [];
 
             return accessibleMenus;
+        }
+
+        private isModelConversionPriceAllowed(): boolean {
+            return this.capTableAnalyticsEnabled && this.$location.search().proposed !== 'true';
+        }
+
+        private isProposedEnabled(): boolean {
+            return this.$location.search().proposed === 'true';
         }
     }
 

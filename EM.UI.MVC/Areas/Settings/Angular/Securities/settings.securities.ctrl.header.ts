@@ -10,7 +10,8 @@
         private readonly errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
         private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
-        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals."
+        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
+        private readonly errorModelingConversionPriceMustBeGreaterThanZero = "'Modeling Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
 
         public disabledBtnClass = "";
 
@@ -201,6 +202,9 @@
                 }
                 else if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                     message = this.errorConversionPriceMustBeGraeterThanZero;
+                }
+                else if (this.securitySvc.capTableAnalyticsEnabled && this.securitySvc.securityDetail.conversionPrice <= 0 && this.securitySvc.securityDetail.modelingConversionPrice <= 0) {
+                    message = this.errorModelingConversionPriceMustBeGreaterThanZero;
                 }
                 else {
                     message = this.errorInvalidFields;
