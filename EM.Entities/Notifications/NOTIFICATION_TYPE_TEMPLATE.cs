@@ -1,3 +1,5 @@
+using EM.Entities.PartnerIntegration;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
@@ -28,5 +30,9 @@ namespace EM.Entities.Notifications
         public virtual NOTIFICATION_TEMPLATE NOTIFICATION_TEMPLATE { get; set; }
 
         public virtual NOTIFICATION_TYPE NOTIFICATION_TYPE { get; set; }
+
+        public virtual ICollection<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; } = new HashSet<NOTIFICATION_AUTOMATION>();
+
+        public virtual ICollection<PARTINT_NOTIFICATION> PARTINT_NOTIFICATIONS { get; set; } = new HashSet<PARTINT_NOTIFICATION>();
     }
 }

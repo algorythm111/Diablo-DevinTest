@@ -4,16 +4,16 @@ namespace EM.BusinessLogic.Notifications.Enums
 {
     public enum NotificationGroupCode
     {
-        Ungrouped = 0,
-        Transactions = 10,
-        Expirations = 11,
-        OnBoarding = 70,
-        OnBoardingFeature = 90,
+        Ungrouped,
+        Transactions,
+        Expirations,
+        OnBoarding,
+        OnBoardingFeature,
 
         [Description("Document Management")]
-        DocumentManagementFeature = 91,
+        DocumentManagementFeature,
 
         [Description("Preclearance")]
-        PreClearanceFeature = 110,
+        PreClearanceFeature,
     }
 }

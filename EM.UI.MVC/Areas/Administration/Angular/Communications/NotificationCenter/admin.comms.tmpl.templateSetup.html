@@ -89,7 +89,7 @@
                         <div class="form form-group" ng-if="ctrl.template.body">
                             <label class="control-label" for="notificationTemplateText" ng-click="viewRawHtml = !viewRawHtml">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe ng-if="!viewRawHtml"
-                                    style="border: 1px solid #ccc; display: block; width: 100%; height: 374px;"
+                                    style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
                                     srcdoc="{{ctrl.body}}"
                                     iframe-autoheight />
                             <textarea type="text"
