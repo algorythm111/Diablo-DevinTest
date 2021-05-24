@@ -29,6 +29,7 @@ declare namespace settings.securities {
         conversionPrice: number;
         minConversionPrice: number;
         currentAuthorizedShares: number;
+        modelingConversionPrice: number;
 
         currentDividendRate: any;
         currentDividendAmount: any;
