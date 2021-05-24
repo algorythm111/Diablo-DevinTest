@@ -814,14 +814,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteDocument(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeleteDocument(id, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            HttpStatusCode statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
 

@@ -28,6 +28,10 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x)
                .Must(x => ValidatePlans((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                .WithMessage("Plan(s) are attached to another Exercise Agreement Package");
+
+            RuleFor(x => x.Documents)
+                .NotEmpty()
+                .WithMessage("Exercise Agreement Packages must contain at least one document");
         }
 
         [Trace]
