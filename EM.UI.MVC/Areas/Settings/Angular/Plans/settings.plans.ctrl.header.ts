@@ -10,7 +10,7 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: false
+                safeForReadOnly: this.localStorage.roleId == 22 && this.localStorage.securityLevel == 1
             },
             {
                 displayName: 'Save & Exit',

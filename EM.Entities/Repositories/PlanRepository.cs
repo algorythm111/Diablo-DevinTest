@@ -911,12 +911,57 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISavePlanResult UpdatePlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, int userId)
+        {
+            var result = new SavePlanResult();
+
+            try
+            {
+                result = PersistPlanForReadOnlySOARole(plan, companyId, false);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save plan: " + plan);
+                result.Errors.Add("Database error during save operation.");
+#if DEBUG
+                result.Errors.Add(ex.Message);
+#endif
+                return result;
+            }
+            return result;
+        }
+
+        [Transaction]
         public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
             try
             {
                 result = PersistPlan(plan, companyId, true);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save plan: " + plan);
+                result.Errors.Add("Database error during save operation.");
+#if DEBUG
+                result.Errors.Add(ex.Message);
+#endif
+                return result;
+            }
+            if (plan.IsProposed)
+            {
+                CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
+            }
+            return result;
+        }
+
+        [Transaction]
+        public ISavePlanResult CreatePlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, int userId)
+        {
+            var result = new SavePlanResult();
+            try
+            {
+                result = PersistPlanForReadOnlySOARole(plan, companyId, true);
             }
             catch (Exception ex)
             {
@@ -1325,6 +1370,55 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private SavePlanResult PersistPlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, bool createNew)
+        {
+            if (plan.IsProposed)
+            {
+                return PersistProposedPlanForReadOnlySOARole(plan, companyId, createNew);
+            }
+            var result = new SavePlanResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                BS__EMS_STOCK_OPTION_PLAN entity;
+
+                entity =
+                    context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
+                        x => x.STOCKOPTIONPLANID == plan.Id && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                if (entity == null)
+                {
+                    result.AddError("Cannot find plan");
+                    return result;
+                }
+
+                int planId = entity.STOCKOPTIONPLANID.ToInt();
+                var translator = new PlanEnumTranslator();
+
+                entity.SECURITYID = plan.Security.Id;
+                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
+                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
+                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
+                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedPlanId = entity.STOCKOPTIONPLANID.ToInt();
+                    result.CreatedSequenceNumber = entity.SEQUENCENUM.ToInt();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Failed to save plan: " + plan);
+                    result.Errors.Add("Database error during save operation.");
+                    trans.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+        [Trace]
         private SavePlanResult PersistProposedPlan(StockIncentivePlan plan, int companyId, bool createNew)
         {
             var result = new SavePlanResult();
@@ -1526,7 +1620,55 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
+       [Trace]
+        private SavePlanResult PersistProposedPlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, bool createNew)
+        {
+            var result = new SavePlanResult();
+            if (createNew)
+            {
+                return PersistProposedPlan(plan, companyId, createNew);
+            }
+            using (var trans = context.Database.BeginTransaction())
+            {
+                EMS_PROPOSED_PLAN entity;
+
+                entity =
+                    context.EMS_PROPOSED_PLANS.FirstOrDefault(
+                        x => x.PROPOSEDPLANID == plan.Id && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                if (entity == null)
+                {
+                    result.AddError("Cannot find plan");
+                    return result;
+                }
+
+                int planId = entity.PROPOSEDPLANID.ToInt();
+                var translator = new PlanEnumTranslator();
+
+                entity.SECURITYID = plan.Security.Id;
+                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
+                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
+                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
+                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedPlanId = entity.PROPOSEDPLANID.ToInt();
+                    result.CreatedSequenceNumber = entity.SEQUENCENUM.ToInt();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Failed to save plan: " + plan);
+                    result.Errors.Add("Database error during save operation.");
+                    trans.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+       [Trace]
         private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();

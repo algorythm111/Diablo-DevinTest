@@ -16,6 +16,7 @@ using EM.DTO.Plans;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -383,9 +384,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SavePlanResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != 22)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
             {
                 var exResult = new SavePlanResult();
@@ -415,7 +421,9 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == 22) ?
+                _planRepository.CreatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID) :
+                _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -436,9 +444,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SavePlanResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
+            if(SessionVars.SecurityLevel == 1 && SessionVars.RoleID != 22)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
             {
                 var exResult = new SavePlanResult();
@@ -461,7 +474,9 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == 22) ?
+                _planRepository.UpdatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID):
+                _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
