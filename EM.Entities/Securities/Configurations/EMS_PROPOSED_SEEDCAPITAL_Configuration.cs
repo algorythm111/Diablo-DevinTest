@@ -127,6 +127,10 @@ namespace EM.Entities.Securities.Configurations
             Property(s => s.VALUATIONCAP)
                 .HasPrecision(38, 0);
 
+            Property(s => s.MODELINGCONVERSIONPRICE)
+                .HasPrecision(38, 0)
+                .IsOptional();
+
             // Navigation Properties
 
             HasRequired(s => s.ConversionSecurity)

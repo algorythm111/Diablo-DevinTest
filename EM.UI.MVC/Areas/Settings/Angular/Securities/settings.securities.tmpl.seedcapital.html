@@ -43,8 +43,11 @@
             <div class="col-sm-6 col-md-4">
                 <div class="form-group">
                     <label class="control-label">CONVERSION PRICE PER SHARE</label>
-                    <input class="form-control input-sm" element-modifier="inputValModifier" name="conversionPrice"
-                           ng-model="capital.securitiesService.seedCapital.conversionPrice" ng-change="capital.securitiesService.updateModelConversionPrice()"required type="number" min="0" />
+                    <input class="form-control input-sm" element-modifier="inputValModifier" name="conversionPrice"  ng-if="capital.securitiesService.isProposedEnabled() === false"
+                           ng-model="capital.securitiesService.seedCapital.conversionPrice" ng-change="capital.securitiesService.updateModelConversionPrice()" required type="number" min="0" />
+                    <input class="form-control input-sm" element-modifier="inputValModifier" name="modelingConversionPrice" ng-if="capital.securitiesService.isProposedEnabled()"
+                           pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field must be greater than '0' and can only have maximum 6 decimals" min="0.000001"
+                           ng-model="capital.securitiesService.seedCapital.modelingConversionPrice" type="number" valuetype="price" precision="6" required ng-change="capital.securitiesService.updateModelConversionPrice()" />
                 </div>
             </div>
 
@@ -207,15 +210,13 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-4">
+            <div class="col-sm-6 col-md-4" ng-if="capital.securitiesService.isModelConversionPriceAllowed()" >
                 <div class="form-group">
                     <label class="control-label">MODELING CONVERSION PRICE PER SHARE</label>
-                    <input class="form-control input-sm" element-modifier="inputValModifier" name="modelingConversionPrice"
+                    <input class="form-control input-sm" element-modifier="inputValModifier" name="modelingConversionPrice" ng-required="capital.securitiesService.seedCapital.conversionPrice<=0"
                            pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field must be greater than '0' and can only have maximum 6 decimals" min="0.000001" 
                            ng-model="capital.securitiesService.seedCapital.modelingConversionPrice" type="number" valuetype="price" precision="6" />
                 </div>
-            </div>
-
             </div>
 
 
