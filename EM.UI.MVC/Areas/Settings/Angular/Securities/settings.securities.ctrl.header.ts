@@ -175,7 +175,7 @@
             // clear errors
             this.uiAlertsService.clearAlerts();
 
-            if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
+            if (this.securitySvc.securityDetail.securityType == SecurityType.PreferredStockConvertible && this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                 this.securitySvc.validationContext.generalForm = false;
             }
 
