@@ -38,7 +38,12 @@
         vm.changeSecurityType = function (newTypeSelected, oldTypeSelected) {
             vm.securitySvc.changeSecurityType(newTypeSelected, oldTypeSelected);
             vm.securitySvc.securityDetail.minConversionPrice = newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible ? 0.000001 : 0;
-            $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
+            if (newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible || vm.securitySvc.securityDetail.conversionPrice !== undefined) {
+                $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
+            }
+            else {
+                $scope.generalForm.conversionPrice.$setValidity('min', true);
+            }
         }
 
         vm.computeShares = function () {
