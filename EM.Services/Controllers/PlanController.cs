@@ -389,10 +389,11 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
-            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !planDTO.IsProposed))
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
+
             if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
             {
                 var exResult = new SavePlanResult();
@@ -422,9 +423,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin) ?
-                _planRepository.CreatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID) :
-                _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
+            var result = _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -476,7 +475,7 @@ namespace EM.Services.Controllers
             }
 
             var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin) ?
-                _planRepository.UpdatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID):
+                _planRepository.UpdatePlanRights(plan, plan.CompanyId, SessionVars.UserID):
                 _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {

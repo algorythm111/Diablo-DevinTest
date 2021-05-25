@@ -25,9 +25,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId, bool isProposed = false);
         List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed = false);
         ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId, int userId);
-        ISavePlanResult UpdatePlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, int userId);
-        ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId);
-        ISavePlanResult CreatePlanForReadOnlySOARole(StockIncentivePlan plan, int companyId, int userId);
+        ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId);
+        ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId);        
         ISaveResult DeletePlan(int planId, int companyId, int userId , bool isProposed = false);        
         List<string> GetPlanNames(int companyId);
         List<string> GetExercisePackages(int companyId);
