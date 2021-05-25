@@ -131,9 +131,9 @@ namespace EM.UI.MVC
                 );
 
             bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
-              .Include("~/Content/node_modules/tinymce/tinymce.min.js")
-              .Include("~/Content/node_modules/tinymce/themes/silver/theme.min.js")
-              .Include("~/Content/node_modules/tinymce/icons/default/icons.min.js")
+              .Include("~/Content/node_modules/tinymce/tinymce.js")
+              .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")
+              .Include("~/Content/node_modules/tinymce/icons/default/icons.js")
               .Include("~/Content/node_modules/tinymce/plugins/code/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.js")
