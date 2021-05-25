@@ -79,7 +79,7 @@
                                    name="notificationTemplateSubjectLine"
                                    id="notificationTemplateSubjectLine"
                                    element-modifier="inputValModifier"
-                                   ng-disabled="true"
+                                   ng-disabled="!ctrl.template.isEditable"
                                    ng-model="ctrl.template.subject" />
                         </div>
                     </div>
@@ -103,7 +103,7 @@
                                       ng-model="ctrl.template.body" />
                         </div>
                         <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">
-                            <textarea id="mytextarea" class="mceEditor"></textarea>
+                            <textarea id="tinymcetextarea" class="mceEditor"></textarea>
                         </div>
                     </div>
                     </div>

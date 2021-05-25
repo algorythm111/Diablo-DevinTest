@@ -1796,6 +1796,7 @@ namespace EM.Entities.Repositories
                 if (entity != null && entity.TYPETEMPLATEEDITABLE == "Y")
                 {
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT = bo.Subject;
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.LASTMODDATETIME = DateTime.Now;
                     if (bo.IsDisableable)
                     {

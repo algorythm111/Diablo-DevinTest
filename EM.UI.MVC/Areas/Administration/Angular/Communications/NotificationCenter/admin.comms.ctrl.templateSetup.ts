@@ -13,7 +13,6 @@
 
         private parser = new DOMParser();
         private serializer = new XMLSerializer();
-        //private tinymce: any;
 
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
@@ -49,7 +48,7 @@
         }
 
         public get hasUnsavedChanges() {
-            //TODO: Get only if any active editor is present
+            //if any active tinymce editor is present
             if (tinymce.editors[0]) {
                 this.template.body = tinymce.get(tinymce.editors[0].id).getContent();
             }
@@ -118,7 +117,7 @@
         }
 
         public insertTag(tag: MergeTagInfo) {
-            console.log('Inserting tag', tag);
+            //insert tag into tiny mce editor
             tinymce.get(tinymce.editors[0].id).execCommand('mceInsertContent', false,"[["+tag.keys[0] + "]]");
         }
 
@@ -158,13 +157,14 @@
         }
 
         private openTemplate(template: NotificationTemplate) {
-            tinymce.remove("#mytextarea");
+            //remove any potentially open tinymceeditor
+            tinymce.remove("#tinymcetextarea");
+            //if template is editable then load tinymce editor
             if (template.isEditable) {
                 this.$timeout(() => {
                     tinymce.init({
-                        selector: '#mytextarea',
+                        selector: '#tinymcetextarea',
                         plugins: 'code fullscreen autoresize fullpage',
-                        toolbar: 'code',
                         skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
                         content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
                         allow_conditional_comments: true,
