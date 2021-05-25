@@ -21,6 +21,7 @@
             "notificationService",
             "uiAlertsService",
             "$scope",
+            "$timeout"
         ];
 
         constructor(
@@ -28,7 +29,8 @@
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: IUiAlertsService,
-            private $scope
+            private $scope,
+            private $timeout
         ) {
             this.getNotificationTemplates();
 
@@ -46,6 +48,10 @@
         }
 
         public get hasUnsavedChanges() {
+            //if any active tinymce editor is present
+            if (tinymce.editors[0]) {
+                this.template.body = tinymce.get(tinymce.editors[0].id).getContent();
+            }
             return this.savedTemplate !== angular.toJson(this.template);
         }
 
@@ -111,22 +117,28 @@
         }
 
         public insertTag(tag: MergeTagInfo) {
-            console.log('Inserting tag', tag);
+            //insert tag into tiny mce editor
+            tinymce.get(tinymce.editors[0].id).execCommand('mceInsertContent', false,"[["+tag.keys[0] + "]]");
         }
 
         private saveTemplate(): IPromise<ISaveResult> {
-            this.initialized = false;
-            this.uiAlertsService.clearAndSaving();
-            return this.notificationService.updateNotificationTemplate(this.template).then(() => {
-                this.uiAlertsService.clearAndSuccess("Notification template");
-                this.updateTemplate(this.template);
-                this.trackChanges();
-            }).catch(e => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(e);
-            }).finally(() => {
-                this.initialized = true;
-            });
+            if (!this.template.body || !this.template.subject) {
+                this.uiAlertsService.createErrorAlert("Notification Subject and Body cannot be empty");
+            }
+            else {
+                this.initialized = false;
+                this.uiAlertsService.clearAndSaving();
+                return this.notificationService.updateNotificationTemplate(this.template).then(() => {
+                    this.uiAlertsService.clearAndSuccess("Notification template");
+                    this.updateTemplate(this.template);
+                    this.trackChanges();
+                }).catch(e => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(e);
+                }).finally(() => {
+                    this.initialized = true;
+                });
+            }
         }
 
         /**
@@ -150,6 +162,24 @@
         }
 
         private openTemplate(template: NotificationTemplate) {
+            //remove any potentially open tinymceeditor
+            tinymce.remove("#tinymcetextarea");
+            //if template is editable then load tinymce editor
+            if (template.isEditable) {
+                this.$timeout(() => {
+                    tinymce.init({
+                        selector: '#tinymcetextarea',
+                        plugins: 'code fullscreen autoresize fullpage',
+                        skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
+                        content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
+                        allow_conditional_comments: true,
+                        branding: false,
+                        init_instance_callback: function (editor) {
+                            editor.setContent(template.body);
+                        }
+                    });
+                }, 0);
+            }
             this.template = { ...template };
             this.trackChanges();
         }

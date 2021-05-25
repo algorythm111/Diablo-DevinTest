@@ -79,14 +79,14 @@
                                    name="notificationTemplateSubjectLine"
                                    id="notificationTemplateSubjectLine"
                                    element-modifier="inputValModifier"
-                                   ng-disabled="true"
+                                   ng-disabled="!ctrl.template.isEditable"
                                    ng-model="ctrl.template.subject" />
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="form form-group" ng-if="ctrl.template.body">
+                        <div class="form form-group" ng-if="ctrl.template.body && !ctrl.template.isEditable">
                             <label class="control-label" for="notificationTemplateText" ng-click="viewRawHtml = !viewRawHtml">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe ng-if="!viewRawHtml"
                                     style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
@@ -102,8 +102,11 @@
                                       ng-if="viewRawHtml"
                                       ng-model="ctrl.template.body" />
                         </div>
+                        <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">
+                            <textarea id="tinymcetextarea" class="mceEditor"></textarea>
+                        </div>
                     </div>
-                </div>
+                    </div>
             </div>
 
             <!-- RIGHT: TAGS -->

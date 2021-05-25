@@ -131,6 +131,16 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/totango.js")
                 );
 
+            bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
+              .Include("~/Content/node_modules/tinymce/tinymce.js")
+              .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")
+              .Include("~/Content/node_modules/tinymce/icons/default/icons.js")
+              .Include("~/Content/node_modules/tinymce/plugins/code/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullpage/plugin.js")
+              );
+
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
                 .Include("~/Scripts/hotkeys.js"));
