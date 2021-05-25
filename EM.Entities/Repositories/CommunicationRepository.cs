@@ -36,7 +36,6 @@ namespace EM.Entities.Repositories
 
         private readonly IDocumentRepository _documentRepository;
         private readonly IFeatureRepository _featureRepository;
-        public readonly INotificationRepository _notificationRepository;
         /// <summary>
         /// default constructor
         /// </summary>
@@ -45,13 +44,11 @@ namespace EM.Entities.Repositories
         public CommunicationRepository(
             IOracleContext databaseContext,
             IDocumentRepository documentRepository,
-            IFeatureRepository featureRepository,
-            INotificationRepository notificationRepository
+            IFeatureRepository featureRepository
             ) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _featureRepository = featureRepository;
-            _notificationRepository = notificationRepository;
         }
 
         #region online grant communication center
