@@ -61,6 +61,11 @@ namespace uic {
                 var number = element.intlTelInput('getNumber');
                 ctrl.$setViewValue(number);
             });
+
+            // unlink
+            scope.$on('$destroy', (event) => {
+                element[0].parentElement.remove();
+            });
         }
     }
 
