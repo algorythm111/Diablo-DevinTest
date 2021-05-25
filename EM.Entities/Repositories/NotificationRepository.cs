@@ -479,55 +479,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public decimal CreateNotificationTemplate(string templateCode, string subject, string body, int userid)
-        {
-            int id = context.GetSequence("SEQ_NOTIFICATION_TEMPLATEID").GetNextVal().ToInt();
-            context.NOTIFICATION_TEMPLATES.Add(new NOTIFICATION_TEMPLATE()
-            {
-                TEMPLATEID = id,
-                TEMPLATECODE = templateCode,
-                SUBJECT = subject,
-                BODY = body,
-                LASTMODDATETIME = DateTime.Now,
-                LASTMODUSERID = userid
-            });
-            context.SaveChanges();
-            return id;
-        }
-
-        [Transaction]
-        public decimal CreateNewTypeTemplate(decimal typeId, decimal templateId)
-        {
-            int id = context.GetSequence("seq_notification_typetmpltid").GetNextVal().ToInt();
-            context.NOTIFICATION_TYPE_TEMPLATES.Add(new NOTIFICATION_TYPE_TEMPLATE()
-            {
-                TYPETEMPLATEID = id,
-                TYPEID = typeId,
-                TEMPLATEID = templateId
-            });
-            context.SaveChanges();
-            return id;
-        }
-
-        [Transaction]
-        public decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable)
-        {
-            int id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
-            string enabled = isEnabled ? "Y" : "N";
-            string canEditTypeTemplate = typeTemplateEditable ? "Y" : "N";
-            context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
-            {
-                NOTIFICATIONAUTOMATIONID = id,
-                COMPANYID = companyId,
-                ENABLED = enabled,
-                TYPETEMPLATEID = typeTemplateId,
-                TYPETEMPLATEEDITABLE = canEditTypeTemplate
-            });
-            context.SaveChanges();
-            return id;
-        }
-
-        [Transaction]
         public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId)
         {
             string guid = Guid.NewGuid().ToString();

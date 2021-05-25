@@ -122,18 +122,23 @@
         }
 
         private saveTemplate(): IPromise<ISaveResult> {
-            this.initialized = false;
-            this.uiAlertsService.clearAndSaving();
-            return this.notificationService.updateNotificationTemplate(this.template).then(() => {
-                this.uiAlertsService.clearAndSuccess("Notification template");
-                this.updateTemplate(this.template);
-                this.trackChanges();
-            }).catch(e => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(e);
-            }).finally(() => {
-                this.initialized = true;
-            });
+            if (!this.template.body || !this.template.subject) {
+                this.uiAlertsService.createErrorAlert("Notification Subject and Body cannot be empty");
+            }
+            else {
+                this.initialized = false;
+                this.uiAlertsService.clearAndSaving();
+                return this.notificationService.updateNotificationTemplate(this.template).then(() => {
+                    this.uiAlertsService.clearAndSuccess("Notification template");
+                    this.updateTemplate(this.template);
+                    this.trackChanges();
+                }).catch(e => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(e);
+                }).finally(() => {
+                    this.initialized = true;
+                });
+            }
         }
 
         /**

@@ -1786,7 +1786,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    id = _notificationRepository.CreateNewNotificationAutomation(companyId,bo.IsEnabled,bo.Id,true).ToInt();
+                    id = CreateNewNotificationAutomation(companyId,bo.IsEnabled,bo.Id,true).ToInt();
                 }
             }
             else if(bo.IsEditable)
@@ -1794,6 +1794,13 @@ namespace EM.Entities.Repositories
                 NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
                    .FirstOrDefault(x => x.COMPANYID == companyId && x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == bo.TypeCode && x.TYPETEMPLATEEDITABLE == "Y");
 
+                if(String.IsNullOrWhiteSpace(bo.Subject) || String.IsNullOrWhiteSpace(bo.Body))
+                {
+                    Log.Error("Body and subject cannot be empty for type code", bo.TypeCode);
+                    result.Errors.Add("Notification body and subject cannot be empty");
+                    throw new Exception("Notification body and subject cannot be empty");
+                }
+                
                 if (entity != null && entity.TYPETEMPLATEEDITABLE == "Y")
                 {
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
@@ -1810,30 +1817,80 @@ namespace EM.Entities.Repositories
 
                     if(type!= null)
                     {
-                        decimal templateId = _notificationRepository.CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
-                        decimal typeTemplateId = _notificationRepository.CreateNewTypeTemplate(type.TYPEID, templateId);
-                        decimal notificationAutomationId = _notificationRepository.CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
+                        decimal templateId = CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
+                        decimal typeTemplateId = CreateNewTypeTemplate(type.TYPEID, templateId);
+                        decimal notificationAutomationId = CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
                     }
                     else
                     {
                         Log.Error("Typecode not found: {bo.TypeCode} ", bo.TypeCode);
                         result.Errors.Add("Unable to find notification type code.");
+                        throw new Exception("Type not found");
                     }
                 }
 
             }
-            try
+            using (var trans = context.Database.BeginTransaction())
             {
-                result.RecordsChanged += context.SaveChanges();
-                if (id != default) result.CreatedIds.Add(id);
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
+                    result.Errors.Add("Unable to update notification template.");
+                    trans.Rollback();
+                }
             }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
-                result.Errors.Add("Unable to update notification template.");
-            }
-
             return result;
+        }
+
+        [Transaction]
+        private decimal CreateNotificationTemplate(string templateCode, string subject, string body, int userid)
+        {
+            int id = context.GetSequence("SEQ_NOTIFICATION_TEMPLATEID").GetNextVal().ToInt();
+            context.NOTIFICATION_TEMPLATES.Add(new NOTIFICATION_TEMPLATE()
+            {
+                TEMPLATEID = id,
+                TEMPLATECODE = templateCode,
+                SUBJECT = subject,
+                BODY = body,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userid
+            });
+            return id;
+        }
+
+        [Transaction]
+        private decimal CreateNewTypeTemplate(decimal typeId, decimal templateId)
+        {
+            int id = context.GetSequence("seq_notification_typetmpltid").GetNextVal().ToInt();
+            context.NOTIFICATION_TYPE_TEMPLATES.Add(new NOTIFICATION_TYPE_TEMPLATE()
+            {
+                TYPETEMPLATEID = id,
+                TYPEID = typeId,
+                TEMPLATEID = templateId
+            });
+            return id;
+        }
+
+        [Transaction]
+        private decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable)
+        {
+            int id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+            string enabled = isEnabled ? "Y" : "N";
+            string canEditTypeTemplate = typeTemplateEditable ? "Y" : "N";
+            context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+            {
+                NOTIFICATIONAUTOMATIONID = id,
+                COMPANYID = companyId,
+                ENABLED = enabled,
+                TYPETEMPLATEID = typeTemplateId,
+                TYPETEMPLATEEDITABLE = canEditTypeTemplate
+            });
+            return id;
         }
 
         /// <summary>

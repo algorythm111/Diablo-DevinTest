@@ -17,9 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound);
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
         decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter);
-        decimal CreateNotificationTemplate(string templateCode, string subject, string body, int userid);
-        decimal CreateNewTypeTemplate(decimal typeId, decimal templateId);
-        decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable);
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
