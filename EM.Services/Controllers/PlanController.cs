@@ -7,6 +7,7 @@ using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -388,7 +389,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
-            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != 22)
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
@@ -421,7 +422,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == 22) ?
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin) ?
                 _planRepository.CreatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID) :
                 _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
@@ -448,7 +449,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
-            if(SessionVars.SecurityLevel == 1 && SessionVars.RoleID != 22)
+            if(SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
@@ -474,7 +475,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == 22) ?
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin) ?
                 _planRepository.UpdatePlanForReadOnlySOARole(plan, plan.CompanyId, SessionVars.UserID):
                 _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)

@@ -220,10 +220,18 @@
                         if (useTotango) {
                             totango.track('Update Plan', totangoModules.setting);
                         }
-                        this.uiAlertsService.addNewAlert({
-                            type: 'success',
-                            message: 'Update successful'
-                        });
+                        if (this.localStorage.roleId == 22 && this.localStorage.securityLevel == 1) {
+                            this.uiAlertsService.addNewAlert({
+                                type: 'success',
+                                message: 'Rights tab successfully updated'
+                            });
+                        }
+                        else {
+                            this.uiAlertsService.addNewAlert({
+                                type: 'success',
+                                message: 'Update successful'
+                            });
+                        }
                         if (saveResult.warnings) {
                             this.uiAlertsService.createWarningAlerts(saveResult.warnings);
                         }
