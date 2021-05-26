@@ -235,7 +235,7 @@ namespace EM.Tests.RepositoryTests
             var securities = Enumerable.Range(0, numberOfSecurityLinks).Select(i =>
             {
                 var security = CreateProposedSecurity(companyId);
-                var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
+                var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0, false);
                 security.Id = securityResult.CreatedIds.Single();
                 return security;
             });
@@ -304,7 +304,7 @@ namespace EM.Tests.RepositoryTests
         {
             // Create Security
             var security = CreateProposedSecurity(companyId);
-            var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
+            var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0, false);
             security.Id = securityResult.CreatedIds.Single();
 
             // Create proposed series

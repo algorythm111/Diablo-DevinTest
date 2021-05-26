@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId)
+        public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId, bool isSaveSecurityRights)
         {
             string tickerName = null;
             string marketName = null;
@@ -179,7 +179,7 @@ namespace EM.Entities.Repositories
             else
             {
                 bool createNew = !context.BS__EMS_SECURITIES.Any(x => x.SECURITYID == security.Id);
-                result = PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
+                result = isSaveSecurityRights ? PersistSecurityRights(security, userId, roleId, employeeRepId, companyRepId) : PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
             }
 
             return result;
@@ -265,7 +265,7 @@ namespace EM.Entities.Repositories
             security.CompanyId = companyId;
             security.IsProposed = false;
 
-            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId, false);
             result.Add(saveResult);
 
             if (!saveResult.Successful)
@@ -1443,6 +1443,73 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+
+        [Trace]
+        private ISaveResult PersistSecurityRights(Security security, int userId, int roleId, int empSRepId, int companyFirmId)
+        {
+            var result = new SaveResult();
+            BS__EMS_SECURITIES entity;
+            using (var trans = context.Database.BeginTransaction())
+            {
+
+                entity =
+                    context.BS__EMS_SECURITIES.FirstOrDefault(
+                        x => x.SECURITYID == security.Id && x.COMPANYID == security.CompanyId);
+
+                if (entity != null)
+                {
+                    entity.CLOSEDDATE = security.ClosedDate;
+                    entity.VOTINGRIGHTS = security.VotingRights ? "Y" : "N";
+                    entity.VOTINGMULTIPLE = security.VotingMultiple;
+                    entity.SENIORITY = security.Seniority;
+                    entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
+                    entity.LIQUIDATIONPREFPREFERENCE = securityEnumTranslator.TranslateLiquidationRightsPreference(security.LiquidationRightsPreference);
+                    entity.LIQUIDATIONPREFPRICEPERSHARE = security.LiquidationPrefPricePerShare;
+                    entity.REDEMPTIONRIGHTS = security.RedemptionRights ? "Y" : "N";
+                    entity.REDEMPTIONORIGISSUEPCT = security.RedemptionOriginalIssuePercent;
+                    entity.DIVIDENDRIGHTS = security.DividendRights ? "Y" : "N";
+                    entity.DIVIDENDPAYOUT = securityEnumTranslator.TranslateDividendPayout(security.DividendPayout);
+                    entity.DIVIDENDACCURALDAYS = security.DividendAccrualDays.HasValue ? security.DividendAccrualDays.Value.ToDbString() : null;
+                    entity.DIVIDENDPAIDUPONLIQUIDATION = security.DividendPaidUponLiquidation.ToDbString();
+                    entity.DIVIDENDPAIDUPONCONVERSION = security.DividendPaidUponConversion.ToDbString();
+                    entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
+                    entity.DIVIDENDRATE = security.DividendRate;
+                    entity.DIVIDENDCOMPOUNDING = security.DividendCompounding.ToDbString();
+                    entity.DIVIDENDSPAIDIN = securityEnumTranslator.TranslateDividendsPaidIn(security.DividendsPaidIn);
+                    entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
+                    entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
+                    entity.PARTICIPATION = security.Participation ? "Y" : "N";
+                    entity.PARTICIPATIONCAP = security.ParticipationCap ? "Y" : "N";
+                    entity.PARTICIPATIONCAPBASIS = securityEnumTranslator.TranslateParticipationCapBasis(security.ParticipationCapBasis);
+                    entity.PARTICIPATIONCAPMULTIPLE = security.ParticipationCapMultiple;
+                    entity.PARTICIPANTINCDIVINCAP = security.ParticipationIncludeDividendsInCap ? "Y" : "N";
+                    entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
+                    entity.LASTMODROLEID = roleId;
+                    entity.LASTMODEMPSALESREPID = empSRepId;
+                    entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                    entity.DATECREATED = security.DateCreated;
+                    SetSecurityDividendPropertyValues(security, entity);
+                    SetSecuritySchedules(security, entity);
+                }
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Database error saving Security");
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error while saving Security");
+                    trans.Rollback();
+                    return errResult;
+                }
+
+                trans.Commit();
+            }
+            return result;
+        }
+
 
         [Trace]
         private ISaveResult PersistProposedSecurity(Security security, int userId, int roleId, int empSRepId, int companyFirmId, bool createNew)

@@ -30,7 +30,7 @@ namespace EM.Tests.DataGeneration
             security.IncludeInBrokerInterface = true;
             security.MarketPrices = GeneratePrices(DateTime.Now, 30);
 
-            var result = _securityRepo.SaveSecurity(security, 0, 0, 0);
+            var result = _securityRepo.SaveSecurity(security, 0, 0, 0, false);
             security.Id = result.CreatedIds.First();
 
 

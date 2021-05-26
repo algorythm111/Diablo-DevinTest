@@ -102,16 +102,16 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, bool isSaveSecurityRights)
         {
             if (IsValid)
             {
-                return securityRepository.SaveSecurity(this, userId, roleId, equityHolderId);
+                return securityRepository.SaveSecurity(this, userId, roleId, equityHolderId, isSaveSecurityRights);
             }
             var result = Validate();
             if (IsValid)
             {
-                return Save(securityRepository, userId, roleId, equityHolderId);
+                return Save(securityRepository, userId, roleId, equityHolderId, isSaveSecurityRights);
             }
 
             var errFac = new ResultErrorFactory();
