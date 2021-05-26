@@ -14,7 +14,7 @@
             {
                 action: () => this.newProposedSecurity(),
                 displayName: "NEW PROPOSED SECURITY",
-                safeForReadOnly: this.$localStorage.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin && this.$localStorage.userProfileLocal.securityLevel == 1,
+                safeForReadOnly: this.$localStorage.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
                 hide: () => !this.securityService.capTableAnalyticsEnabled,
             },

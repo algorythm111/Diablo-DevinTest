@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId, bool isSaveSecurityRights)
+        public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId)
         {
             string tickerName = null;
             string marketName = null;
@@ -179,7 +179,7 @@ namespace EM.Entities.Repositories
             else
             {
                 bool createNew = !context.BS__EMS_SECURITIES.Any(x => x.SECURITYID == security.Id);
-                result = isSaveSecurityRights ? PersistSecurityRights(security, userId, roleId, employeeRepId, companyRepId) : PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
+                result = PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
             }
 
             return result;
@@ -265,7 +265,7 @@ namespace EM.Entities.Repositories
             security.CompanyId = companyId;
             security.IsProposed = false;
 
-            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId, false);
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
             result.Add(saveResult);
 
             if (!saveResult.Successful)
@@ -1444,8 +1444,8 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
-        private ISaveResult PersistSecurityRights(Security security, int userId, int roleId, int empSRepId, int companyFirmId)
+        [Transaction]
+        public ISaveResult PersistSecurityRights(Security security, int userId, int roleId, int empSRepId, int companyFirmId)
         {
             var result = new SaveResult();
             BS__EMS_SECURITIES entity;

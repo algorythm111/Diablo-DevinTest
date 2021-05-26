@@ -19,13 +19,13 @@
             {
                 action: () => this.saveSecurity(false),
                 displayName: "Save",
-                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin && this.userProfile.securityLevel == 1,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
                 action: () => this.saveSecurity(true),
                 displayName: "Save & Exit",
-                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin && this.userProfile.securityLevel == 1,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
