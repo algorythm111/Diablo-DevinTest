@@ -20,7 +20,7 @@
                                 title="{{template.description}}"
                                 ng-repeat="template in groupTemplates"
                                 ng-class="{'active':ctrl.isActive(template)}"
-                                ng-click="ctrl.selectTemplate(template, $event)">
+                                ng-click="ctrl.selectTemplate(templateForm, template, $event)">
                                 <span>{{template.name}}</span>
                                 <span ng-if="template.isSystem || template.isDisableable"
                                       class="small pull-right glyphicon"
@@ -34,7 +34,7 @@
             </div>
 
             <!-- CENTER: DETAILS -->
-            <div class="col-md-6">
+            <ng-form class="col-md-6" name="templateForm">
                 <div class="row">
                     <div class="col-md-8">
                         <div class="form form-group">
@@ -52,7 +52,7 @@
                         <div class="form form-group">
                             <label class="control-label">&nbsp;</label>
                             <div class="checkbox checkbox-primary">
-                                <input id="notificationEnabled" ng-model="ctrl.template.isEnabled" type="checkbox" ng-disabled="!ctrl.template.isDisableable" />
+                                <input id="notificationEnabled" name="notificationEnabled" ng-model="ctrl.template.isEnabled" type="checkbox" ng-disabled="!ctrl.template.isDisableable" />
                                 <label class="control-label" for="notificationEnabled" ng-disabled="true">Enabled</label>
                             </div>
                         </div>
@@ -61,9 +61,9 @@
                         <div class="form form-group">
                             <button class="btn btn-primary btn-lg"
                                     style="margin-top: 20px;"
-                                    ng-click="ctrl.saveTemplate()"
+                                    ng-click="ctrl.saveTemplate(templateForm)"
                                     ng-if="ctrl.isSaveButtonVisible"
-                                    ng-disabled="!ctrl.hasUnsavedChanges">
+                                    ng-disabled="!ctrl.isChanged(templateForm)">
                                 SAVE
                             </button>
                         </div>
@@ -103,11 +103,12 @@
                                       ng-model="ctrl.template.body" />
                         </div>
                         <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">
-                            <textarea id="tinymcetextarea" class="mceEditor"></textarea>
+                            <label class="control-label" for="tinymcetextarea">NOTIFICATION TEMPLATE EDITOR</label>
+                            <textarea id="tinymcetextarea" name="tinymcetextarea" class="mceEditor"></textarea>
                         </div>
                     </div>
-                    </div>
-            </div>
+                </div>
+            </ng-form>
 
             <!-- RIGHT: TAGS -->
             <div class="col-lg-2" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">

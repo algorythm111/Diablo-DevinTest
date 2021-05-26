@@ -7,12 +7,14 @@
         public templates: _.Dictionary<NotificationTemplate[]>;
         public tags: _.Dictionary<MergeTagInfo[]>;
 
-        private savedTemplate: string;
         private tagCollapseToggle: boolean;
         private templateCollapseToggle: boolean = true;
 
         private parser = new DOMParser();
         private serializer = new XMLSerializer();
+
+        /** An instance of TinyMCE Editor. */
+        private editor: any; // TODO find out how to use types from Content/node_modules/tinymce/tinymce.d.ts
 
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
@@ -47,12 +49,8 @@
             return this.template && (this.template.isDisableable || this.template.isEditable);
         }
 
-        public get hasUnsavedChanges() {
-            //if any active tinymce editor is present
-            if (tinymce.editors[0]) {
-                this.template.body = tinymce.get(tinymce.editors[0].id).getContent();
-            }
-            return this.savedTemplate !== angular.toJson(this.template);
+        public isChanged(form: ng.IFormController) {
+            return form.$dirty || this.editor?.isDirty();
         }
 
         public get body() {
@@ -87,8 +85,8 @@
             ($('.templates-collapse') as any).collapse((this.templateCollapseToggle = !this.templateCollapseToggle) ? 'show' : 'hide');
         }
 
-        public selectTemplate(template: NotificationTemplate, event: ng.IAngularEvent) {
-            if (this.hasUnsavedChanges) {
+        public selectTemplate(form: ng.IFormController, template: NotificationTemplate, event: ng.IAngularEvent) {
+            if (this.isChanged(form)) {
                 const data = {
                     text: "This notification template has unsaved changes. Your changes will be lost if you do not save them.",
                     ok: "SAVE",
@@ -101,27 +99,31 @@
                 } as ng.ui.bootstrap.IModalSettings;
 
                 this.$confirm(data, settings).then(() => {
-                    this.saveTemplate().then(() => {
-                        this.openTemplate(template);
+                    this.saveTemplate(form).then(() => {
+                        this.openTemplate(template, form);
                     });
                 }).catch((reason: string) => {
                     if (reason !== "cancel") {
                         event.preventDefault();
                     } else {
-                        this.openTemplate(template);
+                        this.openTemplate(template, form);
                     }
                 });
             } else {
-                this.openTemplate(template);
+                this.openTemplate(template, form);
             }
         }
 
         public insertTag(tag: MergeTagInfo) {
             //insert tag into tiny mce editor
-            tinymce.get(tinymce.editors[0].id).execCommand('mceInsertContent', false,"[["+tag.keys[0] + "]]");
+            this.editor.execCommand('mceInsertContent', false, "[[" + tag.keys[0] + "]]");
         }
 
-        private saveTemplate(): IPromise<ISaveResult> {
+        public saveTemplate(form: ng.IFormController): IPromise<ISaveResult> {
+            if (this.editor) {
+                this.template.body = this.editor.getContent();
+            }
+
             if (!this.template.body || !this.template.subject) {
                 this.uiAlertsService.createErrorAlert("Notification Subject and Body cannot be empty");
             }
@@ -131,7 +133,8 @@
                 return this.notificationService.updateNotificationTemplate(this.template).then(() => {
                     this.uiAlertsService.clearAndSuccess("Notification template");
                     this.updateTemplate(this.template);
-                    this.trackChanges();
+                    form?.$setPristine();
+                    this.editor?.setDirty(false);
                 }).catch(e => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(e);
@@ -157,31 +160,70 @@
             }
         }
 
-        private trackChanges() {
-            this.savedTemplate = angular.toJson(this.template);
+        private openTemplate(template: NotificationTemplate, form: ng.IFormController) {
+            //remove any potentially open tinymceeditor
+            this.editor?.remove();
+            form?.$setPristine();
+
+            if (template.isEditable) {
+                this.$timeout(this.initTinyMce.bind(this));
+            }
+
+            this.template = { ...template };
         }
 
-        private openTemplate(template: NotificationTemplate) {
-            //remove any potentially open tinymceeditor
-            tinymce.remove("#tinymcetextarea");
-            //if template is editable then load tinymce editor
-            if (template.isEditable) {
-                this.$timeout(() => {
-                    tinymce.init({
-                        selector: '#tinymcetextarea',
-                        plugins: 'code fullscreen autoresize fullpage',
-                        skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
-                        content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
-                        allow_conditional_comments: true,
-                        branding: false,
-                        init_instance_callback: function (editor) {
-                            editor.setContent(template.body);
+        private initTinyMce() {
+            const options = {
+                selector: '#tinymcetextarea',
+                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print preview searchreplace visualblocks table paste',
+                toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
+                skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
+                content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
+                allow_conditional_comments: true,
+                branding: false,
+                init_instance_callback: editor => {
+                    editor.setContent(this.template.body);
+                },
+                setup: editor => {
+                    editor.on("change", () => {
+                        this.$timeout(() => {
+                            this.$scope.$digest();
+                        });
+                    });
+
+                    // add the Insert Tag tool-bar button
+                    editor.ui.registry.addMenuButton("mergetags", {
+                        text: "Insert tag",
+                        fetch: callback => {
+                            const tags = NotificationTemplateSetupController.Tags;
+                            const items = Object.keys(tags)
+                                .filter(x => this.isTagGroupVisible(x as TagGroup))
+                                .map(g => {
+                                    return {
+                                        type: 'nestedmenuitem',
+                                        text: g,
+                                        tooltip: "Insert a merge tag",
+                                        getSubmenuItems: () => {
+                                            return (tags[g] as string[]).map(x => {
+                                                return {
+                                                    type: 'menuitem',
+                                                    text: x,
+                                                    onAction: () => editor.insertContent(`[[${x}]]`),
+                                                };
+                                            });
+                                        }
+                                    };
+                                });
+
+                            callback(items);
                         }
                     });
-                }, 0);
+                }
             }
-            this.template = { ...template };
-            this.trackChanges();
+
+            tinymce.init(options).then(editors => {
+                this.editor = editors[0];
+            });
         }
 
         private getNotificationTemplates(): IPromise<DataResponse<NotificationTemplate[]>> {
@@ -200,7 +242,7 @@
 
                     // Open the first template
                     if (results.data.length) {
-                        this.openTemplate(results.data[0]);
+                        this.openTemplate(results.data[0], null);
                     }
 
                 }).finally(() => {
@@ -265,76 +307,76 @@
 
         private static Tags = {
             [TagGroup.Company]: [
-                "COMPANYNAME"
+                "CompanyName"
             ],
 
             [TagGroup.EquityHolder]: [
-                "EQUITYHOLDERCODE",
-                "FIRSTNAME",
-                "LASTNAME",
-                "MIDDLENAME",
-                "NICKNAME",
-                "OWNERNAME",
-                "HIREDATE",
-                "RETIREMENTELIGIBILITYDATE",
-                "REFERENCEFIELD",
-                "USERCODE1",
-                "USERCODE2",
-                "USERCODE3",
-                "USERCODE4",
-                "USERCODE5",
-                "USERCODE6",
-                "USERCODE7",
-                "USERCODE8",
-                "USERCODE9",
-                "USERCODE10",
-                "USERCODE11",
-                "USERCODE12",
+                "EquityHolderCode",
+                "FirstName",
+                "LastName",
+                "MiddleName",
+                "NickName",
+                "OwnerName",
+                "HireDate",
+                "RetirementEligibilityDate",
+                "ReferenceField",
+                "UserCode1",
+                "UserCode2",
+                "UserCode3",
+                "UserCode4",
+                "UserCode5",
+                "UserCode6",
+                "UserCode7",
+                "UserCode8",
+                "UserCode9",
+                "UserCode10",
+                "UserCode11",
+                "UserCode12",
             ],
 
             [TagGroup.CompanyContact]: [
-                "FIRSTNAME",
-                "LASTNAME",
-                "EMAILADDRESS",
-                "PHONE",
+                "FirstName",
+                "LastName",
+                "EmailAddress",
+                "Phone",
             ],
 
             [TagGroup.Award]: [
-                "GRANTNUMBER",
-                "GRANTDATE",
-                "GRANTDATEWORDS",
-                "GRANTEXPIRATIONDATE",
-                "GRANTPRICE",
-                "GRANTTYPE",
-                "MARKETPRICEATAWARDWORDS",
-                "SHARESGRANTED",
-                "SHARESGRANTEDWORDS",
-                "STOCKOPTIONPLANNAME",
-                "VESTINGSTARTDATE",
-                "GRANTACTIONSETUP",
-                "GRANTCODE1",
-                "GRANTCODE2",
-                "GRANTCODE3",
-                "GRANTCODE4",
-                "GRANTCODE5",
-                "GRANTCODE6",
-                "GRANTCODE7",
-                "GRANTCODE8",
-                "GRANTCODE9",
-                "GRANTCODE10",
+                "GrantNumber",
+                "GrantDate",
+                "GrantDatewords",
+                "GrantExpirationDate",
+                "GrantPrice",
+                "GrantType",
+                "MarketPriceAtAwardWords",
+                "SharesGranted",
+                "SharesGrantedWords",
+                "StockOptionPlanName",
+                "VestingStartDate",
+                "GrantActionSetup",
+                "GrantCode1",
+                "GrantCode2",
+                "GrantCode3",
+                "GrantCode4",
+                "GrantCode5",
+                "GrantCode6",
+                "GrantCode7",
+                "GrantCode8",
+                "GrantCode9",
+                "GrantCode10",
             ],
 
             [TagGroup.SeedCapital]: [
-                "PRINCIPALISSUED",
-                "SEEDCAPITALIDNUMBER",
-                "SEEDISSUEDATE",
+                "PrincipalIssued",
+                "SeedCapitalIdNumber",
+                "SeedIssueDate",
             ],
 
             [TagGroup.DocumentManagement]: [
-                "PACKAGENAME",
-                "PACKAGEDESCRIPTION",
-                "ENVELOPECODE",
-                "RECIPIENTROLE",
+                "PackageName",
+                "PackageDescription",
+                "EnvelopeCode",
+                "RecipientRole",
             ],
         };
     }
