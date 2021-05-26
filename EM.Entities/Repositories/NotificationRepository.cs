@@ -693,7 +693,7 @@ namespace EM.Entities.Repositories
                         {
                             QueueNewNotification(typeTemplateId, notificationQueueType, entityId, NotificationQueueState.Queued, false, sendAfter);
                         }
-                        var enitity = _notificationDal.GetNotificationenAutomationById(id);
+                        var enitity = _notificationDal.GetNotificationAutomationById(id);
                         if (enitity != null) enitity.LASTRUN = runTime;
                         context.SaveChanges();
                     }
