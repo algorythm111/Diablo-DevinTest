@@ -548,7 +548,7 @@ namespace EM.BusinessLogic.CapControls.Common
                         else
                         {
 							curDV = debt.Principal;
-
+							totalDebtValue += curDV;
 						}
 
 						debt.ConvertPPS = Convert.ToDecimal(row["ConvertPPS"]);
