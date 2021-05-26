@@ -176,7 +176,7 @@
             const options = {
                 selector: '#tinymcetextarea',
                 plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print preview searchreplace visualblocks table paste',
-                toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
+                toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
                 skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
                 allow_conditional_comments: true,
@@ -189,6 +189,34 @@
                         this.$timeout(() => {
                             this.$scope.$digest();
                         });
+                    });
+
+                    // add the Insert Tag tool-bar button
+                    editor.ui.registry.addMenuButton("mergetags", {
+                        text: "Insert tag",
+                        fetch: callback => {
+                            const tags = NotificationTemplateSetupController.Tags;
+                            const items = Object.keys(tags)
+                                .filter(x => this.isTagGroupVisible(x as TagGroup))
+                                .map(g => {
+                                    return {
+                                        type: 'nestedmenuitem',
+                                        text: g,
+                                        tooltip: "Insert a merge tag",
+                                        getSubmenuItems: () => {
+                                            return (tags[g] as string[]).map(x => {
+                                                return {
+                                                    type: 'menuitem',
+                                                    text: x,
+                                                    onAction: () => editor.insertContent(`[[${x}]]`),
+                                                };
+                                            });
+                                        }
+                                    };
+                                });
+
+                            callback(items);
+                        }
                     });
                 }
             }
