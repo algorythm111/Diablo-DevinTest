@@ -19,12 +19,14 @@ interface TotangoContext {
     track: (area: string, module: string) => void;
 }
 
+// TODO find out how to use types from Content/node_modules/tinymce/tinymce.d.ts
+// and remove this
 interface TinyMCE {
     init: (input: any) => any;
     remove: (textarea: string) => any;
     get: (input: any) => any;
     editors: any[];
-
+    util: any;
 }
 
 interface IUiAlertsService {
