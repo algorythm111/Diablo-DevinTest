@@ -911,6 +911,27 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId)
+        {
+            var result = new SavePlanResult();
+
+            try
+            {
+                result = PersistPlanRights(plan, companyId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save plan: " + plan);
+                result.Errors.Add("Database error during save operation.");
+#if DEBUG
+                result.Errors.Add(ex.Message);
+#endif
+                return result;
+            }
+            return result;
+        }
+
+        [Transaction]
         public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
@@ -932,7 +953,7 @@ namespace EM.Entities.Repositories
                 CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
             }
             return result;
-        }
+        }        
 
         [Transaction]
         public ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false)
@@ -1325,6 +1346,51 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private SavePlanResult PersistPlanRights(StockIncentivePlan plan, int companyId)
+        {
+            var result = new SavePlanResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                BS__EMS_STOCK_OPTION_PLAN entity;
+
+                entity =
+                    context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
+                        x => x.STOCKOPTIONPLANID == plan.Id && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                if (entity == null)
+                {
+                    result.AddError("Cannot find plan");
+                    return result;
+                }
+
+                int planId = entity.STOCKOPTIONPLANID.ToInt();
+                var translator = new PlanEnumTranslator();
+
+                entity.SECURITYID = plan.Security.Id;
+                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
+                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
+                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
+                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedPlanId = entity.STOCKOPTIONPLANID.ToInt();
+                    result.CreatedSequenceNumber = entity.SEQUENCENUM.ToInt();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Failed to save plan: " + plan);
+                    result.Errors.Add("Database error during save operation.");
+                    trans.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+        [Trace]
         private SavePlanResult PersistProposedPlan(StockIncentivePlan plan, int companyId, bool createNew)
         {
             var result = new SavePlanResult();
@@ -1526,7 +1592,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
+       [Trace]
         private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();

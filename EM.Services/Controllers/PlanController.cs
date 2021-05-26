@@ -7,6 +7,7 @@ using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -16,6 +17,7 @@ using EM.DTO.Plans;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -383,9 +385,15 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SavePlanResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
+            if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !planDTO.IsProposed))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
+
             if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
             {
                 var exResult = new SavePlanResult();
@@ -436,9 +444,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SavePlanResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
+            if(SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
             {
                 var exResult = new SavePlanResult();
@@ -461,7 +474,9 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !planDTO.IsProposed) ?
+                _planRepository.UpdatePlanRights(plan, plan.CompanyId, SessionVars.UserID):
+                _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();

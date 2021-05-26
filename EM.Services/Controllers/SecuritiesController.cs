@@ -19,6 +19,7 @@ using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -317,9 +318,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateSecurity(SecurityDTO model)
         {
+            if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !model.IsProposed))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             BusinessLogic.Securities.Security security;
             try
             {
@@ -351,9 +357,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{securityId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateSecurity(SecurityDTO model)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             BusinessLogic.Securities.Security security;
             try
             {
@@ -367,7 +378,10 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             security.CompanyId = SessionVars.CompanyID;
-            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+
+            var isSaveSecurityRights = SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !model.IsProposed;
+            var result = isSaveSecurityRights ? security.SaveRights(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID) : security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

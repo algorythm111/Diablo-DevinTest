@@ -19,13 +19,13 @@
             {
                 action: () => this.saveSecurity(false),
                 displayName: "Save",
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
                 action: () => this.saveSecurity(true),
                 displayName: "Save & Exit",
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
@@ -101,6 +101,10 @@
         public get isProposed() {
             return this.securitySvc.securityDetail.isProposed
                 || this.securitySvc.seedCapital.isProposed ? true : undefined;
+        }
+
+        public get userProfile() {
+            return this.$localStorage.userProfileLocal;
         }
 
         private enableSeedCapitalView: boolean;
@@ -246,7 +250,15 @@
                     return;
                 }
                 this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createSavedAlert();
+                if (this.userProfile.securityLevel == 1 && this.userProfile.roleId == this.roleEnum.Stock_Option_Admin && !this.isProposed) {
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Rights tab successfully updated'
+                    });
+                }
+                else {
+                    this.uiAlertsService.createSavedAlert();
+                }
                 this.securitySvc.initializeData(security.id);
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();
