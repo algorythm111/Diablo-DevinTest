@@ -220,7 +220,7 @@
                         if (useTotango) {
                             totango.track('Update Plan', totangoModules.setting);
                         }
-                        if (this.localStorage.roleId == 22 && this.localStorage.securityLevel == 1) {
+                        if (this.localStorage.securityLevel == 1 && this.localStorage.roleId == 22 && !this.isProposed) {
                             this.uiAlertsService.addNewAlert({
                                 type: 'success',
                                 message: 'Rights tab successfully updated'

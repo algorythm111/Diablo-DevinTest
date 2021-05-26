@@ -474,8 +474,8 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin) ?
-                _planRepository.UpdatePlanRights(plan, plan.CompanyId, SessionVars.UserID):
+            var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !planDTO.IsProposed) ?
+                _planRepository.UpdateNotProposedPlanRights(plan, plan.CompanyId, SessionVars.UserID):
                 _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {

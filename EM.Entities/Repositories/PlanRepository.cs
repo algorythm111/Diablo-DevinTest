@@ -911,13 +911,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId)
+        public ISavePlanResult UpdateNotProposedPlanRights(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
 
             try
             {
-                result = PersistPlanRights(plan, companyId, false);
+                result = PersistNotProposedPlanRights(plan, companyId);
             }
             catch (Exception ex)
             {
@@ -1346,12 +1346,8 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SavePlanResult PersistPlanRights(StockIncentivePlan plan, int companyId, bool createNew)
+        private SavePlanResult PersistNotProposedPlanRights(StockIncentivePlan plan, int companyId)
         {
-            if (plan.IsProposed)
-            {
-                return PersistProposedPlanRights(plan, companyId, createNew);
-            }
             var result = new SavePlanResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -1584,50 +1580,6 @@ namespace EM.Entities.Repositories
                     // handle raw ODP stuff after the save
                     ReloadProposedAllowedTaxPayments(plan.TaxPaymentConfigurations, planId);
 
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Failed to save plan: " + plan);
-                    result.Errors.Add("Database error during save operation.");
-                    trans.Rollback();
-                }
-            }
-
-            return result;
-        }
-
-        [Trace]
-        private SavePlanResult PersistProposedPlanRights(StockIncentivePlan plan, int companyId, bool createNew)
-        {
-            var result = new SavePlanResult();            
-            using (var trans = context.Database.BeginTransaction())
-            {
-                EMS_PROPOSED_PLAN entity;
-
-                entity =
-                    context.EMS_PROPOSED_PLANS.FirstOrDefault(
-                        x => x.PROPOSEDPLANID == plan.Id && x.BS__EMS_SECURITIES.COMPANYID == companyId);
-                if (entity == null)
-                {
-                    result.AddError("Cannot find plan");
-                    return result;
-                }
-
-                int planId = entity.PROPOSEDPLANID.ToInt();
-                var translator = new PlanEnumTranslator();
-
-                entity.SECURITYID = plan.Security.Id;
-                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
-                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
-                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
-                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
-
-                try
-                {
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-                    result.CreatedPlanId = entity.PROPOSEDPLANID.ToInt();
-                    result.CreatedSequenceNumber = entity.SEQUENCENUM.ToInt();
                 }
                 catch (Exception ex)
                 {
