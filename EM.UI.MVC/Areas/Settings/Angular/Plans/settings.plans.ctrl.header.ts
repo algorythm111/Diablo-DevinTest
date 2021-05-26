@@ -10,12 +10,12 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: this.localStorage.roleId == 22 && this.localStorage.securityLevel == 1
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin && this.localStorage.securityLevel == 1
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: false
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin && this.localStorage.securityLevel == 1
             },
             {
                 displayName: 'Exit without Saving',
@@ -105,7 +105,8 @@
             'uiAlertsService',
             '$localStorage',
             '$state',
-            'profileState'
+            'profileState',
+            'roleEnum'
         ];
 
         constructor(
@@ -114,7 +115,8 @@
             private uiAlertsService: IUiAlertsService,
             private $localStorage: LocalStorageService,
             private $state: ng.ui.IStateService,
-            private profileState
+            private profileState,
+            private roleEnum: RoleEnum
         ) {
             uiAlertsService.clearAlerts();
 

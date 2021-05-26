@@ -57,7 +57,7 @@
                 displayName: 'NEW PROPOSED PLAN',
                 action: () => this.newProposedPlan(),
                 hide: () => !this.capTableAnalyticsEnabled,
-                safeForReadOnly: this.roleId == 22 && this.securityLevel == 1
+                safeForReadOnly: this.roleId == this.roleEnum.Stock_Option_Admin && this.securityLevel == 1
             },
             {
                 displayName: 'CONVERT PROPOSED PLAN',
@@ -101,14 +101,15 @@
             return this.profile.securityLevel;
         }
 
-        static readonly $inject = ['planSvc', '$confirm', 'uiAlertsService', '$scope', '$q', 'profileState'];
+        static readonly $inject = ['planSvc', '$confirm', 'uiAlertsService', '$scope', '$q', 'profileState', 'roleEnum'];
         constructor(
             private planSvc: PlanService,
             private $confirm, 
             private uiAlertsService: IUiAlertsService,
             private $scope: ng.IScope,
             private $q: ng.IQService,
-            private profileState
+            private profileState,
+            private roleEnum: RoleEnum
         ) {
             if (this.capTableAnalyticsEnabled) {
                 this.columnDefs.push({ field: 'isProposed', displayName: 'PROPOSED', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true });
