@@ -342,6 +342,11 @@ namespace EM.Entities.Repositories
                         scheduleIds = partnerScheduleIds[automations[0].TYPETEMPLATEID];
                     }
                 }
+                else
+                {
+                    // if automation found with no schedule and doesn't belong to partner schedule, its user defined template
+                    nextRunTime = DateTime.Now;
+                }
 
                 foreach (var scheduleId in scheduleIds)
                 {
@@ -688,7 +693,7 @@ namespace EM.Entities.Repositories
                         {
                             QueueNewNotification(typeTemplateId, notificationQueueType, entityId, NotificationQueueState.Queued, false, sendAfter);
                         }
-                        var enitity = _notificationDal.GetNotificationAutomationById(id);
+                        var enitity = _notificationDal.GetNotificationenAutomationById(id);
                         if (enitity != null) enitity.LASTRUN = runTime;
                         context.SaveChanges();
                     }
