@@ -911,13 +911,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISavePlanResult UpdateNotProposedPlanRights(StockIncentivePlan plan, int companyId, int userId)
+        public ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
 
             try
             {
-                result = PersistNotProposedPlanRights(plan, companyId);
+                result = PersistPlanRights(plan, companyId);
             }
             catch (Exception ex)
             {
@@ -1346,7 +1346,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SavePlanResult PersistNotProposedPlanRights(StockIncentivePlan plan, int companyId)
+        private SavePlanResult PersistPlanRights(StockIncentivePlan plan, int companyId)
         {
             var result = new SavePlanResult();
             using (var trans = context.Database.BeginTransaction())
