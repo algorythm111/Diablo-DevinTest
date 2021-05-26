@@ -10,12 +10,12 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin && this.localStorage.securityLevel == 1
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin && this.localStorage.securityLevel == 1
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Exit without Saving',

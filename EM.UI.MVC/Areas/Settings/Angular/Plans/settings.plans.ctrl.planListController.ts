@@ -57,7 +57,7 @@
                 displayName: 'NEW PROPOSED PLAN',
                 action: () => this.newProposedPlan(),
                 hide: () => !this.capTableAnalyticsEnabled,
-                safeForReadOnly: this.roleId == this.roleEnum.Stock_Option_Admin && this.securityLevel == 1
+                safeForReadOnly: this.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'CONVERT PROPOSED PLAN',
@@ -96,9 +96,6 @@
 
         get capTableAnalyticsEnabled() {
             return this.profile.capTableAnalyticsEnabled;
-        }
-        get securityLevel() {
-            return this.profile.securityLevel;
         }
 
         static readonly $inject = ['planSvc', '$confirm', 'uiAlertsService', '$scope', '$q', 'profileState', 'roleEnum'];
