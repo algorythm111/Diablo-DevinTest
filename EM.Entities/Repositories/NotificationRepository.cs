@@ -342,6 +342,11 @@ namespace EM.Entities.Repositories
                         scheduleIds = partnerScheduleIds[automations[0].TYPETEMPLATEID];
                     }
                 }
+                else
+                {
+                    // if automation found with no schedule and doesn't belong to partner schedule, its user defined template
+                    nextRunTime = DateTime.Now;
+                }
 
                 foreach (var scheduleId in scheduleIds)
                 {
