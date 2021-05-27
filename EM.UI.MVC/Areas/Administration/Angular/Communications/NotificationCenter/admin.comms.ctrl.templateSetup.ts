@@ -143,7 +143,7 @@
 
         /**
          * Update cached template.
-         * @param template
+         * @param template The new template the cache will be updated with.
          */
         private updateTemplate(template: NotificationTemplate) {
             for (let group of Object.keys(this.templates)) {
@@ -170,6 +170,7 @@
             this.template = { ...template };
         }
 
+        /** Initialize TinyMCE Editor. */
         private initTinyMce() {
             const options = {
                 selector: '#tinymcetextarea',
@@ -220,10 +221,12 @@
             }
 
             tinymce.init(options).then(editors => {
+                // save created instance for future use
                 this.editor = editors[0];
             });
         }
 
+        /** Load the Notification Templates from the server. */
         private getNotificationTemplates(): IPromise<DataResponse<NotificationTemplate[]>> {
             this.initialized = false;
             return this.notificationService.getNotificationTemplates()
@@ -246,16 +249,24 @@
                             this.openTemplate(template, null);
                         }
                     }
-
-                }).finally(() => {
+                }).catch(response => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                }
+                ).finally(() => {
                     this.initialized = true;
                 });
         }
 
+        /**
+         * Sanitizes an HTML string by stripping scripts and forces all links to open in a new window.
+         * @param str An HTML string to process.
+         */
         private sanitize(str: string) {
-            const forEach = (list: NodeList, fn) => {
-                for (let i = 0, len = list.length; i < len; i++) {
-                    fn(list[i]);
+            // workaround for legacy browses that do not support forEach for NodeList
+            const forEach = <TNode extends Node>(nodes: NodeListOf<TNode>, fn: (value: TNode, key: number, parent: NodeListOf<TNode>) => void) => {
+                for (let i = 0, len = nodes.length; i < len; i++) {
+                    fn(nodes[i], i, nodes);
                 }
             }
 
