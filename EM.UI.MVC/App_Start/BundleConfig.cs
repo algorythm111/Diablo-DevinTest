@@ -78,6 +78,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
+                .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.min.js")
                 .IncludeDirectory("~/Areas/Globals", "*.js")
             );
 
@@ -129,6 +130,28 @@ namespace EM.UI.MVC
             bundles.Add(new ScriptBundle("~/bundles/js/totango")
                 .Include("~/Scripts/totango.js")
                 );
+
+            bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
+              .Include("~/Content/node_modules/tinymce/tinymce.js")
+              .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")
+              .Include("~/Content/node_modules/tinymce/icons/default/icons.js")
+              .Include("~/Content/node_modules/tinymce/plugins/code/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullpage/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/hr/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/image/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/imagetools/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/link/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/advlist/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/lists/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/charmap/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/print/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/searchreplace/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/visualblocks/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/table/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/paste/plugin.js")
+              );
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")

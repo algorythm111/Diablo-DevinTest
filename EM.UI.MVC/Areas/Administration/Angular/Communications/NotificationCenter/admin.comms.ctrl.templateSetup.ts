@@ -7,12 +7,14 @@
         public templates: _.Dictionary<NotificationTemplate[]>;
         public tags: _.Dictionary<MergeTagInfo[]>;
 
-        private savedTemplate: string;
         private tagCollapseToggle: boolean;
         private templateCollapseToggle: boolean = true;
 
         private parser = new DOMParser();
         private serializer = new XMLSerializer();
+
+        /** An instance of TinyMCE Editor. */
+        private editor: any; // TODO find out how to use types from Content/node_modules/tinymce/tinymce.d.ts
 
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
@@ -21,6 +23,7 @@
             "notificationService",
             "uiAlertsService",
             "$scope",
+            "$timeout"
         ];
 
         constructor(
@@ -28,7 +31,8 @@
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: IUiAlertsService,
-            private $scope
+            private $scope,
+            private $timeout
         ) {
             this.getNotificationTemplates();
 
@@ -36,17 +40,14 @@
             // To get the full list of tag, use getTags() method.
             // this.getTags();
             this.getStaticKeys();
-
-            // In IE, default to text view
-            this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
 
         public get isSaveButtonVisible() {
             return this.template && (this.template.isDisableable || this.template.isEditable);
         }
 
-        public get hasUnsavedChanges() {
-            return this.savedTemplate !== angular.toJson(this.template);
+        public isChanged(form: ng.IFormController) {
+            return form.$dirty || this.editor?.isDirty();
         }
 
         public get body() {
@@ -81,8 +82,8 @@
             ($('.templates-collapse') as any).collapse((this.templateCollapseToggle = !this.templateCollapseToggle) ? 'show' : 'hide');
         }
 
-        public selectTemplate(template: NotificationTemplate, event: ng.IAngularEvent) {
-            if (this.hasUnsavedChanges) {
+        public selectTemplate(form: ng.IFormController, template: NotificationTemplate, event: ng.IAngularEvent) {
+            if (this.isChanged(form)) {
                 const data = {
                     text: "This notification template has unsaved changes. Your changes will be lost if you do not save them.",
                     ok: "SAVE",
@@ -95,43 +96,54 @@
                 } as ng.ui.bootstrap.IModalSettings;
 
                 this.$confirm(data, settings).then(() => {
-                    this.saveTemplate().then(() => {
-                        this.openTemplate(template);
+                    this.saveTemplate(form).then(() => {
+                        this.openTemplate(template, form);
                     });
                 }).catch((reason: string) => {
                     if (reason !== "cancel") {
                         event.preventDefault();
                     } else {
-                        this.openTemplate(template);
+                        this.openTemplate(template, form);
                     }
                 });
             } else {
-                this.openTemplate(template);
+                this.openTemplate(template, form);
             }
         }
 
         public insertTag(tag: MergeTagInfo) {
-            console.log('Inserting tag', tag);
+            //insert tag into tiny mce editor
+            this.editor.execCommand('mceInsertContent', false, "[[" + tag.keys[0] + "]]");
         }
 
-        private saveTemplate(): IPromise<ISaveResult> {
-            this.initialized = false;
-            this.uiAlertsService.clearAndSaving();
-            return this.notificationService.updateNotificationTemplate(this.template).then(() => {
-                this.uiAlertsService.clearAndSuccess("Notification template");
-                this.updateTemplate(this.template);
-                this.trackChanges();
-            }).catch(e => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(e);
-            }).finally(() => {
-                this.initialized = true;
-            });
+        public saveTemplate(form: ng.IFormController): IPromise<ISaveResult> {
+            if (this.editor) {
+                this.template.body = this.editor.getContent();
+            }
+
+            if (!this.template.body || !this.template.subject) {
+                this.uiAlertsService.createErrorAlert("Notification Subject and Body cannot be empty");
+            }
+            else {
+                this.initialized = false;
+                this.uiAlertsService.clearAndSaving();
+                return this.notificationService.updateNotificationTemplate(this.template).then(() => {
+                    this.uiAlertsService.clearAndSuccess("Notification template");
+                    this.updateTemplate(this.template);
+                    form?.$setPristine();
+                    this.editor?.setDirty(false);
+                }).catch(e => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(e);
+                }).finally(() => {
+                    this.initialized = true;
+                });
+            }
         }
 
         /**
          * Update cached template.
-         * @param template
+         * @param template The new template the cache will be updated with.
          */
         private updateTemplate(template: NotificationTemplate) {
             for (let group of Object.keys(this.templates)) {
@@ -145,15 +157,76 @@
             }
         }
 
-        private trackChanges() {
-            this.savedTemplate = angular.toJson(this.template);
-        }
+        private openTemplate(template: NotificationTemplate, form: ng.IFormController) {
+            //remove any potentially open tinymceeditor
+            this.editor?.remove();
+            this.editor = null;
+            form?.$setPristine();
 
-        private openTemplate(template: NotificationTemplate) {
+            if (template.isEditable) {
+                this.$timeout(this.initTinyMce.bind(this));
+            }
+
             this.template = { ...template };
-            this.trackChanges();
         }
 
+        /** Initialize TinyMCE Editor. */
+        private initTinyMce() {
+            const options = {
+                selector: '#tinymcetextarea',
+                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print searchreplace visualblocks table paste',
+                toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
+                skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
+                content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
+                allow_conditional_comments: true,
+                branding: false,
+                init_instance_callback: editor => {
+                    editor.setContent(this.template.body);
+                },
+                setup: editor => {
+                    editor.on("change", () => {
+                        this.$timeout(() => {
+                            this.$scope.$digest();
+                        });
+                    });
+
+                    // add the Insert Tag tool-bar button
+                    editor.ui.registry.addMenuButton("mergetags", {
+                        text: "Insert tag",
+                        fetch: callback => {
+                            const tags = NotificationTemplateSetupController.Tags;
+                            const items = Object.keys(tags)
+                                .filter(x => this.isTagGroupVisible(x as TagGroup))
+                                .map(g => {
+                                    return {
+                                        type: 'nestedmenuitem',
+                                        text: g,
+                                        tooltip: "Insert a merge tag",
+                                        getSubmenuItems: () => {
+                                            return (tags[g] as string[]).map(x => {
+                                                return {
+                                                    type: 'menuitem',
+                                                    text: x,
+                                                    onAction: () => editor.insertContent(`[[${x}]]`),
+                                                };
+                                            });
+                                        }
+                                    };
+                                });
+
+                            callback(items);
+                        }
+                    });
+                }
+            }
+
+            tinymce.init(options).then(editors => {
+                // save created instance for future use
+                this.editor = editors[0];
+            });
+        }
+
+        /** Load the Notification Templates from the server. */
         private getNotificationTemplates(): IPromise<DataResponse<NotificationTemplate[]>> {
             this.initialized = false;
             return this.notificationService.getNotificationTemplates()
@@ -169,20 +242,31 @@
                     }
 
                     // Open the first template
-                    if (results.data.length) {
-                        this.openTemplate(results.data[0]);
+                    const group = Object.keys(this.templates)[0];
+                    if (group) {
+                        const template = this.templates[group][0];
+                        if (template) {
+                            this.openTemplate(template, null);
+                        }
                     }
-
-                }).finally(() => {
+                }).catch(response => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                }
+                ).finally(() => {
                     this.initialized = true;
                 });
         }
 
+        /**
+         * Sanitizes an HTML string by stripping scripts and forces all links to open in a new window.
+         * @param str An HTML string to process.
+         */
         private sanitize(str: string) {
             var document = this.parser.parseFromString(str, "text/html");
-            document.querySelectorAll("a").forEach(a => a.target = "_blank");
-            document.querySelectorAll("script").forEach(x => x.remove());
-            document.querySelectorAll("*").forEach(x => {
+            Array.from(document.querySelectorAll("a")).forEach(a => a.target = "_blank");
+            Array.from(document.querySelectorAll("script")).forEach(x => x.remove());
+            Array.from(document.querySelectorAll("*")).forEach(x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
                     let attr = x.attributes[i];
                     if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
@@ -235,76 +319,76 @@
 
         private static Tags = {
             [TagGroup.Company]: [
-                "COMPANYNAME"
+                "CompanyName"
             ],
 
             [TagGroup.EquityHolder]: [
-                "EQUITYHOLDERCODE",
-                "FIRSTNAME",
-                "LASTNAME",
-                "MIDDLENAME",
-                "NICKNAME",
-                "OWNERNAME",
-                "HIREDATE",
-                "RETIREMENTELIGIBILITYDATE",
-                "REFERENCEFIELD",
-                "USERCODE1",
-                "USERCODE2",
-                "USERCODE3",
-                "USERCODE4",
-                "USERCODE5",
-                "USERCODE6",
-                "USERCODE7",
-                "USERCODE8",
-                "USERCODE9",
-                "USERCODE10",
-                "USERCODE11",
-                "USERCODE12",
+                "EquityHolderCode",
+                "FirstName",
+                "LastName",
+                "MiddleName",
+                "NickName",
+                "OwnerName",
+                "HireDate",
+                "RetirementEligibilityDate",
+                "ReferenceField",
+                "UserCode1",
+                "UserCode2",
+                "UserCode3",
+                "UserCode4",
+                "UserCode5",
+                "UserCode6",
+                "UserCode7",
+                "UserCode8",
+                "UserCode9",
+                "UserCode10",
+                "UserCode11",
+                "UserCode12",
             ],
 
             [TagGroup.CompanyContact]: [
-                "FIRSTNAME",
-                "LASTNAME",
-                "EMAILADDRESS",
-                "PHONE",
+                "FirstName",
+                "LastName",
+                "EmailAddress",
+                "Phone",
             ],
 
             [TagGroup.Award]: [
-                "GRANTNUMBER",
-                "GRANTDATE",
-                "GRANTDATEWORDS",
-                "GRANTEXPIRATIONDATE",
-                "GRANTPRICE",
-                "GRANTTYPE",
-                "MARKETPRICEATAWARDWORDS",
-                "SHARESGRANTED",
-                "SHARESGRANTEDWORDS",
-                "STOCKOPTIONPLANNAME",
-                "VESTINGSTARTDATE",
-                "GRANTACTIONSETUP",
-                "GRANTCODE1",
-                "GRANTCODE2",
-                "GRANTCODE3",
-                "GRANTCODE4",
-                "GRANTCODE5",
-                "GRANTCODE6",
-                "GRANTCODE7",
-                "GRANTCODE8",
-                "GRANTCODE9",
-                "GRANTCODE10",
+                "GrantNumber",
+                "GrantDate",
+                "GrantDatewords",
+                "GrantExpirationDate",
+                "GrantPrice",
+                "GrantType",
+                "MarketPriceAtAwardWords",
+                "SharesGranted",
+                "SharesGrantedWords",
+                "StockOptionPlanName",
+                "VestingStartDate",
+                "GrantActionSetup",
+                "GrantCode1",
+                "GrantCode2",
+                "GrantCode3",
+                "GrantCode4",
+                "GrantCode5",
+                "GrantCode6",
+                "GrantCode7",
+                "GrantCode8",
+                "GrantCode9",
+                "GrantCode10",
             ],
 
             [TagGroup.SeedCapital]: [
-                "PRINCIPALISSUED",
-                "SEEDCAPITALIDNUMBER",
-                "SEEDISSUEDATE",
+                "PrincipalIssued",
+                "SeedCapitalIdNumber",
+                "SeedIssueDate",
             ],
 
             [TagGroup.DocumentManagement]: [
-                "PACKAGENAME",
-                "PACKAGEDESCRIPTION",
-                "ENVELOPECODE",
-                "RECIPIENTROLE",
+                "PackageName",
+                "PackageDescription",
+                "EnvelopeCode",
+                "RecipientRole",
             ],
         };
     }
@@ -319,6 +403,16 @@
                     var height = element[0].contentWindow.document.body.scrollHeight + 35;
                     element.css('height', height + 'px');
                 });
+
+                const isLegacy = !("srcdoc" in document.createElement("iframe"));
+                if (isLegacy) {
+                    attrs.$observe("srcdoc", x => {
+                        var doc = element[0].contentWindow || element[0].contentDocument.document || element[0].contentDocument;
+                        doc.document.open();
+                        doc.document.write(x);
+                        doc.document.close()
+                    });
+                }
             }
         }
     }]);

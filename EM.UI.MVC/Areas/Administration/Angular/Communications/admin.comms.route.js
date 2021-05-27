@@ -153,7 +153,11 @@
             },
             onEnter: function() {
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
-            }
+            },
+            onExit: function () {
+                //if tinymce editor is loaded, remove it on exit
+                tinymce.remove("#tinymcetextarea");;
+            },
         });
 
         // Document Library routing

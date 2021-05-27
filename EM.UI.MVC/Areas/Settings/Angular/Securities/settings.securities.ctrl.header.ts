@@ -10,7 +10,8 @@
         private readonly errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
         private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
-        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals."
+        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
+        private readonly errorModelingConversionPriceMustBeGreaterThanZero = "'Modeling Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
 
         public disabledBtnClass = "";
 
@@ -18,13 +19,13 @@
             {
                 action: () => this.saveSecurity(false),
                 displayName: "Save",
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
                 action: () => this.saveSecurity(true),
                 displayName: "Save & Exit",
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfile.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
@@ -102,6 +103,10 @@
                 || this.securitySvc.seedCapital.isProposed ? true : undefined;
         }
 
+        public get userProfile() {
+            return this.$localStorage.userProfileLocal;
+        }
+
         private enableSeedCapitalView: boolean;
 
         /**
@@ -175,7 +180,7 @@
             // clear errors
             this.uiAlertsService.clearAlerts();
 
-            if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
+            if (this.securitySvc.securityDetail.securityType == SecurityType.PreferredStockConvertible && this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                 this.securitySvc.validationContext.generalForm = false;
             }
 
@@ -201,6 +206,9 @@
                 }
                 else if (this.securitySvc.securityDetail.conversionPrice < this.securitySvc.securityDetail.minConversionPrice) {
                     message = this.errorConversionPriceMustBeGraeterThanZero;
+                }
+                else if (this.securitySvc.capTableAnalyticsEnabled && this.securitySvc.securityDetail.conversionPrice <= 0 && this.securitySvc.securityDetail.modelingConversionPrice <= 0) {
+                    message = this.errorModelingConversionPriceMustBeGreaterThanZero;
                 }
                 else {
                     message = this.errorInvalidFields;
@@ -242,7 +250,15 @@
                     return;
                 }
                 this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createSavedAlert();
+                if (this.userProfile.securityLevel == 1 && this.userProfile.roleId == this.roleEnum.Stock_Option_Admin && !this.isProposed) {
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Rights tab successfully updated'
+                    });
+                }
+                else {
+                    this.uiAlertsService.createSavedAlert();
+                }
                 this.securitySvc.initializeData(security.id);
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();

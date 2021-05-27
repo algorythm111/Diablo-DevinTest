@@ -19,7 +19,7 @@ namespace EM.Entities.Notifications
         public decimal TEMPLATEID { get; set; }
 
         [Required]
-        [StringLength(25)]
+        [StringLength(50)]
         public string TEMPLATECODE { get; set; }
 
         [StringLength(100)]
