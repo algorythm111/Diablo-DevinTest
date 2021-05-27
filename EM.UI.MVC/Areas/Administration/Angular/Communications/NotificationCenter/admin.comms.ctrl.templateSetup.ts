@@ -40,9 +40,6 @@
             // To get the full list of tag, use getTags() method.
             // this.getTags();
             this.getStaticKeys();
-
-            // In IE, default to text view
-            this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
 
         public get isSaveButtonVisible() {
@@ -163,6 +160,7 @@
         private openTemplate(template: NotificationTemplate, form: ng.IFormController) {
             //remove any potentially open tinymceeditor
             this.editor?.remove();
+            this.editor = null;
             form?.$setPristine();
 
             if (template.isEditable) {
@@ -241,8 +239,12 @@
                     }
 
                     // Open the first template
-                    if (results.data.length) {
-                        this.openTemplate(results.data[0], null);
+                    const group = Object.keys(this.templates)[0];
+                    if (group) {
+                        const template = this.templates[group][0];
+                        if (template) {
+                            this.openTemplate(template, null);
+                        }
                     }
 
                 }).finally(() => {
@@ -251,17 +253,23 @@
         }
 
         private sanitize(str: string) {
+            const forEach = (list: NodeList, fn) => {
+                for (let i = 0, len = list.length; i < len; i++) {
+                    fn(list[i]);
+                }
+            }
+
             var document = this.parser.parseFromString(str, "text/html");
-            document.querySelectorAll("a").forEach(a => a.target = "_blank");
-            document.querySelectorAll("script").forEach(x => x.remove());
-            document.querySelectorAll("*").forEach(x => {
+            forEach(document.querySelectorAll("a"), a => a.target = "_blank");
+            forEach(document.querySelectorAll("script"), (x => x.remove()));
+            forEach(document.querySelectorAll("*"), (x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
                     let attr = x.attributes[i];
                     if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
                         attr.value = "";
                     }
                 }
-            });
+            }));
             var result = this.serializer.serializeToString(document);
             return result;
         }
@@ -391,6 +399,16 @@
                     var height = element[0].contentWindow.document.body.scrollHeight + 35;
                     element.css('height', height + 'px');
                 });
+
+                const isLegacy = !("srcdoc" in document.createElement("iframe"));
+                if (isLegacy) {
+                    attrs.$observe("srcdoc", x => {
+                        var doc = element[0].contentWindow || element[0].contentDocument.document || element[0].contentDocument;
+                        doc.document.open();
+                        doc.document.write(x);
+                        doc.document.close()
+                    });
+                }
             }
         }
     }]);
