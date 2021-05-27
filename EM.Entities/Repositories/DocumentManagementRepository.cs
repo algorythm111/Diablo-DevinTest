@@ -1080,13 +1080,18 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault(x => x.DOCID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
 
             if (entity != null)
             {
-                if ((entity.DOCUMENT_PACKAGE.PackageType == PackageType.ExerciseAgreement
-                    || entity.DOCUMENT_PACKAGE.PackageType == PackageType.CertificateRepresentation)
-                    && entity.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Count() <= 1)
+                var canDelete = entity.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Count() > 1
+                    || (entity.DOCUMENT_PACKAGE.PackageType != PackageType.CertificateRepresentation
+                        && entity.DOCUMENT_PACKAGE.PackageType != PackageType.ExerciseAgreement)
+                    || (entity.DOCUMENT_PACKAGE.PackageType == PackageType.CertificateRepresentation
+                        && !(entity.DOCUMENT_PACKAGE as DocumentPackageCertificateRepresentation).EFFECTIVEDATE.HasValue);
+
+                if (!canDelete)
                 {
                     result.AddError("Package must contain at least one document");
                     return result;

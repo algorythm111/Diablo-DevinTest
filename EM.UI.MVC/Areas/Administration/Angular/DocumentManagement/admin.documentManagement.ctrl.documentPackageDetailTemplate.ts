@@ -509,12 +509,6 @@
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
 
-            public isDeleteDocumentButtonVisible(document: IDocument): boolean {
-                return this.vm.package.packageType !== documentPackages.PackageType.ExerciseAgreement
-                    && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation
-                    || this.vm.package.documents.length > 1;
-            }
-
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }

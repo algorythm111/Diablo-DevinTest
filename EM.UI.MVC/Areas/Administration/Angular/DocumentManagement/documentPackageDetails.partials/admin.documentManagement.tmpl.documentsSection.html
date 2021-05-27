@@ -32,7 +32,7 @@
                                     {{document.fileName | limitTo: 60}}&nbsp;<i class="fa fa-ellipsis-h" title="{{document.fileName}}" ng-if="document.fileName.length>60"></i>
                                 </div>
                             </div>
-                            <div class="col-sm-4" ng-if="ctrl.isDeleteDocumentButtonVisible(document)">
+                            <div class="col-sm-4">
                                 <span class="glyphicon glyphicon-trash pull-right" name="documentDelete-{{::$index}}" id="documentDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone' && ctrl.actions.deleteDocument(document)"></span>
                             </div>
                         </div>
