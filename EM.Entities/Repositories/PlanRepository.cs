@@ -1365,7 +1365,6 @@ namespace EM.Entities.Repositories
                 int planId = entity.STOCKOPTIONPLANID.ToInt();
                 var translator = new PlanEnumTranslator();
 
-                entity.SECURITYID = plan.Security.Id;
                 entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
                 entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
                 entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
