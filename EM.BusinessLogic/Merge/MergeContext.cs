@@ -182,15 +182,19 @@ namespace EM.BusinessLogic.Merge
         }
 
         /// <summary>
-        /// Overrides the value of given tag.
+        /// Overrides the value of given tag, but only if the value is not null, otherwise does nothing.
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
         [Transaction]
         public MergeContext Overriding<T>(string value) where T : StringTag
         {
-            var tag = new OverrideTag<T>(value);
-            contextParams.MergeTags.Add(tag);
+            if (value != null)
+            {
+                var tag = new OverrideTag<T>(value);
+                contextParams.MergeTags.Add(tag);
+            }
+
             return this;
         }
 
