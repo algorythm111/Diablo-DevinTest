@@ -252,8 +252,7 @@
                 }).catch(response => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
-                }
-                ).finally(() => {
+                }).finally(() => {
                     this.initialized = true;
                 });
         }
