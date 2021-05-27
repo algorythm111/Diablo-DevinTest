@@ -40,9 +40,6 @@
             // To get the full list of tag, use getTags() method.
             // this.getTags();
             this.getStaticKeys();
-
-            // In IE, default to text view
-            this.$scope.viewRawHtml = !("srcdoc" in document.createElement("iframe"))
         }
 
         public get isSaveButtonVisible() {
@@ -146,7 +143,7 @@
 
         /**
          * Update cached template.
-         * @param template
+         * @param template The new template the cache will be updated with.
          */
         private updateTemplate(template: NotificationTemplate) {
             for (let group of Object.keys(this.templates)) {
@@ -163,6 +160,7 @@
         private openTemplate(template: NotificationTemplate, form: ng.IFormController) {
             //remove any potentially open tinymceeditor
             this.editor?.remove();
+            this.editor = null;
             form?.$setPristine();
 
             if (template.isEditable) {
@@ -172,10 +170,11 @@
             this.template = { ...template };
         }
 
+        /** Initialize TinyMCE Editor. */
         private initTinyMce() {
             const options = {
                 selector: '#tinymcetextarea',
-                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print preview searchreplace visualblocks table paste',
+                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print searchreplace visualblocks table paste',
                 toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
                 skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
@@ -222,10 +221,12 @@
             }
 
             tinymce.init(options).then(editors => {
+                // save created instance for future use
                 this.editor = editors[0];
             });
         }
 
+        /** Load the Notification Templates from the server. */
         private getNotificationTemplates(): IPromise<DataResponse<NotificationTemplate[]>> {
             this.initialized = false;
             return this.notificationService.getNotificationTemplates()
@@ -241,20 +242,31 @@
                     }
 
                     // Open the first template
-                    if (results.data.length) {
-                        this.openTemplate(results.data[0], null);
+                    const group = Object.keys(this.templates)[0];
+                    if (group) {
+                        const template = this.templates[group][0];
+                        if (template) {
+                            this.openTemplate(template, null);
+                        }
                     }
-
-                }).finally(() => {
+                }).catch(response => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                }
+                ).finally(() => {
                     this.initialized = true;
                 });
         }
 
+        /**
+         * Sanitizes an HTML string by stripping scripts and forces all links to open in a new window.
+         * @param str An HTML string to process.
+         */
         private sanitize(str: string) {
             var document = this.parser.parseFromString(str, "text/html");
-            document.querySelectorAll("a").forEach(a => a.target = "_blank");
-            document.querySelectorAll("script").forEach(x => x.remove());
-            document.querySelectorAll("*").forEach(x => {
+            Array.from(document.querySelectorAll("a")).forEach(a => a.target = "_blank");
+            Array.from(document.querySelectorAll("script")).forEach(x => x.remove());
+            Array.from(document.querySelectorAll("*")).forEach(x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
                     let attr = x.attributes[i];
                     if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
@@ -391,6 +403,16 @@
                     var height = element[0].contentWindow.document.body.scrollHeight + 35;
                     element.css('height', height + 'px');
                 });
+
+                const isLegacy = !("srcdoc" in document.createElement("iframe"));
+                if (isLegacy) {
+                    attrs.$observe("srcdoc", x => {
+                        var doc = element[0].contentWindow || element[0].contentDocument.document || element[0].contentDocument;
+                        doc.document.open();
+                        doc.document.write(x);
+                        doc.document.close()
+                    });
+                }
             }
         }
     }]);
