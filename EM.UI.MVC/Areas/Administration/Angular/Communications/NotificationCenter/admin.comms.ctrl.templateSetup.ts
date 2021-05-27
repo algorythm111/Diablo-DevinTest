@@ -174,7 +174,7 @@
         private initTinyMce() {
             const options = {
                 selector: '#tinymcetextarea',
-                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print preview searchreplace visualblocks table paste',
+                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print searchreplace visualblocks table paste',
                 toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
                 skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
@@ -263,24 +263,17 @@
          * @param str An HTML string to process.
          */
         private sanitize(str: string) {
-            // workaround for legacy browses that do not support forEach for NodeList
-            const forEach = <TNode extends Node>(nodes: NodeListOf<TNode>, fn: (value: TNode, key: number, parent: NodeListOf<TNode>) => void) => {
-                for (let i = 0, len = nodes.length; i < len; i++) {
-                    fn(nodes[i], i, nodes);
-                }
-            }
-
             var document = this.parser.parseFromString(str, "text/html");
-            forEach(document.querySelectorAll("a"), a => a.target = "_blank");
-            forEach(document.querySelectorAll("script"), (x => x.remove()));
-            forEach(document.querySelectorAll("*"), (x => {
+            Array.from(document.querySelectorAll("a")).forEach(a => a.target = "_blank");
+            Array.from(document.querySelectorAll("script")).forEach(x => x.remove());
+            Array.from(document.querySelectorAll("*")).forEach(x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
                     let attr = x.attributes[i];
                     if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
                         attr.value = "";
                     }
                 }
-            }));
+            });
             var result = this.serializer.serializeToString(document);
             return result;
         }

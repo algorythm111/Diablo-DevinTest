@@ -147,7 +147,6 @@ namespace EM.UI.MVC
               .Include("~/Content/node_modules/tinymce/plugins/lists/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/charmap/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/print/plugin.js")
-              .Include("~/Content/node_modules/tinymce/plugins/preview/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/searchreplace/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/visualblocks/plugin.js")
               .Include("~/Content/node_modules/tinymce/plugins/table/plugin.js")
