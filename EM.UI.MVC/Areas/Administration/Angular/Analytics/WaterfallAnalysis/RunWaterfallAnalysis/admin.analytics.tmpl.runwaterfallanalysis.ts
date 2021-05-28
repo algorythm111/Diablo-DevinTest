@@ -246,7 +246,7 @@
 
         isDisabledRunButton() {
             if (this.selectedwaterfallAnalysis.outcomeScenarios || this.selectedwaterfallAnalysis.exitDate
-                && this.selectedwaterfallAnalysis.enterpriseValueFrom && this.selectedwaterfallAnalysis.enterpriseValueTo) {
+                && this.selectedwaterfallAnalysis.enterpriseValueFrom >= 0 && this.selectedwaterfallAnalysis.enterpriseValueTo >= 0) {
                 return false;
             }
             else {

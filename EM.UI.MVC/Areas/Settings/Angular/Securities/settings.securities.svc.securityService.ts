@@ -86,6 +86,7 @@
         public isCreatingNewSecurity = false;
         public capTableAnalyticsEnabled: boolean;
         public VariableInterestRate: any;
+        public isProposed = this.$location.search().proposed; 
 
         private securityList = [];
         private sharePrecision: number;
@@ -125,7 +126,7 @@
 
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
-
+            
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
         }
@@ -184,6 +185,19 @@
                 if (this.isSeedCapitalSecurityType(newTypeSelected) != this.isSeedCapitalSecurityType(oldTypeSelected)) {
                     this.uiAlertsService.clearAndError(null, "These security types are not interchangeable");
                     this.securityDetail.securityType = oldTypeSelected;
+                }
+            }
+        }
+
+        public updateModelConversionPrice() {
+            if (this.capTableAnalyticsEnabled) {
+                if (this.isProposedEnabled()) {
+                    this.seedCapital.conversionPrice = this.seedCapital.modelingConversionPrice;
+                } else {
+                    if (this.seedCapital.conversionPrice > 0) {
+                        this.seedCapital.modelingConversionPrice =
+                            parseFloat(this.seedCapital.conversionPrice.toFixed(6));
+                    }
                 }
             }
         }
@@ -473,6 +487,7 @@
                         this.securityDetail.dividendsPaidConvertible = "Neither";
                     }
                     this.securityDetail = result.data;
+                    this.securityDetail.minConversionPrice = this.securityDetail.securityType === SecurityType.PreferredStockConvertible ? 0.000001 : 0;
                 }).catch(error => {
                     this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });
@@ -576,6 +591,7 @@
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
                 displaySecurityName: data.displaySecurityName,
+                modelingConversionPrice: data.modelingConversionPrice || null,
             };
 
             for (let index = 0; index < data.interestRates.length; index++) {
@@ -628,6 +644,7 @@
             model.securityType = "Convertible Debt";
             model.singleInterestRate = true;
             model.valuationCap = null;
+            model.modelingConversionPrice = null;
         }
 
         /**
@@ -642,6 +659,14 @@
                 : [];
 
             return accessibleMenus;
+        }
+
+        private isModelConversionPriceAllowed(): boolean {
+            return this.capTableAnalyticsEnabled && this.$location.search().proposed !== 'true';
+        }
+
+        private isProposedEnabled(): boolean {
+            return this.$location.search().proposed === 'true';
         }
     }
 

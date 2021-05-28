@@ -1,29 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
+using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
-using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 //using SendGrid.Helpers.EventWebhook;
 using System.Net.Http.Headers;
-using EM.Utilities.Interfaces;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
+        private readonly ILogger<Sendgrid> logger;
         private readonly IEmConfiguration _emConfiguration;
 
-        public Sendgrid(IEmConfiguration emConfiguration)
+        public Sendgrid(ILogger<Sendgrid> logger, IEmConfiguration emConfiguration)
         {
             _emConfiguration = emConfiguration;
+            this.logger = logger;
         }
 
+        [Transaction]
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -41,33 +46,86 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
-        {
-            var toAddress = new EmailAddress(email);
-            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
-
-            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.Accepted;
-        }
-
-        [Transaction]
-        public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
+        public async Task<bool> SendEmail(
+            IEnumerable<string> emails,
+            RenderedEmail renderedEmail,
+            Dictionary<string, string> certentCustomArgsDictionary,
+            string sendgridApiKey,
+            string emailSenderFromAddress,
+            string emailSenderDisplayName,
+            string emailSenderBccAddress,
+            Dictionary<string, string> headers = null)
         {
             if (emails == null || !emails.Any())
             {
+                logger.LogError("SendEmail: emails is empty - {emails}", emails);
                 return false;
             }
-            var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
-            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
 
+            SendGridMessage msg = null;
+            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
+            if (emails.Count() > 1)
+            {
+                var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+                msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+            else
+            {
+                var toAddress = new EmailAddress(emails.Single());
+                msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+
+            AddAttachments(msg, renderedEmail.Attachments);
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.Accepted;
+
+            var statusCode = response.StatusCode;
+            logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);
+
+            // expecting to receive a 202 Accepted response (as opposed to the 200 OK response that is returned for successful sandbox requests)
+            var success = statusCode == HttpStatusCode.Accepted;
+            if (!success)
+            {
+                string content = "";
+                try
+                {
+                    content = response.Body.ReadAsStringAsync().Result;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred while reading the SendGrid response body");
+                }
+
+                logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
+                    statusCode,
+                    content?.Truncate(1024, "..."));
+            }
+
+            return success;
         }
 
+        [Trace]
+        private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
+        {
+            if (mergeAttachments == null || !mergeAttachments.Any())
+            {
+                // The SendGrid's attachments array, when used, must have at least one attachment.
+                return;
+            }
+
+            var attachments = mergeAttachments.Select(x => new Attachment()
+            {
+                Content = Convert.ToBase64String(x.Content),
+                ContentId = x.ContentId,
+                Disposition = "inline",
+                Type = x.MediaType,
+                Filename = x.FileName,
+            });
+
+            sendGridMessage.AddAttachments(attachments);
+        }
+
+        [Trace]
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)
         {
             //retry settings are hardcoded for now. Can be moved to config if ever needed. 
@@ -81,6 +139,7 @@ namespace EM.BusinessLogic.DomainServices
             return new SendGridClient(options);
         }
 
+        [Trace]
         private void SetMessageOptions(SendGridMessage msg, Dictionary<string, string> certentCustomArgsDictionary, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))

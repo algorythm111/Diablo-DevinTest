@@ -11,6 +11,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
 
 namespace EM.Entities.Repositories
 {
@@ -82,6 +83,18 @@ namespace EM.Entities.Repositories
                 .And(x => x.FEATUREID == featureId);
             return IsFeatureEnabled(featurePredicate, companyId, featureId.ToString());
         }
+
+        [Transaction]
+        public IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId)
+        {
+            // TODO consider optimization: select by one query
+            return Enum.GetValues(typeof(FeatureCode))
+                .OfType<FeatureCode>()
+                .Select(x => IsFeatureEnabled(x, companyId))
+                .Where(x => x.Enabled)
+                .ToList();
+        }
+
 
         [Trace]
         private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate,

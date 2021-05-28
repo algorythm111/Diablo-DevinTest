@@ -388,10 +388,14 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.tmpl.execute-outcome-scenario.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.templateSetup.ts" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.templateSetup.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.modal.saveConfirmation.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.dir.documentList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.saveConfirmation.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
@@ -452,6 +456,8 @@
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Areas\Administration\Angular\Analytics\WaterfallAnalysis\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
+    <Content Include="Content\assets\images\flags%402x.png" />
+    <Content Include="Content\assets\images\flags.png" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -1757,6 +1763,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.gatewaySvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\global.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
@@ -2023,7 +2030,6 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.splits.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.prices.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.general.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />

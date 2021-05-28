@@ -18,7 +18,7 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private const int MaxLength = 64;
 
-        public PartnerIntegrationRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository) 
+        public PartnerIntegrationRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
@@ -48,6 +48,17 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public IList<int> GetCompanyPartnerIds(int companyId)
+        {
+            var query = context.PARTINT_ISSUERS
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => (int)x.PARTNERID);
+
+            var result = query.ToList();
+            return result;
+        }
+
+        [Transaction]
         public Partner GetPartnerByUserId(int userId)
         {
             return Map(context.PARTINT_PARTNERS.FirstOrDefault(x => x.USERID == userId));
@@ -60,14 +71,14 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public Dictionary<string,string> GetPartnerDictionary(int partnerId)
+        public Dictionary<string, string> GetPartnerDictionary(int partnerId)
         {
             var dictionary = new Dictionary<string, string>();
             var entities = context.PARTINT_DICTIONARY_KEYS.Where(x => x.PARTNERID == partnerId);
             foreach (var entity in entities)
             {
-                if (!string.IsNullOrWhiteSpace(entity.NAME) 
-                    && entity.PARTINT_DICTIONARY_VALUE != null 
+                if (!string.IsNullOrWhiteSpace(entity.NAME)
+                    && entity.PARTINT_DICTIONARY_VALUE != null
                     && !string.IsNullOrWhiteSpace(entity.PARTINT_DICTIONARY_VALUE.VALUE)
                     && !dictionary.ContainsKey(entity.NAME))
                 {

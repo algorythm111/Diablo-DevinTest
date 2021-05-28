@@ -3909,10 +3909,9 @@ namespace EM.BusinessLogic.Services
                 .Where(pr => pr.RecipientType != RecipientType.Dynamic)
                 .ToList();
 
-            Regex phoneValidator = new Regex(ConstantProvider.SimplePhoneRegexPattern);
             Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
 
-            List<LinkedEnvelopeValidationDTO> dynValidations = dynValidators.Concat(this.GetDynamicRecipientValidations<T>(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty)))
+            List<LinkedEnvelopeValidationDTO> dynValidations = dynValidators.Concat(this.GetDynamicRecipientValidations<T>(s => emailValidator.IsMatch(s ?? string.Empty)))
                 .Where(vr => linkedRecipient != null && !vr.Validation.Invoke(linkedRecipient))
                 .Select(vr => new LinkedEnvelopeValidationDTO()
                 {
@@ -3924,7 +3923,7 @@ namespace EM.BusinessLogic.Services
                 })
                 .ToList();
 
-            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty))
+            List<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(s => emailValidator.IsMatch(s ?? string.Empty))
                 .SelectMany(vr => packageRecipients
                     .Where(r => !vr.Validation.Invoke(r))
                     .Select(pr => new LinkedEnvelopeValidationDTO()
@@ -5476,7 +5475,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private List<Validator<RecipientQuery>> GetStaticRecipientValidations(Expression<Func<string, bool>> phoneValidator, Expression<Func<string, bool>> emailValidator)
+        private List<Validator<RecipientQuery>> GetStaticRecipientValidations(Expression<Func<string, bool>> emailValidator)
         {
             return GetValidationsInner().ToList();
             IEnumerable<Validator<RecipientQuery>> GetValidationsInner()
@@ -5493,17 +5492,11 @@ namespace EM.BusinessLogic.Services
                     Validation = p => emailValidator.Invoke(p.Email),
                     ValidationMessage = r => $"Invalid email. Valid email required for {r.AuthType}."
                 };
-                yield return new Validator<RecipientQuery>()
-                {
-                    Validation = p => (p.RecipientType != RecipientType.EquityHolder && p.AuthType == RecipientAuth.SmsTwoFactor) ?
-                        phoneValidator.Invoke(p.Cell) : true,
-                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.AuthType}."
-                };
             }
         }
 
         [Trace]
-        private List<Validator<T>> GetDynamicRecipientValidations<T>(Expression<Func<string, bool>> phoneValidator, Expression<Func<string, bool>> emailValidator)
+        private List<Validator<T>> GetDynamicRecipientValidations<T>(Expression<Func<string, bool>> emailValidator)
             where T : LinkedPackageRecipientQuery
         {
             return GetValidationsInner().ToList();
@@ -5518,16 +5511,6 @@ namespace EM.BusinessLogic.Services
                         true,
                     ValidationMessage = r => $"Invalid email. Valid email required for {r.CompanyContactQuery.RecipientAuth}."
                 };
-                yield return new Validator<T>()
-                {
-                    Validation = r =>
-                        ((r.PackageRecipientLink.LinkType == RecipientLinkType.CompanyContact || r.PackageRecipientLink.LinkType == RecipientLinkType.DistributionGroup) &&
-                            r.CompanyContactQuery.RecipientAuth == RecipientAuth.SmsTwoFactor) ?
-                        phoneValidator.Invoke(r.CompanyContactQuery.EquityHolderQuery == null ? r.CompanyContactQuery.CompanyContactInfoQuery.CellPhone : r.CompanyContactQuery.EquityHolderQuery.HomeCellPhone) :
-                        true,
-                    ValidationMessage = r => $"Invalid mobile phone. Valid mobile phone required for {r.CompanyContactQuery.RecipientAuth}."
-                };
-
                 yield return new Validator<T>()
                 {
                     Validation = r => (r.PackageRecipientLink.LinkType != RecipientLinkType.CompanyContact && r.PackageRecipientLink.LinkType != RecipientLinkType.DistributionGroup) ?
@@ -5612,10 +5595,9 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private List<ReleasePackageRecipientQuery> GetPackageStaticReleaseRecipients(int companyId, int packageId)
         {
-            Expression<Func<string, bool>> phoneValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
             Expression<Func<string, bool>> emailValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
 
-            Expression<Func<RecipientQuery, bool>> validator = this.GetStaticRecipientValidations(phoneValidator, emailValidator)
+            Expression<Func<RecipientQuery, bool>> validator = this.GetStaticRecipientValidations(emailValidator)
                 .Select(v => v.Validation)
                 .Aggregate((v1, v2) => v1.And(v2));
 
@@ -5755,9 +5737,8 @@ namespace EM.BusinessLogic.Services
             {
                 return l => true;
             }
-            Expression<Func<string, bool>> phoneValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimplePhoneRegexPattern);
             Expression<Func<string, bool>> emailValidator = _persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern);
-            return this.GetDynamicRecipientValidations<LinkedPackageRecipientQuery>(phoneValidator, emailValidator)
+            return this.GetDynamicRecipientValidations<LinkedPackageRecipientQuery>(emailValidator)
                 .Select(v => v.Validation)
                 .Aggregate((v1, v2) => v1.And(v2));
         }

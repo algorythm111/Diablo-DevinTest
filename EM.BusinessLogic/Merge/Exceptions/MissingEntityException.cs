@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EM.BusinessLogic.Merge
+namespace EM.BusinessLogic.Merge.Exceptions
 {
     public class MissingEntityException : MergeException
     {

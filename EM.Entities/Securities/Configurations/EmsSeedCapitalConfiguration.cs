@@ -64,6 +64,8 @@ namespace EM.Entities.Securities.Configurations
             Property(s => s.SingleInterestRate).HasColumnName("SINGLEINTERESTRATE")
                 .HasMaxLength(1).IsFixedLength().IsRequired().IsUnicode(false);
             Property(s => s.ValuationCap).HasColumnName("VALUATIONCAP").HasPrecision(38, 0);
+            Property(s => s.ModelingConversionPrice).HasColumnName("MODELINGCONVERSIONPRICE").HasPrecision(38, 0)
+                .IsOptional();
 
             // Navigation Properties
             HasMany(s => s.SeedCapitalConversions)

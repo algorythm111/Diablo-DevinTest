@@ -1,5 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
+using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
@@ -7,22 +11,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Threading.Tasks;
-using NewRelic.Api.Agent;
 using System.Net.Http.Headers;
-using EM.Utilities.Interfaces;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
+        private readonly ILogger<SendgridSandbox> logger;
         private readonly IEmConfiguration _emConfiguration;
 
-        public SendgridSandbox(IEmConfiguration emConfiguration)
+        public SendgridSandbox(ILogger<SendgridSandbox> logger, IEmConfiguration emConfiguration)
         {
             _emConfiguration = emConfiguration;
+            this.logger = logger;
         }
 
+        [Transaction]
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -40,40 +45,91 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
-        {
-            var toAddress = new EmailAddress(email);
-            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-            //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
-            //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
-            msg.SetSandBoxMode(true);
-            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
-
-            //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
-            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.OK;
-        }
-
-        public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
+        public async Task<bool> SendEmail(
+            IEnumerable<string> emails,
+            RenderedEmail renderedEmail,
+            Dictionary<string, string> certentCustomArgsDictionary,
+            string sendgridApiKey,
+            string emailSenderFromAddress,
+            string emailSenderDisplayName,
+            string emailSenderBccAddress,
+            Dictionary<string, string> headers = null)
         {
             if (emails == null || !emails.Any())
             {
+                logger.LogError("SendEmail: emails is empty - {emails}", emails);
                 return false;
             }
-            var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+
+            SendGridMessage msg = null;
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            if (emails.Count() > 1)
+            {
+                var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+                msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+            else
+            {
+                var toAddress = new EmailAddress(emails.Single());
+                msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            }
+
+            AddAttachments(msg, renderedEmail.Attachments);
+
             //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
             //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
             msg.SetSandBoxMode(true);
-            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
-            //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
+            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            return response.StatusCode == HttpStatusCode.OK;
+
+            var statusCode = response.StatusCode;
+            logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);
+
+            // expecting to receive a 200 OK response (as opposed to the 202 ACCEPTED response that is returned for successful non-sandbox requests)
+            var success = statusCode == HttpStatusCode.OK; 
+            if (!success)
+            {
+                string content = "";
+                try
+                {
+                    content = response.Body.ReadAsStringAsync().Result;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred while reading the SendGrid response body");
+                }
+
+                logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
+                    statusCode,
+                    content?.Truncate(1024, "..."));
+            }
+
+            return success;
         }
 
+        [Trace]
+        private void AddAttachments(SendGridMessage sendGridMessage, IEnumerable<EmailAttachment> mergeAttachments)
+        {
+            if (mergeAttachments == null || !mergeAttachments.Any())
+            {
+                // The SendGrid's attachments array, when used, must have at least one attachment.
+                return;
+            }
+
+            var attachments = mergeAttachments.Select(x => new Attachment()
+            {
+                Content = Convert.ToBase64String(x.Content),
+                ContentId = x.ContentId,
+                Disposition = "inline",
+                Type = x.MediaType,
+                Filename = x.FileName,
+            });
+
+            sendGridMessage.AddAttachments(attachments);
+        }
+
+        [Trace]
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)
         {
             //retry settings are hardcoded for now. Can be moved to config if ever needed. 
@@ -87,6 +143,7 @@ namespace EM.BusinessLogic.DomainServices
             return new SendGridClient(options);
         }
 
+        [Trace]
         private void SetMessageOptions(SendGridMessage msg, Dictionary<string, string> certentCustomArgsDictionary, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))

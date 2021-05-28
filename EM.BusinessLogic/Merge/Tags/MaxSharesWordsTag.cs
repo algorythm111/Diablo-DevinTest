@@ -1,6 +1,8 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class MaxSharesWordsTag : MergeTag
+    public class MaxSharesWordsTag : StringTag
     {
         private readonly MaxSharesTag maxSharesTag;
 
@@ -10,13 +12,15 @@
             maxSharesTag = new MaxSharesTag(mergeContext);
         }
 
+        public override TagGroup TagGroup => TagGroup.Award;
+
         protected override string GetValue(params string[] parameters)
         {
             var maxShares = maxSharesTag.GetMaxShares();
 
             if (maxShares.HasValue)
             {
-                return new ToWordsConverter().Convert(maxShares.Value);
+                return Formatters.ConvertToWords(maxShares.Value);
             }
 
             return null;

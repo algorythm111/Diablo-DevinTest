@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public abstract class CachedTag : MergeTag
+    public abstract class CachedTag : StringTag
     {
         private readonly IDictionary<string[], string> cache =
             new Dictionary<string[], string>(new StringArrayEqualityComparer());

@@ -75,6 +75,8 @@ namespace EM.Entities.Securities
 
         public decimal? VALUATIONCAP { get; set; }
 
+        public decimal MODELINGCONVERSIONPRICE { get; set; }
+
         public virtual BS__LOOKUP_VALUE SecurityType { get; set; }
 
         public virtual BS__EMS_SECURITIES ConversionSecurity { get; set; }

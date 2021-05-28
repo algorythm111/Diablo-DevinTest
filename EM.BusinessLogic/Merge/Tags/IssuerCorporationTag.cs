@@ -1,11 +1,14 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class IssuerCorporationTag : MergeTag
+    public class IssuerCorporationTag : StringTag
     {
         public IssuerCorporationTag(MergeContext mergeContext)
             : base(mergeContext) { }
+
+        public override TagGroup TagGroup => TagGroup.Company;
 
         protected override string GetValue(params string[] parameters)
         {

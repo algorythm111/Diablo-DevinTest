@@ -278,6 +278,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public DateTime? OriginalIssueDate { get; set; }
         public string SeriesIssueStatusDesc { get; set; }
         public DebtDaysYears DaysInYear { get; set; }
+        public string DebtType { get; set; }
 
         [Transaction]
         public override string ToString()
@@ -289,7 +290,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             return string.Format(format, SecuritySeriesID, IssueID, (byte)PaymentTypeID, (byte)CalcTypeID, Principal, (byte)FrequencyID, IsAmortized, DebtName,
                                     ConvertPPS, ConvertSeriesID, ConvertDiscount, ConvertInterestCT, TotalUnits, (byte)SecurityIssueTypeID, DebtConverted,
                                     DebtUnconverted, UnitsIssued, Name, IsConvertible, DebtIntoCommon, ComDate, MaturityDate, AffiliateID,
-                                    ClientProvidedID, OriginalIssueDate, SeriesIssueStatusDesc, (byte)DaysInYear);
+                                    ClientProvidedID, OriginalIssueDate, SeriesIssueStatusDesc, (byte)DaysInYear, DebtType);
         }
     }
     public class CascadeOptionAnalysisDebt
@@ -316,6 +317,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public string ClientProvidedID { get; set; }
         public decimal UnitsIssued { get; set; }
         public decimal ExPrevious { get; set; }
+        public bool IsAPFApplied { get; set; }
 
         [Transaction]
         public override string ToString()
@@ -327,7 +329,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             return string.Format(format, IssueID, SecuritySeriesID, (byte)CalcTypeID, ConvertPPS, (byte)PaymentTypeID, InvestorID, Principal,
                                         (byte)FrequencyID, IsAmortized, ConvertSeriesID, ConvertDiscount, ConvertIntersectCT, DebtConverted,
                                         DebtUnconverted, DebtIntoCommon, DebtIntoSeniority, DebtIntoSeriesName, OriginalIssueDate,
-                                        SecuritySeriesName, ClientProvidedID, UnitsIssued, ExPrevious);
+                                        SecuritySeriesName, ClientProvidedID, UnitsIssued, ExPrevious, IsAPFApplied);
         }
     }
 

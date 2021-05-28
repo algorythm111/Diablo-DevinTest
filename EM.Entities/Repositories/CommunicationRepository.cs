@@ -14,6 +14,7 @@ using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -26,7 +27,6 @@ using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -41,7 +41,11 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IFeatureRepository featureRepository) : base(databaseContext)
+        public CommunicationRepository(
+            IOracleContext databaseContext,
+            IDocumentRepository documentRepository,
+            IFeatureRepository featureRepository
+            ) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _featureRepository = featureRepository;
@@ -358,7 +362,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantId"></param>
         /// <param name="optionType"></param>
         [Transaction]
-        public Document GetOgcDocument(int companyId, int documentId, bool viewGrantPackage = false, int? grantId = null, bool ? optionType = null)
+        public Document GetOgcDocument(int companyId, int documentId, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
             return _documentRepository.GetDocumentById(companyId, documentId, null, viewGrantPackage, grantId, optionType);
         }
@@ -472,7 +476,7 @@ namespace EM.Entities.Repositories
             var p2 = new OracleParameter("InAwardType", grantType);
             var p3 = new OracleParameter("InGrantID", grantId);
             var p4 = (returnType == "HTML" || returnType == "HTM") ? new OracleParameter("InDocumentType", "H") : new OracleParameter("InDocumentType", "T");
-            var parameters = new object[] {p1, p2, p3, p4};
+            var parameters = new object[] { p1, p2, p3, p4 };
 
             // call proc to generate the Name-Value Pair (NVP) list of sql columns with corresponding data 
             // NVP's are stored in a temp table for reading
@@ -1694,6 +1698,213 @@ namespace EM.Entities.Repositories
                 .Where(c => c.COMPANYID == companyId)
                 .Select(c => c.COMPANYDEDICATEDFIXBROKER)
                 .FirstOrDefault();
+        }
+
+        [Transaction]
+        public IList<NotificationTemplate> GetNotificationTemplates(int companyId)
+        {
+            var features = _featureRepository.GetEnabledFeatures(companyId);
+            var featureIds = features.Select(x => (decimal?)x.Feature.Id).ToList();
+            var partnerIds = features.Where(x => x.PartnerIds != null).SelectMany(x => x.PartnerIds).ToList();
+
+            var notificationGroupSelector = GetNotificationGroupSelector();
+
+            var query = context.NOTIFICATION_TYPE_TEMPLATES.AsExpandable()
+                .Where(x => x.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS.Any(g => featureIds.Contains(g.NOTIFICATION_GROUP.ENTITYID))
+                      || x.PARTINT_NOTIFICATIONS.Any(p => partnerIds.Contains((int)p.PARTNERID)))
+                .LeftJoin(
+                    context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId),
+                    x => x.TYPETEMPLATEID,
+                    x => x.TYPETEMPLATEID,
+                    (ntt, na) => new { ntt, na })
+                .OrderBy(x => x.na == null)
+                .Select(x => new NotificationTemplate()
+                {
+                    IsEnabled = "Y".Equals(x.na.ENABLED, StringComparison.InvariantCultureIgnoreCase),
+                    IsSystem = "Y".Equals(x.ntt.NOTIFICATION_TYPE.SYSTEMTYPE, StringComparison.InvariantCultureIgnoreCase),
+                    Id = (int)x.ntt.TYPETEMPLATEID,
+                    Subject = x.ntt.NOTIFICATION_TEMPLATE.SUBJECT,
+                    Body = x.ntt.NOTIFICATION_TEMPLATE.BODY,
+                    TemplateCode = x.ntt.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                    TypeCode = x.ntt.NOTIFICATION_TYPE.TYPECODE,
+                    Name = x.ntt.NOTIFICATION_TYPE.NAME,
+                    Description = x.ntt.NOTIFICATION_TYPE.DESCRIPTION,
+                    Groups = x.ntt.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                        .Select(g => notificationGroupSelector.Invoke(g.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE))
+                        .ToList()
+                })
+                .Distinct(x => x.TypeCode)
+                .OrderBy(x => x.Groups.FirstOrDefault());
+
+            var templates = query.ToList();
+
+            // Consider storing the below flags in Database
+            foreach (var template in templates)
+            {
+                if (template.IsSystem)
+                {
+                    template.IsEditable = false;
+                    template.IsDisableable = false;
+                    template.IsEnabled = true;
+                }
+                else if (template.Groups.Contains(NotificationGroupCode.DocumentManagementFeature))
+                {
+                    template.IsEditable = true;
+                    template.IsDisableable = false;
+                    template.IsEnabled = true;
+                }
+                else
+                {
+                    template.IsEditable = false;
+                    template.IsDisableable = true;
+                }
+            }
+
+            return templates;
+        }
+
+        [Transaction]
+        public ISaveResult UpdateNotificationTemplate(NotificationTemplate bo, int companyId, int userId)
+        {
+            int id = 0;
+            string iseditable = bo.IsEditable ? "Y" : "N";
+            string enabled = bo.IsEnabled ? "Y" : "N";
+            var result = new SaveResult();
+
+
+            if (!bo.IsEditable && bo.IsDisableable)
+            {
+                NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+                    .FirstOrDefault(x => x.COMPANYID == companyId && x.TYPETEMPLATEID == bo.Id);
+
+                if (entity != null )
+                {
+                    entity.ENABLED = enabled;
+                }
+                else
+                {
+                    id = CreateNewNotificationAutomation(companyId,bo.IsEnabled,bo.Id,true).ToInt();
+                }
+            }
+            else if(bo.IsEditable)
+            {
+                NOTIFICATION_AUTOMATION entity = context.NOTIFICATION_AUTOMATIONS
+                   .FirstOrDefault(x => x.COMPANYID == companyId && x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == bo.TypeCode && x.TYPETEMPLATEEDITABLE == "Y");
+
+                if(String.IsNullOrWhiteSpace(bo.Subject) || String.IsNullOrWhiteSpace(bo.Body))
+                {
+                    Log.Error("Body and subject cannot be empty for type code", bo.TypeCode);
+                    result.Errors.Add("Notification body and subject cannot be empty");
+                    throw new Exception("Notification body and subject cannot be empty");
+                }
+                
+                if (entity != null && entity.TYPETEMPLATEEDITABLE == "Y")
+                {
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY = bo.Body;
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT = bo.Subject;
+                    entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.LASTMODDATETIME = DateTime.Now;
+                    if (bo.IsDisableable)
+                    {
+                        entity.ENABLED = enabled;
+                    }
+                }
+                else
+                {
+                    var type = context.NOTIFICATION_TYPES.Where(n => n.TYPECODE == bo.TypeCode).FirstOrDefault();
+
+                    if(type!= null)
+                    {
+                        decimal templateId = CreateNotificationTemplate(bo.TemplateCode, bo.Subject, bo.Body, userId);
+                        decimal typeTemplateId = CreateNewTypeTemplate(type.TYPEID, templateId);
+                        decimal notificationAutomationId = CreateNewNotificationAutomation(companyId, bo.IsEnabled, typeTemplateId, true);
+                    }
+                    else
+                    {
+                        Log.Error("Typecode not found: {bo.TypeCode} ", bo.TypeCode);
+                        result.Errors.Add("Unable to find notification type code.");
+                        throw new Exception("Type not found");
+                    }
+                }
+
+            }
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Unable to update notification template for company {companyId}.", companyId);
+                    result.Errors.Add("Unable to update notification template.");
+                    trans.Rollback();
+                }
+            }
+            return result;
+        }
+
+        [Transaction]
+        private decimal CreateNotificationTemplate(string templateCode, string subject, string body, int userid)
+        {
+            int id = context.GetSequence("SEQ_NOTIFICATION_TEMPLATEID").GetNextVal().ToInt();
+            context.NOTIFICATION_TEMPLATES.Add(new NOTIFICATION_TEMPLATE()
+            {
+                TEMPLATEID = id,
+                TEMPLATECODE = templateCode,
+                SUBJECT = subject,
+                BODY = body,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userid
+            });
+            return id;
+        }
+
+        [Transaction]
+        private decimal CreateNewTypeTemplate(decimal typeId, decimal templateId)
+        {
+            int id = context.GetSequence("seq_notification_typetmpltid").GetNextVal().ToInt();
+            context.NOTIFICATION_TYPE_TEMPLATES.Add(new NOTIFICATION_TYPE_TEMPLATE()
+            {
+                TYPETEMPLATEID = id,
+                TYPEID = typeId,
+                TEMPLATEID = templateId
+            });
+            return id;
+        }
+
+        [Transaction]
+        private decimal CreateNewNotificationAutomation(decimal companyId, bool isEnabled, decimal typeTemplateId, bool typeTemplateEditable)
+        {
+            int id = context.GetSequence("SEQ_NOTIFICATION_AUTOMATION").GetNextVal().ToInt();
+            string enabled = isEnabled ? "Y" : "N";
+            string canEditTypeTemplate = typeTemplateEditable ? "Y" : "N";
+            context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION()
+            {
+                NOTIFICATIONAUTOMATIONID = id,
+                COMPANYID = companyId,
+                ENABLED = enabled,
+                TYPETEMPLATEID = typeTemplateId,
+                TYPETEMPLATEEDITABLE = canEditTypeTemplate
+            });
+            return id;
+        }
+
+        /// <summary>
+        /// Creates an <see cref="Expression"/> to translate the <see cref="NotificationGroupCode"/> from <see cref="string"/>.
+        /// </summary>
+        /// <returns></returns>
+        [Trace]
+        private Expression<Func<string, NotificationGroupCode>> GetNotificationGroupSelector()
+        {
+            return (code) =>
+                code == "Transactions" ? NotificationGroupCode.Transactions :
+                code == "Expirations" ? NotificationGroupCode.Expirations :
+                code == "OnBoarding" ? NotificationGroupCode.OnBoarding :
+                code == "OnBoardingFeature" ? NotificationGroupCode.OnBoardingFeature :
+                code == "PreClearanceFeature" ? NotificationGroupCode.PreClearanceFeature :
+                code == "DocumentManagementFeature" ? NotificationGroupCode.DocumentManagementFeature :
+                default;
         }
 
         [Trace]

@@ -76,7 +76,7 @@
                             </span>
                         </div>
                     </div>
-                </div>  
+                </div>
             </div>
             <!--Row 2-->
             <div class="row">
@@ -147,9 +147,11 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-switch="contactDetailControl.contact.authType">
                         <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
-                        <input type="tel" class="form-control input-sm"
+                        <input ng-switch-when="Portal"
+                               type="tel"
+                               class="form-control input-sm"
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
@@ -157,6 +159,17 @@
                                ng-disabled="contactDetailControl.contact.participant"
                                element-modifier="inputValModifier"
                                ui-us-phone-number-mask />
+                        <input ng-switch-default
+                               type="tel"
+                               class="form-control input-sm"
+                               id="contactDetailsPhone"
+                               name="contactDetailsPhone"
+                               ng-model="contactDetailControl.contact.phone"
+                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
+                               ng-disabled="contactDetailControl.contact.participant"
+                               element-modifier="inputValModifier"
+                               title="{{contactDetailControl.contact.phone}}"
+                               tel-input>
                     </div>
                 </div>
             </div>
@@ -177,7 +190,7 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="form form-group">
-                        <div class="checkbox">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox"
                                    id="contactDetailsIsActive"
                                    name="contactDetailsIsActive"

@@ -155,28 +155,28 @@
   width: 100%;
   top: 151px;
   background-color: white;
-  z-index: 2; }
+  z-index: 3; }
 
 .static-third-row-tall {
   position: fixed;
   width: 100%;
   top: 158px;
   background-color: white;
-  z-index: 2; }
+  z-index: 3; }
 
 .static-second-row {
   position: fixed;
   width: 100%;
   top: 113px;
   background-color: white;
-  z-index: 3; }
+  z-index: 4; }
 
 .static-second-row-tall {
   position: fixed;
   width: 100%;
   top: 120px;
   background-color: white;
-  z-index: 3; }
+  z-index: 4; }
 
 .certent-main-content {
   margin-top: 65px; }

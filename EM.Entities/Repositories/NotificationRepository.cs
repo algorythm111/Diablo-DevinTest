@@ -24,7 +24,6 @@ using EM.Entities.Securities;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
-using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -343,6 +342,11 @@ namespace EM.Entities.Repositories
                         scheduleIds = partnerScheduleIds[automations[0].TYPETEMPLATEID];
                     }
                 }
+                else
+                {
+                    // if automation found with no schedule and doesn't belong to partner schedule, its user defined template
+                    nextRunTime = DateTime.Now;
+                }
 
                 foreach (var scheduleId in scheduleIds)
                 {
@@ -532,6 +536,7 @@ namespace EM.Entities.Repositories
             return recipients;
         }
 
+        [Transaction]
         public EntityData GetEntityData(decimal queueId)
         {
             EntityData entity = _notificationDal.GetQueueData(
@@ -553,6 +558,7 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
+        [Transaction]
         public List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
             return _notificationDal.GetTypeTemplateFeatureIds(typeTemplateId).ToList();
@@ -577,10 +583,7 @@ namespace EM.Entities.Repositories
                 LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
             }
 
-            bool result;
-            if (recipients.Count() > 1)
-            {
-                result = await _sendgrid.SendSingleEmailToMultipleRecipients(
+            bool result = await _sendgrid.SendEmail(
                     recipients,
                     renderedEmail,
                     certentIdentifierDictionary,
@@ -589,19 +592,6 @@ namespace EM.Entities.Repositories
                     config.SenderName,
                     config.BccEmail,
                     config.Headers).ConfigureAwait(false);
-            }
-            else
-            {
-                result = await _sendgrid.SendEmail(
-                    recipients.FirstOrDefault(),
-                    renderedEmail,
-                    certentIdentifierDictionary,
-                    sendgridApiKey,
-                    config.SenderEmail,
-                    config.SenderName,
-                    config.BccEmail,
-                    config.Headers).ConfigureAwait(false);
-            }
 
             return result;
         }
@@ -728,8 +718,9 @@ namespace EM.Entities.Repositories
             var partnerScheduleIdCache = new Dictionary<int, IDictionary<decimal, IEnumerable<decimal>>>();
             IEnumerable<decimal> scheduleIds;
             var typeTemplatePartners = new Dictionary<decimal, Partner>();
+            var automatedSupport = _notificationQualifierRepository.GetNotificationTypeWithAutomationSupport().Select(x => _notificationEnumTranslator.TranslateNotificationTypeCode(x)).ToList();
 
-            foreach (var entity in _notificationDal.GetNotificationAutomationEnabled())
+            foreach (var entity in _notificationDal.GetNotificationAutomationEnabled().Where(x => automatedSupport.Contains(x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE)))
             {
                 if (!typeTemplatePartners.ContainsKey(entity.TYPETEMPLATEID))
                 {

@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Common.Validation
     {
         public AddressValidator()
         {
-            
+
         }
     }
 }

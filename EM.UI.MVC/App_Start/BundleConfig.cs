@@ -82,6 +82,12 @@ namespace EM.UI.MVC
                 .IncludeDirectory("~/Areas/Globals", "*.js")
             );
 
+            // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
+            bundles.Add(new Bundle("~/bundles/phone")
+                .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
+                .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
+            );
+
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
                 .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
@@ -125,6 +131,28 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/totango.js")
                 );
 
+            bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
+              .Include("~/Content/node_modules/tinymce/tinymce.js")
+              .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")
+              .Include("~/Content/node_modules/tinymce/icons/default/icons.js")
+              .Include("~/Content/node_modules/tinymce/plugins/code/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/fullpage/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/hr/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/image/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/imagetools/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/link/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/advlist/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/lists/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/charmap/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/print/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/searchreplace/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/visualblocks/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/table/plugin.js")
+              .Include("~/Content/node_modules/tinymce/plugins/paste/plugin.js")
+              );
+
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
                 .Include("~/Scripts/hotkeys.js"));
@@ -153,6 +181,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
+                .Include("~/Content/node_modules/intl-tel-input/build/css/intlTelInput.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

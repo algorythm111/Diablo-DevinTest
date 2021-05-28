@@ -1,9 +1,13 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class PostalCodeTag : MergeTag
+    public class PostalCodeTag : StringTag
     {
         public PostalCodeTag(MergeContext mergeContext)
             : base(mergeContext, "PostalCode", "ResPostalCode") { }
+
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
 
         protected override string GetValue(params string[] parameters)
         {

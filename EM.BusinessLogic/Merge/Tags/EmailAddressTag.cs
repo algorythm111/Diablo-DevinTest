@@ -1,9 +1,13 @@
-﻿namespace EM.BusinessLogic.Merge.Tags
+﻿using EM.BusinessLogic.Merge.Abstractions;
+
+namespace EM.BusinessLogic.Merge.Tags
 {
-    public class EmailAddressTag : MergeTag
+    public class EmailAddressTag : StringTag
     {
         public EmailAddressTag(MergeContext mergeContext)
             : base(mergeContext) { }
+
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
 
         protected override string GetValue(params string[] parameters)
         {

@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.CapControls
 		public BreakPoints BP { get; set; }
 		public DataTable Results = null;
 		public bool CacheAnalyticsProc { get; set; }
+		public bool isAPFApplied { get; set; }
 
         public BreakPointsData()
         {
@@ -41,6 +42,7 @@ namespace EM.BusinessLogic.CapControls
 			BP.CloseDate = (DateTime)prms.ExitDate;
 
 			AllClientData clientData = new AllClientData(BP.ClientID,repo);
+			clientData.exitDateForReport = (DateTime)prms.ExitDate;
 
 			BP.FindBreakPoints(clientData, prms.CapTableVersionID);
 			BuildDT();
@@ -57,6 +59,7 @@ namespace EM.BusinessLogic.CapControls
 			Results.Columns.Add(new DataColumn("PPS", Type.GetType("System.Decimal")));
 			Results.Columns.Add(new DataColumn("SeriesName", Type.GetType("System.String")));
 			Results.Columns.Add(new DataColumn("Description", Type.GetType("System.String")));
+			Results.Columns.Add(new DataColumn("IsAPFApplied", Type.GetType("System.Boolean")));
 
 			DataRow row = null;
 
@@ -78,6 +81,7 @@ namespace EM.BusinessLogic.CapControls
 				row = Results.NewRow();
                 row["EV"] = Math.Round (sbp.EV, 0);
 				row["SeriesName"] = sbp.SeriesName;
+				row["IsAPFApplied"] = sbp.IsAPFApplied;
 
 				dupKey = sbp.EV.ToString() + sbp.SeriesKey;
 

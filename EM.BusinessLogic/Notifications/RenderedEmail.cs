@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Notifications
     {
         public string Subject { get; set; }
         public string Body { get; set; }
+        public IList<EmailAttachment> Attachments { get; set; } = new List<EmailAttachment>();
     }
 }

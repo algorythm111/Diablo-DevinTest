@@ -23,6 +23,8 @@ using EM.Entities.Securities;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using NewRelic.Api.Agent;
+using EM.Services.Attributes;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -147,9 +149,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipURLCheck]
         [Transaction(Web = true)]
         public async Task<IHttpActionResult> CreateSeedCapital(SeedCapitalDto model, CancellationToken token)
         {
+            if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !model.IsProposed))
+            {
+                return ResponseMessage(Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized"));
+            }
             var security = Mapper.Map<SeedCapital>(model);
             security.CompanyId = SessionVars.CompanyID;
             var result = await security.SaveAsync(_seedCapitalRepository, SessionVars.UserID, SessionVars.RoleID,

@@ -18,7 +18,7 @@
         vm.securitySvc.validationContext.activeForm = "General";
         vm.valSvc = validationService;
 
-        vm.securitySvc.securityDetail.minConversionPrice = vm.securitySvc.securityDetail.dividendPaymentPriceCalc !== conversionPriceDescription ? 0 : 0.000001;
+        vm.securitySvc.securityDetail.minConversionPrice = 0.000001;
         vm.printstuff = function (stuff) {
             console.log(stuff);
         };
@@ -35,6 +35,16 @@
                 vm.securitySvc.securityDetail.dividendsPaidConvertible !== null &&
                 constants.neitherDividendsPaidRegex.test(vm.securitySvc.securityDetail.dividendsPaidConvertible);
         };
+        vm.changeSecurityType = function (newTypeSelected, oldTypeSelected) {
+            vm.securitySvc.changeSecurityType(newTypeSelected, oldTypeSelected);
+            vm.securitySvc.securityDetail.minConversionPrice = newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible ? 0.000001 : 0;
+            if (newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible || vm.securitySvc.securityDetail.conversionPrice !== undefined) {
+                $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
+            }
+            else {
+                $scope.generalForm.conversionPrice.$setValidity('min', true);
+            }
+        }
 
         vm.computeShares = function () {
             var originalPrice = vm.securitySvc.securityDetail.originalPrice;
@@ -45,7 +55,6 @@
                 shares = Math.round(shares);
                 vm.securitySvc.securityDetail.conversionShares = shares / 1000000;
             }
-            vm.securitySvc.securityDetail.minConversionPrice = vm.securitySvc.securityDetail.dividendPaymentPriceCalc !== conversionPriceDescription ? 0 : 0.000001;
         };
 
         vm.dividendPaidUponChanged = function (selection) {
@@ -150,9 +159,8 @@
             if (angular.isDefined(value)) {
                 vm.securitySvc.validationContext.generalForm = value;
 
-                if (!vm.securitySvc.securityDetail.conversionPrice && vm.securitySvc.securityDetail.securityType === "Preferred Stock - Convertible"
-                    && vm.securitySvc.securityDetail.dividendPaymentPriceCalc === "Conversion Price") {
-                    $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.minConversionPrice <= vm.securitySvc.securityDetail.conversionPrice);
+                if (vm.securitySvc.securityDetail.securityType === settings.securities.SecurityType.PreferredStockConvertible) {
+                    $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
                 }
 
                 //Force the field validation

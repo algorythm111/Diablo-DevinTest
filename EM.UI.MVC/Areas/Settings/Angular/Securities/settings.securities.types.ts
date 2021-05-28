@@ -29,6 +29,7 @@ declare namespace settings.securities {
         conversionPrice: number;
         minConversionPrice: number;
         currentAuthorizedShares: number;
+        modelingConversionPrice: number;
 
         currentDividendRate: any;
         currentDividendAmount: any;
@@ -98,6 +99,7 @@ declare namespace settings.securities {
         seedCapitalStartingNumber: number;
         singleInterestRate: boolean;
         valuationCap?: number;
+        modelingConversionPrice: number;
     }
 
     export interface ISecurtiyOptions {

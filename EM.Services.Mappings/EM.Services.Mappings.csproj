@@ -152,6 +152,7 @@
     <Compile Include="FromDTO\Communications\FromDocumentLinkDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromGrantPackageResponseDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromNotificationDTOProfile.cs" />
+    <Compile Include="FromDTO\Communications\FromNotificationTemplateDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromNotificationPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />
@@ -547,6 +548,8 @@
     <Compile Include="ToDTO\Communications\ToNotificationCenterOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationPreferenceDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToMergeTagInfoDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToNotificationTemplateDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToWorkflowItemDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToDateFormatEnumDTOProfile.cs" />
@@ -718,6 +721,8 @@
     <Compile Include="ToDTO\Lookup\ToLookupValueDTOProfile.cs" />
     <Compile Include="ToDTO\Menu\ToMenuDTOProfile.cs" />
     <Compile Include="ToDTO\Menu\ToMenuSearchResultDTOProfile.cs" />
+    <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />

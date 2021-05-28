@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class FullNameAndAddressTag : MergeTag
+    public class FullNameAndAddressTag : StringTag
     {
         private readonly DisplayNameTag nameTag;
         private readonly AddressTag addressTag;
@@ -18,10 +15,12 @@ namespace EM.BusinessLogic.Merge.Tags
             nameTag = new DisplayNameTag(mergeContext);
         }
 
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
+
         protected override string GetValue(params string[] parameters)
         {
-            var fullName = nameTag.Resolve();
-            var address = addressTag.Resolve();
+            var fullName = nameTag.Resolve().Text;
+            var address = addressTag.Resolve().Text;
 
             return fullName + Environment.NewLine + address;
         }

@@ -5,9 +5,9 @@
 
 @section AddStyles {
     @RenderSection("AddStyles", required: false)
+    @Styles.Render("~/Settings/css")
 }
 @section AddHeadScripts {
-    @Styles.Render("~/Settings/css")
     @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {

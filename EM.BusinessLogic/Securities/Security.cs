@@ -119,6 +119,23 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
+        public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        {
+            if (IsValid)
+            {
+                return securityRepository.PersistSecurityRights(this, userId, roleId, userId, 0);
+            }
+            var result = Validate();
+            if (IsValid)
+            {
+                return SaveRights(securityRepository, userId, roleId, equityHolderId);
+            }
+
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+        }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new SecurityValidator();

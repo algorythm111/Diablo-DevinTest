@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IPartnerIntegrationRepository
     {
         IEnumerable<Partner> GetAllPartners();
+        IList<int> GetCompanyPartnerIds(int companyId);
         Partner GetPartnerByUserId(int userId);
         Dictionary<string, string> GetPartnerDictionary(int partnerId);
         decimal? GetPartnerIdByCompanyId(decimal companyId);

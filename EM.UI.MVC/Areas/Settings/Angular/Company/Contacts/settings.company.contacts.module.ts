@@ -3,7 +3,7 @@
         [
             "gateway",
             "uic",
-            'ui.utils.masks',
+            "ui.utils.masks",
             "admin.documentmanagement.contactinfo"
         ]);
 

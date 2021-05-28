@@ -157,8 +157,10 @@
     <Compile Include="Communications\ActivationNoticeTypeTemplateDTO.cs" />
     <Compile Include="Communications\AutomatedNotificationConfigDTO.cs" />
     <Compile Include="Communications\AutomatedNotificationDTO.cs" />
+    <Compile Include="Communications\MergeTagInfoDTO.cs" />
     <Compile Include="Communications\NotificationStatusDTO.cs" />
     <Compile Include="Brokers\BrokerPartnerDTO.cs" />
+    <Compile Include="Communications\NotificationTemplateDTO.cs" />
     <Compile Include="Companies\CompanyContactDTO.cs" />
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />

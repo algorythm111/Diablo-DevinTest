@@ -154,11 +154,11 @@ namespace EM.BusinessLogic.Services
                     .WithDocumentEnvelopeId((int?)entity.DocumentEnvelopeId)
                     .WithDocumentEnvelopeRecipientId((int?)entity.DocumentEnvelopeRecipientId)
                     .WithPartnerDictionary(partnerDictionary)
-                    .Overriding(typeof(EmailAddressTag), entity.EmailAddress)
-                    .Overriding(typeof(FirstNameTag), entity.FirstName)
-                    .Overriding(typeof(LastNameTag), entity.LastName)
-                    .Overriding(typeof(PhoneTag), entity.Phone)
-                    .UsingCustomTag(entity.SigningSessionLink, nameof(entity.SigningSessionLink));
+                    .Overriding<EmailAddressTag>(entity.EmailAddress)
+                    .Overriding<FirstNameTag>(entity.FirstName)
+                    .Overriding<LastNameTag>(entity.LastName)
+                    .Overriding<PhoneTag>(entity.Phone)
+                    .Overriding<SigningSessionLinkTag>(entity.SigningSessionLink);
 
                 var merge = new Merger(mergeContext);
 
@@ -177,7 +177,8 @@ namespace EM.BusinessLogic.Services
                 var renderedEmail = new RenderedEmail()
                 {
                     Subject = merge.Text(entity.Subject),
-                    Body = merge.Html(entity.Body)
+                    Body = merge.Email(entity.Body, out IList<EmailAttachment> attachments),
+                    Attachments = attachments,
                 };
 
                 var recipients = notificationRepository.GetRecipients(entity);

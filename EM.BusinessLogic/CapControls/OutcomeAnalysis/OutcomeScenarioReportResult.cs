@@ -470,8 +470,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
-                    optionProceeds.ProceedsName = o.Price.ToString() + " Options";
-                    if (o.IsAPFApplied && o.Shares > 0) optionProceeds.ProceedsName += " *";
+                    optionProceeds.ProceedsName = o.Price.ToString() + " Options" + (o.IsAPFApplied && o.Shares > 0 ? " *" : "");
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -780,7 +779,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         ProceedsFromDebt.Add(debt);
                     }
 
-                    if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
+                    if (calcEngine.ExercisesDebt.Count > 0)
                     {
                         ProceedConvertibleDebt debtTotal = new ProceedConvertibleDebt();
                         debtTotal.ProceedsName = "TOTAL PAYOUTS";

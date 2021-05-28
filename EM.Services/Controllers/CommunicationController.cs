@@ -25,6 +25,7 @@ using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.Services.Controllers
 {
@@ -38,6 +39,7 @@ namespace EM.Services.Controllers
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;
+        private readonly IMergeService _mergeService;
 
         /// <summary>
         /// Default ctor with DI
@@ -45,11 +47,17 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository"></param>
         /// <param name="notificationRepository"></param>
         /// <param name="workflowRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository)
+        /// <param name="mergeService"></param>
+        public CommunicationController(
+            ICommunicationRepository communicationRepository,
+            INotificationRepository notificationRepository,
+            IWorkflowRepository workflowRepository,
+            IMergeService mergeService)
         {
             _communicationRepository = communicationRepository;
             _notificationRepository = notificationRepository;
             _workflowRepository = workflowRepository;
+            _mergeService = mergeService;
         }
 
         #region online grant communication center
@@ -587,7 +595,7 @@ namespace EM.Services.Controllers
         [Route("notificationcenter/history/list")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetWorkflowNotificationHistory(int page, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             List<WorkflowEmailDTO> dtos = new List<WorkflowEmailDTO>();
             int count = 0;
@@ -801,5 +809,53 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
+        /// <summary>
+        /// Get notification template list
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/templates")]
+        [ResponseType(typeof(List<NotificationTemplateDTO>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetNotificationTemplates()
+        {
+            var result = _communicationRepository.GetNotificationTemplates(SessionVars.CompanyID);
+            var dto = Mapper.Map<List<NotificationTemplateDTO>>(result);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get notification template
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/template/tags")]
+        [ResponseType(typeof(List<MergeTagInfoDTO>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetNotificationTemplateTags()
+        {
+            var result = _mergeService.GetMergeTagInfos(SessionVars.CompanyID);
+            var dto = Mapper.Map<List<MergeTagInfoDTO>>(result);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Update notification template
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("notificationcenter/template")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateNotificationTemplate(NotificationTemplateDTO model)
+        {
+            var notificationTemplate = Mapper.Map<NotificationTemplate>(model);
+            var result = _communicationRepository.UpdateNotificationTemplate(notificationTemplate, SessionVars.CompanyID, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
     }
 }

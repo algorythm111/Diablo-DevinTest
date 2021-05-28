@@ -1,13 +1,17 @@
-﻿using System.Linq;
+﻿using EM.BusinessLogic.Merge.Abstractions;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Merge.Tags
 {
-    public class AddressLineTag : MergeTag
+    public class AddressLineTag : StringTag
     {
         public AddressLineTag(MergeContext mergeContext)
             : base(mergeContext, "AddressLine", "ResAddr") { }
 
-        public override bool Indexed => true;
+        public override TagGroup TagGroup => TagGroup.EquityHolder;
+
+        public override IEnumerable<int> IndexRange => Enumerable.Range(1, 4);
 
         protected override string GetValue(params string[] parameters)
         {

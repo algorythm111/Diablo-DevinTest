@@ -19,8 +19,17 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.TYPETEMPLATEID)
                 .HasPrecision(38, 0);
 
+            Property(e => e.TYPETEMPLATEEDITABLE)
+             .IsFixedLength()
+             .IsUnicode(false);
+
             HasMany(e => e.NOTIFICATION_SCHEDULE)
                 .WithRequired(e => e.NOTIFICATION_AUTOMATION)
+                .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.NOTIFICATION_TYPE_TEMPLATE)
+                .WithMany()
+                .HasForeignKey(e => e.TYPETEMPLATEID)
                 .WillCascadeOnDelete(true);
         }
     }

@@ -486,7 +486,7 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => x.ESPPFINANCIALREPORT == "N");
             }
-
+            predicate = predicate.And(x => !x.REPORTCODE.Equals("PIU_EXIT_TABLE_DETAIL") && !x.REPORTCODE.Equals("PIU_EXIT_TABLE_SUMMARY"));
             var entities =
                 context.EMS_REPORTS.AsExpandable().Where(predicate).Select(x => new
                 {
@@ -2826,6 +2826,7 @@ namespace EM.Entities.Repositories
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
             var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
             var capTableAnalyticsFlag = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(userId);
+            var isPIUEnabled = _companyRepo.IsPIUEnabled(companyId);
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2868,6 +2869,10 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.REPORTCODE == reportCode);
                 //replace the 0 in the signature below when userid level control is implemented
                 isReportBatchable = IsReportBatchable(companyId, reportCode, 0);
+            }
+            if (!isPIUEnabled)
+            {
+                predicate = predicate.And(x => !x.REPORTCODE.Equals("PIU_EXIT_TABLE_DETAIL") && !x.REPORTCODE.Equals("PIU_EXIT_TABLE_SUMMARY"));
             }
 
             var entities = context.EMS_REPORTS.AsExpandable().Where(predicate).Select(x => new

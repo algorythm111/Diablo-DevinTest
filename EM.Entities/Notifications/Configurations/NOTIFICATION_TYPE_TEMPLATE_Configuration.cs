@@ -19,6 +19,14 @@ namespace EM.Entities.Notifications.Configurations
                 .IsUnicode(false)
                 .IsFixedLength()
                 .HasMaxLength(1);
+
+            HasMany(e => e.NOTIFICATION_AUTOMATIONS)
+                .WithRequired(e => e.NOTIFICATION_TYPE_TEMPLATE)
+                .WillCascadeOnDelete(true);
+
+            HasMany(e => e.PARTINT_NOTIFICATIONS)
+                .WithRequired(e => e.NOTIFICATION_TYPE_TEMPLATE)
+                .WillCascadeOnDelete(true);
         }
     }
 }

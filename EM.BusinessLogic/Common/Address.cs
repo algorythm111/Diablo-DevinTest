@@ -64,7 +64,8 @@ namespace EM.BusinessLogic.Common
                 string.Equals(Phone, other.Phone) && 
                 string.Equals(Fax, other.Fax) && 
                 string.Equals(CellPhone, other.CellPhone) &&
-                AddressType == other.AddressType;
+                AddressType == other.AddressType &&
+                AsOfDate == other.AsOfDate;
         }
 
         [Transaction]
@@ -93,6 +94,7 @@ namespace EM.BusinessLogic.Common
                 hashCode = (hashCode*397) ^ (Phone != null ? Phone.GetHashCode() : 0);
                 hashCode = (hashCode*397) ^ (Fax != null ? Fax.GetHashCode() : 0);
                 hashCode = (hashCode*397) ^ (int) AddressType;
+                hashCode = (hashCode*397) ^ AsOfDate.GetHashCode();
                 return hashCode;
             }
         }

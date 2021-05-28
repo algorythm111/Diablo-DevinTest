@@ -146,6 +146,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 		[Transaction]
 		public DataSet spGetAnalyticsAll(DateTime? calcDate = null, int? scenarioID = null)
 		{
+			ClientData.exitDateForReport = (calcDate ?? DateTime.MinValue).Date;
 			ClientData.PullData(ProcedureNames.spGetAnalyticsAll);
 			DateTime theCalcDate = (calcDate ?? DateTime.Now).Date;
 
@@ -802,7 +803,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							ClientProvidedID = j.si.ClientProvidedID,
 							OriginalIssueDate = j.si.OriginalIssueDate,
 							SeriesIssueStatusDesc = j.sis != null ? j.sis.SeriesIssueStatusDesc : null,
-							DaysInYear = (DebtDaysYears)j.d.DaysInYear
+							DaysInYear = (DebtDaysYears)j.d.DaysInYear,
+							DebtType = j.d.DebtType
 						};
 					}
 					)
@@ -2692,7 +2694,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							UnitsIssued = s.tl.UnitsIssued,
 							ClientProvidedID = s.tl.ClientProvidedID,
 							ExPrevious = s.tl.UnitsExercised,
-							IsAPFApplied = s.tl.IsAPFApplied
+							IsAPFApplied = (s.tl.IsAPFApplied == null) ? false : s.tl.IsAPFApplied
 						};
 					}
 				).ToList();
