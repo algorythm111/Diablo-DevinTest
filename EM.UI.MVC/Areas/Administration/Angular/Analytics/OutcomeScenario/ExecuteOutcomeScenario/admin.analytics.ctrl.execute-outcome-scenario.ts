@@ -185,7 +185,7 @@
       if (activeForm.$invalid) {
         const alert = {} as any;
         alert.type = 'danger';
-        alert.message = 'There are missing fields required for save. See the tabs and fields indicated below.';
+        alert.message = 'There are missing fields required to run this report. Refer to the highlighted fields below.';
         this.uiAlertsService.addNewAlert(alert);
         this.validationService.setFormDirty(this.$scope.launchReportForm);
         return false;
