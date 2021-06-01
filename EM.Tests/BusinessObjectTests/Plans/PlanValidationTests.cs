@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Plans;
@@ -130,6 +131,26 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var result = validator.Validate(rs);
             Assert.Equal(false,result.IsValid);
 
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ReserveShareItemValidatorTest()
+        {
+            var plan = MakeGoodPlan();
+            plan.ReserveShares = new List<ReserveShares>{
+                new ReserveShares
+                {
+                    AsOfDate = new DateTime(2016, 1, 1),
+                    Comment = "test",
+                    Shares = -1
+                }
+            };
+
+            var validator = new StockIncentivePlanValidator();
+            var result = validator.Validate(plan);
+            Assert.False(result.IsValid);
+            Assert.Contains("'Shares' must be greater than or equal to '0'.", result.Errors.Select(e => e.ErrorMessage));
         }
 
         [Fact(Skip = "Ignore")]
