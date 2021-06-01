@@ -120,7 +120,7 @@ namespace admin.analytics {
             }
         }
 
-        showDisabledChoose(filterCode: string) {
+        showDisabledSelector(filterCode: string) {
             return filterCode !== "IncProfitInterest" && filterCode !== "IncludeSeedCapitalIssuances";
         }
     }
