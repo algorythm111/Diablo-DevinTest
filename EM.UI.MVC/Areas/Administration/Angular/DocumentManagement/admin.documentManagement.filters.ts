@@ -10,8 +10,12 @@
                         return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AuthenticationType.Portal);
                     }
 
-                    if (recipient?.isParticipantContact || recipient.isPlaceHolderSigner) {
+                    if (recipient?.isPlaceHolderSigner) {
                         return _.values(values);
+                    }
+
+                    if (recipient?.type == admin.documentManagement.recipients.SignerSource.CompanyContact && recipient?.isParticipantContact) {
+                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AuthenticationType.Portal);
                     }
 
                     return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.Portal);
