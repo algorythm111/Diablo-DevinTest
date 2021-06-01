@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Securities.Validation
                     RuleFor(d => d.InterestRates)
                         .Cascade(CascadeMode.StopOnFirstFailure)
                         .NotEmpty()
-                        .SetCollectionValidator(new InterestRateValidator());
+                        .ForEach(r => r.SetValidator(new InterestRateValidator()));
                 });
 
             When(d => d.InterestRateVariesOverTime && d.InterestRates.Any(),

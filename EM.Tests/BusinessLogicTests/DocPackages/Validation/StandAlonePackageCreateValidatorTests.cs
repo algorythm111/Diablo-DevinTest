@@ -1369,6 +1369,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                             {
                                 Links = new List<ILink>(),
                                 DynamicType = RecipientDynamicType.LinkedNone,
+                                SignOrder = 13
                             },
                          },
                      },
@@ -1414,6 +1415,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                                     },
                                 },
                                 DynamicType = RecipientDynamicType.LinkedNone,
+                                SignOrder = 13
                             },
                          },
                      },

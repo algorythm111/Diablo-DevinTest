@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .Must(
                     x => IsNotDuplicateEnrollment(x.OfferingPeriodId, x.Equityholder.Id, x.AsOfDate, validationRepository)).When(x => x.Id == 0)
                 .WithMessage("Cannot have two enrollments in the same offering period and date");
-            RuleFor(x => x.PayrollElections).SetCollectionValidator(new ESPPElectionValidator(validationRepository)).When(x => x.Id == 0); // only for creating enrollment. for creating stand alone elections validation will be handeled in the election object.
+            RuleForEach(x => x.PayrollElections).SetValidator(new ESPPElectionValidator(validationRepository)).When(x => x.Id == 0); // only for creating enrollment. for creating stand alone elections validation will be handeled in the election object.
         }
 
         [Trace]

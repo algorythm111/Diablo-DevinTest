@@ -48,7 +48,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             // assert
             Assert.Equal(false, validation.IsValid);
             Assert.Equal(4, validation.Errors.Count);
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Name' should not be empty."));
+            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Name' must not be empty."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Security' must not be empty."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'."));
