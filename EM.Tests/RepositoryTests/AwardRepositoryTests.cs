@@ -11,6 +11,7 @@ using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Tests.BusinessObjectTests.Awards;
+using EM.Tests.DataGeneration;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -3833,5 +3834,60 @@ namespace EM.Tests.RepositoryTests
 
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void SaveVestingTemplateTest()
+        {
+            int companyId = 107092; // QA-Diablo Unit Test Only
+            
+            var template = new VestingTemplate
+            {
+                ScheduleName = "UnitTest " + Randomizer.RandomString(8),
+                Description = "UnitTest",
+                IsDefault = true,
+                VestingTemplateSegments=new List<VestingTemplateSegment>
+                {
+                    new VestingTemplateSegment
+                    {
+                        SegmentNumber = 1,
+                        VestFrequency = VestFrequency.OnceAtEnd,
+                        PeriodicUnits = 1,
+                        PeriodicUnitType = CommonDateType.Days,
+                        VestingPercent = 100
+                    }
+                }
+            };
+            
+            var result = template.Save(AwardRepository, AwardValidationRepository, companyId, 0, 22, 0, false);
+            template.Id = result.CreatedIds.First();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void VestingTemplateWithInvalidSegmentValidatorTest()
+        {
+            int companyId = 107092; // QA-Diablo Unit Test Only
+            
+            var template = new VestingTemplate
+            {
+                ScheduleName = "UnitTest " + Randomizer.RandomString(8),
+                Description = "UnitTest",
+                IsDefault = true,
+                VestingTemplateSegments=new List<VestingTemplateSegment>
+                {
+                    new VestingTemplateSegment
+                    {
+                        SegmentNumber = 1,
+                        VestFrequency = VestFrequency.OnceAtEnd,
+                        PeriodicUnits = 1,
+                        PeriodicUnitType = CommonDateType.Days,
+                        VestingPercent = 100
+                    }
+                }
+            };
+            
+            var result = template.Save(AwardRepository, AwardValidationRepository, companyId, 0, 22, 0, false);
+            template.Id = result.CreatedIds.First();
+        }
     }
 }
