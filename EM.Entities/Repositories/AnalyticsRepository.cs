@@ -209,6 +209,7 @@ namespace EM.Entities.Repositories
             }
 
             scenario.SCENARIONAME = newScenario.Name;
+            scenario.SCENARIODESCRIPTION = newScenario.Name;
             scenario.EXITDATE = newScenario.ExitDate;
             scenario.ENTERPRISEVALUE = newScenario.EnterpriseValue;
             scenario.INVESTORBUYINVALUE = newScenario.InvestorBuyInValue;
