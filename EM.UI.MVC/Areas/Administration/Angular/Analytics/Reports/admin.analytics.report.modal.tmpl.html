@@ -103,13 +103,13 @@
                 <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'DropDown'">
                     <div class="form form-group">
                         <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName | uppercase}}</label>
-                        <div ng-if="filter.filterCode === 'IncProfitInterest'">
+                        <div ng-if="!ctrl.showDisabledSelector(filter.filterCode)">
                             <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
                                     id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
                                     ng-options="item as item.value for item in filter.reportFilterItems">
                             </select>
                         </div>
-                        <div ng-if="filter.filterCode !== 'IncProfitInterest'">
+                        <div ng-if="ctrl.showDisabledSelector(filter.filterCode)">
                             <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
                                     id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
                                     custom-error="{{ctrl.errorMessage}}"

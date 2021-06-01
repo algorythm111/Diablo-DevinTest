@@ -119,6 +119,10 @@ namespace admin.analytics {
                 this.$scope.launchReportForm["INCLUDE SEED CAPITAL ISSUANCES"].$setValidity('custom-error', isFieldValid);
             }
         }
+
+        showDisabledSelector(filterCode: string) {
+            return filterCode !== "IncProfitInterest" && filterCode !== "IncludeSeedCapitalIssuances";
+        }
     }
 
     (function () {
