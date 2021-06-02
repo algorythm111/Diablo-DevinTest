@@ -15,14 +15,14 @@
       {
         displayName: 'NEW CARVE-OUT ALLOCATION',
         action: () => this.createCarveOutAllocation(),
-        safeForReadOnly: false,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
         disabled: false
       },
       {
         displayName: 'MODIFY CARVE-OUT ALLOCATION',
         disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
         action: () => this.onModify(),
-        safeForReadOnly: false
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
       },
       {
         displayName: 'DELETE SELECTED',
@@ -61,6 +61,7 @@
       'validationService',
       '$timeout',
       '$confirm',
+       'roleEnum'
     ];
 
     constructor(
@@ -74,7 +75,8 @@
       private uiAlertsService: IUiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
-      private $confirm
+      private $confirm,
+      private roleEnum: RoleEnum
     ) {
       analyticsSvc.isInitialized.initialized = true;
       uiAlertsService.clearAlerts();
@@ -82,6 +84,11 @@
     //#endregion
 
     //#region Methods: Public
+
+      public get userProfileLocal() {
+          return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+      }
+
     createCarveOutAllocation() {
       this.analyticsSvc.navigateToCarveOutAllocationCreatePage();
     }
