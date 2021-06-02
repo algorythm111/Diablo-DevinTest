@@ -11,31 +11,31 @@
             {
                 displayName: 'New Scenario',
                 action: () => this.newScenario(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'New PIU Scenario',
                 action: () => this.newPIUScenario(),
                 hide: () => !this.piuScenarioAvailable,
                 disabled: () => !this.piuScenarioAvailable,
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Modify Scenario',
                 disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
                 action: () => this.onModifyScenario(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Reports',
                 action: () => this.reports(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Delete Selected',
                 action: () => this.deleteSelected(),
                 disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             }
         ];
 
@@ -76,7 +76,7 @@
             uiAlertsService.clearAlerts();
         }
 
-        get localStorage() {
+        get userProfileLocal() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
@@ -87,7 +87,7 @@
         }
 
         get piuScenarioAvailable() {
-            return this.$localStorage['userProfileLocal'].showPIU;
+            return this.userProfileLocal.showPIU;
         }
 
         public newScenario() {

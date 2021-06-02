@@ -29,12 +29,12 @@
             {
                 displayName: 'Save',
                 action: () => this.save(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
             },
             {
                 displayName: 'Save and Exit',
                 action: () => this.saveAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
             },
             {
                 displayName: 'Exit without Saving',
@@ -86,7 +86,7 @@
             this.updateDetailForm();
         }
 
-        public get localStorage() {
+        public get userProfileLocal() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
@@ -105,7 +105,7 @@
         }
 
         public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2 || this.localStorage.roleId == this.roleEnum.Stock_Option_Admin;
+            return this.userProfileLocal.securityLevel >= 2 || this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin;
         }
 
         public get minRateOrAmount(): number {

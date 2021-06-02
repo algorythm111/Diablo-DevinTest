@@ -26,7 +26,7 @@
             { 
                 displayName: 'NEW CARVE-OUT',
                 action: () => this.createCarveOut(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
@@ -78,7 +78,7 @@
 
         //#region Methods: Public
 
-        public get localStorage() {
+        public get userProfileLocal() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 

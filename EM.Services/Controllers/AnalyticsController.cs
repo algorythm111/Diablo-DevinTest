@@ -115,7 +115,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("outcomeScenario")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
         {
@@ -149,7 +149,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateOutcomeScenario(OutcomeScenarioDTO model, decimal scenarioId)
         {
@@ -182,7 +182,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
@@ -267,7 +267,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
@@ -304,7 +304,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveout/{id:decimal}")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
         {
@@ -434,7 +434,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
@@ -471,7 +471,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveoutallocations/{id}")]
         [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
         {
@@ -503,7 +503,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations/validate")]
         [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
-        [SkipURLCheck]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {

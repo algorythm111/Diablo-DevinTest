@@ -15,14 +15,14 @@
       {
         displayName: 'NEW CARVE-OUT ALLOCATION',
         action: () => this.createCarveOutAllocation(),
-        safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
         disabled: false
       },
       {
         displayName: 'MODIFY CARVE-OUT ALLOCATION',
         disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
         action: () => this.onModify(),
-          safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
       },
       {
         displayName: 'DELETE SELECTED',
@@ -85,7 +85,7 @@
 
     //#region Methods: Public
 
-      public get localStorage() {
+      public get userProfileLocal() {
           return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
       }
 

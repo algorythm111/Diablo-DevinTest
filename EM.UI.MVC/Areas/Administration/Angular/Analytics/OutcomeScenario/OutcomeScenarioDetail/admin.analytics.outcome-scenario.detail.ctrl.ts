@@ -30,13 +30,13 @@
             {
                 displayName: "Save",
                 action: () => this.save(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
             {
                 displayName: "Save and Exit",
                 action: () => this.saveAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
             {
@@ -56,7 +56,7 @@
             {
                 displayName: "Exit without Saving",
                 action: () => this.exit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
         ];
@@ -161,7 +161,7 @@
             this.setUIGridValidators();
         }
 
-        public get localStorage() {
+        public get userProfileLocal() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
@@ -175,7 +175,7 @@
         }
 
         public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2 || this.localStorage.roleId == this.roleEnum.Stock_Option_Admin;
+            return this.userProfileLocal.securityLevel >= 2 || this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin;
         }
 
         public get isPIU() {
