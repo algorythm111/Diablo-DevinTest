@@ -30,13 +30,13 @@
             {
                 displayName: "Save",
                 action: () => this.save(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
             {
                 displayName: "Save and Exit",
                 action: () => this.saveAndExit(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
             {
@@ -56,7 +56,7 @@
             {
                 displayName: "Exit without Saving",
                 action: () => this.exit(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
             },
         ];
@@ -133,6 +133,7 @@
             'validationService',
             '$q',
             'reportSvc',
+            'roleEnum'
         ];
 
         constructor(
@@ -147,6 +148,7 @@
             private validationService: ValidationService,
             private $q: IQService,
             private reportService: ReportService,
+            private roleEnum: RoleEnum
         ) {
             this.scenarioId = Number($state.params.id);
             if (this.$state.current.resolve) {
@@ -159,6 +161,10 @@
             this.setUIGridValidators();
         }
 
+        public get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
+
         public get addScenarioAdjustmentBtnDisabled() {
             return !this.scenarioAdjustment
                 || !this.scenarioAdjustment.adjustmentName
@@ -169,7 +175,7 @@
         }
 
         public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2;
+            return this.$localStorage.userProfileLocal.securityLevel >= 2 || this.localStorage.roleId == this.roleEnum.Stock_Option_Admin;
         }
 
         public get isPIU() {
