@@ -728,7 +728,7 @@
                                 this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("documents"), file.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
+                                this.uiAlertsService.createErrorAlert(err);
                             });
                     }
                     else {
