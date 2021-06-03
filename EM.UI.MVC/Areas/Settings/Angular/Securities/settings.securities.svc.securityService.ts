@@ -488,6 +488,7 @@
                     }
                     this.securityDetail = result.data;
                     this.securityDetail.minConversionPrice = this.securityDetail.securityType === SecurityType.PreferredStockConvertible ? 0.000001 : 0;
+                    this.securityDetail.closedDate = this.securityDetail.closedDate === undefined ? this.securityDetail.dateCreated : this.securityDetail.closedDate;
                 }).catch(error => {
                     this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });
