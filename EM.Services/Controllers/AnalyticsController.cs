@@ -21,6 +21,8 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.CapControls.Interfaces;
+using EM.Services.Attributes;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -113,9 +115,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("outcomeScenario")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var bo = Mapper.Map<OutcomeScenario>(model);
             try
             {
@@ -142,9 +149,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateOutcomeScenario(OutcomeScenarioDTO model, decimal scenarioId)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var bo = Mapper.Map<OutcomeScenario>(model);
             try
             {
@@ -170,9 +182,14 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             try
             {
                 var result = analyticsRepository.DeleteOutcomeScenarios(id, CompanyId, UserId);
@@ -250,9 +267,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var bo = Mapper.Map<ManagementCarveOut>(model);
             try
             {
@@ -282,9 +304,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveout/{id:decimal}")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var bo = Mapper.Map<ManagementCarveOut>(model);
             try
             {
@@ -407,9 +434,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var boList = new List<CarveOutAllocation>(allocations.Length);
             foreach (var allocation in allocations)
             {
@@ -439,9 +471,14 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveoutallocations/{id}")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var bo = Mapper.Map<CarveOutAllocation>(allocation);
             try
             {
@@ -466,9 +503,14 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations/validate")]
         [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
+        [SkipReadOnlyCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
+            }
             var boList = new List<CarveOutAllocation>(allocations.Length);
             foreach (var allocation in allocations)
             {

@@ -11,31 +11,31 @@
             {
                 displayName: 'New Scenario',
                 action: () => this.newScenario(),
-                safeForReadOnly: false
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'New PIU Scenario',
                 action: () => this.newPIUScenario(),
                 hide: () => !this.piuScenarioAvailable,
                 disabled: () => !this.piuScenarioAvailable,
-                safeForReadOnly: false
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Modify Scenario',
                 disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
                 action: () => this.onModifyScenario(),
-                safeForReadOnly: false
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Reports',
                 action: () => this.reports(),
-                safeForReadOnly: false
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
                 displayName: 'Delete Selected',
                 action: () => this.deleteSelected(),
                 disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
-                safeForReadOnly: false
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
             }
         ];
 
@@ -54,7 +54,8 @@
             'uiAlertsService',
             '$q',
             '$confirm',
-            '$state'
+            '$state',
+            'roleEnum'
         ];
 
         constructor(
@@ -68,10 +69,15 @@
             private uiAlertsService,
             private $q: ng.IQService,
             private $confirm,
-            private $state
+            private $state,
+            private roleEnum: RoleEnum
         ) {
             this.initColumnDefs();
             uiAlertsService.clearAlerts();
+        }
+
+        get userProfileLocal() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         get onclickFunc() {
@@ -81,7 +87,7 @@
         }
 
         get piuScenarioAvailable() {
-            return this.$localStorage['userProfileLocal'].showPIU;
+            return this.userProfileLocal.showPIU;
         }
 
         public newScenario() {

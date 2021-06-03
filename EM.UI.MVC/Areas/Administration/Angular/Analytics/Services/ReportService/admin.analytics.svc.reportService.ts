@@ -390,6 +390,7 @@ namespace admin.analytics {
             this.preCheckFilter('RadioList', 'TaxRateAsOf');
             this.preCheckFilter('RadioList', 'UseEffectiveDateForCert');
             this.preCheckFilter('DropDown', 'IncProfitInterest');
+            this.preCheckFilter('DropDown', 'IncludeSeedCapitalIssuances');
         }
 
         private initFormFilterObj() {

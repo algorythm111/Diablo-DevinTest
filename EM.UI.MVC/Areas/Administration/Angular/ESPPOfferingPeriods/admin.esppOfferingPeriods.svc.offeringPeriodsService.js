@@ -360,7 +360,7 @@
                     var lookup = null;
                     if (offeringPeriodDetail.grantPackeCodeId > 0) {
                         var lookUps = me.esppSubsLookUp;
-                        for (i = 0; i < lookUps.length; i++) {
+                        for (var i = 0; i < lookUps.length; i++) {
                             if (offeringPeriodDetail.grantPackeCodeId == lookUps[i].id) {
                                 lookup = lookUps[i];
                                 break;

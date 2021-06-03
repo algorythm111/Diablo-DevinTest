@@ -29,12 +29,12 @@
             {
                 displayName: 'Save',
                 action: () => this.save(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
             },
             {
                 displayName: 'Save and Exit',
                 action: () => this.saveAndExit(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
             },
             {
                 displayName: 'Exit without Saving',
@@ -58,6 +58,7 @@
             'analyticsSvc',
             'uiAlertsService',
             'validationService',
+            'roleEnum'
         ];
 
         constructor(
@@ -67,6 +68,7 @@
             private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
+            private roleEnum: RoleEnum
         ) {
             this.carveOutId = Number(this.$state.params.id);
             analyticsSvc.isInitialized.initialized = true;
@@ -84,6 +86,10 @@
             this.updateDetailForm();
         }
 
+        public get userProfileLocal() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
+
         public get isNew(): boolean {
             return !this.carveOutId;
         }
@@ -99,7 +105,7 @@
         }
 
         public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2;
+            return this.userProfileLocal.securityLevel >= 2 || this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin;
         }
 
         public get minRateOrAmount(): number {
