@@ -158,6 +158,10 @@
                 return this.isParticipationCapBasisDisabled;
         }
 
+        public setDefaultVal(value, defaultValue) {
+            return (value === undefined) ? defaultValue : value;
+        }  
+
         public onParticipationChange(): void {
             const security = this.securitySvc.securityDetail as ISecurity;
 
@@ -204,6 +208,7 @@
                 security.liquidationRightsPreference = LiquidationRightsPreference.FixedMultiple;
                 this.onLiquidationRightsPreferenceChange();
             }
+            security.liquidationRightsSchedules[0].startDate = this.setDefaultVal(security.liquidationRightsSchedules[0].startDate, this.securitySvc.securityDetail.dateCreated);
         }
 
         public onLiquidationRightsPreferenceChange(): void {
@@ -234,6 +239,7 @@
                 security.redemptionOriginalIssuePercent = 100;
                 security.redemptionRightsSchedules = this.createSchedule(SecurtiyScheduleType.Redemption);
             }
+            security.redemptionRightsSchedules[0].startDate = this.setDefaultVal(security.redemptionRightsSchedules[0].startDate, this.securitySvc.securityDetail.dateCreated);
         }
 
         public onDividendRightsChange(): void {
@@ -264,6 +270,7 @@
                 security.dividendPaymentPriceCalc = PaymentPriceCalculation.FixedValue;
                 security.dividendRightsSchedules = this.createSchedule(SecurtiyScheduleType.Dividend);
             }
+            security.dividendRightsSchedules[0].startDate = this.setDefaultVal(security.dividendRightsSchedules[0].startDate, this.securitySvc.securityDetail.dateCreated);
         }
 
         public onPaidUponConversionChange(): void {
