@@ -158,16 +158,6 @@
                 return this.isParticipationCapBasisDisabled;
         }
 
-        public setDefaultVal(value, defaultValue) {
-            return (value === undefined) ? defaultValue : value;
-        }  
-
-        public setSecurtiyScheduleStartDate(securtiySchedule) {
-            if (securtiySchedule && securtiySchedule.length > 0) {
-                securtiySchedule[0].startDate = this.setDefaultVal(securtiySchedule[0].startDate, this.securitySvc.securityDetail.dateCreated);
-            }
-        }
-
         public onParticipationChange(): void {
             const security = this.securitySvc.securityDetail as ISecurity;
 
@@ -333,6 +323,12 @@
 
         public deleteRedemptionRightsSchedule(index: number): void {
             this.deleteSchedule(SecurtiyScheduleType.Redemption, index);
+        }
+
+        private setSecurtiyScheduleStartDate(securtiySchedule) {
+            if (securtiySchedule && securtiySchedule.length > 0 && securtiySchedule[0].startDate === undefined) {
+                securtiySchedule[0].startDate = this.securitySvc.securityDetail.dateCreated;
+            }
         }
 
         private isAddScheduleDisabled(scheduleType: SecurtiyScheduleType): boolean {
