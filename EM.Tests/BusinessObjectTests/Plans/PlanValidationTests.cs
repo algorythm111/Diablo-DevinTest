@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Plans;
@@ -48,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             // assert
             Assert.Equal(false, validation.IsValid);
             Assert.Equal(4, validation.Errors.Count);
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Name' should not be empty."));
+            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Name' must not be empty."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Security' must not be empty."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'."));
             Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'."));
@@ -130,6 +131,26 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var result = validator.Validate(rs);
             Assert.Equal(false,result.IsValid);
 
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ReserveShareItemValidatorTest()
+        {
+            var plan = MakeGoodPlan();
+            plan.ReserveShares = new List<ReserveShares>{
+                new ReserveShares
+                {
+                    AsOfDate = new DateTime(2016, 1, 1),
+                    Comment = "test",
+                    Shares = -1
+                }
+            };
+
+            var validator = new StockIncentivePlanValidator();
+            var result = validator.Validate(plan);
+            Assert.False(result.IsValid);
+            Assert.Contains("'Shares' must be greater than or equal to '0'.", result.Errors.Select(e => e.ErrorMessage));
         }
 
         [Fact(Skip = "Ignore")]

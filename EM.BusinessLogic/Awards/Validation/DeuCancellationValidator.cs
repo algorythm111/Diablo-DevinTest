@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.Id).NotEmpty();
             RuleFor(x => x.RecordDate).NotEmpty();
             RuleFor(x => x.VestingSegments).NotEmpty().WithMessage("DEU Vesting segment cannot be empty.");
-            RuleFor(x => x.VestingSegments).SetCollectionValidator(new CancellationSegmentValidator());
+            RuleForEach(x => x.VestingSegments).SetValidator(new CancellationSegmentValidator());
         }
     }
 }

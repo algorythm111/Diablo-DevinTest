@@ -11,8 +11,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(CancellationDateAndVestingAsOfDateOk).WithMessage("Cancellation date should be greater than or equal to Vesting schedule as of date.");
             RuleFor(x => x).Must(EffectiveDateAndCancellationDateOk).WithMessage("Effective date should be greater than or equal to Cancellation date.");
             RuleFor(x => x.VestingSegments).NotEmpty().WithMessage("Cancellation Vesting segment cannot be empty.");
-            RuleFor(x => x.VestingSegments).SetCollectionValidator(new CancellationSegmentValidator());
-            RuleFor(x => x.DeuCancellations).SetCollectionValidator(new DeuCancellationValidator());
+            RuleForEach(x => x.VestingSegments).SetValidator(new CancellationSegmentValidator());
+            RuleForEach(x => x.DeuCancellations).SetValidator(new DeuCancellationValidator());
             RuleFor(x => x).Must(CancellationOk).WithMessage("Total shares cancelled cannot be greater than the total shares issued.");
             RuleFor(x => x).Must(CancellationNoSharesOk).WithMessage("There are no shares to cancel.");
         }

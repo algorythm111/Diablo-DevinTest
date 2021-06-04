@@ -17,7 +17,12 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.Tests.DataGeneration;
 using Xunit;
+using IRecipient = EM.BusinessLogic.Documents.Recipients.IRecipient;
 
 namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 {
@@ -106,7 +111,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(4);
+            results.Errors.Count.Should().Be(5);
+            results.Errors.Should().Contain("'Id. Value' must be greater than '0'.");
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
@@ -153,7 +159,9 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(4);
+            results.Errors.Count.Should().Be(6);
+            results.Errors.Should().Contain("'Sign Order' must be greater than '0'.");
+            results.Errors.Should().Contain("'Id. Value' must be greater than '0'.");
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
@@ -236,7 +244,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(3);
+            results.Errors.Count.Should().Be(4);
+            results.Errors.Should().Contain("'Equity Holder Id' must be greater than '0'.");
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
@@ -277,6 +286,59 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             // Assert
             resultsCreate.Errors.Should().Contain("Package name can't be more than 100 characters.");
             resultsUpdate.Errors.Should().Contain("Package name can't be more than 100 characters.");
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        internal void Should_ValidateRecipientsOfDifferentTypes()
+        {
+            // Arrange 
+            int companyId = 3;
+            int packageId = 0;
+            
+            IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+            documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(new List<string>());
+            documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
+            documentManagementRepository.PlanLinksExists(companyId, packageId).Returns(true);
+            documentManagementRepository.GrantLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SecurityIssueLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SeedCapitialLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.GrantPackageCodeLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.SecurityLinksExists(companyId, packageId).Returns(false);
+            documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId).Returns(new List<LookupRecipientLinkQuery>());
+            documentManagementRepository.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId).Returns(new List<PackageLinkRecipientQuery<PlanQuery>>());
+
+            var package = new ExerciseAgreementPackage
+            {
+                Id = 0,
+                Name = "UnitTest " + Randomizer.RandomString(8),
+                CompanyId = companyId,
+                Recipients = new List<IRecipient>
+                {
+                    new CompanyContactRecipient { CompanyContactId = -1 },
+                    new EquityHolderRecipient { EquityHolderId = -1 },
+                    new DynamicRecipient
+                    {
+                        Links = new List<ILink>
+                        {
+                            new CompanyContactLink { CompanyContactId = -1 },
+                            new EquityHolderLink { EquityHolderId = -1 },
+                            new PlanLink { StockOptionPlanId = -1 }
+                        }
+                    }
+                }
+            };
+
+            // Act 
+            var exerciseAgreementPackageCreateValidator = new ExerciseAgreementPackageCreateValidator(documentManagementRepository);
+            var result = exerciseAgreementPackageCreateValidator.Validate(package);
+
+            // Assert
+            var errors = result.Errors.Select(e => (e.PropertyName, e.ErrorMessage)).ToArray();
+            errors.Should().Contain(("Recipients[0].CompanyContactId", "'Company Contact Id' must be greater than '0'."));
+            errors.Should().Contain(("Recipients[1].EquityHolderId", "'Equity Holder Id' must be greater than '0'."));
+            errors.Should().Contain(("Recipients[2].Links[1].EquityHolderId", "'Equity Holder Id' must be greater than '0'."));
+            errors.Should().Contain(("Recipients[2].Links[2].StockOptionPlanId", "'Stock Option Plan Id' must be greater than '0'."));
         }
 
         private static DocumentManagementService CreateUUT(

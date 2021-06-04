@@ -33,16 +33,16 @@ namespace EM.BusinessLogic.Plans.Validation
 
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
 
-            RuleFor(x => x.ReserveSharesParameters).SetCollectionValidator(new ReserveSharesParameterValidator());
-            RuleFor(x => x.ReserveShares).SetCollectionValidator(new ReserveSharesValidator());
-            RuleFor(x => x.GrantNamingRules).SetCollectionValidator(new GrantNamingRuleValidator());
-            RuleFor(x => x.PlanProvisions).SetCollectionValidator(new PlanProvisionValidator());
-            RuleFor(x => x.FairMarketValueDefinitions).SetCollectionValidator(new FairMarketValueDefinitionValidator());
-            RuleFor(x => x.RoundingRuleDefinitions).SetCollectionValidator(new RoundingRuleDefinitionValidator());
-            RuleFor(x => x.TaxPaymentConfigurations).SetCollectionValidator(new TaxPaymentConfigurationValidator());
-            RuleFor(x => x.DividendEquivalentConfigurations).SetCollectionValidator(new DividendEquivalentConfigurationValidator());
-            RuleFor(x => x.TerminationConfigurations).SetCollectionValidator(new AwardTerminationConfigurationValidator());
-            RuleFor(x => x.ExercisePaymentShareElections).SetCollectionValidator(new ExercisePaymentShareElectionConfigurationValidator());
+            RuleForEach(x => x.ReserveSharesParameters).SetValidator(new ReserveSharesParameterValidator());
+            RuleForEach(x => x.ReserveShares).SetValidator(new ReserveSharesValidator());
+            RuleForEach(x => x.GrantNamingRules).SetValidator(new GrantNamingRuleValidator());
+            RuleForEach(x => x.PlanProvisions).SetValidator(new PlanProvisionValidator());
+            RuleForEach(x => x.FairMarketValueDefinitions).SetValidator(new FairMarketValueDefinitionValidator());
+            RuleForEach(x => x.RoundingRuleDefinitions).SetValidator(new RoundingRuleDefinitionValidator());
+            RuleForEach(x => x.TaxPaymentConfigurations).SetValidator(new TaxPaymentConfigurationValidator());
+            RuleForEach(x => x.DividendEquivalentConfigurations).SetValidator(new DividendEquivalentConfigurationValidator());
+            RuleForEach(x => x.TerminationConfigurations).SetValidator(new AwardTerminationConfigurationValidator());
+            RuleForEach(x => x.ExercisePaymentShareElections).SetValidator(new ExercisePaymentShareElectionConfigurationValidator());
 
             // duplicate checks
             var rsComparer = new ReserveShareComparer();

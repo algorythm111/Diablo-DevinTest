@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.CycleNumber).GreaterThan(0);
             RuleFor(x => x.Time).GreaterThan(0);
             RuleFor(x => x.Unit).NotEmpty();
-            RuleFor(x => x.PerformanceMetricSegments).SetCollectionValidator(new PerformanceMetricSegmentValidator());
+            RuleForEach(x => x.PerformanceMetricSegments).SetValidator(new PerformanceMetricSegmentValidator());
         }
 
         [Trace]

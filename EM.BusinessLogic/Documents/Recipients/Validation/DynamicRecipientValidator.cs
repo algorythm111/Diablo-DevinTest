@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Links.Validation;
+using FluentValidation;
 
 namespace EM.BusinessLogic.Documents.Recipients.Validation
 {
@@ -8,17 +9,19 @@ namespace EM.BusinessLogic.Documents.Recipients.Validation
     {
         public DynamicRecipientValidator()
         {
-            RuleForEach(x => x.Links).SetValidator(new PolymorphicValidator<ILink>()
-                .Add(new EquityHolderLinkValidator())
-                .Add(new ExerciseLinkValidator())
-                .Add(new GrantPackageCodeLinkValidator())
-                .Add(new PlanLinkValidator())
-                .Add(new RsAwardLinkValidator())
-                .Add(new RsEventLinkValidator())
-                .Add(new SecurityIssueLinkValidator())
-                .Add(new SecurityLinkValidator())
-                .Add(new SeedCapitalIssueLinkValidator())
-                .Add(new StockOptionLinkValidator()));
+            RuleForEach(x => x.Links).SetInheritanceValidator(v =>
+            {
+                v.Add(new EquityHolderLinkValidator());
+                v.Add(new ExerciseLinkValidator());
+                v.Add(new GrantPackageCodeLinkValidator());
+                v.Add(new PlanLinkValidator());
+                v.Add(new RsAwardLinkValidator());
+                v.Add(new RsEventLinkValidator());
+                v.Add(new SecurityIssueLinkValidator());
+                v.Add(new SecurityLinkValidator());
+                v.Add(new SeedCapitalIssueLinkValidator());
+                v.Add(new StockOptionLinkValidator());
+            });
         }
     }
 }

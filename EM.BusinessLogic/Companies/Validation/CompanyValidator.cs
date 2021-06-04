@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.SecondaryContactInfo).SetValidator(new ContactInfoValidator());
             RuleFor(x => x.FtpProfile).SetValidator(new FtpProfileValidator());
             RuleFor(x => x.ExecutiveCompDisclosureInfo).SetValidator(new ExecutiveCompDisclosureInfoValidator());
-            RuleFor(x => x.CompanyBrokers).SetCollectionValidator(new CompanyBrokerSettingsValidator());
+            RuleForEach(x => x.CompanyBrokers).SetValidator(new CompanyBrokerSettingsValidator());
             RuleFor(x => x.FixSettings).SetValidator(new FixSettingsValidator());
             RuleFor(x => x.FixExerciseSettings).SetValidator(new FixExerciseSettingsValidator());
             RuleFor(x => x.ParticipantPortalConfiguration).SetValidator(x => new ParticipantPortalConfigurationValidator(repo, x.Id));
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.GrantLabelInfo).SetValidator(new LabelInfoValidator());
             RuleFor(x => x.CUSIP.Length).InclusiveBetween(0, 9).When(x => !string.IsNullOrEmpty(x.CUSIP)).WithMessage("CUSIP cannot be more than 9 characters long.");
 
-            //RuleFor(x => x.TerminationConfigurations).SetCollectionValidator(new TerminationConfigurationValidator());
+            //RuleForEach(x => x.TerminationConfigurations).SetValidator(new TerminationConfigurationValidator());
 
         }
     }

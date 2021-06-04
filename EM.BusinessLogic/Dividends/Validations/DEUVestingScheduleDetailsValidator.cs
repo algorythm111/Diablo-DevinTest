@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Dividends.Validations
             RuleFor(x => x.IsScheduleEditable).NotNull();
             RuleFor(x => x.DEVestMethod).NotNull();
             RuleFor(x => x.VestingScheduleAsOfDates).NotNull();
-            RuleFor(x => x.DEVestingSegments).SetCollectionValidator(new DEVestingSegmentValidator());
+            RuleForEach(x => x.DEVestingSegments).SetValidator(new DEVestingSegmentValidator());
             RuleFor(x => x.DivEquivId).NotNull();
             RuleFor(x => x.SelectedAsOfDate).NotNull();
             RuleFor(x => x).Must(x => HasTaxEventBeenProcessed(repo, x))
