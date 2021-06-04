@@ -1077,26 +1077,27 @@ namespace EM.Entities.Repositories
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
-                        string fileReportCode = "";
-                        string fileJobNo = "";
                         ///I think this part we can porting to BatchReportQueueEntry
+                        string pdfFileName = "";
+                        string csvFileName = "";
                         string txtFileName = "";
                         string xlsxFileName = "";
                         string htmlFileName = "";
+                        string ccsvFileName = "";
                         ///
 
                         //Check for files only if the job is complete... no point in bothering if the job isn't
-                        batchEntry.PdfFileName =
+                        pdfFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'PDF','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
-                        batchEntry.CsvFileName =
+                        csvFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
-                        batchEntry.CcsvFileName =
+                        ccsvFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
                                     parameters)
@@ -1117,64 +1118,49 @@ namespace EM.Entities.Repositories
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName  + txtFileName + xlsxFileName + htmlFileName + batchEntry.CcsvFileName;
+                        fileStart = pdfFileName + csvFileName  + txtFileName + xlsxFileName + htmlFileName + ccsvFileName;
 
                         if (fileStart != "")
                         {
                             fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
-                            fileReportCode = fileStart.Substring(0, fileStart.IndexOf("_"));
-                            fileJobNo = fileStart.Substring(fileStart.IndexOf("_") + 1);
                         }
-
-                        //if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
-                        //{
-                        //    fileStart = batchEntry.PdfFileName.Substring(0, batchEntry.PdfFileName.IndexOf("."));
-                        //}
-                        //else if (batchEntry.CsvFileName != null && (batchEntry.CsvFileName.Trim() != ""))
-                        //{
-                        //    fileStart = batchEntry.CsvFileName.Substring(0, batchEntry.CsvFileName.IndexOf("."));
-                        //}
 
                         if (fileStart != "")
                         {
 
-                            batchFiles = allFiles.Where(x => x.Contains(fileReportCode.ToUpper()) && x.Contains(fileJobNo)).Select(x => x.ToUpper()).ToArray();
+                            batchFiles = allFiles.Where(
+                                x => 
+                                   // x.Contains(fileStart.ToUpper()) || 
+                                     (pdfFileName != null && x.Contains(pdfFileName.ToUpper()))
+                                     || (csvFileName != null && x.Contains(csvFileName.ToUpper()))
+                                     || (ccsvFileName != null && x.Contains(ccsvFileName.ToUpper()))
+                                     || (txtFileName != null && x.Contains(txtFileName.ToUpper()))
+                                     || (xlsxFileName != null && x.Contains(xlsxFileName.ToUpper()))
+                                     || (htmlFileName != null && x.Contains(htmlFileName.ToUpper()))
+                                ).Select(x => x.ToUpper()).ToArray();
 
                             foreach (var file in batchFiles)
                             {
-                                if (batchEntry.PdfFileName != null && file.Contains(batchEntry.PdfFileName.ToUpper()))
-                                    batchEntry.PDFExists = true;
 
-                                if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
-                                    batchEntry.CSVExists = true;
+                                if (pdfFileName != null && file.Contains(pdfFileName.ToUpper()))
+                                    batchEntry.PDFExists = pdfFileName != null && file.Contains(pdfFileName.ToUpper());
 
-                                if (batchEntry.CcsvFileName != null && file.Contains(batchEntry.CcsvFileName.ToUpper()))
-                                    batchEntry.CCSVExists = true;
+                                if (csvFileName != null && file.Contains(csvFileName.ToUpper()))
+                                    batchEntry.CSVExists = csvFileName != null && file.Contains(csvFileName.ToUpper());
+
+                                if (ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper()))
+                                    batchEntry.CCSVExists = ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper());
 
                                 if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
-                                    batchEntry.HTMLExists = true;
+                                    batchEntry.HTMLExists = htmlFileName != null && file.Contains(htmlFileName.ToUpper());
 
                                 if (txtFileName != null && file.Contains(txtFileName.ToUpper()))
-                                    batchEntry.TXTExists = true;
+                                    batchEntry.TXTExists = txtFileName != null && file.Contains(txtFileName.ToUpper());
 
                                 if (xlsxFileName != null && file.Contains(xlsxFileName.ToUpper()))
-                                    batchEntry.XLSExists = true;
+                                    batchEntry.XLSExists = xlsxFileName != null && file.Contains(xlsxFileName.ToUpper());
                             }
 
-                            //foreach (var file in batchFiles)
-                            //{
-
-                            //    if (batchEntry.PdfFileName != null && file.Contains(batchEntry.PdfFileName.ToUpper()))
-                            //    {
-                            //        batchEntry.PDFExists = true;
-                            //    }
-
-                            //    if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
-                            //    {
-                            //        batchEntry.CSVExists = true;
-                            //    }
-
-                            //}
                         }
                     }
 
