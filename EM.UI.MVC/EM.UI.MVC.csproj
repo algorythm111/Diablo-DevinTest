@@ -422,7 +422,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
-    <TypeScriptCompile Include="Areas\Globals\tinymce-temp.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.apf.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.settingsPerfSettings.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.ts" />
