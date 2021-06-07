@@ -1763,6 +1763,9 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.gatewaySvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\global.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.ctrl.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.svc.gateway.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.svc.search.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
@@ -1908,8 +1911,6 @@
     <Content Include="Scripts\Angular\modules\account\account.ctrl.changePassword.js" />
     <Content Include="Scripts\Angular\modules\header\nav.changePassword.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.changePassword.html" />
-    <Content Include="Scripts\Angular\modules\header\nav.svc.gateway.js" />
-    <Content Include="Scripts\Angular\modules\header\nav.svc.search.js" />
     <Content Include="Scripts\Angular\modules\tour\tour.ctrl.main.js" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.announcement.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.batchReports.ts" />
@@ -3058,7 +3059,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
     <Content Include="Scripts\Angular\modules\account\account.svc.profileGateway.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
-    <Content Include="Scripts\Angular\modules\header\nav.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.module.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
