@@ -1193,12 +1193,12 @@ namespace EM.Entities.Repositories
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
             var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             if (outcomeScenario.ReportFilterItems.Count() > 0)
-                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
+                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), Convert.ToChar(includeProfitInterestUnits), this);
             else
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
-                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, this);
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, Convert.ToChar(includeProfitInterestUnits), this);
             }
         }
 
@@ -1457,14 +1457,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId)
         {
-            var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, this);
+            var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, 'C', this);
             return osCalc;
         }
 
         [Transaction]
         public OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate)
         {
-            var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, this);
+            var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, 'C', this);
             return osCalc;
         }
 
@@ -1477,7 +1477,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport)
+        public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport, char includePIUFilterValue)
         {
             DataSet resultset = new DataSet();
             using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
@@ -1547,6 +1547,7 @@ namespace EM.Entities.Repositories
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p56 = new OracleParameter("in_scenarioId", scenarioId == null? 0 : scenarioId);
                 var p57 = new OracleParameter("in_exitDateForReport", exitDateForReport);
+                var p58 = new OracleParameter("in_PIUInclusionForReport", includePIUFilterValue == '\0' ? 'Y' : includePIUFilterValue);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
@@ -1605,6 +1606,7 @@ namespace EM.Entities.Repositories
                 command.Parameters.Add(p55);
                 command.Parameters.Add(p56);
                 command.Parameters.Add(p57);
+                command.Parameters.Add(p58);
 
                 try
                 {
