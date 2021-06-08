@@ -2638,7 +2638,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
                         {
 							nop = s.tl.VestedUnits.Value - s.tl.UnitsExercised.Value + s.tl.UnvestedUnits.Value * vap;
 							//For cash settled awards,  unvested units should include the units exercised when accelerating
-							if (s.tl.AwardType.In("CRSU", "CPSU"))
+							if (s.tl.AwardType.In("CRSU", "CPSU","PIUCash"))
 							{
 								nop = s.tl.VestedUnits.Value + (s.tl.UnvestedUnits.Value - s.tl.UnitsExercised.Value) * vap;
 							}
