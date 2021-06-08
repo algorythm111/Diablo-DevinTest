@@ -893,8 +893,10 @@ namespace EM.Services.Controllers
             dto.HasMultipleCompanies = companies.Count > 1;
 #if DEBUG
             dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
+            dto.Section16PortalUrl = "https://localhost:44334/section16/account/SignInWithEmToken";
 #else
             dto.InvestorViewUrl = "/investor/account/SignInWithEmToken";
+            dto.Section16PortalUrl = "/section16/account/SignInWithEmToken";
 #endif
             _logger.LogDebug("Returning UI results");
             return Request.CreateResponseMessage(dto);
