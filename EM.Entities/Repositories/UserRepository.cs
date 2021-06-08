@@ -245,6 +245,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public bool HasSection16Role(int userId)
+        {
+            return context.BS__EMS_USER_ROLES.Any(x => x.USERID == userId 
+                && (x.ROLEID == (int)RoleEnum.Section_16_Filer || x.ROLEID == (int)RoleEnum.Section_16_Setup));
+        }
+
+        [Transaction]
         public int GetRoleCount(int userId)
         {
             //var companyRolesCount = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Distinct().Count();
