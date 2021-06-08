@@ -105,7 +105,7 @@
         vm.pickSearchResult = function ($item) {
             $window.location.hash = '';
             $window.location.search = '';
-            $window.location.href = $window.location.origin + $item.destUrl.startsWith('/') ? $item.destUrl : '/' + $item.destUrl;
+            $window.location.href = $window.location.origin + ($item.destUrl.startsWith('/') ? $item.destUrl : '/' + $item.destUrl);
         };
 
         vm.clearSearchText = function () {
