@@ -143,6 +143,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		private Dictionary<TableNames, bool> _pulledData;
 		const string ProcedureDependencyMap = "ProcedureDependencyMap";
         public DateTime exitDateForReport { get; set; }
+        public char includePIUFilterValue { get; set; }
         public int? scenarioIdForReport { get; set; }
         private static string GetNumbers(string input)
         {
@@ -249,7 +250,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				}
 
 				//	Get the data
-				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter, scenarioIdForReport, exitDateForReport);				
+				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter, scenarioIdForReport, exitDateForReport, includePIUFilterValue);				
 
 				//	Get each table
 				if (System.Diagnostics.Debugger.IsAttached)

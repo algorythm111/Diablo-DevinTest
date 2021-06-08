@@ -73,11 +73,11 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		[Trace]
 		private AllClientData SetClientData(int clientId, AllClientData clientData)
-		{
-			//if (clientData == null)
-			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);
+		{			
+			char piuFilterValue = clientData.includePIUFilterValue;
 			if (clientData.ScenarioId == null && clientData.exitDateForReport == DateTime.MinValue)
 				clientData = new AllClientData(clientId, clientData.capControlsRepository);
+			clientData.includePIUFilterValue = piuFilterValue;
 			clientData.PullData(this.GetType());
 			return clientData;
 		}

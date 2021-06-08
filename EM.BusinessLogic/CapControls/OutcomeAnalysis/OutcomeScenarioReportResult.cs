@@ -130,19 +130,20 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
         public OutcomeScenarioReportResult() { }
 
-        public OutcomeScenarioReportResult(int companyId, int scenarioId, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, int scenarioId, char piuFilterValue, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
             var clientData = new AllClientData(companyId,capControlsRep);
             clientData.scenarioIdForReport = scenarioId;
+            clientData.includePIUFilterValue = piuFilterValue;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
         }
 
-        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, char piuFilterValue, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             //ScenarioId = scenarioId;
@@ -152,7 +153,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             calcEngine.Scenario.CloseDate = exitDate;
             calcEngine.Scenario.EnterpriseValue = enterpriseValue;
             clientData.scenarioIdForReport = 0;
-            clientData.exitDateForReport = exitDate;            
+            clientData.exitDateForReport = exitDate;
+            clientData.includePIUFilterValue = piuFilterValue;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
