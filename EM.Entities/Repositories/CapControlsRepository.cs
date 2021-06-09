@@ -1193,12 +1193,12 @@ namespace EM.Entities.Repositories
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
             var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             if (outcomeScenario.ReportFilterItems.Count() > 0)
-                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), Convert.ToChar(includeProfitInterestUnits), this);
+                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), includeProfitInterestUnits == null ? 'Y': Convert.ToChar(includeProfitInterestUnits), this);
             else
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
-                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, Convert.ToChar(includeProfitInterestUnits), this);
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, includeProfitInterestUnits == null ? 'Y' : Convert.ToChar(includeProfitInterestUnits), this);
             }
         }
 
