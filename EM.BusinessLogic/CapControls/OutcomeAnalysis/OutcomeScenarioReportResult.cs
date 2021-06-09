@@ -135,7 +135,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             CompanyId = companyId;
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
-            var clientData = new AllClientData(companyId,capControlsRep);
+            var clientData = new AllClientData(companyId, capControlsRep);
             clientData.scenarioIdForReport = scenarioId;
             clientData.includePIUFilterValue = piuFilterValue;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
@@ -146,14 +146,13 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, char piuFilterValue, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
-            //ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, -99, capControlsRep);
             var clientData = new AllClientData(companyId, capControlsRep);
+            clientData.exitDateForReport = exitDate;
+            clientData.scenarioIdForReport = 0;
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
             calcEngine.Scenario.EnterpriseValue = enterpriseValue;
-            clientData.scenarioIdForReport = 0;
-            clientData.exitDateForReport = exitDate;
             clientData.includePIUFilterValue = piuFilterValue;
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
