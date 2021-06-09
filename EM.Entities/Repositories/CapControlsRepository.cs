@@ -1547,7 +1547,7 @@ namespace EM.Entities.Repositories
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p56 = new OracleParameter("in_scenarioId", scenarioId == null? 0 : scenarioId);
                 var p57 = new OracleParameter("in_exitDateForReport", exitDateForReport);
-                var p58 = new OracleParameter("in_PIUInclusionForReport", includePIUFilterValue == '\0' ? 'Y' : includePIUFilterValue);
+                var p58 = new OracleParameter("in_PIUInclusionForReport", includePIUFilterValue == '\0' ? 'A' : includePIUFilterValue);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
