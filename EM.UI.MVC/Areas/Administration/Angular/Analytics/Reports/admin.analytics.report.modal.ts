@@ -53,6 +53,15 @@ namespace admin.analytics {
             let self = this;
             this.setReportDefaults();
             this.reportService.runStandardReport(self.data.isInteractive).then((response) => {
+                if (response.errors.indexOf('Cap Control Configuration Error') !== -1) {
+                    this.uiAlertsService.clearAlerts();
+                    var alert = {} as any;
+                    alert.type = 'danger';
+                    alert.message = 'Missing Rights information at the security and/or plan level. Please review settings under Settings > Securities or Settings > Plans and run the report again.';
+                    this.uiAlertsService.addNewAlert(alert);
+                    return;
+                }
+
                 if (response.headers !== undefined &&
                     response.headers['content-type'] === 'application/octet-stream') {
                     var headers = response.headers;
