@@ -513,11 +513,30 @@ namespace EM.Services.Controllers
         {
             var starttime = DateTime.Now;
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-            var runReport =
-                _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
-                    SessionVars.CompanyID, ReportType.Standard, bo, "html");
+            var response = new HttpResponseMessage();
+            ISaveResult runReport = new SaveResult();
 
-            var response = Request.CreateResponse(runReport);
+            try
+            { 
+                runReport =
+                    _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                        SessionVars.CompanyID, ReportType.Standard, bo, "html");
+            }
+            catch
+            {
+                if (filterGraph.ReportCode == "Break_Point_Analyzer"
+                    || filterGraph.ReportCode == "Outcome_Scenarios"
+                    || filterGraph.ReportCode == "Personal_Outcome_Analysis"
+                    || filterGraph.ReportCode == "PIU_EXIT_TABLE_DETAIL"
+                    || filterGraph.ReportCode == "PIU_EXIT_TABLE_SUMMARY"
+                    ) 
+                { 
+                    runReport.Errors.Add("Cap Control Configuration Error");
+                }
+            }
+
+            response = Request.CreateResponse(runReport);
+
             return response;
         }
 

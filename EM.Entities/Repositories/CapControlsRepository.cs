@@ -1095,14 +1095,16 @@ namespace EM.Entities.Repositories
 
                 if (headertext.Contains("Common_"))
                 {
-                    int c = headerKey.Where(x => x.Key == headertext.Replace("Common_", "Common")).Count();
+                    string newheadertext = headertext.Replace("Common_", "Common");
+                    int c = headerKey.Where(x => x.Key == newheadertext || x.Key.StartsWith(newheadertext + " (")).Count();
                     headerKey.Add(headertext.Replace("Common_", "Common") + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Common");
                 }
                 else if (headertext.Contains("Preferred_"))
                 {
-                    int c = headerKey.Where(x => x.Key == headertext.Replace("Preferred_", "Preferred")).Count();
+                    string newheadertext = headertext.Replace("Preferred_", "Preferred");
+                    int c = headerKey.Where(x => x.Key == newheadertext || x.Key.StartsWith(newheadertext + " (")).Count();
 
-                    headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Preferred");
+                    headerKey.Add(newheadertext + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Preferred");
                 }
                 else if (headertext.Contains("OwnershipAtTrigger_"))
                     headerKey.Add(headertext.Replace("OwnershipAtTrigger_ VestTrigger_", "Ownership At "), "OwnershipAtTrigger");
