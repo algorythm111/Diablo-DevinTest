@@ -108,6 +108,26 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Searches for analytics reports. Returns a list of matching analytics report codes.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("analyticsreports")]
+        [SkipURLCheck]
+        [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage SearchAnalyticsReports(string searchText, [FromUri]string filters = "")
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            var results = _searchRepo.SearchReports(SessionVars.CompanyID, searchText, deserializedFilters, SessionVars.RoleID, SessionVars.UserID, true);
+            var response = Request.CreateResponseMessage(results);
+            return response;
+        }
+
 
         /// <summary>
         /// Searches for grants

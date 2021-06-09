@@ -199,7 +199,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId)
+        public List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId, bool capAnalyticsRelativeFlag = false)
         {
             //update the object below when userid level control is implemented for ems_report_company
             var cmpRolePredicate = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId 
@@ -212,7 +212,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(filterPredicate);
             predicate = predicate.And(x => cmpRolePredicate.Contains(x.REPORTCODE));
             predicate = predicate.And(x => x.ISDELETED == "N");
-            predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
+            predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == (capAnalyticsRelativeFlag ? "Y" : "N"));
 
             //Check and block Financial Reports, if necessary
             var companyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();

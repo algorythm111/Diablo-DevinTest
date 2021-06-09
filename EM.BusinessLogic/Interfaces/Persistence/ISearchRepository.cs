@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SearchResult> SearchRestrictedAwards(int companyId, string searchText, Dictionary<string, List<string>> filters);
         List<SearchResult> SearchOptions(int companyId, string searchText, Dictionary<string, List<string>> filters);
         List<SearchResult> SearchEquityholders(int companyId, string searchText, Dictionary<string, List<string>> filters);
-        List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId);
+        List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId, bool capAnalyticsRelativeFlag = false);
 
         List<SearchResult> SearchGrants(int companyID, string searchText);
         //List<SearchResult> SearchGrants(int companyID, string searchText, Dictionary<string, List<string>> filters);
