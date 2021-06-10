@@ -202,10 +202,6 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		{
 			PullData(null, tables.ToList());
 		}
-		public void PullData(ProcedureNames[] procedures, TableNames[] tables)
-		{
-			PullData(procedures.ToList(), tables.ToList());
-		}
 		public void PullData(Type classType)
 		{
 			PullData(null, _mapping.GetTablesNeeded(classType));

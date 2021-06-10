@@ -38,7 +38,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				OptionGrantTypeID = (byte?)null,
 				ExercisedType = (byte?)null,
 				CostBasis = (decimal?)null,
-				LegalName = (string)null
+				LegalName = (string)null,
+				VestTriggerMultiple = (decimal?)null,
 			}).ToList();
 
 			//	Get certificate issue for equity
@@ -52,7 +53,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					OptionGrantTypeID = (byte?)null,
 					ExercisedType = (byte?)null,
 					CostBasis = ci.CostBasis,
-					LegalName = ci.LegalName
+					LegalName = ci.LegalName,
+					VestTriggerMultiple = (decimal?)0,
 				}));
 
 			var exerciseTransferLedger = new List<tempExerciseTransferLedger>();
@@ -76,7 +78,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						gi.OptionGrantTypeID,
 						ExercisedType = (byte?)null,
 						CostBasis = (decimal?)null,
-						LegalName = (string)null
+						LegalName = (string)null,
+						gi.VestTriggerMultiple
 					}));
 			}
 
@@ -142,7 +145,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						OptionGrantTypeID = (byte?)null,
 						sar.ExercisedType,
 						CostBasis = (decimal?)null,
-						LegalName = (string)null
+						LegalName = (string)null,
+						VestTriggerMultiple = (decimal?)null
 					}));
 
 			}
@@ -573,7 +577,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						IssueName = j.gi.LegalName,
 						IsLeadInvestor = j.si.IsLeadInvestor ? "Yes" : "No",
 						AwardType = j.si.AwardType,
-						IsAPFApplied = j.si.IsAPFApplied
+						IsAPFApplied = j.si.IsAPFApplied,
+						VestTriggerMultiple = j.gi.VestTriggerMultiple
 					};
 					//	Lefts: c, ca, ce, etl, ogt, s, sis, siss, vu
 				})
@@ -646,6 +651,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string IsLeadInvestor { get; set; } // 58
 		public string AwardType { get; set; }
         public bool? IsAPFApplied { get; set; }
+		public decimal? VestTriggerMultiple { get; set; }
 
         [Transaction]
 		public override string ToString()
@@ -663,7 +669,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				SeriesExerciseType, (byte?)GrantExerciseType, ClientProvidedID, ConvertsIntoSeriesName, ConvertsIntoSeriesID, ConvertsIntoSeriesGUID,
 				VestAccelerationVaries, VestAccelerationPercent, HasOwnershipChain, (byte)NotCancelCode, PlanTerminationDate, AllowExerciseBeforeVested,
 				OptionGrantTypeID, OptionGrantTypeDesc, HasSchedule, TotalAtt, UnitsIssuedPercent, CostBasis, PaperValue, VestedUnitsPercent,
-				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType, IsAPFApplied);
+				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType, IsAPFApplied, VestTriggerMultiple);
 		}
 	}
 

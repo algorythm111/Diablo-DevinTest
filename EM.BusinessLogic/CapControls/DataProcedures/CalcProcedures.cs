@@ -295,7 +295,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					val = vestStartDate;
 				else if (vestStartDate.HasValue && endMonth.HasValue)
 					val = vestStartDate.Value.AddMonths(endMonth.Value).AddDays(dayOfMonth ?? 0);
-				return val;				
+				return val;
 			};
 			#endregion
 
@@ -312,7 +312,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					(isInstantlyVesting.IsTrue() && startMonth == 0 && endMonth == 0) ||
 					(vestStartDate.AddMonths(endMonth).AddDays(dayOfMonth ?? 0) <= theCalcDate && (startMonth != 0 || startMonth == null || dayOfMonth.HasValue) && (endMonth != 0 || endMonth == null || dayOfMonth.HasValue)))
 					val = unitsVested;
-				return val;				
+				return val;
 			};
 			#endregion
 
@@ -391,8 +391,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					.Select(d => new VestedUnitsIssueLevel()
 					{
 						AffiliateID = d.Key.AffiliateID,
-						IssueID = d.Key.IssueID,						
-						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)						
+						IssueID = d.Key.IssueID,
+						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)
 					})
 					.ToList();
 				_vestedUnitsIssueCache.SetCache(issueID, affiliateID, calcDate, scenarioID, terminationDate, data);
@@ -2186,7 +2186,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						etl => etl.issueID,
 						(j4, etl) => new { j4.si, j4.siid, j4.ss, j4.w, j4.vu, etl })
 					.Where(
-						w1 => w1.siid.StartDate <= theCalcDate && 
+						w1 => w1.siid.StartDate <= theCalcDate &&
 							ClientData.v_cc_security_series_with_proposedData
 								.Where(w2 => ((SecurityIssueTypes)w2.SecurityIssueTypeID).In(SecurityIssueTypes.PreferredStock, SecurityIssueTypes.PreferredUnits) &&
 										w2.SecuritySeriesID == w1.w.ConvertsIntoSeriesID).Any())
@@ -2205,11 +2205,11 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							}
 							return new
 							{
-                                s.si.IssueID,
+								s.si.IssueID,
 								s.si.SecuritySeriesID,
 								affiliateID = s.si.AffiliateID,
 								NumberOfConvertWarrants = numW,
-								SeriesIssuestatusID = s.siid.SeriesIssueStatusID, 
+								SeriesIssuestatusID = s.siid.SeriesIssueStatusID,
 								s.si.OriginalIssueDate,
 								s.w.ConvertsIntoSeriesID,
 								exercisePrice = s.w.ExercisePrice
@@ -2635,10 +2635,10 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID) == SecurityIssueTypes.StockAppreciationRight)
 							nop = 0;
 						else if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID).In(SecurityIssueTypes.OptionPlan, SecurityIssueTypes.Warrant))
-                        {
+						{
 							nop = s.tl.VestedUnits.Value - s.tl.UnitsExercised.Value + s.tl.UnvestedUnits.Value * vap;
 							//For cash settled awards,  unvested units should include the units exercised when accelerating
-							if (s.tl.AwardType.In("CRSU", "CPSU","PIUCash"))
+							if (s.tl.AwardType.In("CRSU", "CPSU", "PIUCash"))
 							{
 								nop = s.tl.VestedUnits.Value + (s.tl.UnvestedUnits.Value - s.tl.UnitsExercised.Value) * vap;
 							}
@@ -2694,7 +2694,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							UnitsIssued = s.tl.UnitsIssued,
 							ClientProvidedID = s.tl.ClientProvidedID,
 							ExPrevious = s.tl.UnitsExercised,
-							IsAPFApplied = (s.tl.IsAPFApplied == null) ? false : s.tl.IsAPFApplied
+							IsAPFApplied = (s.tl.IsAPFApplied == null) ? false : s.tl.IsAPFApplied,
+							AwardType = s.tl.AwardType,
+							VestTriggerMultiple = s.tl.VestTriggerMultiple
 						};
 					}
 				).ToList();
