@@ -27,9 +27,18 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CapControlsRepository>();
         private int _commandTimeout;
+        private ReportScenarioDetail reportScenarioDetail = new ReportScenarioDetail();
 
         private Dictionary<string, Func<int, IList<ReportFilter>, object>> reportExecutors = new Dictionary<string, Func<int, IList<ReportFilter>, object>>();
         public const string ReturnValueParameterName = "@returnValue";
+
+        private class ReportScenarioDetail
+        {
+            public DateTime exitDateForReport { get; set; }
+            public string includePIUFilterValue { get; set; }
+            public int scenarioIdForReport { get; set; }
+        }
+
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
         {
             RegisterReportExecutors();
@@ -1195,11 +1204,18 @@ namespace EM.Entities.Repositories
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
             var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             if (outcomeScenario.ReportFilterItems.Count() > 0)
-                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), includeProfitInterestUnits == null ? 'Y': Convert.ToChar(includeProfitInterestUnits), this);
+            {
+                reportScenarioDetail.scenarioIdForReport = Int32.Parse(outcomeScenario.ReportFilterItems[0].Value);
+
+                return new OutcomeScenarioReportResult(companyId,
+                    Int32.Parse(outcomeScenario.ReportFilterItems[0].Value),
+                    includeProfitInterestUnits == null ? 'Y' : Convert.ToChar(includeProfitInterestUnits), this);
+            }
             else
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
+                reportScenarioDetail.exitDateForReport = DateTimeOffset.Parse(exitDate).UtcDateTime;
                 return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, includeProfitInterestUnits == null ? 'Y' : Convert.ToChar(includeProfitInterestUnits), this);
             }
         }
@@ -1548,7 +1564,7 @@ namespace EM.Entities.Repositories
                 var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p56 = new OracleParameter("in_scenarioId", scenarioId == null? 0 : scenarioId);
-                var p57 = new OracleParameter("in_exitDateForReport", exitDateForReport);
+                var p57 = new OracleParameter("in_exitDateForReport", reportScenarioDetail.exitDateForReport < exitDateForReport? exitDateForReport : reportScenarioDetail.exitDateForReport);
                 var p58 = new OracleParameter("in_PIUInclusionForReport", includePIUFilterValue == '\0' ? 'A' : includePIUFilterValue);
 
                 command.Parameters.Add(p1);
