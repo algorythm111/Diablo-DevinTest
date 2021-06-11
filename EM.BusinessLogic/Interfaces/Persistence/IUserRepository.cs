@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Company GetProxyCompanyBySUID(string suid);
         EquityHolder GetProxyEquityHolderBySUID(string suid);
         ICollection<Role> GetAvailableRoles(int userId);
+        ICollection<Role> GetAvailableRolesForSignIn(int userId);
         ICollection<Role> GetAvailableRolesByLogin(string loginId);
         bool IsRoleAvailable(int userId, int roleId);
         int GetRoleCount(int userId);

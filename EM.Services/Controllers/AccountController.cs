@@ -405,7 +405,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetRoles()
         {
-            var roles = _userRepo.GetAvailableRoles(SessionVars.UserID);
+            var roles = _userRepo.GetAvailableRolesForSignIn(SessionVars.UserID);
             var cleanRoles = roles.Where(role => role.Validate().IsValid).ToList();
 
             var dtos = Mapper.Map<List<RoleDTO>>(cleanRoles);
