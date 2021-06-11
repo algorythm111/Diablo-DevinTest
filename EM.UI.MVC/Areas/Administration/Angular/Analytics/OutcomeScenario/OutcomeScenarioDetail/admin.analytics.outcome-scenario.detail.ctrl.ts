@@ -49,7 +49,7 @@
             {
                 displayName: 'Execute Outcome Scenario',
                 action: () => this.openExecuteOutcomeScenarioModal(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
                 hide: () => !this.scenarioId
             },
