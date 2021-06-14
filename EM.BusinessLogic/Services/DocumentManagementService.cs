@@ -628,7 +628,14 @@ namespace EM.BusinessLogic.Services
                 document.Id = null;
             }
 
-            return CreatePackageDetailDto(package, documents, recipientUpdated);
+            var packageDetailDto = CreatePackageDetailDto(package, documents, recipientUpdated);
+
+            foreach (var recipient in packageDetailDto.Recipients)
+            {
+                recipient.Id = null;
+            }
+
+            return packageDetailDto;
         }
 
         [Transaction]
