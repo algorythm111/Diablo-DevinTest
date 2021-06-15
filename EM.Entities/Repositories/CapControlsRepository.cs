@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
         private class ReportScenarioDetail
         {
             public DateTime exitDateForReport { get; set; }
-            public string includePIUFilterValue { get; set; }
+            public char includePIUFilterValue { get; set; }
             public int scenarioIdForReport { get; set; }
         }
 
@@ -630,10 +630,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate)
         {
-
+            
             BreakPointsParams bpp = new BreakPointsParams();
             bpp.ClientID = clientID;
             bpp.ExitDate = exitDate;
+
+            //New report parameters 
+            reportScenarioDetail.exitDateForReport = exitDate;
+            reportScenarioDetail.scenarioIdForReport = 0;
+            reportScenarioDetail.includePIUFilterValue = 'Y';
 
             BreakPointsData bpd = new BreakPointsData(bpp, true, false, this);
             List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
@@ -665,6 +670,10 @@ namespace EM.Entities.Repositories
             {
                 investorList = investor.Select(x => Int32.Parse(x)).ToList();
             }
+
+            //New report parameters 
+            reportScenarioDetail.scenarioIdForReport = scenarioId;
+            reportScenarioDetail.includePIUFilterValue = incProfitInterest.ToCharArray()[0];
 
             PersonalOutcomeParentParams ppo = new PersonalOutcomeParentParams();
 
@@ -1046,7 +1055,7 @@ namespace EM.Entities.Repositories
             if (reportExecutors.ContainsKey(reportCode))
             {
                 var reportData = reportExecutors[reportCode](companyId, filters);
-                reportJsonData = JsonConvert.SerializeObject(reportData);
+                    reportJsonData = JsonConvert.SerializeObject(reportData);
             }
             return reportJsonData;
         }
@@ -1497,6 +1506,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport, char includePIUFilterValue)
         {
+
+            if (reportScenarioDetail.exitDateForReport == DateTime.MinValue && scenarioId != null && scenarioId>0)
+            { 
+                var exitDate = context.Database.SqlQuery<DateTime>("select s.exitdate from ems_outcome_scenario s where s.scenarioid = :in_scenarioId", scenarioId).FirstOrDefault();
+                reportScenarioDetail.exitDateForReport = exitDate;
+                reportScenarioDetail.scenarioIdForReport = scenarioId.Value;
+            }
+
+
             DataSet resultset = new DataSet();
             using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
             using (var command = new OracleCommand())
@@ -1564,7 +1582,7 @@ namespace EM.Entities.Repositories
                 var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p56 = new OracleParameter("in_scenarioId", scenarioId == null? 0 : scenarioId);
-                var p57 = new OracleParameter("in_exitDateForReport", reportScenarioDetail.exitDateForReport < exitDateForReport? exitDateForReport : reportScenarioDetail.exitDateForReport);
+                var p57 = new OracleParameter("in_exitDateForReport", reportScenarioDetail.exitDateForReport);
                 var p58 = new OracleParameter("in_PIUInclusionForReport", includePIUFilterValue == '\0' ? 'A' : includePIUFilterValue);
 
                 command.Parameters.Add(p1);
@@ -1664,6 +1682,11 @@ namespace EM.Entities.Repositories
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
+
+            //New report parameters 
+            reportScenarioDetail.exitDateForReport = exitDate;
+            reportScenarioDetail.scenarioIdForReport = outcomeScenarioId;
+            reportScenarioDetail.includePIUFilterValue = 'Y';
 
             return GetWaterfallAnalysisReport(
                 companyId,
