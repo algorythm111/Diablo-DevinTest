@@ -80,6 +80,7 @@ namespace EM.DTO.CapControls
             public decimal ExerciseAmount { get; set; }
             public decimal Exercised { get; set; }
             public decimal ExerciseProceeds { get; set; }
+            public string VestTriggerMultiple { get; set; }
         }
 
         public class ProceedSARDTO
