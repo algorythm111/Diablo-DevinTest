@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public string SeriesId { get; set; }
         public List<SeriesData> SeriesData { get; set; }
         public bool IsAPFApplied { get; set; }
-
+        public bool IsVestTriggerMultipleOnAnyExercise { get; set; }
     }
 
     public class SeriesData

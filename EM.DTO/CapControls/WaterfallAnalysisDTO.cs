@@ -9,6 +9,7 @@ namespace EM.DTO.CapControls
         public List<SeriesDataDTO> SeriesData { get; set; }
         public decimal Liquidation { get; set; }
         public bool IsAPFApplied { get; set; }
+        public bool IsVestTriggerMultipleOnAnyExercise { get; set; }
     }
 
     public class SeriesDataDTO
