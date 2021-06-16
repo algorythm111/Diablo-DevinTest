@@ -655,7 +655,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y")
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "A")
         {
             List<int> investorList = new List<int>();
             if (investor != null && investor.Count > 0 && investor[0].ToLower() == "all")
@@ -1212,20 +1212,18 @@ namespace EM.Entities.Repositories
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
             var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
+            reportScenarioDetail.includePIUFilterValue = Convert.ToChar(includeProfitInterestUnits);
             if (outcomeScenario.ReportFilterItems.Count() > 0)
             {
-                reportScenarioDetail.scenarioIdForReport = Int32.Parse(outcomeScenario.ReportFilterItems[0].Value);
-
-                return new OutcomeScenarioReportResult(companyId,
-                    Int32.Parse(outcomeScenario.ReportFilterItems[0].Value),
-                    includeProfitInterestUnits == null ? 'Y' : Convert.ToChar(includeProfitInterestUnits), this);
+                reportScenarioDetail.scenarioIdForReport = Int32.Parse(outcomeScenario.ReportFilterItems[0].Value);                
+                return new OutcomeScenarioReportResult(companyId,Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
             }
             else
             {
                 var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
                 var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
                 reportScenarioDetail.exitDateForReport = DateTimeOffset.Parse(exitDate).UtcDateTime;
-                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, includeProfitInterestUnits == null ? 'Y' : Convert.ToChar(includeProfitInterestUnits), this);
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTimeOffset.Parse(exitDate).UtcDateTime, this);
             }
         }
 
@@ -1484,14 +1482,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId)
         {
-            var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, 'C', this);
+            var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, this);
             return osCalc;
         }
 
         [Transaction]
         public OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate)
         {
-            var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, 'C', this);
+            var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, this);
             return osCalc;
         }
 
@@ -1504,20 +1502,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport, char includePIUFilterValue)
+        public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport)
         {
 
             if (reportScenarioDetail.exitDateForReport == DateTime.MinValue && scenarioId != null && scenarioId>0)
             { 
                 var exitDate = context.Database.SqlQuery<DateTime>("select s.exitdate from ems_outcome_scenario s where s.scenarioid = :in_scenarioId", scenarioId).FirstOrDefault();
-                
                 reportScenarioDetail.exitDateForReport = exitDate;
                 reportScenarioDetail.scenarioIdForReport = scenarioId.Value;
             }
 
             DataSet resultset = new DataSet();
-
-            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
+            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))           
             {
                 dataCon.Open();
                 string sql = @"BEGIN
@@ -1709,14 +1705,14 @@ namespace EM.Entities.Repositories
             var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
 
             var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
-
+            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
             //New report parameters 
             reportScenarioDetail.exitDateForReport = exitDate;
             reportScenarioDetail.scenarioIdForReport = outcomeScenarioId;
-            reportScenarioDetail.includePIUFilterValue = 'Y';
+            reportScenarioDetail.includePIUFilterValue = Convert.ToChar(includeProfitInterestUnits);
 
             return GetWaterfallAnalysisReport(
                 companyId,

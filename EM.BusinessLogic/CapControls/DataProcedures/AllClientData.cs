@@ -246,7 +246,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				}
 
 				//	Get the data
-				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter, scenarioIdForReport, exitDateForReport, includePIUFilterValue);				
+				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter, scenarioIdForReport, exitDateForReport);				
 
 				//	Get each table
 				if (System.Diagnostics.Debugger.IsAttached)

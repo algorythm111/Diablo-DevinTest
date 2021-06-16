@@ -32,7 +32,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
         public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
-        public bool IsAPFAppliedOnAnyExercise { get; set; }        
+        public bool IsAPFAppliedOnAnyExercise { get; set; }
+        public bool IsVestTriggerMultipleOnAnyExercise { get; set; }
         public decimal PricePerCommonShare;
         private decimal conSharesIn = 0;
         private decimal sarPay = 0;
@@ -130,20 +131,19 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
         public OutcomeScenarioReportResult() { }
 
-        public OutcomeScenarioReportResult(int companyId, int scenarioId, char piuFilterValue, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, int scenarioId/*, char piuFilterValue*/, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
             var clientData = new AllClientData(companyId, capControlsRep);
-            clientData.scenarioIdForReport = scenarioId;
-            clientData.includePIUFilterValue = piuFilterValue;
+            clientData.scenarioIdForReport = scenarioId;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
         }
 
-        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, char piuFilterValue, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate/*, char piuFilterValue*/, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, -99, capControlsRep);
@@ -152,8 +152,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             clientData.scenarioIdForReport = 0;
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
-            calcEngine.Scenario.EnterpriseValue = enterpriseValue;
-            clientData.includePIUFilterValue = piuFilterValue;
+            calcEngine.Scenario.EnterpriseValue = enterpriseValue;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
@@ -165,8 +164,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PositiveAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Positive && x.Description != "Cap Table Debt").ToList();
             NegativeAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Negative && x.Description != "Cap Table Debt").ToList();
             TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositiveAdjustments;
-            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;
-            //GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
+            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;            
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
 
             if (!calcEngine.Liquidation)
@@ -449,8 +447,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
                     optionProceeds.ProceedsName = o.Price.ToString() + " Options" +
-                                                    (o.IsAPFApplied && o.Shares > 0 ? " *" : "");
-                                                    //+ (o.VestTriggerMultiple > 1? " ^": "");
+                                                    (o.IsAPFApplied && o.Shares > 0 ? " *" : "");                                                    
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -464,6 +461,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     if (!IsAPFAppliedOnAnyExercise && o.IsAPFApplied && o.Shares > 0) IsAPFAppliedOnAnyExercise = true;
                     if(o.GrantPriceVestTriggerMultiple.Count > 0)
                     {
+                        IsVestTriggerMultipleOnAnyExercise = true;
                         string vestTriggerDetail = "";
                         foreach (decimal key in o.GrantPriceVestTriggerMultiple.Keys)
                         {

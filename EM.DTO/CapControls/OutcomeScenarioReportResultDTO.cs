@@ -27,6 +27,7 @@ namespace EM.DTO.CapControls
         public List<CSATotalAmountAvailableToCommonDTO> CSATotalAmountAvailableToCommon;
         public decimal PricePerCommonShare;
         public bool IsAPFAppliedOnAnyExercise;
+        public bool IsVestTriggerMultipleOnAnyExercise;
 
         public class CarveOutAdjustmentDTO
         {
