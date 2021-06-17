@@ -1212,7 +1212,7 @@ namespace EM.Entities.Repositories
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
             var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id;
-            reportScenarioDetail.includePIUFilterValue = Convert.ToChar(includeProfitInterestUnits);
+            reportScenarioDetail.includePIUFilterValue = includeProfitInterestUnits == null ? 'A' : Convert.ToChar(includeProfitInterestUnits);
             if (outcomeScenario.ReportFilterItems.Count() > 0)
             {
                 reportScenarioDetail.scenarioIdForReport = Int32.Parse(outcomeScenario.ReportFilterItems[0].Value);                
@@ -1712,7 +1712,7 @@ namespace EM.Entities.Repositories
             //New report parameters 
             reportScenarioDetail.exitDateForReport = exitDate;
             reportScenarioDetail.scenarioIdForReport = outcomeScenarioId;
-            reportScenarioDetail.includePIUFilterValue = Convert.ToChar(includeProfitInterestUnits);
+            reportScenarioDetail.includePIUFilterValue = includeProfitInterestUnits == null ? 'A' : Convert.ToChar(includeProfitInterestUnits);
 
             return GetWaterfallAnalysisReport(
                 companyId,
