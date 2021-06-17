@@ -673,7 +673,7 @@ namespace EM.Entities.Repositories
 
             //New report parameters 
             reportScenarioDetail.scenarioIdForReport = scenarioId;
-            reportScenarioDetail.includePIUFilterValue = incProfitInterest.ToCharArray()[0];
+            reportScenarioDetail.includePIUFilterValue = string.IsNullOrEmpty(incProfitInterest) == true? 'A' : incProfitInterest.ToCharArray()[0];
 
             PersonalOutcomeParentParams ppo = new PersonalOutcomeParentParams();
 
