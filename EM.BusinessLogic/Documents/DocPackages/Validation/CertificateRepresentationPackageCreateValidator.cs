@@ -5,21 +5,29 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Securities;
 using FluentValidation;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
-    public class CertificateRepresentationPackageCreateValidator : PackageBaseValidator<CertificateRepresentationPackage>, ICertificateRepresentationPackageCreateValidator
+    public class CertificateRepresentationPackageCreateValidator
+        : PackageBaseValidator<CertificateRepresentationPackage>, ICertificateRepresentationPackageCreateValidator
     {
-        public CertificateRepresentationPackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
+        public CertificateRepresentationPackageCreateValidator(IDocumentManagementRepository documentManagementRepository)
+            : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
-            RuleFor(x => x.Documents).NotEmpty();
+
+            RuleFor(x => x.Documents)
+                .NotEmpty()
+                .When(x => x.EffectiveDate.HasValue)
+                .WithMessage("Certificate Representation Packages may not be activated without at least one document");
+
             RuleFor(x => x.Name)
                 .Must((x, name) => !documentManagementRepository.GetPackageNames(x.CompanyId).Any(y => y.Equals(name, System.StringComparison.OrdinalIgnoreCase)))
                 .WithMessage("Package name must be unique.");
+
             RuleFor(x => x)
                .Must(x => ValidateSecurity((int)x.CompanyId, x.Id, x.Recipients, documentManagementRepository))
                .WithMessage("Security Link(s) are attached to another Certificate Representation Package");

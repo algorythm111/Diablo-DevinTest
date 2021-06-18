@@ -26,7 +26,7 @@
             { 
                 displayName: 'NEW CARVE-OUT',
                 action: () => this.createCarveOut(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false
             },
             {
@@ -58,8 +58,10 @@
             '$q',
             '$scope',
             '$state',
+            '$localStorage',
             'analyticsSvc',
             'uiAlertsService',
+            'roleEnum'
         ];
 
         constructor(
@@ -67,12 +69,18 @@
             private $q: IQService,
             private $scope: ng.IScope,
             private $state: ng.ui.IState,
+            private $localStorage: LocalStorageService,
             private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
+            private roleEnum: RoleEnum
         ) { }
         //#endregion
 
         //#region Methods: Public
+
+        public get userProfileLocal() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;

@@ -170,7 +170,8 @@ namespace EM.BusinessLogic.CapControls.Common
                            ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
                            Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
                            Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]),
-                           (row["IsAPFApplied"] != DBNull.Value) ? Convert.ToBoolean(row["IsAPFApplied"]) : false ));
+                           (row["IsAPFApplied"] != DBNull.Value) ? Convert.ToBoolean(row["IsAPFApplied"]) : false,
+                           row["AwardType"].ToString(), (row["VestTriggerMultiple"] != DBNull.Value) ? (decimal)row["VestTriggerMultiple"] : (decimal)0));
                 }
             }
         }
@@ -203,7 +204,8 @@ namespace EM.BusinessLogic.CapControls.Common
                                                 (row["DebtIntoSeniority"] == DBNull.Value) ? 0 : Convert.ToInt32(row["DebtIntoSeniority"]), row["DebtIntoSeriesName"].ToString(),
                                                 Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(),
                                                 row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
-                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), false));
+                                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"]), false,
+                                                "N/A",0));
 
                 }
             }
@@ -222,9 +224,6 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (((e.ExType == ExerciseTypes.Warrant) && (e.ConvertsToCommon)) || ((e.ExType == ExerciseTypes.ConDebt) && (e.ConvertsToCommon)) || ((e.ExType != ExerciseTypes.Warrant) && (e.ExType != ExerciseTypes.ConDebt)))
                 {
                     // Add to delta list
-
-                    //                    string key = BuildKey(e);
-
                     if (!DeltaList.ContainsKey(e.Price))
                         DeltaList.Add(e.Price, e.Price);
 
@@ -239,7 +238,9 @@ namespace EM.BusinessLogic.CapControls.Common
                         ex.ConUnconverted += e.ConUnconverted;
                     }
                     else
-                        ExerciseList.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                        ExerciseList.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares,
+                            e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID,
+                            e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
                 }
 
                 if (e.ExType == ExerciseTypes.Option)
@@ -252,24 +253,38 @@ namespace EM.BusinessLogic.CapControls.Common
                         {
                             OptionAggListWorking[e.Price].IsAPFApplied = e.IsAPFApplied;
                         }
+                        if(e.VestTriggerMultiple > 1 && !OptionAggListWorking[e.Price].GrantPriceVestTriggerMultiple.ContainsKey(e.Price / e.VestTriggerMultiple))
+                        {
+                            OptionAggListWorking[e.Price].GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
+                        }
                     }
                     else
-                        OptionAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                    {
+                        Exercise exercise = new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares,
+                            e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID,
+                            e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple);
+                        exercise.GrantPriceVestTriggerMultiple = new Dictionary<decimal, decimal>();
+                        if (e.VestTriggerMultiple > 1)
+                        {
+                            exercise.GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
+                        }
+                        OptionAggListWorking.Add(e.Price, exercise);
+                    }                       
                 }
 
                 else if (e.ExType == ExerciseTypes.Warrant)
                 {
                     if (e.ConvertsToCommon)
                     {
-                        //                        string key = BuildKey(e);
-
                         if (WarrantAggListWorking.ContainsKey(e.Price))
                         {
                             WarrantAggListWorking[e.Price].Shares += e.Shares;
                             WarrantAggListWorking[e.Price].Amount += e.Amount;
                         }
                         else
-                            WarrantAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, true, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                            WarrantAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares,
+                                e.ConAvailableToConvert, e.ConUnconverted, null, true, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID,
+                                e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
                     }
                     else
                     {
@@ -286,7 +301,9 @@ namespace EM.BusinessLogic.CapControls.Common
                             WarrantPrefAggList[key].Amount += e.Amount;
                         }
                         else
-                            WarrantPrefAggList.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                            WarrantPrefAggList.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares,
+                                e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, 
+                                e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
                     }
                 }
                 else if (e.ExType == ExerciseTypes.SARS)
@@ -297,7 +314,9 @@ namespace EM.BusinessLogic.CapControls.Common
                         SARSAggListWorking[e.Price].Rights += e.Rights;
                     }
                     else
-                        SARSAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.SARS, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                        SARSAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.SARS, e.Rights, e.ConShares, e.ConAvailableToConvert, 
+                            e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, 
+                            e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
                 }
                 else if (e.ExType == ExerciseTypes.ConDebt)
                 {
@@ -315,7 +334,9 @@ namespace EM.BusinessLogic.CapControls.Common
                             DebtAggListWorking[e.Price].ConUnconverted += e.ConUnconverted;
                         }
                         else
-                            DebtAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                            DebtAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, 
+                                e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, 
+                                e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
                     }
                     else
                     {
@@ -336,7 +357,10 @@ namespace EM.BusinessLogic.CapControls.Common
                             DebtPrefAggList[key].ConUnconverted += e.ConUnconverted;
                         }
                         else
-                            DebtPrefAggList.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                            DebtPrefAggList.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, 
+                                e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, 
+                                e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, 
+                                e.AwardType, e.VestTriggerMultiple));
 
                         // Build a compound key
                         key = e.ConvertsInto.ToString() + "|" + e.SeriesID + "|" + e.Price.ToString();
@@ -351,7 +375,10 @@ namespace EM.BusinessLogic.CapControls.Common
                             DebtPrefAggListFromTo[key].ConUnconverted += e.ConUnconverted;
                         }
                         else
-                            DebtPrefAggListFromTo.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied));
+                            DebtPrefAggListFromTo.Add(key, new Exercise(e.Price, e.Shares, ExerciseTypes.Warrant, e.Rights, e.ConShares, 
+                                e.ConAvailableToConvert, e.ConUnconverted, e.ConvertsInto, false, e.ConvertsSeniority, e.ConvertsSeriesName, 
+                                e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, 
+                                e.AwardType, e.VestTriggerMultiple));
                     }
                 }
             }
@@ -413,10 +440,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
 
             foreach (KeyValuePair<decimal, Exercise> v in OptionAggListWorking)
-            {
+            {                
                 Exercise e = v.Value;
-
-                //                string key = BuildKey(e);
                 if (ExerciseList[e.Price].Include)
                 {
                     TotalProceedsFromOptInclude += e.Amount;
@@ -523,34 +548,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     TotalSarsPayoutInclude += ExerciseList[e.Price].SARTotalCash;
                 }
             }
-        }
-
-        [Trace]
-        private Exercise CreateNewExercise(Exercise o)
-        {
-            Exercise agg = new Exercise();
-
-            agg.Amount = o.Amount;
-            agg.ConAvailableToConvert = o.ConAvailableToConvert;
-            agg.ConProceeds = o.ConProceeds;
-            agg.ConShares = o.ConShares;
-            agg.ConUnconverted = o.ConUnconverted;
-            agg.ConvertsInto = o.ConvertsInto;
-            agg.ConvertsSeniority = o.ConvertsSeniority;
-            agg.ConvertsSeriesName = o.ConvertsSeriesName;
-            agg.ConvertsToCommon = o.ConvertsToCommon;
-            agg.ExType = o.ExType;
-            agg.Include = o.Include;
-            agg.IssueDate = o.IssueDate;
-            agg.Price = o.Price;
-            agg.Rights = o.Rights;
-            agg.SARTotalCash = o.SARTotalCash;
-            agg.SARAmount = o.SARAmount;
-            agg.Shares = o.Shares;
-            agg.TotalConDebtToPay = o.TotalConDebtToPay;
-
-            return agg;
-        }
+        }       
 
         [Transaction]
         public void AggregateBySeriesEV(Dictionary<string, Guid> SeriesGuids, decimal pps, Outcomes outcomes, Adjustments adj, bool fromLiq, Dictionary<string, decimal> SeriesCash)
@@ -581,7 +579,9 @@ namespace EM.BusinessLogic.CapControls.Common
                     else
                     {
 
-                        Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.Option, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                        Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.Option, e.Rights, 
+                            e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, 
+                            e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple);
                         ne.CalculateTotals(pps);
                         ne.UniqueID = Guid.NewGuid();
                         if (SeriesGuids.ContainsKey(ne.SeriesID))
@@ -611,7 +611,10 @@ namespace EM.BusinessLogic.CapControls.Common
                     }
                     else
                     {
-                        Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.SARS, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                        Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.SARS, 
+                            e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, 
+                            e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, 
+                            e.AwardType, e.VestTriggerMultiple);
                         //                        ne.CalculateTotals(pps);
                         ne.UniqueID = Guid.NewGuid();
                         if (SeriesGuids.ContainsKey(ne.SeriesID))
@@ -639,7 +642,10 @@ namespace EM.BusinessLogic.CapControls.Common
                         }
                         else
                         {
-                            Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                            Exercise ne = new Exercise(e.Price, ((ExerciseList[e.Price].Include) ? e.Shares : 0), ExerciseTypes.Warrant, 
+                                e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, 
+                                e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, 
+                                e.AwardType, e.VestTriggerMultiple);
                             ne.CalculateTotals(pps);
                             ne.UniqueID = Guid.NewGuid();
                             if (SeriesGuids.ContainsKey(ne.SeriesID))
@@ -671,7 +677,9 @@ namespace EM.BusinessLogic.CapControls.Common
 
                         if (!include)
                         {
-                            Exercise ne = new Exercise(e.Price, 0, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                            Exercise ne = new Exercise(e.Price, 0, ExerciseTypes.Warrant, e.Rights, e.ConShares, e.ConAvailableToConvert, 
+                                e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, 
+                                e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple);
                             ne.ConvertsToCommon = false;
                             ne.CalculateTotals(pps);
                             ne.UniqueID = Guid.NewGuid();
@@ -726,7 +734,9 @@ namespace EM.BusinessLogic.CapControls.Common
                         }
                         else
                         {
-                            Exercise tEx = new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                            Exercise tEx = new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, 
+                                e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, 
+                                e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple);
                             if (ExerciseList[e.Price].Include)
                                 tEx.TotalConDebtToPay = Math.Abs(e.ConUnconverted - e.ConAvailableToConvert);
                             else
@@ -778,7 +788,10 @@ namespace EM.BusinessLogic.CapControls.Common
                             }
                             else
                             {
-                                Exercise tEx = new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied);
+                                Exercise tEx = new Exercise(e.Price, e.Shares, ExerciseTypes.ConDebt, e.Rights, e.ConShares, 
+                                    e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, 
+                                    e.InvestorID, e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, 
+                                    e.AwardType, e.VestTriggerMultiple);
                                 tEx.ConvertsInto = e.ConvertsInto;
                                 tEx.UniqueID = Guid.NewGuid();
 

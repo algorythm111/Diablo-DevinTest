@@ -9,19 +9,19 @@
       {
         displayName: "Save",
         action: () => this.save(),
-        safeForReadOnly: false,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
         disabled: false,
       },
       {
         displayName: "Save and Exit",
         action: () => this.saveAndExit(),
-        safeForReadOnly: false,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
         disabled: false,
       },
       {
         displayName: "Exit without Saving",
         action: () => this.exit(),
-        safeForReadOnly: false,
+        safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
         disabled: false,
       },
     ];
@@ -33,7 +33,7 @@
   
     //#region Accessors: Public
     public get safeForReadOnly(): boolean {
-      return this.$localStorage.userProfileLocal.securityLevel >= 2;
+        return this.userProfileLocal.securityLevel >= 2 || this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin;
     }
     public get carveOutOptions() {
       return this.analyticsSvc.carveOutOptions;
@@ -61,6 +61,7 @@
       'uiAlertsService',
       'validationService',
       '$timeout',
+      'roleEnum'
     ];
 
     constructor(
@@ -75,6 +76,7 @@
       private uiAlertsService: IUiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
+      private roleEnum: RoleEnum
     ) {
       this.allocationId = Number($state.params.id);
       this.init();
@@ -82,6 +84,11 @@
     //#endregion
 
     //#region Methods: Public
+
+      public get userProfileLocal () {
+          return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+      }
+
     //#endregion
 
     //#region Methods: Private

@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Plans.Validation
     {
         public AwardTerminationConfigurationValidator()
         {
-            RuleFor(x => x.TerminationConfigurations).SetCollectionValidator(new TerminationConfigurationValidator());
+            RuleForEach(x => x.TerminationConfigurations).SetValidator(new TerminationConfigurationValidator());
         }
     }
 }

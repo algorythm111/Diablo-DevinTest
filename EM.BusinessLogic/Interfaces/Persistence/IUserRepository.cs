@@ -85,6 +85,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsCertentEmployee(int userId);
 
         bool HasInvestorRole(int userId);
+        bool HasSection16Role(int userId);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
         string GetFullUserName(string loginId, int companyId);

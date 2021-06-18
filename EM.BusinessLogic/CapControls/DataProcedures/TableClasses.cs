@@ -247,8 +247,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal? CostBasis { get; set; }
 		public bool IsRestricted { get; set; }
 		public DateTime? OriginalIssueDate { get; set; }
+        public string AwardType { get; set; }
 
-		[Transaction]
+        [Transaction]
 		public CertificateIssueTable Clone()
 		{
 			return new CertificateIssueTable()
@@ -258,7 +259,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				LegalName = this.LegalName,
 				CostBasis = this.CostBasis,
 				IsRestricted = this.IsRestricted,
-				OriginalIssueDate = this.OriginalIssueDate
+				OriginalIssueDate = this.OriginalIssueDate,
+				AwardType = this.AwardType
 			};
 		}
 
@@ -272,7 +274,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				LegalName = DataAccess.IfDbNull<string>(row["legalName"]),
 				CostBasis = DataAccess.IfDbNull<decimal?>(row["costBasis"]),
 				IsRestricted = DataAccess.IfDbNull<bool>(row["isRestricted"]),
-				OriginalIssueDate = DataAccess.IfDbNull<DateTime?>(row["originalIssueDate"])
+				OriginalIssueDate = DataAccess.IfDbNull<DateTime?>(row["originalIssueDate"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"]),
 			};
 		}
 
@@ -292,7 +295,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("costBasis", typeof(decimal));
 			table.Columns.Add("isRestricted", typeof(bool));
 			table.Columns.Add("originalIssueDate", typeof(DateTime));
-			list.ForEach(l => table.Rows.Add(l.IssueID, l.TaxID, l.LegalName, l.CostBasis, l.IsRestricted, l.OriginalIssueDate));
+			table.Columns.Add("awardType", typeof(string));
+			list.ForEach(l => table.Rows.Add(l.IssueID, l.TaxID, l.LegalName, l.CostBasis, l.IsRestricted, l.OriginalIssueDate, l.AwardType));
 			return table;
 		}
 
@@ -301,7 +305,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			string d12 = Utility.DecimalFormat(12);
 			string format = Utility.BuildFormatString(6, new SpecialFormat(3, d12));
-			return string.Format(format, IssueID, TaxID, LegalName, CostBasis, IsRestricted, OriginalIssueDate);
+			return string.Format(format, IssueID, TaxID, LegalName, CostBasis, IsRestricted, OriginalIssueDate, AwardType);
 		}
 	}
 	public class ClientTable
@@ -1123,7 +1127,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public string NewIssueID { get; set; }
 		public decimal UnitsExercised { get; set; }
 		public string ExternalKey { get; set; }
-		public static ExerciseTransferLedgerTable FromDataRow(DataRow row)
+        public string AwardType { get; set; }
+        public static ExerciseTransferLedgerTable FromDataRow(DataRow row)
 		{
 			return new ExerciseTransferLedgerTable()
 			{
@@ -1131,7 +1136,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				TransactionID = DataAccess.IfDbNull<string>(row["transactionID"]),
 				NewIssueID = DataAccess.IfDbNull<string>(row["newIssueID"]),
 				UnitsExercised = DataAccess.IfDbNull<decimal>(row["unitsExercised"]),
-				ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
+				ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<ExerciseTransferLedgerTable> FromDataTable(DataTable table)
@@ -1146,7 +1152,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("newIssueID", typeof(int));
 			table.Columns.Add("unitsExercised", typeof(decimal));
 			table.Columns.Add("externalKey", typeof(string));
-			list.ForEach(l => table.Rows.Add(l.OldIssueID, l.TransactionID, l.NewIssueID, l.UnitsExercised, l.ExternalKey));
+			table.Columns.Add("awardType", typeof(string));
+			list.ForEach(l => table.Rows.Add(l.OldIssueID, l.TransactionID, l.NewIssueID, l.UnitsExercised, l.ExternalKey, l.AwardType));
 			return table;
 		}
 	}
@@ -1157,6 +1164,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public DateTime? TerminationDate { get; set; }
 		public decimal? ExercisePrice { get; set; }
 		public byte? OptionGrantTypeID { get; set; }
+		public string AwardType { get; set; }
+		public decimal? VestTriggerMultiple { get; set; }
 		public GrantIssueTable Clone()
 		{
 			return new GrantIssueTable()
@@ -1165,7 +1174,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ExpirationDate = this.ExpirationDate,
 				TerminationDate = this.TerminationDate,
 				ExercisePrice = this.ExercisePrice,
-				OptionGrantTypeID = this.OptionGrantTypeID
+				OptionGrantTypeID = this.OptionGrantTypeID,
+				AwardType = this.AwardType,
+				VestTriggerMultiple = this.VestTriggerMultiple
 			};
 		}
 		public static GrantIssueTable FromDataRow(DataRow row)
@@ -1176,7 +1187,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ExpirationDate = DataAccess.IfDbNull<DateTime?>(row["expirationDate"]),
 				ExercisePrice = DataAccess.IfDbNull<decimal?>(row["exercisePrice"]),
 				TerminationDate = DataAccess.IfDbNull<DateTime?>(row["terminationDate"]),
-				OptionGrantTypeID = DataAccess.IfDbNull<byte?>(row["optionGrantTypeID"])
+				OptionGrantTypeID = DataAccess.IfDbNull<byte?>(row["optionGrantTypeID"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"]),
+				VestTriggerMultiple = DataAccess.IfDbNull<decimal?>(row["vestTriggerMultiple"])
 			};
 		}
 		public static List<GrantIssueTable> FromDataTable(DataTable table)
@@ -1191,14 +1204,15 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("exercisePrice", typeof(decimal));
 			table.Columns.Add("terminationDate", typeof(DateTime));
 			table.Columns.Add("optionGrantTypeID", typeof(byte));
-			list.ForEach(l => table.Rows.Add(l.IssueID, l.ExpirationDate, l.ExercisePrice, l.TerminationDate, l.OptionGrantTypeID));
+			table.Columns.Add("awardType", typeof(string));
+			list.ForEach(l => table.Rows.Add(l.IssueID, l.ExpirationDate, l.ExercisePrice, l.TerminationDate, l.OptionGrantTypeID, l.AwardType));
 			return table;
 		}
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);
 			string format = Utility.BuildFormatString(5, new SpecialFormat(2, d12));
-			return string.Format(format, IssueID, ExpirationDate, TerminationDate, ExercisePrice, OptionGrantTypeID);
+			return string.Format(format, IssueID, ExpirationDate, TerminationDate, ExercisePrice, OptionGrantTypeID, AwardType);
 		}
 	}
 	public class MembershipUsersTable
@@ -1540,7 +1554,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool UsedScheduleWizard { get; set; }
 		public Guid ScheduleGUID { get; set; }
 		public string ExternalKey { get; set; }
-		public static ScheduleTable FromDataRow(DataRow row)
+        public string AwardType { get; set; }
+        public static ScheduleTable FromDataRow(DataRow row)
 		{
 			return new ScheduleTable()
 			{
@@ -1551,6 +1566,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				UsedScheduleWizard = DataAccess.IfDbNull<bool>(row["usedScheduleWizard"]),
 				ScheduleGUID = DataAccess.IfDbNull<Guid>(row["scheduleGUID"]),
 				ExternalKey = DataAccess.IfDbNull<string>(row["ExternalKey"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<ScheduleTable> FromDataTable(DataTable table)
@@ -1586,6 +1602,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool? EnteredAsYears { get; set; }
 		public short TotalMonths { get; set; }
 		public byte? DayOfMonth { get; set; }
+		public string AwardType { get; set; }
 		public static ScheduleDefinitionTable FromDataRow(DataRow row)
 		{
 			return new ScheduleDefinitionTable()
@@ -1603,7 +1620,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				IsOngoing = DataAccess.IfDbNull<bool?>(row["isOngoing"]),
 				EnteredAsYears = DataAccess.IfDbNull<bool?>(row["enteredAsYears"]),
 				TotalMonths = DataAccess.IfDbNull<short>(row["totalMonths"]),
-				DayOfMonth = DataAccess.IfDbNull<byte?>(row["dayOfMonth"])
+				DayOfMonth = DataAccess.IfDbNull<byte?>(row["dayOfMonth"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<ScheduleDefinitionTable> FromDataTable(DataTable table)
@@ -1935,12 +1953,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	{
 		public string IssueID { get; set; }
 		public string ScheduleID { get; set; }
+		public string AwardType { get; set; }
 		public SeriesIssueScheduleTable Clone()
 		{
 			return new SeriesIssueScheduleTable()
 			{
 				IssueID = this.IssueID,
-				ScheduleID = this.ScheduleID
+				ScheduleID = this.ScheduleID,
+				AwardType = this.AwardType
 			};
 		}
 		public static SeriesIssueScheduleTable FromDataRow(DataRow row)
@@ -1948,7 +1968,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return new SeriesIssueScheduleTable()
 			{
 				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
-				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"])
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
+
 			};
 		}
 		public static List<SeriesIssueScheduleTable> FromDataTable(DataTable table)
@@ -1976,6 +1998,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public byte TransactionTypeID { get; set; }
 		public string TransactionInformation { get; set; }
 		public Guid? UserID { get; set; }
+		public string AwardType { get; set; }
 		public static SeriesIssueTransactionTable FromDataRow(DataRow row)
 		{
 			return new SeriesIssueTransactionTable()
@@ -1984,7 +2007,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				Date = DataAccess.IfDbNull<DateTime>(row["transactionDate"]),
 				TransactionTypeID = DataAccess.IfDbNull<byte>(row["transactionTypeID"]),
 				TransactionInformation = DataAccess.IfDbNull<string>(row["transactionInformation"]),
-				UserID = DataAccess.IfDbNull<Guid?>(row["UserID"])
+				UserID = DataAccess.IfDbNull<Guid?>(row["UserID"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<SeriesIssueTransactionTable> FromDataTable(DataTable table)
@@ -2232,12 +2256,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	{
 		public string SecuritySeriesID { get; set; }
 		public string ScheduleID { get; set; }
+		public string AwardType { get; set; }
 		public static SecuritySeriesScheduleTable FromDataRow(DataRow row)
 		{
 			return new SecuritySeriesScheduleTable()
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
-				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"])
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"]),
+				AwardType = DataAccess.IfDbNull<string>(row["awardType"])
 			};
 		}
 		public static List<SecuritySeriesScheduleTable> FromDataTable(DataTable table)

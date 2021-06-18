@@ -1076,15 +1076,32 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void DeleteDocument(int id, int companyId)
+        public ISaveResult DeleteDocument(int id, int companyId)
         {
-            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault(x => x.DOCID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            var result = new SaveResult();
+
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
             if (entity != null)
             {
+                var canDelete = entity.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Count() > 1
+                    || (entity.DOCUMENT_PACKAGE.PackageType != PackageType.CertificateRepresentation
+                        && entity.DOCUMENT_PACKAGE.PackageType != PackageType.ExerciseAgreement)
+                    || (entity.DOCUMENT_PACKAGE.PackageType == PackageType.CertificateRepresentation
+                        && !(entity.DOCUMENT_PACKAGE as DocumentPackageCertificateRepresentation).EFFECTIVEDATE.HasValue);
+
+                if (!canDelete)
+                {
+                    result.AddError("Package must contain at least one document");
+                    return result;
+                }
+
                 context.DOCUMENT_PACKAGE_DOCUMENTS.Remove(entity);
             }
 
-            context.SaveChanges();
+            result.RecordsChanged += context.SaveChanges();
+            return result;
         }
 
         [Transaction]

@@ -38,10 +38,12 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Must(x => x.Length <= 100)
                 .WithMessage("Package name can't be more than 100 characters.");
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
-            RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()
-                .Add(new CompanyContactRecipientValidator())
-                .Add(new DynamicRecipientValidator())
-                .Add(new EquityHolderRecipientValidator()));
+            RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
+            {
+                v.Add(new CompanyContactRecipientValidator());
+                v.Add(new DynamicRecipientValidator());
+                v.Add(new EquityHolderRecipientValidator());
+            });
             RuleFor(x => x)
                .Must(x => ValidatePackageType((int)x.CompanyId, x.Id, x.Type, documentManagementRepository))
                .WithMessage("Package type change is not allowed after creation.");

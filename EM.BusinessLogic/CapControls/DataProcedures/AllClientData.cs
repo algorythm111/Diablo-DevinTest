@@ -143,6 +143,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		private Dictionary<TableNames, bool> _pulledData;
 		const string ProcedureDependencyMap = "ProcedureDependencyMap";
         public DateTime exitDateForReport { get; set; }
+        public char includePIUFilterValue { get; set; }
         public int? scenarioIdForReport { get; set; }
         private static string GetNumbers(string input)
         {
@@ -200,10 +201,6 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public void PullData(params TableNames[] tables)
 		{
 			PullData(null, tables.ToList());
-		}
-		public void PullData(ProcedureNames[] procedures, TableNames[] tables)
-		{
-			PullData(procedures.ToList(), tables.ToList());
 		}
 		public void PullData(Type classType)
 		{

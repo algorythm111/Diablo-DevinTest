@@ -20,8 +20,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<Adjustment> NegativeAdjustments;
         public decimal? TotalPositiveAdjuments;
         public decimal? TotalNegativeAdjuments;
-        public Dictionary<string, decimal> DistributableEquityTable;
-        //public Dictionary<string, decimal> ProjectedBalanceOfNonConvertibleDebtTable;
+        public Dictionary<string, decimal> DistributableEquityTable;        
         public List<CarveOutAdjustment> CarveOutAdjustmentsToEVTable;
         public List<PreferredStockAnalysis> PreferredStockAnalysisTable;
         public List<PreferredStockDecisionResults> PreferredStockDecisionResultsTable;
@@ -34,6 +33,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
         public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
         public bool IsAPFAppliedOnAnyExercise { get; set; }
+        public bool IsVestTriggerMultipleOnAnyExercise { get; set; }
         public decimal PricePerCommonShare;
         private decimal conSharesIn = 0;
         private decimal sarPay = 0;
@@ -92,6 +92,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal ExerciseAmount { get; set; }
             public decimal Exercised { get; set; }
             public decimal ExerciseProceeds { get; set; }
+            public string VestTriggerMultiple{ get; set; }
         }
 
         public class ProceedSAR
@@ -130,29 +131,28 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
         public OutcomeScenarioReportResult() { }
 
-        public OutcomeScenarioReportResult(int companyId, int scenarioId, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, int scenarioId/*, char piuFilterValue*/, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
-            var clientData = new AllClientData(companyId,capControlsRep);
-            clientData.scenarioIdForReport = scenarioId;
+            var clientData = new AllClientData(companyId, capControlsRep);
+            clientData.scenarioIdForReport = scenarioId;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
         }
 
-        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate/*, char piuFilterValue*/, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
-            //ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, -99, capControlsRep);
             var clientData = new AllClientData(companyId, capControlsRep);
+            clientData.exitDateForReport = exitDate;
+            clientData.scenarioIdForReport = 0;
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
-            calcEngine.Scenario.EnterpriseValue = enterpriseValue;
-            clientData.scenarioIdForReport = 0;
-            clientData.exitDateForReport = exitDate;            
+            calcEngine.Scenario.EnterpriseValue = enterpriseValue;            
             clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
@@ -164,8 +164,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PositiveAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Positive && x.Description != "Cap Table Debt").ToList();
             NegativeAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Negative && x.Description != "Cap Table Debt").ToList();
             TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositiveAdjustments;
-            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;
-            //GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
+            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;            
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
 
             if (!calcEngine.Liquidation)
@@ -195,9 +194,6 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     ProceedsFromDebt = new List<ProceedConvertibleDebt>();
                     GetProceedsFromDebtTable(true, true);
                 }
-                //If Liquidation, the below text is shown in CC
-                // "Since liquidation preferences were greater than or equal to the enterprise value, 
-                //any options and common warrants are out of the money, and common stock is worthless.";
             }
             GetDistributableEquityTable(); //Distributable Equity $
         }
@@ -237,26 +233,6 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
             DistributableEquityTable = distributableEquityItems;
         }
-
-        //Debt
-        //private void GetProjectedBalanceOfNonConvertibleDebt()
-        //{
-        //    Dictionary<string, decimal> projectedBalOfNonConvDebt = new Dictionary<string, decimal>();
-        //    if (calcEngine.AdjustmentsObj.TotalNonConDebtBySeries > 0)
-        //    {
-        //        foreach (KeyValuePair<int, DebtDetail> nonConDebt in calcEngine.AdjustmentsObj.DebtAggBySeries)
-        //        {
-        //            DebtDetail item = nonConDebt.Value;
-        //            if (item.SecIssueType != SecurityIssueTypes.ConDebt)
-        //            {
-        //                projectedBalOfNonConvDebt.Add(item.DebtDesc, item.OustandingDebtValue);
-        //            }
-        //        }
-        //        //Total line
-        //        projectedBalOfNonConvDebt.Add("Total", calcEngine.AdjustmentsObj.GetNonConDebtAmount());
-        //    }
-        //    ProjectedBalanceOfNonConvertibleDebtTable = projectedBalOfNonConvDebt;
-        //}
 
         private void GetCarveOutAdjustmentsToEnterpriseValue()
         {
@@ -467,10 +443,11 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             {
                 ProceedsFromOptions = new List<ProceedSecurities>();
                 foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesOptions)
-                {
+                {                    
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
-                    optionProceeds.ProceedsName = o.Price.ToString() + " Options" + (o.IsAPFApplied && o.Shares > 0 ? " *" : "");
+                    optionProceeds.ProceedsName = o.Price.ToString() + " Options" +
+                                                    (o.IsAPFApplied && o.Shares > 0 ? " *" : "");                                                    
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -482,6 +459,16 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         optInExAmount += o.Amount;
                     }
                     if (!IsAPFAppliedOnAnyExercise && o.IsAPFApplied && o.Shares > 0) IsAPFAppliedOnAnyExercise = true;
+                    if(o.GrantPriceVestTriggerMultiple.Count > 0)
+                    {
+                        IsVestTriggerMultipleOnAnyExercise = true;
+                        string vestTriggerDetail = "";
+                        foreach (decimal key in o.GrantPriceVestTriggerMultiple.Keys)
+                        {
+                            vestTriggerDetail += key.ToString() + "(" + o.GrantPriceVestTriggerMultiple[key].ToString() + "x); ";
+                        }
+                        optionProceeds.VestTriggerMultiple = vestTriggerDetail;
+                    }
                     ProceedsFromOptions.Add(optionProceeds);
                 }
 

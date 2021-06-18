@@ -204,6 +204,7 @@
                 security.liquidationRightsPreference = LiquidationRightsPreference.FixedMultiple;
                 this.onLiquidationRightsPreferenceChange();
             }
+            this.setSecurtiyScheduleStartDate(security.liquidationRightsSchedules);
         }
 
         public onLiquidationRightsPreferenceChange(): void {
@@ -234,6 +235,7 @@
                 security.redemptionOriginalIssuePercent = 100;
                 security.redemptionRightsSchedules = this.createSchedule(SecurtiyScheduleType.Redemption);
             }
+            this.setSecurtiyScheduleStartDate(security.redemptionRightsSchedules);
         }
 
         public onDividendRightsChange(): void {
@@ -264,6 +266,7 @@
                 security.dividendPaymentPriceCalc = PaymentPriceCalculation.FixedValue;
                 security.dividendRightsSchedules = this.createSchedule(SecurtiyScheduleType.Dividend);
             }
+            this.setSecurtiyScheduleStartDate(security.dividendRightsSchedules);
         }
 
         public onPaidUponConversionChange(): void {
@@ -320,6 +323,12 @@
 
         public deleteRedemptionRightsSchedule(index: number): void {
             this.deleteSchedule(SecurtiyScheduleType.Redemption, index);
+        }
+
+        private setSecurtiyScheduleStartDate(securtiySchedule) {
+            if (securtiySchedule && securtiySchedule.length > 0 && securtiySchedule[0].startDate === undefined) {
+                securtiySchedule[0].startDate = this.securitySvc.securityDetail.dateCreated;
+            }
         }
 
         private isAddScheduleDisabled(scheduleType: SecurtiyScheduleType): boolean {

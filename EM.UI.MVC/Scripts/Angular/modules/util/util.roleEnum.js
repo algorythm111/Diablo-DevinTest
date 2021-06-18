@@ -20,6 +20,8 @@
             Brokerage_Operations: 10,
             EASi_Mgt: 15,
             Section_16_Admin: 16,
+            Section_16_Filer: 17,
+            Section_16_Setup: 18,
             Stock_Option_Admin: 22,
             ESPP_Plan_Admin: 23,
             LTEIP_HR_Admin: 24,

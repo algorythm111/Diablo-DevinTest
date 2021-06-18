@@ -366,6 +366,9 @@
             else if (this.selectedRole.id === 2) {
                 this.redirectToPortal();
             }
+            else if ([this.roleEnum.Section_16_Filer, this.roleEnum.Section_16_Setup].indexOf(this.selectedRole.id) > -1) {
+                this.redirectToSection16Portal()
+            }
             else if ([this.roleEnum.InvestorSysAdmin, this.roleEnum.InvestorAdmin, this.roleEnum.InvestorPartner, this.roleEnum.InvestorAssociate].indexOf(this.selectedRole.id) > -1) {
                 this.redirectToInvestorView();
             }
@@ -388,6 +391,14 @@
         this.redirectToSA = () => {
             accountSvc.getAccountPromise().then(acct => {
                 const url = '/sys/system_admin/companylist.aspx?SUID=' + acct.suid;
+                $window.location.href = url;
+            });
+        };
+
+        this.redirectToSection16Portal = () => {
+            const promise = this.getUIPrefs();
+            promise.then(acctUi => {
+                let url = `${acctUi.section16PortalUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
                 $window.location.href = url;
             });
         };

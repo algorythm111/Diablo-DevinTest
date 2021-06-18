@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
 
@@ -35,6 +36,9 @@ namespace EM.BusinessLogic.CapControls.Common
         public Guid UniqueID { get; set; }
         public decimal CostBasis { get; set; }
         public bool IsAPFApplied { get; set; }
+        public string AwardType { get; set; }
+        public decimal VestTriggerMultiple { get; set; }
+        public Dictionary<decimal, decimal> GrantPriceVestTriggerMultiple { get; set; }
         public Exercise()
         {
             Include = false;
@@ -43,7 +47,7 @@ namespace EM.BusinessLogic.CapControls.Common
                             decimal conShares, decimal conConverted, decimal conUnconverted,
                             string convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
                             DateTime issueDate, int investorID, string securitySeriesID, string seriesName, string id,
-                            decimal issued, decimal exPrev, bool isAPFApplied)
+                            decimal issued, decimal exPrev, bool isAPFApplied, string awardType, decimal  vestTriggerMultiple)
         {
             Include = false;
             Price = curPrice;
@@ -69,6 +73,8 @@ namespace EM.BusinessLogic.CapControls.Common
             SeriesName = seriesName;
             ID = id;
             Issued = issued;
+            AwardType = awardType;
+            VestTriggerMultiple = vestTriggerMultiple;
 
             CalculateTotals(0);
         }
@@ -76,11 +82,19 @@ namespace EM.BusinessLogic.CapControls.Common
         [Transaction]
         public void CalculateTotals(decimal curPPS)
         {
-            Amount = Price * Shares;
+            if (AwardType.Contains("PIU"))
+            {
+                    Amount = Price/ VestTriggerMultiple * Shares;             
+            }
+            else
+            {
+                Amount = Price * Shares;
+            }
+            
             ConProceeds = curPPS * ConShares;
 
             SARTotalCash = (curPPS - Price) * Rights;
-            //			SARTotalCash = (Price) * Rights;
+           
             SARAmount = Price * Rights;
 
             if (SARTotalCash < 0)

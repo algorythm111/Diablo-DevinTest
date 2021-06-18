@@ -628,7 +628,14 @@ namespace EM.BusinessLogic.Services
                 document.Id = null;
             }
 
-            return CreatePackageDetailDto(package, documents, recipientUpdated);
+            var packageDetailDto = CreatePackageDetailDto(package, documents, recipientUpdated);
+
+            foreach (var recipient in packageDetailDto.Recipients)
+            {
+                recipient.Id = null;
+            }
+
+            return packageDetailDto;
         }
 
         [Transaction]
@@ -661,19 +668,11 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public ISaveResult DeleteDocument(int docId, int companyId)
         {
-            var results = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = 1,
-                Warnings = new List<string>()
-            };
+            var results = new DocumentManagementSaveResult();
 
             try
             {
-                _documentManagementRepository.DeleteDocument(docId, companyId);
-                results.Errors = new List<string>();
+                return _documentManagementRepository.DeleteDocument(docId, companyId);
             }
             catch (Exception ex)
             {

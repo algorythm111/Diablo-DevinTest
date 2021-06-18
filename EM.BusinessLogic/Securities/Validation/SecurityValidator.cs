@@ -20,8 +20,8 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.PrinicipalSum).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleFor(x => x.InterestRate).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleFor(x => x.TermMonths).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
-            RuleFor(x => x.AuthorizedShares).SetCollectionValidator(new AuthorizedSharesValidator());
-            RuleFor(x => x.StockSplits).SetCollectionValidator(new StockSplitValidator());
+            RuleForEach(x => x.AuthorizedShares).SetValidator(new AuthorizedSharesValidator());
+            RuleForEach(x => x.StockSplits).SetValidator(new StockSplitValidator());
             RuleFor(x => x.SecurityName.Length)
                 .LessThanOrEqualTo(50)
                 .Unless(x => string.IsNullOrEmpty(x.SecurityName))

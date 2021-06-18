@@ -55,6 +55,8 @@
     RMS_Employee: 98,
     SA_FOR_USER_MANAGEMENT: 30761,
     Section_16_Admin: 16,
+    Section_16_Filer: 17,
+    Section_16_Setup: 18,
     Security_Admin: 9,
     Security_Transactions: 140,
     Stock_Option_Admin: 22,

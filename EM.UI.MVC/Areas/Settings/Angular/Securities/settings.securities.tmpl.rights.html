@@ -99,7 +99,7 @@
                         <div class="col-sm-3" ng-if="ctrl.isLiquidationRightsPricePerShare">
                             <div class="form-group">
                                 <label class="form-label">
-                                    REDEMPTION PRICE PER SHARE
+                                    LIQUIDATION PRICE PER SHARE
                                 </label>
                                 <input id="liquidationPrefPricePerShare"
                                        name="liquidationPrefPricePerShare"
@@ -197,7 +197,7 @@
                         <div class="col-sm-5">
                             <div class="form-group">
                                 <label class="form-label" for="redemptionOriginalIssuePercent">
-                                    % OF ORIGINAL ISSUE PRICE FOR REDEMPTION
+                                    % OF ISSUED SHARES FOR REDEMPTION
                                 </label>
                                 <input id="redemptionOriginalIssuePercent"
                                        input-name="redemptionOriginalIssuePercent"
@@ -238,7 +238,7 @@
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label ng-if="$index === 0">REDEEMABLE %</label>
+                                <label ng-if="$index === 0">% OF ISSUE PRICE</label>
                                 <input class="form-control input-sm"
                                        ng-model="schedule.value"
                                        min="0"
@@ -372,22 +372,6 @@
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponRedemption" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="dividendRate">
-                                    DIVIDEND RATE
-                                </label>
-                                <input id="dividendRate"
-                                       name="dividendRate"
-                                       type="number"
-                                       class="form-control input-sm"
-                                       min="0"
-                                       max="100"
-                                       element-modifier="inputValModifier"
-                                       ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                       ng-model="ctrl.securitySvc.securityDetail.dividendRate" />
-                            </div>
-                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-3">
@@ -441,6 +425,70 @@
                                        element-modifier="inputValModifier"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                        ng-model="ctrl.securitySvc.securityDetail.dividendFixedValuePerShare" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card" ng-if="ctrl.securitySvc.securityDetail.dividendRights">
+                <div class="card-heading">
+                    Dividend Rights Schedule
+                </div>
+                <div class="card-body" ng-form="ctrl.dividendRightsSchedulesForm">
+                    <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.dividendRightsSchedules track by $index">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label ng-if="$index === 0">START DATE</label>
+                                <date-picker-input input-name="dividend-rights-schedule-startDate-{{$index}}"
+                                                   input-id="dividend-rights-schedule-startDate-{{$index}}"
+                                                   is-required="true"
+                                                   date-change="ctrl.onDividendRightsScheduleStartDateChange($index)"
+                                                   date-model="schedule.startDate" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label ng-if="$index === 0">EXPIRATION DATE</label>
+                                <date-picker-input input-name="dividend-rights-schedule-expirationDate-{{$index}}"
+                                                   input-id="dividend-rights-schedule-expirationDate-{{$index}}"
+                                                   is-required="$index !== ctrl.securitySvc.securityDetail.dividendRightsSchedules.length - 1"
+                                                   min-date="schedule.startDate"
+                                                   date-change="ctrl.onDividendRightsScheduleExpirationDateChange($index)"
+                                                   date-model="schedule.expirationDate" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label ng-if="$index === 0">DIVIDEND RATE</label>
+                                <input class="form-control input-sm"
+                                       ng-model="schedule.value"
+                                       min="0"
+                                       max="999"
+                                       element-modifier="inputValModifier"
+                                       required
+                                       type="number" />
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form-group" ng-if="ctrl.securitySvc.securityDetail.dividendRightsSchedules.length > 1">
+                                <label ng-if="$index === 0">&nbsp;</label>
+                                <button class="form-control btn btn-primary-inverse"
+                                        ng-click="ctrl.deleteDividendRightsSchedule($index)"
+                                        ng-if="ctrl.safeForReadOnly">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group" ng-if="$index === ctrl.securitySvc.securityDetail.dividendRightsSchedules.length - 1">
+                                <label ng-if="$index === 0">&nbsp;</label>
+                                <button class="form-control btn btn-primary"
+                                        ng-click="ctrl.addNewDividendRightsSchedule()"
+                                        ng-disabled="ctrl.isAddNewDividendRightsScheduleDisabled"
+                                        title="{{!schedule.expirationDate ? 'Enter the Expiration Date to add more schedule records' : ''}}"
+                                        ng-if="ctrl.safeForReadOnly">
+                                    ADD MORE
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -524,70 +572,6 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-disabled="ctrl.isIncludeDividendsInCapDisabled"
                                         ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card" ng-if="ctrl.securitySvc.securityDetail.dividendRights">
-                <div class="card-heading">
-                    Dividend Rights Schedule
-                </div>
-                <div class="card-body" ng-form="ctrl.dividendRightsSchedulesForm">
-                    <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.dividendRightsSchedules track by $index">
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label ng-if="$index === 0">START DATE</label>
-                                <date-picker-input input-name="dividend-rights-schedule-startDate-{{$index}}"
-                                                   input-id="dividend-rights-schedule-startDate-{{$index}}"
-                                                   is-required="true"
-                                                   date-change="ctrl.onDividendRightsScheduleStartDateChange($index)"
-                                                   date-model="schedule.startDate" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label ng-if="$index === 0">EXPIRATION DATE</label>
-                                <date-picker-input input-name="dividend-rights-schedule-expirationDate-{{$index}}"
-                                                   input-id="dividend-rights-schedule-expirationDate-{{$index}}"
-                                                   is-required="$index !== ctrl.securitySvc.securityDetail.dividendRightsSchedules.length - 1"
-                                                   min-date="schedule.startDate"
-                                                   date-change="ctrl.onDividendRightsScheduleExpirationDateChange($index)"
-                                                   date-model="schedule.expirationDate" />
-                            </div>
-                        </div>
-                        <div class="col-sm-2">
-                            <div class="form-group">
-                                <label ng-if="$index === 0">DIVIDEND YIELD %</label>
-                                <input class="form-control input-sm"
-                                       ng-model="schedule.value"
-                                       min="0"
-                                       max="999"
-                                       element-modifier="inputValModifier"
-                                       required
-                                       type="number" />
-                            </div>
-                        </div>
-                        <div class="col-sm-1">
-                            <div class="form-group" ng-if="ctrl.securitySvc.securityDetail.dividendRightsSchedules.length > 1">
-                                <label ng-if="$index === 0">&nbsp;</label>
-                                <button class="form-control btn btn-primary-inverse"
-                                        ng-click="ctrl.deleteDividendRightsSchedule($index)"
-                                        ng-if="ctrl.safeForReadOnly">
-                                    Delete
-                                </button>
-                            </div>
-                        </div>
-                        <div class="col-sm-2">
-                            <div class="form-group" ng-if="$index === ctrl.securitySvc.securityDetail.dividendRightsSchedules.length - 1">
-                                <label ng-if="$index === 0">&nbsp;</label>
-                                <button class="form-control btn btn-primary"
-                                        ng-click="ctrl.addNewDividendRightsSchedule()"
-                                        ng-disabled="ctrl.isAddNewDividendRightsScheduleDisabled"
-                                        title="{{!schedule.expirationDate ? 'Enter the Expiration Date to add more schedule records' : ''}}"
-                                        ng-if="ctrl.safeForReadOnly">
-                                    ADD MORE
-                                </button>
                             </div>
                         </div>
                     </div>

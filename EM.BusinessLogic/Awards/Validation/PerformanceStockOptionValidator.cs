@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Awards.Validation
         public PerformanceStockOptionValidator(IAwardValidationRepository repo) : base(repo)
         {
             RuleFor(x => x.PerformanceCycleSegments).NotEmpty().When(x => x.Id != 0);            
-            RuleFor(x => x.PerformanceCycleSegments).SetCollectionValidator(new PerformanceCycleSegmentValidator());
+            RuleForEach(x => x.PerformanceCycleSegments).SetValidator(new PerformanceCycleSegmentValidator());
             RuleFor(x => x).Must(y => PerfScheduleNotExceedVestSchedule(repo, y)).When(x=>x.AwardType.IsBankingModel(x.PerformanceAwardType) && x.Id == 0).WithMessage("Performance schedule not within the vesting schedule");
         }
 

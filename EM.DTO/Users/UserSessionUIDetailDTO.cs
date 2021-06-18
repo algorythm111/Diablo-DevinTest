@@ -13,6 +13,8 @@
         public bool HasMultipleCompanies { get; set; }
         public string InvestorViewUrl { get; set; }
         public bool HasInvestorViewRole { get; set; }
+        public string Section16PortalUrl { get; set; }
+        public bool HasSection16Role { get; set; }
         public int SessionID { get; set; }
     }
 }

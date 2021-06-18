@@ -642,10 +642,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink
                                     {
-                                        Id = 1
+                                        Id = 1,
+                                        EquityHolderId = 3
                                     }
                                 }
                             }
@@ -670,10 +672,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink
                                     {
-                                        Id = 1
+                                        Id = 1,
+                                        EquityHolderId = 3
                                     }
                                 }
                             }
@@ -697,6 +701,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new GrantPackageCodeLink
                                     {
@@ -734,10 +739,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new GrantPackageCodeLink
                                     {
-                                        Id = 0,
+                                        Id = 1,
                                         GrantPackageCodeId = 1
                                     }
                                 },
@@ -809,6 +815,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink
                                     {
@@ -835,6 +842,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink
                                     {

@@ -157,7 +157,15 @@
       this.reportService.isInitialized.initialized = false;
       this.setReportDefaults();
       this.reportService.reportFilterObj.filters = this.getReportFilters();
-      this.reportService.runStandardReport(this.isInteractive).then((response) => {
+        this.reportService.runStandardReport(this.isInteractive).then((response) => {
+            if (response.errors.indexOf('Cap Control Configuration Error') !== -1) {
+                this.uiAlertsService.clearAlerts();
+                var alert = {} as any;
+                alert.type = 'danger';
+                alert.message = 'Missing Rights information at the security and/or plan level. Please review settings under Settings > Securities or Settings > Plans and run the report again.';
+                this.uiAlertsService.addNewAlert(alert);
+                return;
+            }
         if (response.headers !== undefined &&
           response.headers['content-type'] === 'application/octet-stream') {
           const headers = response.headers;
@@ -185,7 +193,7 @@
       if (activeForm.$invalid) {
         const alert = {} as any;
         alert.type = 'danger';
-        alert.message = 'There are missing fields required for save. See the tabs and fields indicated below.';
+        alert.message = 'There are missing fields required to run this report. Refer to the highlighted fields below.';
         this.uiAlertsService.addNewAlert(alert);
         this.validationService.setFormDirty(this.$scope.launchReportForm);
         return false;
