@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
 
@@ -37,6 +38,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public bool IsAPFApplied { get; set; }
         public string AwardType { get; set; }
         public decimal VestTriggerMultiple { get; set; }
+        public Dictionary<decimal, decimal> GrantPriceVestTriggerMultiple { get; set; }
         public Exercise()
         {
             Include = false;

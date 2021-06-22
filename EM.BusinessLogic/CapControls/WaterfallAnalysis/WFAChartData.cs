@@ -44,6 +44,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			{
 				bool validScenario = scenarioID > 0;
 				bool isAnyAPFApplied = false;
+				bool IsVestTriggerMultipleOnAnyExercise = false;
 				int? pointPrm = points > 0 ? (int?)points : null;
 				decimal? incrPrm =  null;				
 
@@ -65,7 +66,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				}
 
 				isAnyAPFApplied = clientData.v_cc_series_issueData.Where(x => x.IsAPFApplied == true).Count() > 0 ? true: false;
-
+				IsVestTriggerMultipleOnAnyExercise = clientData.v_cc_grant_issueData.Where(x => x.VestTriggerMultiple > 1).Count() > 0 ? true : false;
 				decimal rangeEnd = 1m;
 				IEnumerable<ChartSeries> data;
 				if (validScenario)
@@ -99,7 +100,8 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                     SecType = series.SecType,
 					SeriesId = series.SeriesId,
 					IsAPFApplied = isAnyAPFApplied,
-                    SeriesData = series.Data.Select(cd => new SeriesData()
+					IsVestTriggerMultipleOnAnyExercise = IsVestTriggerMultipleOnAnyExercise,
+					SeriesData = series.Data.Select(cd => new SeriesData()
                     {
                         //CalcDecision = cd.CalcDesc, //TODO:  uncomment this once the attribute type in SeriesData is changed from int to string
                         Outcome = cd.Val,

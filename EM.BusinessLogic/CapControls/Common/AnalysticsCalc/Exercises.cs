@@ -224,9 +224,6 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (((e.ExType == ExerciseTypes.Warrant) && (e.ConvertsToCommon)) || ((e.ExType == ExerciseTypes.ConDebt) && (e.ConvertsToCommon)) || ((e.ExType != ExerciseTypes.Warrant) && (e.ExType != ExerciseTypes.ConDebt)))
                 {
                     // Add to delta list
-
-                    //                    string key = BuildKey(e);
-
                     if (!DeltaList.ContainsKey(e.Price))
                         DeltaList.Add(e.Price, e.Price);
 
@@ -256,11 +253,23 @@ namespace EM.BusinessLogic.CapControls.Common
                         {
                             OptionAggListWorking[e.Price].IsAPFApplied = e.IsAPFApplied;
                         }
+                        if(e.VestTriggerMultiple > 1 && !OptionAggListWorking[e.Price].GrantPriceVestTriggerMultiple.ContainsKey(e.Price / e.VestTriggerMultiple))
+                        {
+                            OptionAggListWorking[e.Price].GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
+                        }
                     }
                     else
-                        OptionAggListWorking.Add(e.Price, new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares,
+                    {
+                        Exercise exercise = new Exercise(e.Price, e.Shares, ExerciseTypes.Option, e.Rights, e.ConShares,
                             e.ConAvailableToConvert, e.ConUnconverted, null, false, 0, e.ConvertsSeriesName, e.IssueDate, e.InvestorID,
-                            e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple));
+                            e.SeriesID, e.SeriesName, e.ID, e.Issued, e.ExPrevious, e.IsAPFApplied, e.AwardType, e.VestTriggerMultiple);
+                        exercise.GrantPriceVestTriggerMultiple = new Dictionary<decimal, decimal>();
+                        if (e.VestTriggerMultiple > 1)
+                        {
+                            exercise.GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
+                        }
+                        OptionAggListWorking.Add(e.Price, exercise);
+                    }                       
                 }
 
                 else if (e.ExType == ExerciseTypes.Warrant)
@@ -431,10 +440,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
 
             foreach (KeyValuePair<decimal, Exercise> v in OptionAggListWorking)
-            {
+            {                
                 Exercise e = v.Value;
-
-                //                string key = BuildKey(e);
                 if (ExerciseList[e.Price].Include)
                 {
                     TotalProceedsFromOptInclude += e.Amount;
@@ -541,34 +548,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     TotalSarsPayoutInclude += ExerciseList[e.Price].SARTotalCash;
                 }
             }
-        }
-
-        [Trace]
-        private Exercise CreateNewExercise(Exercise o)
-        {
-            Exercise agg = new Exercise();
-
-            agg.Amount = o.Amount;
-            agg.ConAvailableToConvert = o.ConAvailableToConvert;
-            agg.ConProceeds = o.ConProceeds;
-            agg.ConShares = o.ConShares;
-            agg.ConUnconverted = o.ConUnconverted;
-            agg.ConvertsInto = o.ConvertsInto;
-            agg.ConvertsSeniority = o.ConvertsSeniority;
-            agg.ConvertsSeriesName = o.ConvertsSeriesName;
-            agg.ConvertsToCommon = o.ConvertsToCommon;
-            agg.ExType = o.ExType;
-            agg.Include = o.Include;
-            agg.IssueDate = o.IssueDate;
-            agg.Price = o.Price;
-            agg.Rights = o.Rights;
-            agg.SARTotalCash = o.SARTotalCash;
-            agg.SARAmount = o.SARAmount;
-            agg.Shares = o.Shares;
-            agg.TotalConDebtToPay = o.TotalConDebtToPay;
-
-            return agg;
-        }
+        }       
 
         [Transaction]
         public void AggregateBySeriesEV(Dictionary<string, Guid> SeriesGuids, decimal pps, Outcomes outcomes, Adjustments adj, bool fromLiq, Dictionary<string, decimal> SeriesCash)
