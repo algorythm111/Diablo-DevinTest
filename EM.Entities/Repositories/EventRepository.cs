@@ -1244,14 +1244,20 @@ namespace EM.Entities.Repositories
                         A = deu.VESTINGSCHEDULEID,
                         B = (DateTime?) banking.CYCLEENDDATE
                     } equals new {A = (decimal?) schedSegment.VESTINGSCHEDULEID, B = schedSegment.VESTDATE}
+                    join rscancel in context.EMS_RS_AWARD_CANCELLATIONS on new { AA=award.RSAWARDID,BB=schedSegment.VESTDATE,cc=schedSegment.ASOFDATE  } equals 
+                                                                         new { AA = rscancel.RSAWARDID, BB = rscancel.VESTDATE, cc = rscancel.VESTASOFDATE }
+                    into cancelList
+                    from cancel in cancelList.DefaultIfEmpty()
                     join deuCancellation in context.EMS_DEU_CANCELLATIONS on new
                         {
-                            A = (decimal?) deu.RSAWARDID,
-                            B = schedSegment.VESTDATE
-                        } equals new
+                            A = (decimal?)cancel.RSCANCELLATIONID,
+                            B = (DateTime?)cancel.VESTDATE,
+                            C = (DateTime?)cancel.VESTASOFDATE
+                    } equals new
                         {
                             A = deuCancellation.RSCANCELLATIONID,
-                            B = (DateTime?) deuCancellation.VESTDATE
+                            B = (DateTime?) deuCancellation.VESTDATE,
+                            C = (DateTime?)deuCancellation.VESTASOFDATE
                         } into
                         cancellation
                     from c in cancellation.DefaultIfEmpty()
@@ -1363,10 +1369,16 @@ namespace EM.Entities.Repositories
                                              : 0,
 
                                          DeuEventDate = deuVested != null ? deuVested.VESTDATE : null,
-                                         DeuEventShares = deuVested != null ? deuVested.ModifiedDeuSharesVested : 0,
-                                         DeuCancelledShares = deuVested != null ? deuVested.DeusCancelled : 0,
-                                         DeuIncrementalShares = deuVested != null ? deuVested.DeusIncremental : 0,
-                                         DeuScheduledToVested = deuVested.DeusVested ?? 0,
+                                         DeuEventShares = deuVested != null ? deuVested.DeusVested : 0,
+                                         DeuCancelledShares = performanceFactor < 100 && deuVested != null
+                                             ? OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 5,
+                                                  deuVested.ModifiedDeuSharesVested  * (1 - performanceFactor / 100), 0, 1)
+                                             : 0,
+                                         DeuIncrementalShares = performanceFactor > 100 && deuVested != null
+                                             ? OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 6,
+                                                 deuVested.ModifiedDeuSharesVested  * (performanceFactor / 100 - 1), 0, 1)
+                                             : 0,
+                                         DeuScheduledToVested = deuVested.ModifiedDeuSharesVested ,
                                          GrantPackageCode =
                                          context.BS__LOOKUP_VALUES.Where(
                                              a =>
