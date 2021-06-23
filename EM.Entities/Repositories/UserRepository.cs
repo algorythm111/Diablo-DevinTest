@@ -186,6 +186,27 @@ namespace EM.Entities.Repositories
             return roles;
         }
 
+        /// <summary>
+        /// Get the list of roles the user can choose from when singing in
+        /// </summary>
+        /// <remarks>
+        /// Unlike <see cref="GetAvailableRoles"/>, this method does not include company-specific roles with no companies associated
+        /// </remarks>
+        [Transaction]
+        public ICollection<Role> GetAvailableRolesForSignIn(int userId)
+        {
+            var userRolesWithCompany = context.BS__EMS_COMPANY_ROLE_USERS
+                .Where(x => x.USERID == userId)
+                .Select(x => x.ROLEID).Distinct();
+            var userRolesWithoutCompany = context.BS__EMS_USER_ROLES
+                .Where(x => x.USERID == userId && x.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                .Select(x => x.ROLEID).Distinct();
+
+            var roleIds = userRolesWithCompany.Concat(userRolesWithoutCompany).Distinct().ToList();
+
+            return GetRolesByIds(roleIds);
+        }
+
         [Transaction]
         public ICollection<Role> GetAvailableRolesByLogin(string loginId)
         {
@@ -254,17 +275,19 @@ namespace EM.Entities.Repositories
         [Transaction]
         public int GetRoleCount(int userId)
         {
-            //var companyRolesCount = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Distinct().Count();
-            //var userRolesCount = context.BS__EMS_USER_ROLES.Where(x => x.USERID == userId).Distinct().Count();
-            var companyRoles =
-                context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.ROLEID).Distinct();
-            var userRoles =
-                context.BS__EMS_USER_ROLES.Where(x => x.USERID == userId && !companyRoles.Contains(x.ROLEID))
+            var userRolesWithCompany =
+                context.BS__EMS_COMPANY_ROLE_USERS
+                    .Where(x => x.USERID == userId)
                     .Select(x => x.ROLEID)
-                    .Distinct()
-                    .Count();
+                    .Distinct();
+            var userRolesWithoutCompany =
+                context.BS__EMS_USER_ROLES
+                    .Where(x => x.USERID == userId && x.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                    .Select(x => x.ROLEID)
+                    .Except(userRolesWithCompany)
+                    .Distinct();
 
-            int roleCount = companyRoles.Count() + userRoles;
+            int roleCount = userRolesWithCompany.Count() + userRolesWithoutCompany.Count();
             return roleCount;
         }
 
