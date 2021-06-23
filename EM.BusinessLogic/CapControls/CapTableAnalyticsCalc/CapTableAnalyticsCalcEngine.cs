@@ -30,6 +30,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public Dictionary<string, Outcome> Outcomes { get { return outcomes.SeriesChoiceList; } }
         public Dictionary<decimal, Exercise> Exercises { get { return ExercisesObj.ExerciseList; } }
         public Dictionary<decimal, Exercise> ExercisesOptions { get { return ExercisesObj.OptionAggListWorking; } }
+        public Dictionary<string, Exercise> ExercisesOptionsFull { get { return ExercisesObj.OptionAggListFull; } }
         public Dictionary<decimal, Exercise> ExercisesWarrants { get { return ExercisesObj.WarrantAggListWorking; } }
         public Dictionary<decimal, Exercise> ExercisesSARS { get { return ExercisesObj.SARSAggListWorking; } }
         public Dictionary<decimal, Exercise> ExercisesDebt { get { return ExercisesObj.DebtAggListWorking; } }
@@ -1622,7 +1623,23 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 else
                 {
                     // Check options
-                    foreach (KeyValuePair<decimal, Exercise> v in ExercisesOptions)
+                    //foreach (KeyValuePair<decimal, Exercise> v in ExercisesOptions)
+                    //{
+                    //    Exercise e = v.Value;
+
+                    //    if (!Exercises[e.Price].Include)
+                    //    {
+                    //        convert = false;
+                    //        continue;
+                    //    }
+                    //    else
+                    //    {
+                    //        if (eMax != null)
+                    //            AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.OptionPlan, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                    //    }
+                    //}
+
+                    foreach (KeyValuePair<string, Exercise> v in ExercisesOptionsFull)
                     {
                         Exercise e = v.Value;
 
@@ -1637,6 +1654,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                                 AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.OptionPlan, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
                         }
                     }
+
                     // Check all warrants
                     foreach (KeyValuePair<decimal, Exercise> v in ExercisesWarrants)
                     {
