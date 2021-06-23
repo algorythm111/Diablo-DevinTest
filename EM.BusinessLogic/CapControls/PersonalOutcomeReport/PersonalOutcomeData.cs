@@ -69,6 +69,7 @@ namespace EM.BusinessLogic.CapControls
 		public decimal CostBasis { get; set; }
 		public decimal ExPrevious { get; set; }
 		public bool IsAPFApplied { get; set; }
+		public string VestMultiple { get; set; }
 	}
 	public class ExerciseConDetail
 	{
@@ -887,12 +888,15 @@ namespace EM.BusinessLogic.CapControls
 									ed.Price = e.Price;
 									ed.ExPrevious = e.ExPrevious;
                                     ed.IsAPFApplied = e.IsAPFApplied;
+									if (e.VestTriggerMultiple > 1)
+									{
+										ed.VestMultiple = (e.Price / e.VestTriggerMultiple).ToString() + "(" + e.VestTriggerMultiple.ToString() + "x); ";										
+									}
 
 									bool incSum = false;
 									if (wiCalc.Exercises[e.Price].Include)
 									{
-										incSum = true;
-										//                                        ed.Proceeds = (e.Shares * pps) - (e.Shares * e.Price);
+										incSum = true;										
 										ed.Proceeds = e.Shares * pps;
 										ed.ExCurrently = e.Shares;
 										ed.CostBasis = e.Shares * e.Price;
