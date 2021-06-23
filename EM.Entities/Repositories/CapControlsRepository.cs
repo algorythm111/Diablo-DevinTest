@@ -628,7 +628,7 @@ namespace EM.Entities.Repositories
 
         #region "Cap Analytics Reports"
         [Transaction]
-        public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate)
+        public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate, string incProfitInterest = "Y")
         {
 
             BreakPointsParams bpp = new BreakPointsParams();
@@ -1058,7 +1058,8 @@ namespace EM.Entities.Repositories
                 filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, filters.FirstOrDefault(item => item.FilterCode == "IncludeSeedCapitalIssuances" && item.ReportFilterItems.Count > 0)?.ReportFilterItems[0].Id, true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
                 filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, filters.FirstOrDefault(item => item.FilterCode == "IncludeSeedCapitalIssuances" && item.ReportFilterItems.Count > 0)?.ReportFilterItems[0].Id, false);
-            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value));
+            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
                 filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value == "true",
