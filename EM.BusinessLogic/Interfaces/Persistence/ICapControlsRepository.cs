@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<VestingScheduleObjectData> GetVestingScheduleObjects(int companyId);
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
-        List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate);
+        List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate, string incProfitInterest = "Y");
         PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y");
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
