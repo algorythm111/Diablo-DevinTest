@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.CapControls
 		public DataTable Results = null;
 		public bool CacheAnalyticsProc { get; set; }
 		public bool isAPFApplied { get; set; }
+		public bool isVestMultipleApplied { get; set; }
 
         public BreakPointsData()
         {
@@ -60,6 +61,7 @@ namespace EM.BusinessLogic.CapControls
 			Results.Columns.Add(new DataColumn("SeriesName", Type.GetType("System.String")));
 			Results.Columns.Add(new DataColumn("Description", Type.GetType("System.String")));
 			Results.Columns.Add(new DataColumn("IsAPFApplied", Type.GetType("System.Boolean")));
+			Results.Columns.Add(new DataColumn("IsVestMultipleApplied", Type.GetType("System.Boolean")));
 
 			DataRow row = null;
 
@@ -82,6 +84,7 @@ namespace EM.BusinessLogic.CapControls
                 row["EV"] = Math.Round (sbp.EV, 0);
 				row["SeriesName"] = sbp.SeriesName;
 				row["IsAPFApplied"] = sbp.IsAPFApplied;
+				row["IsVestMultipleApplied"] = sbp.IsVestMultipleApplied;
 
 				dupKey = sbp.EV.ToString() + sbp.SeriesKey;
 

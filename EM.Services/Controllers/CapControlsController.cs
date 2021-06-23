@@ -305,7 +305,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var breakPoint = _capControlsRepository.GetBreakpointReport(SessionVars.CompanyID, exitDate);
+                var breakPoint = _capControlsRepository.GetBreakpointReport(SessionVars.CompanyID, exitDate, "A");
 
                 var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
 
