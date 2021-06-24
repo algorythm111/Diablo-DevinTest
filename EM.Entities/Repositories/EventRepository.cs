@@ -1378,7 +1378,7 @@ namespace EM.Entities.Repositories
                                              ? OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 6,
                                                  deuVested.ModifiedDeuSharesVested  * (performanceFactor / 100 - 1), 0, 1)
                                              : 0,
-                                         DeuScheduledToVested = deuVested.ModifiedDeuSharesVested ,
+                                         DeuScheduledToVested = deuVested != null ? deuVested.ModifiedDeuSharesVested : 0,
                                          GrantPackageCode =
                                          context.BS__LOOKUP_VALUES.Where(
                                              a =>
