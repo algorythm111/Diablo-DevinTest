@@ -890,7 +890,7 @@ namespace EM.BusinessLogic.CapControls
                                     ed.IsAPFApplied = e.IsAPFApplied;
 									if (e.VestTriggerMultiple > 1)
 									{
-										ed.VestMultiple = (e.Price / e.VestTriggerMultiple).ToString() + "(" + e.VestTriggerMultiple.ToString() + "x); ";										
+										ed.VestMultiple = e.VestTriggerMultiple + "x (" + (e.Price / e.VestTriggerMultiple) + ") ";										
 									}
 
 									bool incSum = false;
