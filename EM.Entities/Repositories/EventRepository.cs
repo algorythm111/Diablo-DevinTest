@@ -3070,7 +3070,7 @@ namespace EM.Entities.Repositories
                     {
                         ProcessPerformanceAwardBankingEvent(a, performanceEventType, performanceFactor, companyId, userId);
                         // will also repurchase cancelled shares and WHTC shares
-                        ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, a.EventTargetShares, performanceFactor, adj, a.DeuEventShares, deuAdj);
+                        ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, a.EventTargetShares, performanceFactor, adj, a.DeuScheduledToVested, deuAdj);
                         // override if Other or Vesting Date selected
                         if (processAward.OverrideAcctEffectiveDateType != null)
                         {
