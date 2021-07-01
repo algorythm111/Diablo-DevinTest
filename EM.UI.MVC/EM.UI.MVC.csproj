@@ -417,6 +417,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapital.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
@@ -1420,7 +1421,6 @@
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.SeedCapSecurityTransactionsDetail.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapital.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapSecurityTransactionDetails.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.header.tmpl.html" />

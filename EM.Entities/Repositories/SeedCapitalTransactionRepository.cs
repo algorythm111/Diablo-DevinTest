@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Common;
@@ -23,6 +24,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using LinqKit;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -159,18 +161,24 @@ namespace EM.Entities.Repositories
                 return Enumerable.Empty<SeedCapitalIssuance>().ToList();
             }
 
-            var entities = await Context.EMS_SEEDCAPITAL_SEC_ISSUE.AsNoTracking()
-                .Where(i => i.COMPANYID == companyId)
+            var seedCapitalTransactionPredicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+            seedCapitalTransactionPredicate = seedCapitalTransactionPredicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var seedCapitalTransactionFilterPredicate = BuildSeedCapitalTransactionFilterPredicate(filters, companyId);
+                seedCapitalTransactionPredicate = seedCapitalTransactionPredicate.And(seedCapitalTransactionFilterPredicate);
+            }
+
+            var entities = await Context.EMS_SEEDCAPITAL_SEC_ISSUE.AsExpandable()
+                .Where(seedCapitalTransactionPredicate)
                 .Include(i => i.EMS_EQUITYHOLDER)
                 .Include(i => i.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
                 .Include(i => i.EmsSeedCapital)
                 .Include(i => i.EMS_SEEDCAPITAL_CONVERSIONS)
                 .Include(i => i.BS__EMS_SECURITY_ISSUE)
                 .Include(i => i.Payments)
-                .FilterBy(filters)
                 .OrderByProperty(sortColumn, sortDescending)
-                .Skip(pageSize * (page - 1))
-                .Take(pageSize)
                 .ToListAsync(token);
 
             return await MapBasicAsync(entities, token);
@@ -1099,6 +1107,176 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, bool>> BuildSeedCapitalTransactionFilterPredicate(IDictionary<string, List<object>> filters, int companyId)
+        {
+            var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+
+            var asOfDate = DateTime.Now.Date;
+            predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters.ContainsKey("registeredName") && filters["registeredName"].Count > 0)
+            {
+                var searchItem = filters["registeredName"].FirstOrDefault()?.ToString().ToLower();
+
+                // if there is a comma, we will assume <lastname>, <firstname> pattern for the search, if there is a space we will assume <firstname> <lastname>
+                var commaSeparatedSearch = searchItem.Split(',');
+                var spaceSeparatedSearch = searchItem.Split(' ');
+                if (commaSeparatedSearch.Length == 2)
+                {
+                    var firstName = commaSeparatedSearch[1].Trim();
+                    var lastName = commaSeparatedSearch[0].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else if (spaceSeparatedSearch.Length == 2)
+                {
+                    var firstName = spaceSeparatedSearch[0].Trim();
+                    var lastName = spaceSeparatedSearch[1].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else
+                {
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                }
+            }
+
+            if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
+            {
+                var searchItem = filters["equityHolder.equityHolderCode"].FirstOrDefault()?.ToString().ToLower();
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
+            }
+
+            if(filters.ContainsKey("debtIdNumber") && filters["debtIdNumber"].Count > 0)
+            {
+                var searchItem = filters["debtIdNumber"].FirstOrDefault()?.ToString().ToLower();
+                predicate = predicate.And(x => x.DEBTIDNUMBER.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("debtIssued") && filters["debtIssued"].Count > 0)
+            {
+                var searchItems = filters["debtIssued"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.DEBTISSUED));
+            }
+
+            if (filters.ContainsKey("issueDate") && filters["issueDate"].Count == 2)
+            {
+                if (filters["issueDate"][0] != null && (string)filters["issueDate"][0] != string.Empty &&
+                    filters["issueDate"][1] != null && (string)filters["issueDate"][1] != string.Empty)
+                {
+                    var startDate = filters["issueDate"][0].ToDateTime().Date;
+                    var endDate = filters["issueDate"][1].ToDateTime().Date;
+                    predicate = predicate.And(x => x.ISSUEDATE >= startDate && x.ISSUEDATE <= endDate);
+                }
+            }
+
+            if (filters.ContainsKey("status") && filters["status"].Count > 0)
+            {
+                var searchItems = filters["status"].ToList();
+                var items = searchItems.Select(x => x.ToString().GetValueFromDescription<SeedCapitalSecurityIssueStatus>());
+                var codes = items.Select(x => SecurityTranslator.TranslateSeedCapitalSecurityIssueStatus(x));
+                predicate = predicate.And(x => codes.Contains(x.STATUS.ToString()));
+            }
+
+            if (filters.ContainsKey("interestStartDate") && filters["interestStartDate"].Count == 2)
+            {
+                if (filters["interestStartDate"][0] != null && (string)filters["interestStartDate"][0] != string.Empty && 
+                    filters["interestStartDate"][1] != null && (string) filters["interestStartDate"][1] != string.Empty)
+                {
+                    var startDate = filters["interestStartDate"][0].ToDateTime().Date;
+                    var endDate = filters["interestStartDate"][1].ToDateTime().Date;
+                    predicate = predicate.And(x => x.INTERESTSTARTDATE >= startDate && x.INTERESTSTARTDATE <= endDate);
+                }
+            }
+
+            if (filters.ContainsKey("securityName") && filters["securityName"].Count > 0)
+            {
+                var searchItem = filters["securityName"].FirstOrDefault()?.ToString().ToLower();
+                predicate = predicate.And(x => x.EmsSeedCapital.SecurityName.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("conversionSecurityName") && filters["conversionSecurityName"].Count > 0)
+            {
+                var searchItem = filters["conversionSecurityName"].FirstOrDefault()?.ToString().ToLower();
+                predicate = predicate.And(x => x.BS__EMS_SECURITIES.SECURITYNAME.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("interestRate") && filters["interestRate"].Count > 0)
+            {
+                var searchItems = filters["interestRate"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.EmsSeedCapital.InterestRate ?? 0));
+            }
+
+            if(filters.ContainsKey("conversion.totalConversionAmount") && filters["conversion.totalConversionAmount"].Count > 0)
+            {
+                var searchItems = filters["conversion.totalConversionAmount"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(c.TotalConversionAmount)));
+            }
+
+            if(filters.ContainsKey("fractionalSharePayoutMethod") && filters["fractionalSharePayoutMethod"].Count > 0)
+            {
+                var searchItems = filters["fractionalSharePayoutMethod"];
+                var items = searchItems.Select(x => x.ToString()).ToList();
+                predicate = predicate.And(x => items.Contains(x.EmsSeedCapital.FractionalSharePayoutMethod));
+            }
+
+            if (filters.ContainsKey("warrantCoveragePercentage") && filters["warrantCoveragePercentage"].Count > 0)
+            {
+                var searchItems = filters["warrantCoveragePercentage"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.WARRANTCOVERAGEPERCENTAGE ?? 0));
+            }
+
+            if (filters.ContainsKey("conversion.conversionShares") && filters["conversion.conversionShares"].Count > 0)
+            {
+                var searchItems = filters["conversion.conversionShares"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(c.TotalSharesConverted)));
+            }
+
+            if (filters.ContainsKey("conversion.calculatedConversionShares") && filters["conversion.calculatedConversionShares"].Count > 0)
+            {
+                var searchItems = filters["conversion.calculatedConversionShares"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(Math.Floor(c.CalculatedConversionShares))));
+            }
+
+            if (filters.ContainsKey("conversion.conversionInterest") && filters["conversion.conversionInterest"].Count > 0)
+            {
+                var searchItems = filters["conversion.conversionInterest"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(c.ConversionInterest)));
+            }
+
+            if (filters.ContainsKey("conversion.conversionResidual") && filters["conversion.conversionResidual"].Count > 0)
+            {
+                var searchItems = filters["conversion.conversionResidual"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(c.ConversionResidual)));
+            }
+
+            if (filters.ContainsKey("conversion.createdDate") && filters["conversion.createdDate"].Count == 2)
+            {
+                if (filters["conversion.createdDate"][0] != null && (string)filters["conversion.createdDate"][0] != string.Empty &&
+                    filters["conversion.createdDate"][1] != null && (string)filters["conversion.createdDate"][1] != string.Empty)
+                {
+                    var startDate = filters["conversion.createdDate"][0].ToDateTime().Date;
+                    var endDate = filters["conversion.createdDate"][1].ToDateTime().Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+                    predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => c.CreatedDate >= startDate && c.CreatedDate <= endDate));
+                }
+            }
+
+            if (filters.ContainsKey("conversion.discountPurchasePrice") && filters["conversion.discountPurchasePrice"].Count > 0)
+            {
+                var searchItems = filters["conversion.discountPurchasePrice"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => x.EMS_SEEDCAPITAL_CONVERSIONS.Any(c => searchItems.Contains(c.DiscountPurchasePrice)));
+            }
+
+            if(filters.ContainsKey("securityHolderCategory") && filters["securityHolderCategory"].Count > 0)
+            {
+                var searchItems = filters["securityHolderCategory"].Select(x => x.ToString()).ToList();
+                var codes = Context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.SecurityHolderCategory && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
+                        .Select(x => x.LOOKUPID)
+                        .ToList();
+                predicate = predicate.And(x => codes.Contains(x.EMS_EQUITYHOLDER.SECURITYHOLDERCATEGORYID ?? 0));
+            }
+            return predicate;
         }
 
         #endregion
