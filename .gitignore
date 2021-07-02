@@ -199,6 +199,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longshares.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.list.js
+
 
 # Participant files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
