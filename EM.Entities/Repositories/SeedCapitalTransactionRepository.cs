@@ -181,7 +181,40 @@ namespace EM.Entities.Repositories
                 .OrderByProperty(sortColumn, sortDescending)
                 .ToListAsync(token);
 
-            return await MapBasicAsync(entities, token);
+            var seedCapitalIssuances = await MapBasicAsync(entities, token);
+
+            if (filters.ContainsKey("interestAccruedToDate") && filters["interestAccruedToDate"].Count > 0)
+            {
+                var searchItems = filters["interestAccruedToDate"].ToList();
+                seedCapitalIssuances = seedCapitalIssuances.Where(x => searchItems.Contains(string.Format("{0:F2}", x.InterestAccruedToDate))).ToList();
+            }
+
+            if (filters.ContainsKey("conversion.conversionInterestOverridden") && filters["conversion.conversionInterestOverridden"].Count > 0)
+            {
+                var searchItems = filters["conversion.conversionInterestOverridden"];
+                var items = searchItems.Select(x => x.ToString().ToUpper().Equals("YES") ? "Y" : "N").ToList();
+                seedCapitalIssuances = seedCapitalIssuances.Where(x => items.Contains((x.Conversion?.ConversionInterestOverridden ?? false) ? "Y" : "N")).ToList();
+            }
+
+            if (filters.ContainsKey("warrantCoverage") && filters["warrantCoverage"].Count > 0)
+            {
+                var searchItems = filters["warrantCoverage"];
+                var items = searchItems.Select(x => x.ToString().ToUpper().Equals("NO") ? "N" : "Y").ToList();
+                seedCapitalIssuances = seedCapitalIssuances.Where(x => items.Contains(x.WarrantCoverage ? "Y" : "N")).ToList();
+            }
+
+            if (filters.ContainsKey("estimatedConversionSharesToDate") && filters["estimatedConversionSharesToDate"].Count > 0)
+            {
+                var searchItems = filters["estimatedConversionSharesToDate"].ToList();
+                seedCapitalIssuances = seedCapitalIssuances.Where(x => searchItems.Contains(Math.Floor(x.EstimatedConversionSharesToDate ?? 0).ToString())).ToList();
+            }
+            if (!filters.ContainsKey("dataForAllPages"))
+            {
+                seedCapitalIssuances = seedCapitalIssuances.Skip(pageSize * (page - 1))
+                    .Take(pageSize).ToList();
+            }
+
+            return seedCapitalIssuances;
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Update(SeedCapitalIssuance, int, int, CancellationToken)"/>
