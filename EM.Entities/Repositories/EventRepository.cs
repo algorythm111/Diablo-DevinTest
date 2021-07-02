@@ -1252,12 +1252,14 @@ namespace EM.Entities.Repositories
                         {
                             A = (decimal?)cancel.RSCANCELLATIONID,
                             B = (DateTime?)cancel.VESTDATE,
-                            C = (DateTime?)cancel.VESTASOFDATE
+                            C = (DateTime?)cancel.VESTASOFDATE,
+                            D = deu.DIVEQUIVALENTSID
                     } equals new
                         {
                             A = deuCancellation.RSCANCELLATIONID,
                             B = (DateTime?) deuCancellation.VESTDATE,
-                            C = (DateTime?)deuCancellation.VESTASOFDATE
+                            C = (DateTime?)deuCancellation.VESTASOFDATE,
+                            D = deuCancellation.DIVEQUIVALENTSID
                         } into
                         cancellation
                     from c in cancellation.DefaultIfEmpty()
