@@ -25,7 +25,6 @@ using Newtonsoft.Json;
 using NewRelic.Api.Agent;
 using EM.Services.Attributes;
 using EM.BusinessLogic.Enums;
-using EM.Utilities.Extensions;
 
 namespace EM.Services.Controllers
 {
@@ -745,37 +744,6 @@ namespace EM.Services.Controllers
             var issuances = await _seedCapitalTransactionRepository.Get(SessionVars.CompanyID, pageSize,
                 page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending, token);
             var totalRecords = await _seedCapitalTransactionRepository.CountAsync(SessionVars.CompanyID, token);
-
-            if (deserializedFilters.ContainsKey("interestAccruedToDate") && deserializedFilters["interestAccruedToDate"].Count > 0)
-            {
-                var searchItems = deserializedFilters["interestAccruedToDate"].ToList();
-                issuances = issuances.Where(x => searchItems.Contains(string.Format("{0:F2}", x.InterestAccruedToDate))).ToList();
-            }
-
-            if (deserializedFilters.ContainsKey("conversion.conversionInterestOverridden") && deserializedFilters["conversion.conversionInterestOverridden"].Count > 0)
-            {
-                var searchItems = deserializedFilters["conversion.conversionInterestOverridden"];
-                var items = searchItems.Select(x => x.ToString().ToUpper().Equals("YES") ? "Y" : "N").ToList();
-                issuances = issuances.Where(x => items.Contains((x.Conversion?.ConversionInterestOverridden ?? false) ? "Y" : "N")).ToList();
-            }
-
-            if (deserializedFilters.ContainsKey("warrantCoverage") && deserializedFilters["warrantCoverage"].Count > 0)
-            {
-                var searchItems = deserializedFilters["warrantCoverage"];
-                var items = searchItems.Select(x => x.ToString().ToUpper().Equals("NO") ? "N" : "Y").ToList();
-                issuances = issuances.Where(x => items.Contains(x.WarrantCoverage ? "Y" : "N")).ToList();
-            }
-
-            if (deserializedFilters.ContainsKey("estimatedConversionSharesToDate") && deserializedFilters["estimatedConversionSharesToDate"].Count > 0)
-            {
-                var searchItems = deserializedFilters["estimatedConversionSharesToDate"].ToList();
-                issuances = issuances.Where(x => searchItems.Contains(Math.Floor(x.EstimatedConversionSharesToDate ?? 0).ToString())).ToList();
-            }
-            if (!deserializedFilters.ContainsKey("dataForAllPages"))
-            {
-                issuances = issuances.Skip(pageSize * (page - 1))
-                    .Take(pageSize).ToList();
-            }
 
             var models = Mapper.Map<List<SeedCapitalIssuanceDto>>(issuances);
 
