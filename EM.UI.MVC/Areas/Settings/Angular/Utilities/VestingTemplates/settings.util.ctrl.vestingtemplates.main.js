@@ -1,6 +1,6 @@
 ﻿(function () {
     angular.module("settings.util")
-    .controller("settingsVestingTemplateListController", ctrlFn);
+        .controller("settingsVestingTemplateListController", ctrlFn);
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["vestingTemplateSvc", "$scope", "uiAlertsService", "deleteService", "$state"];
@@ -69,22 +69,35 @@
         vm.deleteTemplates = function () {
 
             uiAlertsService.clearAlerts();
-
+            var isNeedConfirm = $scope.selectedTemplates.rows.some(function (row) {
+                return row.isAwardDepend;
+            });
             var template = $scope.selectedTemplates.rows.length > 1
                 ? "vesting templates"
                 : "vesting template";
+            if (isNeedConfirm) {               
 
-            var modifier = $scope.selectedTemplates.rows.length > 1 ? "these" : "this";
+                var modifier = $scope.selectedTemplates.rows.length > 1 ? "these" : "this";
 
-            deleteService.confirmAndDelete(
-                'Deleting ' + modifier + ' ' + template + ' will cause existing grants utilizing this template to show the vesting schedule name as Custom. Continue?',
-                'sm',
-                $scope.selectedTemplates.rows,
-                template,
-                vm,
-                vm.templateSvc.utilitiesMainService.isInitialized.intialized,
-                uiAlertsService,
-                deleteTemplate);
+                deleteService.confirmAndDelete(
+                    'Deleting ' + modifier + ' ' + template + ' will cause existing grants utilizing this template to show the vesting schedule name as Custom. Continue?',
+                    'sm',
+                    $scope.selectedTemplates.rows,
+                    template,
+                    vm,
+                    vm.templateSvc.utilitiesMainService.isInitialized.intialized,
+                    uiAlertsService,
+                    deleteTemplate);
+            }
+            else {
+                deleteService.delete(
+                    $scope.selectedTemplates.rows,
+                    template,
+                    vm,
+                    uiAlertsService,
+                    deleteTemplate);
+            }
+            
         };
 
         function deleteTemplate(templateId) {
