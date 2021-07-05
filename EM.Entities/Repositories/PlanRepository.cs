@@ -953,7 +953,7 @@ namespace EM.Entities.Repositories
                 CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
             }
             return result;
-        }        
+        }
 
         [Transaction]
         public ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false)
@@ -1095,6 +1095,7 @@ namespace EM.Entities.Repositories
             plan.IsProposed = false;
 
             plan.RoundingRuleDefinitions = planWithRoundingRules.RoundingRuleDefinitions;
+            plan.FairMarketValueDefinitions = planWithRoundingRules.FairMarketValueDefinitions;
 
             var saveResult = PersistPlan(plan, companyId, true);
 
@@ -1591,7 +1592,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-       [Trace]
+        [Trace]
         private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
