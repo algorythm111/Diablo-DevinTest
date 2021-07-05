@@ -8230,9 +8230,8 @@ namespace EM.Entities.Repositories
                         Id = x.VESTINGTEMPLATEID,
                         Name = x.VESTINGTEMPLATENAME,
                         UseDefault = x.USEASDEFAULT,
-                        UseAward = (from  rsaward in context.EMS_RS_AWARDS
-                                    where rsaward.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID
-                                    select rsaward).Count(),
+                        UseAward = context.EMS_RS_AWARDS.Any(a => a.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID) ||
+                            context.BS__EMS_OPTION_GRANTS.Any(a => a.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID),
                         Desc = x.VESTINGTEMPLATEDESC,
                         Segments = x.BS__EMS_VESTING_TMPLT_SEGMENT.OrderBy(a => a.SEGMENTID)
                     });
@@ -8245,7 +8244,7 @@ namespace EM.Entities.Repositories
                 {
                     Description = entity.Desc ?? "",
                     IsDefault = entity.UseDefault == "Y",
-                    IsAwardDepend = entity.UseAward > 0,
+                    IsAwardDepend = entity.UseAward,
                     ScheduleName = entity.Name,
                     Id = entity.Id.ToInt()
                 };
