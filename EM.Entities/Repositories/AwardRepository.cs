@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
-        private static readonly string truths = "Y|N|true|false"; 
+        private static readonly string truths = "Y|N|true|false";
 
         public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
@@ -617,7 +617,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex,"Unable to cancel option");
+                Log.Error(ex, "Unable to cancel option");
                 result.Errors.Add("Unable to cancel grant");
             }
 
@@ -891,7 +891,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex,"Unable to cancel award");
+                Log.Error(ex, "Unable to cancel award");
                 result.Errors.Add("Unable to cancel award");
             }
 
@@ -1627,7 +1627,7 @@ namespace EM.Entities.Repositories
             var p2 = new OracleParameter("InTargetID", awardId);
             var p3 = new OracleParameter("InUserID", userId);
 
-            var parameters = new object[] { p1, p2, p3};
+            var parameters = new object[] { p1, p2, p3 };
 
             context.Database.ExecuteSqlCommand(
                 "BEGIN SP_EMS__CREATE_VESTING_SCHED(InScheduleTarget => :InScheduleTarget,InTargetID => :InTargetID,InUserID => :InUserID);END;",
@@ -2138,7 +2138,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, 
+                    Log.Error(ex,
                         string.Format(
                             "Grant Updated. But unable to update performance factor for banking records for restricted award with awardId={0}",
                             awardId));
@@ -5569,12 +5569,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string TranslateConnectorKeyValue(bool isChecked, string oldValue) 
-        { 
-            if(oldValue.Length == 1)
+        private string TranslateConnectorKeyValue(bool isChecked, string oldValue)
+        {
+            if (oldValue.Length == 1)
             {
-                return isChecked ? "Y" : "N"; 
-            } else {
+                return isChecked ? "Y" : "N";
+            }
+            else
+            {
                 return isChecked ? "true" : "false";
             }
         }
@@ -8228,6 +8230,8 @@ namespace EM.Entities.Repositories
                         Id = x.VESTINGTEMPLATEID,
                         Name = x.VESTINGTEMPLATENAME,
                         UseDefault = x.USEASDEFAULT,
+                        UseAward = context.EMS_RS_AWARDS.Any(a => a.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID) ||
+                            context.BS__EMS_OPTION_GRANTS.Any(a => a.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID),
                         Desc = x.VESTINGTEMPLATEDESC,
                         Segments = x.BS__EMS_VESTING_TMPLT_SEGMENT.OrderBy(a => a.SEGMENTID)
                     });
@@ -8240,6 +8244,7 @@ namespace EM.Entities.Repositories
                 {
                     Description = entity.Desc ?? "",
                     IsDefault = entity.UseDefault == "Y",
+                    IsAwardDepend = entity.UseAward,
                     ScheduleName = entity.Name,
                     Id = entity.Id.ToInt()
                 };
