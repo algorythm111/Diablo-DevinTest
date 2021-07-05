@@ -19,7 +19,7 @@
         planReserveShares = [];
         planGrantNamingRules = [];
         planProvisions = [];
-        planFMVDefinitions = [];
+        planFMVDefinitions = [] as IFairMarketValueDefinition[];
         planRoundingRules = [];
         planTaxPaymentConfigs = [];
         planDEUConfigs = [];
@@ -201,6 +201,7 @@
                 }
             });
             plan.roundingRuleDefinitions = this.planRoundingRules;
+            plan.fairMarketValueDefinitions = this.planFMVDefinitions;
             const createPromise = this.planGatewaySvc.convertProposedPlan(plan);
             return createPromise;
         }
