@@ -6289,6 +6289,11 @@ namespace EM.Entities.Repositories
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
+                    //adding DEU cancelled to the total shares cancelled.
+                    for (int ii =0;ii<award.Cancellations.Count;ii++)
+                    {
+                        award.CancelledShares +=  award.Cancellations[ii].DEUsCancelled;
+                    }
 
                     var performanceRestrictedAward = award as IPerformanceRestrictedAward;
                     if (performanceRestrictedAward != null)
