@@ -294,6 +294,7 @@ namespace EM.BusinessLogic.CapControls
             public decimal ExercisedPreviously { get; set; }
 			public string CalcedReturn { get; set; } //only on Total row "#.#x"
             public bool IsAPFApplied { get; set; }
+            public string VestMultiple { get; set; }
 
             public ExerciseDTO()
             {
@@ -335,8 +336,8 @@ namespace EM.BusinessLogic.CapControls
                 Vested = rec.Available;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.Proceeds);
                 IsAPFApplied = rec.IsAPFApplied;
+                VestMultiple = rec.VestMultiple;
             }
-
         }
 
         // SARs are treated differently in CC vs EM.  Need to see if the SARs are displayed and where in EM currently

@@ -690,7 +690,7 @@ namespace EM.Entities.Repositories
                 context.Database
                     .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_VESTED_PER_SCHEDULE(:divequivalentsid, sysdate) FROM DUAL", parameters).FirstOrDefault()
                 - context.Database
-                    .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid,sysdate,'CANP') FROM DUAL", parameters).FirstOrDefault()
+                    .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid,sysdate,'CANP,CANT') FROM DUAL", parameters).FirstOrDefault()
                 + context.Database
                     .SqlQuery<decimal>("SELECT PKG_EMS_DEU.get_sharesIncremental_deu(:divequivalentsid, sysdate) FROM DUAL", parameters).FirstOrDefault();
 

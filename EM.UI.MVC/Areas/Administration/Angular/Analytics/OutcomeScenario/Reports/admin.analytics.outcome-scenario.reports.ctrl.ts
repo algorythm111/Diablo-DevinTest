@@ -81,7 +81,7 @@
                 data: () => ({
                     title: 'Break Point Analyzer',
                     reportCode: 'Break_Point_Analyzer',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
+                    filterCodes: ['ReportDateRange', 'ReportType', 'IncProfitInterest'],
                     isInteractive: false
                 })
             });

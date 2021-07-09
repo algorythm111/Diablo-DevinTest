@@ -9,5 +9,6 @@ namespace EM.DTO.CapControls
         public string SeriesName { get; set; }
         public string Description { get; set; }
         public bool IsAPFApplied { get; set; }
+        public bool IsVestMultipleApplied { get; set; }
     }
 }

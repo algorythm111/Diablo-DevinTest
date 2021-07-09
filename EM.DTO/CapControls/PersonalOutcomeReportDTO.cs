@@ -126,6 +126,7 @@ namespace EM.DTO.CapControls
             public decimal ExercisedPreviously { get; set; }
             public string CalcedReturn { get; set; } //only on Total row "#.#x"
             public bool IsAPFApplied { get; set; }
+            public string VestMultiple { get; set; }
         }
 
 

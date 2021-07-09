@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Awards
         public string ScheduleName { get; set; }
         public string Description { get; set; }
         public bool IsDefault { get; set; }
+        public bool IsAwardDepend { get; set; }
         public List<VestingTemplateSegment> VestingTemplateSegments { get; set; }
         public int NumberOfSegments => VestingTemplateSegments.Count;
 

@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public Dictionary<string, Exercise> BaseList { get; set; }
         public Dictionary<decimal, Exercise> ExerciseList { get; set; }
         public Dictionary<decimal, Exercise> OptionAggListWorking { get; set; }
+        public Dictionary<string, Exercise> OptionAggListFull { get; set; }
         public Dictionary<string, Exercise> OptionAggListSeries { get; set; }
         public Dictionary<string, decimal> OptionAggListSeriesTotal { get; set; }
         public Dictionary<string, Exercise> WarAggListSeries { get; set; }
@@ -97,6 +98,11 @@ namespace EM.BusinessLogic.CapControls.Common
                 Exercise e = v.Value;
                 e.Include = false;
             }
+            foreach (KeyValuePair<string, Exercise> v in OptionAggListFull)
+            {
+                Exercise e = v.Value;
+                e.Include = false;
+            }
 
             foreach (KeyValuePair<decimal, Exercise> v in WarrantAggListWorking)
             {
@@ -139,6 +145,7 @@ namespace EM.BusinessLogic.CapControls.Common
             BaseList = new Dictionary<string, Exercise>();
             ExerciseList = new Dictionary<decimal, Exercise>();
             OptionAggListWorking = new Dictionary<decimal, Exercise>();
+            OptionAggListFull = new Dictionary<string, Exercise>();
             WarrantAggListWorking = new Dictionary<decimal, Exercise>();
             WarrantPrefAggList = new Dictionary<string, Exercise>();
             DebtPrefAggList = new Dictionary<string, Exercise>();
@@ -257,6 +264,11 @@ namespace EM.BusinessLogic.CapControls.Common
                         {
                             OptionAggListWorking[e.Price].GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
                         }
+
+                        if (!OptionAggListFull.ContainsKey(e.SeriesID + "|" + e.Price))
+                        {
+                            OptionAggListFull.Add(e.SeriesID + "|" + e.Price, e);
+                        }
                     }
                     else
                     {
@@ -269,6 +281,7 @@ namespace EM.BusinessLogic.CapControls.Common
                             exercise.GrantPriceVestTriggerMultiple.Add(e.Price / e.VestTriggerMultiple, e.VestTriggerMultiple);
                         }
                         OptionAggListWorking.Add(e.Price, exercise);
+                        OptionAggListFull.Add(e.SeriesID + "|" + e.Price, exercise);
                     }                       
                 }
 

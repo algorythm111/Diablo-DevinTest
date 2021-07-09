@@ -143,7 +143,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PopulateReportData();
         }
 
-        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate/*, char piuFilterValue*/, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, -99, capControlsRep);
@@ -465,9 +465,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         string vestTriggerDetail = "";
                         foreach (decimal key in o.GrantPriceVestTriggerMultiple.Keys)
                         {
-                            vestTriggerDetail += key.ToString() + "(" + o.GrantPriceVestTriggerMultiple[key].ToString() + "x); ";
+                            vestTriggerDetail += o.GrantPriceVestTriggerMultiple[key].ToString() + "x(" + key.ToString() + ");";
                         }
-                        optionProceeds.VestTriggerMultiple = vestTriggerDetail;
+                        optionProceeds.VestTriggerMultiple = vestTriggerDetail.Substring(0,vestTriggerDetail.Length-1);
                     }
                     ProceedsFromOptions.Add(optionProceeds);
                 }
