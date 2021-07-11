@@ -12,8 +12,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.OptionExpirationDate).NotEmpty().When(x => x.Id == 0 && x.GrantIdModified > 0); // specific for cancel/replace
             RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
             RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
-
+            RuleForEach(x => x.FairValueOverrides).SetValidator(new OptionFairValueOverrideValidator());
         }
-        
     }
 }

@@ -102,6 +102,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="ceExpenseToDate">CE EXPENSE TO DATE</label>
                                     <input type="number" class="form-control input-sm" name="ceExpenseToDate" id="ceExpenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.vestedExpense"
+                                           min="0"
                                            ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate"/>
                                 </div>
                             </div>
@@ -171,6 +172,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="fvoOptionFairValue">FAIR VALUE</label>
                                 <input type="number" class="form-control input-sm" name="fvoOptionFairValue" id="fvoOptionFairValue" element-modifier="inputValModifier"
+                                       min="0"
                                        ng-model="ctrl.newOptionFVO.fairValue" />
                             </div>
                         </div>
@@ -371,6 +373,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
                                     <input type="number" class="form-control input-sm" name="frForfPercent" id="frForfPercent" element-modifier="inputValModifier" required
+                                           min="0"
                                            ng-model="ctrl.newForfeitureRate.forfeiturePercentage"/>
                                 </div>
                             </div>

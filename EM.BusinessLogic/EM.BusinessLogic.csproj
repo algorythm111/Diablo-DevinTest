@@ -308,6 +308,10 @@
     <Compile Include="Awards\Validation\CancellationValidator.cs" />
     <Compile Include="Awards\Validation\DeuCancellationValidator.cs" />
     <Compile Include="Awards\Validation\DividendEquivalentValidator.cs" />
+    <Compile Include="Awards\Validation\AwardFairValueOverrideValidator.cs" />
+    <Compile Include="Awards\Validation\OptionFairValueOverrideValidator.cs" />
+    <Compile Include="Awards\Validation\ForfeitureRateOverrideValidator.cs" />
+    <Compile Include="Awards\Validation\ExpenseOverrideValidator.cs" />
     <Compile Include="Awards\Validation\PerformanceCycleParameterValidator.cs" />
     <Compile Include="Awards\Validation\PerformanceProfitInterestValidator.cs" />
     <Compile Include="Awards\Validation\PIUValidator.cs" />

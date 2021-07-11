@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Awards.Validation
         public BaseAwardValidator(IAwardValidationRepository repo)
         {
             RuleFor(x => x.GrantStatus).Must(x => x == GrantStatus.Pending).When(x => x.Id == 0).WithMessage("New grants must initialize to a pending status");
-            RuleFor(x => x.AwardNumber).NotEmpty().When(x=>x.Id != 0);
+            RuleFor(x => x.AwardNumber).NotEmpty().When(x => x.Id != 0);
             RuleFor(x => x.AccountingCreateDate.Date).GreaterThanOrEqualTo(x => x.GrantDate.Date).WithMessage("Accounting create date must not be before grant date");
             RuleFor(x => x.VestingStartDate).NotEmpty();
             //RuleFor(x => x.VestingStopDate).NotEmpty().When(x => x.Id != 0);            
@@ -29,7 +29,9 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
             RuleFor(x => x).Must(x => ValidateHireDate(repo, x)).WithMessage("Grant date cannot be before hire date");
             RuleFor(x => x).Must(x => ValidateTermDate(repo, x)).WithMessage("Grant date cannot be after termination date");
-            RuleFor(x => x).Must(x => IsDuplicateGrantNumber(repo, x)).WithMessage("Grant Number already in use. Please enter a different grant number").When(x=>x.Id != 0);
+            RuleFor(x => x).Must(x => IsDuplicateGrantNumber(repo, x)).WithMessage("Grant Number already in use. Please enter a different grant number").When(x => x.Id != 0);
+            RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
+            RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
         }
 
         [Trace]
