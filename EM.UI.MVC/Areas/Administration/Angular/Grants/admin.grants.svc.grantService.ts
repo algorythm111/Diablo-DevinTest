@@ -479,7 +479,7 @@
                             var grantItem = null;
                             for (var k = 0; k < vm.grant.grantCodes.length; k++) {
                                 if (vm.grant.grantCodes[k].objectKey &&
-                                    vm.grant.grantCodes[k].objectKey.indexOf("GRANTCODE" + i) > -1) {
+                                    vm.grant.grantCodes[k].objectKey === "GRANTCODE" + i) {
                                     grantItem = vm.grant.grantCodes[k];
                                     break;
                                 }
