@@ -599,13 +599,12 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     Exercise o = v.Value;
                     ProceedSAR sarProceeds = new ProceedSAR();
                     sarProceeds.ProceedsName = o.Price.ToString() + " Rights";
-                    sarProceeds.RightsAvailable = o.Rights;
-                    sarProceeds.RightsExercised = o.Price;
+                    sarProceeds.RightsAvailable = o.Rights;                    
                     sarAvail += o.Rights;
 
                     if (calcEngine.Exercises[o.Price].Include)
                     {
-                        sarProceeds.RightsAmount = o.Rights;
+                        sarProceeds.RightsExercised = o.Rights;
                         sarProceeds.PayoutsForStockRights = o.SARTotalCash;
                         sarEx += o.Rights;
                         sarPay += o.SARTotalCash;
