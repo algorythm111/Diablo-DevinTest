@@ -615,9 +615,7 @@
                         });
                         vm.grant.isoDisqualifyingDispositions = results.isodds.data;
 
-                    }
-
-                    vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
+                    }                    
 
                     if (vm.grant.vestingSchedules) {
 
@@ -682,14 +680,18 @@
                         }
                     }
 
-                    var customTemplates = _.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
-                        function (item) { return item.id === 0; });
-                    if (vm.grant.vestingTemplateId === 0 && !customTemplates) {
+                    var customTemplates =!_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
+                        function (item) { return item.id === vm.grant.vestingTemplateId; });
+                    if (vm.awardOptions.vestingTemplates.Count === 0 || customTemplates) {
+                        vm.grant.originaVestingTemplateId = 0;
                         vm.awardOptions.vestingTemplates.unshift({
                             id: 0,
                             value: "-- Custom --",
                             scheduleName: "-- Custom --"
                         });
+                    }
+                    else {
+                        vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
                     }
 
                     if (vm.grant.awardType === 'PIU' && (vm.grant.repurchases.length > 0 || (vm.grant.taxableEvents.length > 0 && vm.grant.taxableEvents.find(x => x.taxEventType != '83b') !== undefined))) {
