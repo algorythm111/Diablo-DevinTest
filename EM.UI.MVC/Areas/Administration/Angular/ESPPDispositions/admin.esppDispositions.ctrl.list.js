@@ -39,7 +39,7 @@
             { field: 'dispositionType', displayName: 'DISPOSITION TYPE', visible: true, filter: { type: 'select' }},
             { field: 'dispositionDate', cellFilter: 'datetimeformat', displayName: 'DISPOSITION DATE', type: 'date', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'shares', displayName: 'SHARES', visible: true, type: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'dispositionPrice', displayName: 'DISPOSITION PRICE', visible: true, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
+            { field: 'dispositionPrice', displayName: 'DISPOSITION PRICE', visible: true, type: 'number', cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
 
         ];
 
