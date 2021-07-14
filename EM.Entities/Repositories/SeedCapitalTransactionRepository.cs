@@ -1207,9 +1207,17 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("status") && filters["status"].Count > 0)
             {
                 var searchItems = filters["status"].ToList();
-                var items = searchItems.Select(x => x.ToString().GetValueFromDescription<SeedCapitalSecurityIssueStatus>());
-                var codes = items.Select(x => SecurityTranslator.TranslateSeedCapitalSecurityIssueStatus(x));
-                predicate = predicate.And(x => codes.Contains(x.STATUS.ToString()));
+                if(searchItems.Count == 1 && searchItems[0].ToString().Length == 1)
+                {
+                    var code = searchItems[0].ToString().ToUpper();
+                    predicate = predicate.And(x => code.Contains(x.STATUS.ToString()));
+                }
+                else
+                {
+                    var items = searchItems.Select(x => x.ToString().GetValueFromDescription<SeedCapitalSecurityIssueStatus>());
+                    var codes = items.Select(x => SecurityTranslator.TranslateSeedCapitalSecurityIssueStatus(x));
+                    predicate = predicate.And(x => codes.Contains(x.STATUS.ToString()));
+                }
             }
 
             if (filters.ContainsKey("interestStartDate") && filters["interestStartDate"].Count == 2)
