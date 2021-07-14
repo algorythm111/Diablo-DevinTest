@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Awards
         public decimal Vested { get; set; }
         public decimal VestedCash { get; set; }
         public decimal CancelledShares { get; set; }  //previously
+        public decimal? DeuCancelledShares { get; set; }  //previously
         public decimal CancelledCash { get; set; }  //previously
         public decimal CancelledCashInterest { get; set; }  //previously
         public decimal Unvested { get; set; }

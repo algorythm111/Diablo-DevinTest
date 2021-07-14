@@ -59,17 +59,22 @@ namespace EM.BusinessLogic.Awards
                         if (combinedCancellations.Count == 1)
                         {
                             combinedCancellations[0].CancelledShares = Cancellations.Sum(c => c.SharesCancelled);
+                            combinedCancellations[0].DeuCancelledShares = Cancellations.Sum(c => c.DEUsCancelled);
                         }
                         else
                         {
                             for (int i = 0; i < combinedCancellations.Count; i++)
                             {
                                 decimal cancelled;
+                                decimal deuCancelled = 0;
                                 if (i == 0 && i + 1 <= combinedCancellations.Count)
                                 {
                                     cancelled = Cancellations
                                         .Where(c => c.VestDateForCancelledShares <
                                                     combinedCancellations[i + 1].VestDate).Sum(c => c.SharesCancelled);
+                                    deuCancelled = Cancellations
+                                        .Where(c => c.VestDateForCancelledShares <
+                                                    combinedCancellations[i + 1].VestDate).Sum(c => c.DEUsCancelled);
                                 }
                                 else if (i > 0 && i + 1 < combinedCancellations.Count)
                                 {
@@ -78,6 +83,11 @@ namespace EM.BusinessLogic.Awards
                                                     c.VestDateForCancelledShares &&
                                                     c.VestDateForCancelledShares <
                                                     combinedCancellations[i + 1].VestDate).Sum(c => c.SharesCancelled);
+                                    deuCancelled = Cancellations
+                                        .Where(c => combinedCancellations[i].VestDate <=
+                                                    c.VestDateForCancelledShares &&
+                                                    c.VestDateForCancelledShares <
+                                                    combinedCancellations[i + 1].VestDate).Sum(c => c.DEUsCancelled);
                                 }
                                 else
                                 {
@@ -85,9 +95,14 @@ namespace EM.BusinessLogic.Awards
                                         .Where(c => combinedCancellations[i].VestDate <=
                                                     c.VestDateForCancelledShares)
                                         .Sum(c => c.SharesCancelled);
+                                    deuCancelled = Cancellations
+                                        .Where(c => combinedCancellations[i].VestDate <=
+                                                    c.VestDateForCancelledShares)
+                                        .Sum(c => c.DEUsCancelled);
                                 }
 
                                 combinedCancellations[i].CancelledShares = cancelled;
+                                combinedCancellations[i].DeuCancelledShares = deuCancelled;
                             }
                         }
                     }
@@ -147,7 +162,7 @@ namespace EM.BusinessLogic.Awards
                     (original.SharesGranted != SharesGranted && GrantStatus == GrantStatus.Pending &&
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
-                    repo.CreateVestingSchedules(Id, userId, "RS");   
+                    repo.CreateVestingSchedules(Id, userId, "RS");
 
                 return updateResult;
             }
