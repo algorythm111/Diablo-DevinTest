@@ -155,7 +155,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-change="ctrl.settingPerformanceCycleForMultiplier()"
-                                            ng-model="ctrl.grantService.grant.vestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
+                                            ng-model="ctrl.grantService.grant.originaVestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
                                             ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0"></select>
                                 </div>
                             </div>
