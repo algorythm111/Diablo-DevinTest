@@ -6,10 +6,10 @@
     </div>
     <div class="row">
         <div class="col-sm-12">
-        <uib-accordion close-others="false">
+            <uib-accordion close-others="false">
 
-            <!-- Grant Detail -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.grantDetailSection.open">
+                <!-- Grant Detail -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.grantDetailSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Grant Detail</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expSection.open, 'glyphicon-chevron-right': !ctrl.expSection.open}"></i>
@@ -40,7 +40,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="grantNumber">GRANT NUMBER</label>
                                     <input type="text" class="form-control input-sm" name="grantNumber" id="grantNumber"
-                                           ng-model="ctrl.grantService.grant.grantNumberWithPrefixAndSuffix" readonly/>
+                                           ng-model="ctrl.grantService.grant.grantNumberWithPrefixAndSuffix" readonly />
                                 </div>
                             </div>
 
@@ -56,7 +56,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
-                                    <input type="text" class="form-control input-sm" name="sharesGranted" id="sharesGranteds" ng-model="ctrl.grantService.grant.sharesGranted" valuetype="shares" format-numbers readonly/>
+                                    <input type="text" class="form-control input-sm" name="sharesGranted" id="sharesGranteds" ng-model="ctrl.grantService.grant.sharesGranted" valuetype="shares" format-numbers readonly />
                                 </div>
                             </div>
 
@@ -71,424 +71,431 @@
                     </div>
                 </uib-accordion-group>
 
-            <!-- Expense Overrides -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.expSection.open">
-                <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Expense Overrides</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expSection.open, 'glyphicon-chevron-right': !ctrl.expSection.open}"></i>
-                </uib-accordion-heading>
-                <div class="card-body">
-                    <div class="row" ng-form="addExpenseForm">
-                        <div ng-if="ctrl.safeForReadOnly">
-                            <!-- AS of date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="expenseAsOfDate">AS OF DATE</label>
-                                    <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" date-model="ctrl.newExpenseOverride.asOfDate" is-required="true"></date-picker-input>
+                <!-- Expense Overrides -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.expSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Expense Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expSection.open, 'glyphicon-chevron-right': !ctrl.expSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row" ng-form="addExpenseForm">
+                            <div ng-if="ctrl.safeForReadOnly">
+                                <!-- AS of date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="expenseAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" date-model="ctrl.newExpenseOverride.asOfDate" is-required="true"></date-picker-input>
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <!-- Expense to date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="expenseToDate">EXPENSE TO DATE</label>
-                                    <input type="number" class="form-control input-sm" name="expenseToDate" id="expenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.commonEquivalentExpenseToDate && !ctrl.newExpenseOverride.vestedExpense"
-                                           ng-model="ctrl.newExpenseOverride.expenseToDate" />
+
+                                <!-- Expense to date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="expenseToDate">EXPENSE TO DATE</label>
+                                        <input type="number" class="form-control input-sm" name="expenseToDate" id="expenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.commonEquivalentExpenseToDate && !ctrl.newExpenseOverride.vestedExpense"
+                                               min="0"
+                                               min-err-type="expenseToDateCannotBeNegative"
+                                               ng-model="ctrl.newExpenseOverride.expenseToDate" />
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <!-- CE Expense to date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="ceExpenseToDate">CE EXPENSE TO DATE</label>
-                                    <input type="number" class="form-control input-sm" name="ceExpenseToDate" id="ceExpenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.vestedExpense"
-                                           min="0"
-                                           ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate"/>
+
+                                <!-- CE Expense to date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="ceExpenseToDate">CE EXPENSE TO DATE</label>
+                                        <input type="number" class="form-control input-sm" name="ceExpenseToDate" id="ceExpenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.vestedExpense"
+                                               min="0"
+                                               min-err-type="ceExpenseToDateCannotBeNegative"
+                                               ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate" />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Vested expense -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="vestedExpense">VESTED EXPENSE</label>
-                                    <input type="number" class="form-control input-sm" name="vestedExpense" id="vestedExpense" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.commonEquivalentExpenseToDate"
-                                           ng-model="ctrl.newExpenseOverride.vestedExpense"/>
+                                <!-- Vested expense -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="vestedExpense">VESTED EXPENSE</label>
+                                        <input type="number" class="form-control input-sm" name="vestedExpense" id="vestedExpense" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.commonEquivalentExpenseToDate"
+                                               ng-model="ctrl.newExpenseOverride.vestedExpense" />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- add button -->
-                            <div class="col-sm-1">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary" id="addExpenseButton"
-                                            ng-click="ctrl.addExpenseOverride()">
-                                        ADD
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- DEL btn -->
-                        <div class="col-sm-2">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteExpenseOverride()" ng-disabled="ctrl.selectedExpenses.length === 0">DELETE SELECTED</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr/>
-
-                    <!-- expense override grid list -->
-                    <grant-list options="ctrl.expenseGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedExpenses"></grant-list>
-
-                </div>
-            </uib-accordion-group>
-
-            <!-- Fair Value Overrides For Options -->
-        <uib-accordion-group class="card card-default" is-open="ctrl.fvoSection.open" 
-                              ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
-            <uib-accordion-heading>
-                <span class="card-heading  no-border no-border">Fair Value Overrides</span>
-                <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
-            </uib-accordion-heading>
-                <div class="card-body" ng-form="addOptionFVOForm">
-
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- As of Date -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionAsOfDate">AS OF DATE</label>
-                                <date-picker-input input-id="fvoOptionAsOfDate" input-name="fvoOptionAsOfDate" date-model="ctrl.newOptionFVO.asOfDate" is-required="true"></date-picker-input>
-                            </div>
-                        </div>
-
-                        <!-- Fair Value -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionFairValue">FAIR VALUE</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionFairValue" id="fvoOptionFairValue" element-modifier="inputValModifier"
-                                       min="0"
-                                       ng-model="ctrl.newOptionFVO.fairValue" />
-                            </div>
-                        </div>
-
-                        <!-- Volatility Rate -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionVolatilityRate">VOLATILITY RATE</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionVolatilityRate" id="fvoOptionVolatilityRate" element-modifier="inputValModifier"
-                                       ng-model="ctrl.newOptionFVO.volatilityRate"/>
-                            </div>
-                        </div>
-
-                        <!-- Expected Term -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionPricingTerm">EXPECTED TERM</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionPricingTerm" id="fvoOptionPricingTerm" element-modifier="inputValModifier"
-                                       ng-model="ctrl.newOptionFVO.pricingTerm" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row"ng-if="ctrl.safeForReadOnly">
-
-                        <!-- Market Price -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionMPatGrant">MARKET PRICE AT GRANT</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionMPatGrant" id="fvoOptionMPatGrant" element-modifier="inputValModifier"
-                                       ng-model="ctrl.newOptionFVO.marketPriceAtGrant"/>
-                            </div>
-                        </div>
-
-                        <!-- Risk Free Rate -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionRFRate">RISK FREE INTEREST RATE</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionRFRate" id="fvoOptionRFRate" element-modifier="inputValModifier"
-                                       ng-model="ctrl.newOptionFVO.riskFreeInterestRate"/>
-                            </div>
-                        </div>
-
-                        <!-- Dividend Rate -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionDividendRate">DIVIDEND YIELD</label>
-                                <input type="number" class="form-control input-sm" name="fvoOptionDividendRate" id="fvoOptionDividendRate" element-modifier="inputValModifier"
-                                       ng-model="ctrl.newOptionFVO.dividendRate" />
-                            </div>
-                        </div>
-
-                        <!-- Tranche Date -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="fvoOptionTrancheEndDate">TRANCHE DATE</label>
-                                <date-picker-input input-id="trancheEndDate" input-name="trancheEndDate" date-model="ctrl.newOptionFVO.trancheEndDate" is-required="false"></date-picker-input>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- add FVO button -->
-                        <div class="col-sm-1">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" id="addOptionFairValueOverride" name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()">
-                                    ADD
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row"ng-if="ctrl.safeForReadOnly">
-                        <!-- DEL btn -->
-                        <div class="col-sm-2">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.selectedOptionFVOs.length === 0">DELETE SELECTED</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr/>
-
-                    <!-- fair value override grid list -->
-                    <grant-list options="ctrl.optionFVOGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedOptionFVOs"></grant-list>
-
-                </div>
-            </uib-accordion-group>
-
-            <!-- Fair Value Overrides For RS -->
-        <uib-accordion-group class="card card-default" is-open="ctrl.RSFVSection.open"
-                              ng-if="ctrl.grantService.grant.awardType !== 'ISO' && ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR' && ctrl.grantService.grant.awardType !== 'PNQ'">
-                <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Fair Value Overrides</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
-                </uib-accordion-heading>
-                <div class="card-body">
-
-                    <div class="row" ng-form="addRSFairValueForm">
-                        <!-- RS Fair Value As of Date -->
-                        <div ng-if="ctrl.safeForReadOnly">
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fvoAwardAsOfDate">AS OF DATE</label>
-                                    <date-picker-input input-id="fvoAwardAsOfDate" input-name="fvoAwardAsOfDate" date-model="ctrl.newFairValueForRS.asOfDate" is-required="true"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- Fair Value -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fvoAwardFairValue">FAIR VALUE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoAwardFairValue" id="fvoAwardFairValue" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.newFairValueForRS.fairValue" min="0" />
-                                </div>
-                            </div>
-
-                            <!--TODO: Fair Market Value -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fvoAwardFairMarketValue">MARKET PRICE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoAwardFairMarketValue" id="fvoAwardFairMarketValue" element-modifier="inputValModifier"
-                                           ng-model="ctrl.newFairValueForRS.fairMarketValue" min="0" />
-                                </div>
-                            </div>
-
-                            <!-- Purchase Price -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fvoAwardPurchasePrice">PURCHASE PRICE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoAwardPurchasePrice" id="fvoAwardPurchasePrice" element-modifier="inputValModifier"
-                                           ng-model="ctrl.newFairValueForRS.purchasePrice" min="0" />
-                                </div>
-                            </div>
-
-                            <!-- Tranche Date -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fvoAwardTrancheDate">Tranche Date</label>
-                                    <date-picker-input input-id="fvoAwardTrancheDate" input-name="fvoAwardTrancheDate" date-model="ctrl.newFairValueForRS.trancheDate" is-required="false"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- add fair value button for RS -->
-                            <div class="col-sm-1">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary" id="addAwardFairValueOverride"
-                                            ng-click="ctrl.addAwardFairValueOverride()">
-                                        ADD
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- DEL btn -->
-                        <div class="col-sm-2">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0">DELETE SELECTED</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- fair value override grid list for RS -->
-                    <grant-list options="ctrl.RSFairValueGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedRSFairValues"></grant-list>
-                </div>
-            </uib-accordion-group>
-
-            <!-- Forfeiture rate overrides -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.frSection.open">
-                <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Forfeiture Rate Overrides</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.frSection.open, 'glyphicon-chevron-right': !ctrl.frSection.open}"></i>
-                </uib-accordion-heading>
-                <div class="card-body">
-                    <div class="row" ng-form="addForfeitureRateForm">
-                        <div ng-if="ctrl.safeForReadOnly">
-                            <!-- as of date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="frAsOfDate">AS OF DATE</label>
-                                    <date-picker-input input-id="frAsOfDate" input-name="frAsOfDate" is-required="true" date-model="ctrl.newForfeitureRate.asOfDate"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- forfeiture percentage -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
-                                    <input type="number" class="form-control input-sm" name="frForfPercent" id="frForfPercent" element-modifier="inputValModifier" required
-                                           min="0"
-                                           ng-model="ctrl.newForfeitureRate.forfeiturePercentage"/>
-                                </div>
-                            </div>
-
-                            <!-- Add forfeiture rate button -->
-                            <div class="col-sm-1">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate"
-                                            ng-click="ctrl.addForfRateOverride()">
-                                        ADD
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- DEL btn -->
-                        <div class="col-sm-2">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0">DELETE SELECTED</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- forfeiture rate override grid list -->
-                    <grant-list options="ctrl.forfeitureGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedForfeitureRates"></grant-list>
-
-
-                </div>
-            </uib-accordion-group>
-
-            <!-- service period overrides-->
-            <uib-accordion-group class="card card-default" is-open="ctrl.spoSection.open">
-                <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Service Period Overrides</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.spoSection.open, 'glyphicon-chevron-right': !ctrl.spoSection.open}"></i>
-                </uib-accordion-heading>
-                <div class="card-body">
-                    <div class="row" ng-form="addNewServicePeriodForm">
-                        <div ng-if="ctrl.safeForReadOnly">
-                            <!-- Service Period as of Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
-                                    <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- Service Period Begin Date-->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
-                                    <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
-                                                       is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- Service Period End Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
-                                    <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <!-- Recognize Unamortized Expense Straightline from the As of Date -->
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
-                                        <label class="control-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
+                                <!-- add button -->
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addExpenseButton"
+                                                ng-click="ctrl.addExpenseOverride()">
+                                            ADD
+                                        </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Add Service Period button-->
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteExpenseOverride()" ng-disabled="ctrl.selectedExpenses.length === 0">DELETE SELECTED</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- expense override grid list -->
+                        <grant-list options="ctrl.expenseGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedExpenses"></grant-list>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Fair Value Overrides For Options -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.fvoSection.open"
+                                     ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Fair Value Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body" ng-form="addOptionFVOForm">
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- As of Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionAsOfDate">AS OF DATE</label>
+                                    <date-picker-input input-id="fvoOptionAsOfDate" input-name="fvoOptionAsOfDate" date-model="ctrl.newOptionFVO.asOfDate" is-required="true"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- Fair Value -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionFairValue">FAIR VALUE</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionFairValue" id="fvoOptionFairValue" element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="fairValueCannotBeNegative"
+                                           ng-model="ctrl.newOptionFVO.fairValue" />
+                                </div>
+                            </div>
+
+                            <!-- Volatility Rate -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionVolatilityRate">VOLATILITY RATE</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionVolatilityRate" id="fvoOptionVolatilityRate" element-modifier="inputValModifier"
+                                           ng-model="ctrl.newOptionFVO.volatilityRate" />
+                                </div>
+                            </div>
+
+                            <!-- Expected Term -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionPricingTerm">EXPECTED TERM</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionPricingTerm" id="fvoOptionPricingTerm" element-modifier="inputValModifier"
+                                           ng-model="ctrl.newOptionFVO.pricingTerm" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+
+                            <!-- Market Price -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionMPatGrant">MARKET PRICE AT GRANT</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionMPatGrant" id="fvoOptionMPatGrant" element-modifier="inputValModifier"
+                                           ng-model="ctrl.newOptionFVO.marketPriceAtGrant" />
+                                </div>
+                            </div>
+
+                            <!-- Risk Free Rate -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionRFRate">RISK FREE INTEREST RATE</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionRFRate" id="fvoOptionRFRate" element-modifier="inputValModifier"
+                                           ng-model="ctrl.newOptionFVO.riskFreeInterestRate" />
+                                </div>
+                            </div>
+
+                            <!-- Dividend Rate -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionDividendRate">DIVIDEND YIELD</label>
+                                    <input type="number" class="form-control input-sm" name="fvoOptionDividendRate" id="fvoOptionDividendRate" element-modifier="inputValModifier"
+                                           ng-model="ctrl.newOptionFVO.dividendRate" />
+                                </div>
+                            </div>
+
+                            <!-- Tranche Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fvoOptionTrancheEndDate">TRANCHE DATE</label>
+                                    <date-picker-input input-id="trancheEndDate" input-name="trancheEndDate" date-model="ctrl.newOptionFVO.trancheEndDate" is-required="false"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- add FVO button -->
                             <div class="col-sm-1">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()">
+                                    <button type="button" class="form-control input-sm btn btn-primary" id="addOptionFairValueOverride" name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()">
                                         ADD
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                    </div>
-
-                    <div class="row" ng-if="ctrl.safeForReadOnly">
-                        <!-- DEL btn -->
-                        <div class="col-sm-2">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0">DELETE SELECTED</button>
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.selectedOptionFVOs.length === 0">DELETE SELECTED</button>
+                                </div>
                             </div>
                         </div>
+
+                        <hr />
+
+                        <!-- fair value override grid list -->
+                        <grant-list options="ctrl.optionFVOGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedOptionFVOs"></grant-list>
+
                     </div>
+                </uib-accordion-group>
 
-                    <hr/>
+                <!-- Fair Value Overrides For RS -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.RSFVSection.open"
+                                     ng-if="ctrl.grantService.grant.awardType !== 'ISO' && ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR' && ctrl.grantService.grant.awardType !== 'PNQ'">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Fair Value Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
 
-                    <!-- service period override grid list -->
-                    <grant-list options="ctrl.servicePeriodOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedServicePeriods"></grant-list>
+                        <div class="row" ng-form="addRSFairValueForm">
+                            <!-- RS Fair Value As of Date -->
+                            <div ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="fvoAwardAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-id="fvoAwardAsOfDate" input-name="fvoAwardAsOfDate" date-model="ctrl.newFairValueForRS.asOfDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
 
-                </div>
-            </uib-accordion-group>
+                                <!-- Fair Value -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="fvoAwardFairValue">FAIR VALUE</label>
+                                        <input type="number" class="form-control input-sm" name="fvoAwardFairValue" id="fvoAwardFairValue" required element-modifier="inputValModifier"
+                                               ng-model="ctrl.newFairValueForRS.fairValue"
+                                               min-err-type="fairValueCannotBeNegative"
+                                               min="0" />
+                                    </div>
+                                </div>
 
-        </uib-accordion>
+                                <!--TODO: Fair Market Value -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="fvoAwardFairMarketValue">MARKET PRICE</label>
+                                        <input type="number" class="form-control input-sm" name="fvoAwardFairMarketValue" id="fvoAwardFairMarketValue" element-modifier="inputValModifier"
+                                               ng-model="ctrl.newFairValueForRS.fairMarketValue" min="0" />
+                                    </div>
+                                </div>
+
+                                <!-- Purchase Price -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="fvoAwardPurchasePrice">PURCHASE PRICE</label>
+                                        <input type="number" class="form-control input-sm" name="fvoAwardPurchasePrice" id="fvoAwardPurchasePrice" element-modifier="inputValModifier"
+                                               ng-model="ctrl.newFairValueForRS.purchasePrice" min="0" />
+                                    </div>
+                                </div>
+
+                                <!-- Tranche Date -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="fvoAwardTrancheDate">Tranche Date</label>
+                                        <date-picker-input input-id="fvoAwardTrancheDate" input-name="fvoAwardTrancheDate" date-model="ctrl.newFairValueForRS.trancheDate" is-required="false"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- add fair value button for RS -->
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addAwardFairValueOverride"
+                                                ng-click="ctrl.addAwardFairValueOverride()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0">DELETE SELECTED</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- fair value override grid list for RS -->
+                        <grant-list options="ctrl.RSFairValueGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedRSFairValues"></grant-list>
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Forfeiture rate overrides -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.frSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Forfeiture Rate Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.frSection.open, 'glyphicon-chevron-right': !ctrl.frSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row" ng-form="addForfeitureRateForm">
+                            <div ng-if="ctrl.safeForReadOnly">
+                                <!-- as of date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-id="frAsOfDate" input-name="frAsOfDate" is-required="true" date-model="ctrl.newForfeitureRate.asOfDate"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- forfeiture percentage -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
+                                        <input type="number" class="form-control input-sm" name="frForfPercent" id="frForfPercent" element-modifier="inputValModifier" required
+                                               min="0"
+                                               min-err-type="forfeiturePercentageCannotBeNegative"
+                                               ng-model="ctrl.newForfeitureRate.forfeiturePercentage" />
+                                    </div>
+                                </div>
+
+                                <!-- Add forfeiture rate button -->
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate"
+                                                ng-click="ctrl.addForfRateOverride()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0">DELETE SELECTED</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- forfeiture rate override grid list -->
+                        <grant-list options="ctrl.forfeitureGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedForfeitureRates"></grant-list>
+
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- service period overrides-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.spoSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Service Period Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.spoSection.open, 'glyphicon-chevron-right': !ctrl.spoSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row" ng-form="addNewServicePeriodForm">
+                            <div ng-if="ctrl.safeForReadOnly">
+                                <!-- Service Period as of Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Service Period Begin Date-->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
+                                        <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
+                                                           is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Service Period End Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
+                                        <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Recognize Unamortized Expense Straightline from the As of Date -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
+                                            <label class="control-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Service Period button-->
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0">DELETE SELECTED</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- service period override grid list -->
+                        <grant-list options="ctrl.servicePeriodOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedServicePeriods"></grant-list>
+
+                    </div>
+                </uib-accordion-group>
+
+            </uib-accordion>
         </div>
     </div>
 </div>
