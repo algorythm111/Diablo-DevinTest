@@ -158,6 +158,14 @@
 		    generateReportFilterItems();
 
 		    // send to report
+            if (vm.expenseModel.expenseParams.effectiveDate &&
+                vm.expenseModel.expenseParams.effectiveDate1 &&
+                (new Date(vm.expenseModel.expenseParams.effectiveDate)).getTime() === (new Date(vm.expenseModel.expenseParams.effectiveDate1)).getTime()) {
+                vm.alertsSvc.clearAndError(null, "Effective Date1 & Effective Date2 cannot be same.");
+                vm.isInitialized = true;
+                document.getElementById("effectiveDate1").focus();
+                return;
+            }
 			if (vm.sumOfShares != vm.expenseModel.expenseParams.sharesGranted) {
 			    vm.alertsSvc.clearAndError(null, "Sum of Shares vested is not equal to Shares Granted.");
 			    vm.isInitialized = true;
