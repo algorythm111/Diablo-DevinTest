@@ -468,7 +468,7 @@ namespace EM.Tests
             collection.AddScoped<ITransactionDal, TransactionDal>();
             collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
             {
-                EmailDomain = "@certent.com",
+                EmailDomain = "@insightsoftware.com",
                 Environment = "local",
             });
 

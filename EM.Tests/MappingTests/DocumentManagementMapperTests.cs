@@ -94,7 +94,7 @@ namespace EM.Tests.MappingTests
                     new RecipientDTO()
                     {
                         Authentication = nameof(RecipientAuth.SmsTwoFactor),
-                        Email = "f.ox@certent.com",
+                        Email = "f.ox@insightsoftware.com",
                         EntityId = 8901234,
                         FirstName = "Flint",
                         LastName = "Fox",
