@@ -153,7 +153,7 @@ namespace EM.Tests.Helpers
         {
             int contactInfoId = _oracleContext.Database.SqlQuery<int>("SELECT CONTACTINFOID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
 
-            _oracleContext.Database.ExecuteSqlCommand("UPDATE BS__EMS_CONTACT_INFO SET COMPANYID = 8104 , EMAILADDRESS = 'RAJUL.LEUVA@CERTENT.COM' WHERE CONTACTINFOID = :ContactInfoID", contactInfoId);
+            _oracleContext.Database.ExecuteSqlCommand("UPDATE BS__EMS_CONTACT_INFO SET COMPANYID = 8104 , EMAILADDRESS = 'RAJUL.LEUVA@INSIGHTSOFTWARE.COM' WHERE CONTACTINFOID = :ContactInfoID", contactInfoId);
 
             return contactInfoId;
 
