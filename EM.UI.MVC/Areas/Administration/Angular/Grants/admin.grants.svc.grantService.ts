@@ -276,7 +276,7 @@
 
                     var customTemplates = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
                         function (item) { return item.id === vm.grant.vestingTemplateId; });
-                    if (vm.awardOptions.vestingTemplates.Count === 0 || customTemplates) {
+                    if (vm.awardOptions.vestingTemplates.length === 0 || customTemplates) {
                         vm.grant.originaVestingTemplateId = 0;
                         vm.awardOptions.vestingTemplates.unshift({
                             id: 0,
@@ -695,10 +695,12 @@
 
                     var customTemplates =!_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
                         function (item) { return item.id === vm.grant.vestingTemplateId; });
-                    if (vm.awardOptions.vestingTemplates.Count === 0 || customTemplates) {
+                    if (vm.awardOptions.vestingTemplates.length === 0 || customTemplates) {
                         vm.grant.originaVestingTemplateId = 0;
                     }
                     else {
+                        if (vm.awardOptions.vestingTemplates.length > 0 && vm.awardOptions.vestingTemplates[0].id === 0)
+                            vm.awardOptions.vestingTemplates.shift();
                         vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
                     }
 
