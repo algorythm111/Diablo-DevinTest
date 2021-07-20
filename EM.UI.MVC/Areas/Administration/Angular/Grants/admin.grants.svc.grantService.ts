@@ -274,6 +274,19 @@
                     });
                     vm.awardOptions.vestingTemplates = result.vestingTemplates;
 
+                    var customTemplates = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
+                        function (item) { return item.id === vm.grant.vestingTemplateId; });
+                    if (vm.awardOptions.vestingTemplates.Count === 0 || customTemplates) {
+                        vm.grant.originaVestingTemplateId = 0;
+                        vm.awardOptions.vestingTemplates.unshift({
+                            id: 0,
+                            value: "-- Custom --",
+                            scheduleName: "-- Custom --"
+                        });
+                    }
+                    else {
+                        vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
+                    }
                     // this will be overridden by singleSegmentVestingTemplates if performance grant type is banking, so deep copy it.
                     vm.awardOptions.nonBankingVestingTemplates = angular.copy(result.vestingTemplates);
 
@@ -684,11 +697,6 @@
                         function (item) { return item.id === vm.grant.vestingTemplateId; });
                     if (vm.awardOptions.vestingTemplates.Count === 0 || customTemplates) {
                         vm.grant.originaVestingTemplateId = 0;
-                        vm.awardOptions.vestingTemplates.unshift({
-                            id: 0,
-                            value: "-- Custom --",
-                            scheduleName: "-- Custom --"
-                        });
                     }
                     else {
                         vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
