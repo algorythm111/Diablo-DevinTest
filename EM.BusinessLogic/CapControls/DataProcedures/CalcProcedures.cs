@@ -2649,6 +2649,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						nop = fnConvertNegativeToZero(nop);
 
 						decimal nor = 0;
+						if (s.si.VestAccelerationPercent == null) s.si.VestAccelerationPercent = 1;
 						if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID) == SecurityIssueTypes.StockAppreciationRight && !s.ss.VestsUponControlChange)
 							nor = (decimal)s.tl.VestedUnits - (decimal)s.tl.UnitsExercised - (decimal)s.tl.CancelledUnits;
 						else if (((SecurityIssueTypes)s.ss.SecurityIssueTypeID) == SecurityIssueTypes.StockAppreciationRight && s.ss.VestsUponControlChange && (s.si.VestAccelerationPercent ?? s.ss.VestAccelerationPercent) == 1)
