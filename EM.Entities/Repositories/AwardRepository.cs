@@ -6289,10 +6289,11 @@ namespace EM.Entities.Repositories
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
-                    //adding DEU cancelled to the total shares cancelled.
+                    //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
                     for (int ii =0;ii<award.Cancellations.Count;ii++)
                     {
-                        award.CancelledShares +=  award.Cancellations[ii].DEUsCancelled;
+                        if (( award.GrantDate <= award.Cancellations[ii].CancellationDate ) &&  (award.Cancellations[ii].CancellationDate <= asOfDate))
+                            award.CancelledShares +=  award.Cancellations[ii].DEUsCancelled;
                     }
 
                     var performanceRestrictedAward = award as IPerformanceRestrictedAward;
@@ -6340,6 +6341,8 @@ namespace EM.Entities.Repositories
                                 {
                                     var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.CancelledShares ?? 0;
                                     processedSegment.BankedSharesForCycle = Math.Max(processedSegment.CycleTargetShares + processedSegment.CycleIncrementalShares - cancelled, 0);
+                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.DeuCancelledShares ?? 0;
+                                    processedSegment.DEUBankedSharesForCycle = Math.Max(processedSegment.DEUCycleTargetShares + processedSegment.DEUCycleIncrementalShares - deuCancelled, 0);
                                 });
                             }
 

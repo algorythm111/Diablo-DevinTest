@@ -1208,9 +1208,8 @@
                                 'All the changes done on vesting schedule if any will be wiped off and default data from the vesting template will be copied over. Are you sure you want to change the vesting schedule?'
                         },
                             { size: 'sm' });
-
                         confirm.then(function () {
-
+                            grant.vestingTemplateId = grant.originaVestingTemplateId;
                             updateAwards(shouldExitAfterwards, grant, grantType);
                         });
 

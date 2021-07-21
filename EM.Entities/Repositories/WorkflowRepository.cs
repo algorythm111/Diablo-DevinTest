@@ -473,8 +473,8 @@ namespace EM.Entities.Repositories
             if (id == 0) return;
 
             workflowItem.EMAILID = id;
-            workflowItem.EMAILTO = "dev@easiadmin.com";
-            workflowItem.EMAILFROM = "error@easiadmin.com";
+            workflowItem.EMAILTO = "dev@insightsoftware.com";
+            workflowItem.EMAILFROM = "error@insightsoftware.com";
             workflowItem.EMAILSUBJECT = "Application Error";
             workflowItem.EMAILBODYHTML = message.ToString();
             workflowItem.EMAILBODYTEXT = message.ToString();
