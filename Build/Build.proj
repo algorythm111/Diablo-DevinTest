@@ -12,7 +12,7 @@
     <AppVersionStartPos>$([MSBuild]::Add(1,$(BUILD_BUILDNUMBER.LastIndexOf('_'))))</AppVersionStartPos>
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
 
-    <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
+    <EMPartnerSharedBinDir>$(BuildDropsDir)\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
 
     <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
     <CustomErrors Condition=" '$(CustomErrors)' == '' ">On</CustomErrors>
