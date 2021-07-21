@@ -7,7 +7,9 @@ namespace EM.BusinessLogic.Awards.Validation
     {
         public BaseOverrideValidator()
         {
-            RuleFor(x => x.AsOfDate).NotEmpty().WithMessage("As of date is required.");
+            RuleFor(x => x.AsOfDate)
+                .NotEmpty()
+                .WithMessage("As of date is required.");
         }
     }
 }
