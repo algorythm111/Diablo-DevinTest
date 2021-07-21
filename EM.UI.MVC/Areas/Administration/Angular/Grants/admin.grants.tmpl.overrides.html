@@ -92,9 +92,14 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="expenseToDate">EXPENSE TO DATE</label>
-                                        <input type="number" class="form-control input-sm" name="expenseToDate" id="expenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.commonEquivalentExpenseToDate && !ctrl.newExpenseOverride.vestedExpense"
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="expenseToDate"
+                                               id="expenseToDate"
+                                               element-modifier="inputValModifier"
+                                               ng-required="!ctrl.newExpenseOverride.commonEquivalentExpenseToDate && !ctrl.newExpenseOverride.vestedExpense"
                                                min="0"
-                                               min-err-type="expenseToDateCannotBeNegative"
+                                               min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.expenseToDate" />
                                     </div>
                                 </div>
@@ -103,9 +108,14 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="ceExpenseToDate">CE EXPENSE TO DATE</label>
-                                        <input type="number" class="form-control input-sm" name="ceExpenseToDate" id="ceExpenseToDate" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.vestedExpense"
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="ceExpenseToDate"
+                                               id="ceExpenseToDate"
+                                               element-modifier="inputValModifier"
+                                               ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.vestedExpense"
                                                min="0"
-                                               min-err-type="ceExpenseToDateCannotBeNegative"
+                                               min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate" />
                                     </div>
                                 </div>
@@ -114,7 +124,14 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestedExpense">VESTED EXPENSE</label>
-                                        <input type="number" class="form-control input-sm" name="vestedExpense" id="vestedExpense" element-modifier="inputValModifier" ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.commonEquivalentExpenseToDate"
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="vestedExpense"
+                                               id="vestedExpense"
+                                               element-modifier="inputValModifier"
+                                               ng-required="!ctrl.newExpenseOverride.expenseToDate && !ctrl.newExpenseOverride.commonEquivalentExpenseToDate"
+                                               min="0"
+                                               min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.vestedExpense" />
                                     </div>
                                 </div>
@@ -174,9 +191,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionFairValue">FAIR VALUE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionFairValue" id="fvoOptionFairValue" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionFairValue"
+                                           id="fvoOptionFairValue"
+                                           element-modifier="inputValModifier"
                                            min="0"
-                                           min-err-type="fairValueCannotBeNegative"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.fairValue" />
                                 </div>
                             </div>
@@ -185,7 +206,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionVolatilityRate">VOLATILITY RATE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionVolatilityRate" id="fvoOptionVolatilityRate" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionVolatilityRate"
+                                           id="fvoOptionVolatilityRate"
+                                           element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.volatilityRate" />
                                 </div>
                             </div>
@@ -194,7 +221,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionPricingTerm">EXPECTED TERM</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionPricingTerm" id="fvoOptionPricingTerm" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionPricingTerm"
+                                           id="fvoOptionPricingTerm"
+                                           element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.pricingTerm" />
                                 </div>
                             </div>
@@ -206,7 +239,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionMPatGrant">MARKET PRICE AT GRANT</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionMPatGrant" id="fvoOptionMPatGrant" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionMPatGrant"
+                                           id="fvoOptionMPatGrant"
+                                           element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.marketPriceAtGrant" />
                                 </div>
                             </div>
@@ -215,7 +254,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionRFRate">RISK FREE INTEREST RATE</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionRFRate" id="fvoOptionRFRate" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionRFRate"
+                                           id="fvoOptionRFRate"
+                                           element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.riskFreeInterestRate" />
                                 </div>
                             </div>
@@ -224,7 +269,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionDividendRate">DIVIDEND YIELD</label>
-                                    <input type="number" class="form-control input-sm" name="fvoOptionDividendRate" id="fvoOptionDividendRate" element-modifier="inputValModifier"
+                                    <input type="number"
+                                           class="form-control input-sm"
+                                           name="fvoOptionDividendRate"
+                                           id="fvoOptionDividendRate"
+                                           element-modifier="inputValModifier"
+                                           min="0"
+                                           min-err-type="notNegative"
                                            ng-model="ctrl.newOptionFVO.dividendRate" />
                                 </div>
                             </div>
@@ -292,9 +343,14 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoAwardFairValue">FAIR VALUE</label>
-                                        <input type="number" class="form-control input-sm" name="fvoAwardFairValue" id="fvoAwardFairValue" required element-modifier="inputValModifier"
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="fvoAwardFairValue"
+                                               id="fvoAwardFairValue"
+                                               required
+                                               element-modifier="inputValModifier"
                                                ng-model="ctrl.newFairValueForRS.fairValue"
-                                               min-err-type="fairValueCannotBeNegative"
+                                               min-err-type="notNegative"
                                                min="0" />
                                     </div>
                                 </div>
@@ -303,8 +359,14 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoAwardFairMarketValue">MARKET PRICE</label>
-                                        <input type="number" class="form-control input-sm" name="fvoAwardFairMarketValue" id="fvoAwardFairMarketValue" element-modifier="inputValModifier"
-                                               ng-model="ctrl.newFairValueForRS.fairMarketValue" min="0" />
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="fvoAwardFairMarketValue"
+                                               id="fvoAwardFairMarketValue"
+                                               element-modifier="inputValModifier"
+                                               min-err-type="notNegative"
+                                               ng-model="ctrl.newFairValueForRS.fairMarketValue"
+                                               min="0" />
                                     </div>
                                 </div>
 
@@ -312,8 +374,14 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoAwardPurchasePrice">PURCHASE PRICE</label>
-                                        <input type="number" class="form-control input-sm" name="fvoAwardPurchasePrice" id="fvoAwardPurchasePrice" element-modifier="inputValModifier"
-                                               ng-model="ctrl.newFairValueForRS.purchasePrice" min="0" />
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="fvoAwardPurchasePrice"
+                                               id="fvoAwardPurchasePrice"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.newFairValueForRS.purchasePrice"
+                                               min-err-type="notNegative"
+                                               min="0" />
                                     </div>
                                 </div>
 
@@ -378,9 +446,14 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
-                                        <input type="number" class="form-control input-sm" name="frForfPercent" id="frForfPercent" element-modifier="inputValModifier" required
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="frForfPercent"
+                                               id="frForfPercent"
+                                               element-modifier="inputValModifier"
+                                               required
                                                min="0"
-                                               min-err-type="forfeiturePercentageCannotBeNegative"
+                                               min-err-type="notNegative"
                                                ng-model="ctrl.newForfeitureRate.forfeiturePercentage" />
                                     </div>
                                 </div>

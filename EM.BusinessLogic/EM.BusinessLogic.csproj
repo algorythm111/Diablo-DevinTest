@@ -303,6 +303,7 @@
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
     <Compile Include="Awards\BasicVestingSegment.cs" />
+    <Compile Include="Awards\Validation\BaseOverrideValidator.cs" />
     <Compile Include="Awards\Validation\BasicVestingSegmentValidator.cs" />
     <Compile Include="Awards\Validation\CancellationSegmentValidator.cs" />
     <Compile Include="Awards\Validation\CancellationValidator.cs" />
