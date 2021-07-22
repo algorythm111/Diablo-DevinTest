@@ -2984,17 +2984,21 @@ namespace EM.Entities.Repositories
                 {
                     var firstName = commaSeparatedSearch[1].Trim();
                     var lastName = commaSeparatedSearch[0].Trim();
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                    predicate = predicate.And(x => (x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName))
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
                 else if (spaceSeparatedSearch.Length == 2)
                 {
                     var firstName = spaceSeparatedSearch[0].Trim();
                     var lastName = spaceSeparatedSearch[1].Trim();
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                    predicate = predicate.And(x => (x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName))
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
                 else
                 {
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) 
+                                                   || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
@@ -3357,17 +3361,21 @@ namespace EM.Entities.Repositories
                 {
                     var firstName = commaSeparatedSearch[1].Trim();
                     var lastName = commaSeparatedSearch[0].Trim();
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                    predicate = predicate.And(x => (x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName))
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
                 else if (spaceSeparatedSearch.Length == 2)
                 {
                     var firstName = spaceSeparatedSearch[0].Trim();
                     var lastName = spaceSeparatedSearch[1].Trim();
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                    predicate = predicate.And(x => (x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName))
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
                 else
                 {
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) 
+                                                   || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                                   || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
