@@ -20,10 +20,7 @@
             'defaultErrorMessageResolver',
             function (defaultErrorMessageResolver) {
                 defaultErrorMessageResolver.getErrorMessages().then(function (errorMessages) {
-                    errorMessages['expenseToDateCannotBeNegative'] = 'Expense To Date cannot be negative.';
-                    errorMessages['ceExpenseToDateCannotBeNegative'] = 'Common Equivalent Expense To Date cannot be negative.';
-                    errorMessages['fairValueCannotBeNegative'] = 'Fair Value cannot be negative.';
-                    errorMessages['forfeiturePercentageCannotBeNegative'] = 'Forfeiture Percentage cannot be negative.';
+                    errorMessages['notNegative'] = 'This value cannot be negative';
                 });
             }]);
 

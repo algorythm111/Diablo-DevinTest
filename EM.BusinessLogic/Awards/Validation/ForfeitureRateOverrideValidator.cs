@@ -7,7 +7,11 @@ namespace EM.BusinessLogic.Awards.Validation
     {
         public ForfeitureRateOverrideValidator()
         {
-            RuleFor(x => x.ForfeiturePercentage).GreaterThanOrEqualTo(0).WithMessage("Forfeiture Percentage cannot be negative");
+            Include(new BaseOverrideValidator());
+            
+            RuleFor(x => x.ForfeiturePercentage)
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("Forfeiture Percentage cannot be negative.");
         }
     }
 }
