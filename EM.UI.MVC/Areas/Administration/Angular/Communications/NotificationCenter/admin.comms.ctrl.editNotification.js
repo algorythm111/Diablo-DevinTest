@@ -133,7 +133,7 @@
                     if (action === "NEW") {
                         vm.notification.fromAddress = vm.preferences.defaultFromAddress;
                         if (!vm.notification.fromAddress) {
-                            vm.notification.fromAddress = 'admin@insightsoftware.com';
+                            vm.notification.fromAddress = 'admin@certent.com';
                         }
                     }
                 }
