@@ -75,24 +75,6 @@ namespace EM.UI.MVC.Helpers
                 return new RedirectToRouteResult(newRouting);
             }
 
-            if (hasInvestorViewRole && !string.IsNullOrEmpty(investorViewUrl))
-            {
-                var fullUrl = baseUri + investorViewUrl + "?token=" + _bearerToken;
-#if DEBUG
-                fullUrl = investorViewUrl + "?token=" + _bearerToken;
-#endif
-                return new RedirectResult(fullUrl);
-            }
-
-            if (hasSection16Role && !string.IsNullOrEmpty(section16PortalUrl))
-            {
-                var fullUrl = baseUri + section16PortalUrl + "?token=" + _bearerToken;
-#if DEBUG
-                fullUrl = section16PortalUrl + "?token=" + _bearerToken;
-#endif
-                return new RedirectResult(fullUrl);
-            }
-
             if (useNewLook)
             {
                 RouteValueDictionary newRouting = new RouteValueDictionary();
