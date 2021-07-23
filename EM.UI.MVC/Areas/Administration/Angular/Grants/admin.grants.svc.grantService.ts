@@ -121,7 +121,7 @@
             }
 
             vm.initializeForNewGrant = function() {
-                initOptionsFn();
+                initOptionsFn(true);
                 createDefaultGrant();
                 //set the following properties to empty for required field validations
                 vm.grant.planId = "";
@@ -251,7 +251,7 @@
                 return getPromise;
             }
 
-            function initOptionsFn() {
+            function initOptionsFn(isNew) {
 
                 var optionsPromise = grantGateway.getAwardOptions();
                 optionsPromise.then(function(result) {
@@ -276,7 +276,7 @@
 
                     var customTemplates = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
                         function (item) { return item.id === vm.grant.vestingTemplateId; });
-                    if (vm.awardOptions.vestingTemplates.length === 0 || customTemplates) {
+                    if ((vm.awardOptions.vestingTemplates.length === 0 || customTemplates) && !isNew) {
                         vm.grant.originaVestingTemplateId = 0;
                         vm.awardOptions.vestingTemplates.unshift({
                             id: 0,
@@ -327,7 +327,7 @@
                     return null;
                 }
 
-                initOptionsFn();
+                initOptionsFn(false);
                 var dataPromises = {} as IGrantPromise;
                 if (vm.isPerformanceAward) {
 
