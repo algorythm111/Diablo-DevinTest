@@ -196,7 +196,7 @@ namespace EM.Services.Providers
                     new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
-                    var availableRoles = userRepo.GetAvailableRoles(userSession.UserId);
+                    var availableRoles = userRepo.GetAvailableRolesForSignIn(userSession.UserId);
                     if (availableRoles.Count == 1)
                     {
                         if (availableRoles.First().Id == 2)
