@@ -2337,7 +2337,7 @@ namespace EM.Entities.Repositories
             var userIds = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.COMPANYID == 0).Select(y => y.USERID).Distinct().ToList();
             var isDefaultUser = userIds.Contains(userId);
 
-            return isDefaultUser || isSystemAdmin || (!string.IsNullOrEmpty(email) && (email.Contains("@certent.com") || email.Contains("@easiadmin.com") || email.Contains("@insightsoftware.com")));
+            return isDefaultUser || isSystemAdmin || (!string.IsNullOrEmpty(email) && (email.Contains("@certent.com") || email.Contains("@easiadmin.com")));
         }
 
 
