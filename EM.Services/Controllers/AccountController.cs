@@ -890,6 +890,7 @@ namespace EM.Services.Controllers
             dto.HasMultipleRoles = roleCount > 1;
             var companies = _userRepo.GetCompanies(SessionVars.UserID);
             dto.HasInvestorViewRole = _userRepo.HasInvestorRole(SessionVars.UserID);
+            dto.HasSection16Role = _userRepo.HasSection16Role(SessionVars.UserID);
             dto.HasMultipleCompanies = companies.Count > 1;
 #if DEBUG
             dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
