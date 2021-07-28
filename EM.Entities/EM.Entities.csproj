@@ -369,8 +369,10 @@
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
     <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BANK_HOLIDAY_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_TIER.cs" />
+    <Compile Include="Brokers\EMS_BANK_HOLIDAY.cs" />
     <Compile Include="Brokers\EMS_STOCK_EXCHANGE_TICKERS.cs" />
     <Compile Include="Brokers\EMS_TIER_SCHEDULE.cs" />
     <Compile Include="Brokers\Configurations\EMS_TIER_SCHEDULE_Configuration.cs" />
