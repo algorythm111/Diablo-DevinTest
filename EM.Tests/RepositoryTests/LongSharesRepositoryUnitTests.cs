@@ -64,7 +64,7 @@ namespace EM.Tests.RepositoryTests
             Expression<Func<LotWithMeta, bool>> filterPredicate = null;
             IQueryable<LotWithMeta> filteredLots = null;
             IQueryable<LotWithMeta> unFilteredLots = GetLotDataForQueryFilterTesting(companyId, equityHolderId);
-            
+
             // Act
             filterPredicate = longSharesRepository.GetLotDataWithMetaQueryFilterPredicate(companyId,
                 equityHolderId, lotStatusFilter);
@@ -134,8 +134,8 @@ namespace EM.Tests.RepositoryTests
             longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
-             longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell, 0)
-                .Returns(true);
+            longSharesRepository.CheckAccountSharesBalance(companyId, accountNumber, Arg.Any<string>(), numberOfSharesToSell, 0)
+               .Returns(true);
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
                 Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
@@ -510,7 +510,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expected, actual);
         }
 
-        [Theory(Skip ="Invalid data handling will be handled in the follow up stories")]
+        [Theory(Skip = "Invalid data handling will be handled in the follow up stories")]
         [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 20, 0, 0, 0)]
         [InlineData(0, -10, 0, 0, 0, 0)]
@@ -2813,7 +2813,7 @@ namespace EM.Tests.RepositoryTests
                     }
                 }
             });
-            
+
             var uut = CreateLongSharesRepoPartialMock(dbCtx: ctxSub, partnerIntegrationRepository: prtnIntRepoSub, featureRepo: featureRepoSub);
             uut.WhenForAnyArgs(x => x.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>())).DoNotCallBase();
             uut.WhenForAnyArgs(x => x.CreateLongShareTransaction(Arg.Any<EMS_LONG_SHARES_TRANSACTION>(), Arg.Any<LSTransactionType>())).DoNotCallBase();
@@ -2916,7 +2916,7 @@ namespace EM.Tests.RepositoryTests
             ctxSub.WithMockData(ctx => ctx.EMS_LONG_SHARES_LOTS, new List<EMS_LONG_SHARES_LOT>()
             {
                 new EMS_LONG_SHARES_LOT()
-                { 
+                {
                     LOTID = newLotId,
                     EXERCISEID = hasLot ? exerciseId : (decimal?)null
                 },
@@ -3319,6 +3319,8 @@ namespace EM.Tests.RepositoryTests
             uut.GetPartner(companyId).Returns(new Entities.PartnerIntegration.PARTINT_PARTNER() { PARTNERID = partnerId });
             uut.WhenForAnyArgs(u => u.GetTotalFeesForExercise(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>())).DoNotCallBase();
             uut.GetTotalFeesForExercise(companyId, eqHolderId, exerciseId).Returns(exerciseCost);
+            uut.WhenForAnyArgs(u => u.GetUnsettledExerciseIds(Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
+            uut.GetUnsettledExerciseIds(companyId, eqHolderId).Returns(new decimal[] { });
 
             var actual = uut.HasCashBalance(companyId, eqHolderId, exerciseId);
             Assert.Equal(expectedHasBalance, actual);
@@ -3344,7 +3346,7 @@ namespace EM.Tests.RepositoryTests
             var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, transactionRepository, new LongSharesEnumTranslator(),
-                new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
+                new PreclearanceEnumTranslator(), new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
                 longSharesLotRepository, companyRepository, securitiesRepository, schemaPropertiesRepository, subLogger);
             return uut;
@@ -3462,11 +3464,11 @@ namespace EM.Tests.RepositoryTests
             const string whtcPaymentMethod = "WHTC";
 
             var equityHolderEntity = new EMS_EQUITYHOLDER
-                                     {
-                                         COMPANYID = companyId,
-                                         EQUITYHOLDERCODE = $"eqh_code_{equityHolderId}",
-                                         EQUITYHOLDERID = equityHolderId
-                                     };
+            {
+                COMPANYID = companyId,
+                EQUITYHOLDERCODE = $"eqh_code_{equityHolderId}",
+                EQUITYHOLDERID = equityHolderId
+            };
 
             var list = new List<LotWithMeta>
                        {

@@ -2465,8 +2465,8 @@ namespace EM.Entities.Repositories
             return hasCashBalance;
         }
 
-        [Trace]
-        private decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
+        [Transaction]
+        public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
         {
             var tradeDate = DateTime.Today;
             var weekends = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday };
