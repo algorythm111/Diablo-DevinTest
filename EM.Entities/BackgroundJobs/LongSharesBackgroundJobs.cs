@@ -685,10 +685,11 @@ namespace EM.Entities.BackgroundJobs
             var lotQueuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             var lotRequestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             var lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+            string depositRequestsPrefix = "[Deposit]";
 
             if (depositRequests == null || !depositRequests.Any() || eventLogLkp == null || !eventLogLkp.Any())
             {
-                this.logger.LogWarning("Unable to send shares deposit request. depositRequests is null or empty");
+                this.logger.LogWarning($"{depositRequestsPrefix} Unable to send shares deposit request. depositRequests is null or empty");
                 return successfulDepositLotIds;
             }
 
@@ -705,19 +706,21 @@ namespace EM.Entities.BackgroundJobs
 
                 try
                 {
+                    var ids = string.Join(",", batchRequests.deposits.Select(d => d.DepositID));
+                    this.logger.LogWarning($"{depositRequestsPrefix} ids: {ids}");
                     var depositResponseTask = partnerApiClient.SendDepositRequestAsync(batchRequests);
                     depositResponseTask.Wait();
                     depositResponses = depositResponseTask.Result;
                 }
                 catch (Exception exception)
                 {
-                    this.logger.LogError(exception, "An error occurred attempting to send share deposit request");
+                    this.logger.LogError(exception, $"{depositRequestsPrefix} An error occurred attempting to send share deposit request");
                     continue;
                 }
 
                 if (depositResponses == null)
                 {
-                    this.logger.LogError("Unable to send shares deposit request. Bad API response");
+                    this.logger.LogError($"{depositRequestsPrefix} Unable to send shares deposit request. Bad API response");
                     continue;
                 }
 

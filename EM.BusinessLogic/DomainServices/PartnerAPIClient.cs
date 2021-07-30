@@ -18,6 +18,7 @@ using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
+using Certent.EM.Logging;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -26,6 +27,7 @@ namespace EM.BusinessLogic.DomainServices
 
         public const int DEFAULT_MAX_RETRIES = 3;
         public const int DEFAULT_RETRY_DELAY_SEC = 1;
+        public const string DEPOSIT_REQUEST_PREFIX = "[Deposit]";
 
         private const string BalanceAndPositionsApiUrlKey = "LS_BalanceAndPositions";
         private const string KeyExpiresIn = "expires_in";
@@ -95,7 +97,7 @@ namespace EM.BusinessLogic.DomainServices
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = $"{_baseUrl}{sharesDepositUrl}";
             string serialized = JsonConvert.SerializeObject(sharesDepositRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, sharesDepositUrl, default, serialized).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, sharesDepositUrl, default, serialized, logPrefix: DEPOSIT_REQUEST_PREFIX).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<List<DepositResponse>>(response).ConfigureAwait(false);
@@ -243,9 +245,10 @@ namespace EM.BusinessLogic.DomainServices
             CancellationToken cancelToken,
             string requestBody = null,
             string contentType = null,
-            AuthenticationHeaderValue authHeader = null)
+            AuthenticationHeaderValue authHeader = null,
+            string logPrefix = null)
         {
-            string logHeader = $"Partner API {method.ToString()} {requestId} {Guid.NewGuid().ToString().Substring(0, 6)}";
+            string logHeader = $"Partner API {logPrefix??string.Empty} {method.ToString()} {requestId} {Guid.NewGuid().ToString().Substring(0, 6)}";
             // setup retry policies based on re-auth requirements
             bool generateAuthHeader = authHeader == null;
             var requestAuthCtx = new Context();
@@ -322,6 +325,11 @@ namespace EM.BusinessLogic.DomainServices
                             if (!string.IsNullOrEmpty(requestBody) || method == HttpMethod.Post)
                             {
                                 request.Content = new StringContent(requestBody ?? string.Empty, Encoding.UTF8, contentType ?? "application/json");
+                            }
+                            _logger.LogInformation($"{logHeader} Starting Send");
+                            using (_logger.CreateContext(cb => cb.WithPii()))
+                            {
+                                _logger.LogInformation($"{logHeader} Starting Send. Body: {requestBody ?? string.Empty}");
                             }
                             return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
                                 .ConfigureAwait(false);

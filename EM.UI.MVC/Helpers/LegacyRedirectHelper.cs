@@ -35,7 +35,9 @@ namespace EM.UI.MVC.Helpers
             bool hasMultipleCompanies = false, 
             bool useNewLook = false,
             bool hasInvestorViewRole = false,
-            string investorViewUrl = null)
+            bool hasSection16Role = false,
+            string investorViewUrl = null,
+            string section16PortalUrl = null)
         {
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
@@ -73,15 +75,6 @@ namespace EM.UI.MVC.Helpers
                 return new RedirectToRouteResult(newRouting);
             }
 
-            if (useNewLook)
-            {
-                RouteValueDictionary newRouting = new RouteValueDictionary();
-                newRouting.Add("Area", "Dashboard");
-                newRouting.Add("Controller", "Dashboard");
-                newRouting.Add("Action", "Index");
-                return new RedirectToRouteResult(newRouting);
-            }
-
             if (hasInvestorViewRole && !string.IsNullOrEmpty(investorViewUrl))
             {
                 var fullUrl = baseUri + investorViewUrl + "?token=" + _bearerToken;
@@ -89,6 +82,15 @@ namespace EM.UI.MVC.Helpers
                 fullUrl = investorViewUrl + "?token=" + _bearerToken;
 #endif
                 return new RedirectResult(fullUrl);
+            }
+
+            if (useNewLook)
+            {
+                RouteValueDictionary newRouting = new RouteValueDictionary();
+                newRouting.Add("Area", "Dashboard");
+                newRouting.Add("Controller", "Dashboard");
+                newRouting.Add("Action", "Index");
+                return new RedirectToRouteResult(newRouting);
             }
 
             var defaultLocation = baseUri + ConfigurationManager.AppSettings["DEFAULT_LEGACY_PAGE"];
@@ -105,7 +107,11 @@ namespace EM.UI.MVC.Helpers
             bool isSso, 
             bool hasMultipleRoles, 
             bool hasMultipleCompanies = false, 
-            bool useNewLook = false)
+            bool useNewLook = false,
+            bool hasInvestorViewRole = false,
+            bool hasSection16Role = false,
+            string investorViewUrl = null,
+            string section16PortalUrl = null)
         {
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
@@ -163,6 +169,15 @@ namespace EM.UI.MVC.Helpers
 
                                 if (uxFlag)
                                 {
+                                    if (hasSection16Role && !string.IsNullOrEmpty(section16PortalUrl))
+                                    {
+                                        var fullUrl = baseUri + section16PortalUrl + "?token=" + _bearerToken;
+#if DEBUG
+                                        fullUrl = section16PortalUrl + "?token=" + _bearerToken;
+#endif
+                                        return new RedirectResult(fullUrl);
+                                    }
+                                    
                                     RouteValueDictionary newRouting = new RouteValueDictionary
                                     {
                                         {"Area", "Dashboard"},
@@ -188,6 +203,15 @@ namespace EM.UI.MVC.Helpers
                     {"Action", "SignInProfile"}
                 };
                 return new RedirectToRouteResult(newRouting);
+            }
+
+            if (hasInvestorViewRole && !string.IsNullOrEmpty(investorViewUrl))
+            {
+                var fullUrl = baseUri + investorViewUrl + "?token=" + _bearerToken;
+#if DEBUG
+                fullUrl = investorViewUrl + "?token=" + _bearerToken;
+#endif
+                return new RedirectResult(fullUrl);
             }
 
             if (useNewLook)

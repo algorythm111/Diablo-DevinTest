@@ -1,9 +1,8 @@
-﻿using System;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Awards.Helpers;
+﻿using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -15,7 +14,13 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.SharesGranted).LessThanOrEqualTo(999999999999);
             RuleFor(x => x.MarketPriceAtAward).GreaterThan(0);
             RuleFor(x => x.MarketPriceAtAward).LessThan(999999);
-            RuleFor(x => x).Must(x => ReleaseDateValidation(x.ReleaseDate, x.VestingStartDate)).When(x=>x.AwardType.IsUnitType()).WithMessage("Release Date cannot be earlier than Vesting Start Date");
+
+            RuleFor(x => x)
+                .Must(x => ReleaseDateValidation(x.ReleaseDate, x.VestingStartDate))
+                .When(x => x.AwardType.IsUnitType())
+                .WithMessage("Release Date cannot be earlier than Vesting Start Date");
+
+            RuleForEach(x => x.FairValueOverrides).SetValidator(new AwardFairValueOverrideValidator());
         }
 
         [Trace]
@@ -27,6 +32,5 @@ namespace EM.BusinessLogic.Awards.Validation
             }
             return true;
         }
-
     }
 }
