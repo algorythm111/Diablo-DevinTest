@@ -6679,6 +6679,7 @@ namespace EM.Entities.Repositories
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
                 eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
+                eqh.PreClearanceRequired = entity.PreClearanceReqd == "Y";
 
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 eqh.TaxID = "XXXX";
@@ -7575,6 +7576,28 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "SECTION16INSIDER",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("equityHolderInfo.is10b51") && filters["equityHolderInfo.is10b51"].Count == 1)
+            {
+                var searchItem = filters["equityHolderInfo.is10b51"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "IS10b51",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("preClearanceRequired") && filters["preClearanceRequired"].Count == 1)
+            {
+                var searchItem = filters["preClearanceRequired"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PRECLEARANCE",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
