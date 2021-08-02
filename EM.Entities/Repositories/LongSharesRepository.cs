@@ -2468,11 +2468,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
         {
+            // Get non-working days
             var weekends = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday };
+            var startDate = DateTime.Today.AddMonths(-1); // last month only
             var bankHolidays = context.EMS_BANK_HOLIDAYS
-                .Where(x => x.HOLIDAYTYPE.Equals("Full Holiday") && x.DATETIME > DateTime.Today)
+                .Where(x => x.HOLIDAYTYPE.Equals("Full Holiday") && x.DATETIME > startDate)
                 .Select(x => x.DATETIME).ToArray();
 
+            // Get the cut off trade date considering the T+2 rule (where T+2 is Trade date + 2 business days)
             var dateTraded = DateTime.Today;
             for (var settleDays = 2; settleDays > 0;)
             {
@@ -2483,13 +2486,14 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var tpm = _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount);
-            var gpm = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount);
+            // Query potentially unsettled exercises
+            var tpmFromAccount = _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount);
+            var gpmFromAccount = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount);
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>()
                 .And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .And(x => x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
-                .And(x => x.GRANTPRICEPAYMENTMETHOD == gpm || x.TAXPAYMENTMETHOD == tpm)
-                .And(x => x.DATETRADED == null || x.DATETRADED >= dateTraded);
+                .And(x => x.GRANTPRICEPAYMENTMETHOD == gpmFromAccount || x.TAXPAYMENTMETHOD == tpmFromAccount)
+                .And(x => x.DATETRADED > dateTraded || (x.DATETRADED == null && x.EXERCISEDATE > dateTraded));
 
             var query = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
                 .Where(predicate)
