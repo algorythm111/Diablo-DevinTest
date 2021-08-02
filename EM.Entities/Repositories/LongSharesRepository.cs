@@ -2468,16 +2468,16 @@ namespace EM.Entities.Repositories
         [Transaction]
         public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
         {
-            var tradeDate = DateTime.Today;
             var weekends = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday };
             var bankHolidays = context.EMS_BANK_HOLIDAYS
                 .Where(x => x.HOLIDAYTYPE.Equals("Full Holiday") && x.DATETIME > DateTime.Today)
                 .Select(x => x.DATETIME).ToArray();
 
+            var dateTraded = DateTime.Today;
             for (var settleDays = 2; settleDays > 0;)
             {
-                tradeDate = tradeDate.AddDays(1);
-                if (!weekends.Contains(tradeDate.DayOfWeek) && !bankHolidays.Contains(tradeDate.Date))
+                dateTraded = dateTraded.AddDays(-1);
+                if (!weekends.Contains(dateTraded.DayOfWeek) && !bankHolidays.Contains(dateTraded.Date))
                 {
                     settleDays -= 1;
                 }
@@ -2489,9 +2489,9 @@ namespace EM.Entities.Repositories
                 .And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .And(x => x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
                 .And(x => x.GRANTPRICEPAYMENTMETHOD == gpm || x.TAXPAYMENTMETHOD == tpm)
-                .And(x => x.DATETRADED <= tradeDate);
+                .And(x => x.DATETRADED == null || x.DATETRADED >= dateTraded);
 
-            var query = context.BS__EMS_STOCK_OPTION_EXERCISES
+            var query = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
                 .Where(predicate)
                 .Select(x => x.EXERCISEID);
 

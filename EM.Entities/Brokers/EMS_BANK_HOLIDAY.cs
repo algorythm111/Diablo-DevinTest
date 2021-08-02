@@ -20,7 +20,6 @@ namespace EM.Entities.Brokers
         [StringLength(15)]
         public string HOLIDAYTYPE { get; set; }
 
-        [Key]
         public DateTime DATETIME { get; set; }
     }
 }
