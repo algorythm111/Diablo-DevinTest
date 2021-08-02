@@ -6957,12 +6957,20 @@ namespace EM.Entities.Repositories
                         a.DEUIncremental,
                     }).ToList();
 
+                var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                    where cancel.CANCELLATIONDATE <= sampleEntity.CYCLEENDDATE && cancel.RSAWARDID == awardId 
+                    group cancel by cancel.RSAWARDID into grp
+                    select new
+                    {
+                        CancelledShares = grp.Sum(a => (a.SHARESCANCELLED != null ? (int)a.SHARESCANCELLED : 0))
+                    }).FirstOrDefault();
 
                 var perfSeg = new PerformanceCycleSegment();
                 perfSeg.Id = sampleEntity.Id.ToInt();
                 perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
-                    ? sampleEntitySharesData.Sum(a => a.TargetShares) -
-                      sampleEntitySharesData.Sum(a => a.CancelledShares) + sampleEntitySharesData.Sum(a => a.IncShares)
+                    ? sampleEntitySharesData.Sum(a => a.TargetShares)
+                        - (sumCancelledShares != null ? sumCancelledShares.CancelledShares : 0) 
+                        + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
                 perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
@@ -8618,8 +8626,30 @@ namespace EM.Entities.Repositories
                                            join award in context.EMS_RS_AWARDS on banking.RSAWARDID equals award.RSAWARDID
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
-                into grp
+                                            into grp
                                            select new { RSAWARDID = grp.Key, CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE) };
+
+            var sumCancelledShares = from award in context.EMS_RS_AWARDS
+                                     join cancel in context.EMS_RS_AWARD_CANCELLATIONS on award.RSAWARDID equals cancel.RSAWARDID 
+                                     where award.COMPANYID == companyId
+                                     group new
+                                       {
+                                           award.RSAWARDID,
+                                           cancel.VESTDATE,
+                                           CancelledShares = cancel.SHARESCANCELLED!=null?cancel.SHARESCANCELLED: 0
+                                       } by
+                                       new
+                                       {
+                                           award.RSAWARDID,
+                                           cancel.VESTDATE
+                                       }
+                                        into grp 
+                                        select new
+                                       {
+                                           grp.Key.RSAWARDID,
+                                           grp.Key.VESTDATE,
+                                           CancelledShares = grp.Sum(a => a.CancelledShares)
+                                       };
 
             var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
                                         join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
@@ -8629,6 +8659,8 @@ namespace EM.Entities.Repositories
                                         join maxBankingEvent in maxBankingEventForAwards on banking.RSAWARDID equals maxBankingEvent.RSAWARDID
                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segments
                                             .VESTINGSCHEDULEID
+                                        join cancel in sumCancelledShares on new { award.RSAWARDID, segments.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE } into cancelJoin
+                                        from c in cancelJoin.DefaultIfEmpty()
                                         where award.COMPANYID == companyId
                                               && banking.DATEPROCESSED != null
                                               && (new[] { "PSS", "PSU", "CPSU" }.Contains(award.RESTRICTEDSTOCKTYPECODE) || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUVESTINGTYPE.Equals("P"))
@@ -8650,7 +8682,7 @@ namespace EM.Entities.Repositories
                                             BeginDate = (DateTime?)banking.CYCLEBEGINDATE,
                                             EndDate = (DateTime?)banking.CYCLEENDDATE,
                                             MetricName = banking.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                                            EventTargetShares = (int)banking.TARGETSHARESFORMETRIC,
+                                            EventTargetShares = (int)banking.TARGETSHARESFORMETRIC - (c != null ? (int)c.CancelledShares : 0) + (int)banking.CANCELLEDSHARES,
                                             FinalPerformanceFactor = (int)banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int)banking.CANCELLEDSHARES,
                                             IncrementalShares = (int)banking.INCREMENTALSHARES,
