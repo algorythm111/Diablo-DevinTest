@@ -488,7 +488,9 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                               || x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                               || x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
             {
@@ -1644,7 +1646,9 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                               || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                               || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
             {
@@ -1840,7 +1844,9 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                               || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                               || x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
             {
