@@ -42,7 +42,7 @@
             {
                 displayName: "Save and Execute",
                 action: () => this.saveAndExecute(),
-                safeForReadOnly: false,
+                safeForReadOnly: this.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin,
                 disabled: false,
                 hide: () => !this.scenarioId,
             },
