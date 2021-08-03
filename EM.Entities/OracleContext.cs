@@ -295,6 +295,7 @@ namespace EM.Entities
         public DbSet<EMS_STOCK_EXCHANGE> EMS_STOCK_EXCHANGES { get; set; }
         public DbSet<EMS_STOCK_EXCHANGE_TICKERS> EMS_STOCK_EXCHANGE_TICKERS { get; set; }
         public DbSet<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAYS { get; set; }
+        public DbSet<EMS_BANK_HOLIDAY> EMS_BANK_HOLIDAYS { get; set; }
         public DbSet<EMS_COMP_BROKER_REL_SETTING> EMS_COMP_BROKER_REL_SETTINGS { get; set; }
         public DbSet<EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD> EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD { get; set; }
         public DbSet<EMS_BROKER_PART_GROUP> EMS_BROKER_PART_GROUPS { get; set; }
@@ -1049,6 +1050,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_BROKER_ONLINE_TEXT_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_FIX_TAG_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXCHANGE_HOLIDAY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_BANK_HOLIDAY_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_DIST_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_SUPPORT_Configuration());
             modelBuilder.Configurations.Add(new EMS_COMPANY_BROKER_FEE_Configuration());
