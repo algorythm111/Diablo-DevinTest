@@ -168,7 +168,7 @@ namespace EM.Entities.Repositories
                 {
                     //truncate temporary tables
                     if (trucateTempTables) TruncateTemporaryTablesForRsAwards();
-                    
+
                     if (filterGraph.Filters.Any())
                     {
                         // get report Parameters
@@ -968,7 +968,7 @@ namespace EM.Entities.Repositories
             var endDate = perfAwardFilters.EndDate;
             var grantTypes = perfAwardFilters.GrantTypes;
             var grantNumber = perfAwardFilters.PerfGrantNumber;
-            
+
             var translatedGrantTypes = new List<string>();
             foreach (var grantType in grantTypes)
             {
@@ -996,7 +996,7 @@ namespace EM.Entities.Repositories
                     {
                         predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
                         // Will always be false because options table doesn't contain PIU. This is used to filter non piu options from being showing in events list
-                        optionPredicate = optionPredicate.And(a => a.OPTIONTYPECODE == "PIU"); 
+                        optionPredicate = optionPredicate.And(a => a.OPTIONTYPECODE == "PIU");
                     }
                     else
                     {
@@ -1068,7 +1068,7 @@ namespace EM.Entities.Repositories
                     {
                         predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.Equals("CPSU"));
                     }
-                    
+
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate)
@@ -1148,38 +1148,38 @@ namespace EM.Entities.Repositories
 
 
             var mainSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
-                group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
-                into grp 
-                select new
-                    {
-                        grp.Key.VESTINGSCHEDULEID,
-                        grp.Key.COMPANYID,
-                        ASOFDATE = grp.Max(a => a.ASOFDATE)
-                    };
+                               group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID }
+                into grp
+                               select new
+                               {
+                                   grp.Key.VESTINGSCHEDULEID,
+                                   grp.Key.COMPANYID,
+                                   ASOFDATE = grp.Max(a => a.ASOFDATE)
+                               };
 
             var segmentForAwardFilters = from segment in (from schedule in mainSchedule
-                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?)schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
-                select new
-                {
-                    schedule.VESTINGSCHEDULEID,
-                    schedule.COMPANYID,
-                    segment.VESTDATE
-                })
-                group segment by new {segment.VESTINGSCHEDULEID, segment.COMPANYID}
+                                                          join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?)schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                                                          select new
+                                                          {
+                                                              schedule.VESTINGSCHEDULEID,
+                                                              schedule.COMPANYID,
+                                                              segment.VESTDATE
+                                                          })
+                                         group segment by new {segment.VESTINGSCHEDULEID, segment.COMPANYID}
                 into grp
-                select new
-                {
-                    VESTINGSCHEDULEID = (decimal?)grp.Key.VESTINGSCHEDULEID,
-                    COMPANYID = (decimal?)grp.Key.COMPANYID,
-                    MaxVestDate = grp.Max(a => a.VESTDATE)
-                };
+                                         select new
+                                         {
+                                             VESTINGSCHEDULEID = (decimal?)grp.Key.VESTINGSCHEDULEID,
+                                             COMPANYID = (decimal?)grp.Key.COMPANYID,
+                                             MaxVestDate = grp.Max(a => a.VESTDATE)
+                                         };
 
 
             var awardFiltersFor100PercentReq = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
-                    new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate
-                select new {award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING};
+                                               join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
+                                                   new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
+                                               where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate
+                                               select new {award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING};
 
 
             var vestingschedule = from schedule in (from schedule in mainSchedule
@@ -1235,65 +1235,65 @@ namespace EM.Entities.Repositories
 
 
             var deuSchedule = from deu in (from award in context.EMS_RS_AWARDS
-                    join banking in context.EMS_RS_AWARD_BANKING on award.RSAWARDID equals banking.RSAWARDID
-                    join deu in context.EMS_DIV_EQUIVALENTS on award.RSAWARDID equals deu.RSAWARDID
-                    join schedSegment in context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a =>
-                        a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS
-                            .Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)) on new
-                    {
-                        A = deu.VESTINGSCHEDULEID,
-                        B = (DateTime?) banking.CYCLEENDDATE
-                    } equals new {A = (decimal?) schedSegment.VESTINGSCHEDULEID, B = schedSegment.VESTDATE}
-                    join rscancel in context.EMS_RS_AWARD_CANCELLATIONS on new { AA=award.RSAWARDID,BB=schedSegment.VESTDATE,cc=schedSegment.ASOFDATE  } equals 
-                                                                         new { AA = rscancel.RSAWARDID, BB = rscancel.VESTDATE, cc = rscancel.VESTASOFDATE }
-                    into cancelList
-                    from cancel in cancelList.DefaultIfEmpty()
-                    join deuCancellation in context.EMS_DEU_CANCELLATIONS on new
-                        {
-                            A = (decimal?)cancel.RSCANCELLATIONID,
-                            B = (DateTime?)cancel.VESTDATE,
-                            C = (DateTime?)cancel.VESTASOFDATE,
-                            D = deu.DIVEQUIVALENTSID
-                    } equals new
-                        {
-                            A = deuCancellation.RSCANCELLATIONID,
-                            B = (DateTime?) deuCancellation.VESTDATE,
-                            C = (DateTime?)deuCancellation.VESTASOFDATE,
-                            D = deuCancellation.DIVEQUIVALENTSID
-                        } into
-                        cancellation
-                    from c in cancellation.DefaultIfEmpty()
-                    select new
-                    {
-                        award.RSAWARDID,
-                        schedSegment.DATEPERFORMANCEFACTORAPPLIED,
-                        schedSegment.VESTDATE,
-                        schedSegment.SHARESVESTED,
-                        DeusAwarded = deu.NRSHARES,
-                        DeusCancelled =
-                        performanceFactor < 100
-                            ? OracleFunctions.F_EMS_ROUND_VALUE(award.STOCKOPTIONPLANID, 50,
-                                schedSegment.SHARESVESTED * (1 - performanceFactor / 100), 0, 0)
-                            : 0,
-                        DeusIncremental = performanceFactor > 100
-                            ? OracleFunctions.F_EMS_ROUND_VALUE(award.STOCKOPTIONPLANID, 60,
-                                schedSegment.SHARESVESTED * (performanceFactor / 100 - 1), 0, 0)
-                            : 0,
-                        CancelledShares = c != null ? c.SHARESCANCELLED : 0
-                    })
-                group deu by new {deu.RSAWARDID, deu.DATEPERFORMANCEFACTORAPPLIED, deu.VESTDATE}
+                                           join banking in context.EMS_RS_AWARD_BANKING on award.RSAWARDID equals banking.RSAWARDID
+                                           join deu in context.EMS_DIV_EQUIVALENTS on award.RSAWARDID equals deu.RSAWARDID
+                                           join schedSegment in context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a =>
+                                               a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS
+                                                   .Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)) on new
+                                                   {
+                                                       A = deu.VESTINGSCHEDULEID,
+                                                       B = (DateTime?) banking.CYCLEENDDATE
+                                                   } equals new {A = (decimal?) schedSegment.VESTINGSCHEDULEID, B = schedSegment.VESTDATE}
+                                           join rscancel in context.EMS_RS_AWARD_CANCELLATIONS on new { AA=award.RSAWARDID,BB=schedSegment.VESTDATE,cc=schedSegment.ASOFDATE  } equals
+                                                                                                new { AA = rscancel.RSAWARDID, BB = rscancel.VESTDATE, cc = rscancel.VESTASOFDATE }
+                                           into cancelList
+                                           from cancel in cancelList.DefaultIfEmpty()
+                                           join deuCancellation in context.EMS_DEU_CANCELLATIONS on new
+                                           {
+                                               A = (decimal?)cancel.RSCANCELLATIONID,
+                                               B = (DateTime?)cancel.VESTDATE,
+                                               C = (DateTime?)cancel.VESTASOFDATE,
+                                               D = deu.DIVEQUIVALENTSID
+                                           } equals new
+                                           {
+                                               A = deuCancellation.RSCANCELLATIONID,
+                                               B = (DateTime?) deuCancellation.VESTDATE,
+                                               C = (DateTime?)deuCancellation.VESTASOFDATE,
+                                               D = deuCancellation.DIVEQUIVALENTSID
+                                           } into
+                                               cancellation
+                                           from c in cancellation.DefaultIfEmpty()
+                                           select new
+                                           {
+                                               award.RSAWARDID,
+                                               schedSegment.DATEPERFORMANCEFACTORAPPLIED,
+                                               schedSegment.VESTDATE,
+                                               schedSegment.SHARESVESTED,
+                                               DeusAwarded = deu.NRSHARES,
+                                               DeusCancelled =
+                                               performanceFactor < 100
+                                                   ? OracleFunctions.F_EMS_ROUND_VALUE(award.STOCKOPTIONPLANID, 50,
+                                                       schedSegment.SHARESVESTED * (1 - performanceFactor / 100), 0, 0)
+                                                   : 0,
+                                               DeusIncremental = performanceFactor > 100
+                                                   ? OracleFunctions.F_EMS_ROUND_VALUE(award.STOCKOPTIONPLANID, 60,
+                                                       schedSegment.SHARESVESTED * (performanceFactor / 100 - 1), 0, 0)
+                                                   : 0,
+                                               CancelledShares = c != null ? c.SHARESCANCELLED : 0
+                                           })
+                              group deu by new {deu.RSAWARDID, deu.DATEPERFORMANCEFACTORAPPLIED, deu.VESTDATE}
                 into grp
-                select new
-                {
-                    grp.Key.RSAWARDID,
-                    grp.Key.DATEPERFORMANCEFACTORAPPLIED,
-                    grp.Key.VESTDATE,
-                    DeusAwarded = grp.Sum(a => a.DeusAwarded),
-                    DeusVested = grp.Sum(a => a.SHARESVESTED),
-                    DeusCancelled = grp.Sum(a => a.DeusCancelled),
-                    DeusIncremental = grp.Sum(a => a.DeusIncremental),
-                    ModifiedDeuSharesVested = grp.Sum(a => a.SHARESVESTED ?? 0) - grp.Sum(a => a.CancelledShares)
-                };
+                              select new
+                              {
+                                  grp.Key.RSAWARDID,
+                                  grp.Key.DATEPERFORMANCEFACTORAPPLIED,
+                                  grp.Key.VESTDATE,
+                                  DeusAwarded = grp.Sum(a => a.DeusAwarded),
+                                  DeusVested = grp.Sum(a => a.SHARESVESTED),
+                                  DeusCancelled = grp.Sum(a => a.DeusCancelled),
+                                  DeusIncremental = grp.Sum(a => a.DeusIncremental),
+                                  ModifiedDeuSharesVested = grp.Sum(a => a.SHARESVESTED ?? 0) - grp.Sum(a => a.CancelledShares)
+                              };
 
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
@@ -1313,7 +1313,7 @@ namespace EM.Entities.Repositories
 
 
 
-            
+
             var performanceAwards = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                      join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                                      join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
@@ -1325,7 +1325,7 @@ namespace EM.Entities.Repositories
                                      from deuVested in deuVestedList.DefaultIfEmpty()
                                      join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = vs.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
                                      from r in repurchaseJoin.DefaultIfEmpty()
-                                     where perfSchedule.AUTOGENERATED.Equals("Y") 
+                                     where perfSchedule.AUTOGENERATED.Equals("Y")
                                            && (deuVested == null || deuVested != null && deuVested.DATEPERFORMANCEFACTORAPPLIED == null && (deuVested.VESTDATE == null || deuVested.VESTDATE == vs.VESTDATE))
                                            && r == null
                                      select new
@@ -1443,7 +1443,7 @@ namespace EM.Entities.Repositories
                     IncrementalShares = a.IncrementalShares,
                     DeuEventDate = a.DeuEventDate,
                     DeuEventShares = a.DeuEventShares,
-                    DeuCancelledShares = a.DeuCancelledShares, 
+                    DeuCancelledShares = a.DeuCancelledShares,
                     DeuIncrementalShares = a.DeuIncrementalShares,
                     Country = a.Country,
                     Subsidiary = a.Subsidiary,
@@ -1730,79 +1730,79 @@ namespace EM.Entities.Repositories
             var currentDate = DateTime.Today;
 
             var performanceAwards = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                join perfSchedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals perfSchedule.PERFSCHEDULEID
-                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
-                join vs in vestingschedule on new {award.VESTINGSCHEDULEID, award.COMPANYID} equals new {vs.VESTINGSCHEDULEID, vs.COMPANYID}
-                join bankingAward in bankingAwards on award.RSAWARDID equals bankingAward.RSAWARDID
-                join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
-                from r in repurchaseJoin.DefaultIfEmpty()
-                where award.PERFAWARDTYPEID == 2
-                      && segment.ASOFDATE == vs.AsOfDate
-                      && ((segment.DATEPERFORMANCEFACTORAPPLIED == null && award.RESTRICTEDSTOCKTYPECODE != "PIU")
-                          || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED != null))
-                      && vestBeginDate <= segment.VESTDATE && vestEndDate >= segment.VESTDATE
-                      && perfSchedule.AUTOGENERATED.Equals("N")
-                      && bankingAward.ProcessedCount == 0
-                      && award.SHARESORUNITSISSUED > 0
-                      && award.SHARESORUNITSISSUED > bankingAward.CANCELLEDSHARES
-                      && r == null
-                select new
-                {
-                    Id = award.RSAWARDID,
-                    AwardNumber = award.AWARDNUMBER,
-                    EquityholderId = award.EQUITYHOLDERID,
-                    EquityholderCode = equityholder.EQUITYHOLDERCODE,
-                    Name =
-                        award.EQUITYHOLDERID.HasValue
-                            ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) award.EQUITYHOLDERID, "H", award.COMPANYID,
-                                null)
-                            : null,
-                    AwardType = award.RESTRICTEDSTOCKTYPECODE,
-                    RestrictedStockTypeCode = award.RESTRICTEDSTOCKTYPECODE,
-                    AwardDate = award.AWARDDATE,
-                    SharesGranted = award.SHARESORUNITSISSUED,
-                    VestDate = segment.VESTDATE,
-                    SuspensionReleaseDate = award.SUSPENDRELEASEDATE,
-                    GrantAcceptanceReleaseDate = award.GRANTACTIONCHANGEDATETIME,
-                    DeferredDate = (DateTime?) null,
-                    RetirementEligibilityDate = award.RETELIGIBILITYDATE,
-                    StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
-                    StockOptionPlanId = plan.STOCKOPTIONPLANID,
-                    Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
-                    EquityholderStatus = ed.STATUSCODE,
-                    EventTargetShares = segment.SHARESVESTED ?? 0,
-                    EventDate = segment.VESTDATE,
-                    CancelledShares = bankingAward.CANCELLEDSHARES,
-                    IncrementalShares = bankingAward.INCREMENTALSHARES,
-                    DeuEventShares = 0,
-                    DeuCancelledShares = 0,
-                    DeuIncrementalShares = 0,
-                    DeuScheduledToVested = 0,
-                    DeusToEarn = 0,
-                    GrantPackageCode = context.BS__LOOKUP_VALUES.Where(a =>
-                        a.LOOKUPID == award.GRANTPACKAGECODEID &&
-                        a.LOOKUPCATEGORYID == (int) LookupCategory.GrantPackageCode).Max(a => a.VALUE),
-                    Country = context.BS__LOOKUP_VALUES.Where(a =>
-                            a.LOOKUPID == ed.HOMECOUNTRYLOOKUPID && a.LOOKUPCATEGORYID == (int) LookupCategory.Country)
-                        .Max(a => a.DESCRIPTION),
-                    Subsidiary = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
-                        x.ASOFDATE ==
-                        context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(
-                            y => y.EQUITYHOLDERID == x.EQUITYHOLDERID &&
-                                 y.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(y => y.ASOFDATE) &&
-                        x.EQUITYHOLDERID == award.EQUITYHOLDERID &&
-                        x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE),
-                    Branch = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
-                        x.ASOFDATE ==
-                        context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(
-                            y => y.EQUITYHOLDERID == x.EQUITYHOLDERID &&
-                                 y.LOOKUPCATEGORYID == (int) LookupCategory.Branch).Max(y => y.ASOFDATE) &&
-                        x.EQUITYHOLDERID == award.EQUITYHOLDERID &&
-                        x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE)
-                }).ToList();
+                                     join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                                     join perfSchedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals perfSchedule.PERFSCHEDULEID
+                                     join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                                     join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
+                                     join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
+                                     join vs in vestingschedule on new {award.VESTINGSCHEDULEID, award.COMPANYID} equals new {vs.VESTINGSCHEDULEID, vs.COMPANYID}
+                                     join bankingAward in bankingAwards on award.RSAWARDID equals bankingAward.RSAWARDID
+                                     join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
+                                     from r in repurchaseJoin.DefaultIfEmpty()
+                                     where award.PERFAWARDTYPEID == 2
+                                         && segment.ASOFDATE == vs.AsOfDate
+                                         && ((segment.DATEPERFORMANCEFACTORAPPLIED == null && award.RESTRICTEDSTOCKTYPECODE != "PIU")
+                                                 || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED != null))
+                                         && vestBeginDate <= segment.VESTDATE && vestEndDate >= segment.VESTDATE
+                                         && perfSchedule.AUTOGENERATED.Equals("N")
+                                         && bankingAward.ProcessedCount == 0
+                                         && award.SHARESORUNITSISSUED > 0
+                                         && award.SHARESORUNITSISSUED > bankingAward.CANCELLEDSHARES
+                                         && r == null
+                                     select new
+                                     {
+                                         Id = award.RSAWARDID,
+                                         AwardNumber = award.AWARDNUMBER,
+                                         EquityholderId = award.EQUITYHOLDERID,
+                                         EquityholderCode = equityholder.EQUITYHOLDERCODE,
+                                         Name =
+                                             award.EQUITYHOLDERID.HasValue
+                                                 ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) award.EQUITYHOLDERID, "H", award.COMPANYID,
+                                                     null)
+                                                 : null,
+                                         AwardType = award.RESTRICTEDSTOCKTYPECODE,
+                                         RestrictedStockTypeCode = award.RESTRICTEDSTOCKTYPECODE,
+                                         AwardDate = award.AWARDDATE,
+                                         SharesGranted = award.SHARESORUNITSISSUED,
+                                         VestDate = segment.VESTDATE,
+                                         SuspensionReleaseDate = award.SUSPENDRELEASEDATE,
+                                         GrantAcceptanceReleaseDate = award.GRANTACTIONCHANGEDATETIME,
+                                         DeferredDate = (DateTime?) null,
+                                         RetirementEligibilityDate = award.RETELIGIBILITYDATE,
+                                         StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
+                                         StockOptionPlanId = plan.STOCKOPTIONPLANID,
+                                         Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
+                                         EquityholderStatus = ed.STATUSCODE,
+                                         EventTargetShares = segment.SHARESVESTED ?? 0,
+                                         EventDate = segment.VESTDATE,
+                                         CancelledShares = bankingAward.CANCELLEDSHARES,
+                                         IncrementalShares = bankingAward.INCREMENTALSHARES,
+                                         DeuEventShares = 0,
+                                         DeuCancelledShares = 0,
+                                         DeuIncrementalShares = 0,
+                                         DeuScheduledToVested = 0,
+                                         DeusToEarn = 0,
+                                         GrantPackageCode = context.BS__LOOKUP_VALUES.Where(a =>
+                                             a.LOOKUPID == award.GRANTPACKAGECODEID &&
+                                             a.LOOKUPCATEGORYID == (int) LookupCategory.GrantPackageCode).Max(a => a.VALUE),
+                                         Country = context.BS__LOOKUP_VALUES.Where(a =>
+                                                 a.LOOKUPID == ed.HOMECOUNTRYLOOKUPID && a.LOOKUPCATEGORYID == (int) LookupCategory.Country)
+                                             .Max(a => a.DESCRIPTION),
+                                         Subsidiary = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
+                                             x.ASOFDATE ==
+                                             context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(
+                                                 y => y.EQUITYHOLDERID == x.EQUITYHOLDERID &&
+                                                      y.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(y => y.ASOFDATE) &&
+                                             x.EQUITYHOLDERID == award.EQUITYHOLDERID &&
+                                             x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE),
+                                         Branch = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
+                                             x.ASOFDATE ==
+                                             context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(
+                                                 y => y.EQUITYHOLDERID == x.EQUITYHOLDERID &&
+                                                      y.LOOKUPCATEGORYID == (int) LookupCategory.Branch).Max(y => y.ASOFDATE) &&
+                                             x.EQUITYHOLDERID == award.EQUITYHOLDERID &&
+                                             x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE)
+                                     }).ToList();
 
 
 
@@ -1838,7 +1838,7 @@ namespace EM.Entities.Repositories
                     DeuIncrementalShares = a.DeuIncrementalShares, // always 0
                     Country = a.Country,
                     Subsidiary = a.Subsidiary,
-                    Branch = a.Branch, 
+                    Branch = a.Branch,
                     DeuScheduledToVested = a.DeuScheduledToVested, // always 0
                     SharesToEarn = a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
                     DeusToEarn = a.DeusToEarn, // always 0
@@ -1877,7 +1877,7 @@ namespace EM.Entities.Repositories
                                               {
                                                   grp.Key.EQUITYHOLDERID,
                                                   AsOfDate = grp.Max(a => a.ASOFDATE)
-                                              }) 
+                                              })
                                   join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals
                                   new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
                                   select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
@@ -2046,93 +2046,93 @@ namespace EM.Entities.Repositories
             var awards = new List<InterimPerformanceAward>();
 
             var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
-                    group ed by new {ed.EQUITYHOLDERID}
+                                              group ed by new {ed.EQUITYHOLDERID}
                     into grp
-                    select new
-                    {
-                        grp.Key.EQUITYHOLDERID,
-                        AsOfDate = grp.Max(a => a.ASOFDATE)
-                    })
-                join ed1 in context.EMS_EQUITYHOLDER_DATA on new {A = ed.EQUITYHOLDERID, B = ed.AsOfDate} equals
-                new {A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE}
-                select new {ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed1.TERMINATIONTYPELOOKUPID, ed.AsOfDate};
+                                              select new
+                                              {
+                                                  grp.Key.EQUITYHOLDERID,
+                                                  AsOfDate = grp.Max(a => a.ASOFDATE)
+                                              })
+                                  join ed1 in context.EMS_EQUITYHOLDER_DATA on new {A = ed.EQUITYHOLDERID, B = ed.AsOfDate} equals
+                                  new {A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE}
+                                  select new {ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed1.TERMINATIONTYPELOOKUPID, ed.AsOfDate};
 
             var vestingschedule = from vs in context.BS__EMS_VESTING_SCHEDULES
-                group vs by new {vs.VESTINGSCHEDULEID, vs.COMPANYID}
+                                  group vs by new {vs.VESTINGSCHEDULEID, vs.COMPANYID}
                 into grp
-                select new
-                {
-                    grp.Key.VESTINGSCHEDULEID,
-                    grp.Key.COMPANYID,
-                    AsOfDate = grp.Max(a => a.ASOFDATE)
-                };
+                                  select new
+                                  {
+                                      grp.Key.VESTINGSCHEDULEID,
+                                      grp.Key.COMPANYID,
+                                      AsOfDate = grp.Max(a => a.ASOFDATE)
+                                  };
 
             var bankingRecs = from b in context.EMS_RS_AWARD_BANKING
-                join grant in context.BS__EMS_OPTION_GRANTS on b.GRANTID equals grant.GRANTID
-                where grant.COMPANYID == companyId
-                group b by b.GRANTID
+                              join grant in context.BS__EMS_OPTION_GRANTS on b.GRANTID equals grant.GRANTID
+                              where grant.COMPANYID == companyId
+                              group b by b.GRANTID
                 into grp
-                select new
-                {
-                    GRANTID = grp.Key,
-                    IncrementalShares = grp.Sum(a => a.INCREMENTALSHARES),
-                    CancelledShares = grp.Sum(a => a.CANCELLEDSHARES),
-                    Cycles = grp.Count(),
-                    ProcessedCount = grp.Count(a => a.DATEPROCESSED != null)
-                };
+                              select new
+                              {
+                                  GRANTID = grp.Key,
+                                  IncrementalShares = grp.Sum(a => a.INCREMENTALSHARES),
+                                  CancelledShares = grp.Sum(a => a.CANCELLEDSHARES),
+                                  Cycles = grp.Count(),
+                                  ProcessedCount = grp.Count(a => a.DATEPROCESSED != null)
+                              };
 
             var performanceOptions = (from grant in context.BS__EMS_OPTION_GRANTS
-                join plan in context.BS__EMS_STOCK_OPTION_PLANS on grant.STOCKOPTIONPLANID equals
-                plan.STOCKOPTIONPLANID
-                join perfSchedule in context.EMS_PERF_SCHEDULES on grant.PERFSCHEDULEID equals
-                perfSchedule.PERFSCHEDULEID
-                join banking in bankingRecs on grant.GRANTID equals banking.GRANTID
-                join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
-                equityholder.EQUITYHOLDERID
-                join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals
-                segment.VESTINGSCHEDULEID
-                join vs in vestingschedule on grant.VESTINGSCHEDULEID equals vs.VESTINGSCHEDULEID
-                join ta in context.EMS_OPTION_TERM_ACTIONS on new {A = grant.GRANTID, B = ed.TERMINATIONTYPELOOKUPID} equals new {A = ta.GRANTID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID} into actions
-                from action in actions.DefaultIfEmpty()
-                where grant.COMPANYID == companyId
-                      && (grantNumber == null || grant.GRANTNUMBER == grantNumber)
-                      && grant.OPTIONTYPECODE.Equals("PNQ")
-                      && segment.DATEPERFORMANCEFACTORAPPLIED == null
-                      && segment.ASOFDATE == vs.AsOfDate
-                      && vestBeginDate <= segment.VESTDATE && vestEndDate >= segment.VESTDATE
-                      && (perfSchedule.AUTOGENERATED == null || perfSchedule.AUTOGENERATED.Equals("N"))
-                      && banking.Cycles == banking.ProcessedCount
-                      && ((action == null) || ((action != null) && (ed.STATUSCODE != "T" || (ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))))
-                      && grant.SHARESGRANTED > 0
-                      && grant.SHARESGRANTED > banking.CancelledShares
-                select new
-                {
-                    Id = grant.GRANTID,
-                    AwardNumber = OracleFunctions.F_BS__EMS_FMT_GRANT_NUMBER(grant.GRANTID), //grant.GRANTNUMBER,
-                    EquityholderId = grant.EQUITYHOLDERID,
-                    EquityholderCode = equityholder.EQUITYHOLDERCODE,
-                    Name =
-                    grant.EQUITYHOLDERID.HasValue
-                        ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) grant.EQUITYHOLDERID, "H", grant.COMPANYID,
-                            null)
-                        : null,
-                    AwardType = grant.OPTIONTYPECODE,
-                    RestrictedStockTypeCode = grant.OPTIONTYPECODE,
-                    AwardDate = grant.GRANTDATE,
-                    BeginDate = (DateTime?) null,
-                    EndDate = (DateTime?) null,
-                    EventTargetShares =
-                    OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15, grant.SHARESGRANTED, 0, 1),
-                    SharesGranted = grant.SHARESGRANTED,
-                    EventDate = (DateTime?) null,
-                    DeuEventShares = (int?) null,
-                    Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
-                    EquityholderStatus = ed.STATUSCODE,
-                    VestDate = segment.VESTDATE,
-                    banking.IncrementalShares,
-                    banking.CancelledShares
-                }).ToList();
+                                      join plan in context.BS__EMS_STOCK_OPTION_PLANS on grant.STOCKOPTIONPLANID equals
+                                      plan.STOCKOPTIONPLANID
+                                      join perfSchedule in context.EMS_PERF_SCHEDULES on grant.PERFSCHEDULEID equals
+                                      perfSchedule.PERFSCHEDULEID
+                                      join banking in bankingRecs on grant.GRANTID equals banking.GRANTID
+                                      join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
+                                      equityholder.EQUITYHOLDERID
+                                      join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
+                                      join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals
+                                      segment.VESTINGSCHEDULEID
+                                      join vs in vestingschedule on grant.VESTINGSCHEDULEID equals vs.VESTINGSCHEDULEID
+                                      join ta in context.EMS_OPTION_TERM_ACTIONS on new {A = grant.GRANTID, B = ed.TERMINATIONTYPELOOKUPID} equals new {A = ta.GRANTID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID} into actions
+                                      from action in actions.DefaultIfEmpty()
+                                      where grant.COMPANYID == companyId
+                                            && (grantNumber == null || grant.GRANTNUMBER == grantNumber)
+                                            && grant.OPTIONTYPECODE.Equals("PNQ")
+                                            && segment.DATEPERFORMANCEFACTORAPPLIED == null
+                                            && segment.ASOFDATE == vs.AsOfDate
+                                            && vestBeginDate <= segment.VESTDATE && vestEndDate >= segment.VESTDATE
+                                            && (perfSchedule.AUTOGENERATED == null || perfSchedule.AUTOGENERATED.Equals("N"))
+                                            && banking.Cycles == banking.ProcessedCount
+                                            && ((action == null) || ((action != null) && (ed.STATUSCODE != "T" || (ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))))
+                                            && grant.SHARESGRANTED > 0
+                                            && grant.SHARESGRANTED > banking.CancelledShares
+                                      select new
+                                      {
+                                          Id = grant.GRANTID,
+                                          AwardNumber = OracleFunctions.F_BS__EMS_FMT_GRANT_NUMBER(grant.GRANTID), //grant.GRANTNUMBER,
+                                          EquityholderId = grant.EQUITYHOLDERID,
+                                          EquityholderCode = equityholder.EQUITYHOLDERCODE,
+                                          Name =
+                                          grant.EQUITYHOLDERID.HasValue
+                                              ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) grant.EQUITYHOLDERID, "H", grant.COMPANYID,
+                                                  null)
+                                              : null,
+                                          AwardType = grant.OPTIONTYPECODE,
+                                          RestrictedStockTypeCode = grant.OPTIONTYPECODE,
+                                          AwardDate = grant.GRANTDATE,
+                                          BeginDate = (DateTime?) null,
+                                          EndDate = (DateTime?) null,
+                                          EventTargetShares =
+                                          OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15, grant.SHARESGRANTED, 0, 1),
+                                          SharesGranted = grant.SHARESGRANTED,
+                                          EventDate = (DateTime?) null,
+                                          DeuEventShares = (int?) null,
+                                          Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
+                                          EquityholderStatus = ed.STATUSCODE,
+                                          VestDate = segment.VESTDATE,
+                                          banking.IncrementalShares,
+                                          banking.CancelledShares
+                                      }).ToList();
 
 
             performanceOptions.ForEach(o =>
@@ -2232,34 +2232,42 @@ namespace EM.Entities.Repositories
                                        join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
                                        segment.VESTINGSCHEDULEID
                                        join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
-                                       join cancel in context.EMS_RS_AWARD_CANCELLATIONS on new { award.RSAWARDID, segment.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE } into cancelJoin
+                                       join cancel in context.EMS_RS_AWARD_CANCELLATIONS on
+                                           new { award.RSAWARDID, segment.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE}
+                                           into cancelJoin
                                        from c in cancelJoin.DefaultIfEmpty()
-                                       where segment.VESTDATE >= banking.CYCLEENDDATE
+                                       where segment.VESTDATE >= banking.CYCLEENDDATE 
                                        group new
                                            {
-                                               award.RSAWARDID, 
-                                               award.VESTINGSCHEDULEID, 
-                                               banking.CYCLEENDDATE, 
+                                               award.RSAWARDID,
+                                               award.VESTINGSCHEDULEID,
+                                               banking.CYCLEENDDATE,
+                                               banking.CYCLEBEGINDATE,
                                                segment.VESTDATE,
-                                               segment.SHARESVESTED,
-                                               CancelledShares = c != null ? c.SHARESCANCELLED : 0
+                                               segment.SHARESVESTED
                                            } by
-                                       new
-                                       {
-                                           award.RSAWARDID, 
-                                           award.VESTINGSCHEDULEID, 
-                                           banking.CYCLEENDDATE,
-                                           segment.SHARESVESTED,
-                                           CancelledShares = c != null ? c.SHARESCANCELLED : 0
-                                       }
+                                           new
+                                           {
+                                               award.RSAWARDID,
+                                               award.VESTINGSCHEDULEID,
+                                               banking.CYCLEENDDATE,
+                                               banking.CYCLEBEGINDATE,
+                                               segment.SHARESVESTED
+                                           }
                 into grp
                                        select new
                                        {
                                            grp.Key.RSAWARDID,
                                            VestingScheduleId = grp.Key.VESTINGSCHEDULEID,
                                            CycleEndDate = grp.Key.CYCLEENDDATE,
-                                           VestDate = grp.Min(a => a.VESTDATE), 
-                                           ModifiedSharesVested = grp.Key.SHARESVESTED - grp.Sum(a => a.CancelledShares)
+                                           CycleBeginDate = grp.Key.CYCLEBEGINDATE,
+                                           VestDate = grp.Min(a => a.VESTDATE),
+                                           ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                                               a.RSAWARDID == grp.Key.RSAWARDID
+                                               && a.VESTDATE == grp.Min(b => b.VESTDATE)
+                                               && a.CANCELLATIONCOMMENT == "Manual Cancellation"
+                                               && a.CANCELLATIONDATE >= grp.Key.CYCLEBEGINDATE
+                                               && a.CANCELLATIONDATE <= grp.Key.CYCLEENDDATE).Sum(a => a.SHARESCANCELLED)
                                        };
 
 
@@ -2300,9 +2308,11 @@ namespace EM.Entities.Repositories
                     SegmentMetricId = segmentMetric.SEGMENTMETRICID,
                     MetricName = segmentMetric.METRICNAME,
                     EventTargetShares =
-                        OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
-                            vestingSchedule.ModifiedSharesVested *
-                            OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE, banking.CYCLEENDDATE), 0, 1),
+                    OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
+                        banking.TARGETSHARESFORMETRIC *
+                        OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE, banking.CYCLEENDDATE)
+                        - (vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels)
+                        , 0, 1),
                     SharesGranted = award.SHARESORUNITSISSUED,
                     EventDate = vestingSchedule.VestDate,
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
@@ -2941,7 +2951,7 @@ namespace EM.Entities.Repositories
                     Log.Error(ex, "Unable to override Accounting Effective Date for event.");
                     result.Errors.Add("Unable to override Accounting Effective Date");
                 }
-                
+
             }
             return result;
         }
@@ -3541,29 +3551,29 @@ namespace EM.Entities.Repositories
                                          };
 
             var awardFiltersFor100PercentReq = from award in awards
-                join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals new
-                    {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
-                    award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
-                select new
-                {
-                    award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.VESTINGSCHEDULEID, award.STATUS
-                };
+                                               join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals new
+                                               {segment.COMPANYID, segment.VESTINGSCHEDULEID}
+                                               where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
+                                                   award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
+                                               select new
+                                               {
+                                                   award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.VESTINGSCHEDULEID, award.STATUS
+                                               };
 
             var count = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
-                join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
-                join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
-                from r in repurchaseJoin.DefaultIfEmpty()
-                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)filteredAward.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
-                from t in taxEventJoin.DefaultIfEmpty()
-                where r == null && t == null && filteredAward.STATUS.Equals("A")
-                select new
-                {
-                    Id = (int)filteredAward.RSAWARDID,
-                    AwardNumber = filteredAward.AWARDNUMBER,
-                    EventDate = segment.VESTDATE
-                }).Count();
+                         join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
+                         join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
+                         join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
+                         from r in repurchaseJoin.DefaultIfEmpty()
+                         join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)filteredAward.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
+                         from t in taxEventJoin.DefaultIfEmpty()
+                         where r == null && t == null && filteredAward.STATUS.Equals("A")
+                         select new
+                         {
+                             Id = (int)filteredAward.RSAWARDID,
+                             AwardNumber = filteredAward.AWARDNUMBER,
+                             EventDate = segment.VESTDATE
+                         }).Count();
 
             return count;
         }
@@ -3599,36 +3609,36 @@ namespace EM.Entities.Repositories
             });
 
             var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
-                    group ed by new { ed.EQUITYHOLDERID }
+                                              group ed by new { ed.EQUITYHOLDERID }
                     into grp
-                    select new
-                    {
-                        grp.Key.EQUITYHOLDERID,
-                        AsOfDate = grp.Max(a => a.ASOFDATE)
-                    })
-                join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
-                select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
+                                              select new
+                                              {
+                                                  grp.Key.EQUITYHOLDERID,
+                                                  AsOfDate = grp.Max(a => a.ASOFDATE)
+                                              })
+                                  join ed1 in context.EMS_EQUITYHOLDER_DATA on new { A = ed.EQUITYHOLDERID, B = ed.AsOfDate } equals new { A = ed1.EQUITYHOLDERID, B = ed1.ASOFDATE }
+                                  select new { ed1.EQUITYHOLDERID, ed1.RELATIONSHIPTOCOMPANYCODE, ed1.STATUSCODE, ed.AsOfDate, ed1.HOMECOUNTRYLOOKUPID };
 
             var cancellations = from cancel in context.EMS_RS_AWARD_CANCELLATIONS
-                join award in awardsEntity on cancel.RSAWARDID equals award.RSAWARDID 
-                group cancel by new {cancel.RSAWARDID, cancel.VESTDATE}
+                                join award in awardsEntity on cancel.RSAWARDID equals award.RSAWARDID
+                                group cancel by new {cancel.RSAWARDID, cancel.VESTDATE}
                 into grp
-                select new
-                {
-                    grp.Key.RSAWARDID,
-                    grp.Key.VESTDATE,
-                    CancelledShares = grp.Max(a => a.SHARESCANCELLED)
-                };
+                                select new
+                                {
+                                    grp.Key.RSAWARDID,
+                                    grp.Key.VESTDATE,
+                                    CancelledShares = grp.Max(a => a.SHARESCANCELLED)
+                                };
 
             var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
-                group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
-                into grp 
-                select new
-                {
-                    grp.Key.VESTINGSCHEDULEID,
-                    grp.Key.COMPANYID,
-                    ASOFDATE = grp.Max(a => a.ASOFDATE)
-                };
+                             group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID }
+                into grp
+                             select new
+                             {
+                                 grp.Key.VESTINGSCHEDULEID,
+                                 grp.Key.COMPANYID,
+                                 ASOFDATE = grp.Max(a => a.ASOFDATE)
+                             };
 
             var vsSegmentPredicate = PredicateBuilder.True<BS__EMS_VESTING_SCHED_SEGMENT>();
             if (processEventsFilters.VestDateStart.HasValue)
@@ -3637,121 +3647,121 @@ namespace EM.Entities.Repositories
                 vsSegmentPredicate = vsSegmentPredicate.And(a => a.VESTDATE <= processEventsFilters.VestDateEnd);
 
             var vsSegments = from schedule in (from schedule in vsSchedule
-                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS.AsExpandable().Where(vsSegmentPredicate) on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
-                    join award in awardsEntity on segment.VESTINGSCHEDULEID equals award.VESTINGSCHEDULEID
-                    join cancel in context.EMS_RS_AWARD_CANCELLATIONS on new {award.RSAWARDID, segment.VESTDATE} equals new {cancel.RSAWARDID, cancel.VESTDATE} into cancelJoin
-                    from c in cancelJoin.DefaultIfEmpty()
-                    select new
-                    {
-                        award.RSAWARDID,
-                        VESTINGSCHEDULEID = (decimal?) schedule.VESTINGSCHEDULEID,
-                        COMPANYID = (decimal?) schedule.COMPANYID,
-                        segment.VESTDATE,
-                        segment.SHARESVESTED,
-                        segment.INCREMENTALSHARES,
-                        schedule.ASOFDATE,
-                        CancelledShares = c != null ? c.SHARESCANCELLED : 0,
-                    })
-                group schedule by new
-                {
-                    schedule.RSAWARDID,
-                    schedule.VESTINGSCHEDULEID,
-                    schedule.VESTDATE,
-                    schedule.ASOFDATE,
-                    schedule.SHARESVESTED,
-                }
+                                               join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS.AsExpandable().Where(vsSegmentPredicate) on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                                               join award in awardsEntity on segment.VESTINGSCHEDULEID equals award.VESTINGSCHEDULEID
+                                               join cancel in context.EMS_RS_AWARD_CANCELLATIONS on new {award.RSAWARDID, segment.VESTDATE} equals new {cancel.RSAWARDID, cancel.VESTDATE} into cancelJoin
+                                               from c in cancelJoin.DefaultIfEmpty()
+                                               select new
+                                               {
+                                                   award.RSAWARDID,
+                                                   VESTINGSCHEDULEID = (decimal?) schedule.VESTINGSCHEDULEID,
+                                                   COMPANYID = (decimal?) schedule.COMPANYID,
+                                                   segment.VESTDATE,
+                                                   segment.SHARESVESTED,
+                                                   segment.INCREMENTALSHARES,
+                                                   schedule.ASOFDATE,
+                                                   CancelledShares = c != null ? c.SHARESCANCELLED : 0,
+                                               })
+                             group schedule by new
+                             {
+                                 schedule.RSAWARDID,
+                                 schedule.VESTINGSCHEDULEID,
+                                 schedule.VESTDATE,
+                                 schedule.ASOFDATE,
+                                 schedule.SHARESVESTED,
+                             }
                 into grp
-                select new
-                {
-                    grp.Key.RSAWARDID,
-                    grp.Key.VESTINGSCHEDULEID,
-                    grp.Key.VESTDATE,
-                    grp.Key.ASOFDATE,
-                    grp.Key.SHARESVESTED,
-                    ModifiedSharesVested = grp.Key.SHARESVESTED + grp.Sum(a => a.INCREMENTALSHARES) - grp.Sum(a => a.CancelledShares)
-                };
+                             select new
+                             {
+                                 grp.Key.RSAWARDID,
+                                 grp.Key.VESTINGSCHEDULEID,
+                                 grp.Key.VESTDATE,
+                                 grp.Key.ASOFDATE,
+                                 grp.Key.SHARESVESTED,
+                                 ModifiedSharesVested = grp.Key.SHARESVESTED + grp.Sum(a => a.INCREMENTALSHARES) - grp.Sum(a => a.CancelledShares)
+                             };
 
             var segmentForAwardFilters = from segment in (from schedule in vsSchedule
-                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new 
-                    {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new 
-                    {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
-                    select new
-                    {
-                        schedule.VESTINGSCHEDULEID,
-                        schedule.COMPANYID,
-                        segment.VESTDATE
-                    })
-                group segment by new {segment.VESTINGSCHEDULEID, segment.COMPANYID}
+                                                          join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new
+                                                          {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new
+                                                          {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                                                          select new
+                                                          {
+                                                              schedule.VESTINGSCHEDULEID,
+                                                              schedule.COMPANYID,
+                                                              segment.VESTDATE
+                                                          })
+                                         group segment by new {segment.VESTINGSCHEDULEID, segment.COMPANYID}
                 into grp
-                select new
-                {
-                    VESTINGSCHEDULEID = (decimal?) grp.Key.VESTINGSCHEDULEID,
-                    COMPANYID = (decimal?) grp.Key.COMPANYID,
-                    MaxVestDate = grp.Max(a => a.VESTDATE)
-                };
+                                         select new
+                                         {
+                                             VESTINGSCHEDULEID = (decimal?) grp.Key.VESTINGSCHEDULEID,
+                                             COMPANYID = (decimal?) grp.Key.COMPANYID,
+                                             MaxVestDate = grp.Max(a => a.VESTDATE)
+                                         };
 
             var awardFiltersFor100PercentReq = from award in awardsEntity
-                join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
-                    new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
-                    award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
-                select new
-                {
-                    award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.STOCKOPTIONPLANID,
-                    award.VESTINGSCHEDULEID, award.EQUITYHOLDERID, award.STATUS, award.RESTRICTEDSTOCKTYPECODE,
-                    award.COMPANYID, award.AWARDDATE, award.SHARESORUNITSISSUED
-                };
+                                               join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
+                                                   new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
+                                               where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
+                                                   award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
+                                               select new
+                                               {
+                                                   award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.STOCKOPTIONPLANID,
+                                                   award.VESTINGSCHEDULEID, award.EQUITYHOLDERID, award.STATUS, award.RESTRICTEDSTOCKTYPECODE,
+                                                   award.COMPANYID, award.AWARDDATE, award.SHARESORUNITSISSUED
+                                               };
 
 
             var entities = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
-                join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new
-                    {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
-                join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder
-                    .EQUITYHOLDERID
-                join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
-                join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE}
-                    equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
-                from r in repurchaseJoin.DefaultIfEmpty()
-                join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new
-                    {A = (decimal?) award.RSAWARDID, B = segment.VESTDATE} equals new
-                    {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
-                from t in taxEventJoin.DefaultIfEmpty()
-                where r == null && t == null && filteredAward.STATUS.Equals("A")
-                select new
-                {
-                    Id = (int) award.RSAWARDID,
-                    AwardNumber = award.AWARDNUMBER,
-                    EquityholderId = (int) award.EQUITYHOLDERID,
-                    EquityholderCode = equityholder.EQUITYHOLDERCODE,
-                    Name = filteredAward.EQUITYHOLDERID.HasValue
-                        ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) filteredAward.EQUITYHOLDERID, "H",
-                            filteredAward.COMPANYID,
-                            null)
-                        : null,
-                    AwardType = filteredAward.RESTRICTEDSTOCKTYPECODE,
-                    RestrictedStockTypeCode = filteredAward.RESTRICTEDSTOCKTYPECODE,
-                    AwardDate = filteredAward.AWARDDATE,
-                    SharesGranted = filteredAward.SHARESORUNITSISSUED *
-                                    OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, filteredAward.AWARDDATE,
-                                        (DateTime) segment.VESTDATE),
-                    EventDate = segment.VESTDATE,
-                    NumberOfEventShares = segment.ModifiedSharesVested,
-                    Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
-                    EquityholderStatus = ed.STATUSCODE,
-                    EventType = "Repurchase",
-                    StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
-                    AsOfDate = segment.ASOFDATE,
-                    MarketPrice = award.PIUDISTRIBUTIONMETHOD.Equals("S")
-                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
-                            award.STOCKOPTIONPLANID, "PTAXCOMP", 0)
-                        : award.PIUDISTRIBUTIONMETHOD.Equals("C") && award.PIUVESTINGTYPE.Equals("T")
-                            ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
-                                award.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
-                            : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
-                                award.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0)
-                });
+                            join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
+                            join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                            join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new
+                            {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
+                            join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder
+                                .EQUITYHOLDERID
+                            join ed in equityhoderData on equityholder.EQUITYHOLDERID equals ed.EQUITYHOLDERID
+                            join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE}
+                                equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
+                            from r in repurchaseJoin.DefaultIfEmpty()
+                            join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new
+                            {A = (decimal?) award.RSAWARDID, B = segment.VESTDATE} equals new
+                            {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
+                            from t in taxEventJoin.DefaultIfEmpty()
+                            where r == null && t == null && filteredAward.STATUS.Equals("A")
+                            select new
+                            {
+                                Id = (int) award.RSAWARDID,
+                                AwardNumber = award.AWARDNUMBER,
+                                EquityholderId = (int) award.EQUITYHOLDERID,
+                                EquityholderCode = equityholder.EQUITYHOLDERCODE,
+                                Name = filteredAward.EQUITYHOLDERID.HasValue
+                                    ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) filteredAward.EQUITYHOLDERID, "H",
+                                        filteredAward.COMPANYID,
+                                        null)
+                                    : null,
+                                AwardType = filteredAward.RESTRICTEDSTOCKTYPECODE,
+                                RestrictedStockTypeCode = filteredAward.RESTRICTEDSTOCKTYPECODE,
+                                AwardDate = filteredAward.AWARDDATE,
+                                SharesGranted = filteredAward.SHARESORUNITSISSUED *
+                                                OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, filteredAward.AWARDDATE,
+                                                    (DateTime) segment.VESTDATE),
+                                EventDate = segment.VESTDATE,
+                                NumberOfEventShares = segment.ModifiedSharesVested,
+                                Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
+                                EquityholderStatus = ed.STATUSCODE,
+                                EventType = "Repurchase",
+                                StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
+                                AsOfDate = segment.ASOFDATE,
+                                MarketPrice = award.PIUDISTRIBUTIONMETHOD.Equals("S")
+                                    ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                                        award.STOCKOPTIONPLANID, "PTAXCOMP", 0)
+                                    : award.PIUDISTRIBUTIONMETHOD.Equals("C") && award.PIUVESTINGTYPE.Equals("T")
+                                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                                            award.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
+                                        : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) processEventsFilters.RepurchaseDate,
+                                            award.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0)
+                            });
 
 
             //var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
@@ -3805,7 +3815,7 @@ namespace EM.Entities.Repositories
                 entity.REPURCHASEPRICE = processAward.OverrideRepurchasePrice.HasValue
                     ? processAward.OverrideRepurchasePrice
                     : award.MarketPrice;
-                
+
                 context.EMS_STOCK_REPURCHASES.Add(entity);
             });
 
@@ -3973,24 +3983,24 @@ namespace EM.Entities.Repositories
                 var endDate = filters["vestDate"][1].ToDateTime().Date;
 
                 var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
-                    group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
-                    into grp 
-                    select new
-                    {
-                        grp.Key.VESTINGSCHEDULEID,
-                        grp.Key.COMPANYID,
-                        ASOFDATE = grp.Max(a => a.ASOFDATE)
-                    };
+                                 group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID }
+                    into grp
+                                 select new
+                                 {
+                                     grp.Key.VESTINGSCHEDULEID,
+                                     grp.Key.COMPANYID,
+                                     ASOFDATE = grp.Max(a => a.ASOFDATE)
+                                 };
 
                 var vsSegments = from schedule in vsSchedule
-                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
-                    select new
-                    {
-                        VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
-                        COMPANYID = (decimal?)schedule.COMPANYID,
-                        segment.VESTDATE,
-                        segment.SHARESVESTED
-                    };
+                                 join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                                 select new
+                                 {
+                                     VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
+                                     COMPANYID = (decimal?)schedule.COMPANYID,
+                                     segment.VESTDATE,
+                                     segment.SHARESVESTED
+                                 };
 
                 predicate = predicate.And(x => vsSegments.Any(a =>
                     a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.COMPANYID == companyId && a.VESTDATE >= startDate &&
@@ -4003,31 +4013,31 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["numberOfEventShares"].FirstOrDefault().ToDecimal();
 
                 var vsSchedule = from vs in context.BS__EMS_VESTING_SCHEDULES
-                    group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID } 
-                    into grp 
-                    select new
-                    {
-                        grp.Key.VESTINGSCHEDULEID,
-                        grp.Key.COMPANYID,
-                        ASOFDATE = grp.Max(a => a.ASOFDATE)
-                    };
+                                 group vs by new { vs.VESTINGSCHEDULEID, vs.COMPANYID }
+                    into grp
+                                 select new
+                                 {
+                                     grp.Key.VESTINGSCHEDULEID,
+                                     grp.Key.COMPANYID,
+                                     ASOFDATE = grp.Max(a => a.ASOFDATE)
+                                 };
 
                 var vsSegments = from schedule in vsSchedule
-                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
-                    select new
-                    {
-                        VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
-                        COMPANYID = (decimal?)schedule.COMPANYID,
-                        segment.VESTDATE,
-                        segment.SHARESVESTED
-                    };
+                                 join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?) schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
+                                 select new
+                                 {
+                                     VESTINGSCHEDULEID = (decimal?)schedule.VESTINGSCHEDULEID,
+                                     COMPANYID = (decimal?)schedule.COMPANYID,
+                                     segment.VESTDATE,
+                                     segment.SHARESVESTED
+                                 };
 
                 predicate = predicate.And(x => vsSegments.Any(a =>
                     a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.COMPANYID == companyId &&
                     a.SHARESVESTED == searchItem));
             }
 
-            
+
             if (filters.ContainsKey("relationship") && filters["relationship"].Count > 0)
             {
                 var searchItem = filters["relationship"].FirstOrDefault()?.ToLower();

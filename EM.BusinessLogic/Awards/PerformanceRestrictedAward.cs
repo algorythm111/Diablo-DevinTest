@@ -54,7 +54,8 @@ namespace EM.BusinessLogic.Awards
                         BankedSharesForCycle = grp.Sum(a =>
                             a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
                                 ? 0
-                                : a.CycleSharesCancelled))
+                                : a.CycleSharesCancelled)),
+                        TargetSharesForCycle = grp.Sum(a => a.CycleTargetShares)
                     })
                 where cycleSegment.BankedSharesForCycle > 0
                 join cancellation in CombinedCancellations on new {A = cycleSegment.VestDate} equals new
@@ -66,7 +67,7 @@ namespace EM.BusinessLogic.Awards
                 {
                     ActulSharesEarned =
                         Math.Max(
-                            cycleSegment.BankedSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
+                            cycleSegment.TargetSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
                                 ? 0
                                 : c?.CancelledShares ?? 0), 0)
                 }).Sum(a => a.ActulSharesEarned);
