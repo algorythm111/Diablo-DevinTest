@@ -929,32 +929,32 @@ namespace EM.Entities.Repositories
                 //vesting segment
                 var awardEnumTranslator = new AwardEnumTranslator();
                 cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
-                  {
-                      var key = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
-                      var cancelEntity = new EMS_RS_AWARD_CANCELLATION();
-                      cancelEntity.RSCANCELLATIONID = key;
-                      cancelEntity.RSAWARDID = awardId;
-                      cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
-                      cancelEntity.SHARESCANCELLED = c.CancelShares;
-                      cancelEntity.DESHARESCANCELLED = 0;
-                      var cancellationReason = awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
-                      cancelEntity.CANCELLATIONREASON = cancellationReason;
-                      cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
-                      cancelEntity.CLIENTSEQUENCENO = null;
-                      cancelEntity.LASTMODDATETIME = DateTime.Now;
-                      cancelEntity.LASTMODUSERID = userId;
-                      cancelEntity.VESTDATE = c.VestDate;
-                      cancelEntity.VESTASOFDATE = cancellation.VestingAsOfdate;
-                      cancelEntity.CANCTRANSACTIONNUMBER = transactionNumber;
-                      cancelEntity.CANCELLATIONCOMMENT = "Manual Cancellation";
-                      cancelEntity.SYSENTRYDATE = DateTime.Now;
+                {
+                    var key = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
+                    var cancelEntity = new EMS_RS_AWARD_CANCELLATION();
+                    cancelEntity.RSCANCELLATIONID = key;
+                    cancelEntity.RSAWARDID = awardId;
+                    cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
+                    cancelEntity.SHARESCANCELLED = c.CancelShares;
+                    cancelEntity.DESHARESCANCELLED = 0;
+                    var cancellationReason = awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
+                    cancelEntity.CANCELLATIONREASON = cancellationReason;
+                    cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
+                    cancelEntity.CLIENTSEQUENCENO = null;
+                    cancelEntity.LASTMODDATETIME = DateTime.Now;
+                    cancelEntity.LASTMODUSERID = userId;
+                    cancelEntity.VESTDATE = c.VestDate;
+                    cancelEntity.VESTASOFDATE = cancellation.VestingAsOfdate;
+                    cancelEntity.CANCTRANSACTIONNUMBER = transactionNumber;
+                    cancelEntity.CANCELLATIONCOMMENT = "Manual Cancellation";
+                    cancelEntity.SYSENTRYDATE = DateTime.Now;
 
-                      context.EMS_RS_AWARD_CANCELLATIONS.Add(cancelEntity);
+                    context.EMS_RS_AWARD_CANCELLATIONS.Add(cancelEntity);
 
-                      trackCancellationIds.Add(new KeyValuePair<DateTime?, decimal>(c.VestDate, key));
-                      trackCancellationReasons.Add(c.VestDate, cancellationReason == "CANT" ? "T" : cancellationReason);
+                    trackCancellationIds.Add(new KeyValuePair<DateTime?, decimal>(c.VestDate, key));
+                    trackCancellationReasons.Add(c.VestDate, cancellationReason == "CANT" ? "T" : cancellationReason);
 
-                  });
+                });
 
                 var trackDeusCancellations = new Dictionary<DateTime, decimal>();
                 cancellation.DeuCancellations.ForEach(deu =>
@@ -2996,7 +2996,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) 
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
                                                    || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
                                                    || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
@@ -3373,7 +3373,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) 
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
                                                    || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
                                                    || x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem));
                 }
@@ -6958,7 +6958,7 @@ namespace EM.Entities.Repositories
                     }).ToList();
 
                 var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
-                    where cancel.CANCELLATIONDATE <= sampleEntity.CYCLEENDDATE && cancel.RSAWARDID == awardId 
+                    where cancel.CANCELLATIONDATE >= sampleEntity.CYCLEBEGINDATE && cancel.CANCELLATIONDATE <= sampleEntity.CYCLEENDDATE && cancel.RSAWARDID == awardId
                     group cancel by cancel.RSAWARDID into grp
                     select new
                     {
@@ -6969,8 +6969,8 @@ namespace EM.Entities.Repositories
                 perfSeg.Id = sampleEntity.Id.ToInt();
                 perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
                     ? sampleEntitySharesData.Sum(a => a.TargetShares)
-                        - (sumCancelledShares != null ? sumCancelledShares.CancelledShares : 0) 
-                        + sampleEntitySharesData.Sum(a => a.IncShares)
+                      - (sumCancelledShares != null ? sumCancelledShares.CancelledShares : 0)
+                      + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
                 perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
@@ -7731,23 +7731,23 @@ namespace EM.Entities.Repositories
                         scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT.Any())
                     {
                         scheduleItem.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(a => a.SEGMENTID).ToList().ForEach(a =>
-                          {
-                              var segment = new VestingScheduleSegment
-                              {
-                                  SegmentNumber = (int)a.SEGMENTID,
-                                  Shares = a.SHARESVESTED ?? 0,
-                                  VestDate = a.VESTDATE ?? DateTime.Now,
-                                  VestFrequency = awardEnumTranslator.TranslateVestFrequency(a.FREQUENCY),
-                                  DatePerformanceFactorApplied = a.DATEPERFORMANCEFACTORAPPLIED,
-                                  Processed = (vestGrantType == VestGrantType.PerformanceRestrictedAwards ||
-                                               vestGrantType == VestGrantType.PerformanceStockOptions) &&
-                                              a.DATEPERFORMANCEFACTORAPPLIED != null,
-                                  IncrementalShares = a.INCREMENTALSHARES,
-                                  CancelledShares = a.SHARESCANCELLED
-                              };
+                        {
+                            var segment = new VestingScheduleSegment
+                            {
+                                SegmentNumber = (int)a.SEGMENTID,
+                                Shares = a.SHARESVESTED ?? 0,
+                                VestDate = a.VESTDATE ?? DateTime.Now,
+                                VestFrequency = awardEnumTranslator.TranslateVestFrequency(a.FREQUENCY),
+                                DatePerformanceFactorApplied = a.DATEPERFORMANCEFACTORAPPLIED,
+                                Processed = (vestGrantType == VestGrantType.PerformanceRestrictedAwards ||
+                                             vestGrantType == VestGrantType.PerformanceStockOptions) &&
+                                            a.DATEPERFORMANCEFACTORAPPLIED != null,
+                                IncrementalShares = a.INCREMENTALSHARES,
+                                CancelledShares = a.SHARESCANCELLED
+                            };
 
-                              schedule.VestingSegments.Add(segment);
-                          });
+                            schedule.VestingSegments.Add(segment);
+                        });
                     }
                 }
 
@@ -8626,30 +8626,8 @@ namespace EM.Entities.Repositories
                                            join award in context.EMS_RS_AWARDS on banking.RSAWARDID equals award.RSAWARDID
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
-                                            into grp
+                into grp
                                            select new { RSAWARDID = grp.Key, CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE) };
-
-            var sumCancelledShares = from award in context.EMS_RS_AWARDS
-                                     join cancel in context.EMS_RS_AWARD_CANCELLATIONS on award.RSAWARDID equals cancel.RSAWARDID 
-                                     where award.COMPANYID == companyId
-                                     group new
-                                       {
-                                           award.RSAWARDID,
-                                           cancel.VESTDATE,
-                                           CancelledShares = cancel.SHARESCANCELLED!=null?cancel.SHARESCANCELLED: 0
-                                       } by
-                                       new
-                                       {
-                                           award.RSAWARDID,
-                                           cancel.VESTDATE
-                                       }
-                                        into grp 
-                                        select new
-                                       {
-                                           grp.Key.RSAWARDID,
-                                           grp.Key.VESTDATE,
-                                           CancelledShares = grp.Sum(a => a.CancelledShares)
-                                       };
 
             var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
                                         join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
@@ -8659,8 +8637,6 @@ namespace EM.Entities.Repositories
                                         join maxBankingEvent in maxBankingEventForAwards on banking.RSAWARDID equals maxBankingEvent.RSAWARDID
                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segments
                                             .VESTINGSCHEDULEID
-                                        join cancel in sumCancelledShares on new { award.RSAWARDID, segments.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE } into cancelJoin
-                                        from c in cancelJoin.DefaultIfEmpty()
                                         where award.COMPANYID == companyId
                                               && banking.DATEPROCESSED != null
                                               && (new[] { "PSS", "PSU", "CPSU" }.Contains(award.RESTRICTEDSTOCKTYPECODE) || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUVESTINGTYPE.Equals("P"))
@@ -8682,13 +8658,19 @@ namespace EM.Entities.Repositories
                                             BeginDate = (DateTime?)banking.CYCLEBEGINDATE,
                                             EndDate = (DateTime?)banking.CYCLEENDDATE,
                                             MetricName = banking.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                                            EventTargetShares = (int)banking.TARGETSHARESFORMETRIC - (c != null ? (int)c.CancelledShares : 0) + (int)banking.CANCELLEDSHARES,
+                                            EventTargetShares = (int)banking.TARGETSHARESFORMETRIC, // - (c != null ? (int)c.CancelledShares : 0) + (int)banking.CANCELLEDSHARES,
                                             FinalPerformanceFactor = (int)banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int)banking.CANCELLEDSHARES,
                                             IncrementalShares = (int)banking.INCREMENTALSHARES,
                                             DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
-                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null
+                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null,
+                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                                                a.RSAWARDID == award.RSAWARDID
+                                                && a.VESTDATE == segments.VESTDATE
+                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation"
+                                                && a.CANCELLATIONDATE >= banking.CYCLEBEGINDATE
+                                                && a.CANCELLATIONDATE <= banking.CYCLEENDDATE).Sum(a => a.SHARESCANCELLED)
                                         };
 
             var bankingEvents = new List<ProcessedBankingEvent>();
@@ -8717,7 +8699,7 @@ namespace EM.Entities.Repositories
                     BeginDate = entity.BeginDate,
                     EndDate = entity.EndDate,
                     MetricName = entity.MetricName,
-                    EventTargetShares = entity.EventTargetShares,
+                    EventTargetShares = entity.EventTargetShares - (entity.ManualCancels == null ? 0 : (int) entity.ManualCancels),
                     FinalPerformanceFactor = entity.FinalPerformanceFactor,
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
