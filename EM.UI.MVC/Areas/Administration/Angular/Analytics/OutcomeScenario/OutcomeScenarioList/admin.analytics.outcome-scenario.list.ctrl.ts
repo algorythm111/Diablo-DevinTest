@@ -156,7 +156,7 @@
             ];
             if (this.piuScenarioAvailable) {
                 colDefs.push(
-                    { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', cellFilter: 'customCurrency:6', visible: false } as uiGrid.IColumnDef,
+                    { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE PER SHARE', cellFilter: 'customCurrency:6', visible: false } as uiGrid.IColumnDef,
                     { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: false } as uiGrid.IColumnDef,
                 )
             }

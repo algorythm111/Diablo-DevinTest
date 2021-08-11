@@ -37,7 +37,6 @@
         equityHolderBrokerData: EquityHolderBrokerData;
         payrollSiteId: string;
         payrollLocation: string;
-        isFinancialSponsor: string;
     }
 
     export interface Address {

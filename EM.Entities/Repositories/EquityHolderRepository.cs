@@ -3127,7 +3127,6 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
-                entity.FINANCIALSPONSOR = equityHolder.isFinancialSponsor;
                 entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
@@ -5482,7 +5481,6 @@ namespace EM.Entities.Repositories
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
-                                isFinancialSponsor = e.FINANCIALSPONSOR,
                                 AccActivationSetting = e.ACCACTIVATIONSETTING,
 
                                 //sub components of an equityholder
@@ -5598,10 +5596,7 @@ namespace EM.Entities.Repositories
                 eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
                 eqh.PreClearanceRequired = !string.IsNullOrWhiteSpace(entity.PreClearanceRequired) &&
                     entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
-                //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
-                //eqh.TaxID = taxid;
-                eqh.isFinancialSponsor = entity.isFinancialSponsor;
-                eqh.AccActivationSetting = entity.AccActivationSetting;
+                 eqh.AccActivationSetting = entity.AccActivationSetting;
 
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
