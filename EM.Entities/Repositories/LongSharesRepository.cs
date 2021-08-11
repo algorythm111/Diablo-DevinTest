@@ -2468,6 +2468,12 @@ namespace EM.Entities.Repositories
         [Transaction]
         public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
         {
+            var settleDaysSchemaPropAsString = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("STOCK_TRADE_SETTLE_BUSINESS_DAYS", "0");
+            int.TryParse(settleDaysSchemaPropAsString, out int settleDaysSchemaProp);
+
+            if (settleDaysSchemaProp <= 0) return new decimal[0];
+
             // Get non-working days
             var weekends = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday };
             var startDate = DateTime.Today.AddMonths(-1); // last month only
@@ -2477,7 +2483,7 @@ namespace EM.Entities.Repositories
 
             // Get the cut off trade date considering the T+2 rule (where T+2 is Trade date + 2 business days)
             var dateTraded = DateTime.Today;
-            for (var settleDays = 2; settleDays > 0;)
+            for (var settleDays = settleDaysSchemaProp; settleDays > 0;)
             {
                 dateTraded = dateTraded.AddDays(-1);
                 if (!weekends.Contains(dateTraded.DayOfWeek) && !bankHolidays.Contains(dateTraded.Date))
