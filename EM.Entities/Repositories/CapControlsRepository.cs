@@ -1509,10 +1509,10 @@ namespace EM.Entities.Repositories
         {
 
             if (reportScenarioDetail.exitDateForReport == DateTime.MinValue && scenarioId != null && scenarioId>0)
-            { 
+            {
                 var exitDate = context.Database.SqlQuery<DateTime>("select s.exitdate from ems_outcome_scenario s where s.scenarioid = :in_scenarioId", scenarioId).FirstOrDefault();
                 reportScenarioDetail.exitDateForReport = exitDate;
-                reportScenarioDetail.scenarioIdForReport = scenarioId.Value;
+                reportScenarioDetail.scenarioIdForReport = scenarioId.Value;                
             }
 
             DataSet resultset = new DataSet();
@@ -1522,14 +1522,17 @@ namespace EM.Entities.Repositories
                 string sql = @"BEGIN
                                       delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'ExitDateForReport';
                                       delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'PIUInclusionForReport';
+                                      delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'OutcomeScenarioId';
                                       insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('ExitDateForReport', :exitDate);
                                       insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('PIUInclusionForReport', :includePIU);
+                                      insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('OutcomeScenarioId', :outcomeScenarioId);
                               end;";
 
                 using (var command2 = new OracleCommand(sql, dataCon))
                 {
                     command2.Parameters.Add("exitDate", OracleDbType.Date).Value = reportScenarioDetail.exitDateForReport;
                     command2.Parameters.Add("includePIU", OracleDbType.Char).Value = reportScenarioDetail.includePIUFilterValue;
+                    command2.Parameters.Add("outcomeScenarioId", OracleDbType.Char).Value = reportScenarioDetail.scenarioIdForReport;
                     command2.BindByName = true;
                     command2.ExecuteNonQuery();
                 }

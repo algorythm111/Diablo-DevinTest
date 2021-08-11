@@ -467,7 +467,7 @@
 
             if (this.outcomeScenario.scenarioType === OutcomeScenarioType.PIU) {
                 if (!this.outcomeScenario.investorBuyInValue || this.outcomeScenario.investorBuyInValue < 0) {
-                    errors.push('Investor Buy-In Value must be positive');
+                    errors.push('Investor Buy-In Value Per Share must be positive');
                 }
             }
 
