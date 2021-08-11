@@ -23,13 +23,16 @@ namespace EM.Entities.Results
             CreatedIds = new List<int>();
         }
 
-        public void Add(ISaveResult saveResult)
+        public void Add(ISaveResult saveResult, bool includeCreatedIds = true)
         {
             Errors.AddRange(saveResult.Errors);
             Warnings.AddRange(saveResult.Warnings);
             Messages.AddRange(saveResult.Messages);
             RecordsChanged += saveResult.RecordsChanged;
-            CreatedIds.AddRange(saveResult.CreatedIds);
+            if (includeCreatedIds)
+            {
+                CreatedIds.AddRange(saveResult.CreatedIds);
+            }
         }
     }
 }

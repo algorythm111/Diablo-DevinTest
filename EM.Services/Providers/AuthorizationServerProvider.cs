@@ -64,7 +64,7 @@ namespace EM.Services.Providers
                 return;
             }
             Log.Debug("Beginning token issuance sequence for " + context.UserName);
-            
+
             var userManager = context.OwinContext.GetUserManager<EMUserManager>();
 
             var signIn = new SignInHelper(userManager);
@@ -149,7 +149,7 @@ namespace EM.Services.Providers
                 var registrationVars = new Dictionary<string, string>();
                 registrationVars.Add("VALIDIPADDRESS", "Y");
                 registrationVars.Add("PROXY_EQUITYHOLDER_USERID", oAuthIdentity.GetUserID(false));
-                repo.RegisterMultipleSessionVars(suid,registrationVars,false);
+                repo.RegisterMultipleSessionVars(suid, registrationVars, false);
             }
 
             // update the token expiration to 1 day. 
@@ -193,7 +193,7 @@ namespace EM.Services.Providers
                 using (var legacyRepo = new LegacyRepository(oracleContext))
                 using (var userRepo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
+                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
                     var availableRoles = userRepo.GetAvailableRolesForSignIn(userSession.UserId);
@@ -228,8 +228,8 @@ namespace EM.Services.Providers
                     }
                 }
             }
-            
-            
+
+
 
             // set the community URL
             if (collection["community"] != null)
@@ -240,7 +240,7 @@ namespace EM.Services.Providers
                 }
             }
 
-            AuthenticationProperties properties = CreateProperties(signIn.User.UserName, suid, ipAddress,clientIp);
+            AuthenticationProperties properties = CreateProperties(signIn.User.UserName, suid, ipAddress, clientIp);
             AuthenticationTicket ticket = new AuthenticationTicket(oAuthIdentity, properties);
             context.Validated(ticket);
             context.Request.Context.Authentication.SignIn(oAuthIdentity);
@@ -346,7 +346,7 @@ namespace EM.Services.Providers
                         var userRepository = new UserRepository(oracleContext, companyRepository,
                             new EquityHolderRepository(oracleContext,
                                 new EquityHolderValidationRepository(oracleContext),
-                                new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
+                                new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
                             new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext));
                         using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext)))
                         {

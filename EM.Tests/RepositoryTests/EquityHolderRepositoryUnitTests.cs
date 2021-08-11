@@ -602,12 +602,14 @@ namespace EM.Tests.RepositoryTests
             IEquityHolderValidationRepository validationRepo = null,
             IBrokerRepository brokerRepo = null,
             IFeatureRepository featureRepo = null,
+            IUserManagementRepository usermanagementRepo = null,
             ILongSharesQueryFactory longSharesQuery = null)
         {
             return new EquityHolderRepository(
                 databaseContext: db,
                 equityHolderValidationRepo: validationRepo,
                 brokerRepository: brokerRepo,
+                userManagementRepository: usermanagementRepo,
                 featureRepo: featureRepo,
                 longSharesQuery: longSharesQuery);
         }
