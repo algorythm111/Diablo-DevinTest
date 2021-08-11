@@ -3222,7 +3222,7 @@ namespace EM.Entities.Repositories
                                     var map = _userManagementRepository.GetFederationMap(mapId.Value.ToInt());
                                     map.FieldValue = equityHolder.EquityHolderCode;
                                     var createFederationMapResult = _userManagementRepository.CreateFederationMap(map, userId);
-                                    result.Add(createFederationMapResult);
+                                    result.Add(createFederationMapResult, false);
                                 }
                             }
                         }
