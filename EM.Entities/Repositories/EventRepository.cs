@@ -1801,8 +1801,12 @@ namespace EM.Entities.Repositories
                                                  y => y.EQUITYHOLDERID == x.EQUITYHOLDERID &&
                                                       y.LOOKUPCATEGORYID == (int) LookupCategory.Branch).Max(y => y.ASOFDATE) &&
                                              x.EQUITYHOLDERID == award.EQUITYHOLDERID &&
-                                             x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE)
-                                     }).ToList();
+                                             x.LOOKUPCATEGORYID == (int) LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE),
+                                         ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                                             a.RSAWARDID == award.RSAWARDID
+                                             && a.VESTDATE == segment.VESTDATE
+                                             && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED)
+                                         }).ToList();
 
 
 
@@ -1827,7 +1831,7 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = a.StockOptionPlanName,
                     Relationship = string.IsNullOrEmpty(a.Relationship) || a.Relationship.ToUpper().Equals("E") ? "Employee" : a.Relationship.ToUpper().Equals("N") ? "Non Employee" : a.Relationship.ToUpper(),
                     EquityholderStatus = string.IsNullOrEmpty(a.EquityholderStatus) || a.EquityholderStatus.ToUpper().Equals("A") ? "Active" : a.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : a.EquityholderStatus.ToUpper(),
-                    EventTargetShares = a.EventTargetShares,
+                    EventTargetShares = a.EventTargetShares - (a.ManualCancels==null ? 0 : a.ManualCancels) - a.CancelledShares,
                     EventDate = a.EventDate,
                     Labels = labels.Where(label => label.Id == a.Id).Max(label => label.Labels),
                     GrantPackageCode = a.GrantPackageCode,
@@ -1840,7 +1844,7 @@ namespace EM.Entities.Repositories
                     Subsidiary = a.Subsidiary,
                     Branch = a.Branch,
                     DeuScheduledToVested = a.DeuScheduledToVested, // always 0
-                    SharesToEarn = a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
+                    SharesToEarn = a.EventTargetShares - (a.ManualCancels == null ? 0 : a.ManualCancels) - a.CancelledShares + a.IncrementalShares,
                     DeusToEarn = a.DeusToEarn, // always 0
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
                     BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id),
@@ -2225,7 +2229,10 @@ namespace EM.Entities.Repositories
                                     bank1.MINPERFFACTOR,
                                     bank1.MAXPERFFACTOR,
                                     bank1.SEGMENTMETRICID,
-                                    bank1.TARGETSHARESFORMETRIC
+                                    bank1.TARGETSHARESFORMETRIC,
+                                    TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
+                                        a.RSAWARDID == bank1.RSAWARDID
+                                        && a.CYCLEENDDATE > bank1.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
                                 };
 
             var vestingScheduleAward = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
@@ -2233,7 +2240,7 @@ namespace EM.Entities.Repositories
                                        segment.VESTINGSCHEDULEID
                                        join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
                                        join cancel in context.EMS_RS_AWARD_CANCELLATIONS on
-                                           new { award.RSAWARDID, segment.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE}
+                                           new { award.RSAWARDID, segment.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE }
                                            into cancelJoin
                                        from c in cancelJoin.DefaultIfEmpty()
                                        where segment.VESTDATE >= banking.CYCLEENDDATE 
@@ -2242,7 +2249,6 @@ namespace EM.Entities.Repositories
                                                award.RSAWARDID,
                                                award.VESTINGSCHEDULEID,
                                                banking.CYCLEENDDATE,
-                                               banking.CYCLEBEGINDATE,
                                                segment.VESTDATE,
                                                segment.SHARESVESTED
                                            } by
@@ -2251,25 +2257,21 @@ namespace EM.Entities.Repositories
                                                award.RSAWARDID,
                                                award.VESTINGSCHEDULEID,
                                                banking.CYCLEENDDATE,
-                                               banking.CYCLEBEGINDATE,
+                                               segment.VESTDATE,
                                                segment.SHARESVESTED
                                            }
-                into grp
+                                into grp
                                        select new
                                        {
                                            grp.Key.RSAWARDID,
                                            VestingScheduleId = grp.Key.VESTINGSCHEDULEID,
                                            CycleEndDate = grp.Key.CYCLEENDDATE,
-                                           CycleBeginDate = grp.Key.CYCLEBEGINDATE,
                                            VestDate = grp.Min(a => a.VESTDATE),
                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                a.RSAWARDID == grp.Key.RSAWARDID
                                                && a.VESTDATE == grp.Min(b => b.VESTDATE)
-                                               && a.CANCELLATIONCOMMENT == "Manual Cancellation"
-                                               && a.CANCELLATIONDATE >= grp.Key.CYCLEBEGINDATE
-                                               && a.CANCELLATIONDATE <= grp.Key.CYCLEENDDATE).Sum(a => a.SHARESCANCELLED)
+                                               && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED)
                                        };
-
 
             var performanceAwards =
                 from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
@@ -2311,7 +2313,6 @@ namespace EM.Entities.Repositories
                     OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
                         banking.TARGETSHARESFORMETRIC *
                         OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE, banking.CYCLEENDDATE)
-                        - (vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels)
                         , 0, 1),
                     SharesGranted = award.SHARESORUNITSISSUED,
                     EventDate = vestingSchedule.VestDate,
@@ -2322,7 +2323,9 @@ namespace EM.Entities.Repositories
                     DeuCancelledShares = 0,
                     DeuIncrementalShares = 0,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
-                    MaxPerformanceFactor = banking.MAXPERFFACTOR
+                    MaxPerformanceFactor = banking.MAXPERFFACTOR,
+                    ManualCancels = vestingSchedule.ManualCancels == null? 0 : vestingSchedule.ManualCancels,
+                    TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining
                 };
 
             var performanceAwards1 = (from award in performanceAwards
@@ -2340,18 +2343,30 @@ namespace EM.Entities.Repositories
                                           award.EndDate,
                                           award.SegmentMetricId,
                                           award.MetricName,
-                                          award.EventTargetShares,
+                                          EventTargetShares = award.EventTargetShares - (award.ManualCancels > award.TargetSharesRemaining ? 
+                                              ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                              : 0),
                                           award.SharesGranted,
                                           award.EventDate,
                                           CancelledShares =
                                           performanceFactor < 100
                                               ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 5,
-                                                  award.EventTargetShares * (1 - performanceFactor / 100), 0, 1)
+                                                 (award.EventTargetShares 
+                                                  - (award.ManualCancels > award.TargetSharesRemaining ?
+                                                      ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                                      : 0)
+                                                  )
+                                                  * (1 - performanceFactor / 100)
+                                                  , 0, 1)
                                               : 0,
                                           IncrementalShares =
                                           performanceFactor > 100
                                               ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 6,
-                                                  award.EventTargetShares * (performanceFactor / 100 - 1), 0, 1)
+                                                  (award.EventTargetShares
+                                                   - (award.ManualCancels > award.TargetSharesRemaining ?
+                                                       ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                                       : 0)
+                                                  ) * (performanceFactor / 100 - 1), 0, 1)
                                               : 0,
                                           award.StockOptionPlanName,
                                           award.Relationship,
@@ -3109,10 +3124,10 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        var sharesVesting = a.EventTargetShares - a.CancelledShares;
+                        var sharesVesting = a.EventTargetShares; //eventTargetShares takes into account cancelled shares
                         if (a.EventTargetShares.HasValue && a.EventTargetShares != 0)
                         {
-                            var tempVestfactor = (a.EventTargetShares - a.CancelledShares + a.IncrementalShares) / a.EventTargetShares;
+                            var tempVestfactor = (a.EventTargetShares + a.IncrementalShares) / (a.EventTargetShares + a.CancelledShares);
                             if (tempVestfactor != null)
                             {
                                 var vestFactor = Math.Round((double)tempVestfactor * 100, 2);
