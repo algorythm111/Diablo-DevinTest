@@ -274,19 +274,8 @@
                     });
                     vm.awardOptions.vestingTemplates = result.vestingTemplates;
 
-                    var customTemplates = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
-                        function (item) { return item.id === vm.grant.vestingTemplateId; });
-                    if ((vm.awardOptions.vestingTemplates.length === 0 || customTemplates) && !isNew) {
-                        vm.grant.originaVestingTemplateId = 0;
-                        vm.awardOptions.vestingTemplates.unshift({
-                            id: 0,
-                            value: "-- Custom --",
-                            scheduleName: "-- Custom --"
-                        });
-                    }
-                    else {
-                        vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
-                    }
+                    checkCustomVestingTemplate();
+
                     // this will be overridden by singleSegmentVestingTemplates if performance grant type is banking, so deep copy it.
                     vm.awardOptions.nonBankingVestingTemplates = angular.copy(result.vestingTemplates);
 
@@ -693,17 +682,8 @@
                         }
                     }
 
-                    var customTemplates =!_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
-                        function (item) { return item.id === vm.grant.vestingTemplateId; });
-                    if (vm.awardOptions.vestingTemplates.length === 0 || customTemplates) {
-                        vm.grant.originaVestingTemplateId = 0;
-                    }
-                    else {
-                        if (vm.awardOptions.vestingTemplates.length > 0 && vm.awardOptions.vestingTemplates[0].id === 0)
-                            vm.awardOptions.vestingTemplates.shift();
-                        vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
-                    }
-
+                    checkCustomVestingTemplate();
+                   
                     if (vm.grant.awardType === 'PIU' && (vm.grant.repurchases.length > 0 || (vm.grant.taxableEvents.length > 0 && vm.grant.taxableEvents.find(x => x.taxEventType != '83b') !== undefined))) {
                         vm.isPiuDistributionDisabled = true;
                     }
@@ -715,6 +695,25 @@
                 return dataPromises;
             }
 
+            function checkCustomVestingTemplate() {
+
+                var isCustomTemplate = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
+                    function (item) { return item.id === vm.grant.vestingTemplateId; }) || (vm.grant.vestingTemplateId === 0);
+                if (vm.awardOptions.vestingTemplates.length === 0 || isCustomTemplate) {
+                    vm.grant.originaVestingTemplateId = 0;
+                    if (vm.awardOptions.vestingTemplates.length === 0 || (vm.awardOptions.vestingTemplates.length > 0 && vm.awardOptions.vestingTemplates[0].id !== 0))
+                        vm.awardOptions.vestingTemplates.unshift({
+                            id: 0,
+                            value: "-- Custom --",
+                            scheduleName: "-- Custom --"
+                        });
+                }
+                else {
+                    if (vm.awardOptions.vestingTemplates.length > 0 && vm.awardOptions.vestingTemplates[0].id === 0)
+                        vm.awardOptions.vestingTemplates.shift();
+                    vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
+                }
+            }
             function createDefaultGrant() {
                 vm.grant = {};
                 vm.grant.accountingCreateDate = null;
