@@ -65,11 +65,14 @@ namespace EM.BusinessLogic.Awards
                 from c in cancelJoin.DefaultIfEmpty()
                 select new
                 {
+                    //ActulSharesEarned =
+                    //    Math.Max(
+                    //        cycleSegment.TargetSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
+                    //            ? 0
+                    //            : c?.CancelledShares ?? 0), 0)
                     ActulSharesEarned =
                         Math.Max(
-                            cycleSegment.TargetSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
-                                ? 0
-                                : c?.CancelledShares ?? 0), 0)
+                            cycleSegment.TargetSharesForCycle - (c?.CancelledShares ?? 0), 0)
                 }).Sum(a => a.ActulSharesEarned);
 
         public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);

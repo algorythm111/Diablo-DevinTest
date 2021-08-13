@@ -2232,7 +2232,9 @@ namespace EM.Entities.Repositories
                                     bank1.TARGETSHARESFORMETRIC,
                                     TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                         a.RSAWARDID == bank1.RSAWARDID
-                                        && a.CYCLEENDDATE > bank1.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
+                                        && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                        //&& a.CYCLEENDDATE > bank1.CYCLEENDDATE
+                                        ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
                                 };
 
             var vestingScheduleAward = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
@@ -2269,7 +2271,7 @@ namespace EM.Entities.Repositories
                                            VestDate = grp.Min(a => a.VESTDATE),
                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                a.RSAWARDID == grp.Key.RSAWARDID
-                                               && a.VESTDATE == grp.Min(b => b.VESTDATE)
+                                              // && a.VESTDATE == grp.Min(b => b.VESTDATE)
                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED)
                                        };
 
@@ -2328,6 +2330,8 @@ namespace EM.Entities.Repositories
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining
                 };
 
+            var test = performanceAwards.ToList();
+
             var performanceAwards1 = (from award in performanceAwards
                                       select new
                                       {
@@ -2343,8 +2347,9 @@ namespace EM.Entities.Repositories
                                           award.EndDate,
                                           award.SegmentMetricId,
                                           award.MetricName,
-                                          EventTargetShares = award.EventTargetShares - (award.ManualCancels > award.TargetSharesRemaining ? 
-                                              ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                          EventTargetShares = award.EventTargetShares - (award.ManualCancels > award.TargetSharesRemaining ?
+                                              ((award.EventTargetShares <= (award.ManualCancels - award.TargetSharesRemaining)) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                              //((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
                                               : 0),
                                           award.SharesGranted,
                                           award.EventDate,
@@ -2353,7 +2358,7 @@ namespace EM.Entities.Repositories
                                               ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 5,
                                                  (award.EventTargetShares 
                                                   - (award.ManualCancels > award.TargetSharesRemaining ?
-                                                      ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                                      ((award.EventTargetShares <= (award.ManualCancels - award.TargetSharesRemaining)) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
                                                       : 0)
                                                   )
                                                   * (1 - performanceFactor / 100)
@@ -2364,7 +2369,8 @@ namespace EM.Entities.Repositories
                                               ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 6,
                                                   (award.EventTargetShares
                                                    - (award.ManualCancels > award.TargetSharesRemaining ?
-                                                       ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                                       ((award.EventTargetShares <= (award.ManualCancels - award.TargetSharesRemaining)) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
+                                                       //  ((award.EventTargetShares < award.ManualCancels && award.TargetSharesRemaining <= 0) ? award.EventTargetShares : award.ManualCancels - award.TargetSharesRemaining)
                                                        : 0)
                                                   ) * (performanceFactor / 100 - 1), 0, 1)
                                               : 0,
