@@ -8684,7 +8684,7 @@ namespace EM.Entities.Repositories
                                                 && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED),
                                             TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                                 a.RSAWARDID == award.RSAWARDID
-                                                && a.CYCLEENDDATE > banking.CYCLEENDDATE).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
+                                                && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
                                         };
 
             var bankingEvents = new List<ProcessedBankingEvent>();
@@ -8707,7 +8707,7 @@ namespace EM.Entities.Repositories
 
                 if (ManualCancels > TargetSharesRemaining)
                 {
-                    if (entity.EventTargetShares < ManualCancels && TargetSharesRemaining <= 0)
+                    if (entity.EventTargetShares <= (ManualCancels - TargetSharesRemaining))
                     {
                         ModifiedEventShares = entity.EventTargetShares;
                     }
