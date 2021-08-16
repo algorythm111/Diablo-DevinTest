@@ -3864,6 +3864,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE
+                    ,PurchaseTotal = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONTYPECODE =="PURCHASE").Sum(y => y.TRANSACTIONAMOUNTUS),
                 });
             foreach (var entity in entities)
             {
@@ -3879,7 +3880,7 @@ namespace EM.Entities.Repositories
                 purchasePeriod.FMVAtBeginning = entity.FMVAtBeginning;
                 purchasePeriod.FairMarketValueAtGrant = entity.FMVAtGrant;
                 purchasePeriod.SharesPurchased = entity.SharesPurchased;
-                purchasePeriod.PurchaseTotal = entity.SharesPurchased * entity.PurchasePrice;
+                purchasePeriod.PurchaseTotal = entity.PurchaseTotal; // entity.SharesPurchased * entity.PurchasePrice;
                 purchasePeriod.PurchasePrice = entity.PurchasePrice;
                 purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE");
 
