@@ -210,7 +210,11 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.QueueBatchedLotsForProcessing(), "45 12 * * *"); // every day at 12:45 PM UTC or 5:45 AM PDT/PST
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    var enableQueuedLotTransactionProcessing = ConfigurationManager.AppSettings["enableQueuedLotTransactionProcessing"];
+                    if (enableQueuedLotTransactionProcessing != null && enableQueuedLotTransactionProcessing.ToBoolean() == true)
+                    {
+                        RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    }
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
                     RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
                     // This job is intended to be triggered manually on demand through hangfire dashboard
