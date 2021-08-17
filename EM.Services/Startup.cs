@@ -210,8 +210,8 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.QueueBatchedLotsForProcessing(), "45 12 * * *"); // every day at 12:45 PM UTC or 5:45 AM PDT/PST
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    var queuedLotTransactionProcessing = ConfigurationManager.AppSettings.Get("queuedLotTransactionProcessing");
-                    if (queuedLotTransactionProcessing != null && queuedLotTransactionProcessing.ToBoolean() == true)
+                    var enableQueuedLotTransactionProcessing = ConfigurationManager.AppSettings.Get("enableQueuedLotTransactionProcessing");
+                    if (enableQueuedLotTransactionProcessing != null && enableQueuedLotTransactionProcessing.ToBoolean() == true)
                     {
                         RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     }
