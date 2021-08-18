@@ -1812,6 +1812,8 @@ namespace EM.Entities.Repositories
 
             performanceAwards.ForEach(a =>
             {
+                var ManualCancels = (a.ManualCancels == null ? 0 : (int) a.ManualCancels);
+
                 var performanceAward = new InterimPerformanceAward
                 {
                     Id = (int)a.Id,
@@ -1831,7 +1833,7 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = a.StockOptionPlanName,
                     Relationship = string.IsNullOrEmpty(a.Relationship) || a.Relationship.ToUpper().Equals("E") ? "Employee" : a.Relationship.ToUpper().Equals("N") ? "Non Employee" : a.Relationship.ToUpper(),
                     EquityholderStatus = string.IsNullOrEmpty(a.EquityholderStatus) || a.EquityholderStatus.ToUpper().Equals("A") ? "Active" : a.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : a.EquityholderStatus.ToUpper(),
-                    EventTargetShares = a.EventTargetShares - (a.ManualCancels==null ? 0 : a.ManualCancels) - a.CancelledShares,
+                    EventTargetShares = a.EventTargetShares - ManualCancels - a.CancelledShares,
                     EventDate = a.EventDate,
                     Labels = labels.Where(label => label.Id == a.Id).Max(label => label.Labels),
                     GrantPackageCode = a.GrantPackageCode,
@@ -1844,7 +1846,7 @@ namespace EM.Entities.Repositories
                     Subsidiary = a.Subsidiary,
                     Branch = a.Branch,
                     DeuScheduledToVested = a.DeuScheduledToVested, // always 0
-                    SharesToEarn = a.EventTargetShares - (a.ManualCancels == null ? 0 : a.ManualCancels) - a.CancelledShares + a.IncrementalShares,
+                    SharesToEarn = a.EventTargetShares - ManualCancels - a.CancelledShares + a.IncrementalShares,
                     DeusToEarn = a.DeusToEarn, // always 0
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
                     BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id),
@@ -1854,7 +1856,7 @@ namespace EM.Entities.Repositories
                 {
                     performanceAward.PerformanceFactor =
                         decimal.Round(
-                            (a.EventTargetShares - a.CancelledShares + a.IncrementalShares)/a.EventTargetShares*100, 2);
+                            (a.EventTargetShares - ManualCancels - a.CancelledShares + a.IncrementalShares)/(a.EventTargetShares - ManualCancels)*100, 2);
                 }
 
                 awards.Add(performanceAward);
@@ -2330,8 +2332,6 @@ namespace EM.Entities.Repositories
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining
                 };
 
-            var test = performanceAwards.ToList();
-
             var performanceAwards1 = (from award in performanceAwards
                                       select new
                                       {
@@ -2448,7 +2448,11 @@ namespace EM.Entities.Repositories
                                     bank1.MINPERFFACTOR,
                                     bank1.MAXPERFFACTOR,
                                     bank1.SEGMENTMETRICID,
-                                    bank1.TARGETSHARESFORMETRIC
+                                    bank1.TARGETSHARESFORMETRIC,
+                                    TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
+                                            a.GRANTID == bank1.GRANTID
+                                            && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                    ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
                                 };
 
             var vestingScheduleGrants = from g in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate)
@@ -2463,7 +2467,10 @@ namespace EM.Entities.Repositories
                                             GrantId = grp.Key.GRANTID,
                                             VestingScheduleId = grp.Key.VESTINGSCHEDULEID,
                                             CycleEndDate = grp.Key.CYCLEENDDATE,
-                                            VestDate = grp.Min(a => a.VESTDATE)
+                                            VestDate = grp.Min(a => a.VESTDATE),
+                                            ManualCancels = context.EMS_OPTION_CANCELLATIONS.Where(a =>
+                                                a.GRANTID == grp.Key.GRANTID
+                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESTRANSACTED)
                                         };
 
 
@@ -2520,7 +2527,9 @@ namespace EM.Entities.Repositories
                     DeuCancelledShares = 0,
                     DeuIncrementalShares = 0,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
-                    MaxPerformanceFactor = banking.MAXPERFFACTOR
+                    MaxPerformanceFactor = banking.MAXPERFFACTOR,
+                    ManualCancels = vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels,
+                    TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining
                 };
 
             var performanceOptions1 = (from grant in performanceOptions
@@ -2538,19 +2547,32 @@ namespace EM.Entities.Repositories
                                            grant.EndDate,
                                            grant.SegmentMetricId,
                                            grant.MetricName,
-                                           grant.EventTargetShares,
+                                           EventTargetShares = grant.EventTargetShares - (grant.ManualCancels > grant.TargetSharesRemaining ?
+                                               ((grant.EventTargetShares <= (grant.ManualCancels - grant.TargetSharesRemaining)) ? grant.EventTargetShares : grant.ManualCancels - grant.TargetSharesRemaining)
+                                               : 0),
                                            grant.SharesGranted,
                                            grant.EventDate,
+
                                            CancelledShares =
-                                           performanceFactor < 100
-                                               ? OracleFunctions.F_EMS_ROUND_VALUE(grant.StockOptionPlanId, 5,
-                                                   grant.EventTargetShares * (1 - performanceFactor / 100), 0, 1)
-                                               : 0,
+                                          performanceFactor < 100
+                                              ? OracleFunctions.F_EMS_ROUND_VALUE(grant.StockOptionPlanId, 5,
+                                                 (grant.EventTargetShares
+                                                  - (grant.ManualCancels > grant.TargetSharesRemaining ?
+                                                      ((grant.EventTargetShares <= (grant.ManualCancels - grant.TargetSharesRemaining)) ? grant.EventTargetShares : grant.ManualCancels - grant.TargetSharesRemaining)
+                                                      : 0)
+                                                  )
+                                                  * (1 - performanceFactor / 100)
+                                                  , 0, 1)
+                                              : 0,
                                            IncrementalShares =
-                                           performanceFactor > 100
-                                               ? OracleFunctions.F_EMS_ROUND_VALUE(grant.StockOptionPlanId, 6,
-                                                   grant.EventTargetShares * (performanceFactor / 100 - 1), 0, 1)
-                                               : 0,
+                                          performanceFactor > 100
+                                              ? OracleFunctions.F_EMS_ROUND_VALUE(grant.StockOptionPlanId, 6,
+                                                  (grant.EventTargetShares
+                                                   - (grant.ManualCancels > grant.TargetSharesRemaining ?
+                                                       ((grant.EventTargetShares <= (grant.ManualCancels - grant.TargetSharesRemaining)) ? grant.EventTargetShares : grant.ManualCancels - grant.TargetSharesRemaining)
+                                                       : 0)
+                                                  ) * (performanceFactor / 100 - 1), 0, 1)
+                                              : 0,
                                            grant.StockOptionPlanName,
                                            grant.Relationship,
                                            grant.EquityholderStatus,
