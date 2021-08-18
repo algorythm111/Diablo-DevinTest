@@ -6959,19 +6959,7 @@ namespace EM.Entities.Repositories
 
                 int manualCancelledShares = 0;
 
-                if (awardType != AwardType.PNQ)
-                {
-                    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
-                        where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                        group cancel by cancel.RSAWARDID into grp
-                        select new
-                        {
-                            CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
-                        }).FirstOrDefault();
-                    
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
-                }
-                else
+                if (awardType == AwardType.PNQ)
                 {
                     var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
                                               where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
@@ -6985,8 +6973,19 @@ namespace EM.Entities.Repositories
                     manualCancelledShares = sumCancelledShares?.CancelledShares == null
                         ? 0
                         : (int)sumCancelledShares.CancelledShares;
+                } 
+                else
+                {
+                    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                        where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                        group cancel by cancel.RSAWARDID into grp
+                        select new
+                        {
+                            CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
+                        }).FirstOrDefault();
+                    
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
                 }
-                
 
                 var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
                     a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?) b.TARGETSHARESFORMETRIC);
