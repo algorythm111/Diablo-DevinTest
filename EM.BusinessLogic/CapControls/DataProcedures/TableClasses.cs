@@ -1166,6 +1166,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public byte? OptionGrantTypeID { get; set; }
 		public string AwardType { get; set; }
 		public decimal? VestTriggerMultiple { get; set; }
+		public decimal? PIUGrantPrice { get; set; }
 		public GrantIssueTable Clone()
 		{
 			return new GrantIssueTable()
@@ -1176,7 +1177,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ExercisePrice = this.ExercisePrice,
 				OptionGrantTypeID = this.OptionGrantTypeID,
 				AwardType = this.AwardType,
-				VestTriggerMultiple = this.VestTriggerMultiple
+				VestTriggerMultiple = this.VestTriggerMultiple,
+				PIUGrantPrice = this.PIUGrantPrice
 			};
 		}
 		public static GrantIssueTable FromDataRow(DataRow row)
@@ -1189,7 +1191,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				TerminationDate = DataAccess.IfDbNull<DateTime?>(row["terminationDate"]),
 				OptionGrantTypeID = DataAccess.IfDbNull<byte?>(row["optionGrantTypeID"]),
 				AwardType = DataAccess.IfDbNull<string>(row["awardType"]),
-				VestTriggerMultiple = DataAccess.IfDbNull<decimal?>(row["vestTriggerMultiple"])
+				VestTriggerMultiple = DataAccess.IfDbNull<decimal?>(row["vestTriggerMultiple"]),
+				PIUGrantPrice = DataAccess.IfDbNull<decimal?>(row["piuGrantPrice"])
 			};
 		}
 		public static List<GrantIssueTable> FromDataTable(DataTable table)

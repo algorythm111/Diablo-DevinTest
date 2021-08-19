@@ -76,7 +76,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public bool? IsAPFApplied { get; set; }
         public string AwardType { get; set; }
         public decimal? VestTriggerMultiple { get; set; }
-        
+        public decimal? PIUGrantPrice { get; set; }
+
         public override string ToString()
         {
             //	Create decimal formats
@@ -93,7 +94,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
             return string.Format(format, IssueID, IssueName, InvestorID, InvestorName, SecuritySeriesID, SecuritySeriesName,
                 ExercisePrice, NumberOfOptions, GrantType, NumberOfRights, WarrantConvertsInto, WarrantIntoCommon,
                 WarrantIntoSeniority, WarrantIntoSeriesName, OriginalIssueDate, UnitsIssued, ClientProvidedID, ExPrevious, 
-                IsAPFApplied, AwardType, VestTriggerMultiple);
+                IsAPFApplied, AwardType, VestTriggerMultiple, PIUGrantPrice);
         }
     }
 
