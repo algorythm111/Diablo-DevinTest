@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public bool IsAPFApplied { get; set; }
         public string AwardType { get; set; }
         public decimal VestTriggerMultiple { get; set; }
+        public decimal PIUGrantPrice { get; set; }
         public Dictionary<decimal, decimal> GrantPriceVestTriggerMultiple { get; set; }
         public Exercise()
         {
@@ -47,7 +48,8 @@ namespace EM.BusinessLogic.CapControls.Common
                             decimal conShares, decimal conConverted, decimal conUnconverted,
                             string convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
                             DateTime issueDate, int investorID, string securitySeriesID, string seriesName, string id,
-                            decimal issued, decimal exPrev, bool isAPFApplied, string awardType, decimal  vestTriggerMultiple)
+                            decimal issued, decimal exPrev, bool isAPFApplied, string awardType, decimal  vestTriggerMultiple, 
+                            decimal piuGrantPrice)
         {
             Include = false;
             Price = curPrice;
@@ -75,6 +77,7 @@ namespace EM.BusinessLogic.CapControls.Common
             Issued = issued;
             AwardType = awardType;
             VestTriggerMultiple = vestTriggerMultiple;
+            PIUGrantPrice = piuGrantPrice;
 
             CalculateTotals(0);
         }
@@ -83,8 +86,13 @@ namespace EM.BusinessLogic.CapControls.Common
         public void CalculateTotals(decimal curPPS)
         {
             if (AwardType.Contains("PIU"))
-            {
-                    Amount = Price/ VestTriggerMultiple * Shares;             
+            {   
+                //PIUGrantPrice comes from V_CC_GrantIssue view.  When PIUOutcome scenario is run or
+                //investor Buy-in value per share is used to determine if the award is in the money or not,
+                //price (exercisePrice in view) will hold the investor buy in value per share,  but the
+                //transaction proceeds should be calculated using the original grant price on the award.
+                //PIUGrantPrice will hold the original grant price on the award.
+                Amount = PIUGrantPrice / VestTriggerMultiple * Shares;
             }
             else
             {

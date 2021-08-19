@@ -2697,7 +2697,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							ExPrevious = s.tl.UnitsExercised,
 							IsAPFApplied = (s.tl.IsAPFApplied == null) ? false : s.tl.IsAPFApplied,
 							AwardType = s.tl.AwardType,
-							VestTriggerMultiple = s.tl.VestTriggerMultiple
+							VestTriggerMultiple = s.tl.VestTriggerMultiple,
+							PIUGrantPrice = s.tl.PIUGrantPrice
 						};
 					}
 				).ToList();
