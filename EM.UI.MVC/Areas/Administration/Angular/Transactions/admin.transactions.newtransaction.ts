@@ -22,7 +22,7 @@
         vm.loadingOptions = false;
         vm.isSAR = false;
         vm.grantPaymentOptions = [];
-        vm.visibility = { };
+        vm.visibility = {};
         vm.loading = false;
         vm.loadingFmvForExerciseDate = false;
         vm.exercisingFromStorage = false;
@@ -74,11 +74,11 @@
                     vm.getPaymentTypeOptions(vm.grant.planId);
                 });
 
-            delete vm.storage["participant_id"] ;
+            delete vm.storage["participant_id"];
             delete vm.storage["grant_id"];
             delete vm.storage["award_type"];
         }
-        const getTimeTilMarketCloseDate = function() {
+        const getTimeTilMarketCloseDate = function () {
             const currentTime = new Date();
             const remainingTime = vm.marketCloseDate.getTime() - currentTime.getTime();
             const seconds = ("0" + Math.max(Math.floor((remainingTime / 1000) % 60), 0)).slice(-2);
@@ -109,13 +109,13 @@
             vm.getExerciseableGrants($item.id);
         };
 
-        $interval(function() {
-                getTimeTilMarketCloseDate();
+        $interval(function () {
+            getTimeTilMarketCloseDate();
         }, 1000);
 
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
- 
+
         }
 
         vm.getExerciseableGrants = function (equityHolderId) {
@@ -143,41 +143,41 @@
                 }
                 vm.loadingGrants = false;
             });
-            grantsPromise.catch(function() {
+            grantsPromise.catch(function () {
                 vm.loadingGrants = false;
             });
         }
 
-        vm.getPaymentTypeOptions = function(planId) {
+        vm.getPaymentTypeOptions = function (planId) {
             vm.loadingOptions = true;
             vm.exercise.awardId = vm.grant.id;
             const optionsPromise = vm.transactionSvc.getPaymentOptions(planId);
             optionsPromise.then(function (result) {
                 vm.loadingOptions = false;
-                result.data.forEach(function(paymentOption) {
+                result.data.forEach(function (paymentOption) {
                     if (paymentOption.awardType === vm.grant.awardType) {
                         vm.grantPaymentOptions = paymentOption.allowedGrantPaymentMethods;
-                            if (_.find(paymentOption.allowedShareElectionMethods,
-                                function(method) { return method === "Sell All" })) {
-                                vm.visibility.sellAllAllowed = true;
-                                vm.grantPaymentOptions.push("Cashless");
+                        if (_.find(paymentOption.allowedShareElectionMethods,
+                            function (method) { return method === "Sell All" })) {
+                            vm.visibility.sellAllAllowed = true;
+                            vm.grantPaymentOptions.push("Cashless");
 
-                                if (paymentOption.awardType === 'SSAR') vm.grantPaymentOptions.push("Other");
-                            }
-                            if (_.find(paymentOption.allowedShareElectionMethods,
-                                function (method) { return method === "Sell Remaining" })) {
-                                vm.visibility.sellRemainingAllowed = true;
-                            }
+                            if (paymentOption.awardType === 'SSAR') vm.grantPaymentOptions.push("Other");
+                        }
+                        if (_.find(paymentOption.allowedShareElectionMethods,
+                            function (method) { return method === "Sell Remaining" })) {
+                            vm.visibility.sellRemainingAllowed = true;
+                        }
 
-                            if (vm.grant.awardType === "ISO" && !vm.grant.taxAsNQSO) {
-                                paymentOption.allowedTaxPaymentMethods.unshift("None");
-                                vm.taxPaymentOptions = paymentOption.allowedTaxPaymentMethods;
-                            }
-                            else {
-                                vm.taxPaymentOptions = paymentOption.allowedTaxPaymentMethods;
-                            }
+                        if (vm.grant.awardType === "ISO" && !vm.grant.taxAsNQSO) {
+                            paymentOption.allowedTaxPaymentMethods.unshift("None");
+                            vm.taxPaymentOptions = paymentOption.allowedTaxPaymentMethods;
+                        }
+                        else {
+                            vm.taxPaymentOptions = paymentOption.allowedTaxPaymentMethods;
+                        }
 
-                        
+
                         if (paymentOption.awardType === 'CSAR' || paymentOption.awardType === 'SSAR') {
                             vm.isSAR = true;
                         }
@@ -258,7 +258,7 @@
                 $scope.$broadcast("manualValidation", true);
                 return;
             }
-            
+
             vm.shadowExercise = angular.copy(vm.exercise);
             vm.uiAlertsService.clearAlerts();
             vm.deriveShareElectionMethod();
@@ -278,7 +278,7 @@
                     vm.shadowExercise.taxPaymentMethod = "From Sale Proceeds";
                 }
             }
-            if (vm.isSAR && (!vm.shadowExercise.awardPaymentMethod|| vm.shadowExercise.awardPaymentMethod === 'Other')) {
+            if (vm.isSAR && (!vm.shadowExercise.awardPaymentMethod || vm.shadowExercise.awardPaymentMethod === 'Other')) {
                 vm.shadowExercise.awardPaymentMethod = "";
             }
             if (vm.shadowExercise.taxPaymentMethod === "None") {
@@ -292,7 +292,7 @@
             }
             if (!vm.shadowExercise.stockSwapMethod) {
                 vm.shadowExercise.stockSwapMethod = "None";
-            } 
+            }
 
             const saveExercisePromise = vm.transactionSvc.saveExercise(vm.shadowExercise);
             saveExercisePromise.then(function (result) {
@@ -315,26 +315,26 @@
             });
             saveExercisePromise.finally(function () {
                 vm.loading = false;
-            });    
+            });
         }
 
-        vm.exitWithoutSaving = function() {
+        vm.exitWithoutSaving = function () {
             $state.go("Transactions.EquityTransactions");
         }
 
-        vm.deriveShareElectionMethod = function() {
+        vm.deriveShareElectionMethod = function () {
             vm.exercise.shareElectionMethod = "";
             if (vm.exercise.awardPaymentMethod === "Cashless") {
                 vm.shadowExercise.shareElectionMethod = "Sell All";
-            } else if(vm.exercise.awardPaymentMethod !== "Sell to Cover" &&
-                      vm.exercise.awardPaymentMethod !== "Withhold to Cover" &&
-                      vm.exercise.taxPaymentMethod !== "Sell to Cover" &&
-                      vm.exercise.taxPaymentMethod !== "Withhold to Cover") {
+            } else if (vm.exercise.awardPaymentMethod !== "Sell to Cover" &&
+                vm.exercise.awardPaymentMethod !== "Withhold to Cover" &&
+                vm.exercise.taxPaymentMethod !== "Sell to Cover" &&
+                vm.exercise.taxPaymentMethod !== "Withhold to Cover") {
                 vm.shadowExercise.shareElectionMethod = "Hold All";
             } else if (vm.exercise.awardPaymentMethod === "Sell to Cover" ||
-                       vm.exercise.awardPaymentMethod === "Withhold to Cover" ||
-                       vm.exercise.taxPaymentMethod !== "Sell to Cover" ||
-                       vm.exercise.taxPaymentMethod !== "Withhold to Cover") {
+                vm.exercise.awardPaymentMethod === "Withhold to Cover" ||
+                vm.exercise.taxPaymentMethod !== "Sell to Cover" ||
+                vm.exercise.taxPaymentMethod !== "Withhold to Cover") {
                 vm.shadowExercise.shareElectionMethod = "Hold Remaining";
             }
             // only apply sellRemaining if it is selected, it is visible, and it is allowed for the plan
@@ -342,11 +342,11 @@
                 vm.shadowExercise.shareElectionMethod = "Sell Remaining";
             }
         }
-        vm.getSharesExercisable = function() {
+        vm.getSharesExercisable = function () {
             $timeout(function () {
                 const sharesExercisablePromise = vm.transactionSvc
                     .getExercisableShares(vm.exercise.awardId, vm.exercise.exerciseDate);
-                sharesExercisablePromise.then(function(result) {
+                sharesExercisablePromise.then(function (result) {
                     vm.grant.exercisableShares = result.value;
                 });
             });
@@ -362,8 +362,8 @@
                 (vm.exercise.awardPaymentMethod === "Cash/Check" && ["Withhold to Cover", "Stock Swap"].indexOf(vm.exercise.taxPaymentMethod) > -1) ||
                 (vm.exercise.awardPaymentMethod === "From Account" && ["Withhold to Cover", "Stock Swap"].indexOf(vm.exercise.taxPaymentMethod) > -1) ||
                 (vm.exercise.awardPaymentMethod === "Loan" && ["Withhold to Cover", "Stock Swap"].indexOf(vm.exercise.taxPaymentMethod) > -1) ||
-                (vm.exercise.awardPaymentMethod === "Payroll Withholding" && ["Withhold to Cover", "Stock Swap"].indexOf(vm.exercise.taxPaymentMethod)> -1)
-                ) {
+                (vm.exercise.awardPaymentMethod === "Payroll Withholding" && ["Withhold to Cover", "Stock Swap"].indexOf(vm.exercise.taxPaymentMethod) > -1)
+            ) {
                 vm.visibility.fmvForSharePayment = true;
             }
 
@@ -385,8 +385,7 @@
                 (["Stock Swap", "Sell to Cover", "Withhold to Cover"].indexOf(vm.exercise.awardPaymentMethod) > -1)
                 ||
                 (["Stock Swap", "Sell to Cover", "Withhold to Cover"]).indexOf(vm.exercise.taxPaymentMethod) > -1)
-                )
-            {
+            ) {
                 vm.visibility.sellRemaining = true;
             }
             if (vm.exercise.awardPaymentMethod === "Stock Swap" || vm.exercise.taxPaymentMethod === "Stock Swap") {
@@ -397,13 +396,13 @@
         }
 
         vm.getQuote = function () {
-            $timeout(function() {
+            $timeout(function () {
                 if (vm.grant && vm.exercise.exerciseDate) {
                     vm.loadingFmvForExerciseDate = true;
                     const priceType = vm.getPriceType();
                     const marketPricePromise = vm.transactionSvc
                         .getMarketPrice(vm.exercise.exerciseDate, vm.grant.planId, vm.grant.awardType, priceType);
-                    marketPricePromise.then(function(result) {
+                    marketPricePromise.then(function (result) {
                         vm.exercise.fmvForExerciseDate = result.value;
                         if (["CSAR", "SSAR", "ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) > -1 && vm.exercise.fmvForExerciseDate === 0) {
                             if (vm.exercise.exerciseStatus === 'modeled') {
@@ -412,7 +411,7 @@
                                         vm.grant.planId,
                                         vm.grant.awardType,
                                         "LASTKNOWNGOOD");
-                                lastKnownMarketPrice.then(function(result) {
+                                lastKnownMarketPrice.then(function (result) {
                                     vm.exercise.fmvForExerciseDate = result.value;
                                 });
                             } else {
@@ -420,13 +419,13 @@
                             }
                         }
                     });
-                    marketPricePromise.finally(function() {
+                    marketPricePromise.finally(function () {
                         vm.loadingFmvForExerciseDate = false;
                     });
                 }
             });
         }
-        vm.getPriceType = function() {
+        vm.getPriceType = function () {
             if (["CSAR", "SSAR"].indexOf(vm.grant.awardType) > -1) {
                 return "SAR";
             } else {
@@ -438,38 +437,11 @@
             }
         }
         vm.setSelectGrant = function (index) {
-            
+
             for (let i = 0, m = vm.grantOptions.length; i < m; i++) {
                 if (i === index) {
-
                     vm.grantOptions[i].isSelectedToCreate = true;
-
                     vm.grant = vm.grantOptions[i];
-                    // check if grant is expired to exercise
-                    if (angular.isDefined(vm.grant.exerciseExpirationDate)) {
-                        vm.grant.exerciseExpirationDate = new Date(vm.grant.exerciseExpirationDate);
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        vm.grant.exerciseExpirationDate.setHours(0, 0, 0, 0);
-                        if (today.getTime() > vm.grant.exerciseExpirationDate.getTime()) {
-
-                            const expiredDate = (vm.grant.exerciseExpirationDate.getMonth() + 1) + '/' + vm.grant.exerciseExpirationDate.getDate() + '/' + vm.grant.exerciseExpirationDate.getFullYear();
-
-                            uiAlertsService.clearAlerts();
-
-                            const alert = {
-                                type: "danger",
-                                message: `Cannot create a new option exercise later than the exercise expiration date ${expiredDate}.`
-                            };
-
-                            uiAlertsService.addNewAlert(alert);
-
-                            // set vm.grant to null so that it clears out the form.
-                            // we need to continue looping for a single selection
-                            vm.grant = null;
-                            continue;
-                        }
-                    }
                     vm.getPaymentTypeOptions(vm.grantOptions[i].planId);
 
                 } else {
@@ -478,13 +450,13 @@
             }
         }
 
-        vm.resetToSuccessfulSearch = function() {
+        vm.resetToSuccessfulSearch = function () {
             vm.participantSearchName = vm.lastSearchedName;
             vm.isOnFocus = false;
-            $timeout(function() {
-                    vm.loadingparticipant = false;
-                    vm.noparticipantFound = false;
-                },
+            $timeout(function () {
+                vm.loadingparticipant = false;
+                vm.noparticipantFound = false;
+            },
                 500);
         }
 
@@ -496,7 +468,7 @@
             }
         });
 
-        
+
         $scope.$on("manualValidation", function () {
             vm.valSvc.setFormDirty($scope.newTransactionForm);
         });
