@@ -6958,12 +6958,14 @@ namespace EM.Entities.Repositories
                     }).ToList();
 
                 int manualCancelledShares = 0;
+                var targetSharesRemaining = 0;
 
                 if (awardType == AwardType.PNQ)
                 {
                     var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
                                               where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                        group cancel by cancel.GRANTID
+                        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
+                                              group cancel by cancel.GRANTID
                         into grp
                         select new
                         {
@@ -6973,23 +6975,28 @@ namespace EM.Entities.Repositories
                     manualCancelledShares = sumCancelledShares?.CancelledShares == null
                         ? 0
                         : (int)sumCancelledShares.CancelledShares;
+
+                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                        a.GRANTID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
                 } 
                 else
                 {
                     var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
                         where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
                         group cancel by cancel.RSAWARDID into grp
                         select new
                         {
                             CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
                         }).FirstOrDefault();
-                    
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
-                }
 
-                var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
-                    a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?) b.TARGETSHARESFORMETRIC);
-                var targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
+
+                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                }
 
                 var targetSharesCycle = sampleEntitySharesData.Sum(a => a.TargetShares);
 
@@ -8702,6 +8709,7 @@ namespace EM.Entities.Repositories
                                             ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                 a.RSAWARDID == award.RSAWARDID
                                                 && a.VESTDATE == segments.VESTDATE
+                                                && (a.SYSENTRYDATE <= banking.DATEPROCESSED  || banking.DATEPROCESSED == null)
                                                 && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED),
                                             TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                                 a.RSAWARDID == award.RSAWARDID
@@ -8827,6 +8835,7 @@ namespace EM.Entities.Repositories
                                              ManualCancels = context.EMS_OPTION_CANCELLATIONS.Where(a =>
                                                  a.GRANTID == grant.GRANTID
                                                  && a.VESTDATE == segments.VESTDATE
+                                                 && (a.SYSENTRYDATE <= banking.DATEPROCESSED || banking.DATEPROCESSED == null)
                                                  && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESTRANSACTED),
                                              TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                                  a.GRANTID == grant.GRANTID
