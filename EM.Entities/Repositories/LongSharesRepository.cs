@@ -471,7 +471,7 @@ namespace EM.Entities.Repositories
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
                 {
                     //if trying to deposit to inactive lot, then activate it before making deposit
-                    if(lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
+                    if (lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
                     {
                         lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         context.SaveChanges();
@@ -505,7 +505,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                if(transferIntoOrOutOfLotResponse.Result == 0)
+                if (transferIntoOrOutOfLotResponse.Result == 0)
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.INTERNAL_SERVER_ERROR;
                 }
@@ -556,7 +556,8 @@ namespace EM.Entities.Repositories
             List<LotTransaction> activeLotTrx = new List<LotTransaction>();
             var projector = GetTrxProjector();
 
-            foreach (EMS_LONG_SHARES_LOT activeLot in activeLotsForParticipant) {
+            foreach (EMS_LONG_SHARES_LOT activeLot in activeLotsForParticipant)
+            {
 
                 activeLotTrx = activeLot.EMS_LONG_SHARES_TRANSACTION
                                .Select(t => projector.Invoke(t))
@@ -834,7 +835,7 @@ namespace EM.Entities.Repositories
                     // Special lot processing for CASH and WHTC exercises
                     if (createOnSettleMethods.Contains(lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD) ||
                         createOnSettleMethods.Contains(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD))
-                    {   
+                    {
                         if (lot.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
                         {
                             continue;
@@ -977,7 +978,7 @@ namespace EM.Entities.Repositories
                     LongShareOrders = longShareOrders
                 };
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex,
                     "Unable to get long shares orders list for company ID {companyId} and equity holder ID {equityHolderId}", companyId, equityHolderId);
@@ -1439,7 +1440,7 @@ namespace EM.Entities.Repositories
                 .Where(l => lotIds.Contains(l.LOTID))
                 .ToArray();
 
-            bool isMarketClosed = false; 
+            bool isMarketClosed = false;
 
             if (!IsBackgroundJob)
             {
@@ -1494,7 +1495,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Unable to manually queue lot {LOTID} for processing", lot.LOTID);
-                    result.AddError($"Unable to manually queue lot {lot.LOTID} for processing");;
+                    result.AddError($"Unable to manually queue lot {lot.LOTID} for processing"); ;
                 };
             }
 
@@ -1645,7 +1646,7 @@ namespace EM.Entities.Repositories
             try
             {
                 bool updateSuccessful = SendUpdateLotRequests(partnerAPIClient, updateLotRequests);
-                if(!updateSuccessful)
+                if (!updateSuccessful)
                 {
                     _logger.LogWarning("Failed to send UpdateLot requests. See related PartnerApi errors. CompId {companyId}, lotids {lotIds}", companyId, lotIds);
                     return false;
@@ -2106,7 +2107,7 @@ namespace EM.Entities.Repositories
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
             var accountAndAdvisor = this._brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            DateTime? saleDateOverride = isHistoricalRecord ? dto.saleDateOverride: null;
+            DateTime? saleDateOverride = isHistoricalRecord ? dto.saleDateOverride : null;
             var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId, isHistoricalRecord, saleDateOverride);
             if (review == null)
             {
@@ -2441,7 +2442,9 @@ namespace EM.Entities.Repositories
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
-            var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exerciseIds);
+            var unsettledExerciseIds = GetUnsettledExerciseIds(companyId, equityHolderId);
+            var exIds = exerciseIds.Concat(unsettledExerciseIds).ToArray();
+            var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exIds);
 
             if (totalCost == null)
             {
@@ -2460,6 +2463,50 @@ namespace EM.Entities.Repositories
             }
 
             return hasCashBalance;
+        }
+
+        [Transaction]
+        public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
+        {
+            var settleDaysSchemaPropAsString = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("STOCK_TRADE_SETTLE_BUSINESS_DAYS", "0");
+            int.TryParse(settleDaysSchemaPropAsString, out int settleDaysSchemaProp);
+
+            if (settleDaysSchemaProp <= 0) return new decimal[0];
+
+            // Get non-working days
+            var weekends = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday };
+            var startDate = DateTime.Today.AddMonths(-1); // last month only
+            var bankHolidays = context.EMS_BANK_HOLIDAYS
+                .Where(x => x.HOLIDAYTYPE.Equals("Full Holiday") && x.DATETIME > startDate)
+                .Select(x => x.DATETIME).ToArray();
+
+            // Get the cut off trade date considering the T+2 rule (where T+2 is Trade date + 2 business days)
+            var dateTraded = DateTime.Today;
+            for (var settleDays = settleDaysSchemaProp; settleDays > 0;)
+            {
+                dateTraded = dateTraded.AddDays(-1);
+                if (!weekends.Contains(dateTraded.DayOfWeek) && !bankHolidays.Contains(dateTraded.Date))
+                {
+                    settleDays -= 1;
+                }
+            }
+
+            // Query potentially unsettled exercises
+            var tpmFromAccount = _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount);
+            var gpmFromAccount = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount);
+            var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>()
+                .And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .And(x => x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
+                .And(x => x.GRANTPRICEPAYMENTMETHOD == gpmFromAccount || x.TAXPAYMENTMETHOD == tpmFromAccount)
+                .And(x => x.DATETRADED > dateTraded || (x.DATETRADED == null && x.EXERCISEDATE > dateTraded));
+
+            var query = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
+                .Where(predicate)
+                .Select(x => x.EXERCISEID);
+
+            var result = query.ToArray();
+            return result;
         }
 
         [Transaction]
@@ -2683,7 +2730,7 @@ namespace EM.Entities.Repositories
             var addLotEventRequestedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             var addLotEventErrorStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
 
-            List< EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetProcessedEventsByLotIs(partnerAddLotRequests.lots.Select(l => Convert.ToDecimal(l.LotId)).ToArray());
+            List<EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetProcessedEventsByLotIs(partnerAddLotRequests.lots.Select(l => Convert.ToDecimal(l.LotId)).ToArray());
 
             if (requestAccepted)
             {
@@ -3111,7 +3158,7 @@ namespace EM.Entities.Repositories
         private decimal GetTotalSharesDepositConfirmed(int lotid)
         {
             decimal totalShares = 0;
-            var eventType   = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+            var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var eventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
 
             try
@@ -3161,7 +3208,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
         {
-            return context.EMS_LONG_SHARES_EVENT_LOG.Any(y =>y.LOTID == lotid
+            return context.EMS_LONG_SHARES_EVENT_LOG.Any(y => y.LOTID == lotid
                 && y.EVENTTYPE == eventType
                 && y.EVENTSTATUS == eventStatus
                 && (depositId == 0 || y.DEPOSITID == depositId));
@@ -3353,7 +3400,7 @@ namespace EM.Entities.Repositories
                             (bool?)null,
                     availableSaleDate = x.AvailableSaleDate,
                     sharesApproved = x.SharesApproved,
-                    approvedEndDate = x.ApprovedEndDate,    
+                    approvedEndDate = x.ApprovedEndDate,
 
                     // calculated in memory
                     availableshares = 0,
@@ -3696,7 +3743,8 @@ namespace EM.Entities.Repositories
                 .Where(r => DbFunctions.TruncateTime(r.APPROVEDENDDATE) >= DbFunctions.TruncateTime(DateTime.Now)
                             && r.STATUS == preclearanceRequestApprevedStatusStr
                             && r.EQUITYHOLDERID == equityHolderId)
-                .Select(r => new {
+                .Select(r => new
+                {
                     r.LOTID,
                     r.APPROVEDENDDATE,
                     r.SHARESAPPROVED
@@ -3742,7 +3790,7 @@ namespace EM.Entities.Repositories
                         x.grant,
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
-                        availableSaleDate = espp == null ? null : (espp.AVAILABLESALEDATE.HasValue 
+                        availableSaleDate = espp == null ? null : (espp.AVAILABLESALEDATE.HasValue
                             && espp.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED == "Y")
                             ? (OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, DateTime.Now) ?? espp.AVAILABLESALEDATE)
                             : espp.AVAILABLESALEDATE,
@@ -4636,7 +4684,7 @@ namespace EM.Entities.Repositories
                     bool isStc = _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.TAXPAYMENTMETHOD) == TaxPaymentMethod.SellToCover ||
                         _taxEnumTranslator.TranslateTaxPaymentMethod(exercise.GRANTPRICEPAYMENTMETHOD) == TaxPaymentMethod.SellToCover;
                     decimal lotNumOfShares = isStc ? exercise.SHARESEXERCISED : exercise.FILLEDQUANTITY;
-                    
+
                     lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {
                         ACQUISITIONSOURCE = lotSource,
@@ -5110,7 +5158,7 @@ namespace EM.Entities.Repositories
                         t.orderType != lsSaleOrderType)
                     .Select(t => t.sharesFilled.GetValueOrDefault())
                     .Sum();
-                
+
                 lot.numberofshares -= sysGeneratedSaleShares;
                 lot.sharesSoldOrTransfered -= sysGeneratedSaleShares;
                 lot.sharessold -= sysGeneratedSaleShares;
@@ -5453,10 +5501,10 @@ namespace EM.Entities.Repositories
         private DateTime GetMarketCloseInUtc(int offsetInHours)
         {
             var today = DateTime.Now.Date;
-            if(new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)) return today.ToUniversalTime();
+            if (new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)) return today.ToUniversalTime();
 
             var isHoliday = context.EMS_EXCHANGE_HOLIDAYS.Any(h => h.HOLIDAYTYPE.Equals("Full Holiday") && h.DATETIME == today);
-            if(isHoliday) return today.ToUniversalTime();
+            if (isHoliday) return today.ToUniversalTime();
 
             var exchange = context.EMS_STOCK_EXCHANGES
                 .Where(e => e.EXCHANGEID.Equals("NYSE"))
@@ -5465,7 +5513,7 @@ namespace EM.Entities.Repositories
                     MarketCloseTimeInEst = e.MARKETCLOSETIME,
                 }).First();
 
-            
+
             var earlyCloseDates = context.EMS_EXCHANGE_HOLIDAYS
                 .Where(h => h.HOLIDAYTYPE == "Early Close" && h.EXCHANGEID.Equals("NYSE") && h.DATETIME >= today)
                 .Select(h => new

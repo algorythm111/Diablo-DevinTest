@@ -108,7 +108,9 @@
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false },
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
-            { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
+            { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false },
+            { field: "equityHolderInfo.is10b51", displayName: "10b5-1 ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: "preClearanceRequired", displayName: "PRECLEARANCE", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }
         ];
 
         if (enableLongShares) {
@@ -149,6 +151,8 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.terminationType', value: mashValues(result.terminationTypes) });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isBlackoutInsider', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isSection16Insider', value: ['Yes', 'No'] });
+            filterOptionsObj.push({ id: 'equityHolderInfo.is10b51', value: ['Yes', 'No'] });
+            filterOptionsObj.push({ id: 'preClearanceRequired', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOfficer', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isNamedExecutive', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });

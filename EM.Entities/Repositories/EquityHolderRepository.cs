@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Documents.Enums;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -42,15 +43,21 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
+        private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
 
-        public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
-            IFeatureRepository featureRepo, ILongSharesQueryFactory longSharesQuery)
+        public EquityHolderRepository(IOracleContext databaseContext,
+            IEquityHolderValidationRepository equityHolderValidationRepo,
+            IBrokerRepository brokerRepository,
+            IFeatureRepository featureRepo,
+            IUserManagementRepository userManagementRepository,
+            ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
+            _userManagementRepository = userManagementRepository;
             _longSharesQuery = longSharesQuery;
         }
 
@@ -488,7 +495,7 @@ namespace EM.Entities.Repositories
                 equityHolderData.Add(equityHolderDatum);
             }
             Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {equityHolderData.Count}");
-            
+
             return equityHolderData;
         }
 
@@ -625,7 +632,8 @@ namespace EM.Entities.Repositories
                 Log.Error("Cannot delete selected equityHolder as it has active lots." + id);
                 result.Errors.Add("Cannot delete selected equityHolder as it has active lots.");
             }
-            else { 
+            else
+            {
                 // can't use EF due to trigger problems with this tabler
                 using (var trans = context.Database.BeginTransaction())
                 {
@@ -3127,7 +3135,6 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
-                entity.FINANCIALSPONSOR = equityHolder.isFinancialSponsor;
                 entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
@@ -3191,6 +3198,33 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityID != originalModel.EquityHolderCompanyInfo.TaxEntityID)
                             if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                                 UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
+
+
+                        // update EMS_SSO_FEDERATIONID_MAP record with new equityholdercode
+                        if (originalModel.EquityHolderCode != equityHolder.EquityHolderCode)
+                        {
+                            var providerIds = context.BS__EMS_COMPANIES
+                                .Where(x => x.COMPANYID == companyId)
+                                .SelectMany(x => x.EMS_SSO_PROVIDER1)
+                                .Select(x => x.COMPANYID);
+                            foreach (var providerId in providerIds)
+                            {
+                                var idType = new UserManagementTranslator()
+                                    .TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.EquityholderCode);
+                                var mapId = context.EMS_SSO_FEDERATIONID_MAP.FirstOrDefault(
+                                    x => x.PROVIDERID == providerId
+                                    && x.COMPANYID == companyId
+                                    && x.FIELDVALUE == originalModel.EquityHolderCode
+                                    && x.IDTYPE == idType)?.SSOMAPID;
+                                if (mapId.HasValue)
+                                {
+                                    var map = _userManagementRepository.GetFederationMap(mapId.Value.ToInt());
+                                    map.FieldValue = equityHolder.EquityHolderCode;
+                                    var createFederationMapResult = _userManagementRepository.CreateFederationMap(map, userId);
+                                    result.Add(createFederationMapResult, false);
+                                }
+                            }
+                        }
                     }
                     else
                     {
@@ -5482,7 +5516,6 @@ namespace EM.Entities.Repositories
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
-                                isFinancialSponsor = e.FINANCIALSPONSOR,
                                 AccActivationSetting = e.ACCACTIVATIONSETTING,
 
                                 //sub components of an equityholder
@@ -5598,10 +5631,7 @@ namespace EM.Entities.Repositories
                 eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
                 eqh.PreClearanceRequired = !string.IsNullOrWhiteSpace(entity.PreClearanceRequired) &&
                     entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
-                //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
-                //eqh.TaxID = taxid;
-                eqh.isFinancialSponsor = entity.isFinancialSponsor;
-                eqh.AccActivationSetting = entity.AccActivationSetting;
+                 eqh.AccActivationSetting = entity.AccActivationSetting;
 
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
@@ -6661,7 +6691,7 @@ namespace EM.Entities.Repositories
             {
                 var eqh = new EquityHolder();
                 eqh.Id = entity.Id.ToInt();
-                eqh.HasLongShareLot = participantLotData.TryGetValue(entity.Id.ToInt(),out bool haslot) ? haslot : false;
+                eqh.HasLongShareLot = participantLotData.TryGetValue(entity.Id.ToInt(), out bool haslot) ? haslot : false;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.FirstName = entity.Firstname ?? "";
                 eqh.MiddleName = entity.MiddleName ?? "";
@@ -6679,6 +6709,7 @@ namespace EM.Entities.Repositories
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
                 eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
+                eqh.PreClearanceRequired = entity.PreClearanceReqd == "Y";
 
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 eqh.TaxID = "XXXX";
@@ -7014,7 +7045,7 @@ namespace EM.Entities.Repositories
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
-            }  
+            }
             if (filters.ContainsKey("payrollLocation") && filters["payrollLocation"].Count > 0)
             {
                 var searchItem = filters["payrollLocation"].FirstOrDefault();
@@ -7575,6 +7606,28 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "SECTION16INSIDER",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("equityHolderInfo.is10b51") && filters["equityHolderInfo.is10b51"].Count == 1)
+            {
+                var searchItem = filters["equityHolderInfo.is10b51"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "IS10b51",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("preClearanceRequired") && filters["preClearanceRequired"].Count == 1)
+            {
+                var searchItem = filters["preClearanceRequired"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PRECLEARANCE",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });

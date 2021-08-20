@@ -40,6 +40,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				CostBasis = (decimal?)null,
 				LegalName = (string)null,
 				VestTriggerMultiple = (decimal?)null,
+				PIUGrantPrice = (decimal?)null
 			}).ToList();
 
 			//	Get certificate issue for equity
@@ -55,6 +56,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					CostBasis = ci.CostBasis,
 					LegalName = ci.LegalName,
 					VestTriggerMultiple = (decimal?)0,
+					PIUGrantPrice = (decimal?)0
 				}));
 
 			var exerciseTransferLedger = new List<tempExerciseTransferLedger>();
@@ -79,7 +81,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ExercisedType = (byte?)null,
 						CostBasis = (decimal?)null,
 						LegalName = (string)null,
-						gi.VestTriggerMultiple
+						gi.VestTriggerMultiple,
+						gi.PIUGrantPrice
 					}));
 			}
 
@@ -146,7 +149,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						sar.ExercisedType,
 						CostBasis = (decimal?)null,
 						LegalName = (string)null,
-						VestTriggerMultiple = (decimal?)null
+						VestTriggerMultiple = (decimal?)null,
+						PIUGrantPrice = (decimal?)null
 					}));
 
 			}
@@ -578,7 +582,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						IsLeadInvestor = j.si.IsLeadInvestor ? "Yes" : "No",
 						AwardType = j.si.AwardType,
 						IsAPFApplied = j.si.IsAPFApplied,
-						VestTriggerMultiple = j.gi.VestTriggerMultiple
+						VestTriggerMultiple = j.gi.VestTriggerMultiple,
+						PIUGrantPrice = j.gi.PIUGrantPrice
 					};
 					//	Lefts: c, ca, ce, etl, ogt, s, sis, siss, vu
 				})
@@ -652,8 +657,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string AwardType { get; set; }
         public bool? IsAPFApplied { get; set; }
 		public decimal? VestTriggerMultiple { get; set; }
+		public decimal? PIUGrantPrice { get; set; }
 
-        [Transaction]
+		[Transaction]
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);
@@ -669,7 +675,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				SeriesExerciseType, (byte?)GrantExerciseType, ClientProvidedID, ConvertsIntoSeriesName, ConvertsIntoSeriesID, ConvertsIntoSeriesGUID,
 				VestAccelerationVaries, VestAccelerationPercent, HasOwnershipChain, (byte)NotCancelCode, PlanTerminationDate, AllowExerciseBeforeVested,
 				OptionGrantTypeID, OptionGrantTypeDesc, HasSchedule, TotalAtt, UnitsIssuedPercent, CostBasis, PaperValue, VestedUnitsPercent,
-				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType, IsAPFApplied, VestTriggerMultiple);
+				IsConvertible, VotingRights, IssueName, IsLeadInvestor, AwardType, IsAPFApplied, VestTriggerMultiple, PIUGrantPrice);
 		}
 	}
 

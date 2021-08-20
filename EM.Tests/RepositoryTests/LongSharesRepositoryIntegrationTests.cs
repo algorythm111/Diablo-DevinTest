@@ -108,5 +108,14 @@ namespace EM.Tests.RepositoryTests
         {
             LongSharesBackgroundJobs.CompleteUnprocessedSoldLsTransactions();
         }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void GetUnsettledExerciseIds()
+        {
+            var companyId = 152943; // 152943 - QA-TDA BOOMI QA TEST
+            var equityHolderId = 4383338; // 4383338 - EQCODE = 106000075
+            var ids = ((LongSharesRepository)LongSharesRepository).GetUnsettledExerciseIds(companyId, equityHolderId);
+        }
     }
 }

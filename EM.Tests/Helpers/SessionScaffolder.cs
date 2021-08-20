@@ -32,8 +32,18 @@ namespace EM.Tests.Helpers
         private readonly ILogger<AccountController> _logger;
         private readonly TokenGenerator _generator;
 
-        public SessionScaffolder(IOracleContext oracleContext, IUserRepository userRepo, ICompanyRepository companyRepo, ILegacyRepository legacyRepo, IPathProvider pathProvider, TokenGenerator generator, ISiteRepository siteRepo, ISchemaPropertiesRepository schemaPropertiesRepository,
-            IFeatureService featureService, IFeatureRepository featureRepository ,ILogger<AccountController> logger)
+        public SessionScaffolder(
+            IOracleContext oracleContext,
+            IUserRepository userRepo,
+            ICompanyRepository companyRepo,
+            ILegacyRepository legacyRepo,
+            IPathProvider pathProvider,
+            TokenGenerator generator,
+            ISiteRepository siteRepo,
+            ISchemaPropertiesRepository schemaPropertiesRepository,
+            IFeatureService featureService,
+            IFeatureRepository featureRepository,
+            ILogger<AccountController> logger)
         {
             _oracleContext = oracleContext;
             _userRepo = userRepo;
@@ -54,7 +64,18 @@ namespace EM.Tests.Helpers
             _companyRepo = new CompanyRepository(_oracleContext, new BrokerRepository(_oracleContext), new SchemaPropertiesRepository(_oracleContext), new FeatureRepository(_oracleContext));
             _legacyRepo = new LegacyRepository(_oracleContext);
             _pathProvider = new TestPathProvider("");
-            _userRepo = new UserRepository(_oracleContext, _companyRepo, new EquityHolderRepository(_oracleContext, new EquityHolderValidationRepository(_oracleContext), new BrokerRepository(_oracleContext), new FeatureRepository(_oracleContext), new LongSharesQueryFactory(_oracleContext, new LongSharesEnumTranslator())), _legacyRepo, new WorkflowRepository(_oracleContext));
+            _userRepo = new UserRepository(
+                _oracleContext,
+                _companyRepo,
+                new EquityHolderRepository(
+                    _oracleContext, 
+                    new EquityHolderValidationRepository(_oracleContext),
+                    new BrokerRepository(_oracleContext),
+                    new FeatureRepository(_oracleContext),
+                    new UserManagementRepository(_oracleContext), 
+                    new LongSharesQueryFactory(_oracleContext, new LongSharesEnumTranslator())),
+                _legacyRepo,
+                new WorkflowRepository(_oracleContext));
         }
 
         public string Setup(int roleId, int companyId)

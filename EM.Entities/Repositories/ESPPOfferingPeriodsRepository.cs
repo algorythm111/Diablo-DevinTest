@@ -3863,7 +3863,7 @@ namespace EM.Entities.Repositories
                     PurchaseShareLimit = x.PURCHASESHARELIMIT,
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
-                    ResetDate = x.RESETDATE
+                    ResetDate = x.RESETDATE                    
                 });
             foreach (var entity in entities)
             {
@@ -3879,12 +3879,14 @@ namespace EM.Entities.Repositories
                 purchasePeriod.FMVAtBeginning = entity.FMVAtBeginning;
                 purchasePeriod.FairMarketValueAtGrant = entity.FMVAtGrant;
                 purchasePeriod.SharesPurchased = entity.SharesPurchased;
-                purchasePeriod.PurchaseTotal = entity.SharesPurchased * entity.PurchasePrice;
+                //purchasePeriod.PurchaseTotal = entity.PurchaseTotal; // entity.SharesPurchased * entity.PurchasePrice;
                 purchasePeriod.PurchasePrice = entity.PurchasePrice;
                 purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE");
 
-
-
+                purchasePeriod.PurchaseTotal = 0;
+                var PurchasesTotal  = context.Database.SqlQuery<decimal?>("select sum(transactionamountus) from espp_employee_transaction where transactiontypecode = 'PURCHASE' and purchaseperiodid = " + entity.Id.ToInt()).FirstOrDefault();
+                if (PurchasesTotal != 0)
+                    purchasePeriod.PurchaseTotal = PurchasesTotal;
                 purchasePeriod.ResetDate = entity.ResetDate;
                 if (entity.ResetDate != null)
                 {

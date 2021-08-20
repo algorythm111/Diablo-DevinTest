@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Awards
         public int FinalPerformanceFactor { get; set; }
         public int CancelledShares { get; set; }
         public int IncrementalShares { get; set; }
-        public int TotalShares => EventTargetShares + IncrementalShares - CancelledShares;
-        public bool DeleteFlag { get; set; }        
+        public int TotalShares => EventTargetShares + IncrementalShares - CancelledShares; 
+        public bool DeleteFlag { get; set; }
     }
 }
