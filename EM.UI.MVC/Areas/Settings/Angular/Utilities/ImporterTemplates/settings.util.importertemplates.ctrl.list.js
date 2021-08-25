@@ -383,6 +383,13 @@
                     "Used to load tax items to be used in the taxation of items such as option exercises and restricted award lapses"
             },
             {
+                type: "Accounting",
+                templateName: "Tax Entity Rates",
+                fileName: "taxentityrates.txt",
+                abstract:
+                    "Used to add tax entities and to add or update tax entity rates"
+            },
+            {
                 type: "Other",
                 templateName: "Participant Financial Account Info",
                 fileName: "partsfinac.txt",
@@ -439,7 +446,7 @@
 
             vm.esppdata = _.filter(vm.data,
                 function (item) {
-                    return item.type.toLowerCase() === "espp" || item.type.toLowerCase() === "participant";
+                    return item.type.toLowerCase() === "espp" || item.type.toLowerCase() === "participant" || item.type.toLowerCase() === "accounting";
                 });
             vm.gridOptions.data = vm.esppdata;
         }
