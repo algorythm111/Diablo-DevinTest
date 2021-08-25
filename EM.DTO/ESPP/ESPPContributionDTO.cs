@@ -15,5 +15,6 @@ namespace EM.DTO.ESPP
         public string DisplayName { get; set; }
         public string EquityHolderCode { get; set; }
         public string PayrollSiteId { get; set; }
+        public DateTime? LastModifiedDate { get; set; }
     }
 }

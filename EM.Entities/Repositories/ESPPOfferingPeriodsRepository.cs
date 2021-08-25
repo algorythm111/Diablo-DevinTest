@@ -652,11 +652,12 @@ namespace EM.Entities.Repositories
                     {
                         enrollment.EligibilityId = eliglist[0].Id;
                         var result = MakeEquityholderFromEligbilityId(enrollment, election, companyId, userId, sessionId, conn);
-                        if(result.Successful && result.CreatedIds.Count == 0)
+                        if (result.Successful && result.CreatedIds.Count == 0)
                             result.CreatedIds.Add(newEnrollmentId);
                         return result;
                     }
-                    else {
+                    else
+                    {
 
                         var errResult = new SaveResult();
                         errResult.Errors.Add("There was an error creating enrollment - No Eligibility exists");
@@ -783,11 +784,11 @@ namespace EM.Entities.Repositories
             //for midcycle changes,  there will be no enrollment period id,  so passing null.  midcycle election will be tied to purchase period id
             if (election.PurchasePeriodId == 0)
             {
-                enrollmentPeriodIdParam.Value = election.EnrollmentPeriodId == 0 ? (object)DBNull.Value : election.EnrollmentPeriodId ;
+                enrollmentPeriodIdParam.Value = election.EnrollmentPeriodId == 0 ? (object)DBNull.Value : election.EnrollmentPeriodId;
             }
             else
             {
-                enrollmentPeriodIdParam.Value = DBNull.Value ;
+                enrollmentPeriodIdParam.Value = DBNull.Value;
             }
 
 
@@ -986,7 +987,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                if(result.Errors.Count == 0 && election.CorrelationId.HasValue)
+                if (result.Errors.Count == 0 && election.CorrelationId.HasValue)
                 {
                     var cmd2 = "SELECT EnrollmentId FROM espp_employee_enrollment WHERE CorrelationId = :CorrelationId";
                     using (var command = new OracleCommand(cmd2, conn))
@@ -1110,9 +1111,9 @@ namespace EM.Entities.Repositories
                             cmd.Parameters.AddRange(parameters);
                             cmd.ExecuteNonQuery();
 
-                            if (((OracleClob) p2.Value)?.Value != null)
+                            if (((OracleClob)p2.Value)?.Value != null)
                             {
-                                if(!((OracleClob)p2.Value).Value.Equals("success")) result.Warnings.Add(((OracleClob)p2.Value).Value);
+                                if (!((OracleClob)p2.Value).Value.Equals("success")) result.Warnings.Add(((OracleClob)p2.Value).Value);
                             }
                             result.RecordsChanged = (p3.Value ?? 0).ToInt();
 
@@ -1186,7 +1187,7 @@ namespace EM.Entities.Repositories
             //    }
             //}
             var withdrawsetting = context.Database.SqlQuery<int>("select CEASE_PARTICIPATE_SEL_GROUP  FROM ESPP_OFFERING_PERIOD   where OFFERINGPERIODID = " + offeringPeriodId).FirstOrDefault();
-            if (election.RefundContribution || (withdrawsetting ==4 && election.EsppContributionStatus == ESPPElectionStatus.WithdrawFromOfferingPeriod))
+            if (election.RefundContribution || (withdrawsetting == 4 && election.EsppContributionStatus == ESPPElectionStatus.WithdrawFromOfferingPeriod))
             {
                 try
                 {
@@ -1198,11 +1199,11 @@ namespace EM.Entities.Repositories
                     var refundTaxnId = results["RefundTaxnId"];
                     election.RefundTransactionId = refundTaxnId.ToInt();
 
-                    if (refundAmount> 0)
+                    if (refundAmount > 0)
                     {
                         election.ElectionAmount = refundAmount;
                     }
-                    if((refundAmount>0 ) &&  (withdrawsetting == 4))
+                    if ((refundAmount > 0) && (withdrawsetting == 4))
                         election.RefundContribution = true;
 
 
@@ -1228,7 +1229,7 @@ namespace EM.Entities.Repositories
                     refundTaxnId = results["RefundTaxnId"];
                     election.RefundTransactionId = refundTaxnId.ToInt();
 
-                    if (refundAmount >0 )
+                    if (refundAmount > 0)
                     {
                         election.ElectionAmount = refundAmount;
                     }
@@ -1271,7 +1272,7 @@ namespace EM.Entities.Repositories
             var refundTransactionIdOutputParam = new OracleParameter("outrefundtxnid", OracleDbType.Int32, ParameterDirection.Output);
             var trialResultOutputParam = new OracleParameter("outtrialresults", OracleDbType.Clob, ParameterDirection.Output);
             var createOkParam = new OracleParameter("outcreatedok", OracleDbType.Int32, ParameterDirection.Output);
-            var refundAmountParam = new OracleParameter("inrefundamt", election.ElectionAmount );
+            var refundAmountParam = new OracleParameter("inrefundamt", election.ElectionAmount);
 
             var parameters = new object[]
             {
@@ -1701,8 +1702,8 @@ namespace EM.Entities.Repositories
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME
-                    ,
+                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    LastModifiedDate = x.LASTMODDATETIME,
                     PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
 
                 }).Sort(GetSort(sortColumn), sortDescending);
@@ -1722,7 +1723,7 @@ namespace EM.Entities.Repositories
                 contribution.DisplayName = !String.IsNullOrEmpty(entity.OwnerName) ? entity.OwnerName : entity.LastName + "," + entity.FirstName;
                 contribution.EquityHolderCode = entity.EquityHolderCode;
                 contribution.PayrollSiteId = entity.PayrollSiteId;
-
+                contribution.LastModifiedDate = entity.LastModifiedDate;
 
                 contributions.Add(contribution);
             }
@@ -1794,7 +1795,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        
+
         [Trace]
         private string GetSortforPurchases(string sortCol)
         {
@@ -1922,7 +1923,7 @@ namespace EM.Entities.Repositories
             }
             return purchases;
         }
-        
+
         [Transaction]
         public List<ESPPPurchase> GetPurchasePeriodMasterPurchases(int companyId)
         {
@@ -2202,7 +2203,7 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
-                            break;       
+                            break;
                         case "payrollLocation":
                             filterGraph.Filters.Add(new ReportFilter
                             {
@@ -2337,7 +2338,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var selectedPurchase = 0;
-            
+
             using (var conn = context.Database.Connection)
             {
                 conn.Open();
@@ -2383,7 +2384,7 @@ namespace EM.Entities.Repositories
                                     }
                                 }
                             }
-                            
+
                             if (purchasePrice == null || purchasePrice == 0)
                             {
                                 purchasePrice = 0;
@@ -2412,7 +2413,7 @@ namespace EM.Entities.Repositories
                             var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
                             p13.Size = 1000;
 
-                            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,p12,p13 };
+                            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
                             var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
                                        inshareprice => :inshareprice,
                                        inofferingperiodid => :inofferingperiodid,
@@ -2717,7 +2718,7 @@ namespace EM.Entities.Repositories
         {
             context.Database.Truncate("ESPP_XML_PARAMS");
         }
-        
+
         [Trace]
         private void InsertEsppXmlParams(int eqhId)
         {
@@ -2799,7 +2800,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        
+
         [Transaction]
         public Tuple<int, List<ESPPActivationResult>> PreviewActivationResult(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, int userId, int pageSize, int page, List<EquityHolder> equityholders = null)
         {
@@ -2900,7 +2901,7 @@ namespace EM.Entities.Repositories
 
             return tuple;
         }
-        
+
         [Transaction]
         public Tuple<int, List<ESPPActivationRefund>> PreviewActivationRefund(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, int userId, int pageSize, int page, List<EquityHolder> equityholders = null)
         {
@@ -3084,7 +3085,7 @@ namespace EM.Entities.Repositories
                 context.Database.ExecuteSqlCommand(sql, parameters);
                 if (p2.Value.ToString().Length > 0 && p2.Value.ToString() != "null")
                 {
-                    result.Warnings.Add(p2.Value.ToString());                    
+                    result.Warnings.Add(p2.Value.ToString());
                 }
             }
             catch (Exception ex)
@@ -3149,9 +3150,9 @@ namespace EM.Entities.Repositories
                                 }
                             }
 
-                            
+
                             sql = @"pkg_espp_offeringPeriods.sp_del_purchaseTransactions";
-                            
+
                             p0 = new OracleParameter { ParameterName = "inPurchaseTransactionIds", Value = tempClob, OracleDbType = OracleDbType.Clob };
                             var p1 = new OracleParameter("inUserId", userId);
                             var p2 = new OracleParameter
@@ -3167,7 +3168,7 @@ namespace EM.Entities.Repositories
                                 Direction = ParameterDirection.Output
                             };
 
-                            var parameters = new object[] {p0, p1, p2, p3 };
+                            var parameters = new object[] { p0, p1, p2, p3 };
                             cmd.CommandText = sql;
                             cmd.CommandType = CommandType.StoredProcedure;
                             cmd.Parameters.Clear();
@@ -3338,7 +3339,7 @@ namespace EM.Entities.Repositories
 
             return returnstr;
         }
-        
+
         [Transaction]
         public ISaveResult DeleteAllContributions(int purchasePeriodId)
         {
@@ -3349,7 +3350,7 @@ namespace EM.Entities.Repositories
             {
                 var PPIDParam = new OracleParameter("in_PPID", OracleDbType.Int32);
                 PPIDParam.Value = purchasePeriodId;
-                var parameters = new object[] {PPIDParam};
+                var parameters = new object[] { PPIDParam };
                 try
                 {
                     context.Database.ExecuteSqlCommand("BEGIN pkg_espp_purchaseperiod.sp_delete_contributions(" +
@@ -3372,7 +3373,7 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-        
+
         [Trace]
         private ISaveResult DeleteEntirePurchase_old(int companyId, int purchasePeriodId)
         {
@@ -3529,7 +3530,8 @@ namespace EM.Entities.Repositories
                 ActivePurchasePeriod = x.ESPP_PURCHASE_PERIOD.Any(y => y.PERIODBEGINDATE <= currentDate && y.PERIODENDDATE >= currentDate),
                 PlanName = x.ESPP_PLAN.ESPPPLANNAME,
                 PlanId = x.ESPP_PLAN.ESPPPLANID
-                , ResetDate = x.RESETDATE
+                ,
+                ResetDate = x.RESETDATE
 
             });
             var translator = new ESPPEnumTranslator();
@@ -3596,7 +3598,7 @@ namespace EM.Entities.Repositories
                 UserCode1 = x.USERCODE1,
                 UserCode2 = x.USERCODE2,
                 OfferingDuration = x.OFFERINGDURATION,
-                OfferingUnits=x.OFFERINGUNITS,
+                OfferingUnits = x.OFFERINGUNITS,
                 PurchasePeriodDuration = x.PURCHASEDURATION,
                 OfferingShareLimit = x.OFFERINGSHARELIMIT,
                 PurchaseShareLimit = x.PURCHASESHARELIMIT,
@@ -3638,7 +3640,8 @@ namespace EM.Entities.Repositories
                 ResetDate = x.RESETDATE,
                 RollforwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS,
+                ,
+                allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS,
                 ESPPSaleRestrictionEnabled = x.ESPP_SALE_RESTRICTION_ENABLED,
                 ESPPSaleRestrictionTerminationEnabled = x.ESPP_RESTRICTION_TERM_ENABLED,
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
@@ -3782,10 +3785,10 @@ namespace EM.Entities.Repositories
                 {
                     offeringPeriod.Status = ESPPOfferingPeriodStatus.Ended;
                 }
-                var enrollmentscount = context.ESPP_EMPLOYEE_ENROLLMENTS.Where(x => x.ROLLFWDTOOP == entity.Id ).Count();
-                var OpenEnrollmentCount = context.ESPP_EMPLOYEE_ENROLLMENTS.Where(x => x.OFFERINGPERIODID == entity.Id && x.SYSENTRYSOURCE =="OE").Count();
+                var enrollmentscount = context.ESPP_EMPLOYEE_ENROLLMENTS.Where(x => x.ROLLFWDTOOP == entity.Id).Count();
+                var OpenEnrollmentCount = context.ESPP_EMPLOYEE_ENROLLMENTS.Where(x => x.OFFERINGPERIODID == entity.Id && x.SYSENTRYSOURCE == "OE").Count();
                 var balcredicount = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x => x.TRANSACTIONTYPECODE == "BALCREDIT" && x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID == entity.Id).Count();
-                if (enrollmentscount >0 || balcredicount>0 || OpenEnrollmentCount >0)
+                if (enrollmentscount > 0 || balcredicount > 0 || OpenEnrollmentCount > 0)
                 {
                     offeringPeriod.IsActivated = "Y";
                 }
@@ -3863,7 +3866,7 @@ namespace EM.Entities.Repositories
                     PurchaseShareLimit = x.PURCHASESHARELIMIT,
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
-                    ResetDate = x.RESETDATE                    
+                    ResetDate = x.RESETDATE
                 });
             foreach (var entity in entities)
             {
@@ -3884,7 +3887,7 @@ namespace EM.Entities.Repositories
                 purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE");
 
                 purchasePeriod.PurchaseTotal = 0;
-                var PurchasesTotal  = context.Database.SqlQuery<decimal?>("select sum(transactionamountus) from espp_employee_transaction where transactiontypecode = 'PURCHASE' and purchaseperiodid = " + entity.Id.ToInt()).FirstOrDefault();
+                var PurchasesTotal = context.Database.SqlQuery<decimal?>("select sum(transactionamountus) from espp_employee_transaction where transactiontypecode = 'PURCHASE' and purchaseperiodid = " + entity.Id.ToInt()).FirstOrDefault();
                 if (PurchasesTotal != 0)
                     purchasePeriod.PurchaseTotal = PurchasesTotal;
                 purchasePeriod.ResetDate = entity.ResetDate;
@@ -4000,7 +4003,7 @@ namespace EM.Entities.Repositories
         private ESPPEnrollmentPeriod QueryEnrollmentPeriodById(int companyId, int enrollmentPeriodId)
         {
             var predicate = PredicateBuilder.True<ESPP_ENROLLMENT_PERIOD>();
-            predicate = predicate.And(x => x.ENROLLMENTPERIODID == enrollmentPeriodId );
+            predicate = predicate.And(x => x.ENROLLMENTPERIODID == enrollmentPeriodId);
 
             ReadyState();
             var period = new ESPPEnrollmentPeriod();
@@ -4062,29 +4065,43 @@ namespace EM.Entities.Repositories
         {
             var elections = new List<ESPPElection>();
             var predicate = PredicateBuilder.True<ESPP_PAYROLL_ELECTION_HISTORY>();
-            predicate = predicate.And(x => x.ENROLLMENTID == enrollmentId );
+            predicate = predicate.And(x => x.ENROLLMENTID == enrollmentId);
 
             var entities = context.ESPP_PAYROLL_ELECTION_HISTORY.AsExpandable().Where(predicate).Select(
                 x => new
                 {
                     electionDate = x.ASOFDATE
-                    ,amount = x.ELECTIONAMT
-                    ,percentordollar = x.PERCENTORDOLLAR
-                    ,enrollmenttype = x.ENROLLMENTTYPE
-                    ,entrysource = x.SYSENTRYSOURCE
-                    ,suspend = x.SUSPEND
-                    ,withdraw = x.WITHDRAW
-                    ,refund = x.REFUND
-                    ,lastmoddatetime = x.LASTMODDATETIME
-                    ,rolloveramt = x.ROLLOVERAMT
-                    ,rolloverpercentordollar = x.ROLLOVERPERCENTORDOLLAR
-                    ,enrollmentPeriodId = x.ENROLLMENTPERIODID
-                    ,deleted = x.ISDELETED
-                    ,asOfDate = x.ASOFDATE
-                    ,refundTXNId = x.REFUNDTXNID
+                    ,
+                    amount = x.ELECTIONAMT
+                    ,
+                    percentordollar = x.PERCENTORDOLLAR
+                    ,
+                    enrollmenttype = x.ENROLLMENTTYPE
+                    ,
+                    entrysource = x.SYSENTRYSOURCE
+                    ,
+                    suspend = x.SUSPEND
+                    ,
+                    withdraw = x.WITHDRAW
+                    ,
+                    refund = x.REFUND
+                    ,
+                    lastmoddatetime = x.LASTMODDATETIME
+                    ,
+                    rolloveramt = x.ROLLOVERAMT
+                    ,
+                    rolloverpercentordollar = x.ROLLOVERPERCENTORDOLLAR
+                    ,
+                    enrollmentPeriodId = x.ENROLLMENTPERIODID
+                    ,
+                    deleted = x.ISDELETED
+                    ,
+                    asOfDate = x.ASOFDATE
+                    ,
+                    refundTXNId = x.REFUNDTXNID
                 }
 
-                ).OrderBy(x=> x.asOfDate).ThenBy(x=> x.lastmoddatetime);
+                ).OrderBy(x => x.asOfDate).ThenBy(x => x.lastmoddatetime);
             var translator = new ESPPEnumTranslator();
             var materialized = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
             foreach (var electionEntity in materialized)
@@ -4095,7 +4112,7 @@ namespace EM.Entities.Repositories
                 election.RolloverContributionMethod = translator.TranslateElectionContributionMethod(electionEntity.rolloverpercentordollar);
                 election.ElectionAmount = electionEntity.amount;
                 election.EnrollmentType = electionEntity.enrollmenttype;
-                election.ElectionContributionMethod =translator.TranslateElectionContributionMethod(electionEntity.percentordollar);
+                election.ElectionContributionMethod = translator.TranslateElectionContributionMethod(electionEntity.percentordollar);
                 election.ElectionTypes = GetElectionTypes(election.ElectionContributionMethod,
                         electionEntity.suspend == "Y", electionEntity.refund == "Y",
                         electionEntity.withdraw == "Y");
@@ -4136,18 +4153,18 @@ namespace EM.Entities.Repositories
 
             return elections;
         }
-        
+
         [Transaction]
         public int CountOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, Dictionary<string, List<string>> filters = null)
         {
             var elections = new List<ESPPElection>();
             var predicate = PredicateBuilder.True<ESPP_PAYROLL_ELECTION_HISTORY>();
-            predicate = predicate.And(x => x.ENROLLMENTID == enrollmentId  && x.SYSENTRYSOURCE != "OE");
+            predicate = predicate.And(x => x.ENROLLMENTID == enrollmentId && x.SYSENTRYSOURCE != "OE");
 
             var count = context.ESPP_PAYROLL_ELECTION_HISTORY.AsExpandable().Where(predicate).Count();
             return count;
         }
-        
+
         [Trace]
         private List<ESPPEnrollment> QueryOfferingPeriodEnrollments(int companyId, int offeringPeriodId, int? enrollmentId)
         {
@@ -4167,7 +4184,8 @@ namespace EM.Entities.Repositories
             }
 
             var initialElection = context.ESPP_PAYROLL_ELECTIONS.AsExpandable().Where(predicate1)
-                                 .Select(x => new {
+                                 .Select(x => new
+                                 {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
                                      asofdate = x.ASOFDATE
@@ -4202,7 +4220,7 @@ namespace EM.Entities.Repositories
                         sysentrysource = x.SYSENTRYSOURCE,
                         FractionRefund = x.FRACTIONREFUND,
                         OverlimitRefund = x.OVERLIMITREFUND,
-                        TermContribTreatment = x.TERMCONTRIBTREATMENT == null ? x.ESPP_OFFERING_PERIOD.TERM_CONTRIB_TREATMENT: x.TERMCONTRIBTREATMENT,
+                        TermContribTreatment = x.TERMCONTRIBTREATMENT == null ? x.ESPP_OFFERING_PERIOD.TERM_CONTRIB_TREATMENT : x.TERMCONTRIBTREATMENT,
                         withdrawsuspendoption = x.ESPP_OFFERING_PERIOD.CEASE_PARTICIPATE_SEL_GROUP,
                         withdrawdays = x.ESPP_OFFERING_PERIOD.SEL_GROUP4_WITHDRAW_DAYS,
                         DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
@@ -4253,7 +4271,7 @@ namespace EM.Entities.Repositories
                 else if (rolledFromCount > 1 && entity.rollforwardtonewoffering != "O")
                 {
                     var offeringEntity = context.ESPP_OFFERING_PERIODS.Where(
-                      y => y.COMPANYID == companyId && y.OFFERINGPERIODID == entity.rolledfrom ).Select(z => new
+                      y => y.COMPANYID == companyId && y.OFFERINGPERIODID == entity.rolledfrom).Select(z => new
                       {
                           OfferingBeginDate = z.OFFERINGBEGINDATE,
                           OfferingEndDate = z.OFFERINGENDDATE,
@@ -4261,7 +4279,7 @@ namespace EM.Entities.Repositories
                       }).FirstOrDefault();
                     if (offeringEntity != null)
                     {
-                        enrollment.RolledFrom ="Multiple OPs";
+                        enrollment.RolledFrom = "Multiple OPs";
                     }
                 }
                 if (entity.rolledto != null && entity.rollforwardtonewoffering != "O")
@@ -4350,7 +4368,8 @@ namespace EM.Entities.Repositories
                     var election = new ESPPElection();
                     var intialElectionCount = 0;
 
-                    if (electionEntity.ASOFDATE >= enrollmentPeriod.BeginDate && electionEntity.ASOFDATE <= enrollmentPeriod.EndDate){
+                    if (electionEntity.ASOFDATE >= enrollmentPeriod.BeginDate && electionEntity.ASOFDATE <= enrollmentPeriod.EndDate)
+                    {
                         intialElectionCount = context.Database.SqlQuery<int>("select count(*) from espp_payroll_election_history h where h.asofdate >= :enrollBeginDate and h.asofdate <= :enrollEndDate " +
                                            "and h.isdeleted = 'N' and h.enrollmentid = :enrollmentId", enrollmentPeriod.BeginDate, enrollmentPeriod.EndDate, entity.Id.ToInt()).FirstOrDefault();
 
@@ -4381,7 +4400,7 @@ namespace EM.Entities.Repositories
                     {
                         election.EsppContributionStatus = ESPPElectionStatus.None;
                     }
-                    if(electionEntity.REFUNDTXNID !=null)
+                    if (electionEntity.REFUNDTXNID != null)
                         election.RefundAmount = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x => x.EMPLOYEETRANSACTIONID == electionEntity.REFUNDTXNID).Max(y => y.TRANSACTIONAMOUNTUS);
                     election.ElectionSource = translator.TranslateElectionSource(electionEntity.SYSENTRYSOURCE);
                     election.EsppPlanId = enrollment.PlanId;
@@ -4394,7 +4413,7 @@ namespace EM.Entities.Repositories
                         election.PurchasePeriodId = context.ESPP_ENROLLMENT_PERIODS.Where(y => y.ENROLLMENTPERIODID == election.EnrollmentPeriodId).Select(y => y.PURCHASEPERIODID).FirstOrDefault().ToInt();
                         if (election.PurchasePeriodId != 0)
                         {
-                            election.PurchasePeriodNumber = context.ESPP_PURCHASE_PERIODS.Where(x=> x.PURCHASEPERIODID == election.PurchasePeriodId).Select(x => x.PURCHASEPERIODNUM).FirstOrDefault().ToString();
+                            election.PurchasePeriodNumber = context.ESPP_PURCHASE_PERIODS.Where(x => x.PURCHASEPERIODID == election.PurchasePeriodId).Select(x => x.PURCHASEPERIODNUM).FirstOrDefault().ToString();
                         }
 
                     }
@@ -5190,7 +5209,7 @@ namespace EM.Entities.Repositories
             entity.ANNUALSHARESLIMIT = offeringPeriod.PurchasesAndContributions.AnnualSharesLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.AnnualSharesLimit;
             entity.CALENDARFISCALYEAR = offeringPeriod.PurchasesAndContributions.CalendarFiscalYear == null ? null : offeringPeriod.PurchasesAndContributions.CalendarFiscalYear;
             entity.USEEASIFORELIGIBILITY = offeringPeriod.UseCertentForEligibility ? "Y" : "N";
-            entity.ALLOW_FRACTIONAL_PENNY_TRANS  = offeringPeriod.AllowFractionalPenny ? "Y" : "N";
+            entity.ALLOW_FRACTIONAL_PENNY_TRANS = offeringPeriod.AllowFractionalPenny ? "Y" : "N";
             entity.TOTALCASHCONTRIBUTIONLIMIT = offeringPeriod.PurchasesAndContributions.PurchaseTotalCashLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.PurchaseTotalCashLimit;
             entity.ROLL_FORWARD_TO_NEW_OFFERING = offeringPeriod.RollForwardEnrollments;
             entity.ESPPPLANID = offeringPeriod.Plan.Id;
@@ -5632,7 +5651,7 @@ namespace EM.Entities.Repositories
             }
             return elections;
         }
-        
+
         [Transaction]
         public List<EquityHolder> GetEnrollmentParticipantList(int companyId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
@@ -5654,7 +5673,7 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("inenrollmentperiodid", enrollmentPeriodId);
             var p4 = new OracleParameter("insearchterm", searchTerm);
             var p7 = new OracleParameter("or_cur", OracleDbType.RefCursor, ParameterDirection.Output);
-            var parameters = new object[] { p1, p2, p3, p4,p7 };
+            var parameters = new object[] { p1, p2, p3, p4, p7 };
             var sql = @"BEGIN 
                             pkg_espp_eligibility.sp_espp_get_participant_list(incompanyid => :incompanyid,
                                              inofferingperiodid => :inofferingperiodid,
@@ -5811,7 +5830,7 @@ namespace EM.Entities.Repositories
             var result = eqhlist.OrderBy(x => x.LastName);
             return result.ToList();
         }
-        
+
         [Transaction]
         public int CountEquityholderListForContribution(int companyId, int offeringPeriodId, int purchasePeriodId, string searchTerm)
         {
@@ -5830,7 +5849,7 @@ namespace EM.Entities.Repositories
             return count;
 
         }
-        
+
         [Transaction]
         public int GetActiveEnrollmentPeriod(int offeringPeriodId)
         {
@@ -5853,7 +5872,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(int companyId,  int pageSize, int page,
+        public Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
@@ -5865,7 +5884,7 @@ namespace EM.Entities.Repositories
                 BuildFilterPredicateForEnrollmentListSP(filters);
                 count = GetESPPEnrollmentListCountUsingProc(companyId);
                 var sort = ParseEnrollmentListSortColumn(sortColumn);
-                EnrollmentList = GetESPPEnrollmentListWithProc(companyId,  page, pageSize, sort, sortDescending, 0);
+                EnrollmentList = GetESPPEnrollmentListWithProc(companyId, page, pageSize, sort, sortDescending, 0);
             }
 
             var tuple = Tuple.Create(count, EnrollmentList);
@@ -5985,7 +6004,7 @@ namespace EM.Entities.Repositories
                                     r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = filters["opBeginDate"][0].ToDateTime().ToString("d") });
                                 if (filters["opBeginDate"][1] != null && filters["opBeginDate"][1] != "")
                                 {
-                                    if(filters["opBeginDate"][0] == null || filters["opBeginDate"][0] == "")
+                                    if (filters["opBeginDate"][0] == null || filters["opBeginDate"][0] == "")
                                         r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = "1/1/1900" });
                                     r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = filters["opBeginDate"][1].ToDateTime().ToString("d") });
                                 }
@@ -6075,7 +6094,7 @@ namespace EM.Entities.Repositories
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
                             });
-                            break;     
+                            break;
                         case "PAYROLLLOCATION":
                             filterGraph.Filters.Add(new ReportFilter
                             {
@@ -6172,7 +6191,7 @@ namespace EM.Entities.Repositories
                 default: return "NAME";
             }
         }
-        
+
         [Transaction]
         public string GetContinueWithPurchase(int purchasePeriodId)
         {
