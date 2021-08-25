@@ -4,6 +4,7 @@
       "Serilog",
       "Serilog.Sinks.File",
       "Serilog.Filters.Expressions",
+      "Serilog.Sinks.Elasticsearch",
       "Certent.EM.Logging.Abstractions",
       "Certent.EM.Logging.NewRelic",
       "Certent.EM.Logging.Oracle",
@@ -82,6 +83,28 @@
                 "period": "00:00:30",
                 "restrictedToMinimumLevel": "Error"
               }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "Elasticsearch",
+              "Args": {
+                "nodeUris": "http://logs.certent.com:9200",
+                "indexFormat": "logs.em.diablo",
+                "emitEventFailure": "WriteToSelfLog",
+                "autoRegisterTemplate": false,
+                "autoRegisterTemplateVersion": "ESv7",
+                "customFormatter": "Serilog.Formatting.Elasticsearch.ExceptionAsObjectJsonFormatter, Serilog.Formatting.Elasticsearch",
+                "restrictedToMinimumLevel": "Verbose"
+              }              
             }
           ]
         }
