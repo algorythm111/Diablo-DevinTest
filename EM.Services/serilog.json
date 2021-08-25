@@ -85,6 +85,28 @@
             }
           ]
         }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "Elasticsearch",
+              "Args": {
+                "nodeUris": "http://logs.certent.com:9200",
+                "indexFormat": "logs.em.diablo",
+                "emitEventFailure": "WriteToSelfLog",
+                "autoRegisterTemplate": false,
+                "autoRegisterTemplateVersion": "ESv7",
+                "customFormatter": "Serilog.Formatting.Elasticsearch.ExceptionAsObjectJsonFormatter, Serilog.Formatting.Elasticsearch",
+                "restrictedToMinimumLevel": "Verbose"
+              }
+            }
+          ]
+        }
       }
     ],
     "AppSettings": {
