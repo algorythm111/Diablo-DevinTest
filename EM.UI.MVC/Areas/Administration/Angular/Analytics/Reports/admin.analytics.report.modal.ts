@@ -3,6 +3,7 @@ namespace admin.analytics {
     class AdminAnalyticsReportModalController {
 
         errorMessage = "Seed Capital issuance(s) do not have a Conversion Price Per Share entered.";
+        private isInvestorBuyInDisabled: boolean = false;        
 
         public static readonly $inject = [
             'reportSvc',
@@ -118,7 +119,7 @@ namespace admin.analytics {
         }
 
         dropDownSelectChange(filterName, selectedValue) {
-            var isFieldValid = true;
+            var isFieldValid = true;            
             // TODO - need to process an issuance (SAFE or Convertible Debt) where there is no Conversion Price Per Share
             if (filterName === "INCLUDE SEED CAPITAL ISSUANCES") {
                 if (selectedValue.value === "SAFE" || selectedValue.value === "Convertible Debt") {
@@ -127,6 +128,27 @@ namespace admin.analytics {
                 this.$scope.launchReportForm.$valid = isFieldValid;
                 this.$scope.launchReportForm["INCLUDE SEED CAPITAL ISSUANCES"].$setValidity('custom-error', isFieldValid);
             }
+
+            if (filterName === "Include Profit Interest Units") {
+                if (selectedValue.value != "None") {
+                    this.isInvestorBuyInDisabled = false;
+                }
+                else {
+                    this.isInvestorBuyInDisabled = true;
+                }
+                
+            }
+        }
+
+        public isInvestorBuyInFieldDisabled(filter: any): boolean {
+            if (filter.filterCode === "ApplyInvestorBuyInValue") {
+                if (this.isInvestorBuyInDisabled)
+                {
+                    filter.selectedFilterItems = "";
+                }
+                return this.isInvestorBuyInDisabled;
+            }
+            return false;
         }
 
         showDisabledSelector(filterCode: string) {

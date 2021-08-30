@@ -47,15 +47,20 @@
 
                 <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'SearchAndAdd'">
                     <div class="form form-group">
-
                         <label class="control-label" for="{{::filter.filterName}}">{{::filter.filterName | uppercase}}</label>
                         <search-and-add item-list="filter.reportFilterItems" preselected-items="filter.selectedFilterItems" grid-header="{{::filter.gridHeader}}"
                                         input-id="{{::filter.filterName}}" input-name="{{::filter.filterName}}" modal-name="{{::filter.filterName}}"></search-and-add>
                     </div>
                 </div>
-
                 <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'Text'">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-if="filter.filterCode === 'ApplyInvestorBuyInValue'">
+                        <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
+                        <input type="text" formatted-numbers precision="6" value-type="price"
+                               class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
+                               element-modifier="inputValModifier" min="0" ng-min="0"
+                               ng-model="filter.selectedFilterItems" ng-disabled="ctrl.isInvestorBuyInFieldDisabled(filter)" />
+                    </div>
+                    <div class="form form-group" ng-if="filter.filterCode !== 'ApplyInvestorBuyInValue'">
                         <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
                         <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
                                element-modifier="inputValModifier" ng-model="filter.selectedFilterItems" />
@@ -117,10 +122,10 @@
                                 <option value="" disabled>-- Choose --</option>
                             </select>
                         </div>
-                </div>
+                    </div>
 
+                </div>
             </div>
-        </div>
     </treasure-overlay-spinner>
 </div>
 
