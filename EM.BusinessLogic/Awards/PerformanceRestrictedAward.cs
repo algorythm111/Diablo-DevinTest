@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.Awards
 
         public decimal ActualSharesEarned =>
             (from cycleSegment in (from cycleSegment in PerformanceCycleSegments
-                    group cycleSegment by new {cycleSegment.VestDate}
+                    group cycleSegment by new { cycleSegment.VestDate }
                     into grp
                     select new
                     {
@@ -54,18 +54,26 @@ namespace EM.BusinessLogic.Awards
                         BankedSharesForCycle = grp.Sum(a =>
                             a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
                                 ? 0
-                                : a.CycleSharesCancelled)),
+                                : 0)),
+                        //a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
+                        //    ? 0
+                        //    : a.CycleSharesCancelled)),
                         TargetSharesForCycle = grp.Sum(a => a.CycleTargetShares),
                         IncrementalShares = grp.Sum(a => a.CycleIncrementalShares)
                     })
                 where cycleSegment.BankedSharesForCycle > 0
-                join cancellation in CombinedCancellations on new {A = cycleSegment.VestDate} equals new
+                join cancellation in CombinedCancellations on new { A = cycleSegment.VestDate } equals new
                 {
-                    A = (DateTime?) cancellation.VestDate
+                    A = (DateTime?)cancellation.VestDate
                 } into cancelJoin
                 from c in cancelJoin.DefaultIfEmpty()
                 select new
                 {
+                    //ActulSharesEarned =
+                    //    Math.Max(
+                    //        (PerformanceAwardType == PerformanceAwardType.Multiplier
+                    //            ? cycleSegment.BankedSharesForCycle
+                    //            : cycleSegment.TargetSharesForCycle - c?.CancelledShares ?? 0) + cycleSegment.IncrementalShares, 0)
                     ActulSharesEarned =
                         Math.Max(
                             cycleSegment.BankedSharesForCycle, 0)
