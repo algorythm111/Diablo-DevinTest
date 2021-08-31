@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Transactions.Validation
     public class ExerciseSubmissionValidator : AbstractValidator<ExerciseSubmission>
     {
         // see the "code" in option_exercise_process.aspx.vb starting at line 611
-        public ExerciseSubmissionValidator(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo)
+        public ExerciseSubmissionValidator(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo, IAwardRepository awardRepository)
         {
             RuleFor(x => x.SharesToExercise).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SalePrice).GreaterThanOrEqualTo(0);
@@ -23,8 +23,8 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x.SharesToExercise).GreaterThan(0).When(x => x.ExerciseStatus == ExerciseStatus.Settled)
                 .WithMessage("An exercise of 0 shares cannot be saved in a settled status.");
             RuleFor(x => x).Must(x => GrantNotExpired(valRepo, x)).WithMessage("Exercise is not allowed because this grant expired prior to the Exercise Date.");
-            RuleFor(x => x).Must(x => ExercisableSharesNotExceeded(valRepo, x)).WithMessage("Exercisable shares exceeded");
-            RuleFor(x => x).Must(x => LimitPriceAboveGrantPrice(valRepo,x)).WithMessage("Limit Price less than Grant Price");
+            RuleFor(x => x).Must(x => ExercisableSharesNotExceeded(awardRepository, x)).WithMessage("Exercisable shares exceeded");
+            RuleFor(x => x).Must(x => LimitPriceAboveGrantPrice(valRepo, x)).WithMessage("Limit Price less than Grant Price");
             RuleFor(x => x).Must(x => IsValid10b51TradeFlag(eqHolderRepo, x)).WithMessage("Equity holder is not 10b5-1 eligible");
             RuleFor(x => x).Must(x => EquityHolderNotInBlackout(valRepo, x)).WithMessage("Currently in Black Out");
 
@@ -47,9 +47,9 @@ namespace EM.BusinessLogic.Transactions.Validation
         }
 
         [Trace]
-        private bool ExercisableSharesNotExceeded(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
+        private bool ExercisableSharesNotExceeded(IAwardRepository awardRepository, ExerciseSubmission exer)
         {
-            return valRepo.MaxSharesForExercise(exer.AwardId,exer.EquityHolderId,exer.CompanyId, exer.ExerciseDate ?? DateTime.Now.Date) >= exer.SharesToExercise;
+            return awardRepository.GetExerciseableShares(exer.AwardId, exer.ExerciseDate ?? DateTime.Now.Date) >= exer.SharesToExercise;
         }
 
         [Trace]
