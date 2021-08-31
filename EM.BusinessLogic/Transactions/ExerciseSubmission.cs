@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Transactions
         public int EquityHolderId { get; set; }
 
         // step 2
-        public bool IsSar{ get; set; }
+        public bool IsSar { get; set; }
         public int AwardId { get; set; }
 
         // step 3
@@ -64,7 +64,7 @@ namespace EM.BusinessLogic.Transactions
         /// <returns></returns>
         [Transaction]
         public ISaveResult CreateExercise(ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo,
-            ILongSharesRepository lsRepo, int companyId, int userId, int roleId)
+            IAwardRepository awardRepository, ILongSharesRepository lsRepo, int companyId, int userId, int roleId)
         {
             var errFac = new ResultErrorFactory();
             if (IsValid)
@@ -90,19 +90,19 @@ namespace EM.BusinessLogic.Transactions
             }
 
             CompanyId = companyId;
-            var result = Validate(valRepo, eqHolderRepo);
+            var result = Validate(valRepo, eqHolderRepo, awardRepository);
             if (result.IsValid)
             {
-                var saveResult = CreateExercise(repo, valRepo, eqHolderRepo, lsRepo, companyId, userId, roleId);
+                var saveResult = CreateExercise(repo, valRepo, eqHolderRepo, awardRepository, lsRepo, companyId, userId, roleId);
                 return saveResult;
             }
             return errFac.GetErrorResult(result);
         }
 
         [Transaction]
-        public ValidationResult Validate(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo)
+        public ValidationResult Validate(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo, IAwardRepository awardRepository)
         {
-            var validator = new ExerciseSubmissionValidator(valRepo, eqHolderRepo);
+            var validator = new ExerciseSubmissionValidator(valRepo, eqHolderRepo, awardRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

@@ -28,7 +28,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         public void BasicCreateExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
-            var exerGen = new ExerciseSubmissionGenerator(); 
+            var exerGen = new ExerciseSubmissionGenerator();
 
             var uid = "#exerdummy#";
             int companyId = 106371; // ABCC
@@ -42,10 +42,10 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             int exerciseId = 0;
             try
             {
-                var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId); 
+                var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
                 Assert.Equal(true, awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
-                
+
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
@@ -55,7 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             finally
             {
                 awardDataGenerator.CleanupCreatedAwards(companyId, equityHolderId, uid, Database);
-                exerGen.CleanupCreatedExercise(exerciseId,Database);
+                exerGen.CleanupCreatedExercise(exerciseId, Database);
             }
 
         }
@@ -87,7 +87,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
                 Assert.False(result.Successful);
-                Assert.True(result.Errors.Any(x=>x=="The Exercise Date is null.  This is not allowed."));
+                Assert.True(result.Errors.Any(x => x == "The Exercise Date is null.  This is not allowed."));
 
             }
             finally
@@ -132,7 +132,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
 
 
-            
+
         }
 
         [Fact(Skip = "Ignore")]
@@ -162,7 +162,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
                 Assert.False(result.Successful);
-                Assert.True(result.Errors.Any(x=>x=="If Share Election is Sell All, Grant Price Payment Methods must be from Sale Proceeds."));
+                Assert.True(result.Errors.Any(x => x == "If Share Election is Sell All, Grant Price Payment Methods must be from Sale Proceeds."));
 
             }
             finally
@@ -288,7 +288,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 sub.AwardPaymentMethod = AwardPaymentMethod.StockSwap;
                 sub.TaxPaymentMethod = TaxPaymentMethod.StockSwap;
                 sub.ShareElectionMethod = ShareElectionMethod.HoldAll;
-                sub.StockSwapMethod = StockSwapMethod.Attestation;                
+                sub.StockSwapMethod = StockSwapMethod.Attestation;
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
                 Assert.True(result.Successful);
@@ -326,7 +326,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 ElectionDateFor83b = null,
                 EquityHolderId = 3737028,
                 ExerciseStatus = "modeled",
-                ExerciseDate = new DateTime(2016,12,2),
+                ExerciseDate = new DateTime(2016, 12, 2),
                 FMVforExerciseDate = 99m,
                 FMVforSharePayment = 0m,
                 Id = 0,
@@ -346,7 +346,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository,TransactionValidationRepository,EquityHolderRepository,LongSharesRepository,companyId, userId,roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -380,7 +380,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 CompanyId = 0,
                 ElectionDateFor83b = null,
                 EquityHolderId = 3737028,
-                ExerciseDate = new DateTime(2016,12,2),
+                ExerciseDate = new DateTime(2016, 12, 2),
                 ExerciseStatus = "modeled",
                 FMVforExerciseDate = 6m,
                 FMVforSharePayment = 7m,
@@ -402,7 +402,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -458,7 +458,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -514,7 +514,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -550,7 +550,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 CompanyId = 0,
                 ElectionDateFor83b = null,
                 EquityHolderId = 3737034,
-                ExerciseDate = new DateTime(2016,12,19),
+                ExerciseDate = new DateTime(2016, 12, 19),
                 ExerciseStatus = "modeled",
                 FMVforExerciseDate = 30m,
                 FMVforSharePayment = 0m,
@@ -573,7 +573,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -631,7 +631,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var sub = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = sub.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
@@ -655,7 +655,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             //int equityHolderId = 3737028; // emclego
             int userId = SessionScaffolder.GetUserId("ENGR");
             var roleId = 22; // soa
-               
+
             var bo = new ExerciseSubmission
             {
                 AdvisorId = 0,
@@ -666,7 +666,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 CompanyId = 153560,
                 ElectionDateFor83b = null,
                 EquityHolderId = 3738038,
-                ExerciseDate = new DateTime(2017,1,4),
+                ExerciseDate = new DateTime(2017, 1, 4),
                 ExerciseStatus = ExerciseStatus.Modeled,
                 FMVforExerciseDate = 12m,
                 FMVforSharePayment = 13m,
@@ -686,7 +686,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             int exerciseId = 0;
             try
             {
-                var result = bo.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, LongSharesRepository, companyId, userId, roleId);
+                var result = bo.CreateExercise(TransactionRepository, TransactionValidationRepository, EquityHolderRepository, AwardRepository, LongSharesRepository, companyId, userId, roleId);
                 Assert.True(result.Successful);
                 exerciseId = result.CreatedIds.First();
 
