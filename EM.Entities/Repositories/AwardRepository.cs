@@ -6918,6 +6918,7 @@ namespace EM.Entities.Repositories
                         MaxPerf = x.MAXPERFFACTOR,
                         ProcessedDate = x.DATEPROCESSED,
                         TargetShares = x.TARGETSHARESFORMETRIC,
+                        EventTargetShares = x.EVENTTARGETSHARES > 0 ? x.EVENTTARGETSHARES : x.TARGETSHARESFORMETRIC,
                         PercentGranted = x.EMS_PERF_SEGMENT_METRIC.PERCENTOFSHARESGRANTED,
                         PercentCycle = x.EMS_PERF_SEGMENT_METRIC.PERCENTOFCYCLESHARES,
                         TimeUnit = x.EMS_PERF_SEGMENT_METRIC.TIMEUNIT,
@@ -6944,6 +6945,7 @@ namespace EM.Entities.Repositories
                         a.DEUTargetShares,
                         a.DEUCancelled,
                         a.DEUIncremental,
+                        a.EventTargetShares
                     }).ToList();
 
                 var sampleEntitySharesDataAll =
@@ -6955,60 +6957,61 @@ namespace EM.Entities.Repositories
                         a.DEUTargetShares,
                         a.DEUCancelled,
                         a.DEUIncremental,
+                        a.EventTargetShares
                     }).ToList();
 
-                int manualCancelledShares = 0;
-                var targetSharesRemaining = 0;
+                //int manualCancelledShares = 0;
+                //var targetSharesRemaining = 0;
 
-                if (awardType == AwardType.PNQ)
-                {
-                    var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
-                                              where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
-                                              group cancel by cancel.GRANTID
-                        into grp
-                        select new
-                        {
-                            CancelledShares = grp.Sum(a => a.SHARESTRANSACTED ?? 0)
-                        }).FirstOrDefault();
+                //if (awardType == AwardType.PNQ)
+                //{
+                //    var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
+                //                              where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                //        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
+                //                              group cancel by cancel.GRANTID
+                //        into grp
+                //        select new
+                //        {
+                //            CancelledShares = grp.Sum(a => a.SHARESTRANSACTED ?? 0)
+                //        }).FirstOrDefault();
 
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null
-                        ? 0
-                        : (int)sumCancelledShares.CancelledShares;
+                //    manualCancelledShares = sumCancelledShares?.CancelledShares == null
+                //        ? 0
+                //        : (int)sumCancelledShares.CancelledShares;
 
-                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
-                        a.GRANTID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
-                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
-                } 
-                else
-                {
-                    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
-                        where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
-                        group cancel by cancel.RSAWARDID into grp
-                        select new
-                        {
-                            CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
-                        }).FirstOrDefault();
+                //    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                //        a.GRANTID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                //    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                //} 
+                //else
+                //{
+                //    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                //        where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                //        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
+                //        group cancel by cancel.RSAWARDID into grp
+                //        select new
+                //        {
+                //            CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
+                //        }).FirstOrDefault();
 
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
+                //    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
 
-                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
-                        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
-                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
-                }
+                //    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                //        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                //    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                //}
 
-                var targetSharesCycle = sampleEntitySharesData.Sum(a => a.TargetShares);
+                var targetSharesCycle = sampleEntitySharesData.Sum(a => a.EventTargetShares);
 
                 var perfSeg = new PerformanceCycleSegment();
                 perfSeg.Id = sampleEntity.Id.ToInt();
                 perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
                     ? targetSharesCycle
-                      - (manualCancelledShares > targetSharesRemaining
-                          ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
-                              ? targetSharesCycle
-                              : manualCancelledShares - targetSharesRemaining)
-                          : 0)
+                      //- (manualCancelledShares > targetSharesRemaining
+                      //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
+                      //        ? targetSharesCycle
+                      //        : manualCancelledShares - targetSharesRemaining)
+                      //    : 0)
                      - sampleEntitySharesData.Sum(a => a.CancelledShares) + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
                 perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
@@ -8699,21 +8702,23 @@ namespace EM.Entities.Repositories
                                             BeginDate = (DateTime?)banking.CYCLEBEGINDATE,
                                             EndDate = (DateTime?)banking.CYCLEENDDATE,
                                             MetricName = banking.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                                            EventTargetShares = (int)banking.TARGETSHARESFORMETRIC, // - (c != null ? (int)c.CancelledShares : 0) + (int)banking.CANCELLEDSHARES,
+                                            TargetSharesForMetric = (int)banking.TARGETSHARESFORMETRIC, // - (c != null ? (int)c.CancelledShares : 0) + (int)banking.CANCELLEDSHARES,
+                                            EventTargetShares = banking.EVENTTARGETSHARES > 0 ? (int) banking.EVENTTARGETSHARES : (int)banking.TARGETSHARESFORMETRIC,
                                             FinalPerformanceFactor = (int)banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int)banking.CANCELLEDSHARES,
                                             IncrementalShares = (int)banking.INCREMENTALSHARES,
                                             DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
-                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null,
-                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
-                                                a.RSAWARDID == award.RSAWARDID
-                                                && a.VESTDATE == segments.VESTDATE
-                                                && (a.SYSENTRYDATE <= banking.DATEPROCESSED  || banking.DATEPROCESSED == null)
-                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED),
-                                            TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
-                                                a.RSAWARDID == award.RSAWARDID
-                                                && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
+                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null
+                                            ,
+                                            //ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                                            //    a.RSAWARDID == award.RSAWARDID
+                                            //    && a.VESTDATE == segments.VESTDATE
+                                            //    && (a.SYSENTRYDATE <= banking.DATEPROCESSED  || banking.DATEPROCESSED == null)
+                                            //    && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED),
+                                            //TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
+                                            //    a.RSAWARDID == award.RSAWARDID
+                                            //    && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
                                         };
 
             var bankingEvents = new List<ProcessedBankingEvent>();
@@ -8730,21 +8735,21 @@ namespace EM.Entities.Repositories
                 if (awardType == AwardType.CPSU) awardType = AwardType.CPSUB;
 
 
-                var ManualCancels = entity.ManualCancels == null ? 0 : (int) entity.ManualCancels;
-                var TargetSharesRemaining = entity.TargetSharesRemaining == null ? 0 : (int) entity.TargetSharesRemaining;
-                var ModifiedEventShares = 0;
+                //var ManualCancels = entity.ManualCancels == null ? 0 : (int) entity.ManualCancels;
+                //var TargetSharesRemaining = entity.TargetSharesRemaining == null ? 0 : (int) entity.TargetSharesRemaining;
+                //var ModifiedEventShares = 0;
 
-                if (ManualCancels > TargetSharesRemaining)
-                {
-                    if (entity.EventTargetShares <= (ManualCancels - TargetSharesRemaining))
-                    {
-                        ModifiedEventShares = entity.EventTargetShares;
-                    }
-                    else
-                    {
-                        ModifiedEventShares = ManualCancels - TargetSharesRemaining;
-                    }
-                }
+                //if (ManualCancels > TargetSharesRemaining)
+                //{
+                //    if (entity.EventTargetShares <= (ManualCancels - TargetSharesRemaining))
+                //    {
+                //        ModifiedEventShares = entity.EventTargetShares;
+                //    }
+                //    else
+                //    {
+                //        ModifiedEventShares = ManualCancels - TargetSharesRemaining;
+                //    }
+                //}
 
                 var bankingEvent = new ProcessedBankingEvent
                 {
@@ -8759,7 +8764,7 @@ namespace EM.Entities.Repositories
                     BeginDate = entity.BeginDate,
                     EndDate = entity.EndDate,
                     MetricName = entity.MetricName,
-                    EventTargetShares = entity.EventTargetShares - ModifiedEventShares,
+                    EventTargetShares = entity.EventTargetShares, //entity.EventTargetShares - ModifiedEventShares,
                     FinalPerformanceFactor = entity.FinalPerformanceFactor,
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
@@ -8825,21 +8830,22 @@ namespace EM.Entities.Repositories
                                              BeginDate = banking.CYCLEBEGINDATE,
                                              EndDate = banking.CYCLEENDDATE,
                                              MetricName = banking.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                                             EventTargetShares = (int)banking.TARGETSHARESFORMETRIC,
+                                             TargetSharesForMetric = (int)banking.TARGETSHARESFORMETRIC,
+                                             EventTargetShares = banking.EVENTTARGETSHARES > 0 ? (int)banking.EVENTTARGETSHARES : (int)banking.TARGETSHARESFORMETRIC,
                                              FinalPerformanceFactor = (int)banking.ACTUALPERFFACTOR,
                                              CancelledShares = (int)banking.CANCELLEDSHARES,
                                              IncrementalShares = (int)banking.INCREMENTALSHARES,
                                              DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
                                                           segments.DATEPERFORMANCEFACTORAPPLIED == null,
-                                             GrantNumberWithPrefixAndSuffix = OracleFunctions.F_BS__EMS_FMT_GRANT_NUMBER(grant.GRANTID),
-                                             ManualCancels = context.EMS_OPTION_CANCELLATIONS.Where(a =>
-                                                 a.GRANTID == grant.GRANTID
-                                                 && a.VESTDATE == segments.VESTDATE
-                                                 && (a.SYSENTRYDATE <= banking.DATEPROCESSED || banking.DATEPROCESSED == null)
-                                                 && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESTRANSACTED),
-                                             TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
-                                                 a.GRANTID == grant.GRANTID
-                                                 && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
+                                             GrantNumberWithPrefixAndSuffix = OracleFunctions.F_BS__EMS_FMT_GRANT_NUMBER(grant.GRANTID)
+                                             //,ManualCancels = context.EMS_OPTION_CANCELLATIONS.Where(a =>
+                                             //    a.GRANTID == grant.GRANTID
+                                             //    && a.VESTDATE == segments.VESTDATE
+                                             //    && (a.SYSENTRYDATE <= banking.DATEPROCESSED || banking.DATEPROCESSED == null)
+                                             //    && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESTRANSACTED),
+                                             //TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
+                                             //    a.GRANTID == grant.GRANTID
+                                             //    && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
                                          };
 
             var bankingEntitiesForOption = bankingCycleForOptions.ToList();
@@ -8847,21 +8853,21 @@ namespace EM.Entities.Repositories
             {
                 var awardType = awardTranslator.TranslateAwardType(entity.AwardType);
 
-                var ManualCancels = entity.ManualCancels == null ? 0 : (int)entity.ManualCancels;
-                var TargetSharesRemaining = entity.TargetSharesRemaining == null ? 0 : (int)entity.TargetSharesRemaining;
-                var ModifiedEventShares = 0;
+                //var ManualCancels = entity.ManualCancels == null ? 0 : (int)entity.ManualCancels;
+                //var TargetSharesRemaining = entity.TargetSharesRemaining == null ? 0 : (int)entity.TargetSharesRemaining;
+                //var ModifiedEventShares = 0;
 
-                if (ManualCancels > TargetSharesRemaining)
-                {
-                    if (entity.EventTargetShares <= (ManualCancels - TargetSharesRemaining))
-                    {
-                        ModifiedEventShares = entity.EventTargetShares;
-                    }
-                    else
-                    {
-                        ModifiedEventShares = ManualCancels - TargetSharesRemaining;
-                    }
-                }
+                //if (ManualCancels > TargetSharesRemaining)
+                //{
+                //    if (entity.EventTargetShares <= (ManualCancels - TargetSharesRemaining))
+                //    {
+                //        ModifiedEventShares = entity.EventTargetShares;
+                //    }
+                //    else
+                //    {
+                //        ModifiedEventShares = ManualCancels - TargetSharesRemaining;
+                //    }
+                //}
 
                 var bankingEvent = new ProcessedBankingEvent
                 {
@@ -8876,7 +8882,7 @@ namespace EM.Entities.Repositories
                     BeginDate = entity.BeginDate,
                     EndDate = entity.EndDate,
                     MetricName = entity.MetricName,
-                    EventTargetShares = entity.EventTargetShares - ModifiedEventShares,
+                    EventTargetShares = entity.EventTargetShares,
                     FinalPerformanceFactor = entity.FinalPerformanceFactor,
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
