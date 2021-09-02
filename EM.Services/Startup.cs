@@ -168,6 +168,9 @@ namespace EM.Services
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
                 GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+                GlobalJobFilters.Filters.Add(new LogJobAttribute());
+                // Disable concurrency to avoid race conditions
+                GlobalJobFilters.Filters.Add(new DisableConcurrentExecutionAttribute(timeoutInSeconds: 25 * 60));
                 var captureCultureFilter = GlobalJobFilters.Filters
                     .Where(x => x.Instance is CaptureCultureAttribute)
                     .Select(x => x.Instance)
