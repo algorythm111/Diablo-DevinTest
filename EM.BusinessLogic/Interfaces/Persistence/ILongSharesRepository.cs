@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.DTO.LongShares;
+using Hangfire;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -24,6 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds, bool IsBackgroundJob);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
+        [DisableConcurrentExecution(timeoutInSeconds: 25 * 60)]
         void CheckOrderAndUpdateSaleStatus();
         void LotSaleOrdersSplitDayAndCancelExpired();
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
