@@ -25,7 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds, bool IsBackgroundJob);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
-        [DisableConcurrentExecution(timeoutInSeconds: 5 * 60)]
         void CheckOrderAndUpdateSaleStatus();
         void LotSaleOrdersSplitDayAndCancelExpired();
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
