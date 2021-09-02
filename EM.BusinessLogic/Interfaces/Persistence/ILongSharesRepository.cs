@@ -6,7 +6,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.DTO.LongShares;
-using Hangfire;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
