@@ -142,8 +142,10 @@ namespace admin.analytics {
 
         public isInvestorBuyInFieldDisabled(filter: any): boolean {
             if (filter.filterCode === "ApplyInvestorBuyInValue") {
-                if (this.isInvestorBuyInDisabled)
-                {
+                if (this.isInvestorBuyInDisabled) {
+                    filter.selectedFilterItems = "";
+                }
+                else if (filter.selectedFilterItems == undefined) {
                     filter.selectedFilterItems = "";
                 }
                 return this.isInvestorBuyInDisabled;
