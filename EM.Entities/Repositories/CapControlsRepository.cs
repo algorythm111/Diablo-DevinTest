@@ -37,6 +37,7 @@ namespace EM.Entities.Repositories
             public DateTime exitDateForReport { get; set; }
             public char includePIUFilterValue { get; set; }
             public int scenarioIdForReport { get; set; }
+            public decimal? investorBuyInValuePerShare { get; set; }
         }
 
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
@@ -628,7 +629,7 @@ namespace EM.Entities.Repositories
 
         #region "Cap Analytics Reports"
         [Transaction]
-        public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate, string incProfitInterest)
+        public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate, string incProfitInterest, decimal? investorBuyInValue)
         {
             
             BreakPointsParams bpp = new BreakPointsParams();
@@ -639,6 +640,7 @@ namespace EM.Entities.Repositories
             reportScenarioDetail.exitDateForReport = exitDate;
             reportScenarioDetail.scenarioIdForReport = 0;
             reportScenarioDetail.includePIUFilterValue = string.IsNullOrEmpty(incProfitInterest) ? 'A' : Convert.ToChar(incProfitInterest);
+            reportScenarioDetail.investorBuyInValuePerShare = investorBuyInValue;
 
             BreakPointsData bpd = new BreakPointsData(bpp, true, false, this);
             List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
@@ -1070,7 +1072,8 @@ namespace EM.Entities.Repositories
                 filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id, filters.FirstOrDefault(item => item.FilterCode == "IncludeSeedCapitalIssuances" && item.ReportFilterItems.Count > 0)?.ReportFilterItems[0].Id, false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, 
                 DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value),
-                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id);
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest")?.ReportFilterItems[0].Id,
+                filters.FirstOrDefault(item => item.FilterCode == "ApplyInvestorBuyInValue")?.ReportFilterItems[0].Value.ToDecimal());
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
                 filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value == "true",
@@ -1519,20 +1522,44 @@ namespace EM.Entities.Repositories
             using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))           
             {
                 dataCon.Open();
-                string sql = @"BEGIN
-                                      delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'ExitDateForReport';
-                                      delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'PIUInclusionForReport';
-                                      delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'OutcomeScenarioId';
-                                      insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('ExitDateForReport', :exitDate);
-                                      insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('PIUInclusionForReport', :includePIU);
-                                      insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('OutcomeScenarioId', :outcomeScenarioId);
-                              end;";
+                string sql;
+                if (reportScenarioDetail.investorBuyInValuePerShare > 0)
+                {
+                    sql = @"BEGIN
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'ExitDateForReport';
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'PIUInclusionForReport';
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'InvestorBuyInValuePerShare';
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('ExitDateForReport', :exitDate);
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('PIUInclusionForReport', :includePIU);
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('InvestorBuyInValuePerShare', :investorBuyInValuePerShare);
+                        end;";
+                }
+                else
+                {
+                    sql = @"BEGIN
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'ExitDateForReport';
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'PIUInclusionForReport';
+                                delete from EMS_CAPCONTROLS_REPORT_PARAMS p where p.paramcode = 'OutcomeScenarioId';
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('ExitDateForReport', :exitDate);
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('PIUInclusionForReport', :includePIU);
+                                insert into EMS_CAPCONTROLS_REPORT_PARAMS(paramcode, paramvalue) values ('OutcomeScenarioId', :outcomeScenarioId);
+                        end;";
+                }
+                
 
                 using (var command2 = new OracleCommand(sql, dataCon))
                 {
                     command2.Parameters.Add("exitDate", OracleDbType.Date).Value = reportScenarioDetail.exitDateForReport;
                     command2.Parameters.Add("includePIU", OracleDbType.Char).Value = reportScenarioDetail.includePIUFilterValue;
-                    command2.Parameters.Add("outcomeScenarioId", OracleDbType.Char).Value = reportScenarioDetail.scenarioIdForReport;
+                    if (reportScenarioDetail.investorBuyInValuePerShare > 0)
+                    {
+                        command2.Parameters.Add("investorBuyInValuePerShare", OracleDbType.Decimal).Value = reportScenarioDetail.investorBuyInValuePerShare;
+                    }
+                    else
+                    {
+                        command2.Parameters.Add("outcomeScenarioId", OracleDbType.Char).Value = reportScenarioDetail.scenarioIdForReport;
+                    }
+                        
                     command2.BindByName = true;
                     command2.ExecuteNonQuery();
                 }

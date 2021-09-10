@@ -39,7 +39,12 @@
             },
             { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' }
 
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            {
+                field: "lastModifiedDate", displayName: "LAST MODIFIED DATE", visible: false, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'",
+                filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+            }
+           
         ];
 
         vm.rowOnClick = function (rowEntity) {
@@ -90,7 +95,7 @@
 
                     // hide participant ID if flag is set
                     if (!vm.eqhCodeVisible) {
-                        result.data.forEach(function (item) {
+                        result.data.forEach(function(item) {
                             item.equityHolderCodeActual = item.equityHolderCode;
                             item.equityHolderCode = vm.listpageSvc.EqhBuffer;
                         });

@@ -885,12 +885,14 @@ namespace EM.BusinessLogic.CapControls
 									ed.SeriesID = e.SeriesID;
 									ed.SeriesName = e.SeriesName;
 									ed.Available = e.Shares;
-									ed.Price = e.Price;
+									ed.Price = e.AwardType.Contains("PIU")? e.PIUGrantPrice : e.Price;
 									ed.ExPrevious = e.ExPrevious;
                                     ed.IsAPFApplied = e.IsAPFApplied;
 									if (e.VestTriggerMultiple > 1)
 									{
-										ed.VestMultiple = e.VestTriggerMultiple + "x (" + (e.Price / e.VestTriggerMultiple) + ") ";										
+										ed.VestMultiple = e.VestTriggerMultiple + "x (" + 
+														(e.AwardType.Contains("PIU") ? e.PIUGrantPrice / e.VestTriggerMultiple : e.Price / e.VestTriggerMultiple) 
+														+ ") ";										
 									}
 
 									bool incSum = false;
@@ -899,7 +901,7 @@ namespace EM.BusinessLogic.CapControls
 										incSum = true;										
 										ed.Proceeds = e.Shares * pps;
 										ed.ExCurrently = e.Shares;
-										ed.CostBasis = e.Shares * e.Price;
+										ed.CostBasis = e.Shares * (e.AwardType.Contains("PIU") ? e.PIUGrantPrice : e.Price);
 										ad.ExDetail.Add(ed);
 									}
 									else

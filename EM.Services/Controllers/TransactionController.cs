@@ -39,18 +39,20 @@ namespace EM.Services.Controllers
         private readonly IEventRepository _eventRepository;
         private readonly ILongSharesRepository _longsharesRepository;
         private readonly IEquityHolderRepository _eqHolderRepo;
+        private readonly IAwardRepository _awardRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
         public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository,
-            IEventRepository eventRepository, ILongSharesRepository longSharesRepository, IEquityHolderRepository equityHolderRepo)
+            IEventRepository eventRepository, ILongSharesRepository longSharesRepository, IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepository)
         {
             _transactionRepository = transactionRepository;
             _transValRepository = transValRepository;
             _eventRepository = eventRepository;
             _longsharesRepository = longSharesRepository;
             _eqHolderRepo = equityHolderRepo;
+            _awardRepository = awardRepository;
         }
 
         #region Exercise
@@ -123,7 +125,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitNewExercise(ExerciseSubmissionDTO exerciseSubmission)
         {
             var bo = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-            var result = bo.CreateExercise(_transactionRepository, _transValRepository, _eqHolderRepo,
+            var result = bo.CreateExercise(_transactionRepository, _transValRepository, _eqHolderRepo, _awardRepository,
                 _longsharesRepository, SessionVars.CompanyID, SessionVars.UserID,SessionVars.RoleID);
 
             if (!result.Successful)

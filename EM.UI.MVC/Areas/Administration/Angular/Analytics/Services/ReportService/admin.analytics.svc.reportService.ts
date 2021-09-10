@@ -101,6 +101,13 @@ namespace admin.analytics {
                         results[0].filters.push(includeProfitInterestUnits);
                     }
 
+                    // Move Show Ownership With Zero Proceeds to last
+                    const applyInvestorBuyInValueFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'ApplyInvestorBuyInValue');
+                    if (applyInvestorBuyInValueFilterIndex >= 0) {
+                        const applyInvestorBuyInValue = results[0].filters.splice(applyInvestorBuyInValueFilterIndex, 1)[0];
+                        results[0].filters.push(applyInvestorBuyInValue);
+                    }
+
                     //Move Include Seed Capital Issuances to the last
                     const includeSeedCapitalIssuances = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'IncludeSeedCapitalIssuances');
                     if (includeSeedCapitalIssuances >= 0) {
@@ -394,6 +401,7 @@ namespace admin.analytics {
             this.preCheckFilter('RadioList', 'UseEffectiveDateForCert');
             this.preCheckFilter('DropDown', 'IncProfitInterest');
             this.preCheckFilter('DropDown', 'IncludeSeedCapitalIssuances');
+            this.preCheckFilter('Text', 'ApplyInvestorBuyInValue');
         }
 
         private initFormFilterObj() {

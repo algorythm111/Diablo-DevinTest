@@ -57,6 +57,9 @@
                 if (!item.grantPrice && item.awardType !== "PIU") {
                     item.grantPrice = item.marketPriceAtAward;
                 }
+                if (!item.vestingTemplateName || item.vestingTemplateName === "") {
+                    item.vestingTemplateName = "--Custom--";
+                }
                 //item.systemEntryDate = new Date(item.systemEntryDate);
                 newData.push(item);
             });

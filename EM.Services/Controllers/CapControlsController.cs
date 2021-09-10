@@ -293,32 +293,7 @@ namespace EM.Services.Controllers
         #endregion
 
         #region "Cap Table Analytics Reports"
-        /// <summary>
-        /// Run Break Point Report
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("breakpointReport")]
-        [ResponseType(typeof(BreakpointReportDTO))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage BreakpointReport(DateTime exitDate)
-        {
-            try
-            {
-                var breakPoint = _capControlsRepository.GetBreakpointReport(SessionVars.CompanyID, exitDate, "A");
-
-                var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
-
-                var response = Request.CreateResponseMessage(dtos);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "There was an error returning Breakpoint data.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
-            }
-
-        }
+        
 
         /// <summary>
         /// Run Personal Outcome Report

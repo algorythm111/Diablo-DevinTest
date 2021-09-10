@@ -77,11 +77,11 @@
         }
 
         public breakPointAnalyzer() {
-            var uibModalInstance = this.openReportModal({
+            this.openReportModal({
                 data: () => ({
                     title: 'Break Point Analyzer',
                     reportCode: 'Break_Point_Analyzer',
-                    filterCodes: ['ReportDateRange', 'ReportType', 'IncProfitInterest'],
+                    filterCodes: ['ReportDateRange', 'ReportType', 'IncProfitInterest', 'ApplyInvestorBuyInValue'],
                     isInteractive: false
                 })
             });
