@@ -8206,7 +8206,7 @@ namespace EM.Entities.Repositories
                             optionInfoRow.Append(delimiter);
 
                             // skip rs columns, add delimiter 7 times
-                            optionInfoRow.Append(CellSkipper(delimiter, 7));
+                            optionInfoRow.Append(CellSkipper(delimiter, 8));
 
                             optionInfoRow.Append(optionRow["sharesexercised"]);
                             optionInfoRow.Append(CellSkipper(delimiter, 4));
@@ -8237,7 +8237,7 @@ namespace EM.Entities.Repositories
                                     exerciseInfoRow.Append(delimiter); // skip Shares Granted
                                     exerciseInfoRow.Append(dr["grantprice"]);
                                     exerciseInfoRow.Append(delimiter);
-                                    exerciseInfoRow.Append(CellSkipper(delimiter, 11)); // skip more
+                                    exerciseInfoRow.Append(CellSkipper(delimiter, 12)); // skip more
                                     exerciseInfoRow.Append(dr["exerciseshares"]);
                                     exerciseInfoRow.Append(delimiter);
                                     exerciseInfoRow.Append(dr["exercisecost"]);
