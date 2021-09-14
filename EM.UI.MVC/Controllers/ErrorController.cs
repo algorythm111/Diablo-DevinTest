@@ -16,6 +16,14 @@ namespace EM.UI.MVC.Controllers
         [AllowAnonymous]
         [HttpGet]
         [Transaction(Web = true)]
+        public ActionResult NotFound()
+        {
+            return View("NotFound");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult Unauthorized()
         {
             return View("Unauthorized");
