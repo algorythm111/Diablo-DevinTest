@@ -195,10 +195,16 @@
                   <div class="col-sm-4 col-md-3">
                     <div class="form-group">
                       <label class="control-label" for="sharesSold">SHARES</label>
-                      <input class="form-control input-sm" element-modifier="inputValModifier"
-                             id="sharesSold" min="1" name="sharesSold" ng-max="controller.maxSharesToSell"
+                      <input class="form-control input-sm" 
+                             element-modifier="inputValModifier"
+                             id="sharesSold" 
+                             name="sharesSold" 
+                             ng-min="controller.minSharesToSell" 
+                             min-err-type="greaterThanZero"
+                             ng-max="controller.maxSharesToSell"
                              ng-model="controller.transaction.sharesSold"
-                             required step="1" type="number" />
+                             required 
+                             type="number" />
                     </div>
                   </div>
                   <div class="col-sm-4 col-md-3">
