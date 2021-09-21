@@ -766,18 +766,18 @@ namespace EM.Entities.Repositories
             var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             var projector = GetTrxProjector();
-            var rs_lots = context.EMS_LONG_SHARES_LOTS
+            var rsLots = context.EMS_LONG_SHARES_LOTS
                 .Include(l => l.EMS_RS_TAXABLE_EVENT)
-                .Where(a => (a.EMS_RS_TAXABLE_EVENT.SHAREELECTION == null || !a.EMS_RS_TAXABLE_EVENT.SHAREELECTION.Equals(sellAllMethodValue)) && a.EXERCISEID == null);
+                .Where(a => (a.EMS_RS_TAXABLE_EVENT.SHAREELECTION == null || !a.EMS_RS_TAXABLE_EVENT.SHAREELECTION.Equals(sellAllMethodValue)) && a.EXERCISEID == null && a.RSTAXABLEEVENTID != null);
 
-            var option_lots = context.EMS_LONG_SHARES_LOTS
+            var optionLots = context.EMS_LONG_SHARES_LOTS
                  .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
-                 .Where(a => (a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION == null || !a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION.Equals(sellAllMethodValue)) && a.RSTAXABLEEVENTID == null);
+                 .Where(a => (a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION == null || !a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION.Equals(sellAllMethodValue)) && a.RSTAXABLEEVENTID == null && a.EXERCISEID != null);
 
-            var event_lots = context.EMS_LONG_SHARES_LOTS
+            var eventLots = context.EMS_LONG_SHARES_LOTS
                  .Where(a => a.RSTAXABLEEVENTID == null && a.EXERCISEID == null);
 
-            var lotData = rs_lots.Union(option_lots).Union(event_lots)
+            var lotData = rsLots.Union(optionLots).Union(eventLots)
             .AsNoTracking()
             .AsExpandable()
             .Where(l => l.EQUITYHOLDERID == equityHolderId && l.STATUS != null && l.STATUS.Trim().ToUpper() == activeStatus)
