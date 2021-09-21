@@ -763,28 +763,40 @@ namespace EM.Entities.Repositories
             // Check if caller, in this case partner role 564, has access to requested eqHolderId
             // to be handled in the follow up stories
             var activeStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active).Trim().ToUpper();
+            var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             var projector = GetTrxProjector();
-            var lotData = context.EMS_LONG_SHARES_LOTS
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(l => l.EQUITYHOLDERID == equityHolderId && l.STATUS != null && l.STATUS.Trim().ToUpper() == activeStatus)
-                .Select(x => new
+            var rsLots = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.EMS_RS_TAXABLE_EVENT)
+                .Where(a => (a.EMS_RS_TAXABLE_EVENT.SHAREELECTION == null || !a.EMS_RS_TAXABLE_EVENT.SHAREELECTION.Equals(sellAllMethodValue)) && a.EXERCISEID == null && a.RSTAXABLEEVENTID != null);
+
+            var optionLots = context.EMS_LONG_SHARES_LOTS
+                 .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
+                 .Where(a => (a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION == null || !a.BS__EMS_STOCK_OPTION_EXERCISE.SHAREELECTION.Equals(sellAllMethodValue)) && a.RSTAXABLEEVENTID == null && a.EXERCISEID != null);
+
+            var eventLots = context.EMS_LONG_SHARES_LOTS
+                 .Where(a => a.RSTAXABLEEVENTID == null && a.EXERCISEID == null);
+
+            var lotData = rsLots.Union(optionLots).Union(eventLots)
+            .AsNoTracking()
+            .AsExpandable()
+            .Where(l => l.EQUITYHOLDERID == equityHolderId && l.STATUS != null && l.STATUS.Trim().ToUpper() == activeStatus)
+            .Select(x => new
+            {
+                lot = new LongShare()
                 {
-                    lot = new LongShare()
-                    {
-                        LotId = (int)x.LOTID,
-                        AcquireDate = x.LOTDATE.Value,
-                        OriginalSharesAquired = (int)x.NUMBEROFSHARES,
-                        PurchasePrice = x.COSTBASIS.Value,
-                        ShareSource = x.ACQUISITIONSOURCE,
+                    LotId = (int)x.LOTID,
+                    AcquireDate = x.LOTDATE.Value,
+                    OriginalSharesAquired = (int)x.NUMBEROFSHARES,
+                    PurchasePrice = x.COSTBASIS.Value,
+                    ShareSource = x.ACQUISITIONSOURCE,
                         // calculated in memory
                         SharesSold = 0,
-                        SharesAvailable = 0,
-                    },
-                    trx = x.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
-                })
-                .ToList();
+                    SharesAvailable = 0,
+                },
+                trx = x.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
+            })
+            .ToList();
 
             foreach (var x in lotData)
             {
