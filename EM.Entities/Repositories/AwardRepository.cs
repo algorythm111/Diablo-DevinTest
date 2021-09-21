@@ -2365,25 +2365,23 @@ namespace EM.Entities.Repositories
         [Transaction]
         public PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash)
         {
-            if (performanceFactor == 100)
-                return new PerformanceFactorCash()
-                {
-                    CancelledCash = 0,
-                    IncrementalCash = 0,
-                    EarnedCash = targetCash
-                };
+            var p1 = new OracleParameter("InTargetCash", targetCash);
+            var p2 = new OracleParameter("InPerformanceFactor", performanceFactor);
+            var p3 = new OracleParameter("OutCancelledCash", OracleDbType.Double, ParameterDirection.Output);
+            var p4 = new OracleParameter("OutIncrementalCash", OracleDbType.Double, ParameterDirection.Output);
+            var p5 = new OracleParameter("OutEarnedCash", OracleDbType.Double, ParameterDirection.Output);
 
-            var cashAmount = Math.Round(targetCash * Math.Abs(performanceFactor - 100) * .01m, 2);
+            var parameters = new object[] { p1, p2, p3, p4, p5 };
 
-            var cancelledCash = performanceFactor < 100 ? cashAmount : 0;
-            var incrementalCash = performanceFactor > 100 ? cashAmount : 0;
-            var earnedCash = targetCash + incrementalCash - cancelledCash;
+            context.Database.ExecuteSqlCommand(
+                "BEGIN PKG_EMS_DEU.SP_Calc_DEU_CancIncrEarned(InTargetCash => :InTargetCash,InPerformanceFactor => :InPerformanceFactor,OutCancelledCash => :OutCancelledCash,OutIncrementalCash => :OutIncrementalCash,OutEarnedCash => :OutEarnedCash);END;",
+                parameters);
 
             return new PerformanceFactorCash()
             {
-                CancelledCash = cancelledCash,
-                IncrementalCash = incrementalCash,
-                EarnedCash = earnedCash
+                CancelledCash = p3.ToDecimal(),
+                IncrementalCash = p4.ToDecimal(),
+                EarnedCash = p5.ToDecimal()
             };
         }
 
