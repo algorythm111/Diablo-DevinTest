@@ -376,7 +376,7 @@ namespace EM.NCalc.Domain
                 case BinaryExpressionType.Times:
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " * " + expression.RightExpression;
+                        ExcelNativeFormulaResult = "(" + expression.LeftExpression + ")*(" + expression.RightExpression + ")";
                     }
                     else
                     {
