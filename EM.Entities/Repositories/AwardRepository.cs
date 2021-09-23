@@ -2367,9 +2367,9 @@ namespace EM.Entities.Repositories
         {
             var p1 = new OracleParameter("InTargetCash", targetCash);
             var p2 = new OracleParameter("InPerformanceFactor", performanceFactor);
-            var p3 = new OracleParameter("OutCancelledCash", OracleDbType.Double, ParameterDirection.Output);
-            var p4 = new OracleParameter("OutIncrementalCash", OracleDbType.Double, ParameterDirection.Output);
-            var p5 = new OracleParameter("OutEarnedCash", OracleDbType.Double, ParameterDirection.Output);
+            var p3 = new OracleParameter("OutCancelledCash", OracleDbType.Decimal, ParameterDirection.Output);
+            var p4 = new OracleParameter("OutIncrementalCash", OracleDbType.Decimal, ParameterDirection.Output);
+            var p5 = new OracleParameter("OutEarnedCash", OracleDbType.Decimal, ParameterDirection.Output);
 
             var parameters = new object[] { p1, p2, p3, p4, p5 };
 
@@ -2379,9 +2379,9 @@ namespace EM.Entities.Repositories
 
             return new PerformanceFactorCash()
             {
-                CancelledCash = p3.ToDecimal(),
-                IncrementalCash = p4.ToDecimal(),
-                EarnedCash = p5.ToDecimal()
+                CancelledCash = p3.Value.ToDecimal(),
+                IncrementalCash = p4.Value.ToDecimal(),
+                EarnedCash = p5.Value.ToDecimal()
             };
         }
 
