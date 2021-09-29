@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Awards
         public decimal SharesGranted { get; set; }
         public decimal GrantPrice { get; set; }
         public decimal ExercisableShares { get; set; }
+        public decimal SharesPendingToExercise { get; set; }
         public decimal ExercisedShares { get; set; }
         public decimal UnvestedShares => Math.Max(0,SharesGranted - CancelledShares - SharesVested.ToDecimal());
         public decimal VestedAndExercisedShares => PlanProvisionOverride.AllowEarlyExercise ? Math.Min(ExercisedShares, SharesVested ?? 0) : ExercisedShares;

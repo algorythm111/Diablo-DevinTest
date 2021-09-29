@@ -141,9 +141,14 @@
                                         <label for="">Shares Cancelled</label>
                                     </div>
                                 </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom text-nowrap">
+                                        <label for="">Shares Exercisable</label>
+                                    </div>
+                                </div>
                                 <div class="col-sm-2">
                                     <div class="form-group no-margin-bottom">
-                                        <label for="">Shares Exercisable</label>
+                                        <label for="">Pending Exercisable</label>
                                     </div>
                                 </div>
                             </div>
@@ -197,6 +202,11 @@
                                         <p>{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group align-right">
+                                        <p>{{grant.sharesPendingToExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="row" ng-if="ctrl.participant && ctrl.exercisingFromStorage">
@@ -246,6 +256,11 @@
                                 <div class="col-sm-1">
                                     <div class="form-group align-right">
                                         <p>{{ctrl.grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group align-right">
+                                        <p>{{ctrl.grant.sharesPendingToExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                             </div>

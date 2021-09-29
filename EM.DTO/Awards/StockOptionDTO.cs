@@ -11,6 +11,7 @@ namespace EM.DTO.Awards
         public decimal SharesGranted { get; set; }
         public decimal GrantPrice { get; set; }        
         public decimal ExercisableShares { get; set; }
+        public decimal SharesPendingToExercise { get; set; }
         public decimal UnvestedShares { get; set; }
         public decimal ExercisedShares { get; set; }
         public decimal VestedAndExercisedShares { get; set; }
