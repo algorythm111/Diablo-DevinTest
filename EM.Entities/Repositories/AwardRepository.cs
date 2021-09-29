@@ -8675,8 +8675,7 @@ namespace EM.Entities.Repositories
                 into grp
                                            select new
                                            {
-                                               RSAWARDID = grp.Key
-                                               ,
+                                               RSAWARDID = grp.Key,
                                                CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
                                            };
 
