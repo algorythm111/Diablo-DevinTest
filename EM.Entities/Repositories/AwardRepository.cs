@@ -4887,7 +4887,7 @@ namespace EM.Entities.Repositories
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
                 ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
-                SharesPendingToExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
+                SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
                     e => e.EXERCISEDATE > asOfDate
                          && context.EMS_ORDERS.Any(
                              o => o.EXERCISEID == e.EXERCISEID && o.STATUS != "C" && o.STATUS != "X"))
@@ -4993,7 +4993,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.ExercisableShares = entity.ExercisableShares ?? 0;
-                award.SharesPendingToExercise = entity.SharesPendingToExercise ?? 0;
+                award.SharesPendingExercise = entity.SharesPendingExercise ?? 0;
                 award.ExercisedShares = entity.ExercisedShares ?? 0;
                 award.SharesVested = entity.SharesVested ?? 0;
                 award.ExerciseExpirationDate = entity.ExerciseExpirationDate?.Date;
