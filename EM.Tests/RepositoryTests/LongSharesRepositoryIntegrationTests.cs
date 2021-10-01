@@ -109,7 +109,7 @@ namespace EM.Tests.RepositoryTests
             LongSharesBackgroundJobs.CompleteUnprocessedSoldLsTransactions();
         }
 
-        [Fact/*(Skip = "DevTest")*/]
+        [Fact(Skip = "DevTest")]
         [Trait("TestCategory", "DevTest")]
         public void GetUnsettledExerciseIds()
         {
@@ -122,7 +122,7 @@ namespace EM.Tests.RepositoryTests
             var ids = ((LongSharesRepository)LongSharesRepository).GetUnsettledExerciseIds(companyId, equityHolderId);
         }
 
-        [Fact/*(Skip = "DevTest")*/]
+        [Fact(Skip = "DevTest")]
         [Trait("TestCategory", "DevTest")]
         public void HasCashBalance()
         {
