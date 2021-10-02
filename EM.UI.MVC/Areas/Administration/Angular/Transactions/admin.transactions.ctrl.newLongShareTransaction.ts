@@ -53,6 +53,7 @@ interface IScope extends angular.IScope {
 
         public readonly lotTableName = "Long Share Lots";
         public readonly transaction: HistoricalLongShareTransaction;
+        public readonly minSharesToSell = Number.MIN_VALUE;
 
         public isLoadingLots: boolean;
         public isLoadingParticipantInfo: boolean;
