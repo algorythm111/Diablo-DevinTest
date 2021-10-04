@@ -790,8 +790,8 @@ namespace EM.Entities.Repositories
                     OriginalSharesAquired = (int)x.NUMBEROFSHARES,
                     PurchasePrice = x.COSTBASIS.Value,
                     ShareSource = x.ACQUISITIONSOURCE,
-                        // calculated in memory
-                        SharesSold = 0,
+                    // calculated in memory
+                    SharesSold = 0,
                     SharesAvailable = 0,
                 },
                 trx = x.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
@@ -2455,7 +2455,7 @@ namespace EM.Entities.Repositories
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
             var unsettledExerciseIds = GetUnsettledExerciseIds(companyId, equityHolderId);
-            var exIds = exerciseIds.Concat(unsettledExerciseIds).ToArray();
+            var exIds = exerciseIds.Concat(unsettledExerciseIds).Distinct().ToArray();
             var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exIds);
 
             if (totalCost == null)
@@ -2511,6 +2511,7 @@ namespace EM.Entities.Repositories
                 .And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .And(x => x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
                 .And(x => x.GRANTPRICEPAYMENTMETHOD == gpmFromAccount || x.TAXPAYMENTMETHOD == tpmFromAccount)
+                .And(x => x.STATUS != "M" && x.STATUS != "C")
                 .And(x => x.DATETRADED > dateTraded || (x.DATETRADED == null && x.EXERCISEDATE > dateTraded));
 
             var query = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
