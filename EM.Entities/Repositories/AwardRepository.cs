@@ -3222,6 +3222,12 @@ namespace EM.Entities.Repositories
                 var endDate = filters["optionExpirationDate"][1].ToDateTime().Date;
                 predicate = predicate.And(x => x.EXPIRATIONDATE >= startDate && x.EXPIRATIONDATE <= endDate);
             }
+            if (filters.ContainsKey("exerciseExpirationDate") && filters["exerciseExpirationDate"].Count == 2)
+            {
+                var startDate = filters["exerciseExpirationDate"][0].ToDateTime().Date;
+                var endDate = filters["exerciseExpirationDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.SHARESEXPIREDDATE >= startDate && x.SHARESEXPIREDDATE <= endDate);
+            }
             if (filters.ContainsKey("fmvAtGrant") && filters["fmvAtGrant"].Count > 0)
             {
                 var searchItem = filters["fmvAtGrant"].FirstOrDefault().ToDecimal();
@@ -3624,6 +3630,18 @@ namespace EM.Entities.Repositories
                 // not for rs
                 predicate = predicate.And(x => 1 == 2);//Do Not include RS Awards when looking for options
             }
+            if (filters.ContainsKey("exerciseExpirationDate") && filters["exerciseExpirationDate"].Count == 2)
+            {
+                var startDateString = filters["exerciseExpirationDate"][0];
+                var endDateString = filters["exerciseExpirationDate"][1];
+
+                if (DateTime.TryParse(startDateString, out DateTime startDate)
+                    || DateTime.TryParse(endDateString, out DateTime endDate))
+                {
+                    // Do not include RS Awards when looking for options
+                    predicate = predicate.And(x => false);
+                }
+            }
             if (filters.ContainsKey("fmvAtGrant") && filters["fmvAtGrant"].Count > 0)
             {
                 var searchItem = filters["fmvAtGrant"].FirstOrDefault().ToDecimal();
@@ -3817,6 +3835,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "prefix") sortExpression = x => new { x.Prefix };
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
+            if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
 
             return sortExpression;
 
@@ -3875,6 +3894,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "sharesWithheldForTaxes") return "Id";
             if (sortCol == "finalPerformanceFactor") return "Id";
             if (sortCol == "vestingTemplateName") return "VestingTemplateName";
+            if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
             return "Id";
         }
 
@@ -6296,10 +6316,10 @@ namespace EM.Entities.Repositories
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
-                    for (int ii =0;ii<award.Cancellations.Count;ii++)
+                    for (int ii = 0; ii < award.Cancellations.Count; ii++)
                     {
-                        if (( award.GrantDate <= award.Cancellations[ii].CancellationDate ) &&  (award.Cancellations[ii].CancellationDate <= asOfDate))
-                            award.CancelledShares +=  award.Cancellations[ii].DEUsCancelled;
+                        if ((award.GrantDate <= award.Cancellations[ii].CancellationDate) && (award.Cancellations[ii].CancellationDate <= asOfDate))
+                            award.CancelledShares += award.Cancellations[ii].DEUsCancelled;
                     }
 
                     var performanceRestrictedAward = award as IPerformanceRestrictedAward;
@@ -6397,77 +6417,16 @@ namespace EM.Entities.Repositories
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
             var awards = GetRestrictedAwardEntities(awardsPredicate, asOfDate);
-            var optionEntities = new List<AwardAndOption>();
-            if (sortDescending)
-            {
-                if (loadAll)
-                {
-                    optionEntities = stockOptions.OrderByDescending(GetSortExpression(sortColumn)).ToList();
-                }
-                else
-                {
-                    optionEntities = stockOptions.OrderByDescending(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
-                }
-            }
-            else
-            {
+            var query = stockOptions.Union(awards);
 
-                if (loadAll)
-                {
-                    optionEntities = stockOptions.OrderBy(GetSortExpression(sortColumn)).ToList();
-                }
-                else
-                {
-                    optionEntities = stockOptions.OrderBy(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
-                }
-            }
+            var sortExpression = GetSortExpression(sortColumn);
+            var ordered = sortDescending
+                ? query.OrderByDescending(sortExpression)
+                : query.OrderBy(sortExpression);
 
-
-            var awardEntities = new List<AwardAndOption>();
-            if (sortDescending)
-            {
-                if (loadAll)
-                {
-                    awardEntities = awards.OrderByDescending(GetSortExpression(sortColumn)).ToList();
-                }
-                else
-                {
-                    awardEntities = awards.OrderByDescending(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
-                }
-            }
-            else
-            {
-                if (loadAll)
-                {
-                    awardEntities = awards.OrderBy(GetSortExpression(sortColumn)).ToList();
-                }
-                else
-                {
-                    awardEntities = awards.OrderBy(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
-                }
-            }
-
-            var combinedEntities = new List<AwardAndOption>();
-            combinedEntities.AddRange(optionEntities);
-            combinedEntities.AddRange(awardEntities);
-            var sortProperty = GetPropertyNameFromColumn(sortColumn);
-
-            if (sortDescending)
-            {
-                combinedEntities = combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
-            }
-            else
-            {
-                combinedEntities = combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
-            }
-            if (loadAll)
-            {
-                combinedEntities = combinedEntities.ToList();
-            }
-            else
-            {
-                combinedEntities = combinedEntities.Take(pageSize).ToList();
-            }
+            var combinedEntities = loadAll
+                ? ordered.ToList()
+                : ordered.Skip(grantsLoaded + awardsLoaded).Take(pageSize).ToList();
 
             var awardTranslator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
@@ -6488,7 +6447,7 @@ namespace EM.Entities.Repositories
                 award.PlanName = entity.PlanName;
                 award.VestingScheduleId = entity.VestingScheduleId.ToInt();
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
-                award.VestingTemplateName = GetVestingTemplateDetail(companyId, entity.VestingTemplateId.ToInt()).ScheduleName;
+                award.VestingTemplateName = entity.VestingTemplateName;
                 award.AwardComment = entity.AwardComment;
                 if (!string.IsNullOrEmpty(entity.EmployeeAwardAccountingMethod))
                 {
@@ -6532,6 +6491,7 @@ namespace EM.Entities.Repositories
                     stockOption.Suffix = entity.Suffix;
                     stockOption.ShareBalance = Math.Max(0,
                         stockOption.SharesGranted - stockOption.ExercisedShares - stockOption.CancelledShares);
+                    stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
                     if (entity.OptionExpirationDate.HasValue)
                     {
                         if (entity.ExerciseExpirationDate.HasValue)
@@ -6545,17 +6505,14 @@ namespace EM.Entities.Repositories
                             stockOption.OptionExpirationDate = entity.OptionExpirationDate.Value;
                         }
                     }
-                    var iso = stockOption as ISO;
-                    if (iso != null && entity.OriginalSharesGranted != entity.SharesGranted)
+                    if (stockOption is ISO iso)
                     {
-                        var IsoGrantNumber = entity.AwardNumber + "N";
-                        var relatedIso = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTNUMBER == IsoGrantNumber && x.COMPANYID == companyId);
-                        iso.RelatedISOSplitGrantPresent = relatedIso != null;
+                        iso.RelatedISOSplitGrantPresent = entity.RelatedISOSplitGrantPresent;
                     }
                     stockOption.PlanProvisionOverride.AllowEarlyExercise = entity.SupportsEarlyExercise;
                     stockOption.PlanProvisionOverride.RequireExerciseApproval = entity.ExerciseRequiresApproval;
                     stockOption.ExercisableShares = entity.ExercisableShares ?? 0;
-                    stockOption.MarketPriceAtAward = GetMarketPrice((int)entity.PlanId, entity.GrantDate);
+                    stockOption.MarketPriceAtAward = entity.MarketPriceAtAward;
                     stockOption.OriginalSharesGranted = entity.OriginalSharesGranted;
                 }
                 if (restrictedAward != null)
@@ -6580,7 +6537,6 @@ namespace EM.Entities.Repositories
                     perfOption.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
                     perfOption.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
                     perfOption.SharesWithheldForTaxes = entity.SharesWithheldForTaxes.ToDecimal();
-                    perfOption.MarketPriceAtAward = GetMarketPrice((int)entity.PlanId, entity.GrantDate);
                     perfOption.ShareBalance = Math.Max(0,
                         perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal() - perfOption.CancelledShares);
                     perfOption.PerformanceSchedule = entity.PerformanceSchedule;
@@ -6629,8 +6585,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
-
-
             var badExerCodes = new[] { "M", "P", "C" };
             var entities =
                 context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new AwardAndOption()
@@ -6687,7 +6641,11 @@ namespace EM.Entities.Repositories
                     AutoGenerated = false,
                     GrantPrice = x.GRANTPRICE,
                     SharesGranted = x.SHARESGRANTED.Value,
-                    MarketPriceAtAward = null,
+                    MarketPriceAtAward = OracleFunctions.F_WRAP_GET_MARKET_PRICE(
+                        x.GRANTDATE.Value,
+                        x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID,
+                        "LASTKNOWNGOOD",
+                        0),
                     SharesVested = OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
                     ExercisedShares = (decimal?)
                         x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
@@ -6713,18 +6671,25 @@ namespace EM.Entities.Repositories
                     : "",
                     TargetSharesGranted = x.SHARESGRANTED ?? 0,
                     FinalPerformanceFactor = (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
-                    .Min(y => y.ACTUALPERFFACTOR),
+                        .Min(y => y.ACTUALPERFFACTOR),
                     IncrementalShares = (decimal?)OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(x.COMPANYID.Value, x.GRANTID, "O", asOfDate),
                     ActualSharesEarned = null,
                     SharesWithheldForTaxes = 0,
                     Prefix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX) ?? "",
                     Suffix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX) ?? "",
                     OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                    PiuDistributionMethod = null,
+                    PiuSharesRespurchased = null,
                     HasLongSharesLots = (
                         from soe in x.BS__EMS_STOCK_OPTION_EXERCISE
                         join lot in context.EMS_LONG_SHARES_LOTS on soe.EXERCISEID equals lot.EXERCISEID
                         select lot.LOTID
-                    ).Any()
+                    ).Any(),
+                    RelatedISOSplitGrantPresent = context.BS__EMS_OPTION_GRANTS.Any(
+                        s => x.OPTIONTYPECODE == "I"
+                          && x.SHARESGRANTED != x.ORIGINALSHARESGRANTED
+                          && s.GRANTNUMBER == x.GRANTNUMBER + "N"
+                          && s.COMPANYID == x.COMPANYID),
                 });
             return entities;
         }
@@ -6812,13 +6777,14 @@ namespace EM.Entities.Repositories
                     ? context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID)
                         .Max(y => y.SCHEDULENAME)
                     : "",
-                FinalPerformanceFactor = null,
                 TargetSharesGranted = x.SHARESORUNITSISSUED ?? 0,
+                FinalPerformanceFactor = null,
                 IncrementalShares = (decimal?)OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(x.COMPANYID.Value, x.RSAWARDID, "R", asOfDate),
                 ActualSharesEarned = null,
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
                 Suffix = null,
+                OriginalSharesGranted = null,
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null,
                 HasLongSharesLots = (
@@ -6826,61 +6792,10 @@ namespace EM.Entities.Repositories
                     join taxableEvent in context.EMS_RS_TAXABLE_EVENTS on award.RSAWARDID equals taxableEvent.RSAWARDID
                     join lot in context.EMS_LONG_SHARES_LOTS on taxableEvent.RSTAXABLEEVENTID equals lot.RSTAXABLEEVENTID
                     select award.RSAWARDID
-                ).Any(id => id == x.RSAWARDID)
+                ).Any(id => id == x.RSAWARDID),
+                RelatedISOSplitGrantPresent = false
             });
             return entities;
-        }
-
-        [Trace]
-        private string GetPropertyNameFromColumn(string sortCol)
-        {
-            if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
-            if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
-            if (sortCol == "awardNumber") return "AwardNumber";
-            if (sortCol == "awardType") return "AwardType";
-            if (sortCol == "grantDate") return "GrantDate";
-            if (sortCol == "grantPrice") return "GrantPrice";
-            if (sortCol == "grantStatus") return "GrantStatus";
-            if (sortCol == "marketPriceAtAward") return "MarketPriceAtAward";
-            if (sortCol == "sharesGranted") return "SharesGranted";
-            if (sortCol == "planName") return "PlanName";
-            if (sortCol == "sharesScheduledToVest") return "SharesScheduledToVest";
-            if (sortCol == "exercisedShares") return "ExercisedShares";
-            if (sortCol == "sharesReleased") return "SharesReleased";
-            if (sortCol == "cancelledShares") return "CancelledShares";
-            if (sortCol == "unvestedShares") return "UnvestedShares";
-            if (sortCol == "shareBalance") return "ShareBalance";
-            if (sortCol == "exercisableShares") return "ExercisableShares";
-            if (sortCol == "employeeAwardAccountingMethod") return "EmployeeAwardAccountingMethod";
-            if (sortCol == "accountingCreateDate") return "AccountingCreateDate";
-            if (sortCol == "retirementEligibilityDate") return "RetirementEligibilityDate";
-            if (sortCol == "systemEntryDate") return "SystemEntryDate";
-            if (sortCol == "grantActionSetup") return "GrantActionSetup";
-            if (sortCol == "grantPackageCode") return "GrantPackageCode";
-            if (sortCol == "grantActionStatus") return "GrantActionStatus";
-            if (sortCol == "specialInstructions") return "SpecialInstructions";
-            if (sortCol == "expenseStartType") return "ExpenseStartType";
-            if (sortCol == "vestingStartDate") return "VestingStartDate";
-            if (sortCol == "optionExpirationDate") return "OptionExpirationDate";
-            if (sortCol == "fmvAtGrant") return "FmvAtGrant";
-            if (sortCol == "marketPrice") return "MarketPrice";
-            if (sortCol == "supportsEarlyExercise") return "SupportsEarlyExercise";
-            if (sortCol == "exerciseRequiresApproval") return "ExerciseRequiresApproval";
-            if (sortCol == "releaseDateAfterDeferral") return "ReleaseDateAfterDeferral";
-            if (sortCol == "releaseAtTermination") return "ReleaseAtTermination";
-            if (sortCol == "opted83bElection") return "Opted83bElection";
-            if (sortCol == "filingDate83b") return "FillingDate83b";
-            if (sortCol == "performanceType") return "PerfAwardTypeCode";
-            if (sortCol == "minimumPerformanceFactor") return "MinimumPerformanceFactor";
-            if (sortCol == "maximumPerformanceFactor") return "MaximumPerformanceFactor";
-            if (sortCol == "performanceSchedule") return "PerformanceSchedule";
-            if (sortCol == "targetSharesGranted") return "TargetSharesGranted";
-            if (sortCol == "incrementalShares") return "IncrementalShares";
-            if (sortCol == "actualSharesEarned") return "ActualSharesEarned";
-            if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
-            if (sortCol == "finalPerformanceFactor") return "FinalPerformanceFactor";
-            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
-            return "Id";
         }
 
         #endregion
@@ -7005,11 +6920,11 @@ namespace EM.Entities.Repositories
                 perfSeg.Id = sampleEntity.Id.ToInt();
                 perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
                     ? targetSharesCycle
-                      //- (manualCancelledShares > targetSharesRemaining
-                      //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
-                      //        ? targetSharesCycle
-                      //        : manualCancelledShares - targetSharesRemaining)
-                      //    : 0)
+                     //- (manualCancelledShares > targetSharesRemaining
+                     //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
+                     //        ? targetSharesCycle
+                     //        : manualCancelledShares - targetSharesRemaining)
+                     //    : 0)
                      - sampleEntitySharesData.Sum(a => a.CancelledShares) + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
                 perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
@@ -8667,8 +8582,10 @@ namespace EM.Entities.Repositories
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
                 into grp
-                                           select new { RSAWARDID = grp.Key
-                                               , CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
+                                           select new
+                                           {
+                                               RSAWARDID = grp.Key,
+                                               CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
                                            };
 
             var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
