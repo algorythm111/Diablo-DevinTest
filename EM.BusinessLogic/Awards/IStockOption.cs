@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Awards
         decimal SharesGranted { get; set; }
         decimal GrantPrice { get; set; }        
         decimal ExercisableShares { get; set; }
+        decimal SharesPendingExercise { get; set; }
         decimal ExercisedShares { get; set; }
         decimal UnvestedShares { get; }
         decimal VestedAndExercisedShares { get; }

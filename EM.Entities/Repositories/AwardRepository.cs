@@ -4887,6 +4887,11 @@ namespace EM.Entities.Repositories
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
                 ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
+                SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
+                    e => e.EXERCISEDATE > asOfDate
+                         && context.EMS_ORDERS.Any(
+                             o => o.EXERCISEID == e.EXERCISEID && o.STATUS != "C" && o.STATUS != "X"))
+                    .Sum(e => e.SHARESEXERCISED),
                 ExercisedShares =
                 (decimal?)
                 x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER")
@@ -4988,6 +4993,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.ExercisableShares = entity.ExercisableShares ?? 0;
+                award.SharesPendingExercise = entity.SharesPendingExercise ?? 0;
                 award.ExercisedShares = entity.ExercisedShares ?? 0;
                 award.SharesVested = entity.SharesVested ?? 0;
                 award.ExerciseExpirationDate = entity.ExerciseExpirationDate?.Date;
@@ -6296,10 +6302,10 @@ namespace EM.Entities.Repositories
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
-                    for (int ii =0;ii<award.Cancellations.Count;ii++)
+                    for (int ii = 0; ii < award.Cancellations.Count; ii++)
                     {
-                        if (( award.GrantDate <= award.Cancellations[ii].CancellationDate ) &&  (award.Cancellations[ii].CancellationDate <= asOfDate))
-                            award.CancelledShares +=  award.Cancellations[ii].DEUsCancelled;
+                        if ((award.GrantDate <= award.Cancellations[ii].CancellationDate) && (award.Cancellations[ii].CancellationDate <= asOfDate))
+                            award.CancelledShares += award.Cancellations[ii].DEUsCancelled;
                     }
 
                     var performanceRestrictedAward = award as IPerformanceRestrictedAward;
@@ -7005,11 +7011,11 @@ namespace EM.Entities.Repositories
                 perfSeg.Id = sampleEntity.Id.ToInt();
                 perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
                     ? targetSharesCycle
-                      //- (manualCancelledShares > targetSharesRemaining
-                      //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
-                      //        ? targetSharesCycle
-                      //        : manualCancelledShares - targetSharesRemaining)
-                      //    : 0)
+                     //- (manualCancelledShares > targetSharesRemaining
+                     //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
+                     //        ? targetSharesCycle
+                     //        : manualCancelledShares - targetSharesRemaining)
+                     //    : 0)
                      - sampleEntitySharesData.Sum(a => a.CancelledShares) + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
                 perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
@@ -8667,8 +8673,10 @@ namespace EM.Entities.Repositories
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
                 into grp
-                                           select new { RSAWARDID = grp.Key
-                                               , CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
+                                           select new
+                                           {
+                                               RSAWARDID = grp.Key,
+                                               CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
                                            };
 
             var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
