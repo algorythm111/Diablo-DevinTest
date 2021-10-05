@@ -27,5 +27,7 @@ namespace EM.DTO.Transactions
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
         public bool IsPiuPerformance { get; set; }
+        public string AwardPaymentMethod { get; set; }
+        public string TaxPaymentMethod { get; set; }
     }
 }

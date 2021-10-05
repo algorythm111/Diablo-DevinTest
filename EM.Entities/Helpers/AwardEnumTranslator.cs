@@ -233,6 +233,22 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a AwardPaymentMethod enum");
         }
 
+        public static Expression<Func<string, AwardPaymentMethod>> GetAwardPaymentMethodTranslator()
+        {
+            return x =>
+                x.ToUpper().Trim() == "CASH" ? AwardPaymentMethod.CashCheck :
+                x.ToUpper().Trim() == "ACCOUNT" ? AwardPaymentMethod.FromAccount :
+                x.ToUpper().Trim() == "LOAN" ? AwardPaymentMethod.Loan :
+                x.ToUpper().Trim() == "PAYROLL" ? AwardPaymentMethod.PayrollWithholding :
+                x.ToUpper().Trim() == "STC" ? AwardPaymentMethod.SellToCover :
+                x.ToUpper().Trim() == "STOCKSWAP" ? AwardPaymentMethod.StockSwap :
+                x.ToUpper().Trim() == "WHTC" ? AwardPaymentMethod.WithholdToCover :
+                x.ToUpper().Trim() == "SA" ? AwardPaymentMethod.SellAll :
+                x.ToUpper().Trim() == "SR" ? AwardPaymentMethod.SellRemaining :
+                x.ToUpper().Trim() == "PROCEEDS" ? AwardPaymentMethod.FromSaleProceeds :
+                AwardPaymentMethod.Undefined;
+        }
+
         [Transaction]
         public string TranslateAwardPaymentMethod(AwardPaymentMethod code)
         {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq.Expressions;
 using EM.BusinessLogic.Taxes.Enums;
 using NewRelic.Api.Agent;
 
@@ -20,6 +21,22 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "WHTC") return TaxPaymentMethod.WithholdToCover;
             if (code.ToUpper().Trim() == "SA") return TaxPaymentMethod.SellAll;
             throw new ArgumentException("Cannot translate " + code + " to a TaxPaymentMethod enum");
+        }
+
+
+        public static Expression<Func<string, TaxPaymentMethod>> GetTaxPaymentMethodTranslator()
+        {
+            return x =>
+                x.ToUpper().Trim() == "CASH" ? TaxPaymentMethod.CashCheck :
+                x.ToUpper().Trim() == "ACCOUNT" ? TaxPaymentMethod.FromAccount :
+                x.ToUpper().Trim() == "LOAN" ? TaxPaymentMethod.Loan :
+                x.ToUpper().Trim() == "PAYROLL" ? TaxPaymentMethod.PayrollWithholding :
+                x.ToUpper().Trim() == "PROCEEDS" ? TaxPaymentMethod.FromSaleProceeds :
+                x.ToUpper().Trim() == "STC" ? TaxPaymentMethod.SellToCover :
+                x.ToUpper().Trim() == "STOCKSWAP" ? TaxPaymentMethod.StockSwap :
+                x.ToUpper().Trim() == "WHTC" ? TaxPaymentMethod.WithholdToCover :
+                x.ToUpper().Trim() == "SA" ? TaxPaymentMethod.SellAll :
+                TaxPaymentMethod.Undefined;
         }
 
         [Transaction]

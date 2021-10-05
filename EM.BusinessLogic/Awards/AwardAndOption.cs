@@ -89,6 +89,7 @@ namespace EM.BusinessLogic.Awards
         public string PiuDistributionMethod { get; set; } //enum 
         public decimal? PiuSharesRespurchased { get; set; }
         public bool HasLongSharesLots { get; set; }
+        public bool RelatedISOSplitGrantPresent { get; set; }
 
         public AwardAndOption()
         {
