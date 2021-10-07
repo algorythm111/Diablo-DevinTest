@@ -4,6 +4,7 @@ namespace admin.analytics {
 
         errorMessage = "Seed Capital issuance(s) do not have a Conversion Price Per Share entered.";
         private isInvestorBuyInDisabled: boolean = false;        
+        private outcomeScenarioNotSelected: boolean = false;
 
         public static readonly $inject = [
             'reportSvc',
@@ -98,7 +99,12 @@ namespace admin.analytics {
             if (activeForm.$invalid) {
                 var alert = {} as any;
                 alert.type = 'danger';
-                alert.message = 'There are missing fields required for save. See the tabs and fields indicated below.';
+                if (this.outcomeScenarioNotSelected) {                    
+                    alert.message = 'Missing OUTCOME SCENARIO. Please select an OUTCOME SCENARIO and Run the report again.';
+                }
+                else {                    
+                    alert.message = 'There are missing fields required for save. See the tabs and fields indicated below.';
+                }
                 this.uiAlertsService.addNewAlert(alert);
                 this.validationService.setFormDirty(this.$scope.launchReportForm);
                 return false;
@@ -116,6 +122,18 @@ namespace admin.analytics {
                 case 'info':
                     return 'spinner fa-spin';
             }
+        }
+
+        public isFieldRequired(filter: any): boolean {        
+            if ((this.reportService.reportCode == "Personal_Outcome_Analysis") && (filter.filterCode === "OutcomeScenario")) {
+                if (filter.selectedFilterItems.length == 0) {
+                    var activeForm = this.$scope.launchReportForm;
+                    this.outcomeScenarioNotSelected = true;
+                    activeForm.$invalid = true;
+                    return true;
+                }                
+            }
+            return false;
         }
 
         dropDownSelectChange(filterName, selectedValue) {
