@@ -26,10 +26,11 @@
                 var optionsPromise = vm.gateway.getSearchOptionPromise(text);
                 promises.push(rsPromise);
                 promises.push(optionsPromise);
-            }
-            if ($localStorage.userProfileLocal.capTableAnalyticsEnabled) {
-                var analyticsReportsPromise = vm.gateway.getSearchAnalyticsReportPromise(text);
-                promises.push(analyticsReportsPromise);
+
+                if ($localStorage.userProfileLocal.capTableAnalyticsEnabled) {
+                    var analyticsReportsPromise = vm.gateway.getSearchAnalyticsReportPromise(text);
+                    promises.push(analyticsReportsPromise);
+                }
             }
 
             var deferredValue = $q.defer();
@@ -67,15 +68,15 @@
                                 actualResults = actualResults + 1;
                             }
                         });
-                    }
-                    if ($localStorage.userProfileLocal.capTableAnalyticsEnabled) {
-                        results[4].data.forEach(function (item) {
-                            if (actualResults < maxResults) {
-                                item.destUrl = '/em/Administration/Analytics/OutcomeScenario#/Reports';
-                                searchResults.push(item);
-                                actualResults = actualResults + 1;
-                            }
-                        });
+                        if ($localStorage.userProfileLocal.capTableAnalyticsEnabled) {
+                            results[4].data.forEach(function (item) {
+                                if (actualResults < maxResults) {
+                                    item.destUrl = '/em/Administration/Analytics/OutcomeScenario#/Reports';
+                                    searchResults.push(item);
+                                    actualResults = actualResults + 1;
+                                }
+                            });
+                        }
                     }
 
                     deferredValue.resolve(searchResults);
