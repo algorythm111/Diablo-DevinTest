@@ -27,9 +27,10 @@ namespace EM.BusinessLogic.Awards
         //public decimal SharesCancelledDueToPerformance { get; set; }
         public decimal SharesCancelledDueToPerformance
             =>
-                PerformanceCycleSegments.All(a => a.CycleSharesCancelled == 0)
-                    ? 0
-                    : PerformanceCycleSegments.Sum(a => a.CycleSharesCancelled);
+                //PerformanceCycleSegments.All(a => a.CycleSharesCancelled == 0)
+                //    ? 0
+                //    :
+                    PerformanceCycleSegments.Sum(a => a.CycleSharesCancelled) + PerformanceCycleSegments.Sum(a => a.ManualCancelledShares);
         //public decimal IncrementalShares { get; set; } 
         public decimal IncrementalShares
             =>

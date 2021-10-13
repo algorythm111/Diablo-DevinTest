@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Transactions
         public int? SegmentMetricId { get; set; }
         public string MetricName { get; set; }
         public decimal? EventTargetShares { get; set; }
+        public decimal? EventDeuShares { get; set; }
         public DateTime? EventDate { get; set; }
         public decimal? CancelledShares { get; set; }
         public decimal? IncrementalShares { get; set; }

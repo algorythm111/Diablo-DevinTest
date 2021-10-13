@@ -5934,7 +5934,7 @@ namespace EM.Entities.Repositories
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
                 DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(x.RSAWARDID, asOfDate),
                 DEUsIncremental = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_INC_BANKED(x.RSAWARDID, asOfDate),
-                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS),
+                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - y.EVENTDEUSHARES)),
                 DEUsSchedToVest = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_SCHED_VEST(x.RSAWARDID),
                 UnprocessedTargetDEUs =
                 (decimal?)
@@ -6844,6 +6844,7 @@ namespace EM.Entities.Repositories
                         TimeUnitCount = x.EMS_PERF_SEGMENT_METRIC.TIMEQUANTITY,
                         MetricName = x.EMS_PERF_SEGMENT_METRIC.METRICNAME,
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
+                        EventDeuShares = x.EVENTDEUSHARES,
                         DEUCancelled = x.CANCELLEDDEUS,
                         DEUIncremental = x.INCREMENTALDEUS
                     }).OrderBy(x => x.Id).ToList();
@@ -6860,8 +6861,10 @@ namespace EM.Entities.Repositories
                     {
                         a.TargetShares,
                         a.CancelledShares,
+                        ManualCancelledShares = a.TargetShares - a.EventTargetShares,
                         a.IncShares,
                         a.DEUTargetShares,
+                        DEUManualCancelledShares = a.DEUTargetShares - a.EventDeuShares,
                         a.DEUCancelled,
                         a.DEUIncremental,
                         a.EventTargetShares
@@ -6872,11 +6875,14 @@ namespace EM.Entities.Repositories
                     {
                         a.TargetShares,
                         a.CancelledShares,
+                        ManualCancelledShares = a.TargetShares - a.EventTargetShares,
                         a.IncShares,
                         a.DEUTargetShares,
+                        DEUManualCancelledShares = a.DEUTargetShares - a.EventDeuShares,
                         a.DEUCancelled,
                         a.DEUIncremental,
-                        a.EventTargetShares
+                        a.EventTargetShares,
+                        a.EventDeuShares
                     }).ToList();
 
                 //int manualCancelledShares = 0;
@@ -6943,9 +6949,13 @@ namespace EM.Entities.Repositories
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
                 perfSeg.PercentSharesGranted = sampleEntity.PercentGranted;
                 perfSeg.CycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.TargetShares);
+                perfSeg.ManualCancelledShares = sampleEntitySharesData.Sum(x => x.ManualCancelledShares);
+                perfSeg.AdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.EventTargetShares);
                 perfSeg.CycleSharesCancelled = sampleEntitySharesData.Sum(x => x.CancelledShares);
                 perfSeg.CycleIncrementalShares = sampleEntitySharesData.Sum(x => x.IncShares);
                 perfSeg.DEUCycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.DEUTargetShares);
+                perfSeg.DEUManualCancelledShares = sampleEntitySharesData.Sum(x => x.DEUManualCancelledShares);
+                perfSeg.DEUAdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.EventDeuShares);
                 perfSeg.DEUCycleSharesCancelled = sampleEntitySharesData.Sum(x => x.DEUCancelled);
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
                 perfSeg.Time = sampleEntity.TimeUnitCount;
@@ -6962,9 +6972,13 @@ namespace EM.Entities.Repositories
                     metricSeg.MinimumPerformanceFactor = entity.MinPerf;
                     metricSeg.MaximumPerformanceFactor = entity.MaxPerf;
                     metricSeg.MetricTargetShares = entity.TargetShares;
+                    metricSeg.MetricManualCancelledShares = entity.TargetShares - entity.EventTargetShares;
+                    metricSeg.MetricAdjustedTargetShares = entity.EventTargetShares;
                     metricSeg.MetricCancelledShares = entity.CancelledShares;
                     metricSeg.MetricIncrementalShares = entity.IncShares;
                     metricSeg.DEUMetricTargetShares = entity.DEUTargetShares;
+                    metricSeg.DEUMetricManualCancelledShares = entity.DEUTargetShares - entity.EventDeuShares;
+                    metricSeg.DEUMetricAdjustedTargetShares = entity.EventDeuShares;
                     metricSeg.DEUMetricCancelledShares = entity.DEUCancelled;
                     metricSeg.DEUMetricIncrementalShares = entity.DEUIncremental;
                     metricSeg.ActualPerformanceFactor = entity.ActualPerfFactor;
