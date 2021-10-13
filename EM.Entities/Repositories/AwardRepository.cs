@@ -6141,7 +6141,8 @@ namespace EM.Entities.Repositories
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
                         supportsDeu.DEUSharesCancelledDueToPerformance = entity.DEUsCancelled ?? 0;
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
-                        supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
+                        //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
+                        supportsDeu.ActualDEUSharesEarned = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0);
                     }
                 }
 
