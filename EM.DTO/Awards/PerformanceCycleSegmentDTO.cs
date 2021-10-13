@@ -12,10 +12,14 @@ namespace EM.DTO.Awards
         public TimeSpan CycleLength { get; set; }
         public decimal PercentSharesGranted { get; set; }
         public decimal CycleTargetShares { get; set; }
+        public decimal ManualCancelledShares { get; set; }
+        public decimal AdjustedTargetShares { get; set; }
         public decimal CycleSharesCancelled { get; set; }
         public decimal CycleIncrementalShares { get; set; }
         public decimal BankedSharesForCycle { get; set; }
         public decimal DEUCycleTargetShares { get; set; }
+        public decimal DEUManualCancelledShares { get; set; }
+        public decimal DEUAdjustedTargetShares { get; set; }
         public decimal DEUCycleSharesCancelled { get; set; }
         public decimal DEUCycleIncrementalShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }

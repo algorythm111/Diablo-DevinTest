@@ -74,6 +74,10 @@ namespace EM.Entities.Awards
         [Column(Order = 14)]
         public decimal EVENTTARGETSHARES { get; set; }
 
+        [Key]
+        [Column(Order = 15)]
+        public decimal EVENTDEUSHARES { get; set; }
+
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual EMS_PERF_SEGMENT_METRIC EMS_PERF_SEGMENT_METRIC { get; set; }
