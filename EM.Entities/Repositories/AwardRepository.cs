@@ -6429,31 +6429,33 @@ namespace EM.Entities.Repositories
             var optionEntities = new List<AwardAndOption>();
             var awardEntities = new List<AwardAndOption>();
             var combinedEntities = new List<AwardAndOption>();
+            var sortExpression = GetSortExpression(sortColumn);
             if (sortDescending)
             {
-                optionEntities = loadAll? stockOptions.OrderByDescending(GetSortExpression(sortColumn)).ToList()
-                    :stockOptions.OrderByDescending(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
+                optionEntities = loadAll ? stockOptions.OrderByDescending(sortExpression).ToList()
+                     : stockOptions.OrderByDescending(sortExpression).Skip(grantsLoaded).Take(pageSize).ToList();
 
-                awardEntities = loadAll ? awards.OrderByDescending(GetSortExpression(sortColumn)).ToList()
-                         : awards.OrderByDescending(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
+                awardEntities = loadAll ? awards.OrderByDescending(sortExpression).ToList()
+                     : awards.OrderByDescending(sortExpression).Skip(awardsLoaded).Take(pageSize).ToList();
             }
             else
             {
-                optionEntities = loadAll? stockOptions.OrderBy(GetSortExpression(sortColumn)).ToList()
-                        :stockOptions.OrderBy(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
+                optionEntities = loadAll ? stockOptions.OrderBy(sortExpression).ToList()
+                     : stockOptions.OrderBy(sortExpression).Skip(grantsLoaded).Take(pageSize).ToList();
 
-                awardEntities = loadAll ? awards.OrderBy(GetSortExpression(sortColumn)).ToList() 
-                    : awards.OrderBy(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
-            }            
+                awardEntities = loadAll ? awards.OrderBy(sortExpression).ToList()
+                     : awards.OrderBy(sortExpression).Skip(awardsLoaded).Take(pageSize).ToList();
+            }
             combinedEntities.AddRange(optionEntities);
             combinedEntities.AddRange(awardEntities);
 
             var sortProperty = ParseOptionSortColumn(sortColumn);
-            combinedEntities = sortDescending?combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList()
-                    : combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
+            combinedEntities = sortDescending ? combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList()
+                : combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
 
-            combinedEntities = loadAll?combinedEntities.ToList(): combinedEntities.Take(pageSize).ToList();
-            
+            combinedEntities = loadAll ? combinedEntities.ToList()
+                : combinedEntities.Take(pageSize).ToList();
+
 
             //var sortExpression = GetSortExpression(sortColumn);
             //var ordered = sortDescending
