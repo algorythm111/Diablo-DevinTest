@@ -6424,16 +6424,45 @@ namespace EM.Entities.Repositories
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
             var awards = GetRestrictedAwardEntities(awardsPredicate, asOfDate);
-            var query = stockOptions.Union(awards);
+            //var query = stockOptions.Union(awards);
 
-            var sortExpression = GetSortExpression(sortColumn);
-            var ordered = sortDescending
-                ? query.OrderByDescending(sortExpression)
-                : query.OrderBy(sortExpression);
+            var optionEntities = new List<AwardAndOption>();
+            var awardEntities = new List<AwardAndOption>();
+            var combinedEntities = new List<AwardAndOption>();
+            if (sortDescending)
+            {
+                optionEntities = loadAll? stockOptions.OrderByDescending(GetSortExpression(sortColumn)).ToList()
+                    :stockOptions.OrderByDescending(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
 
-            var combinedEntities = loadAll
-                ? ordered.ToList()
-                : ordered.Skip(grantsLoaded + awardsLoaded).Take(pageSize).ToList();
+                awardEntities = loadAll ? awards.OrderByDescending(GetSortExpression(sortColumn)).ToList()
+                         : awards.OrderByDescending(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
+            }
+            else
+            {
+                optionEntities = loadAll? stockOptions.OrderBy(GetSortExpression(sortColumn)).ToList()
+                        :stockOptions.OrderBy(GetSortExpression(sortColumn)).Skip(grantsLoaded).Take(pageSize).ToList();
+
+                awardEntities = loadAll ? awards.OrderBy(GetSortExpression(sortColumn)).ToList() 
+                    : awards.OrderBy(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
+            }            
+            combinedEntities.AddRange(optionEntities);
+            combinedEntities.AddRange(awardEntities);
+
+            var sortProperty = ParseOptionSortColumn(sortColumn);
+            combinedEntities = sortDescending?combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList()
+                    : combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
+
+            combinedEntities = loadAll?combinedEntities.ToList(): combinedEntities.Take(pageSize).ToList();
+            
+
+            //var sortExpression = GetSortExpression(sortColumn);
+            //var ordered = sortDescending
+            //    ? query.OrderByDescending(sortExpression)
+            //    : query.OrderBy(sortExpression);
+
+            //var combinedEntities = loadAll
+            //    ? ordered.ToList()
+            //    : ordered.Skip(grantsLoaded + awardsLoaded).Take(pageSize).ToList();
 
             var awardTranslator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
