@@ -5934,7 +5934,7 @@ namespace EM.Entities.Repositories
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
                 DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(x.RSAWARDID, asOfDate),
                 DEUsIncremental = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_INC_BANKED(x.RSAWARDID, asOfDate),
-                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - y.EVENTDEUSHARES)),
+                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - (y.DATEPROCESSED==null? y.TARGETDEUSFORMETRIC : y.EVENTDEUSHARES))),
                 DEUsSchedToVest = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_SCHED_VEST(x.RSAWARDID),
                 UnprocessedTargetDEUs =
                 (decimal?)
