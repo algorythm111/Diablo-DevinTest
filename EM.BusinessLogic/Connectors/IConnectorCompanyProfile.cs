@@ -18,5 +18,6 @@ namespace EM.BusinessLogic.Connectors
         ConnectorType ConnectorType { get; }
         ConnectorInterfaceType ConnectorInterfaceType { get; }
         bool UseBankedSharesModel { get; set; }
+        public string BofALEPNumber { get; set; }
     }
 }

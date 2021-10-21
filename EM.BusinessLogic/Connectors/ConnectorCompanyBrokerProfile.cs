@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Connectors
         public bool EnableRsReleaseLookbackAheadExport { get; set; }
         public bool EnableIncludeSentRecords { get; set; }
         public bool UseBankedSharesModel { get; set; }
+        public string BofALEPNumber { get; set; }
 
         public ConnectorCompanyBrokerProfile() : base()
         {

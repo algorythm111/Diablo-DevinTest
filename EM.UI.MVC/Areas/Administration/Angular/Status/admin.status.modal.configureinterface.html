@@ -35,6 +35,15 @@
                     <input type="text" class="form-control input-sm" id="brokerClientId" name="brokerClientId" ng-model="ctrl.brokerProfile.connectorClientId" element-modifier="inputValModifier" />
                 </div>
             </div>
+            <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
+                <div class="form form-group">
+                    <label class="control-label" for="bofALEPNumber">BofA LEP Number</label>
+                    <input type="text" class="form-control input-sm" 
+                           pattern="^[a-zA-Z0-9]{1,9}$" custom-error="This can only have maximum 9 alphanumeric characters"
+                           id="bofALEPNumber" name="bofALEPNumber" ng-model="ctrl.brokerProfile.bofALEPNumber" element-modifier="inputValModifier" 
+                           oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g,'')"/>
+                </div>
+            </div>
             <div class="col-sm-3" ng-if="ctrl.brokerProfile.showExportFileNamePrefixField">
                 <div class="form form-group">
                     <label class="control-label" for="brokerClientId">EXPORT FILE NAME PREFIX</label>
@@ -395,7 +404,7 @@
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()"  ng-disabled="brokerConfigForm.$invalid">
         Save
     </button>
     <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">

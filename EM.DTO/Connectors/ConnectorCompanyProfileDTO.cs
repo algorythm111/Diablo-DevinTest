@@ -27,6 +27,7 @@ namespace EM.DTO.Connectors
         public bool EnableIncludeSentRecords { get; set; }
         public string ExportNextAsOfDate { get; set; }
         public bool NextWindowApproved { get; set; }
+        public string BofALEPNumber { get; set; }
         public List<ConnectorDataFilterDTO> ConnectorDataFilters { get; set; }
         public List<ExportFileDefinitionDTO> ExportFileDefinitions { get; set; }
 
