@@ -3393,8 +3393,6 @@ namespace EM.Entities.Repositories
                     return "RSUREVestWRel";
                 case "RSUREVestWDef":
                     return "RSUREVestWDef";
-                case "DEUVestNotRel":
-                    return "RSTaxAtDeferral";
                 default:
                     return transactionCode;
             }

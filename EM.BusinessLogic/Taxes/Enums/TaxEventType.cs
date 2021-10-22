@@ -22,8 +22,6 @@ namespace EM.BusinessLogic.Taxes.Enums
         [Description("Vest with Release")]
         VestWithRelease,
         [Description("Vest with Deferral")]
-        VestWithDeferral,
-        [Description("DEU Vested Not Released")]
-        DEUVestedNotReleased
+        VestWithDeferral
     }
 }
