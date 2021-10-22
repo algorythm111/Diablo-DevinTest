@@ -1369,7 +1369,7 @@ namespace EM.Entities.Repositories
                                              ? OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 6,
                                                  vs.ModifiedSharesVested * (performanceFactor / 100 - 1), 0, 1)
                                              : 0,
-
+                                         EventDeuShares = deuVested != null ? deuVested.ModifiedDeuSharesVested : -1,
                                          DeuEventDate = deuVested != null ? deuVested.VESTDATE : null,
                                          DeuEventShares = deuVested != null ? deuVested.DeusVested : 0,
                                          DeuCancelledShares = performanceFactor < 100 && deuVested != null
@@ -1436,6 +1436,7 @@ namespace EM.Entities.Repositories
                     SegmentMetricId = (int)a.SegmentMetricId,
                     MetricName = a.MetricName,
                     EventTargetShares = a.EventTargetShares,
+                    EventDeuShares = a.EventDeuShares,
                     EventDate = a.EventDate,
                     Labels = labels.Where(label => label.Id == a.Id).Max(label => label.Labels),
                     GrantPackageCode = a.GrantPackageCode,
@@ -2899,8 +2900,9 @@ namespace EM.Entities.Repositories
             var p7 = new OracleParameter("in_vestdate", performanceEventType == PerformanceEventType.PerformanceBanking ? null : award.VestDate);
             var p8 = new OracleParameter("in_deu_adjustment", performanceEventType == PerformanceEventType.PerformanceBanking ? null : award.DeuIncrementalShares - award.DeuCancelledShares);
             var p9 = new OracleParameter("in_event_shares", award.EventTargetShares);
+            var p10 = new OracleParameter("in_event_deus", award.EventDeuShares);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
 
             var sql = @"BEGIN 
                             PKG_EMS_RS_TAXABLE_EVENT.PROCESS_PERF_BANKING(
@@ -2912,7 +2914,8 @@ namespace EM.Entities.Repositories
                                    in_userid => :in_userid,
                                    in_vestdate => :in_vestdate,
                                    in_deu_adjustment => :in_deu_adjustment,
-                                   in_event_shares => :in_event_shares);
+                                   in_event_shares => :in_event_shares,
+                                   in_event_deus => :in_event_deus);
                         END;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);
@@ -2937,8 +2940,9 @@ namespace EM.Entities.Repositories
             var p6 = new OracleParameter("in_userid", userId);
             var p7 = new OracleParameter("in_vestdate", null);
             var p8 = new OracleParameter("in_event_shares", award.EventTargetShares);
+            var p9 = new OracleParameter("in_event_deus", award.DeuEventShares);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8};
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9};
 
             var sql = @"BEGIN 
                             PKG_EMS_PERF_OPTIONS.process_perf_banking(
@@ -2949,7 +2953,8 @@ namespace EM.Entities.Repositories
                                    in_share_adjustment => :in_share_adjustment,
                                    in_userid => :in_userid,
                                    in_vestdate => :in_vestdate,
-                                   in_event_shares => :in_event_shares);
+                                   in_event_shares => :in_event_shares,
+                                   in_event_deus => :in_event_deus);
                         END;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);

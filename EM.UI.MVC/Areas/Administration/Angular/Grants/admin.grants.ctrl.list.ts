@@ -509,7 +509,8 @@
             { field: 'piuVestingType', displayName: 'PIU VESTING TYPE', visible: false },
             { field: 'piuDistributionMethod', displayName: 'PIU DISTRIBUTION METHOD', visible: false, type: 'number' },
             { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
-            { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false }
+            { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
+            { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
         ];
 
         $scope.$watch('selectedGrants', function () {
