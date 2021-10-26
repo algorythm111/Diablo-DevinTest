@@ -14,9 +14,13 @@ namespace EM.BusinessLogic.Awards
         public decimal MinimumPerformanceFactor { get; set; }
         public decimal MaximumPerformanceFactor { get; set; }
         public decimal MetricTargetShares { get; set; }
+        public decimal MetricManualCancelledShares { get; set; }
+        public decimal MetricAdjustedTargetShares { get; set; }
         public decimal MetricCancelledShares { get; set; }
         public decimal MetricIncrementalShares { get; set; }
         public decimal DEUMetricTargetShares { get; set; }
+        public decimal DEUMetricManualCancelledShares { get; set; }
+        public decimal DEUMetricAdjustedTargetShares { get; set; }
         public decimal DEUMetricCancelledShares { get; set; }
         public decimal DEUMetricIncrementalShares { get; set; }
         public decimal ActualPerformanceFactor { get; set; }

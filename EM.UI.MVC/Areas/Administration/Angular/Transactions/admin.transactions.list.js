@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
 
     angular.module('admin.transactions').controller('adminTransactionsListController', ctrlFn);
     ctrlFn.$inject = [
@@ -72,13 +72,42 @@
             id: "exerciseStatus",
             value: fixedExerciseStatus
         });
+        filterOptionsObj.push({
+            id: "awardPaymentMethod",
+            value: [
+                "Cash/Check",
+                "From Account",
+                "Payroll Withholding",
+                "Loan",
+                "Sell to Cover",
+                "Withhold to Cover",
+                "Stock Swap",
+                "Sell All",
+                "Sell Remaining",
+                "From Sale Proceeds"
+            ]
+        });
+        filterOptionsObj.push({
+            id: "taxPaymentMethod",
+            value: [
+                "Cash/Check",
+                "From Account",
+                "Payroll Withholding",
+                "Loan",
+                "Sell to Cover",
+                "Withhold to Cover",
+                "Stock Swap",
+                "Sell All",
+                "From Sale Proceeds"
+            ]
+        });
         defer.resolve(filterOptionsObj);
         vm.serverFilters = defer.promise;
 
         vm.columnDefs = [
-            { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false},
-            { field: 'equityHolder.displayName', displayName: 'NAME', visible:true },
-            { field: 'equityHolder.equityHolderCode',displayName: 'PARTICIPANT ID', visible: true },
+            { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false },
+            { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
+            { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
             { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
@@ -89,7 +118,9 @@
             { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
             { field: 'eventDate', displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'eventShares', displayName: 'EVENT SHARES', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
-            { field: "transactionReferenceId", displayName: "TRANSACTION ID", visible: false }
+            { field: "transactionReferenceId", displayName: "TRANSACTION ID", visible: false },
+            { field: "awardPaymentMethod", displayName: "GRANT PRICE PAYMENT METHOD", filter: { type: 'select' }, visible: false },
+            { field: "taxPaymentMethod", displayName: "TAX PAYMENT METHOD", filter: { type: 'select' }, visible: false }
         ];
 
         vm.isLongSharesEnabled = function () {
@@ -99,7 +130,7 @@
 
         vm.beforeDeleteSelected = function () {
             var hasActiveLots = vm.selectedTransactions
-                .filter(function(t) {
+                .filter(function (t) {
                     return t.hasLongSharesLots === true;
                 })
                 .length > 0;
@@ -144,11 +175,11 @@
                         }
                     });
 
-                    $q.all(deletePromises).then(function(results) {
+                    $q.all(deletePromises).then(function (results) {
 
                         uiAlertsService.clearAlerts();
                         var deletedCount = 0;
-                        results.forEach(function(result) {
+                        results.forEach(function (result) {
                             if (result.successful) {
                                 deletedCount += 1;
                             }
@@ -249,7 +280,7 @@
         ];
 
         vm.onclickfunc = function (rowEntity) {
-            
+
             if (rowEntity.transactionListType === 'RS Event') {
                 $state.go("Transactions.EquityTransactions.Details.RSEvent", { id: rowEntity.id });
             } else if (rowEntity.transactionListType === 'Performance Event') {
@@ -280,7 +311,7 @@
         }
 
         function getDataPager() {
-            return function(pageSize, pageNum, asOfDate, filters, sort) {
+            return function (pageSize, pageNum, asOfDate, filters, sort) {
                 var deferredValue = $q.defer();
                 vm.equityHolderIds = vm.equityHolderIds ? vm.equityHolderIds : vm.storage["participant_ids"];
                 if (angular.isUndefined(filters) || filters === null) {
@@ -306,7 +337,7 @@
                             }
                             if (data.awardType === 'PIU' && data.transactionType !== 'PIU Repurchase') {
                                 data.transactionListType = data.isPiuPerformance ? "PPIU Event" : "PIU Event";
-                            } 
+                            }
                         } else {
                             data.transactionListType = "Stock Option Exercise";
                         }
@@ -317,9 +348,9 @@
             }
         }
 
-        $scope.$watch(function() {
-                return vm.selectedTransactions;
-            },
+        $scope.$watch(function () {
+            return vm.selectedTransactions;
+        },
             function (value) {
                 vm.actionList[0].disabled = vm.selectedTransactions.length === 0;
                 vm.actionList.forEach(function (action) {
@@ -330,7 +361,7 @@
                         action.disabled = vm.selectedTransactions.length === 0;
                     }
                 });
-            }); 
+            });
 
         window.onbeforeunload = clearStorage;
         function clearStorage() {
@@ -344,7 +375,7 @@
             function () {
                 vm.isLoaded = false;
                 vm.dataPager = getDataPager();
-                $timeout(function() {
+                $timeout(function () {
                     vm.isLoaded = true;
                 });
             });

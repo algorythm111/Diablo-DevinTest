@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using System;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -38,5 +34,7 @@ namespace EM.BusinessLogic.Transactions
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
         public bool IsPiuPerformance { get; set; }
+        public AwardPaymentMethod? AwardPaymentMethod { get; set; }
+        public TaxPaymentMethod? TaxPaymentMethod { get; set; }
     }
 }

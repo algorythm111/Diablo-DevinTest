@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Awards
         public string AwardNumber { get; set; }
         public AwardType AwardType { get; set; }
         public int EventTargetShares { get; set; }
+        public int EventDeuShares { get; set; }
         public int FinalPerformanceFactor { get; set; }
         public int CancelledShares { get; set; }
         public int IncrementalShares { get; set; }

@@ -164,6 +164,8 @@ namespace EM.Entities.Repositories
                 transaction.ExerciseStatusString = entity.ExerciseStatusString;
                 transaction.HasLongSharesLots = entity.HasLongSharesLots;
                 transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
+                transaction.AwardPaymentMethod = entity.AwardPaymentMethod;
+                transaction.TaxPaymentMethod = entity.TaxPaymentMethod;
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
                     transaction.TransactionType =
@@ -200,6 +202,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<ExerciseAndEvent> QueryRSEventsEntities(int companyId, Dictionary<string, List<string>> filters)
         {
+            var taxPaymentMethodTranslator = TaxEnumTranslator.GetTaxPaymentMethodTranslator();
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
             if (filters != null)
@@ -242,7 +245,9 @@ namespace EM.Entities.Repositories
                         GrantId = e.EMS_RS_AWARD.RSAWARDID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
                         HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
-                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
+                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
+                        AwardPaymentMethod = null,
+                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD)
                     });
             return entities;
         }
@@ -250,6 +255,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<ExerciseAndEvent> QueryExerciseEntities(int companyId, Dictionary<string, List<string>> filters)
         {
+            var awardPaymentMethodTranslator = AwardEnumTranslator.GetAwardPaymentMethodTranslator();
+            var taxPaymentMethodTranslator = TaxEnumTranslator.GetTaxPaymentMethodTranslator();
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
             predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
             if (filters != null)
@@ -292,10 +299,12 @@ namespace EM.Entities.Repositories
                         GrantId = e.BS__EMS_OPTION_GRANT.GRANTID,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
                         HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
-                        IsPiuPerformance = false
+                        IsPiuPerformance = false,
+                        AwardPaymentMethod = awardPaymentMethodTranslator.Invoke(e.GRANTPRICEPAYMENTMETHOD),
+                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
                     });
-            return entities;
 
+            return entities;
         }
 
         [Trace]
@@ -336,7 +345,9 @@ namespace EM.Entities.Repositories
                 GrantId = e.EMS_RS_AWARD.RSAWARDID,
                 HasLongSharesLots = false,
                 HasCreatedLongSharesLots = false,
-                IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
+                IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
+                AwardPaymentMethod = null,
+                TaxPaymentMethod = null,
             });
             return entities;
         }
@@ -360,6 +371,8 @@ namespace EM.Entities.Repositories
             if (sortCol == "exerciseDate") return x => new { x.EventDate };
             if (sortCol == "eventShares") return x => new { x.EventShares };
             if (sortCol == "eventDate") return x => new { x.EventDate };
+            if (sortCol == "awardPaymentMethod") return x => new { x.AwardPaymentMethod };
+            if (sortCol == "taxPaymentMethod") return x => new { x.TaxPaymentMethod };
             return sortExpression;
         }
 
@@ -577,6 +590,26 @@ namespace EM.Entities.Repositories
                     codes.Add(code);
                 }
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
+            }
+
+            if (filters.ContainsKey("awardPaymentMethod") && filters["awardPaymentMethod"].Count > 0)
+            {
+                var searchItems = filters["awardPaymentMethod"].ToList();
+                var codes = searchItems.Select(
+                    x => string.IsNullOrEmpty(x)
+                        ? null
+                        : awardTrans.TranslateAwardPaymentMethod(x.GetValueFromDescription<AwardPaymentMethod>()));
+                predicate = predicate.And(x => codes.Contains(x.GRANTPRICEPAYMENTMETHOD));
+            }
+
+            if (filters.ContainsKey("taxPaymentMethod") && filters["taxPaymentMethod"].Count > 0)
+            {
+                var searchItems = filters["taxPaymentMethod"].ToList();
+                var codes = searchItems.Select(
+                    x => string.IsNullOrEmpty(x)
+                        ? null
+                        : new TaxEnumTranslator().TranslateTaxPaymentMethod(x.GetValueFromDescription<TaxPaymentMethod>()));
+                predicate = predicate.And(x => codes.Contains(x.TAXPAYMENTMETHOD));
             }
 
             return predicate;
@@ -1720,6 +1753,23 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.DESHARESTAXED == searchItem);
             }
 
+            if (filters.ContainsKey("awardPaymentMethod") && filters["awardPaymentMethod"].Count > 0)
+            {
+                if (!filters["awardPaymentMethod"].ToList().Any(x => string.IsNullOrEmpty(x)))
+                {
+                    predicate = predicate.And(x => false);
+                }
+            }
+
+            if (filters.ContainsKey("taxPaymentMethod") && filters["taxPaymentMethod"].Count > 0)
+            {
+                var searchItems = filters["taxPaymentMethod"].ToList();
+                var codes = searchItems.Select(
+                    x => string.IsNullOrEmpty(x)
+                        ? null
+                        : new TaxEnumTranslator().TranslateTaxPaymentMethod(x.GetValueFromDescription<TaxPaymentMethod>()));
+                predicate = predicate.And(x => codes.Contains(x.TAXPAYMENTMETHOD));
+            }
 
             return predicate;
         }
@@ -1917,6 +1967,21 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.ID == -1);
             }
 
+            if (filters.ContainsKey("taxPaymentMethod") && filters["taxPaymentMethod"].Count > 0)
+            {
+                if (!filters["taxPaymentMethod"].ToList().Any(x => string.IsNullOrEmpty(x)))
+                {
+                    predicate = predicate.And(x => false);
+                }
+            }
+
+            if (filters.ContainsKey("awardPaymentMethod") && filters["awardPaymentMethod"].Count > 0)
+            {
+                if (!filters["awardPaymentMethod"].ToList().Any(x => string.IsNullOrEmpty(x)))
+                {
+                    predicate = predicate.And(x => false);
+                }
+            }
 
             return predicate;
         }
@@ -4476,9 +4541,9 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
             predicate = predicate.And(x => context.BS__EMS_STOCK_OPTION_EXERCISES
                 .Any(e => e.EXERCISEID == x.EXERCISEID
-                    && e.EXERCISEDATE == exerciseDate 
-                    &&  (new[]{ "PROCEEDS", "STC" }.Contains(e.GRANTPRICEPAYMENTMETHOD) || new[]{ "PROCEEDS", "STC" }.Contains(e.TAXPAYMENTMETHOD))));
-            predicate = predicate.And(x => new[]{ "PROCEEDS", "STC" }.Contains(x.GRANTPRICEPAYMENTMETHOD) || new[]{ "PROCEEDS", "STC" }.Contains(x.TAXPAYMENTMETHOD));
+                    && e.EXERCISEDATE == exerciseDate
+                    && (new[] { "PROCEEDS", "STC" }.Contains(e.GRANTPRICEPAYMENTMETHOD) || new[] { "PROCEEDS", "STC" }.Contains(e.TAXPAYMENTMETHOD))));
+            predicate = predicate.And(x => new[] { "PROCEEDS", "STC" }.Contains(x.GRANTPRICEPAYMENTMETHOD) || new[] { "PROCEEDS", "STC" }.Contains(x.TAXPAYMENTMETHOD));
 
             var orders = QueryOrders(predicate);
             return orders;
