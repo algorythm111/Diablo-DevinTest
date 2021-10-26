@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.Connectors
         public string ApprovedBy { get; set; }
         public string ApprovedFlag { get; set; }
         public string LastRunDate { get; set; }
+        public string BofALEPNumber { get; set; }
         // End BAML & Schwab fields
 
         public ConnectorCompanyProfile() : base()

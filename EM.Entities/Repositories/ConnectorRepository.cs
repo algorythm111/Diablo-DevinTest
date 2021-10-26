@@ -287,6 +287,7 @@ namespace EM.Entities.Repositories
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
                         x.USEBANKEDSHARESMODEL,
+                        x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
                         ConnectorCompanyId = x.EMS_CONNECTOR.COMPANYID,
                         x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE,
@@ -380,6 +381,7 @@ namespace EM.Entities.Repositories
             profile.ShowExportEmptyFileField = entity.ShowExportEmptyFileField;
             profile.ShowExportFileNamePrefixField = entity.ShowExportFileNamePrefixField;
             profile.ShowUseBankSharesModelField = entity.ShowUseBankSharesModelField;
+            profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES
@@ -468,6 +470,7 @@ namespace EM.Entities.Repositories
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
                         x.USEBANKEDSHARESMODEL,
+                        x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
                         ConnectorCompanyId = x.EMS_CONNECTOR.COMPANYID,
                         x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE,
@@ -561,6 +564,7 @@ namespace EM.Entities.Repositories
             profile.ShowExportEmptyFileField = entity.ShowExportEmptyFileField;
             profile.ShowExportFileNamePrefixField = entity.ShowExportFileNamePrefixField;
             profile.ShowUseBankSharesModelField = entity.ShowUseBankSharesModelField;
+            profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES
@@ -650,6 +654,7 @@ namespace EM.Entities.Repositories
             entity.CONNECTORCLIENTID = profile.ConnectorClientId;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
+            entity.BOFALEPNUMBER = profile.BofALEPNumber;
 
             var company = context.BS__EMS_COMPANIES.First(x => x.COMPANYID == companyId);
             company.PARTICIPANTTAXLOCATIONCODE = profile.TaxLookupLocation == TaxAddressApplication.Home ? "R" : "W";
