@@ -514,7 +514,9 @@
                     }
                 }
                 if (!idFound) {
-                    const award = { id: row.id, eventDate: row.vestDate };
+                    const divequivalentsids = $scope.selectedRecords.rows.filter(item => item.id === row.id).map(item => item.divEquivalentsId)
+                        .filter((value, index, self) => self.indexOf(value) === index);
+                    const award = { id: row.id, eventDate: row.vestDate, divequivalentsids: divequivalentsids};
                     awards.push(award);
                 }
             });
