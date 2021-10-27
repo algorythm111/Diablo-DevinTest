@@ -5281,6 +5281,15 @@ namespace EM.Entities.Repositories
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
 
+                    if ((award.ConnectorKeyValues?.Any() != true || 
+                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && 
+                        award.ShowReturnExerciseToBroker)
+                    {
+                        var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
+                        connectorKeyValues.Add(code);
+                        award.ConnectorKeyValues = connectorKeyValues;
+                    }
+
                     // only load award labels for single awards as it is a very expensive operation
                     var modificationLinks = GetModificationLinks(awardId.ToInt(), "O");
                     award.LinkedCancelledGrant = modificationLinks["CancelledAwardNumber"];
@@ -5587,14 +5596,35 @@ namespace EM.Entities.Repositories
             {
                 entity.ConnectorKeyValues.ForEach(connectorKeyValue =>
                 {
-                    var prop = context.EMS_CONNECTOR_GRANT_PROPS.FirstOrDefault(gp => gp.CONNECTORGRANTPROPID == connectorKeyValue.Id && gp.GRANTID == entity.Id);
-                    if (prop != null)
+                    if (connectorKeyValue.Id == 0 && connectorKeyValue.ObjectKey.Equals("JOURNAL ENTRY"))
                     {
-                        if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
-                            prop.VALUE = connectorKeyValue.ValueFromCode;
-                        else
-                            prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
-                        prop.LASTMODIFIEDDATE = DateTime.Now;
+                        var saveResult = new SaveResult();
+
+                        var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval  FROM DUAL").FirstOrDefault();
+                        var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = {connecterId}").FirstOrDefault();
+                        var grantProp = new EMS_CONNECTOR_GRANT_PROP
+                        {
+                            CONNECTORGRANTPROPID = Id,
+                            GRANTID = entity.Id,
+                            CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                            VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode),
+                            LASTMODIFIEDDATE = DateTime.Now
+                        };
+                        context.EMS_CONNECTOR_GRANT_PROPS.Add(grantProp);
+                        context.SaveChanges();
+                    }
+                    else
+                    {
+                        var prop = context.EMS_CONNECTOR_GRANT_PROPS.FirstOrDefault(gp => gp.CONNECTORGRANTPROPID == connectorKeyValue.Id && gp.GRANTID == entity.Id);
+                        if (prop != null)
+                        {
+                            if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
+                                prop.VALUE = connectorKeyValue.ValueFromCode;
+                            else
+                                prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
+                            prop.LASTMODIFIEDDATE = DateTime.Now;
+                        }
                     }
                 });
             }
@@ -5725,14 +5755,35 @@ namespace EM.Entities.Repositories
             {
                 entity.ConnectorKeyValues.ForEach(connectorKeyValue =>
                 {
-                    var prop = context.EMS_CONNECTOR_AWARD_PROPS.FirstOrDefault(gp => gp.CONNECTORAWARDPROPID == connectorKeyValue.Id && gp.RSAWARDID == entity.Id);
-                    if (prop != null)
+                    if (connectorKeyValue.Id == 0 && connectorKeyValue.ObjectKey.Equals("JOURNAL ENTRY"))
                     {
-                        if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
-                            prop.VALUE = connectorKeyValue.ValueFromCode;
-                        else
-                            prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
-                        prop.LASTMODIFIEDDATE = DateTime.Now;
+                        var saveResult = new SaveResult();
+
+                        var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval FROM DUAL").FirstOrDefault();
+                        var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = {connecterId}").FirstOrDefault();
+                        var awardProp = new EMS_CONNECTOR_AWARD_PROP
+                        {
+                            CONNECTORAWARDPROPID = Id,
+                            RSAWARDID = entity.Id,
+                            CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                            VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode),
+                            LASTMODIFIEDDATE = DateTime.Now
+                        };
+                        context.EMS_CONNECTOR_AWARD_PROPS.Add(awardProp);
+                        context.SaveChanges();
+                    }
+                    else
+                    {
+                        var prop = context.EMS_CONNECTOR_AWARD_PROPS.FirstOrDefault(gp => gp.CONNECTORAWARDPROPID == connectorKeyValue.Id && gp.RSAWARDID == entity.Id);
+                        if (prop != null)
+                        {
+                            if (truths.IndexOf(connectorKeyValue.ValueFromCode) == -1)
+                                prop.VALUE = connectorKeyValue.ValueFromCode;
+                            else
+                                prop.VALUE = TranslateConnectorKeyValue(connectorKeyValue.CheckboxValueFromCode, connectorKeyValue.ValueFromCode);
+                            prop.LASTMODIFIEDDATE = DateTime.Now;
+                        }
                     }
                 });
             }
@@ -6149,8 +6200,19 @@ namespace EM.Entities.Repositories
 
                 if (awardId != null)
                 {
-                    //broker settings section
-                    var brokerControls =
+                    var isBamlBroker = false;
+                    var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                    if (connecterId.HasValue && connecterId > 0)
+                    {
+                        isBamlBroker =
+                            context.EMS_CONNECTORS.Where(a => a.CONNECTORID == connecterId && a.CONNECTORTYPEID == 1)
+                                .Select(a => new { BrokerName = a.BS__EMS_COMPANY.COMPANYNAME })
+                                .ToList()
+                                .Any(a => a.BrokerName.Equals("BAML"));
+                    }
+
+                        //broker settings section
+                        var brokerControls =
                             (from obj in
                                 context.EMS_WEB_SITE_OBJECTS.Where(
                                     a =>
@@ -6305,6 +6367,13 @@ namespace EM.Entities.Repositories
                             }
                             connectorKeyValues.Add(code);
                         }
+                        award.ConnectorKeyValues = connectorKeyValues;
+                    }
+                    if ((award.ConnectorKeyValues?.Any() != true || 
+                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker)
+                    {
+                        var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
+                        connectorKeyValues.Add(code);
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
 
