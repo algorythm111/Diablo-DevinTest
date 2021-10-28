@@ -5106,11 +5106,11 @@ namespace EM.Entities.Repositories
 
                     //set the broker specific checkbox
                     award.ShowReturnExerciseToBroker = false;
-                    var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
-                    if (connecterId.HasValue && connecterId > 0)
+                    var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                    if (connectorId.HasValue && connectorId > 0)
                     {
                         var bamlBroker =
-                            context.EMS_CONNECTORS.Where(a => a.CONNECTORID == connecterId && a.CONNECTORTYPEID == 1)
+                            context.EMS_CONNECTORS.Where(a => a.CONNECTORID == connectorId && a.CONNECTORTYPEID == 1)
                                 .Select(a => new { BrokerName = a.BS__EMS_COMPANY.COMPANYNAME })
                                 .ToList()
                                 .Any(a => a.BrokerName.Equals("BAML"));
@@ -5601,8 +5601,9 @@ namespace EM.Entities.Repositories
                         var saveResult = new SaveResult();
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval  FROM DUAL").FirstOrDefault();
-                        var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
-                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = {connecterId}").FirstOrDefault();
+                        var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
+                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
                         var grantProp = new EMS_CONNECTOR_GRANT_PROP
                         {
                             CONNECTORGRANTPROPID = Id,
@@ -5760,8 +5761,9 @@ namespace EM.Entities.Repositories
                         var saveResult = new SaveResult();
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval FROM DUAL").FirstOrDefault();
-                        var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
-                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = {connecterId}").FirstOrDefault();
+                        var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
+                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
                         var awardProp = new EMS_CONNECTOR_AWARD_PROP
                         {
                             CONNECTORAWARDPROPID = Id,
@@ -6201,11 +6203,11 @@ namespace EM.Entities.Repositories
                 if (awardId != null)
                 {
                     var isBamlBroker = false;
-                    var connecterId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
-                    if (connecterId.HasValue && connecterId > 0)
+                    var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                    if (connectorId.HasValue && connectorId > 0)
                     {
                         isBamlBroker =
-                            context.EMS_CONNECTORS.Where(a => a.CONNECTORID == connecterId && a.CONNECTORTYPEID == 1)
+                            context.EMS_CONNECTORS.Where(a => a.CONNECTORID == connectorId && a.CONNECTORTYPEID == 1)
                                 .Select(a => new { BrokerName = a.BS__EMS_COMPANY.COMPANYNAME })
                                 .ToList()
                                 .Any(a => a.BrokerName.Equals("BAML"));
