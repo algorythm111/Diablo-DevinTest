@@ -170,6 +170,7 @@ namespace EM.BusinessLogic.DomainServices
                 // response is a lookup json with a lot of unnecessary properties
                 // we are doing a "surgical" serialization here instead
                 string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                _logger.LogDebug($"Partner API [{nameof(GetTdaRealtimeQuote)}] Response = {{ResponseContent}}", json?.Substring(0, Math.Min(json.Length, 4096)));
                 var quoteLkp = JObject.Parse(json);
                 foreach (var ticker in tickers)
                 {
@@ -295,6 +296,7 @@ namespace EM.BusinessLogic.DomainServices
 
             // execute request then capture results and unhandled exceptions
             _logger.LogWarning($"{logHeader} Starting request");
+            _logger.LogDebug($"{logHeader} Request URL: {url}");
             var pollyResponse = await apiRetryPolicy
                 .ExecuteAndCaptureAsync(
                     action: async (ctx, cToken) =>
@@ -438,6 +440,8 @@ namespace EM.BusinessLogic.DomainServices
             string contentType = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
             string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
 
+            _logger.LogDebug($"Partner API [{nameof(GenerateNewBearerToken)}] Generating new token for {username} from {tokenUrl}");
+
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, tokenUrl))
             {
                 AuthenticationHeaderValue authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
@@ -465,6 +469,8 @@ namespace EM.BusinessLogic.DomainServices
                             retTokenData.TokenExpiration;
 
                     _tokenCache.AddOrUpdate(tokenUrl, retTokenData, (url, existing) => retTokenData);
+                    _logger.LogDebug($"Partner API [{nameof(GenerateNewBearerToken)}] Successfully generated new token for {username}");
+
                     return retTokenData;
                 }
             }
