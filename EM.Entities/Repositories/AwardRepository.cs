@@ -6668,6 +6668,10 @@ namespace EM.Entities.Repositories
                 {
                     piuAward.PiuDistributionMethod = planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
                     piuAward.PiuSharesRepurchased = entity.PiuSharesRespurchased.ToDecimal();
+                    if (entity.GrantPrice != null)
+                    {
+                        piuAward.GrantPrice = entity.GrantPrice.ToDecimal();
+                    }
                 }
                 awardAndOptions.Add(award);
             }
