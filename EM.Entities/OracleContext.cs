@@ -320,6 +320,7 @@ namespace EM.Entities
         public DbSet<EMS_EVENT_STATUS> EMS_EVENT_STATUS { get; set; }
         public DbSet<EMS_EVENT_TYPE> EMS_EVENT_TYPES { get; set; }
         public DbSet<EMS_BROKER_VALIDATION_ERROR> EMS_BROKER_VALIDATION_ERRORS { get; set; }
+        public DbSet<EMS_BROKER_VALIDATION_KEYNAME> EMS_BROKER_VALIDATION_KEYNAME { get; set; }
         public DbSet<EMS_CONNECTOR_VALIDATION_ERROR> EMS_CONNECTOR_VALIDATION_ERRORS { get; set; }
         public DbSet<EMS_CONNECTOR_COMPANY_FILE> EMS_CONNECTOR_COMPANY_FILES { get; set; }
         public DbSet<EMS_CONNECTOR_COMPANY_APPROVE> EMS_CONNECTOR_COMPANY_APPROVE { get; set; }
@@ -1063,6 +1064,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EVENT_STATUS_Configuration());
             modelBuilder.Configurations.Add(new EMS_EVENT_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_VALIDATION_ERROR_Configuration());
+            modelBuilder.Configurations.Add(new EMS_BROKER_VALIDATION_KEYNAME_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_VALIDATION_ERROR_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_COMPANY_FILE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_COMPANY_APPROVE_Configuration());
