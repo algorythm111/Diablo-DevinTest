@@ -228,7 +228,7 @@ namespace EM.Entities.Repositories
             {
                 decimal experienceGroupLookupId =
                     _reverseLookup.LookupUsingValue(forfeiturePercentage.ExperienceGroup, LookupCategory.ExperienceGroup,
-                        true, forfeiturePercentage.CompanyId).Select(x => (int) x.LOOKUPID).FirstOrDefault();
+                        true, forfeiturePercentage.CompanyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
                 var predicate = PredicateBuilder.True<EMS_FORFEITURE_EXP_PERCENTAGE>();
                 string awardType;
                 if (forfeiturePercentage.AwardType != null)
@@ -243,7 +243,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.COMPANYID == forfeiturePercentage.CompanyId
                                             && x.ASOFDATE == forfeiturePercentage.AsOfDate
                                             && x.AWARDTYPE == awardType);
-                predicate = !string.IsNullOrEmpty(forfeiturePercentage.ExperienceGroup)?
+                predicate = !string.IsNullOrEmpty(forfeiturePercentage.ExperienceGroup) ?
                             predicate.And(x => x.EXPERIENCEGROUPID == experienceGroupLookupId) :
                             predicate.And(x => x.ALLEXPERIENCEGROUPS == "Y");
                 predicate = forfeiturePercentage.VestingPeriod > 0 ?
@@ -361,7 +361,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.AWARDID == null);
             if (forfeiturePercentageId.HasValue)
             {
-                predicate = predicate.And(x => x.FORFEITUREEXPPCTID== forfeiturePercentageId.Value);
+                predicate = predicate.And(x => x.FORFEITUREEXPPCTID == forfeiturePercentageId.Value);
             }
             var entities = context.EMS_FORFEITURE_EXP_PERCENTAGES.AsExpandable().Where(predicate).Select(
                 x => new
@@ -606,19 +606,19 @@ namespace EM.Entities.Repositories
             var predicate2 = PredicateBuilder.True<EMS_OPTION_EXPECTED_LIFE>();
             var predicate3 = PredicateBuilder.True<BS__EMS_VESTING_TEMPLATE>();
             predicate3 = predicate3.And(x => x.COMPANYID == companyId);
-            var entities = context.BS__EMS_VESTING_TEMPLATES.AsExpandable().Where(predicate3).Select(x => new {VestingYears = x.VESTINGYEARS}).Distinct();
+            var entities = context.BS__EMS_VESTING_TEMPLATES.AsExpandable().Where(predicate3).Select(x => new { VestingYears = x.VESTINGYEARS }).Distinct();
             predicate1 = predicate1.And(x => x.VESTINGYEARS != null && x.COMPANYID == companyId);
             predicate1 = predicate1.And(
                 x => x.ASOFDATE ==
                     context.BS__EMS_VESTING_SCHEDULES.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Select(y => y.ASOFDATE).Min());
 
-            entities = entities.Union(context.BS__EMS_VESTING_SCHEDULES.Where(predicate1).Select(x =>new {VestingYears = x.VESTINGYEARS}).Distinct());
+            entities = entities.Union(context.BS__EMS_VESTING_SCHEDULES.Where(predicate1).Select(x => new { VestingYears = x.VESTINGYEARS }).Distinct());
 
 
             if (expectedLifeId.HasValue)
             {
                 predicate2 = predicate2.And(x => x.OPTIONEXPECTEDLIFEID == expectedLifeId.Value);
-                entities = entities.Union(context.EMS_OPTION_EXPECTED_LIVES.AsExpandable().Where(predicate2).Select(x => new {VestingYears = x.VESTINGYEARS}).Distinct());
+                entities = entities.Union(context.EMS_OPTION_EXPECTED_LIVES.AsExpandable().Where(predicate2).Select(x => new { VestingYears = x.VESTINGYEARS }).Distinct());
             }
 
             foreach (var entity in entities.ToList())
@@ -742,7 +742,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    predicate = predicate.And(x => x.ALLEXPECTEDLIVES == (volatilityRate.AllExpectedTerms ? "Y": "N"));
+                    predicate = predicate.And(x => x.ALLEXPECTEDLIVES == (volatilityRate.AllExpectedTerms ? "Y" : "N"));
                 }
                 var entity = context.EMS_VOLATILITY_RATES.AsExpandable().FirstOrDefault(predicate);
                 if (entity != null && entity.VOLATILITYRATEID != volatilityRate.Id)
@@ -962,7 +962,7 @@ namespace EM.Entities.Repositories
             var entities =
                 context.EMS_PEER_GROUP_PROFILES.Where(x => x.COMPANYID == companyId)
                     .Join(context.EMS_PEER_GROUP_TICKERS, pgp => pgp.PEERGROUPTICKERID, pgt => pgt.PEERGROUPTICKERID,
-                        (pgp, pgt) => new {EMS_PEER_GROUP_PROFILE = pgp, EMS_PEER_GROUP_TICKERS = pgt})
+                        (pgp, pgt) => new { EMS_PEER_GROUP_PROFILE = pgp, EMS_PEER_GROUP_TICKERS = pgt })
                     .Select(x => new
                     {
                         PeerGroupProfileId = x.EMS_PEER_GROUP_PROFILE.PEERGROUPPROFILEID,
@@ -1000,12 +1000,22 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult AddProfileTicker(string newTickerSymbol, string newXIExchangeId, int companyId, int userId)
         {
-            var peerGroupProfile = GetPeerGroupProfile(companyId);
             var result = new SaveResult();
-            var marketName = string.Empty;
-            var securityName = string.Empty;
-            var tickerIsValid = false;
-            List<StockExchange.TickerExchange> tickerExchanges;
+            var peerGroupProfile = GetPeerGroupProfile(companyId);
+
+            if (peerGroupProfile.Count >= 12)
+            {
+                result.Errors.Add("Cannot have more than 12 ticker symbols in profile.");
+                return result;
+            }
+
+            // uppercase ticker and exchange
+            newTickerSymbol = newTickerSymbol.ToUpper().Trim();
+            newXIExchangeId = newXIExchangeId.ToUpper().Trim();
+
+            // user wants to find best stock exchange 
+            if (newXIExchangeId == "FIND" || newXIExchangeId == "-1")
+                newXIExchangeId = null;
 
             var xignite = new
             {
@@ -1022,88 +1032,47 @@ namespace EM.Entities.Repositories
             var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
             var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
 
-            // uppercase ticker and exchange
-            newTickerSymbol = newTickerSymbol.ToUpper().Trim();
-            newXIExchangeId = newXIExchangeId.ToUpper().Trim();
+            var tickerExchange = _xignite.GetTickerExchange(xigniteUserName, xignitePassword, newTickerSymbol, newXIExchangeId);
 
-            // user wants to find best stock exchange 
-            if (newXIExchangeId == "FIND")
-                newXIExchangeId = string.Empty;
-
-            tickerIsValid = _xignite.IsTickerSymbolValid(xigniteUserName, xignitePassword, newTickerSymbol, newXIExchangeId, ref securityName, ref marketName);
-
-            var verifiedTickerSymbol = newTickerSymbol;
-            var verifiedXIExchangeID = newXIExchangeId;
-
-            FormatTickerAndExchange(ref verifiedTickerSymbol, ref verifiedXIExchangeID, marketName);
-
-            if (newXIExchangeId == string.Empty)
-                tickerExchanges = GetTickerExchanges(verifiedTickerSymbol, securityName, marketName);
-            else
-                tickerExchanges = new List<StockExchange.TickerExchange>();
-
-            // validate ticker symbol and selected exchange, blank exchange will return market name for ticker
-            if (!tickerIsValid && tickerExchanges.Count == 0)
+            if (tickerExchange == null)
             {
-                result.Errors.Add((newXIExchangeId == string.Empty) ? "Ticker symbol not valid." : "Ticker symbol not valid for selected exchange.");
+                var message = newXIExchangeId == null
+                    ? "Ticker symbol not valid."
+                    : "Ticker symbol not valid for selected exchange.";
+                result.Errors.Add(message);
                 return result;
             }
 
-            // see if there are less then 12 tickers currently in the profile
-            var companyIdParam = new OracleParameter("InCompanyId", OracleDbType.Decimal).Value = (decimal)companyId;
-            var profileTickerCount = new OracleParameter("OutProfileTickerCount", OracleDbType.Varchar2, ParameterDirection.Output);
-
-            var parameters = new object[] { companyIdParam, profileTickerCount };
-
-            //context.Database.ExecuteSqlCommand("BEGIN pkg_ems_peer_group_volatility.GetProfileTickerCount(" +
-            //                                   ":InCompanyId, " +
-            //                                   ":OutProfileTickerCount); " +
-            //                                   "END;", parameters);
-
-            if (profileTickerCount.Value.ToInt() >= 12)
-            {
-                result.Errors.Add("Cannot have more than 12 ticker symbols in profile.");
-                return result;
-            }
-
-            // if no exchange specified and ticker exists on other exchanges use first on the list
-            if (!(newXIExchangeId == string.Empty && verifiedXIExchangeID != string.Empty) && tickerExchanges.Count > 0)
-            {
-                verifiedTickerSymbol = tickerExchanges[0].TickerSymbol;
-                verifiedXIExchangeID = tickerExchanges[0].XIExchangeID;
-            }
+            var tickerSymbol = _xignite.Combine(tickerExchange.TickerSymbol, tickerExchange.XIExchangeID);
 
             //check if ticker is already in the list
-            if (peerGroupProfile.Any(profile => _xignite.Combine(profile.PeerGroupCalcTicker.TickerSymbol, profile.PeerGroupCalcTicker.StockExchange) == _xignite.Combine(verifiedTickerSymbol, verifiedXIExchangeID)))
+            if (peerGroupProfile.Any(x => _xignite.Combine(x.PeerGroupCalcTicker.TickerSymbol, x.PeerGroupCalcTicker.XIExchangeID) == tickerSymbol))
             {
                 result.Errors.Add("Already have this ticker/exchange in list");
                 return result;
             }
 
-            // use the verified exchange provided by user
-            if (newXIExchangeId != string.Empty && verifiedXIExchangeID == string.Empty)
-                verifiedXIExchangeID = newXIExchangeId;
-
             // Add ticker to profile
-            parameters = new[]
+            var parameters = new[]
             {
                 new OracleParameter("InCompanyId", OracleDbType.Varchar2).Value = companyId,
-                new OracleParameter("InTickerSymbol", OracleDbType.Varchar2).Value =_xignite.Combine(verifiedTickerSymbol, verifiedXIExchangeID),
-                new OracleParameter("InTickerName", OracleDbType.Varchar2).Value = securityName,
+                new OracleParameter("InTickerSymbol", OracleDbType.Varchar2).Value = tickerSymbol,
+                new OracleParameter("InTickerName", OracleDbType.Varchar2).Value = tickerExchange.SecurityName,
                 new OracleParameter("InUserId", OracleDbType.Varchar2).Value = userId
             };
             try
             {
-                context.Database.ExecuteSqlCommand("BEGIN " +
-                                                   "pkg_ems_peer_group_volatility.AddProfileTicker(" +
-                                                   "InCompanyId => :InCompanyId, " +
-                                                   "InTickerSymbol => :InTickerSymbol, " +
-                                                   "InTickerName => :InTickerName, " +
-                                                   "InUserId => :InUserId); END;", parameters);
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN " +
+                    "pkg_ems_peer_group_volatility.AddProfileTicker(" +
+                    "InCompanyId => :InCompanyId, " +
+                    "InTickerSymbol => :InTickerSymbol, " +
+                    "InTickerName => :InTickerName, " +
+                    "InUserId => :InUserId); END;", parameters);
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error adding ticker to profile." + ex.Message);
+                Log.Error(ex, "Error adding ticker to profile.");
                 result.Errors.Add("Error adding ticker to profile.");
             }
 
@@ -1484,7 +1453,8 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InPeerGroupVolCalcID", OracleDbType.Int32).Value = peerGroupVolatilityId,
                 new OracleParameter("InUserId", OracleDbType.Int32).Value = userId
             };
-            try {
+            try
+            {
                 context.Database.ExecuteSqlCommand("BEGIN " +
                                                    "pkg_ems_peer_group_volatility.CalculateVolatility(" +
                                                    "InCompanyId => :InCompanyId," +
@@ -1657,7 +1627,7 @@ namespace EM.Entities.Repositories
                 command.ExecuteNonQuery();
 
                 var sessionIdParam = new OracleParameter("InSessionId", sessionId);
-                var parameters = new object[] { sessionIdParam};
+                var parameters = new object[] { sessionIdParam };
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_peer_group_volatility.UpdateTickersFromTmpTbl(InSessionId => :InSessionId); END;",
                     parameters);
@@ -1716,7 +1686,7 @@ namespace EM.Entities.Repositories
                             PriceDate = context.EMS_PEER_GROUP_TICKER_PRICES
                                 .Where(x => x.PEERGROUPTICKERID == peerGroupCalcTicker.PEERGROUPTICKERID &&
                                             x.PRICEDATE >= entity.CalculationStartDate)
-                                .Min(x => (DateTime?) x.PRICEDATE)
+                                .Min(x => (DateTime?)x.PRICEDATE)
                         };
                         peerGroupCalcTickers.Add(ticker);
                     });
@@ -2549,7 +2519,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult SavePerformanceFlag(PerformanceFlag performanceFlag)
         {
-            var result = new SaveResult();;
+            var result = new SaveResult();
             var translator = new AwardEnumTranslator();
             string awardType;
             if (performanceFlag.AwardType.HasValue)
@@ -2645,7 +2615,7 @@ namespace EM.Entities.Repositories
                     context.EMS_RS_AWARDS.Where(
                         x =>
                             x.COMPANYID == companyId && x.RESTRICTEDSTOCKTYPECODE == awardType &&
-                            x.AWARDNUMBER == awardNumber) 
+                            x.AWARDNUMBER == awardNumber)
                         .Select(x => x.RSAWARDID)
                         .FirstOrDefault()
                         .ToInt();
@@ -2775,26 +2745,26 @@ namespace EM.Entities.Repositories
                 accountingSetup.CompanyId = companyId;
                 accountingSetup.SFAS123REffectiveDate = entity.SFAS123REffectiveDate;
                 accountingSetup.Pre123RForfeitureMethod = entity.Pre123RForfeitureMethod != null ?
-                    (Pre123RForfeitureMethod? )translator.TranslatePre123RForfeitureMethod(entity.Pre123RForfeitureMethod) : Pre123RForfeitureMethod.Actual;
+                    (Pre123RForfeitureMethod?)translator.TranslatePre123RForfeitureMethod(entity.Pre123RForfeitureMethod) : Pre123RForfeitureMethod.Actual;
                 accountingSetup.ReturnForfCreditAfterSPO = entity.ReturnForfCreditAfterSPO == "Y";
                 accountingSetup.TransitionMethod = entity.TransitionMethod != null ?
-                    (TransitionMethod?) translator.TranslateTransitionMethod(entity.TransitionMethod) : TransitionMethod.ModifiedProspectiveApplication;
+                    (TransitionMethod?)translator.TranslateTransitionMethod(entity.TransitionMethod) : TransitionMethod.ModifiedProspectiveApplication;
                 accountingSetup.PreAdoptionExpenseRecognized = entity.CalculatedValueMethod != null;
 
                 accountingSetup.CalculatedValueMethod = accountingSetup.PreAdoptionExpenseRecognized
-                    ? (PreAdoptionExpenseMethod?) translator.TranslateAdoptionExpenseMethod(entity.CalculatedValueMethod)
-                    :  null;
+                    ? (PreAdoptionExpenseMethod?)translator.TranslateAdoptionExpenseMethod(entity.CalculatedValueMethod)
+                    : null;
                 accountingSetup.ApicPoolCalculationMethod = entity.ApicPoolCalculationMethod != null ?
-                    (APICPoolCalculationMethod? )translator.TranslateAPICPoolCalculationMethod(entity.ApicPoolCalculationMethod) : APICPoolCalculationMethod.Regular;
+                    (APICPoolCalculationMethod?)translator.TranslateAPICPoolCalculationMethod(entity.ApicPoolCalculationMethod) : APICPoolCalculationMethod.Regular;
                 accountingSetup.UseTaxBenefitInCalculation = entity.UseTaxBenefitInCalculation == "Y";
                 accountingSetup.IgnoreCETaxBenefit = entity.IgnoreCETaxBenefit == "Y";
-                accountingSetup.DefaultPercentage = entity.DefaultPercentage??100;
+                accountingSetup.DefaultPercentage = entity.DefaultPercentage ?? 100;
                 accountingSetup.UseFIFOForExpenseReversal = entity.UseFIFOForExpenseReversal == "Y";
                 accountingSetup.UseHyperbolicForfCalc = entity.UseHyperbolicForfCalc == "Y";
                 accountingSetup.DefaultEffectiveTaxRate = entity.DefaultEffectiveTaxRate.ToDecimal();
                 accountingSetup.UseSalePriceOnExcerciseReporting = entity.UseSalePriceOnExcerciseReporting == "Y";
                 accountingSetup.DtaTaxReversalAsOf = entity.DtaTaxReversalAsOf != null
-                    ? (DTAReversalCalculation?) translator.TranslateDTAReversalCalculation(entity.DtaTaxReversalAsOf)
+                    ? (DTAReversalCalculation?)translator.TranslateDTAReversalCalculation(entity.DtaTaxReversalAsOf)
                     : DTAReversalCalculation.TaxRateAsOfPeriodEndDate;
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
@@ -3240,13 +3210,13 @@ namespace EM.Entities.Repositories
 
 
             var vestingShedules = context.BS__EMS_VESTING_SCHEDULES.AsNoTracking()
-                                                                   .Where(_ => _.COMPANYID == companyId 
+                                                                   .Where(_ => _.COMPANYID == companyId
                                                                             && _.VESTINGYEARS != null)
                                                                    .GroupBy(_ => _.VESTINGYEARS)
                                                                    .Select(_ => _.Key.Value);
 
             var vestingTemplates = context.BS__EMS_VESTING_TEMPLATES.AsNoTracking()
-                                                                    .Where(_ => _.COMPANYID == companyId 
+                                                                    .Where(_ => _.COMPANYID == companyId
                                                                         && _.VESTINGYEARS != null)
                                                                     .GroupBy(_ => _.VESTINGYEARS)
                                                                     .Select(_ => _.Key.Value);
@@ -3270,7 +3240,7 @@ namespace EM.Entities.Repositories
             var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new
             {
                 awardType = x.SECONDARYCODE,
-                value =x.EMSAWARDTYPECODE
+                value = x.EMSAWARDTYPECODE
             });
 
             foreach (var awardType in awardListEntities)
@@ -3380,7 +3350,7 @@ namespace EM.Entities.Repositories
                                     .Select(z => z.XIEXCHANGEID)).Contains(x.XIEXCHANGEID)
                                     ).Select(x => new
                                     {
-                                        id = x.XIEXCHANGEID ,
+                                        id = x.XIEXCHANGEID,
                                         value = x.NAME
                                     });
 
@@ -3398,17 +3368,17 @@ namespace EM.Entities.Repositories
             accountingOptions.StockExchanges = stockExchangeOptionsList;
 
             var tickerExchangeOptionsList = new List<Dictionary<string, string>>();
-            var tickerExchanges =
-                context.EMS_STOCK_EXCHANGES.
-                Where(x => x.EMS_STOCK_EXCHANGE_TICKERS.Count(y => y.XIEXCHANGEID == x.XIEXCHANGEID) > 0).
-                OrderByDescending(x => x.USAEXCHANGEFLAG).ThenBy(x => x.SORTORDER).ThenBy(x => x.NAME)
+            var tickerExchanges = context.EMS_STOCK_EXCHANGES
+                .OrderByDescending(x => x.USAEXCHANGEFLAG)
+                .ThenBy(x => x.SORTORDER)
+                .ThenBy(x => x.NAME)
                 .Select(x => new
                 {
                     id = x.XIEXCHANGEID,
                     value = x.NAME
-                }); ;
+                });
 
-            tickerExchangeOptionsList.Add(new Dictionary<string, string> {{ "FIND", "-- Find Best Exchange --" }});
+            tickerExchangeOptionsList.Add(new Dictionary<string, string> { { "FIND", "-- Find Best Exchange --" } });
 
             foreach (var exchange in tickerExchanges)
             {
@@ -3513,8 +3483,8 @@ namespace EM.Entities.Repositories
 
             var entities = (from emv in context.EMS_RECHARGE_EXER_MARKET_VAL
                             join ar in context.EMS_RECHARGE_ALLOC_RULE on emv.COUNTRYCODE equals ar.COUNTRYCODE
-                            join lv in context.BS__LOOKUP_VALUES on new { ar.COMPANYID, CC = ar.COUNTRYCODE, CID = (decimal?)companyId } equals new {lv.COMPANYID, CC = lv.VALUE, CID = lv.COMPANYID }
-                            join lc in context.BS__LOOKUP_CATEGORIES on new { lv.LOOKUPCATEGORYID, CAT = "Countries" } equals new {lc.LOOKUPCATEGORYID, CAT = lc.LOOKUPCATEGORY}
+                            join lv in context.BS__LOOKUP_VALUES on new { ar.COMPANYID, CC = ar.COUNTRYCODE, CID = (decimal?)companyId } equals new { lv.COMPANYID, CC = lv.VALUE, CID = lv.COMPANYID }
+                            join lc in context.BS__LOOKUP_CATEGORIES on new { lv.LOOKUPCATEGORYID, CAT = "Countries" } equals new { lc.LOOKUPCATEGORYID, CAT = lc.LOOKUPCATEGORY }
                             select new
                             {
                                 emv.EXERMKTVALUEID,
@@ -3589,13 +3559,13 @@ namespace EM.Entities.Repositories
                               ar.COMPANYID,
                               CC = ar.COUNTRYCODE,
                               CID = ar.COMPANYID,
-                              LCID = (decimal) 6
+                              LCID = (decimal)6
                           }
                               equals new
                               {
                                   lv.COMPANYID,
                                   CC = lv.VALUE,
-                                  CID = (decimal?) companyId,
+                                  CID = (decimal?)companyId,
                                   LCID = lv.LOOKUPCATEGORYID
                               }
                           select new
