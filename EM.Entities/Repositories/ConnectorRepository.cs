@@ -984,8 +984,8 @@ namespace EM.Entities.Repositories
                             {
                                 x.EXPORTKEY,
                                 x.ERRORTEXT,
-                                x.SEVERITY
-
+                                x.SEVERITY,
+                                x.EXPORTTYPE
                             }).ToList();
 
                 string exportKeyName = "";
@@ -1018,13 +1018,17 @@ namespace EM.Entities.Repositories
                         break;
                 }
 
+                var exportKeyNames = GetExportKeyNames();
+
                 var errList = new List<TransferJobError>();
                 foreach (var entity in entities)
                 {
                     var errTexts = entity.ERRORTEXT.Split(',').ToList();
                     if (!errTexts.Any()) errTexts.Add("This record failed validation");
                     var err = new TransferJobError();
-                    err.Field = exportKeyName;
+                    err.Field = !string.IsNullOrEmpty(exportKeyName)
+                        ? exportKeyName
+                        : exportKeyNames.TryGetValue(entity.EXPORTTYPE, out var exportKeyNameFromTable) ? exportKeyNameFromTable : "";
                     err.ErrorType = entity.SEVERITY;
                     err.ErrorKey = entity.EXPORTKEY;
                     err.Message = string.Join(", ", errTexts);
@@ -1033,6 +1037,12 @@ namespace EM.Entities.Repositories
 
                 return errList;
             }
+        }
+
+        private Dictionary<string, string> GetExportKeyNames()
+        {
+            return context.EMS_BROKER_VALIDATION_KEYNAME
+                .ToDictionary(x => x.EXPORTTYPE, x => x.EXPORTKEYNAME);
         }
 
         [Transaction]
