@@ -56,7 +56,7 @@ namespace EM.BusinessLogic.DomainServices
                 {
                     return new TickerExchange()
                     {
-                        ExchangeName = quote.Security.CIK,
+                        ExchangeName = quote.Security.Market,
                         SecurityName = quote.Security.Name,
                         TickerSymbol = quote.Security.Symbol,
                         XIExchangeID = quote.Security.MarketIdentificationCode,
