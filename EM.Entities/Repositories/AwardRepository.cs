@@ -2342,7 +2342,7 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in entities)
             {
-                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
+                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash - (decimal)(entity.ManualCancels == null ? 0 : entity.ManualCancels));
 
                 var item = new DividendEquivalentCashAccrued()
                 {
@@ -2354,7 +2354,7 @@ namespace EM.Entities.Repositories
                     ActualPerformanceFactor = entity.ActualPerformanceFactor,
                     CancelledCash = performanceFactorCash.CancelledCash + (decimal)(entity.ManualCancels == null ? 0 : entity.ManualCancels),
                     IncrementalCash = performanceFactorCash.IncrementalCash,
-                    EarnedCash = performanceFactorCash.EarnedCash - (decimal)(entity.ManualCancels == null ? 0 : entity.ManualCancels)
+                    EarnedCash = performanceFactorCash.EarnedCash
                 };
 
                 segments.Add(item);
