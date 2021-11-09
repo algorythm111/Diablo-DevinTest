@@ -1014,7 +1014,7 @@ namespace EM.Entities.Repositories
             newXIExchangeId = newXIExchangeId.ToUpper().Trim();
 
             // user wants to find best stock exchange 
-            if (newXIExchangeId == "FIND" || newXIExchangeId == "-1")
+            if (newXIExchangeId == "FIND")
                 newXIExchangeId = null;
 
             var xignite = new
@@ -3367,31 +3367,14 @@ namespace EM.Entities.Repositories
             }
             accountingOptions.StockExchanges = stockExchangeOptionsList;
 
-            var tickerExchangeOptionsList = new List<Dictionary<string, string>>();
-            var tickerExchanges = context.EMS_STOCK_EXCHANGES
+            accountingOptions.TickerStockExchanges = context.EMS_STOCK_EXCHANGES
                 .OrderByDescending(x => x.USAEXCHANGEFLAG)
                 .ThenBy(x => x.SORTORDER)
                 .ThenBy(x => x.NAME)
-                .Select(x => new
-                {
-                    id = x.XIEXCHANGEID,
-                    value = x.NAME
-                });
-
-            tickerExchangeOptionsList.Add(new Dictionary<string, string> { { "FIND", "-- Find Best Exchange --" } });
-
-            foreach (var exchange in tickerExchanges)
-            {
-                var item = new Dictionary<string, string>
-                {
-                    {
-                        exchange.id,
-                        exchange.value
-                    }
-                };
-                tickerExchangeOptionsList.Add(item);
-            }
-            accountingOptions.TickerStockExchanges = tickerExchangeOptionsList;
+                .Select(x => new { x.XIEXCHANGEID, x.NAME })
+                .AsEnumerable()
+                .Select(x => new Dictionary<string, string> { { x.XIEXCHANGEID, x.NAME } })
+                .ToList();
 
             return accountingOptions;
         }
