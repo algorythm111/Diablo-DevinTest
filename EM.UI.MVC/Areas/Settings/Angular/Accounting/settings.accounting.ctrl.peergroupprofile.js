@@ -18,6 +18,7 @@
         var accountingOptionsPromise = accountingSvc.getAccountingOptions();
         accountingOptionsPromise.then(function (data) {
             vm.accountingOptions = accountingSvc.massageOptionsData(data);
+            prependFindOption();
         });
 
         vm.peerGroupProfileGridOptions = {
@@ -160,12 +161,12 @@
                     });
 
                     var deletePromises = [];
-                    vm.selectedTickers.forEach(function(item) {
+                    vm.selectedTickers.forEach(function (item) {
                         var deletePromise = accountingSvc.deletePeerGroupTickerPromise(item.tickerId);
                         deletePromises.push(deletePromise);
                     });
 
-                    $q.all(deletePromises).then(function(results) {
+                    $q.all(deletePromises).then(function (results) {
                         uiAlertsService.clearAlerts();
                         var deletedCount = 0;
                         results.forEach(function (result) {
@@ -183,7 +184,7 @@
                                 message: 'Unable to delete all peer companies.'
                             };
                         uiAlertsService.addNewAlert(alert);
-                    }).finally(function() {
+                    }).finally(function () {
                         vm.selectedTickers = [];
                         vm.reloadData();
                     });
@@ -211,7 +212,6 @@
                     vm.peerGroupProifileTotal += item.peerGroupCalcTicker.tickerWeightingPercent;
                     peerGroupProfileData.push(profile);
                     count = count + 1;
-
                 });
 
                 peerGroupProfileData.push({
@@ -222,16 +222,27 @@
                     isCheckboxRemoved: true
                 });
                 vm.peerGroupProfileGridOptions.data = peerGroupProfileData;
+                vm.peerGroupProfile.tickerSymbol = null;
             });
             peerGroupProfileDataPromise.finally(function () {
-                vm.peerGroupProfile.tickerSymbol = null;
-                vm.peerGroupProfile.stockExchange = -1;
                 $scope.forms.peerGroupProfileForm.$setPristine();
                 vm.isInitialized = true;
             });
         };
 
         vm.reloadData();
+        prependFindOption();
+        selectDefaultTickerStockExchange();
+
+        function selectDefaultTickerStockExchange() {
+            vm.peerGroupProfile.stockExchange = vm.accountingOptions.tickerStockExchanges[0].id;
+        }
+
+        function prependFindOption() {
+            if (!vm.accountingOptions) vm.accountingOptions = {};
+            if (!vm.accountingOptions.tickerStockExchanges) vm.accountingOptions.tickerStockExchanges = [];
+            vm.accountingOptions.tickerStockExchanges.unshift({ id: 'find', value: '-- Find Best Exchange --' });
+        }
     }
 
 })();
