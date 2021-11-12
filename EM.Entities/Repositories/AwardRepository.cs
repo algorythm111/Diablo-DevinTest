@@ -2336,15 +2336,14 @@ namespace EM.Entities.Repositories
                     PaymentDate = divEquivalents.EMS_DIV_EQUIV_PAYMENT.PAYMENTDATE,
                     VestDate = vestingSegments.VESTDATE,
                     TargetCash = vestingSegments.CASHDEU,
-                    ActualPerformanceFactor = vestingSegments.PERFORMANCEFACTOR,
-                    ManualCancels = (decimal?)divEquivalents.EMS_DEU_CANCELLATION.Where(c => c.VESTDATE == vestingSegments.VESTDATE).Sum(b => b.CASHDEUCANCELLED)   //+ b.DEUINTERESTCANCELLED
+                    ActualPerformanceFactor = vestingSegments.PERFORMANCEFACTOR
                 }).OrderBy(_ => _.Id).ThenBy(_ => _.VestDate);
 
             var segments = new List<DividendEquivalentCashAccrued>();
 
             foreach (var entity in entities)
             {
-                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash - (decimal)(entity.ManualCancels == null ? 0 : entity.ManualCancels));
+                var performanceFactorCash = GetPerformanceFactorCash(entity.ActualPerformanceFactor, entity.TargetCash);
 
                 var item = new DividendEquivalentCashAccrued()
                 {
@@ -2354,7 +2353,7 @@ namespace EM.Entities.Repositories
                     VestDate = entity.VestDate,
                     TargetCash = entity.TargetCash,
                     ActualPerformanceFactor = entity.ActualPerformanceFactor,
-                    CancelledCash = performanceFactorCash.CancelledCash + (decimal)(entity.ManualCancels == null ? 0 : entity.ManualCancels),
+                    CancelledCash = performanceFactorCash.CancelledCash,
                     IncrementalCash = performanceFactorCash.IncrementalCash,
                     EarnedCash = performanceFactorCash.EarnedCash
                 };
