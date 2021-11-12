@@ -55,6 +55,9 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string RELEASEEXPORTEMPTYFILE { get; set; }
 
+        [StringLength(9)]
+        public string BOFALEPNUMBER { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual EMS_CONNECTOR EMS_CONNECTOR { get; set; }

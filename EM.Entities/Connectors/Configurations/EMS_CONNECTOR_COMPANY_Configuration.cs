@@ -60,6 +60,9 @@ namespace EM.Entities.Connectors.Configurations
             
                 Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
+
+                Property(e => e.BOFALEPNUMBER)
+                .IsUnicode(false);
         }
     }
 }
