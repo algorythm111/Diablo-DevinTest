@@ -721,7 +721,7 @@ namespace EM.Entities.Functions
         }
 
         [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_SHRS_AVAIL_FOR_SALE")]
-        public static decimal? F_WRAP_SHRS_AVAIL_FOR_SALE(decimal p_ineqhId, decimal? purchaseId)
+        public static decimal? F_WRAP_SHRS_AVAIL_FOR_SALE(decimal p_ineqhId, decimal? purchaseId, string p_inCountTransfersAsDisposed)
         {
             throw new NotSupportedException();
         }
