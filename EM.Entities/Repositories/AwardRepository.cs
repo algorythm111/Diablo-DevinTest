@@ -3901,6 +3901,63 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private string ParseAwardAndOptionsSortColumn(string sortCol)
+        {
+            // translate JS column defs to EF anon projection sort keys
+            if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
+            if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
+            if (sortCol == "awardNumber") return "AwardNumber";
+            if (sortCol == "awardType") return "AwardType";
+            if (sortCol == "grantDate") return "GrantDate";
+            if (sortCol == "grantPrice") return "GrantPrice";
+            if (sortCol == "grantStatus") return "OptionStatus";
+            if (sortCol == "marketPriceAtAward") return "Id";
+            if (sortCol == "sharesGranted") return "SharesGranted";
+            if (sortCol == "planName") return "PlanName";
+            if (sortCol == "sharesScheduledToVest") return "Id";
+            if (sortCol == "exercisedShares") return "ExercisedShares";
+            if (sortCol == "sharesReleased") return "Id";
+            if (sortCol == "cancelledShares") return "CancelledShares";
+            if (sortCol == "unvestedShares") return "Id";
+            if (sortCol == "shareBalance") return "ShareBalance";
+            if (sortCol == "exercisableShares") return "ExercisableShares";
+            if (sortCol == "employeeAwardAccountingMethod") return "AccountingMethodCode";
+            if (sortCol == "accountingCreateDate") return "CreateDate";
+            if (sortCol == "retirementEligibilityDate") return "RetireEligDate";
+            if (sortCol == "systemEntryDate") return "SysEntryDate";
+            if (sortCol == "grantActionSetup") return "GrantSetupCode";
+            if (sortCol == "grantPackageCode") return "GrantPackageCode";
+            if (sortCol == "grantActionStatus") return "GrantActionStatusCode";
+            if (sortCol == "specialInstructions") return "SpecialInstructionsCode";
+            if (sortCol == "expenseStartType") return "ExpenseStartDateFlag";
+            if (sortCol == "vestingStartDate") return "VestingStartDate";
+            if (sortCol == "awardSuspensionType") return "Id";
+            if (sortCol == "suspenseEffectiveDate") return "Id";
+            if (sortCol == "suspenseReleaseDate") return "Id";
+            if (sortCol == "optionExpirationDate") return "ExpirationDate";
+            if (sortCol == "fmvAtGrant") return "Id";
+            if (sortCol == "marketPrice") return "Id";
+            if (sortCol == "supportsEarlyExercise") return "AllowEarlyExercise";
+            if (sortCol == "exerciseRequiresApproval") return "RequireExerApproval";
+            if (sortCol == "releaseDateAfterDeferral") return "Id";
+            if (sortCol == "releaseAtTermination") return "Id";
+            if (sortCol == "opted83bElection") return "Id";
+            if (sortCol == "filingDate83b") return "Id";
+            if (sortCol == "performanceType") return "Id";
+            if (sortCol == "minimumPerformanceFactor") return "MinPerfFactor";
+            if (sortCol == "maximumPerformanceFactor") return "MaxPerfFactor";
+            if (sortCol == "performanceSchedule") return "PerfSchedule";
+            if (sortCol == "targetSharesGranted") return "SharesGranted";
+            if (sortCol == "incrementalShares") return "IncShares";
+            if (sortCol == "actualSharesEarned") return "Id";
+            if (sortCol == "sharesWithheldForTaxes") return "Id";
+            if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
+            if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
+            return "Id";
+        }
+
+        [Trace]
         private string ParseRSSortColumn(string sortCol)
         {
             if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
@@ -6521,7 +6578,7 @@ namespace EM.Entities.Repositories
             combinedEntities.AddRange(optionEntities);
             combinedEntities.AddRange(awardEntities);
 
-            var sortProperty = ParseOptionSortColumn(sortColumn);
+            var sortProperty = ParseAwardAndOptionsSortColumn(sortColumn);
             combinedEntities = sortDescending ? combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList()
                 : combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
 
