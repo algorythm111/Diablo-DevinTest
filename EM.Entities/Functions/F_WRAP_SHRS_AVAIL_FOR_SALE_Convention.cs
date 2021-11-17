@@ -18,6 +18,11 @@ namespace EM.Entities.Functions
                 model.GetStorePrimitiveType(PrimitiveTypeKind.Decimal),
                 ParameterMode.In);
 
+            var parameter3 = FunctionParameter.Create(
+                "p_inCountTransfersAsDisposed",
+                model.GetStorePrimitiveType(PrimitiveTypeKind.String),
+                ParameterMode.In);
+
             var returnValue = FunctionParameter.Create(
                 "result",
                 model.GetStorePrimitiveType(PrimitiveTypeKind.Decimal),
@@ -25,7 +30,7 @@ namespace EM.Entities.Functions
 
             item.CreateAndAddFunction(
                 "F_WRAP_SHRS_AVAIL_FOR_SALE",
-                new[] { parameter1, parameter2 },
+                new[] { parameter1, parameter2, parameter3 },
                 new[] { returnValue });
         }
     }

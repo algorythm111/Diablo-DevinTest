@@ -160,7 +160,7 @@ namespace EM.Entities.Repositories
 
             if (filters != null)
             {
-               if (filters.ContainsKey("equityHolder.displayName"))
+                if (filters.ContainsKey("equityHolder.displayName"))
                 {
                     var searchItem = filters["equityHolder.displayName"].FirstOrDefault();
                     if (searchItem.Contains(","))
@@ -173,7 +173,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         predicate =
-                            predicate.And(x =>x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem.ToLower()) ||x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem.ToLower()));
+                            predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem.ToLower()) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem.ToLower()));
                     }
                 }
 
@@ -604,7 +604,7 @@ namespace EM.Entities.Repositories
                     context.ESPP_SALE_DISP_PURCH_LOTS.Add(entity);
                     var key = context.Database.SqlQuery<int>("SELECT SEQ_ESPP_SALE_DISP_PURCH_LOT.NEXTVAL FROM DUAL").FirstOrDefault();
                     entity.PURCHASELOTID = key;
-                   
+
                     try
                     {
                         var p1 = new OracleParameter("InFlag423", OracleDbType.Varchar2, 10, lot.Qualified423Plan, ParameterDirection.Input);
@@ -623,7 +623,7 @@ namespace EM.Entities.Repositories
                         var p14 = new OracleParameter("OutCG", OracleDbType.Decimal, ParameterDirection.Output);
                         var p15 = new OracleParameter("OutTaxPrice", OracleDbType.Decimal, ParameterDirection.Output);
                         p12.Size = 2;
-                        
+
                         var parameters = new object[]
                             {p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15};
                         context.Database.ExecuteSqlCommand(
@@ -647,7 +647,7 @@ namespace EM.Entities.Repositories
                         var OIOutput = p13.Value.ToDecimal();
                         var CGOutput = p14.Value.ToDecimal();
                         var taxPriceOutput = p15.Value.ToDecimal();
-                       
+
 
                         entity.LASTMODDATETIME = DateTime.Now;
                         entity.LASTMODUSERID = userId;
@@ -663,7 +663,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                       Log.Error(ex, "Failed in PKG_ESPP_DISPOSITIONS.SP_ESPP_GET_TT_TP_OI_CG().");
+                        Log.Error(ex, "Failed in PKG_ESPP_DISPOSITIONS.SP_ESPP_GET_TT_TP_OI_CG().");
                     }
 
 
@@ -700,7 +700,7 @@ namespace EM.Entities.Repositories
                                 e.ESPP_PURCHASE.FMVONPURCHDATE,
                                 en.FMVATGRANT,
                                 en.GRANTDATE,
-                                sharesAvailableToSell = OracleFunctions.F_WRAP_SHRS_AVAIL_FOR_SALE(eqhId, e.PURCHASEID),
+                                sharesAvailableToSell = OracleFunctions.F_WRAP_SHRS_AVAIL_FOR_SALE(eqhId, e.PURCHASEID, "Y"),
                                 e.CHILDPURCHASEID,
                                 displot = context.ESPP_SALE_DISP_PURCH_LOTS.Where(x => x.EMPLOYEETRANSACTIONID == e.EMPLOYEETRANSACTIONID && x.DISPOSITIONID == dispositionId).Select(y => new
                                 {
@@ -712,7 +712,8 @@ namespace EM.Entities.Repositories
                                     y.PURCHASELOTID
 
                                 })
-                                ,shareprecision = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPPPLANID == e.ESPP_PURCHASE.ESPPPLANID).Select(x => x.PRECISION)
+                                ,
+                                shareprecision = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPPPLANID == e.ESPP_PURCHASE.ESPPPLANID).Select(x => x.PRECISION)
                             }).ToList().OrderByDescending(y => y.TRANSACTIONDATE);
 
             foreach (var entity in entities)
