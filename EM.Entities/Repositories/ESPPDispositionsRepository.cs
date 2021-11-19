@@ -185,7 +185,9 @@ namespace EM.Entities.Repositories
                 if (filters.ContainsKey("dispositionSequenceNumber"))
                 {
                     var searchItem = filters["dispositionSequenceNumber"].FirstOrDefault();
-                    predicate = predicate.And(x => x.SEQUENCENR.ToString().Contains(searchItem));
+                    //predicate = predicate.And(x => x.SEQUENCENR.ToString().Contains(searchItem));
+
+                    predicate = predicate.And(x => x.SEQUENCENR.ToChar().Contains(searchItem));
                 }
                 if (filters.ContainsKey("dispositionNumber"))
                 {

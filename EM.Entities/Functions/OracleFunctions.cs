@@ -1,4 +1,6 @@
-﻿using System;
+﻿
+using EntityFramework.Functions;
+using System;
 using System.Data.Entity;
 
 namespace EM.Entities.Functions
@@ -855,5 +857,8 @@ namespace EM.Entities.Functions
         {
             throw new NotImplementedException();
         }
+
+        [Function(FunctionType.BuiltInFunction, "TO_CHAR")]
+        public static string ToChar(this decimal value) => Function.CallNotSupported<string>();
     }
 }
