@@ -229,7 +229,7 @@
 
             $q.all([securitiesPromise, companyPromise, optionsPromise])
                 .then(function () {
-                    me.company.brokerId = me.company.brokerId || me.options.companybrokers?.find(b => b?.brokerId)?.brokerId; // TODO: Will this work in IE?
+                    me.company.brokerId = me.company.brokerId || me.options.companybrokers?.find(b => b?.brokerId)?.brokerId;
                     me.selectedBroker = getSelectedBroker();
                     me.isInitialized.initialized = true;
                     deferredValue.resolve();
