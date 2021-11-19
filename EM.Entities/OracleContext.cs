@@ -84,6 +84,7 @@ using System.Runtime.CompilerServices;
 using EM.BusinessLogic.Helpers;
 using EM.Entities.InvestorView;
 using EM.Entities.InvestorView.Configurations;
+using EntityFramework.Functions;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -1594,6 +1595,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             #endregion
+
+            modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }
 
         [Transaction]
