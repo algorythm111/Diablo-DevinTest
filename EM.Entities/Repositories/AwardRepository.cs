@@ -977,7 +977,7 @@ namespace EM.Entities.Repositories
                                 cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
                                 cancelEntity.SHARESCANCELLED = 0;
                                 cancelEntity.DESHARESCANCELLED = 0;
-                                cancelEntity.CANCELLATIONREASON = "CANT";
+                                cancelEntity.CANCELLATIONREASON = "CANC";
                                 cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                                 cancelEntity.CLIENTSEQUENCENO = null;
                                 cancelEntity.LASTMODDATETIME = DateTime.Now;
