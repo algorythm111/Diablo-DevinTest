@@ -112,7 +112,7 @@
         constructor(
             private planSvc: PlanService,
             private $scope: ng.IScope,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $localStorage: LocalStorageService,
             private $state: ng.ui.IStateService,
             private profileState,
@@ -202,7 +202,6 @@
 
             // check validation
             const isValid = this.planService.validationContext.isValid();
-            const alert = {};
             if (isValid) {
                 this.planService.isInitialized.initialized = false;
 

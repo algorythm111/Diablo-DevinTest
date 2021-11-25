@@ -29,22 +29,6 @@ interface TinyMCE {
     util: any;
 }
 
-interface IUiAlertsService {
-    alerts: any[];
-    addNew: (event: 'info' | 'saving' | 'saved' | 'success' | 'validation' | 'error', eventItem: string, errorMessage: string) => void;
-    addNewAlert: (alert: IAlert) => void;
-    createErrorAlert: (response: string | { status: number } | { data: { errors: string[] } }) => void;
-    clearAlerts: () => void;
-    closeAlert: (index: number) => void;
-    createSavingAlert: () => void;
-    createSavedAlert: () => void;
-    clearAndError: (eventItem: string, errorMsg: string) => void;
-    clearAndErrors: (eventItem: string, errorMsg: string[]) => void;
-    clearAndSaving: () => void;
-    clearAndSuccess: (eventItem: string) => void;
-    createWarningAlerts: (warningList: string[]) => void;
-}
-
 interface IAlert {
     type: "info" | "success" | "danger" | "warning";
     message: string;

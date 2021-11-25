@@ -102,7 +102,7 @@
         constructor(
             private planSvc: PlanService,
             private $confirm, 
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $scope: ng.IScope,
             private $q: ng.IQService,
             private profileState,

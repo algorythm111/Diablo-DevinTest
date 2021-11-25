@@ -108,7 +108,7 @@
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
                 private $confirm: IConfirmFactory,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
                 private $filter: ng.IFilterService,
                 private $uibModal: ng.ui.bootstrap.IModalService,

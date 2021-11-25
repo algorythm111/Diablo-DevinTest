@@ -19,7 +19,7 @@
 
         constructor(
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $confirm: IConfirmFactory,
             private $q: ng.IQService,
             private $scope: ISettingsUtilitiesUserGroupListScope,

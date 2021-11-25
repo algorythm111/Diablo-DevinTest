@@ -38,7 +38,7 @@
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
                 private $q: ng.IQService,
                 private $state: IStateService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private $window: ng.IWindowService,
                 private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");

@@ -73,7 +73,7 @@
       private $window: ng.IWindowService,
       private analyticsSvc: AdminAnalyticsService,
       private analyticsValidationService: AdminAnalyticsValidationService,
-      private uiAlertsService: IUiAlertsService,
+      private uiAlertsService: uic.UiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
       private roleEnum: RoleEnum

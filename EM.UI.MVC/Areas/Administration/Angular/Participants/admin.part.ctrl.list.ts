@@ -4,7 +4,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "uiMessageProvider", "$confirm"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService: IUiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider, $confirm: IConfirmFactory,) {
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService: uic.UiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider: util.interfaces.IUiMessageProvider, $confirm: IConfirmFactory,) {
         var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
@@ -229,46 +229,26 @@
             });
         }
 
-        vm.beforeDeleteSelected = function () {
-            var hasActiveLots = $scope.selectedParticipants
-                .filter(function (t) {
-                    return t.hasLongShareLot === true;
-                })
-                .length > 0;
-
-            uiAlertsService.clearAlerts();
-            if (hasActiveLots) {
-                uiAlertsService.addNewAlert({
-                    type: 'warning',
-                    message: uiMessageProvider.ActiveLotsWarning
-                });
-            }
-            else {
-                vm.deleteSelected();
-            }
-        };
-
         vm.deleteSelected = function () {
+            if ($scope.selectedParticipants.some(x => x.hasLongShareLot)) {
+                uiAlertsService.warning(uiMessageProvider.ActiveLotsWarning);
+                return;
+            }
+
             $confirm({ text: "Deleting participants is permanent. Are you sure?" }, { size: "sm" })
                 .then(() => {
                     const ids = $scope.selectedParticipants.map(x => x.id);
-                    uiAlertsService.clearAlerts();
-                    const alert = {
-                        type: 'info',
-                        message: ids.length > 1 ? `Deleting ${ids.length} participants...` : 'Deleting participant...'
-                    } as IAlert;
-                    uiAlertsService.addNewAlert(alert);
+                    uiAlertsService.info(ids.length > 1 ? `Deleting ${ids.length} participants...` : 'Deleting participant...');
                     vm.spinner.active = true;
                     vm.participantService.deleteParticipants(ids).then((result) => {
-                        uiAlertsService.clearAlerts();
-                        var alert = {
-                            type: 'success',
-                            message: ids.length > 1 ? 'Participants deleted successfully.' : 'Participant deleted successfully.'
-                        } as IAlert;
-                        uiAlertsService.addNewAlert(alert);
+                        uiAlertsService.success(ids.length > 1 ? 'Participants deleted successfully.' : 'Participant deleted successfully.');
                         vm.reloadData();
                     }).catch((response) => {
-                        uiAlertsService.clearAndError(null, "Some participants were not deleted. Please refresh the page and try again.");
+                        if (ids.length > 1) {
+                            uiAlertsService.danger('Some participants were not deleted. Please refresh the page and try again.');
+                        } else {
+                            uiAlertsService.clearAndErrors(null, response.data[0]?.errors);
+                        }
                     }).finally(() => {
                         vm.spinner.active = false;
                     });
@@ -358,7 +338,7 @@
             },
             {
                 displayName: "Delete Selected",
-                action: vm.beforeDeleteSelected,
+                action: vm.deleteSelected,
                 safeForReadOnly: false
             },
             {

@@ -57,7 +57,7 @@
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
                 private transactionEnumProvider: admin.transactions.services.IEnumProvider,
-                private alertService: IUiAlertsService,
+                private alertService: uic.UiAlertsService,
                 private $state: ng.ui.IStateService,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 private $uibModal: ng.ui.bootstrap.IModalService,

@@ -14,7 +14,7 @@
             toggleAllText: string;
 
             constructor(private transactionSvc: any,
-                uiAlertsService: IUiAlertsService,
+                uiAlertsService: uic.UiAlertsService,
                 private $scope: IPiuRepurchaseScope,
                 validationService: any,
                 $localStorage: Storage) {

@@ -134,7 +134,7 @@
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $log: ng.ILogProvider,
       private $localStorage: LocalStorageService,
-      private uiAlertsService: IUiAlertsService,
+      private uiAlertsService: uic.UiAlertsService,
       private $q: ng.IQService,
       private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
       private downloadFileSvc,

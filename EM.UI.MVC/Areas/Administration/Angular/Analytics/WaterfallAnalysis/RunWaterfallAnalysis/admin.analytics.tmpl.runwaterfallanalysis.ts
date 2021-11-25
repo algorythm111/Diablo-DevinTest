@@ -156,7 +156,7 @@
             private reportService: ReportService,
             private $scope: ng.IScope,
             private $state: ng.ui.IStateService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private validationService: ValidationService,
             private $q: IQService,
             private $localStorage: LocalStorageService

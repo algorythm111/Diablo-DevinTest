@@ -21,7 +21,7 @@
             constructor(
                 private $uibModalInstance: any, 
                 private docMgmtSvc: IDocumentManagementService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private packageId: number,
                 private packageType: string) {
 

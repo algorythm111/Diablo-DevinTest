@@ -12,7 +12,7 @@
             validationService,
             $scope,
             $state: ng.ui.IStateService,
-            uiAlertsService: IUiAlertsService,
+            uiAlertsService: uic.UiAlertsService,
             $confirm: IConfirmFactory,
             $timeout: ng.ITimeoutService,
             $uibModal: ng.ui.bootstrap.IModalService,

@@ -117,7 +117,7 @@
             private roleEnum: RoleEnum,
             private securityGatewaySvc: SecurityGatewaySvc,
             private seedCapitalGateway: SeedCapitalGateway,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private variableInterestRate,
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();

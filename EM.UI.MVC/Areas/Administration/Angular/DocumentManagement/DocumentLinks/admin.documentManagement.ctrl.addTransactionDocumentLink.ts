@@ -15,7 +15,7 @@
             }
 
             constructor(
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
                 private maxCount: number
             ) {

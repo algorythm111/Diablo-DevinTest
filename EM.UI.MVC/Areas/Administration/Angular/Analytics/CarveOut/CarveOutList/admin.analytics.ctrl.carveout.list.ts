@@ -71,7 +71,7 @@
             private $state: ng.ui.IState,
             private $localStorage: LocalStorageService,
             private analyticsSvc: AdminAnalyticsService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private roleEnum: RoleEnum
         ) { }
         //#endregion

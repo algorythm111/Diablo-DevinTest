@@ -66,7 +66,7 @@
             private $scope: ng.IScope,
             private $state: ng.ui.IState,
             private analyticsSvc: AdminAnalyticsService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private validationService: ValidationService,
             private roleEnum: RoleEnum
         ) {

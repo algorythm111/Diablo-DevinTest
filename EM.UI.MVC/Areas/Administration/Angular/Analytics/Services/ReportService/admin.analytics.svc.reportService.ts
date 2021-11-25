@@ -46,7 +46,7 @@ namespace admin.analytics {
             private $uibModal: ng.ui.bootstrap.IModalService,
             private gatewaySvc: GatewayService,
             private uiGridConstants: uiGrid.IUiGridConstants,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $http: ng.IHttpService,
             private $location: ng.ILocationService,
             private $window: ng.IWindowService,
