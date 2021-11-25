@@ -39,13 +39,11 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private static readonly string truths = "Y|N|true|false";
-        private readonly bool isBamlEnvironment;
 
         public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardEnumTranslator = awardEnumTranslator;
-            isBamlEnvironment = (context.Database.SqlQuery<string>("SELECT F_DBA_GET_EMENVIRONMENT FROM dual").FirstOrDefault() ?? "").ToUpper().Equals("BAML");
         }
 
         [Transaction]
@@ -5162,6 +5160,7 @@ namespace EM.Entities.Repositories
 
                 if (awardId != null)
                 {
+
                     //set the broker specific checkbox
                     award.ShowReturnExerciseToBroker = false;
                     var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
@@ -5341,7 +5340,7 @@ namespace EM.Entities.Repositories
 
                     if ((award.ConnectorKeyValues?.Any() != true || 
                         award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && 
-                        award.ShowReturnExerciseToBroker && isBamlEnvironment)
+                        award.ShowReturnExerciseToBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
                         connectorKeyValues.Add(code);
@@ -5660,8 +5659,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval  FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();
+                        if (connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var grantProp = new EMS_CONNECTOR_GRANT_PROP
                         {
                             CONNECTORGRANTPROPID = Id,
@@ -5820,8 +5833,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();  
+                        if(connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var awardProp = new EMS_CONNECTOR_AWARD_PROP
                         {
                             CONNECTORAWARDPROPID = Id,
@@ -6271,8 +6298,8 @@ namespace EM.Entities.Repositories
                                 .Any(a => a.BrokerName.Equals("BAML"));
                     }
 
-                    //broker settings section
-                    var brokerControls =
+                        //broker settings section
+                        var brokerControls =
                             (from obj in
                                 context.EMS_WEB_SITE_OBJECTS.Where(
                                     a =>
@@ -6430,7 +6457,7 @@ namespace EM.Entities.Repositories
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
                     if ((award.ConnectorKeyValues?.Any() != true || 
-                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker && isBamlEnvironment)
+                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
                         connectorKeyValues.Add(code);
