@@ -108,6 +108,11 @@
             return deletePromise;
         }
 
+        me.deleteParticipants = function (equityHolderIds: number[]) {
+            var deletePromise = me.participantGateway.deleteParticipants(equityHolderIds);
+            return deletePromise;
+        }
+
         me.getCompensationHistory = function (equityHolderId) {
             var getCompensationHistoryPromise = me.participantGateway.getCompensationHistory(equityHolderId);
             return getCompensationHistoryPromise;

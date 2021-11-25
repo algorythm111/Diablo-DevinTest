@@ -623,6 +623,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISaveResult[] DeleteEquityHolders(int companyId, params int[] ids)
+        {
+            return ids.Select(id => DeleteEquityHolder(id, companyId)).ToArray();
+        }
+
+        [Transaction]
         public ISaveResult DeleteEquityHolder(int id, int companyId)
         {
             var result = new SaveResult();
@@ -634,6 +640,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            // can't use EF due to trigger problems with this tabler
             using (var trans = context.Database.BeginTransaction())
             {
                 try
@@ -681,10 +688,18 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
 
-                    var equityHolder = context.EMS_EQUITYHOLDERS
-                        .Single(x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId);
-                    context.EMS_EQUITYHOLDERS.Remove(equityHolder);
-                    result.RecordsChanged += context.SaveChanges();
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                    // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
+                            id,
+                            companyId);
 
                     trans.Commit();
                 }

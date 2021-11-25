@@ -24,6 +24,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Net;
@@ -96,7 +97,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Route("~/equityholders")]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri] string filters = "", [FromUri] string sort = "")
         {
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -135,7 +136,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Route("~/esppParticipantsForDisp")]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppParticipantsForDisposition(DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEsppParticipantsForDisposition(DateTime asOfDate, [FromUri] string filters = "", [FromUri] string sort = "")
         {
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -408,7 +409,7 @@ namespace EM.Services.Controllers
         {
             ISaveResult result = _equityHolderRepository.DeleteTaxDistributions(id, this.SessionVars.CompanyID, distributionsIds);
 
-            if(result.Successful)
+            if (result.Successful)
             {
                 return this.Request.CreateResponse(HttpStatusCode.OK, result);
             }
@@ -592,6 +593,22 @@ namespace EM.Services.Controllers
             var result = _equityHolderRepository.DeleteEquityHolder(equityHolderId, SessionVars.CompanyID);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Delete EquityHolders.
+        /// </summary>
+        /// <param name="equityHolderIds">EquityHolder ids to delete.</param>
+        /// <returns></returns>
+        [HttpDelete]
+        [ResponseType(typeof(SaveEquityHolderResult[]))]
+        [Route("")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteEquityholders([FromBody] int[] equityHolderIds)
+        {
+            var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
+            if (results.All(x => x.Successful)) return Request.CreateResponse(results);
+            return Request.CreateResponse(HttpStatusCode.BadRequest, results);
         }
 
         /// <summary>
@@ -2008,7 +2025,7 @@ namespace EM.Services.Controllers
         [Route("{equityholderId:int}/residenceaddress")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateResidenceAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
+        public HttpResponseMessage UpdateResidenceAddressHistory(int equityHolderId, [FromBody] AddressDTO address)
         {
             var addressBo = Mapper.Map<Address>(address);
             ISaveResult result = _equityHolderRepository.UpdateResidenceAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);
@@ -2060,7 +2077,7 @@ namespace EM.Services.Controllers
         [Route("{equityholderId:int}/businessaddress")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateBusinessAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
+        public HttpResponseMessage UpdateBusinessAddressHistory(int equityHolderId, [FromBody] AddressDTO address)
         {
             var addressBo = Mapper.Map<Address>(address);
             ISaveResult result = _equityHolderRepository.UpdateBusinessAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);

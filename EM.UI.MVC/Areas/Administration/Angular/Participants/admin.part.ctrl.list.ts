@@ -3,8 +3,8 @@
         .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "uiMessageProvider"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider) {
+    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "uiMessageProvider", "$confirm"];
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService: IUiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider, $confirm: IConfirmFactory,) {
         var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
@@ -158,7 +158,7 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: mashValues(result.citizenship) });
-           
+
             if (enableLongShares) {
                 filterOptionsObj.push({ id: 'validBrokerageAccount', value: ['Yes', 'No'] });
                 filterOptionsObj.push({ id: 'prohibitEsppLongShares', value: ['Yes', 'No'] });
@@ -249,15 +249,30 @@
         };
 
         vm.deleteSelected = function () {
-            var success = deleteService.confirmAndDelete(
-                "Deleting participants is permanent. Are you sure?",
-                "sm",
-                $scope.selectedParticipants,
-                "participants",
-                vm,
-                vm.spinner.active,
-                uiAlertsService,
-                vm.participantService.deleteParticipant);
+            $confirm({ text: "Deleting participants is permanent. Are you sure?" }, { size: "sm" })
+                .then(() => {
+                    const ids = $scope.selectedParticipants.map(x => x.id);
+                    uiAlertsService.clearAlerts();
+                    const alert = {
+                        type: 'info',
+                        message: ids.length > 1 ? `Deleting ${ids.length} participants...` : 'Deleting participant...'
+                    } as IAlert;
+                    uiAlertsService.addNewAlert(alert);
+                    vm.spinner.active = true;
+                    vm.participantService.deleteParticipants(ids).then((result) => {
+                        uiAlertsService.clearAlerts();
+                        var alert = {
+                            type: 'success',
+                            message: ids.length > 1 ? 'Participants deleted successfully.' : 'Participant deleted successfully.'
+                        } as IAlert;
+                        uiAlertsService.addNewAlert(alert);
+                        vm.reloadData();
+                    }).catch((response) => {
+                        uiAlertsService.clearAndError(null, "Some participants were not deleted. Please refresh the page and try again.");
+                    }).finally(() => {
+                        vm.spinner.active = false;
+                    });
+                });
         };
 
         vm.reloadData = function () {
@@ -289,7 +304,7 @@
             origData.forEach(function (item) {
                 if (vm.taxEntities) {
                     // Assigned the display name based on the ID 
-                    item.equityHolderCompanyInfo.taxEntityID =  vm.taxEntities[item.equityHolderCompanyInfo.taxEntityID];
+                    item.equityHolderCompanyInfo.taxEntityID = vm.taxEntities[item.equityHolderCompanyInfo.taxEntityID];
                 }
 
                 // modify data here
@@ -401,7 +416,7 @@
         $scope.$watch('selectedParticipants',
             function () {
                 vm.actionList.forEach(function (action) {
-                    if (action.displayName === "BULK EDIT") { 
+                    if (action.displayName === "BULK EDIT") {
                         action.disabled = $scope.selectedParticipants.length === 0;
                     } else if (action.displayName === "REVEAL PARTICIPANT ID") {
                         action.disabled = $scope.selectedParticipants.length === 0;
