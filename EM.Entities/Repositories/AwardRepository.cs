@@ -5603,8 +5603,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval  FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();
+                        if (connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var grantProp = new EMS_CONNECTOR_GRANT_PROP
                         {
                             CONNECTORGRANTPROPID = Id,
@@ -5763,8 +5777,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();  
+                        if(connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var awardProp = new EMS_CONNECTOR_AWARD_PROP
                         {
                             CONNECTORAWARDPROPID = Id,
