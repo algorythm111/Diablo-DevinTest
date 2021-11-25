@@ -623,6 +623,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISaveResult[] DeleteEquityHolders(int companyId, params int[] ids)
+        {
+            return ids.Select(id => DeleteEquityHolder(id, companyId)).ToArray();
+        }
+
+        [Transaction]
         public ISaveResult DeleteEquityHolder(int id, int companyId)
         {
             var result = new SaveResult();
@@ -681,9 +687,19 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
 
-                    var equityHolder = context.EMS_EQUITYHOLDERS
-                        .Single(x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId);
-                    context.EMS_EQUITYHOLDERS.Remove(equityHolder);
+                    context.EMS_DIVIDEND_TRANSACTS.RemoveRange(
+                        context.EMS_DIVIDEND_TRANSACTS.Where(
+                            x => x.EQUITYHOLDERID == id && x.EMS_EQUITYHOLDER.COMPANYID == companyId));
+                    result.RecordsChanged += context.SaveChanges();
+
+                    context.BS__EMS_SECURITY_ISSUES.RemoveRange(
+                        context.BS__EMS_SECURITY_ISSUES.Where(
+                            x => x.EQUITYHOLDERID == id && x.EMS_EQUITYHOLDER.COMPANYID == companyId));
+                    result.RecordsChanged += context.SaveChanges();
+
+                    context.EMS_EQUITYHOLDERS.RemoveRange(
+                        context.EMS_EQUITYHOLDERS.Where(
+                            x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId));
                     result.RecordsChanged += context.SaveChanges();
 
                     trans.Commit();
