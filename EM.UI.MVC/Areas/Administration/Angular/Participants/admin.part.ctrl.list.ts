@@ -252,27 +252,24 @@
             $confirm({ text: "Deleting participants is permanent. Are you sure?" }, { size: "sm" })
                 .then(() => {
                     const ids = $scope.selectedParticipants.map(x => x.id);
-                    const deletePromise = vm.participantService.deleteParticipants(ids);
                     uiAlertsService.clearAlerts();
-                    vm.spinner.active = true;
                     const alert = {
                         type: 'info',
-                        message: ids.length > 1 ? `Deleting ${ids.length} participants...` : 'Deleting participant..'
+                        message: ids.length > 1 ? `Deleting ${ids.length} participants...` : 'Deleting participant...'
                     } as IAlert;
                     uiAlertsService.addNewAlert(alert);
-                    deletePromise.then((result) => {
+                    vm.spinner.active = true;
+                    vm.participantService.deleteParticipants(ids).then((result) => {
                         uiAlertsService.clearAlerts();
                         var alert = {
                             type: 'success',
-                            message: ids.length > 1 ? 'Participants deleted successfully' : 'Participant deleted successfully'
+                            message: ids.length > 1 ? 'Participants deleted successfully.' : 'Participant deleted successfully.'
                         } as IAlert;
                         uiAlertsService.addNewAlert(alert);
                         vm.reloadData();
-                    });
-                    deletePromise.catch((response) => {
+                    }).catch((response) => {
                         uiAlertsService.clearAndError(null, "Some participants were not deleted. Please refresh the page and try again.");
-                    });
-                    deletePromise.finally(() => {
+                    }).finally(() => {
                         vm.spinner.active = false;
                     });
                 });
