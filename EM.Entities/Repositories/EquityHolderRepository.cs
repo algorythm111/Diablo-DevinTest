@@ -640,6 +640,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            // can't use EF due to trigger problems with this tabler
             using (var trans = context.Database.BeginTransaction())
             {
                 try
@@ -687,20 +688,18 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
 
-                    context.EMS_DIVIDEND_TRANSACTS.RemoveRange(
-                        context.EMS_DIVIDEND_TRANSACTS.Where(
-                            x => x.EQUITYHOLDERID == id && x.EMS_EQUITYHOLDER.COMPANYID == companyId));
-                    result.RecordsChanged += context.SaveChanges();
-
-                    context.BS__EMS_SECURITY_ISSUES.RemoveRange(
-                        context.BS__EMS_SECURITY_ISSUES.Where(
-                            x => x.EQUITYHOLDERID == id && x.EMS_EQUITYHOLDER.COMPANYID == companyId));
-                    result.RecordsChanged += context.SaveChanges();
-
-                    context.EMS_EQUITYHOLDERS.RemoveRange(
-                        context.EMS_EQUITYHOLDERS.Where(
-                            x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId));
-                    result.RecordsChanged += context.SaveChanges();
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                    // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
+                    result.RecordsChanged +=
+                        context.Database.ExecuteSqlCommand(
+                            "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
+                            id,
+                            companyId);
 
                     trans.Commit();
                 }
