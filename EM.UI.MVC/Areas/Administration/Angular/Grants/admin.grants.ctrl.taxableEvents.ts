@@ -12,7 +12,7 @@
             selectedTaxableEvents: any[];
             constructor(private grantService: any,
                 private $scope: IGrantsTaxEventsControllerScope,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private $q: ng.IQService,
                 private $window: ng.IWindowService,
                 private $confirm: IConfirmFactory,

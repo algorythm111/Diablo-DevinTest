@@ -3100,7 +3100,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\simplelistpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\stringtonumber.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\validation.js" />
     <Content Include="Content\primary-mustbeless.less" />

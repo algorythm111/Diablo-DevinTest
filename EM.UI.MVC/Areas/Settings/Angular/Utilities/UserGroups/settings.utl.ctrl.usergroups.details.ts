@@ -31,7 +31,7 @@
 
         constructor(
             private userGroupSvc: ISettingsUtilitiesUserGroupsService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $q: ng.IQService,
             private $scope: ISettingsUtilitiesUserGroupDetailsScope,
             private $state: ng.ui.IStateService,

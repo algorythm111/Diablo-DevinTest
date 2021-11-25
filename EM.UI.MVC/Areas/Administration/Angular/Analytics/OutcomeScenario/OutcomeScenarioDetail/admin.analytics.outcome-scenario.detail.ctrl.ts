@@ -142,7 +142,7 @@
             private $state: ng.ui.IStateService,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $localStorage: LocalStorageService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private uiGridConstants: uiGrid.IUiGridConstants,
             private uiGridValidateService,
             private validationService: ValidationService,

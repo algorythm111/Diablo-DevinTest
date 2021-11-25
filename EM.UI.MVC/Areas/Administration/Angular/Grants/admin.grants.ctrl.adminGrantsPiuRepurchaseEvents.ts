@@ -23,7 +23,7 @@
             private $window: ng.IWindowService,
             private $confirm: IConfirmFactory,
             private grantService: IGrantService,
-            private uiAlertService: IUiAlertsService) {
+            private uiAlertService: uic.UiAlertsService) {
 
             this.isInitialized = false;
             this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;

@@ -21,7 +21,7 @@
             refreshAfterDelCallback: () => void;
 
             constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 $scope: ng.IScope) {
 
                 this.actions = {

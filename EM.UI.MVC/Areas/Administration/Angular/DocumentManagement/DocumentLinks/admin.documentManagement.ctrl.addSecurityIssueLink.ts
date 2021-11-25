@@ -22,7 +22,7 @@
             constructor(
                 private $uibModalInstance: any,
                 private docMgmtSvc: IDocumentManagementService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
                 private packageId: number,
                 private packageType: string) {

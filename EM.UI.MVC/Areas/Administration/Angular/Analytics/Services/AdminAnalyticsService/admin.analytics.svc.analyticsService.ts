@@ -80,7 +80,7 @@ namespace admin.analytics {
 
         constructor(
             private analyticsGatewaySvc: AnalyticsGatewayService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $q: ng.IQService,
             private $localStorage: LocalStorageService,
             private roleEnum: RoleEnum,
@@ -225,12 +225,12 @@ namespace admin.analytics {
 
         getCarveOutAllocation(id: number) {
             const promise = this.analyticsGatewaySvc.getCarveOutAllocation(id)
-            .then(res => {
-                if (res.data && res.data.allocationDate) {
-                    res.data.allocationDate = this.parseDate(res.data.allocationDate as any);
-                }
-                return res.data;
-            });
+                .then(res => {
+                    if (res.data && res.data.allocationDate) {
+                        res.data.allocationDate = this.parseDate(res.data.allocationDate as any);
+                    }
+                    return res.data;
+                });
             return promise;
         }
 

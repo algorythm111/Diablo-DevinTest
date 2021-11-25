@@ -35,7 +35,7 @@
                 private $uibModalInstance: any,
                 private lookupSvc: settings.utilities.lookups.services.ILookupService,
                 private docMgmtSvc: IDocumentManagementService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
                 private packageId: number,
                 private packageType: string,

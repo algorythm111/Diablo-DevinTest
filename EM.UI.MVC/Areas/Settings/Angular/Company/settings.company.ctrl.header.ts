@@ -26,7 +26,7 @@
             private companySvc,
             private profileState: any,
             private roleEnum: RoleEnum,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
         ) {
             this.companySvc.initializeData();
             this.saveFormAsOf = new Date();

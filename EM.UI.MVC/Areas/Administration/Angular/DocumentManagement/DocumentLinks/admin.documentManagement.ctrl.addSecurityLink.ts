@@ -27,7 +27,7 @@ namespace admin.documentManagement {
                 private $uibModalInstance: any,
                 private $q: ng.IQService,
                 private docMgmtSvc: IDocumentManagementService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
                 uiGridConstants: IUIGridConstants,
                 private packageId: number,

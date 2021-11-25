@@ -7,7 +7,7 @@
             grantService,
             grantValidationService,
             $uibModal: ng.ui.bootstrap.IModalService,
-            uiAlertsService: IUiAlertsService,
+            uiAlertsService: uic.UiAlertsService,
             $scope: ng.IScope,
             $localStorage,
             $state: ng.ui.IStateService,

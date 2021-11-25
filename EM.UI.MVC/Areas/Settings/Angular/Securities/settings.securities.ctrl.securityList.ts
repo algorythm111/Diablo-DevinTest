@@ -90,7 +90,7 @@
             private profileState,
             private roleEnum: RoleEnum,
             private securityService: SecuritySvc,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private uiGridConstants: uiGrid.IUiGridConstants,
         ) {
             this.roleId = this.profileState.storage.roleId;

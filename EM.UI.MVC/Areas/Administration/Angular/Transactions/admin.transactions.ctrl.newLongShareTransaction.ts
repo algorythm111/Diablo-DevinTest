@@ -77,7 +77,7 @@ interface IScope extends angular.IScope {
             private readonly $q: IQService,
             private readonly $scope: IScope,
             private readonly $state: IStateService,
-            private readonly uiAlertsService: IUiAlertsService,
+            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly validationService: ValidationService,
             roleEnum: RoleEnum, transactionSvc: TransactionService) {
 

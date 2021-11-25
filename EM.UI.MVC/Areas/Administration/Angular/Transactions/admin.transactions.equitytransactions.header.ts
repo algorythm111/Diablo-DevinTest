@@ -20,7 +20,7 @@
         transactionSvc: TransactionService,
         $stateParams: ng.ui.IStateParamsService,
         $state: ng.ui.IStateService,
-        uiAlertsService: IUiAlertsService,
+        uiAlertsService: uic.UiAlertsService,
         $scope,
         $uibModal: ng.ui.bootstrap.IModalService,
         exerciseStatusEnum,
