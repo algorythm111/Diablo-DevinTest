@@ -116,7 +116,7 @@
         public clearAndErrors(eventItem: string, errorMsgs: string[]) {
             this.clearAlerts();
             if (errorMsgs.length > 0) {
-                errorMsgs.forEach(function (errorMsg) {
+                errorMsgs.forEach(errorMsg => {
                     this.addNew("error", eventItem, errorMsg);
                 });
             }
@@ -140,51 +140,27 @@
         }
 
         public createSavingAlert() {
-            var alert = {
-                type: "info",
-                message: "Saving changes..."
-            } as IAlert;
-            this.addNewAlert(alert);
+            this.addInfo("Saving changes...");
         }
 
         public createSavedAlert() {
-            var alert = {
-                type: "success",
-                message: "Saved Successfully."
-            } as IAlert;
-            this.alerts.push(alert);
+            this.addSuccess("Saved Successfully.");
         }
 
         public createErrorAlert(response) {
             if (response.status === 500) {
-                var alert = {} as IAlert;
-                alert.type = "danger";
-                alert.message = "Error while saving.";
-                this.alerts.push(alert);
+                this.addDanger("Error while saving.");
             } else {
                 if (angular.isDefined(response.data)) {
-                    response.data.errors.forEach(function (item) {
-                        var alert = {} as IAlert;
-                        alert.type = "danger";
-                        alert.message = item;
-                        this.alerts.push(alert);
-                    });
+                    response.data.errors.forEach(item => this.addDanger(item));
                 } else {
-                    var singlealert = {} as IAlert;
-                    singlealert.type = "danger";
-                    singlealert.message = response;
-                    this.alerts.push(singlealert);
+                    this.addDanger(response);
                 }
             }
         }
 
         public createWarningAlerts(warningList: string[]) {
-            warningList.forEach(function (warning) {
-                var alert = {} as IAlert;
-                alert.type = "warning";
-                alert.message = warning;
-                this.alerts.push(alert);
-            });
+            warningList.forEach(x => this.addWarning(x));
         }
     }
 
