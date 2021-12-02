@@ -1,7 +1,7 @@
 ﻿class AccountService {
 
-    public isDirty = true;
-    public account: UserSession;
+    isDirty = true;
+    account: UserSession;
 
     static readonly $inject = [
         "gatewaySvc",

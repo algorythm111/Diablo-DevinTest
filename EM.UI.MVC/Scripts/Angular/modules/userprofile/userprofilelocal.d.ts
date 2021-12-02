@@ -127,6 +127,6 @@ interface Address {
 interface UserSession {
     loginId: string;
     suid: string;
-    userId: number;
     userEmail: string;
+    userId: number;
 }

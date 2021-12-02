@@ -173,7 +173,7 @@
                 $localStorage['listPageSettings'] = listPageSettings;
             }
 
-            vm.profileState.resetUserSession();
+            vm.profileState.clearUserSession();
 
             $window.location.href = "/EM/Account/Logout";
         }

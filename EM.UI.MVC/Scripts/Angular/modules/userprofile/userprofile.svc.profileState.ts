@@ -400,23 +400,23 @@
     }
 
     public getUserSession() {
-        const deffered = this.$q.defer<UserSession>();
+        const deferred = this.$q.defer<UserSession>();
         const userSession = this.decodeUserSession();
         if (userSession) {
-            deffered.resolve(userSession);
+            deferred.resolve(userSession);
         } else {
             this.reload(true).then(x => {
                 const userSession = this.decodeUserSession();
-                deffered.resolve(userSession);
+                deferred.resolve(userSession);
             }).catch(x => {
-                deffered.reject();
+                deferred.reject();
             });
         }
 
-        return deffered.promise;
+        return deferred.promise;
     }
 
-    public resetUserSession() {
+    public clearUserSession() {
         delete this.$sessionStorage[ProfileState.userSession];
     }
 
