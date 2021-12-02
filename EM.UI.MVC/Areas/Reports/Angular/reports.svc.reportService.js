@@ -189,7 +189,7 @@
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert("Report Deleted");
                     }
-                    me.handsFree.emailAddress = results[4]?.userEmail;
+                    me.handsFree.emailAddress = results[4].userEmail;
                     me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;
