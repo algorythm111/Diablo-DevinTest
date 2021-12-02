@@ -45,7 +45,6 @@
         me.reportFormat = "html";
         me.state = profileState.storage;
         me.handsFree = {};
-        me.handsFree.emailAddress = profileState.storage.userEmail;
         me.criterias = [];
 
         me.useLegacyReport = true;
@@ -161,8 +160,9 @@
             var promise2 = getReport(me.reportCode);
             var promise3 = getOptions();
             var promise4 = getAllCriteria(me.reportCode);
+            var promise5 = profileState.getUserSession();
 
-            $q.all([promise1, promise2, promise3, promise4])
+            $q.all([promise1, promise2, promise3, promise4, promise5])
                 .then(function (results) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
                         var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
@@ -189,6 +189,7 @@
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert("Report Deleted");
                     }
+                    me.handsFree.emailAddress = results[4]?.userEmail;
                     me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;

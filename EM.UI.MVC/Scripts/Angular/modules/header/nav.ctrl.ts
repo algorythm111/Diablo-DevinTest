@@ -20,8 +20,10 @@
         }
         vm.storage = $sessionStorage['navSession'];
 
-        var profilePromise = vm.profileState.reload();
-        profilePromise.then(function () {
+        Promise.all([
+            vm.profileState.reload(),
+            vm.profileState.getUserSession()
+        ]).then(x => {
             vm.multiples.hasMultipleCompanies = vm.profileState.companyCount > 1;
             vm.multiples.hasMultipleRoles = vm.profileState.roleCount > 1;
             vm.companyName = $localStorage.userProfileLocal.companyName;
@@ -29,6 +31,7 @@
             vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
             vm.preclearanceEnabled = $localStorage.userProfileLocal.preClearanceEnabled;
             vm.isSOARole = $localStorage.userProfileLocal.roleId === 22;
+            vm.account = x[1];
         });
 
         // template locator
@@ -64,7 +67,7 @@
         }
 
         vm.goToLegacy = function () {
-            var redirectUrl = protocol + "://" + host + "/sys/default.aspx?suid=" + $localStorage.userProfileLocal.suid;
+            var redirectUrl = protocol + "://" + host + "/sys/default.aspx?suid=" + vm.account.suid;
             $window.location.href = redirectUrl;
         }
 
@@ -88,7 +91,7 @@
                 // feed these into the controller
                 resolve:
                 {
-                    loginId: function () { return vm.profileState.userName; }
+                    loginId: function () { return vm.account.loginId; }
                 }
             });
             modalInstance.result.then(function () {
@@ -169,6 +172,8 @@
             if (listPageSettings != null) {
                 $localStorage['listPageSettings'] = listPageSettings;
             }
+
+            vm.profileState.resetUserSession();
 
             $window.location.href = "/EM/Account/Logout";
         }
