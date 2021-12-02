@@ -41,36 +41,19 @@
         private readonly $window,
         private readonly profileState: ProfileState
     ) {
-        this.customerLogo = window.location.protocol + "//" + window.location.hostname + "/em/Content/assets/certent/trans-background.png";
+        this.customerLogo = window.location.protocol + "//" + window.location.hostname
+            + "/em/Content/assets/certent/trans-background.png";
 
         this.spinnerActive = true;
         this.profileState.getUserSession().then(userSession => {
-            if (userProfile && userProfile["brokerPartner"]) {
-                this.brokerPartner = userProfile["brokerPartner"];
-            }
-
-            if (userProfile && userProfile["showChat"]) {
-                this.chatEnabled = true;
-            }
-
-            if (userSession.userEmail) {
-                this.customerEmail = userSession.userEmail;
-            }
-
-            if (userProfile && userProfile["netsuiteInternalId"]) {
-                this.netsuiteInternalId = userProfile["netsuiteInternalId"];
-            }
-
-            if (userSession.loginId) {
-                this.customerName = userSession.loginId;
-            }
-
-            if (userProfile && userProfile["companyName"]) {
-                this.companyName = userProfile["companyName"];
-            }
-
-            if (userSession.userId) {
-                this.userId = userSession.userId;
+            if (userSession.userEmail) this.customerEmail = userSession.userEmail;
+            if (userSession.loginId) this.customerName = userSession.loginId;
+            if (userSession.userId) this.userId = userSession.userId;
+            if (userProfile) {
+                if (userProfile["brokerPartner"]) this.brokerPartner = userProfile["brokerPartner"];
+                if (userProfile["showChat"]) this.chatEnabled = true;
+                if (userProfile["netsuiteInternalId"]) this.netsuiteInternalId = userProfile["netsuiteInternalId"];
+                if (userProfile["companyName"]) this.companyName = userProfile["companyName"];
             }
         }).finally(() => this.spinnerActive = false);
     }
