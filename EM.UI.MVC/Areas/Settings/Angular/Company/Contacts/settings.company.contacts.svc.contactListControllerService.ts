@@ -13,7 +13,7 @@ namespace settings.company.contacts {
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
                 private deleteService: util.interfaces.IDeleteService,

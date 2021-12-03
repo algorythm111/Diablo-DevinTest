@@ -113,7 +113,7 @@
 
             constructor(private grantService: any,
                 private $scope: IProfitInterestControllerScope,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
                 private $localStorage: Storage,
                 private $uibModal: ng.ui.bootstrap.IModalService,

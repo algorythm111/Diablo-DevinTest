@@ -5,7 +5,7 @@
 
     controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: IUiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
 
         $scope.forms = {};
 

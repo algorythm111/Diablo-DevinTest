@@ -33,7 +33,7 @@
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $window: ng.IWindowService,
       private analyticsSvc: AdminAnalyticsService,
-      private uiAlertsService: IUiAlertsService,
+      private uiAlertsService: uic.UiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
     ) {

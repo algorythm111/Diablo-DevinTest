@@ -25,7 +25,7 @@
                 private participantSvc: IParticipantService,
                 validationService: any,
                 uiGridConstants: uiGrid.IUiGridConstants,
-                private uiAlertsService: IUiAlertsService) {
+                private uiAlertsService: uic.UiAlertsService) {
 
                 // Validation
                 $scope.$watch((scope: IPiuTaxDistributionControllerScope) => scope.piuTaxDistributionsForm.$valid, value => {

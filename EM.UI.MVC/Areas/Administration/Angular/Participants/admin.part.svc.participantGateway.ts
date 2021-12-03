@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.participants")
-    .service("participantGatewaySvc", svcFn);
+        .service("participantGatewaySvc", svcFn);
 
     svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
-    function svcFn($resource, gatewaySvc, $q) {
+    function svcFn($resource, gatewaySvc, $q: IQService) {
         var me = this;
 
         me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -25,7 +25,7 @@
             var getOptionsResource = gatewaySvc.createResource('/EM/api/equityholder/options');
             return getOptionsResource.query().$promise;
         }
-        
+
         // history retrieval
 
         me.getCompensationSourceHistory = function (equityHolderId) {
@@ -474,12 +474,16 @@
             return deleteParticipantResource.delete().$promise;
         }
 
+        me.deleteParticipants = function (equityHolderIds) {
+            return gatewaySvc.createDeleteWithBody(`/EM/api/equityholder`, equityHolderIds);
+        }
+
         me.getCompensationHistory = function (equityHolderId) {
             var getCompensationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/compensation', { id: equityHolderId });
             return getCompensationResource.query().$promise;
         }
 
-        me.getTaxDistributions = function(equityHolderId) {
+        me.getTaxDistributions = function (equityHolderId) {
             var getTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions', { id: equityHolderId });
             return getTaxDistResource.query().$promise.then(response => {
                 for (var taxDist of response.data) {
@@ -490,17 +494,17 @@
             });
         }
 
-        me.createTaxDistribution = function(equityHolderId, taxDistribution) {
+        me.createTaxDistribution = function (equityHolderId, taxDistribution) {
             var createTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions', { id: equityHolderId });
             return createTaxDistResource.set(taxDistribution).$promise;
         }
 
-        me.updateTaxDistribution = function(equityHolderId, taxDistribution) {
+        me.updateTaxDistribution = function (equityHolderId, taxDistribution) {
             var updateTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions');
             return updateTaxDistResource.update({ id: equityHolderId }, taxDistribution).$promise;
         }
 
-        me.deleteTaxDistributions = function(equityHolderId, taxDistributionIds) {
+        me.deleteTaxDistributions = function (equityHolderId, taxDistributionIds) {
             var deleteTaxDistsResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions/delete', { id: equityHolderId });
             return deleteTaxDistsResource.set(taxDistributionIds).$promise;
         }

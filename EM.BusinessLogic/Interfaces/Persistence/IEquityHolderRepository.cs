@@ -12,9 +12,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         int CountEquityholders(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null);
         ICollection<EquityHolder> GetEquityholders(int companyID, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
-        Tuple<int, List<EquityHolder>>  GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
 
-        List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate,Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<EquityHolder> GetEsppParticipantsForPurchases(int companyId, int purchasePeriodId);
 
         bool Exists(int equityHolderID, int companyId);
@@ -29,6 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveEquityHolderResult CreateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
         ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
         ISaveResult DeleteEquityHolder(int id, int companyId);
+        ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
         ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo);
         void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType);
         List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId);

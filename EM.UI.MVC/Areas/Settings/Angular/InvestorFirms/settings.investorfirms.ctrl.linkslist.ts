@@ -7,7 +7,7 @@
         public readonly dataSourcePromise: ng.IPromise<void | InvestorFirmLinksDto[]>;
         public readonly pageName = "Investor Firm Links";
 
-        constructor(investorFirmsService: InvestorFirmsService, uiAlertsService: IUiAlertsService,
+        constructor(investorFirmsService: InvestorFirmsService, uiAlertsService: uic.UiAlertsService,
             uiGridConstants: uiGrid.IUiGridConstants) {
             this.columnDefinitions = this.createColumnDefinitions(uiGridConstants);
             this.dataSourcePromise = investorFirmsService.getInvestorFirmLinks()

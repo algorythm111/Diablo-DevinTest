@@ -30,7 +30,7 @@
             private $sce: ng.ISCEService,
             private $confirm: IConfirmFactory,
             private notificationService,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
             private $scope,
             private $timeout
         ) {

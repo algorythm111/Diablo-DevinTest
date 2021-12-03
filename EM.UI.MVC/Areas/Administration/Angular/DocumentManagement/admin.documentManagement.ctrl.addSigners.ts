@@ -45,7 +45,7 @@
                 private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
                 private contactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
-                private uiAlertsService: IUiAlertsService,
+                private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
                 private packageType: string) {
 

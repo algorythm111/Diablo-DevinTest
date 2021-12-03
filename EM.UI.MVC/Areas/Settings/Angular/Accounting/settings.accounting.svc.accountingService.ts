@@ -4,7 +4,7 @@
     angular.module('settings.accounting').service('accountingSvc', accountingSvcFunction);
 
     accountingSvcFunction.$inject = ["accountingGatewaySvc", "$uibModal", "uiAlertsService", "deleteService", "$state", "$localStorage"];
-    function accountingSvcFunction(accountingGatewaySvc, $uibModal: ng.ui.bootstrap.IModalService, uiAlertsService: IUiAlertsService, deleteService, $state: ng.ui.IStateService, $localStorage) {
+    function accountingSvcFunction(accountingGatewaySvc, $uibModal: ng.ui.bootstrap.IModalService, uiAlertsService: uic.UiAlertsService, deleteService, $state: ng.ui.IStateService, $localStorage) {
         var me = this;
         me.isInitialized = { initialized: false };
         me.fiscalPeriodsList = [];

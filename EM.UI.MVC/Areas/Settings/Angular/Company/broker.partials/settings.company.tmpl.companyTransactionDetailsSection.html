@@ -3,7 +3,6 @@
     <div class="row row-bottom-padding">
         <div class="col-sm-4">
             <label class="control-label" for="brokerCompanies">BROKER COMPANY</label>
-            <!-- TODO(Dheeraj): Default this? -->
             <select name="brokerCompanies" id="brokerCompanies" class="input-sm form-control short-select" element-modifier="inputValModifier"
                     ng-model="ctrl.companySvc.company.brokerId"
                     ng-options="broker.brokerId as broker.brokerName for broker in ctrl.companySvc.options.companybrokers"
@@ -13,12 +12,12 @@
     <div class="row">
         <div class="col-sm-4">
             <label class="control-label" for="maxValueAllowedSoldSharesFIX">MAX VALUE FOR SOLD SHARES FOR FIX TRANSACTIONS</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="maxValueAllowedSoldSharesFIX" id="maxValueAllowedSoldSharesFIX" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker" type="text" class="form-control input-sm" name="maxValueAllowedSoldSharesFIX" id="maxValueAllowedSoldSharesFIX" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.maxValueFixTransaction"/>
         </div>
         <div class="col-sm-2" style="padding-top: 5px;">
             <div class="radio radio-primary">
-                <input ng-disabled="!headerCtrl.isNewAdvisorRole()"
+                <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
                        type="radio"
                        name="shareOrDollarAmount"
                        id="rbDollarAmount"
@@ -27,7 +26,7 @@
                 <label class="control-label" for="rbDollarAmount">Dollar Amount</label>
             </div>
             <div class="radio radio-primary">
-                <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="radio"
+                <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker" type="radio"
                        name="shareOrDollarAmount"
                        id="rbShareAmount"
                        ng-model="ctrl.companySvc.selectedBroker.shareOrDollarAmountCode"
@@ -48,19 +47,22 @@
     <div class="row">
         <div class="col-sm-3">
             <label class="control-label" for="dwacRequestTiming">DWAC REQUEST TIMING</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="dwacRequestTiming" id="dwacRequestTiming" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="dwacRequestTiming" id="dwacRequestTiming" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.dwacRequestTiming"/>
         </div>
         <div class="col-sm-3">
             <label class="control-label" for="dwacNumber">DWAC NUMBER</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="dwacNumber" id="dwacNumber" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="dwacNumber" id="dwacNumber" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.dwacNumber"/>
         </div>
         <div class="col-sm-2">
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="dwacEligible" id="dwacEligible" element-modifier="inputValModifier"
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="dwacEligible" id="dwacEligible" element-modifier="inputValModifier"
                            ng-model="ctrl.companySvc.selectedBroker.dwacEligible"/>
                     <label class="control-label" for="dwacEligible">DWAC ELIGIBLE</label>
                 </div>
@@ -70,19 +72,23 @@
     <div class="row">
         <div class="col-sm-3">
             <label class="control-label" for="minCommissionAmount">MINIMUM COMMISSION AMOUNT</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="minCommissionAmount" id="minCommissionAmount" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="minCommissionAmount" id="minCommissionAmount" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.minimumCommissionAmount"/>
         </div>
         <div class="col-sm-3" ng-if="!headerCtrl.isNewAdvisorRole()">
             <label class="control-label" for="maxCommissionAmount">MAX COMMISSION AMOUNT</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="maxComissionAmount" id="maxCommissionAmount" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="maxComissionAmount" id="maxCommissionAmount" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.maximumCommissionAmount"/>
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="calculateSFCSection31FCC" id="calculateSFCSection31FCC" ng-model="ctrl.companySvc.selectedBroker.calculateSECSection31Fee"/>
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="calculateSFCSection31FCC" id="calculateSFCSection31FCC"
+                           ng-model="ctrl.companySvc.selectedBroker.calculateSECSection31Fee"/>
                     <label class="control-label" for="calculateSFCSection31FCC">CALCULATE SFC SECTION 31 FCC ON SALE TRANSACTIONS</label>
                 </div>
             </div>
@@ -91,7 +97,9 @@
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="gtcOrdersSupported" id="gtcOrdersSupported" ng-model="ctrl.companySvc.selectedBroker.gtcLimitOrderSupported">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="gtcOrdersSupported" id="gtcOrdersSupported"
+                           ng-model="ctrl.companySvc.selectedBroker.gtcLimitOrderSupported">
                     <label class="control-label" for="gtcOrdersSupported">GTC ORDERS SUPPORTED</label>
                 </div>
             </div>
@@ -100,8 +108,9 @@
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="requireSamePaymentMethod"
-                        id="requireSamePaymentMethod" ng-model="ctrl.companySvc.selectedBroker.requireSamePaymentMethod">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="requireSamePaymentMethod"
+                           id="requireSamePaymentMethod" ng-model="ctrl.companySvc.selectedBroker.requireSamePaymentMethod">
                     <label class="control-label" for="requireSamePaymentMethod">Require Payment Methods To Be The Same</label>
                 </div>
             </div>
@@ -110,19 +119,23 @@
     <div class="row row-bottom-padding">
         <div class="col-sm-3">
             <label class="control-label" for="gtcOrderDays">GTC ORDERS DAYS</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="gtcOrderDays" id="gtcOrderDays" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="gtcOrderDays" id="gtcOrderDays" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.gtcDaysToExpire"/>
         </div>
         <div class="col-sm-3">
             <label class="control-label" for="gtcOrderMonths">GTC ORDERS MONTHS</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="gtcOrderMonths" id="gtcOrderMonths" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="gtcOrderMonths" id="gtcOrderMonths" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.gtcMonthsToExpire"/>
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="dayLimitOrdersSupported" id="dayLimitOrdersSupported" ng-model="ctrl.companySvc.selectedBroker.dayLimitOrdersSupported">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="dayLimitOrdersSupported" id="dayLimitOrdersSupported"
+                           ng-model="ctrl.companySvc.selectedBroker.dayLimitOrdersSupported">
                     <label class="control-label" for="dayLimitOrdersSupported">DAY LIMIT ORDERS SUPPORTED</label>
                 </div>
             </div>
@@ -131,7 +144,9 @@
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="stopFixExpireLimitCancelOrdMsg" id="stopFixExpireLimitCancelOrdMsg" ng-model="ctrl.companySvc.selectedBroker.stopFixExpireLimitCancelOrdMsg">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="stopFixExpireLimitCancelOrdMsg" id="stopFixExpireLimitCancelOrdMsg"
+                           ng-model="ctrl.companySvc.selectedBroker.stopFixExpireLimitCancelOrdMsg">
                     <label class="control-label" for="stopFixExpireLimitCancelOrdMsg">Suppress FIX Transmission of Expired Day Limit Order Cancellations:</label>
                 </div>
             </div>
@@ -149,7 +164,9 @@
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="supportMinPriceIncrementFlag" id="supportMinPriceIncrementFlag" ng-model="ctrl.companySvc.selectedBroker.supportMinPriceIncrementFlag">
+                    <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                           type="checkbox" name="supportMinPriceIncrementFlag" id="supportMinPriceIncrementFlag"
+                           ng-model="ctrl.companySvc.selectedBroker.supportMinPriceIncrementFlag">
                     <label class="control-label" for="supportMinPriceIncrementFlag">FIX Minimum Price Increment Supported</label>
                 </div>
             </div>
@@ -157,18 +174,20 @@
         <div class="col-sm-3">
             <label class="control-label" for="possibleMinPriceIncrement">Minimum Price Increment</label>
             <select name="possibleMinPriceIncrement" id="possibleMinPriceIncrement" class="input-sm form-control short-select" element-modifier="inputValModifier"
-                    ng-disabled="!headerCtrl.isNewAdvisorRole()"
+                    ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
                     ng-model="ctrl.companySvc.selectedBroker.minPriceIncrement"
                     ng-options="+item.value as item.id for item in ctrl.companySvc.options.possibleMinPriceIncrement"></select>
         </div>
         <div class="col-sm-3">
             <label class="control-label" for="minPriceIncrementErrorMsg">Invalid Increment Message</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="minPriceIncrementErrorMsg" id="minPriceIncrementErrorMsg" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="minPriceIncrementErrorMsg" id="minPriceIncrementErrorMsg" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.minPriceIncrementErrorMsg" />
         </div>
         <div class="col-sm-3">
             <label class="control-label" for="Facilitation Account">Facilitation Account</label>
-            <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="Facilitation Account" id="Facilitation Account" element-modifier="inputValModifier"
+            <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                   type="text" class="form-control input-sm" name="Facilitation Account" id="Facilitation Account" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.facilitationAccountNbr" />
         </div>
     </div>
@@ -236,14 +255,18 @@
         </div>
         <div class="col-sm-4">
             <div class="checkbox checkbox-primary">
-                <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="chargeForSameDaySale" id="chargeForSameDaySale" ng-model="ctrl.companySvc.selectedBroker.chgMarginInterestSale">
+                <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                       type="checkbox" name="chargeForSameDaySale" id="chargeForSameDaySale"
+                       ng-model="ctrl.companySvc.selectedBroker.chgMarginInterestSale">
                 <label class="control-label" for="chargeForSameDaySale">CHARGE PARTICIPANT FOR SAME-DAY SALE ORDERS</label>
             </div>
 
         </div>
         <div class="col-sm-4">
             <div class="checkbox checkbox-primary">
-                <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="checkbox" name="chargeForNonSameDaySale" id="chargeForNonSameDaySale" ng-model="ctrl.companySvc.selectedBroker.chgMarginInterestNonSale">
+                <input ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
+                       type="checkbox" name="chargeForNonSameDaySale" id="chargeForNonSameDaySale"
+                       ng-model="ctrl.companySvc.selectedBroker.chgMarginInterestNonSale">
                 <label class="control-label" for="chargeForNonSameDaySale">CHARGE PARTICIPANT FOR NON-SAME-DAY ORDERS</label>
             </div>
         </div>

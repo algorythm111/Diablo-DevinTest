@@ -131,7 +131,7 @@
             private $window: ng.IWindowService,
             private roleEnum: RoleEnum,
             private securitySvc: SecuritySvc,
-            private uiAlertsService: IUiAlertsService,
+            private uiAlertsService: uic.UiAlertsService,
         ) {
             var securityId = $window.location.pathname.split("/").pop();
             this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId);

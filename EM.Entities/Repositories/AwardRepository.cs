@@ -39,13 +39,11 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private static readonly string truths = "Y|N|true|false";
-        private readonly bool isBamlEnvironment;
 
         public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardEnumTranslator = awardEnumTranslator;
-            isBamlEnvironment = (context.Database.SqlQuery<string>("SELECT F_DBA_GET_EMENVIRONMENT FROM dual").FirstOrDefault() ?? "").ToUpper().Equals("BAML");
         }
 
         [Transaction]
@@ -977,7 +975,7 @@ namespace EM.Entities.Repositories
                                 cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
                                 cancelEntity.SHARESCANCELLED = 0;
                                 cancelEntity.DESHARESCANCELLED = 0;
-                                cancelEntity.CANCELLATIONREASON = "CANT";
+                                cancelEntity.CANCELLATIONREASON = "CANC";
                                 cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                                 cancelEntity.CLIENTSEQUENCENO = null;
                                 cancelEntity.LASTMODDATETIME = DateTime.Now;
@@ -3901,6 +3899,63 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private string ParseAwardAndOptionsSortColumn(string sortCol)
+        {
+            // translate JS column defs to EF anon projection sort keys
+            if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
+            if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
+            if (sortCol == "awardNumber") return "AwardNumber";
+            if (sortCol == "awardType") return "AwardType";
+            if (sortCol == "grantDate") return "GrantDate";
+            if (sortCol == "grantPrice") return "GrantPrice";
+            if (sortCol == "grantStatus") return "OptionStatus";
+            if (sortCol == "marketPriceAtAward") return "Id";
+            if (sortCol == "sharesGranted") return "SharesGranted";
+            if (sortCol == "planName") return "PlanName";
+            if (sortCol == "sharesScheduledToVest") return "Id";
+            if (sortCol == "exercisedShares") return "ExercisedShares";
+            if (sortCol == "sharesReleased") return "Id";
+            if (sortCol == "cancelledShares") return "CancelledShares";
+            if (sortCol == "unvestedShares") return "Id";
+            if (sortCol == "shareBalance") return "ShareBalance";
+            if (sortCol == "exercisableShares") return "ExercisableShares";
+            if (sortCol == "employeeAwardAccountingMethod") return "AccountingMethodCode";
+            if (sortCol == "accountingCreateDate") return "CreateDate";
+            if (sortCol == "retirementEligibilityDate") return "RetireEligDate";
+            if (sortCol == "systemEntryDate") return "SysEntryDate";
+            if (sortCol == "grantActionSetup") return "GrantSetupCode";
+            if (sortCol == "grantPackageCode") return "GrantPackageCode";
+            if (sortCol == "grantActionStatus") return "GrantActionStatusCode";
+            if (sortCol == "specialInstructions") return "SpecialInstructionsCode";
+            if (sortCol == "expenseStartType") return "ExpenseStartDateFlag";
+            if (sortCol == "vestingStartDate") return "VestingStartDate";
+            if (sortCol == "awardSuspensionType") return "Id";
+            if (sortCol == "suspenseEffectiveDate") return "Id";
+            if (sortCol == "suspenseReleaseDate") return "Id";
+            if (sortCol == "optionExpirationDate") return "ExpirationDate";
+            if (sortCol == "fmvAtGrant") return "Id";
+            if (sortCol == "marketPrice") return "Id";
+            if (sortCol == "supportsEarlyExercise") return "AllowEarlyExercise";
+            if (sortCol == "exerciseRequiresApproval") return "RequireExerApproval";
+            if (sortCol == "releaseDateAfterDeferral") return "Id";
+            if (sortCol == "releaseAtTermination") return "Id";
+            if (sortCol == "opted83bElection") return "Id";
+            if (sortCol == "filingDate83b") return "Id";
+            if (sortCol == "performanceType") return "Id";
+            if (sortCol == "minimumPerformanceFactor") return "MinPerfFactor";
+            if (sortCol == "maximumPerformanceFactor") return "MaxPerfFactor";
+            if (sortCol == "performanceSchedule") return "PerfSchedule";
+            if (sortCol == "targetSharesGranted") return "SharesGranted";
+            if (sortCol == "incrementalShares") return "IncShares";
+            if (sortCol == "actualSharesEarned") return "Id";
+            if (sortCol == "sharesWithheldForTaxes") return "Id";
+            if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
+            if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
+            return "Id";
+        }
+
+        [Trace]
         private string ParseRSSortColumn(string sortCol)
         {
             if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
@@ -5105,6 +5160,7 @@ namespace EM.Entities.Repositories
 
                 if (awardId != null)
                 {
+
                     //set the broker specific checkbox
                     award.ShowReturnExerciseToBroker = false;
                     var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
@@ -5284,7 +5340,7 @@ namespace EM.Entities.Repositories
 
                     if ((award.ConnectorKeyValues?.Any() != true || 
                         award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && 
-                        award.ShowReturnExerciseToBroker && isBamlEnvironment)
+                        award.ShowReturnExerciseToBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
                         connectorKeyValues.Add(code);
@@ -5603,8 +5659,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval  FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();
+                        if (connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var grantProp = new EMS_CONNECTOR_GRANT_PROP
                         {
                             CONNECTORGRANTPROPID = Id,
@@ -5763,8 +5833,22 @@ namespace EM.Entities.Repositories
 
                         var Id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CONNECTOR_GRANT_AWARD_PROP.nextval FROM DUAL").FirstOrDefault();
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
+                        var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = (select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY')").FirstOrDefault();
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();  
+                        if(connectorKeyId == null)
+                        {
+                            connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
+                            var connectorKeyProp = new EMS_CONNECTOR_KEY
+                            {
+                                CONNECTORKEYID = connectorKeyId.ToDecimal(),
+                                CONNECTORID = connectorId.ToDecimal(),
+                                CONNECTORKEYNAMEID = connectorKeyNameId.ToDecimal(),
+                                LASTMODIFIEDDATE = DateTime.Now
+                            };
+                            context.EMS_CONNECTOR_KEYS.Add(connectorKeyProp);
+                            context.SaveChanges();
+                        }
                         var awardProp = new EMS_CONNECTOR_AWARD_PROP
                         {
                             CONNECTORAWARDPROPID = Id,
@@ -6214,8 +6298,8 @@ namespace EM.Entities.Repositories
                                 .Any(a => a.BrokerName.Equals("BAML"));
                     }
 
-                    //broker settings section
-                    var brokerControls =
+                        //broker settings section
+                        var brokerControls =
                             (from obj in
                                 context.EMS_WEB_SITE_OBJECTS.Where(
                                     a =>
@@ -6373,7 +6457,7 @@ namespace EM.Entities.Repositories
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
                     if ((award.ConnectorKeyValues?.Any() != true || 
-                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker && isBamlEnvironment)
+                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
                         connectorKeyValues.Add(code);
@@ -6521,7 +6605,7 @@ namespace EM.Entities.Repositories
             combinedEntities.AddRange(optionEntities);
             combinedEntities.AddRange(awardEntities);
 
-            var sortProperty = ParseOptionSortColumn(sortColumn);
+            var sortProperty = ParseAwardAndOptionsSortColumn(sortColumn);
             combinedEntities = sortDescending ? combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList()
                 : combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
 

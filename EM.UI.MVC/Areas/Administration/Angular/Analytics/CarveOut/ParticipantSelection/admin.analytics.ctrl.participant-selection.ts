@@ -99,7 +99,7 @@
       private analyticsValidationSvc: AdminAnalyticsValidationService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
       private gatewaySvc: GatewayService,
-      private uiAlertsService: IUiAlertsService,
+      private uiAlertsService: uic.UiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
       private $q: IQService,
