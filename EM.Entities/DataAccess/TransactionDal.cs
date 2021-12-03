@@ -63,7 +63,6 @@ namespace EM.Entities.DataAccess
                x == "RSUREDate" ? "RSUREDate" :
                x == "RSUREVestWRel" ? "RSUREVestWRel" :
                x == "RSUREVestWDef" ? "RSUREVestWDef" :
-               x == "DEUVestNotRel" ? "RSTaxAtDeferral" :
                x;
 
             Expression<Func<string, string>> codeEnumTranslator = x =>
