@@ -11,3 +11,8 @@ declare function ContivioAddAdditionalFields(...args: any[]);
 declare function ContivioStartChat(...args: any[]);
 
 declare function GetAvailableAgents(...args: any[]);
+
+interface Window {
+    pendo: any;
+    totango: TotangoContext;
+}

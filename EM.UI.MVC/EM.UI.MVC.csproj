@@ -400,7 +400,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Scripts\Angular\modules\pendo\pendo.svc.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
@@ -3257,7 +3257,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
-    <Content Include="Scripts\totango.js" />
+    <TypeScriptCompile Include="Scripts\totango.ts" />
     <Content Include="Scripts\userProfile.js" />
     <Content Include="Tests\Areas\Administration\participants.service.spec.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.dir.widget.pricechart.spec.js" />

@@ -165,6 +165,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/DeveloperOperations/Angular/**/*.js
 
 /EM.UI.MVC/Scripts/currentContext.js
+/EM.UI.MVC/Scripts/totango.js
 
 # PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
@@ -356,6 +357,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.help.ctrl.js
+/EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js

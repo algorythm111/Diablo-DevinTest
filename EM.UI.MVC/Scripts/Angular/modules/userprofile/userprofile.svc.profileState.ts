@@ -9,6 +9,13 @@
 
     // this service is used to hold the state of the current user
     // this should be extended to hold UI preferences when we implement that
+
+    // must not save sensitive information to local storage!
+    //public suid = "";
+    //public userName = "";
+    //public userId = 0;
+    //public userEmail = "";
+
     public roleId = 0;
     public roleName = "";
     public brokerId = 0;
@@ -67,12 +74,6 @@
     public utxEnabled = false;
     public onBoardingEnabled = false;
     public enabledFeatures = [];
-
-    // must not save sensitive information to local storage!
-    //public suid = "";
-    //public userName = "";
-    //public userId = 0;
-    //public userEmail = "";
 
     private userSession = {} as UserSession;
 
@@ -407,7 +408,8 @@
         } else {
             this.reload(true).then(x => {
                 const userSession = this.decodeUserSession();
-                deferred.resolve(userSession);
+                if (userSession) deferred.resolve(userSession);
+                else deferred.reject();
             }).catch(x => {
                 deferred.reject();
             });
@@ -421,15 +423,16 @@
     }
 
     private encodeUserSession(userSession: UserSession) {
-        const userSessionJson = angular.toJson(userSession);
-        this.$sessionStorage[ProfileState.userSession] = window.btoa(userSessionJson);
+        const json = angular.toJson(userSession);
+        this.$sessionStorage[ProfileState.userSession] = window.btoa(unescape(encodeURIComponent(json)));
     }
 
     private decodeUserSession() {
-        const userSessionJson = this.$sessionStorage[ProfileState.userSession];
-        return userSessionJson ?
-            angular.fromJson(window.atob(userSessionJson)) as UserSession
-            : null;
+        const json = this.$sessionStorage[ProfileState.userSession];
+        if (json) {
+            return angular.fromJson(decodeURIComponent(escape(window.atob(json)))) as UserSession
+        }
+        return null;
     }
 }
 
