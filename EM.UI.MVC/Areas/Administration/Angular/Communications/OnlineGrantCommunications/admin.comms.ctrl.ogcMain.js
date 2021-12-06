@@ -154,10 +154,6 @@
                 alert.message = 'All grants in this package have been released.';
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
-                // totango tracking
-                if (useTotango) {
-                    totango.track("Grant Agreements", totangoModules.grant);
-                }
                 vm.$state.reload('OnlineGrantCommunications.Grants');
             });
             promise.catch(function (err) {

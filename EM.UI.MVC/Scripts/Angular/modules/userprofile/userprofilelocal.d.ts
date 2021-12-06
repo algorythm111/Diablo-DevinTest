@@ -61,7 +61,6 @@ interface UserProfileDTO {
     certentEmployee: boolean;
     enablePendo: boolean;
     enableSeedCapital: boolean;
-    enableTotango: boolean;
     sharePrecision: number;
     brokerPartner: BrokerPartner;
     certentSupport: boolean;

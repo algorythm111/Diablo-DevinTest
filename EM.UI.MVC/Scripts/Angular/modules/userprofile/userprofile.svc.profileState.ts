@@ -59,7 +59,6 @@
     public enableLongShares = false;
     public enablePendo = true;
     public enableSeedCapital = false;
-    public enableTotango = false;
     public enablePGV = false;
     public sharePrecision = 0;
     public brokerPartner = null;
@@ -140,7 +139,6 @@
         this.channelPartnerId = 0;
         this.enablePendo = true;
         this.enableSeedCapital = false;
-        this.enableTotango = false;
         this.enablePGV = false;
         this.certentSupport = false;
         this.sharePrecision = 0;
@@ -229,7 +227,6 @@
                 this.netsuiteInternalId = result.company.netsuiteInternalId;
                 this.enablePendo = result.enablePendo;
                 this.enableSeedCapital = result.enableSeedCapital;
-                this.enableTotango = result.enableTotango;
                 this.enablePGV = result.company.enablePGV;
                 this.sharePrecision = result.sharePrecision;
                 if (result.company.companyAddress) {
@@ -313,7 +310,6 @@
         this.enableLongShares = this.storage["enableLongShares"];
         this.enablePendo = this.storage["enablePendo"];
         this.enableSeedCapital = this.storage["enableSeedCapital"];
-        this.enableTotango = this.storage["enableTotango"];
         this.enablePGV = this.storage["enablePGV"];
         this.sharePrecision = this.storage["sharePrecision"];
         this.brokerPartner = this.storage["brokerPartner"];
@@ -382,7 +378,6 @@
         this.storage["enableLongShares"] = this.enableLongShares;
         this.storage["enablePendo"] = this.enablePendo;
         this.storage["enableSeedCapital"] = this.enableSeedCapital;
-        this.storage["enableTotango"] = this.enableTotango;
         this.storage["enablePGV"] = this.enablePGV;
         this.storage["sharePrecision"] = this.sharePrecision;
         this.storage["brokerPartner"] = this.brokerPartner;

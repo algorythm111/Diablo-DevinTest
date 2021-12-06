@@ -73,10 +73,6 @@
 
         // launches help system (makes reference to currentContext.js)
         vm.currentContextHelp = function () {
-            // totango tracking
-            if (useTotango) {
-                totango.track("User Help Click", totangoModules.dashboard);
-            }
             window.currentContext.go(profileState.storage.roleId);
         }
 

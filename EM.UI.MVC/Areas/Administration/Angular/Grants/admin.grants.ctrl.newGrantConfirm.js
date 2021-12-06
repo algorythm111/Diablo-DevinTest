@@ -81,13 +81,7 @@
 
                     alert.type = 'success';
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';
-
                     uiAlertsService.addNewAlert(alert);
-
-                    // totango tracking
-                    if (useTotango) {
-                        totango.track("Add Grant", totangoModules.grant);
-                    }
 
                     window.location.href = './Index';
                 }

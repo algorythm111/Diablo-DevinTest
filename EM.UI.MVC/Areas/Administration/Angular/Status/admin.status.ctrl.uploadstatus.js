@@ -181,21 +181,6 @@
                 if (portions[0] !== "00") {
                     convertedDuration = Number(portions[0]) + " hrs & ";
                 }
-                // totango tracking
-                if (useTotango && item.fileName && item.endTime) {
-                    var fileUpperName = item.fileName.toUpperCase();
-                    var today = new Date();
-                    var fileEndTime = new Date(item.endTime);
-                    if (today.getMonth() === fileEndTime.getMonth() && today.getDay() === fileEndTime.getDay() && today.getFullYear() === fileEndTime.getFullYear()) {
-                        if ((fileUpperName.indexOf("NEWAWARDS") > -1 || fileUpperName.indexOf("NEWRSAWARDS") > -1) && fileUpperName.indexOf(".TXT") > -1) {
-                            totango.track("New Grant - Importer", totangoModules.grant);
-                        } else if (fileUpperName.indexOf("NEWPARTS") > -1 && fileUpperName.indexOf(".TXT") > -1) {
-                            totango.track("Add Participant - Importer", totangoModules.participant);
-                        } else if (fileUpperName.indexOf("TERMINATIONS") > -1 && fileUpperName.indexOf(".TXT") > -1) {
-                            totango.track("Process Termination - Importer", totangoModules.participant);
-                        }
-                    }
-                }
                 convertedDuration += Number(portions[1]) + " mins & ";
                 convertedDuration += Number(portions[2]) + " secs";
                 item.duration = convertedDuration;

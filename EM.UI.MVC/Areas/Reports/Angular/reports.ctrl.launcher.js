@@ -110,38 +110,6 @@
             uiAlertsService.closeAlert(index);
         };
 
-        vm.totangoLogging = function (reportCode) {
-            // totango tracking
-            if (useTotango && reportCode) {
-                var reportCodeUpper = reportCode.toUpperCase();
-                if (reportCodeUpper === "ACT006") {
-                    totango.track("Running Annual Report", totangoModules.report);
-                } else if (reportCodeUpper === "OPT_FUTURE_VEST") {
-                    totango.track("Running Award Vesting Report", totangoModules.report);
-                } else if (["DEFTAX_RECON", "DEFTAX_RSCON", "DEFTAX_OPT_DTA"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Corporate Tax Report Monthly", totangoModules.report);
-                } else if (["ACCT_CE_SUMM", "USER10003104", "ACCT_CE_RS_DETAILS"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Dilutive EPS Report", totangoModules.report);
-                } else if (["DISC_OPTION_DETAILS", "DISC_OPT_GRP_PRICING", "DISC_OPT_GRP_PRIC_DETAIL", "DISC_OPTIONS", "DISC_RSAWARDS", "DISC_RSAWARDS_DETAIL"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Disclosure Report", totangoModules.report);
-                } else if (["ACT_TAX_PAYROLL", "ACT_RS_VST_TX_SUM", "ACT_RS_DTR", "ACT_OPT_DTR", "ACT_TAX_WAGES"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Payroll Tax Report", totangoModules.report);
-                } else if (["ACCT_FV_OPT_AWD", "ACCT_FV_OPT_CNTRY", "ACCT_FV_OPT_DEPT", "ACCT_FV_OPT_EXPR", "ACCT_FV_OPT_LOC", "ACCT_FV_OPT_PLAN",
-                    "ACCT_FV_OPT_SECT", "ACCT_FV_OPT_SUBS", "ACCT_FV_OPT_TAX", "ACCT_FV_RS_AWD", "ACCT_FV_RS_CNTRY", "ACCT_FV_RS_DEPT", "ACCT_FV_RS_EXPR",
-                    "ACCT_FV_RS_LOC", "ACCT_FV_RS_PLAN", "ACCT_FV_RS_SECT", "ACCT_FV_RS_SUBS", "ACCT_FV_RS_TAX"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Black Scholes Report", totangoModules.report);
-                } else if (["ACCT_ENTRIES_LIAB_AWRD", "ACCT_ENTRIES_LIAB_BRCH", "ACCT_ENTRIES_LIAB_CNTY", "ACCT_ENTRIES_LIAB_DEPT", "ACCT_ENTRIES_LIAB_EXPG",
-                    "ACCT_ENTRIES_LIAB_NAME", "ACCT_ENTRIES_LIAB_PLAN", "ACCT_ENTRIES_LIAB_SECT", "ACCT_ENTRIES_LIAB_SUBS", "ACCT_ENTRIES_LIAB_TAXN",
-                    "ACCT_ENTRIES_OPT_AWRD", "ACCT_ENTRIES_OPT_BRCH", "ACCT_ENTRIES_OPT_CNTY", "ACCT_ENTRIES_OPT_DEPT", "ACCT_ENTRIES_OPT_EXPG",
-                    "ACCT_ENTRIES_OPT_NAME", "ACCT_ENTRIES_OPT_PLAN", "ACCT_ENTRIES_OPT_SECT", "ACCT_ENTRIES_OPT_SUBS", "ACCT_ENTRIES_OPT_TAXN",
-                    "ACCT_ENTRIES_RS_AWRD", "ACCT_ENTRIES_RS_BRCH", "ACCT_ENTRIES_RS_CNTY", "ACCT_ENTRIES_RS_DEPT", "ACCT_ENTRIES_RS_EXPG",
-                    "ACCT_ENTRIES_RS_NAME", "ACCT_ENTRIES_RS_PLAN", "ACCT_ENTRIES_RS_SECT", "ACCT_ENTRIES_RS_SUBS", "ACCT_ENTRIES_RS_TAXN",
-                    "IFRS_ACCT_ENTRIES"].indexOf(reportCodeUpper) > -1) {
-                    totango.track("Running Expense Report", totangoModules.report);
-                }
-            }
-        }
-
         vm.runReport = function () {
             var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
             if (reportTypeFilter.selectedFilterItems.id === "custom") {
@@ -161,7 +129,6 @@
             if (!isValid) return;
 
             vm.reportService.isInitialized.initialized = false;
-            vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runStandardReport();
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
@@ -194,7 +161,6 @@
             if (!isValid) return;
 
             vm.reportService.isInitialized.initialized = false;
-            vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runStandardReportV1();
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
@@ -225,7 +191,6 @@
             if (!isValid) return;
 
             vm.reportService.isInitialized.initialized = false;
-            vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReport();
 
             if (promise === "undefined") {
@@ -248,7 +213,6 @@
             if (!isValid) return;
 
             vm.reportService.isInitialized.initialized = false;
-            vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReportV1();
 
             if (promise === "undefined") {

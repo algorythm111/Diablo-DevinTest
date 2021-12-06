@@ -301,10 +301,6 @@
                     message: "Transaction was created successfully."
                 };
                 vm.uiAlertsService.addNewAlert(alert);
-                // totango tracking
-                if (useTotango) {
-                    totango.track("Exercises - Processed by Admin", totangoModules.grant);
-                }
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: result.createdIds[0] });
                 if (result.successful && result.warnings.length > 0) {
                     vm.uiAlertsService.createWarningAlerts(result.warnings);

@@ -3257,7 +3257,6 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
-    <TypeScriptCompile Include="Scripts\totango.ts" />
     <Content Include="Scripts\userProfile.js" />
     <Content Include="Tests\Areas\Administration\participants.service.spec.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.dir.widget.pricechart.spec.js" />

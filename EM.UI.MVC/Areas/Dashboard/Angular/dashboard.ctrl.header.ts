@@ -4,11 +4,6 @@
 
     ctrlFn.$inject = ["dashboardSvc", "$q", "$uibModal", "$location", "$sessionStorage", "profileState", "$window", "roleEnum"];
     function ctrlFn(dashboardSvc, $q, $uibModal, $location, $sessionStorage, profileState, $window, roleEnum) {
-        // totango tracking
-        if (useTotango) { 
-            totango.track("Log in", totangoModules.dashboard);
-        }
-
         var vm = this;
         vm.dashboardService = dashboardSvc;
 

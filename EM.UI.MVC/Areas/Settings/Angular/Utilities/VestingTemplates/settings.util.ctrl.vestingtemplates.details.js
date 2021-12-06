@@ -95,10 +95,6 @@
                     promise.then(function result() {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
-                        // totango tracking
-                        if (useTotango) {
-                            totango.track("Update Vesting Schedule", totangoModules.setting);
-                        }
                         $state.go("VestingTemplates", null, { reload: true });
 
                     });
