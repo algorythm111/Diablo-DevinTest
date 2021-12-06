@@ -5,11 +5,11 @@ namespace EM.BusinessLogic.Connectors.Validation
 {
     public class ExportFileDefinitionValidator : AbstractValidator<ExportFileDefinition>
     {
-        private static readonly Regex validFileNameRegex = new(
+        private static readonly Regex validFileNameRegex = new Regex(
             @"^(?!^(?:PRN|AUX|CLOCK\$|NUL|CON|COM\d|LPT\d)(?:\..+)?$)(?:\.*?(?!\.))[^\x00-\x1f\\?*:"";|\/<>]+(?<![\s.])$",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        private static readonly Regex dateMacrosRegex = new(@"%DATE:[^%]+%", RegexOptions.Compiled);
+        private static readonly Regex dateMacrosRegex = new Regex(@"%DATE:[^%]+%", RegexOptions.Compiled);
 
         public ExportFileDefinitionValidator()
         {
