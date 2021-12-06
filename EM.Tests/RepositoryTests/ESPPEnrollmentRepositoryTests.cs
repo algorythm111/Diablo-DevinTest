@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.Entities.Repositories;
 using EM.Tests.DataGeneration;
@@ -20,6 +21,17 @@ namespace EM.Tests.RepositoryTests
             var payrollElections = enrollments.Select(x => x.PayrollElections);
             Assert.NotNull(payrollElections);
             Assert.True(payrollElections.Count() > 0);
+        }
+
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetESPPEnrollmentListTest()
+        {
+            int companyid = 664772; // 664772 - "Visa, Inc."
+            var filters = new Dictionary<string, List<string>>() { { "equityholdercode", new List<string>() { "0000256" } } };
+            var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, null);
+            Assert.NotNull(enrollments);
         }
     }
 }

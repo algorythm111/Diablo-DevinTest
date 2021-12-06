@@ -57,6 +57,12 @@ namespace EM.Entities.ESPP
         public decimal? ROLLOVERAMT { get; set; }
         public int? ENROLLMENTPERIODID { get; set; }
 
+        /// <summary>
+        /// E - EnrollmentPeriod change, M- Midcycle change
+        /// </summary>
+        [StringLength(1)]
+        public string ELECTIONTYPE { get; set; }
+
         [StringLength(1)]
         public string ISDELETED { get; set; }
 

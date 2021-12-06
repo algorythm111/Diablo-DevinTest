@@ -2770,7 +2770,8 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetESPPEnrollmentList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            //var tuple = _esppOfferingPeriodsRepository.GetESPPEnrollmentList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppEnrollmentRepository.GetESPPEnrollmentList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPEnrollmentListDTO>>(enrollments);
