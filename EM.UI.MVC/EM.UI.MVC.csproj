@@ -427,6 +427,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.longshares.batch.notification.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
@@ -821,7 +822,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.export.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.configure.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.esppfiles.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.configure.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.configure.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.updateapproval.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.export.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.import.js" />

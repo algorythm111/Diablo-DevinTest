@@ -90,28 +90,28 @@ namespace EM.Entities.Repositories
                 var entities = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                 x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
                                 x.QUEUETIMESTAMP.HasValue)
-                        .Where(x => roleId == 0 || 
-                                    ( roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
+                        .Where(x => roleId == 0 ||
+                                    (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || FileDataTypes.Count() == 0
-                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin 
+                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
                                         && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))))
                         .Select(x => new
-                                {
-                                    x.TRANSFERQUEUEID,
-                                    x.QUEUETIMESTAMP,
-                                    Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
-                                    x.TRANSFERTYPECODE,
-                                    x.MANUALLYQUEUED,
-                                    x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
-                                    x.RETRYCOUNT,
-                                    x.LASTMODDATETIME,
-                                    x.COMMENTS,
-                                    x.RUNID,
-                                    ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
-                                    x.CONNECTORCOMPANYFILEID,
-                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
-                                    x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
-                                }).OrderByDescending(x => x.QUEUETIMESTAMP);
+                        {
+                            x.TRANSFERQUEUEID,
+                            x.QUEUETIMESTAMP,
+                            Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
+                            x.TRANSFERTYPECODE,
+                            x.MANUALLYQUEUED,
+                            x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                            x.RETRYCOUNT,
+                            x.LASTMODDATETIME,
+                            x.COMMENTS,
+                            x.RUNID,
+                            ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
+                            x.CONNECTORCOMPANYFILEID,
+                            x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                            x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
+                        }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
                 var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
                 var trans = new ConnectorEnumTranslator();
@@ -413,6 +413,8 @@ namespace EM.Entities.Repositories
                                                                     x.CONNECTORCOMPANYFILEID,
                                                                     x.CONNECTORFILEID,
                                                                     x.FILENAME,
+                                                                    x.EMS_CONNECTOR_FILE.NAME,
+                                                                    x.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                                                                     x.EMS_CONNECTOR_FILE.DESCRIPTION,
                                                                     x.APPROVEFLAG,
                                                                     x.APPROVALDATE,
@@ -428,6 +430,7 @@ namespace EM.Entities.Repositories
                 export.ConnectorFileId = item.CONNECTORFILEID.ToInt();
                 export.IsOptional = item.OPTIONAL == "Y";
                 export.FileName = item.FILENAME;
+                export.DefaultFileName = item.TEMPLATEFILENAME;
                 export.Description = item.DESCRIPTION;
                 export.IsApproved = item.APPROVEFLAG == "Y";
                 export.ApprovalDate = item.APPROVALDATE;
@@ -709,6 +712,15 @@ namespace EM.Entities.Repositories
                             x.CONNECTORFILEID == file.ConnectorFileId);
                 fileEntity.INCLUDED = file.IsIncluded ? "Y" : "N";
             }
+
+            profile.ExportFileDefinitions.ForEach(x =>
+            {
+                var fileEntity = context.EMS_CONNECTOR_COMPANY_FILES.First(
+                    f => f.COMPANYID == companyId
+                    && f.CONNECTORCOMPANYFILEID == x.ConnectorCompanyFileId
+                    && x.ConnectorFileId == f.CONNECTORFILEID);
+                fileEntity.FILENAME = x.FileName;
+            });
 
             try
             {
@@ -2001,14 +2013,14 @@ namespace EM.Entities.Repositories
 
             foreach (DataRow row in UDBIDataTable.Rows)
             {
-                profile.UDBIDescription  = row.Field<string>("DESCRIPTION");
+                profile.UDBIDescription = row.Field<string>("DESCRIPTION");
                 profile.ReleaseStartDate = row.Field<string>("STARTDATE");
-                profile.ReleaseEndDate   = row.Field<string>("ENDDATE");
-                profile.FileDestination  = row.Field<string>("TOBROKERROUTINGCODE");
+                profile.ReleaseEndDate = row.Field<string>("ENDDATE");
+                profile.FileDestination = row.Field<string>("TOBROKERROUTINGCODE");
                 profile.ApprovalDateTime = row.Field<string>("APPROVALDATETIME");
-                profile.ApprovedBy       = row.Field<string>("APPROVEDBY");
-                profile.ApprovedFlag     = row.Field<string>("APPROVED");
-                profile.LastRunDate      = row.Field<string>("LASTRUN");
+                profile.ApprovedBy = row.Field<string>("APPROVEDBY");
+                profile.ApprovedFlag = row.Field<string>("APPROVED");
+                profile.LastRunDate = row.Field<string>("LASTRUN");
                 break;
             }
 

@@ -42,7 +42,7 @@
 
         // initialize our profile
         var profilePromise = me.profileState.reload();
-        profilePromise.then(function() {
+        profilePromise.then(function () {
             var loadBrokerProfilePromise = me.gateway.getBrokerProfile();
             loadBrokerProfilePromise.then(function (result) {
                 me.brokerProfile = result;
@@ -81,7 +81,7 @@
                     me.brokerProfile.exportScheduleEnd = new Date(me.brokerProfile.exportScheduleEnd);
                 }
 
-                me.brokerProfile.connectorDataFilters.forEach(function(item) {
+                me.brokerProfile.connectorDataFilters.forEach(function (item) {
                     if (item.startDate) {
                         item.startDate = new Date(item.startDate);
                     }
@@ -93,14 +93,14 @@
                 if (me.connectorInterfaceType == "UDBI") {
                     // BAML & Schwab fields
                     me.connectorCompanyName = me.brokerProfile.connectorCompanyName;
-                    me.udbiDescription   = me.brokerProfile.udbiDescription;
-                    me.releaseStartDate  = me.brokerProfile.releaseStartDate;
-                    me.releaseEndDate    = me.brokerProfile.releaseEndDate;
-                    me.fileDestination   = me.brokerProfile.fileDestination;
-                    me.approvalDateTime  = me.brokerProfile.approvalDateTime;
-                    me.approvedBy        = me.brokerProfile.approvedBy;
-                    me.approvedFlag      = me.brokerProfile.approvedFlag == "Y";
-                    me.lastRunDate       = me.brokerProfile.lastRunDate;
+                    me.udbiDescription = me.brokerProfile.udbiDescription;
+                    me.releaseStartDate = me.brokerProfile.releaseStartDate;
+                    me.releaseEndDate = me.brokerProfile.releaseEndDate;
+                    me.fileDestination = me.brokerProfile.fileDestination;
+                    me.approvalDateTime = me.brokerProfile.approvalDateTime;
+                    me.approvedBy = me.brokerProfile.approvedBy;
+                    me.approvedFlag = me.brokerProfile.approvedFlag == "Y";
+                    me.lastRunDate = me.brokerProfile.lastRunDate;
                 }
 
                 me.hideESPP = me.brokerProfile.enableESPP == false;
@@ -108,7 +108,7 @@
                 me.brokerProfileLoading = false;
                 me.oneTimeApproval = me.brokerProfile.oneTimeApproval;
                 me.updateApprovalFlags();
-                
+
             });
         });
 
@@ -118,7 +118,7 @@
         // name of the page to be passed into the list page directive
         me.pageName = "Broker Interface";
 
-        me.updateApprovalFlags = function() {
+        me.updateApprovalFlags = function () {
             if (me.hasAutomaticApproval) {
                 me.hideApproval = true;
                 me.isApproved = true;
@@ -176,7 +176,7 @@
                     var mon2 = compareDate.getMonth();
                     var year2 = compareDate.getFullYear();
 
-                    if (item.status === 'Pending') {                   
+                    if (item.status === 'Pending') {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
                             me.todayPendingCount = me.todayPendingCount + 1;
                         }
@@ -184,7 +184,7 @@
                     if (item.status === 'Active' || item.status === 'Retrying') {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
                             me.todayActiveCount = me.todayActiveCount + 1;
-                        }                    
+                        }
                     }
                     if (item.isApproved) {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
@@ -219,7 +219,7 @@
         var importTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerimport.html";
         var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.configureinterface.html";
         var esppFilesTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.deliveresppfiles.html";
-        var udbiApprovalTemplate = protocol + "://" +host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
+        var udbiApprovalTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
 
         // the grid will use this function to fire on-click
         me.onclickfunc = function (row) {
@@ -241,7 +241,7 @@
                 return;
             });
         }
- 
+
         me.exportNow = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
@@ -254,7 +254,7 @@
                 resolve: {
                     profile: function () {
                         return me.brokerProfile;
-                    }                    
+                    }
                 }
             });
             modalInstance.result.then(function (result) {
@@ -270,9 +270,9 @@
                 var includePrevious = result.includePrevious;
 
                 var exportPromise = me.gateway.brokerExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate);
-                exportPromise.then(function() {
-                        $window.location.reload();
-                    })
+                exportPromise.then(function () {
+                    $window.location.reload();
+                })
                     .catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
@@ -281,7 +281,7 @@
             });
         }
 
-        me.importNow = function() {
+        me.importNow = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: importTemplate,
@@ -316,7 +316,7 @@
             });
         }
 
-        me.configureInterface = function() {
+        me.configureInterface = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: configureTemplate,
@@ -345,8 +345,7 @@
                     alert.message = "Update Successful";
                     uiAlertsService.addNewAlert(alert);
 
-                    if (!tempAutoApprove)
-                    {
+                    if (!tempAutoApprove) {
                         me.oneTimeApproval = false;
                         me.updateApprovalFlags();
                     }
@@ -397,7 +396,7 @@
             alert.message = "Cancelling Today's Pending Operations...";
             uiAlertsService.addNewAlert(alert);
             var cancelPromise = me.gateway.cancelPending();
-            cancelPromise.then(function() {
+            cancelPromise.then(function () {
                 $window.location.reload();
             }).catch(function (err) {
                 uiAlertsService.clearAlerts();
@@ -405,7 +404,7 @@
             });
         }
 
-        me.setapproval = function() {
+        me.setapproval = function () {
             uiAlertsService.clearAlerts();
             alert.type = "info";
             alert.message = "Changing Approval Status...";
@@ -424,12 +423,12 @@
             {
                 displayName: 'Export Now',
                 action: me.exportNow,
-                hide: me.brokerProfileLoading
+                disabled: function () { return me.brokerProfileLoading; }
             },
             {
                 displayName: 'Import Now',
                 action: me.importNow,
-                hide: me.brokerProfileLoading
+                disabled: function () { return me.brokerProfileLoading; }
             },
             {
                 displayName: 'Export ESPP Files',
@@ -440,7 +439,8 @@
             {
                 displayName: 'Configure Interface',
                 action: me.configureInterface,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: function () { return me.brokerProfileLoading; }
             },
             {
                 displayName: me.approveText,
@@ -469,10 +469,10 @@
                     uiAlertsService.addNewAlert(alert);
                     $window.location.reload();
                 })
-                .catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                });
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
                 return;
 
             } else {
@@ -504,13 +504,13 @@
                         uiAlertsService.addNewAlert(alert);
                         $window.location.reload();
                     })
-                    .catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
+                        .catch(function (err) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(err);
+                        });
                     return;
                 });
-            }            
+            }
         }
 
         me.udbiActionList = [
@@ -521,10 +521,10 @@
             }
         ];
 
-        $scope.$watch(function() {
+        $scope.$watch(function () {
             return me.brokerProfileLoading;
-            },
-            function() {
+        },
+            function () {
                 me.actionList[0].hide = me.brokerProfileLoading || $localStorage.userProfileLocal.securityLevel < 2;
                 me.actionList[1].hide = me.brokerProfileLoading || $localStorage.userProfileLocal.securityLevel < 2;
 
@@ -550,7 +550,7 @@
         $scope.$watch(function () {
             return me.hideApproval;
         },
-            function() {
+            function () {
                 me.actionList[4].hide = me.hideApproval || $localStorage.userProfileLocal.securityLevel < 2;
             });
 
@@ -562,7 +562,7 @@
             });
 
 
-        
+
     }
 
 })();

@@ -8,403 +8,421 @@
     </div>
 </div>
 <div class="modal-body" ng-form="brokerConfigForm">
-    <treasure-overlay-spinner active="!ctrl.initialized">
-        <div class="row">
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label>&nbsp;</label>
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="automaticApproval" ng-model="ctrl.brokerProfile.automaticApproval">
-                        <label class="control-label" for="automaticApproval">Automatic Approval Enabled</label>
+    <ul class="nav nav-tabs">
+        <li data-toggle="tab" data-target="#Tab1" role="presentation" class="active"><a href="#">Settings</a></li>
+        <li data-toggle="tab" data-target="#Tab2" role="presentation"><a href="#">Export Files</a></li>
+    </ul>
+    <div class="tab-content top-buffer20">
+        <div id="Tab1" class="tab-pane active">
+            <treasure-overlay-spinner active="!ctrl.initialized">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label>&nbsp;</label>
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="automaticApproval" ng-model="ctrl.brokerProfile.automaticApproval">
+                                <label class="control-label" for="automaticApproval">Automatic Approval Enabled</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="fileTypes">TAX LOOKUP LOCATION</label>
+                            <select name="taxlookup" id="taxlookup" class="form-control input-sm" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.brokerProfile.taxLookupLocation">
+                                <option value="Home">Residence Address</option>
+                                <option value="Work">Business / Work Address</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerClientId">BROKER - CLIENT ID</label>
+                            <input type="text" class="form-control input-sm" id="brokerClientId" name="brokerClientId" ng-model="ctrl.brokerProfile.connectorClientId" element-modifier="inputValModifier" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
+                        <div class="form form-group">
+                            <label class="control-label" for="bofALEPNumber">BofA LEP Number</label>
+                            <input type="text" class="form-control input-sm"
+                                   pattern="^[a-zA-Z0-9]{1,9}$" custom-error="This can only have maximum 9 alphanumeric characters"
+                                   id="bofALEPNumber" name="bofALEPNumber" ng-model="ctrl.brokerProfile.bofALEPNumber" element-modifier="inputValModifier"
+                                   oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g,'')" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3" ng-if="ctrl.brokerProfile.showExportFileNamePrefixField">
+                        <div class="form form-group">
+                            <label class="control-label" for="brokerClientId">EXPORT FILE NAME PREFIX</label>
+                            <input type="text" class="form-control input-sm" id="fileNamePrefix" name="fileNamePrefix" ng-model="ctrl.brokerProfile.fileNamePrefix" element-modifier="inputValModifier" />
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="fileTypes">TAX LOOKUP LOCATION</label>
-                    <select name="taxlookup" id="taxlookup" class="form-control input-sm" element-modifier="inputValModifier" required
-                            ng-model="ctrl.brokerProfile.taxLookupLocation">
-                        <option value="Home">Residence Address</option>
-                        <option value="Work">Business / Work Address</option>
-                    </select>
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form form-group">
-                    <label class="control-label" for="brokerClientId">BROKER - CLIENT ID</label>
-                    <input type="text" class="form-control input-sm" id="brokerClientId" name="brokerClientId" ng-model="ctrl.brokerProfile.connectorClientId" element-modifier="inputValModifier" />
-                </div>
-            </div>
-            <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
-                <div class="form form-group">
-                    <label class="control-label" for="bofALEPNumber">BofA LEP Number</label>
-                    <input type="text" class="form-control input-sm" 
-                           pattern="^[a-zA-Z0-9]{1,9}$" custom-error="This can only have maximum 9 alphanumeric characters"
-                           id="bofALEPNumber" name="bofALEPNumber" ng-model="ctrl.brokerProfile.bofALEPNumber" element-modifier="inputValModifier" 
-                           oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g,'')"/>
-                </div>
-            </div>
-            <div class="col-sm-3" ng-if="ctrl.brokerProfile.showExportFileNamePrefixField">
-                <div class="form form-group">
-                    <label class="control-label" for="brokerClientId">EXPORT FILE NAME PREFIX</label>
-                    <input type="text" class="form-control input-sm" id="fileNamePrefix" name="fileNamePrefix" ng-model="ctrl.brokerProfile.fileNamePrefix" element-modifier="inputValModifier" />
-                </div>
-            </div>
-        </div>
-
-    <div class="row">
-        <div class="col-sm-12">
-            <table class="table">
-                <thead>
-                <tr>
-                    <th>SCHEDULE NAME</th>
-                    <th>DESCRIPTION</th>
-                    <th>FREQUENCY</th>
-                    <th>START</th>
-                    <th>END</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>Daily Import</td>
-                    <td>Import files from broker</td>
-                    <td>Daily excluding weekends and holidays</td>
-                    <td>
-                        <div uib-timepicker ng-model="ctrl.brokerProfile.importScheduleStart" hour-step="1" minute-step="1"
-                             show-meridian="true" show-spinners="false"
-                             ng-disabled="true"></div>
-                    </td>
-                    <td>{{::ctrl.brokerProfile.importScheduleEnd | date:'hh:mm a PST' }}</td>
-                </tr>
-                <tr>
-                    <td>Daily Export</td>
-                    <td>Export files from broker</td>
-                    <td>Daily excluding weekends and holidays</td>
-                    <td>
-                        <div uib-timepicker ng-model="ctrl.brokerProfile.exportScheduleStart" hour-step="1" minute-step="1"
-                             show-meridian="true" show-spinners="false"></div>
-                    </td>
-                    <td>{{::ctrl.brokerProfile.exportScheduleEnd | date:'hh:mm a PST'}}</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-        
-    <div class="row" ng-if="ctrl.hasOptionalFiles">
-        <div class="col-sm-12">
-            <span>Optional Export Files</span>
-            <div class="row" ng-repeat="(i,exportFile) in ctrl.brokerProfile.exportFileDefinitions track by $index">
-                <div ng-show="ctrl.brokerProfile.exportFileDefinitions[i].isOptional">
+                <div class="row">
                     <div class="col-sm-12">
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="{{ctrl.brokerProfile.exportFileDefinitions[i].fileName}}">
-                                    FILE NAME
-                                </label>
-                                <input type="text" class="form-control input-sm" id="{{ctrl.brokerProfile.exportFileDefinitions[i].fileName}}" readonly
-                                       name="filterName" ng-model="ctrl.brokerProfile.exportFileDefinitions[i].fileName" element-modifier="inputValModifier" />
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form form-group">
-                                <label class="control-label" for="{{ctrl.brokerProfile.exportFileDefinitions[i].description}}">
-                                    DESCRIPTION
-                                </label>
-                                <input type="text" class="form-control input-sm" id="{{ctrl.brokerProfile.exportFileDefinitions[i].description}}" readonly
-                                       name="filterName" ng-model="ctrl.brokerProfile.exportFileDefinitions[i].description" element-modifier="inputValModifier" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label>&nbsp;</label>
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="{{ctrl.brokerProfile.exportFileDefinitions[i].connectorCompanyFileId}}"
-                                           ng-model="ctrl.brokerProfile.exportFileDefinitions[i].isIncluded">
-                                    <label class="control-label" for="{{ctrl.brokerProfile.exportFileDefinitions[i].connectorCompanyFileId}}">Included?</label>
-                                </div>
-                            </div>
-                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>SCHEDULE NAME</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>FREQUENCY</th>
+                                    <th>START</th>
+                                    <th>END</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Daily Import</td>
+                                    <td>Import files from broker</td>
+                                    <td>Daily excluding weekends and holidays</td>
+                                    <td>
+                                        <div uib-timepicker ng-model="ctrl.brokerProfile.importScheduleStart" hour-step="1" minute-step="1"
+                                             show-meridian="true" show-spinners="false"
+                                             ng-disabled="true"></div>
+                                    </td>
+                                    <td>{{::ctrl.brokerProfile.importScheduleEnd | date:'hh:mm a PST' }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Daily Export</td>
+                                    <td>Export files from broker</td>
+                                    <td>Daily excluding weekends and holidays</td>
+                                    <td>
+                                        <div uib-timepicker ng-model="ctrl.brokerProfile.exportScheduleStart" hour-step="1" minute-step="1"
+                                             show-meridian="true" show-spinners="false"></div>
+                                    </td>
+                                    <td>{{::ctrl.brokerProfile.exportScheduleEnd | date:'hh:mm a PST'}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <div class="row">
-        <div class="col-sm-12">
-            <!------------------------------------------------------------------------------------------------------
-            NEW
-            ------------------------------------------------------------------------------------------------------>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <!------------------------------------------------------------------------------------------------------
+                        NEW
+                        ------------------------------------------------------------------------------------------------------>
 
-            <div class="row">
-                <div class="col-sm-12">
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th>NEW FILTER</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr><td>
-                                <div class="row">
-                                    <div class="col-sm-5">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="filterName">
-                                                FILTER NAME
-                                            </label>
-                                            <input type="text" class="form-control input-sm" id="filterName"
-                                                   name="filterName" ng-model="ctrl.newFilter.name" element-modifier="inputValModifier" />
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="filterType">
-                                                FILTER TYPE
-                                            </label>
-                                            <select class="form-control input-sm" id="filterType" name="filterType"
-                                                    ng-model="ctrl.newFilter.filterType">
-                                                <option value="Include">Include</option>
-                                                <option value="Exclude">Exclude</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form form-group">
-                                            <label>&nbsp;</label>
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="isEnabled" ng-model="ctrl.newFilter.isEnabled">
-                                                <label class="control-label" for="isEnabled">Active</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" id="addFilterBtn"
-                                                    ng-click="ctrl.addFilter()" ng-disabled="ctrl.newFilter.name.length==0">
-                                                ADD
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-sm-6">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="filterCategory">
-                                                FILTER TYPE
-                                            </label>
-                                            <select class="form-control input-sm" id="filterCategory" name="filterCategory" ng-change="ctrl.changeFilterType()"
-                                                    ng-model="ctrl.newFilter.filterCategory"
-                                                    ng-options="item.id as item.value for item in ctrl.filterCategoryOptions"></select>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-6" ng-if="ctrl.newFilter.filterCategory != 'GrantDateRange'">
-                                        <div class="form form-group">
-                                            <label class="control-label grants-label-awardLabel" for="selected">SELECTED VALUES</label>
-                                            <multiselect class="multiselect" ng-model="ctrl.newFilter.selectedValues" id="selected" name="selected"
-                                                         options="item for item in ctrl.getOptionsSet(ctrl.newFilter.filterCategory)" multiple="true"></multiselect>
-
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-3" ng-if="ctrl.newFilter.filterCategory == 'GrantDateRange'">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="start">GRANT START DATE</label>
-                                            <date-picker-input input-id="start"
-                                                               input-name="start"
-                                                               is-required="ctrl.newFilter.filterCategory == 'GrantDateRange'"
-                                                               date-model="ctrl.newFilter.startDate"></date-picker-input>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-3" ng-if="ctrl.newFilter.filterCategory == 'GrantDateRange'">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="end">GRANT END DATE</label>
-                                            <date-picker-input input-id="end"
-                                                               input-name="end"
-                                                               is-required="ctrl.newFilter.filterCategory == 'GrantDateRange'"
-                                                               date-model="ctrl.newFilter.endDate"></date-picker-input>
-                                        </div>
-                                    </div>
-                                </div>
-                        </td></tr>
-                    </table>
-                </div>
-            </div>
-
-            <!------------------------------------------------------------------------------------------------------
-            EXISTING    
-            ------------------------------------------------------------------------------------------------------>
-
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>CURRENT FILTERS</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <div ng-repeat="(i,filt) in ctrl.brokerProfile.connectorDataFilters track by $index" class="row">
-
-                                <div class="col-sm-12">
-                                    <div class="row">
-                                        <div class="col-sm-5">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}">
-                                                    FILTER NAME
-                                                </label>
-                                                <input type="text" class="form-control input-sm" id="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}"
-                                                       name="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}"
-                                                       ng-model="ctrl.brokerProfile.connectorDataFilters[i].name" element-modifier="inputValModifier" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}">
-                                                    FILTER TYPE
-                                                </label>
-                                                <select class="form-control input-sm" id="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}" name="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}"
-                                                        ng-model="ctrl.brokerProfile.connectorDataFilters[i].filterType">
-                                                    <option value="Include">Include</option>
-                                                    <option value="Exclude">Exclude</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <label>&nbsp;</label>
-                                                <div class="checkbox checkbox-primary">
-                                                    <input type="checkbox" id="active{{ctrl.brokerProfile.connectorDataFilters[i].isEnabled}}" ng-model="ctrl.brokerProfile.connectorDataFilters[i].isEnabled">
-                                                    <label class="control-label" for="active{{ctrl.brokerProfile.connectorDataFilters[i].isEnabled}}">Active</label>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>NEW FILTER</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="row">
+                                                    <div class="col-sm-5">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterName">
+                                                                FILTER NAME
+                                                            </label>
+                                                            <input type="text" class="form-control input-sm" id="filterName"
+                                                                   name="filterName" ng-model="ctrl.newFilter.name" element-modifier="inputValModifier" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterType">
+                                                                FILTER TYPE
+                                                            </label>
+                                                            <select class="form-control input-sm" id="filterType" name="filterType"
+                                                                    ng-model="ctrl.newFilter.filterType">
+                                                                <option value="Include">Include</option>
+                                                                <option value="Exclude">Exclude</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label>&nbsp;</label>
+                                                            <div class="checkbox checkbox-primary">
+                                                                <input type="checkbox" id="isEnabled" ng-model="ctrl.newFilter.isEnabled">
+                                                                <label class="control-label" for="isEnabled">Active</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label></label>
+                                                            <button type="button" class="form-control input-sm btn btn-primary" id="addFilterBtn"
+                                                                    ng-click="ctrl.addFilter()" ng-disabled="ctrl.newFilter.name.length==0">
+                                                                ADD
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterCategory">
+                                                                FILTER TYPE
+                                                            </label>
+                                                            <select class="form-control input-sm" id="filterCategory" name="filterCategory" ng-change="ctrl.changeFilterType()"
+                                                                    ng-model="ctrl.newFilter.filterCategory"
+                                                                    ng-options="item.id as item.value for item in ctrl.filterCategoryOptions"></select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-6" ng-if="ctrl.newFilter.filterCategory != 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label grants-label-awardLabel" for="selected">SELECTED VALUES</label>
+                                                            <multiselect class="multiselect" ng-model="ctrl.newFilter.selectedValues" id="selected" name="selected"
+                                                                         options="item for item in ctrl.getOptionsSet(ctrl.newFilter.filterCategory)" multiple="true"></multiselect>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-3" ng-if="ctrl.newFilter.filterCategory == 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="start">GRANT START DATE</label>
+                                                            <date-picker-input input-id="start"
+                                                                               input-name="start"
+                                                                               is-required="ctrl.newFilter.filterCategory == 'GrantDateRange'"
+                                                                               date-model="ctrl.newFilter.startDate"></date-picker-input>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-3" ng-if="ctrl.newFilter.filterCategory == 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="end">GRANT END DATE</label>
+                                                            <date-picker-input input-id="end"
+                                                                               input-name="end"
+                                                                               is-required="ctrl.newFilter.filterCategory == 'GrantDateRange'"
+                                                                               date-model="ctrl.newFilter.endDate"></date-picker-input>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!------------------------------------------------------------------------------------------------------
+                        EXISTING
+                        ------------------------------------------------------------------------------------------------------>
+
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>CURRENT FILTERS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div ng-repeat="(i,filt) in ctrl.brokerProfile.connectorDataFilters track by $index" class="row">
+
+                                            <div class="col-sm-12">
+                                                <div class="row">
+                                                    <div class="col-sm-5">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}">
+                                                                FILTER NAME
+                                                            </label>
+                                                            <input type="text" class="form-control input-sm" id="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}"
+                                                                   name="filterName{{ctrl.brokerProfile.connectorDataFilters[i].name}}"
+                                                                   ng-model="ctrl.brokerProfile.connectorDataFilters[i].name" element-modifier="inputValModifier" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}">
+                                                                FILTER TYPE
+                                                            </label>
+                                                            <select class="form-control input-sm" id="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}" name="filterType{{ctrl.brokerProfile.connectorDataFilters[i].filterType}}"
+                                                                    ng-model="ctrl.brokerProfile.connectorDataFilters[i].filterType">
+                                                                <option value="Include">Include</option>
+                                                                <option value="Exclude">Exclude</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label>&nbsp;</label>
+                                                            <div class="checkbox checkbox-primary">
+                                                                <input type="checkbox" id="active{{ctrl.brokerProfile.connectorDataFilters[i].isEnabled}}" ng-model="ctrl.brokerProfile.connectorDataFilters[i].isEnabled">
+                                                                <label class="control-label" for="active{{ctrl.brokerProfile.connectorDataFilters[i].isEnabled}}">Active</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label></label>
+                                                            <button type="button" class="form-control input-sm btn btn-primary" id="deleteFilter{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
+                                                                    ng-click="ctrl.deleteFilter($index)">
+                                                                DELETE
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}">
+                                                                FILTER TYPE
+                                                            </label>
+                                                            <select class="form-control input-sm" id="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}" name="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}"
+                                                                    ng-model="ctrl.brokerProfile.connectorDataFilters[i].filterCategory" disabled="disabled"
+                                                                    ng-options="item.id as item.value for item in ctrl.filterCategoryOptions"></select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-6" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory != 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label grants-label-awardLabel" for="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}">SELECTED VALUES</label>
+                                                            <multiselect class="multiselect" ng-model="ctrl.brokerProfile.connectorDataFilters[i].selectedValues" id="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}" name="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
+                                                                         options="item for item in ctrl.getOptionsSet(ctrl.brokerProfile.connectorDataFilters[i].filterCategory)" multiple="true"></multiselect>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}">GRANT START DATE</label>
+                                                            <date-picker-input input-id="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}"
+                                                                               input-name="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}"
+                                                                               is-required="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'"
+                                                                               date-model="ctrl.brokerProfile.connectorDataFilters[i].startDate"></date-picker-input>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="end{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}">GRANT END DATE</label>
+                                                            <date-picker-input input-id="end{{ctrl.brokerProfile.connectorDataFilters[i].endDate}}"
+                                                                               input-name="end{{ctrl.brokerProfile.connectorDataFilters[i].endDate}}"
+                                                                               is-required="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'"
+                                                                               date-model="ctrl.brokerProfile.connectorDataFilters[i].endDate"></date-picker-input>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                                <hr />
                                             </div>
+
                                         </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <label></label>
-                                                <button type="button" class="form-control input-sm btn btn-primary" id="deleteFilter{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
-                                                        ng-click="ctrl.deleteFilter($index)">
-                                                    DELETE
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    </td>
+                                </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row" ng-if="ctrl.enableLookahead">
+                    <div class="col-sm-12">
+                        <div class="form form-group">
+                            <p>Release Export Duration</p>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="defaultDates" name="defaultDates" ng-model="ctrl.useDates" value="defaultDates">
+                                <label class="control-label" for="defaultDates">Export Today's Date Only</label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="specificDates" name="specificDates" ng-model="ctrl.useDates" value="specificDates">
+                                <label class="control-label" for="specificDates">
+                                    Export Date Range Using Look Back, Look Forward Dates:<br /><br />
+
                                     <div class="row">
                                         <div class="col-sm-6">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}">
-                                                    FILTER TYPE
-                                                </label>
-                                                <select class="form-control input-sm" id="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}" name="filterCategory{{ctrl.brokerProfile.connectorDataFilters[i].filterCategory}}"
-                                                        ng-model="ctrl.brokerProfile.connectorDataFilters[i].filterCategory" disabled="disabled"
-                                                        ng-options="item.id as item.value for item in ctrl.filterCategoryOptions"></select>
-                                            </div>
+                                            <p>Look Back Duration (Days)</p>
+                                            <input type="number" class="form-control input-sm" id="lookback" name="lookback" ng-model="ctrl.brokerProfile.releaseLookbackDays" element-modifier="inputValModifier" />
                                         </div>
-
-                                        <div class="col-sm-6" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory != 'GrantDateRange'">
-                                            <div class="form form-group">
-                                                <label class="control-label grants-label-awardLabel" for="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}">SELECTED VALUES</label>
-                                                <multiselect class="multiselect" ng-model="ctrl.brokerProfile.connectorDataFilters[i].selectedValues" id="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}" name="selected{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
-                                                             options="item for item in ctrl.getOptionsSet(ctrl.brokerProfile.connectorDataFilters[i].filterCategory)" multiple="true"></multiselect>
-
-                                            </div>
+                                        <div class="col-sm-6">
+                                            <p>Look Forward Duration (Days)</p>
+                                            <input type="number" class="form-control input-sm" id="lookforward" name="lookforward" ng-model="ctrl.brokerProfile.releaseLookForwardDays" element-modifier="inputValModifier" />
                                         </div>
-
-                                        <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}">GRANT START DATE</label>
-                                                <date-picker-input input-id="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}"
-                                                                   input-name="start{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}"
-                                                                   is-required="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'"
-                                                                   date-model="ctrl.brokerProfile.connectorDataFilters[i].startDate"></date-picker-input>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="end{{ctrl.brokerProfile.connectorDataFilters[i].startDate}}">GRANT END DATE</label>
-                                                <date-picker-input input-id="end{{ctrl.brokerProfile.connectorDataFilters[i].endDate}}"
-                                                                   input-name="end{{ctrl.brokerProfile.connectorDataFilters[i].endDate}}"
-                                                                   is-required="ctrl.brokerProfile.connectorDataFilters[i].filterCategory == 'GrantDateRange'"
-                                                                   date-model="ctrl.brokerProfile.connectorDataFilters[i].endDate"></date-picker-input>
-                                            </div>
-                                        </div>
-
                                     </div>
-                                    <hr />
-                                </div>
-
+                                </label>
                             </div>
-                        </td>
-                    </tr>
-            </table>
-
-
-
-
-
-
-
-
-        </div>
-        </div>
-
-        <div class="row" ng-if="ctrl.enableLookahead">
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <p>Release Export Duration</p>
-                    <div class="radio radio-primary">
-                        <input type="radio" id="defaultDates" name="defaultDates" ng-model="ctrl.useDates" value="defaultDates">
-                        <label class="control-label" for="defaultDates">Export Today's Date Only</label>
+                        </div>
                     </div>
-                    <div class="radio radio-primary">
-                        <input type="radio" id="specificDates" name="specificDates" ng-model="ctrl.useDates" value="specificDates">
-                        <label class="control-label" for="specificDates">
-                            Export Date Range Using Look Back, Look Forward Dates:<br/><br />
-
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>Look Back Duration (Days)</p>
-                                    <input type="number" class="form-control input-sm" id="lookback" name="lookback" ng-model="ctrl.brokerProfile.releaseLookbackDays" element-modifier="inputValModifier"/>
-                                </div>
-                                <div class="col-sm-6">
-                                    <p>Look Forward Duration (Days)</p>
-                                    <input type="number" class="form-control input-sm" id="lookforward" name="lookforward" ng-model="ctrl.brokerProfile.releaseLookForwardDays" element-modifier="inputValModifier" />
-                                </div>
+                </div>
+                <div class="row" ng-if="ctrl.brokerProfile.showExportEmptyFileField">
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="exportEmptyFile" ng-model="ctrl.brokerProfile.exportEmptyFile">
+                                <label class="control-label" for="exportEmptyFile">Export Empty File with No Records</label>
                             </div>
-                        </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.brokerProfile.showUseBankSharesModelField">
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="useBankedSharesModel" ng-model="ctrl.brokerProfile.useBankedSharesModel">
+                                <label class="control-label" for="useBankedSharesModel">Use Banked Shares Model</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+        <div id="Tab2" class="tab-pane">
+            <div class="container-fluid">
+                <div class="row"
+                     ng-repeat="x in ctrl.brokerProfile.exportFileDefinitions | filter: ctrl.exportFileDefinitionFilter">
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="description-{{::$index}}" ng-if="!$index">DESCRIPTION</label>
+                            <input type="text"
+                                   class="form-control input-sm ng-pristine ng-valid ng-empty ng-touched"
+                                   id="description-{{::$index}}"
+                                   name="description-{{::$index}}"
+                                   ng-model="x.description"
+                                   element-modifier="inputValModifier"
+                                   aria-invalid="false"
+                                   readonly>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="fileName-{{::$index}}" ng-if="!$index">FILE NAME</label>
+                            <div class="input-group">
+                                <!--<div class="input-group-addon"><span class="glyphicon glyphicon-export" aria-hidden="true"></span></div>-->
+                                <input type="text"
+                                       class="form-control input-sm ng-pristine ng-valid ng-empty ng-touched"
+                                       id="fileName-{{::$index}}"
+                                       name="fileName-{{::$index}}"
+                                       ng-model="x.fileName"
+                                       element-modifier="inputValModifier"
+                                       aria-invalid="false"
+                                       ng-readonly="!x.isIncluded"
+                                       required>
+                                <span class="input-group-addon"
+                                      id="basic-addon2" 
+                                      role="button" 
+                                      ng-click="ctrl.resetFileName(x)"
+                                      ng-disabled="!x.isIncluded" 
+                                      title="Reset default">
+                                    <span class="glyphicon glyphicon-repeat" aria-hidden="true"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form form-group">
+                            <label ng-if="!$index">&nbsp;</label>
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox"
+                                       id="isIncluded-{{::$index}}"
+                                       ng-disabled="!x.isOptional"
+                                       ng-model="x.isIncluded">
+                                <label class="control-label" for="isIncluded-{{::$index}}">Include</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row" ng-if="ctrl.brokerProfile.showExportEmptyFileField">
-            <div class="col-sm-6">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="exportEmptyFile" ng-model="ctrl.brokerProfile.exportEmptyFile">
-                        <label class="control-label" for="exportEmptyFile">Export Empty File with No Records</label>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row" ng-if="ctrl.brokerProfile.showUseBankSharesModelField">
-            <div class="col-sm-6">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="useBankedSharesModel" ng-model="ctrl.brokerProfile.useBankedSharesModel">
-                        <label class="control-label" for="useBankedSharesModel">Use Banked Shares Model</label>
-                    </div>
-                </div>
-            </div>
-        </div>
-</treasure-overlay-spinner>
+    </div>
+
 </div>
-
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()"  ng-disabled="brokerConfigForm.$invalid">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="brokerConfigForm.$invalid">
         Save
     </button>
     <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">

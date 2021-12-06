@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Integrations;
-using EM.BusinessLogic.Connectors.Enums;
+﻿using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Taxes.Enums;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Connectors
 {
-    public class ConnectorCompanyProfileBase
+    public class ConnectorCompanyProfileBase : BaseEntity
     {
         public ConnectorType ConnectorType { get; set; }
         public ConnectorInterfaceType ConnectorInterfaceType { get; set; }

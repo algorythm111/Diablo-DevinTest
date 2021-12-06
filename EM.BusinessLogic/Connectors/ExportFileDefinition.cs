@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.Connectors
         public int ConnectorCompanyFileId { get; set; }
         public int ConnectorFileId { get; set; }
         public string FileName { get; set; }
+        public string DefaultFileName { get; set; }
         public string Description { get; set; }
         public bool IsApproved { get; set; }
         public DateTime? ApprovalDate { get; set; }

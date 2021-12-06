@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateCompanyProfileForConnector(int connectorCompanyId, ConnectorCompanyBrokerProfileDTO profile)
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
-            var result = _connectorRepository.UpdateConnectorCompanyProfile(SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Broker, bo);
+            var result = bo.Save(_connectorRepository, SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Broker);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
