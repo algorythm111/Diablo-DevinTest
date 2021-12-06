@@ -3,7 +3,6 @@
     initialized = false;
     enableLookahead: boolean;
     useDates: ('defaultDates' | 'specificDates');
-    hasOptionalFiles = false;
     newFilter = {
         name: '',
         filterType: 'Exclude',
