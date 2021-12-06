@@ -93,9 +93,6 @@
         modalAlertService.clearAlerts();
         this.enableLookahead = brokerProfile.enableRsReleaseLookbackAheadConfiguration;
 
-        // check for optional files
-        this.hasOptionalFiles = this.brokerProfile.exportFileDefinitions.some(x => x.isOptional);
-
         this.useDates = this.brokerProfile.releaseLookbackDays > 0 || this.brokerProfile.releaseLookForwardDays > 0
             ? 'specificDates'
             : 'defaultDates';

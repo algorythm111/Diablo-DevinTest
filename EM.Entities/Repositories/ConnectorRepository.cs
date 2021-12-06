@@ -413,7 +413,6 @@ namespace EM.Entities.Repositories
                                                                     x.CONNECTORCOMPANYFILEID,
                                                                     x.CONNECTORFILEID,
                                                                     x.FILENAME,
-                                                                    x.EMS_CONNECTOR_FILE.NAME,
                                                                     x.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                                                                     x.EMS_CONNECTOR_FILE.DESCRIPTION,
                                                                     x.APPROVEFLAG,
