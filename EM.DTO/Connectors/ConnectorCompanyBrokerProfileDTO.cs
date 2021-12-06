@@ -22,6 +22,7 @@ namespace EM.DTO.Connectors
         public string ConnectorClientId { get; set; }
         public bool InImplementation { get; set; }
         public string FileNamePrefix { get; set; }
+        public string FileNameCompanyIdentifier { get; set; }
         public string TaxLookupLocation { get; set; } // enum
         public bool EnableRsReleaseLookbackAheadConfiguration { get; set; }
         public bool EnableRsReleaseLookbackAheadExport { get; set; }

@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Connectors
         public int? ReleaseLookForwardDays { get; set; }
         public string ConnectorClientId { get; set; }
         public string FileNamePrefix { get; set; }
+        public string FileNameCompanyIdentifier { get; set; }
         public bool EnableRsReleaseLookbackAheadConfiguration { get; set; }
         public bool EnableRsReleaseLookbackAheadExport { get; set; }
         public bool EnableIncludeSentRecords { get; set; }
@@ -41,31 +42,6 @@ namespace EM.BusinessLogic.Connectors
 
         public ConnectorCompanyProfile() : base()
         {
-        }
-
-        [Transaction]
-        public ValidationResult Validate()
-        {
-            var validator = new ConnectorCompanyProfileValidator();
-            var result = validator.Validate(this);
-            IsValid = result.IsValid;
-            return result;
-        }
-
-        [Transaction]
-        public ISaveResult Save(IConnectorRepository repository, int companyId, int userId, ConnectorType connectorType)
-        {
-            if (IsValid)
-            {
-                return repository.UpdateConnectorCompanyProfile(companyId, userId, connectorType, this);
-            }
-            var result = Validate();
-            if (result.IsValid)
-            {
-                return Save(repository, companyId, userId, connectorType);
-            }
-
-            return new ResultErrorFactory().GetErrorResult(result);
         }
     }
 }

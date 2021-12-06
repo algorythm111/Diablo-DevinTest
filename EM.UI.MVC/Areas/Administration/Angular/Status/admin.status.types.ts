@@ -34,6 +34,7 @@ interface ConnectorCompanyBrokerProfile extends ConnectorCompanyProfileBase {
     releaseLookForwardDays: number;
     connectorClientId: string;
     fileNamePrefix: string;
+    fileNameCompanyIdentifier: string;
     enableRsReleaseLookbackAheadConfiguration: boolean;
     enableRsReleaseLookbackAheadExport: boolean;
     enableIncludeSentRecords: boolean;
@@ -45,7 +46,6 @@ interface ExportFileDefinition {
     connectorCompanyFileId: number;
     connectorFileId: number;
     fileName: string;
-    defaultFileName: string;
     description: string;
     isApproved: boolean;
     approvalDate?: Date;

@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.Connectors
         public int? ReleaseLookForwardDays { get; set; }
         public string ConnectorClientId { get; set; }
         public string FileNamePrefix { get; set; }
+        public string FileNameCompanyIdentifier { get; set; }
         public bool EnableRsReleaseLookbackAheadConfiguration { get; set; }
         public bool EnableRsReleaseLookbackAheadExport { get; set; }
         public bool EnableIncludeSentRecords { get; set; }

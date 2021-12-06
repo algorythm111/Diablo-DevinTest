@@ -1,6 +1,9 @@
 ﻿class StatusBrokerIntConfigModalController {
 
     initialized = false;
+    public hasOptionalFiles = false;
+    public useCustomFileNameCompanyIdentifier: boolean;
+
     enableLookahead: boolean;
     useDates: ('defaultDates' | 'specificDates');
     newFilter = {
@@ -83,7 +86,7 @@
     constructor(
         private readonly statusGateway,
         private readonly $q: IQService,
-        private readonly $scope,
+        private readonly $scope: ng.IScope,
         private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
         private readonly gatewaySvc: GatewayService,
         private readonly brokerProfile: ConnectorCompanyBrokerProfile,
@@ -91,6 +94,8 @@
     ) {
         modalAlertService.clearAlerts();
         this.enableLookahead = brokerProfile.enableRsReleaseLookbackAheadConfiguration;
+        this.useCustomFileNameCompanyIdentifier = !!this.brokerProfile.fileNameCompanyIdentifier
+        this.hasOptionalFiles = brokerProfile.exportFileDefinitions.some(x => x.isOptional);
 
         this.useDates = this.brokerProfile.releaseLookbackDays > 0 || this.brokerProfile.releaseLookForwardDays > 0
             ? 'specificDates'
@@ -293,14 +298,6 @@
 
     public cancel() {
         this.$uibModalInstance.dismiss();
-    }
-
-    public exportFileDefinitionFilter(item: ExportFileDefinition) {
-        return item.isOptional || item.isIncluded;
-    }
-
-    public resetFileName(item: ExportFileDefinition) {
-        if (item.defaultFileName) item.fileName = item.defaultFileName;
     }
 }
 

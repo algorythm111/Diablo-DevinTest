@@ -286,6 +286,7 @@ namespace EM.Entities.Repositories
                         x.CONNECTORCLIENTID,
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
+                        x.FILENAMECOMPANYIDENTIFIER,
                         x.USEBANKEDSHARESMODEL,
                         x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
@@ -358,6 +359,7 @@ namespace EM.Entities.Repositories
             profile.ConnectorClientId = entity.CONNECTORCLIENTID ?? "";
             profile.InImplementation = entity.INIMPLEMENTATION == "Y";
             profile.FileNamePrefix = entity.FILENAMEPREFIX ?? "";
+            profile.FileNameCompanyIdentifier = entity.FILENAMECOMPANYIDENTIFIER;
             profile.TaxLookupLocation = entity.PARTICIPANTTAXLOCATIONCODE == "W" ? TaxAddressApplication.Work : TaxAddressApplication.Home;
             profile.ConnectorDataFilters = GetConnectorDataFilters(companyId);
             profile.ImportScheduleId = importSchedule?.Id.ToInt();
@@ -413,7 +415,6 @@ namespace EM.Entities.Repositories
                                                                     x.CONNECTORCOMPANYFILEID,
                                                                     x.CONNECTORFILEID,
                                                                     x.FILENAME,
-                                                                    x.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                                                                     x.EMS_CONNECTOR_FILE.DESCRIPTION,
                                                                     x.APPROVEFLAG,
                                                                     x.APPROVALDATE,
@@ -429,7 +430,6 @@ namespace EM.Entities.Repositories
                 export.ConnectorFileId = item.CONNECTORFILEID.ToInt();
                 export.IsOptional = item.OPTIONAL == "Y";
                 export.FileName = item.FILENAME;
-                export.DefaultFileName = item.TEMPLATEFILENAME;
                 export.Description = item.DESCRIPTION;
                 export.IsApproved = item.APPROVEFLAG == "Y";
                 export.ApprovalDate = item.APPROVALDATE;
@@ -471,6 +471,7 @@ namespace EM.Entities.Repositories
                         x.CONNECTORCLIENTID,
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
+                        x.FILENAMECOMPANYIDENTIFIER,
                         x.USEBANKEDSHARESMODEL,
                         x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
@@ -543,6 +544,7 @@ namespace EM.Entities.Repositories
             profile.ConnectorClientId = entity.CONNECTORCLIENTID ?? "";
             profile.InImplementation = entity.INIMPLEMENTATION == "Y";
             profile.FileNamePrefix = entity.FILENAMEPREFIX ?? "";
+            profile.FileNameCompanyIdentifier = entity.FILENAMECOMPANYIDENTIFIER;
             profile.TaxLookupLocation = entity.PARTICIPANTTAXLOCATIONCODE == "W" ? TaxAddressApplication.Work : TaxAddressApplication.Home;
             profile.ConnectorDataFilters = GetConnectorDataFilters(companyId);
             profile.ImportScheduleId = importSchedule?.Id.ToInt();
@@ -651,6 +653,7 @@ namespace EM.Entities.Repositories
             entity.RELEASELOOKFORWARDDAYS = profile.ReleaseLookForwardDays;
             entity.INIMPLEMENTATION = profile.InImplementation ? "Y" : "N";
             entity.FILENAMEPREFIX = profile.FileNamePrefix;
+            entity.FILENAMECOMPANYIDENTIFIER = profile.FileNameCompanyIdentifier;
             entity.USEBANKEDSHARESMODEL = profile.UseBankedSharesModel ? "Y" : "N";
             entity.RELEASEEXPORTEMPTYFILE = profile.ExportEmptyFile ? "Y" : "N";
             entity.CONNECTORCLIENTID = profile.ConnectorClientId;
@@ -714,11 +717,21 @@ namespace EM.Entities.Repositories
 
             profile.ExportFileDefinitions.ForEach(x =>
             {
-                var fileEntity = context.EMS_CONNECTOR_COMPANY_FILES.First(
-                    f => f.COMPANYID == companyId
-                    && f.CONNECTORCOMPANYFILEID == x.ConnectorCompanyFileId
-                    && x.ConnectorFileId == f.CONNECTORFILEID);
-                fileEntity.FILENAME = x.FileName;
+                var fileEntity = context.EMS_CONNECTOR_COMPANY_FILES
+                    .Where(f => f.COMPANYID == companyId
+                             && f.CONNECTORCOMPANYFILEID == x.ConnectorCompanyFileId
+                             && x.ConnectorFileId == f.CONNECTORFILEID)
+                    .Select(f => new { f, f.EMS_CONNECTOR_FILE.TEMPLATEFILENAME })
+                    .First();
+
+                if (string.IsNullOrWhiteSpace(profile.FileNameCompanyIdentifier))
+                {
+                    fileEntity.f.FILENAME = fileEntity.TEMPLATEFILENAME;
+                }
+                else
+                {
+                    fileEntity.f.FILENAME = fileEntity.TEMPLATEFILENAME.Replace("%TICKER%", profile.FileNameCompanyIdentifier);
+                }
             });
 
             try
