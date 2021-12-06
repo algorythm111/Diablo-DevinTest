@@ -1155,6 +1155,11 @@
                 return activatePromise;
             }
 
+            vm.activateRsAwards = function(grantIds) {
+                var activatePromise = grantGateway.activateRsAwards(grantIds);
+                return activatePromise;
+            }
+
             vm.activateOption = function(grantId) {
                 var activatePromise = grantGateway.activateOption(grantId);
                 return activatePromise;

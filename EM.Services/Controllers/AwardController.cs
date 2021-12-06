@@ -78,7 +78,7 @@ namespace EM.Services.Controllers
         [Route("~/awards")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetAllAwards(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri]string filters = "", [FromUri]string sort = null, [FromUri]bool loadAll = false)
+        public HttpResponseMessage GetAllAwards(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri] string filters = "", [FromUri] string sort = null, [FromUri] bool loadAll = false)
         {
             var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -90,11 +90,11 @@ namespace EM.Services.Controllers
             var rsCount = _awardRepository.CountAllRestrictedAwards(SessionVars.CompanyID, deserializedFilters);
             var totalCount = optionsCount + rsCount;
             var awardsAndOptions = _awardRepository.AwardAndOptionsList(SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
-                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending,loadAll);
+                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var awardsAndOption in awardsAndOptions)
             {
-                    if (awardsAndOption.AwardType == AwardType.ISO)
+                if (awardsAndOption.AwardType == AwardType.ISO)
                 {
                     var optionDto = Mapper.Map<ISODTO>(awardsAndOption);
                     awardDtos.Add(optionDto);
@@ -105,9 +105,9 @@ namespace EM.Services.Controllers
                     var optionDto = Mapper.Map<StockOptionDTO>(awardsAndOption);
                     awardDtos.Add(optionDto);
                 }
-                else if (awardsAndOption.AwardType == AwardType.PSSB || awardsAndOption.AwardType == AwardType.PSSM || 
+                else if (awardsAndOption.AwardType == AwardType.PSSB || awardsAndOption.AwardType == AwardType.PSSM ||
                     awardsAndOption.AwardType == AwardType.CPSUM || awardsAndOption.AwardType == AwardType.CPSUB ||
-                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB )
+                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB)
                 {
                     var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(awardsAndOption);
                     awardDtos.Add(perfAwardDto);
@@ -122,7 +122,7 @@ namespace EM.Services.Controllers
                     var ppiuOption = Mapper.Map<PerformanceProfitInterestDTO>(awardsAndOption);
                     awardDtos.Add(ppiuOption);
                 }
-                else if (awardsAndOption.AwardType == AwardType.PIU )
+                else if (awardsAndOption.AwardType == AwardType.PIU)
                 {
                     var piuOption = Mapper.Map<ProfitInterestDTO>(awardsAndOption);
                     awardDtos.Add(piuOption);
@@ -149,7 +149,7 @@ namespace EM.Services.Controllers
         [Route("options")]
         [ResponseType(typeof(MetaData<List<StockOptionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        public HttpResponseMessage GetOptions(int pageSize, int page, [FromUri] string filters = "", [FromUri] SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
@@ -157,7 +157,7 @@ namespace EM.Services.Controllers
             var awards = _awardRepository.GetStockOptions(SessionVars.CompanyID, pageSize, page, deserializedFilters);
             var count = _awardRepository.CountOptions(SessionVars.CompanyID, deserializedFilters, useFilterCount);
             var dtos = Mapper.Map<List<StockOptionDTO>>(awards);
-         
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -519,7 +519,7 @@ namespace EM.Services.Controllers
                 log.Error(ex, "Error while validating ISO IRC 422(d)" + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
             }
-            
+
         }
 
 
@@ -836,7 +836,7 @@ namespace EM.Services.Controllers
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
-            
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -881,7 +881,7 @@ namespace EM.Services.Controllers
         [Route("options/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CancelStockOption(int id, [FromBody]DateTime cancelDate)
+        public HttpResponseMessage CancelStockOption(int id, [FromBody] DateTime cancelDate)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
             var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, cancelDate);
@@ -917,7 +917,7 @@ namespace EM.Services.Controllers
         [Route("perfoptions")]
         [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPerformanceOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        public HttpResponseMessage GetPerformanceOptions(int pageSize, int page, [FromUri] string filters = "", [FromUri] SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
@@ -925,7 +925,7 @@ namespace EM.Services.Controllers
             var awards = _awardRepository.GetPerformanceStockOptions(SessionVars.CompanyID, pageSize, page, deserializedFilters);
             var count = _awardRepository.CountPerformanceOptions(SessionVars.CompanyID, deserializedFilters, useFilterCount);
             var dtos = Mapper.Map<List<PerformanceStockOptionDTO>>(awards);
-            
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -942,7 +942,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(PerformanceStockOptionDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceOption(int id)
-        { 
+        {
             var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
             if (!award.VestingSchedules.Any())
             {
@@ -1107,7 +1107,7 @@ namespace EM.Services.Controllers
         [Route("perfoptions/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CancelPerformanceStockOption(int id, [FromBody]DateTime cancelDate)
+        public HttpResponseMessage CancelPerformanceStockOption(int id, [FromBody] DateTime cancelDate)
         {
             var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
             var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, cancelDate);
@@ -1199,7 +1199,7 @@ namespace EM.Services.Controllers
         [Route("rs")]
         [ResponseType(typeof(MetaData<RestrictedAwardDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetRestrictedAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        public HttpResponseMessage GetRestrictedAwards(int pageSize, int page, [FromUri] string filters = "", [FromUri] SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
@@ -1207,7 +1207,7 @@ namespace EM.Services.Controllers
             var awards = _awardRepository.GetRestrictedAwards(SessionVars.CompanyID, pageSize, page, deserializedFilters);
             var count = _awardRepository.CountRestrictedAwards(SessionVars.CompanyID, deserializedFilters, useFilterCount);
             var dtos = Mapper.Map<List<RestrictedAwardDTO>>(awards);
-           
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -1225,6 +1225,21 @@ namespace EM.Services.Controllers
         public HttpResponseMessage ActivatePendingRS(int id)
         {
             var result = _awardRepository.ActivatePendingRS(id, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Activates pending restricted awards.
+        /// </summary>
+        /// <param name="ids">Award ids to activate.</param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("rs/activate")]
+        [ResponseType(typeof(SaveResult[]))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ActivatePendingRsAwards([FromBody] int[] ids)
+        {
+            var result = _awardRepository.ActivatePendingRsAwards(ids, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(result);
         }
 
@@ -1774,7 +1789,7 @@ namespace EM.Services.Controllers
         [Route("rs/{id}/cancel/{shares}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CancelRestrictedAwarwd(int id, [FromBody]DateTime cancelDate, decimal shares)
+        public HttpResponseMessage CancelRestrictedAwarwd(int id, [FromBody] DateTime cancelDate, decimal shares)
         {
             var award = _awardRepository.GetRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
             var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, cancelDate, shares);
@@ -2118,15 +2133,15 @@ namespace EM.Services.Controllers
         [Route("perfrs")]
         [ResponseType(typeof(MetaData<PerformanceRestrictedAwardDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPerformanceAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        public HttpResponseMessage GetPerformanceAwards(int pageSize, int page, [FromUri] string filters = "", [FromUri] SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
-                          new Dictionary<string, List<string>>();            
+                          new Dictionary<string, List<string>>();
 
             var awards = _awardRepository.GetPerformanceRestrictedAwards(SessionVars.CompanyID, pageSize, page, deserializedFilters, sort?.SortColumn, sort?.SortDescending ?? false);
             var count = _awardRepository.CountPerformanceRestrictedAwards(SessionVars.CompanyID, deserializedFilters, useFilterCount);
             var dtos = Mapper.Map<List<PerformanceRestrictedAwardDTO>>(awards);
-            
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -2790,7 +2805,7 @@ namespace EM.Services.Controllers
         [Route("perfrs/{id}/cancel/{shares}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CancelPerformanceRestrictedAward(int id, [FromBody]DateTime cancelDate, decimal shares)
+        public HttpResponseMessage CancelPerformanceRestrictedAward(int id, [FromBody] DateTime cancelDate, decimal shares)
         {
             var award = _awardRepository.GetPerformanceRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
             var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, cancelDate, shares);
@@ -3229,7 +3244,7 @@ namespace EM.Services.Controllers
             var availableShares = cancellationDate.HasValue
                 ? _awardRepository.GetAvailableSharesToCancelForAwards(awardId, cancellationDate.GetValueOrDefault())
                 : 0;
-            var dto = new PrimitiveDTO {Value = availableShares};
+            var dto = new PrimitiveDTO { Value = availableShares };
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
@@ -3306,7 +3321,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveBankingResetResult))]
         [Transaction(Web = true)]
         public HttpResponseMessage ResetTrueUpEvent(List<int> vestingScheduleIds)
-        {                   
+        {
             var result = _awardRepository.ResetTrueUpEvent(SessionVars.CompanyID, SessionVars.UserID, vestingScheduleIds);
             return ProcessResponse(result);
         }
@@ -3326,7 +3341,7 @@ namespace EM.Services.Controllers
         [Route("pnqvestingevents")]
         [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPnqVestedEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetPnqVestedEvents(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
@@ -3453,7 +3468,7 @@ namespace EM.Services.Controllers
             {
                 var bo = Mapper.Map<T>(model);
                 var factoredShares = _planRepository.GetFactoredShares(bo.GrantDate, bo.PlanId, bo.SharesGranted, bo.AwardType);
-                reserveShares = factoredShares == 0? reserveShares - bo.SharesGranted : reserveShares - factoredShares;
+                reserveShares = factoredShares == 0 ? reserveShares - bo.SharesGranted : reserveShares - factoredShares;
             }
 
             if (reserveShares < 0)

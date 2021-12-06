@@ -8,7 +8,7 @@ namespace EM.Entities.Companies
     public partial class EMS_SSO_TOKEN_TRACKING
     {
         [Key]
-        [StringLength(200)]
+        [StringLength(1100)]
         public string UNIQUETOKEN { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

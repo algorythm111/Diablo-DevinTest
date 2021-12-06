@@ -2580,7 +2580,6 @@ namespace EM.Entities.Repositories
             {
                 oracleParams.First(x => x.ParameterName == "IN_ACTION_GENERATE_TAXES").Value = "N";
                 oracleParams.First(x => x.ParameterName == "IN_ACTION_CALC_SHARE_ROUNDING").Value = "N";
-                oracleParams.First(x => x.ParameterName == "IN_ACTION_CALC_SDS_AND_SR").Value = "N";
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
@@ -3459,8 +3458,6 @@ namespace EM.Entities.Repositories
                     return "RSUREVestWRel";
                 case "RSUREVestWDef":
                     return "RSUREVestWDef";
-                case "DEUVestNotRel":
-                    return "RSTaxAtDeferral";
                 default:
                     return transactionCode;
             }
