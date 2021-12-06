@@ -2788,6 +2788,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId)
+        {
+            return awardIds.Select(x => ActivatePendingRS(x, companyId, userId)).ToArray();
+        }
+
         [Transaction]
         public ISaveResult ActivateAllPendingRS(int companyId, int userId)
         {
@@ -5338,8 +5343,8 @@ namespace EM.Entities.Repositories
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
 
-                    if ((award.ConnectorKeyValues?.Any() != true || 
-                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && 
+                    if ((award.ConnectorKeyValues?.Any() != true ||
+                        award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) &&
                         award.ShowReturnExerciseToBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };
@@ -5835,8 +5840,8 @@ namespace EM.Entities.Repositories
                         var connectorId = context.Database.SqlQuery<int?>($"select pkg_ems_broker_interface.f_get_default_connector({companyId}) from dual").FirstOrDefault();
                         var connectorKeyNameId = context.Database.SqlQuery<int?>("select connectorkeynameid from ems_connector_keyname where upper(keyname) = 'JOURNAL ENTRY'").FirstOrDefault();
                         var connectorKeyId = context.Database.SqlQuery<int?>($"select connectorkeyid from ems_connector_key where connectorid = ({connectorId}) " +
-                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();  
-                        if(connectorKeyId == null)
+                            $"and connectorkeynameid = ({connectorKeyNameId})").FirstOrDefault();
+                        if (connectorKeyId == null)
                         {
                             connectorKeyId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CONNECTOR_KEY.nextval FROM DUAL").FirstOrDefault();
                             var connectorKeyProp = new EMS_CONNECTOR_KEY
@@ -6072,7 +6077,7 @@ namespace EM.Entities.Repositories
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
                 DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(x.RSAWARDID, asOfDate),
                 DEUsIncremental = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_INC_BANKED(x.RSAWARDID, asOfDate),
-                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - (y.DATEPROCESSED==null? y.TARGETDEUSFORMETRIC : y.EVENTDEUSHARES))),
+                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - (y.DATEPROCESSED == null ? y.TARGETDEUSFORMETRIC : y.EVENTDEUSHARES))),
                 DEUsSchedToVest = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_SCHED_VEST(x.RSAWARDID),
                 UnprocessedTargetDEUs =
                 (decimal?)
@@ -6298,26 +6303,26 @@ namespace EM.Entities.Repositories
                                 .Any(a => a.BrokerName.Equals("BAML"));
                     }
 
-                        //broker settings section
-                        var brokerControls =
-                            (from obj in
-                                context.EMS_WEB_SITE_OBJECTS.Where(
-                                    a =>
-                                        a.COMPANYID == companyId && a.OBJECTTYPE.Equals("F") &&
-                                        a.OBJECTGROUP.Equals("ems_rs_award_broker_codes"))
-                             join control in context.EMS_WEB_SITE_OBJECT_CTLS on obj.OBJECTID equals control.OBJECTID
-                             select new
-                             {
-                                 Id = obj.OBJECTID,
-                                 ControlKey = obj.OBJECTKEY,
-                                 LabelValue = obj.OBJECTVALUE,
-                                 ControlType = control.CONTROLTYPE,
-                                 IsRequired = control.ISREQUIRED,
-                                 DefaultValue = control.DEFAULTVALUE,
-                                 ControlValues = control.CONTROLVALUES,
-                                 TextType = control.TEXTTYPE,
-                                 IsChecked = control.ISCHECKED
-                             }).OrderBy(a => a.Id).ToList();
+                    //broker settings section
+                    var brokerControls =
+                        (from obj in
+                            context.EMS_WEB_SITE_OBJECTS.Where(
+                                a =>
+                                    a.COMPANYID == companyId && a.OBJECTTYPE.Equals("F") &&
+                                    a.OBJECTGROUP.Equals("ems_rs_award_broker_codes"))
+                         join control in context.EMS_WEB_SITE_OBJECT_CTLS on obj.OBJECTID equals control.OBJECTID
+                         select new
+                         {
+                             Id = obj.OBJECTID,
+                             ControlKey = obj.OBJECTKEY,
+                             LabelValue = obj.OBJECTVALUE,
+                             ControlType = control.CONTROLTYPE,
+                             IsRequired = control.ISREQUIRED,
+                             DefaultValue = control.DEFAULTVALUE,
+                             ControlValues = control.CONTROLVALUES,
+                             TextType = control.TEXTTYPE,
+                             IsChecked = control.ISCHECKED
+                         }).OrderBy(a => a.Id).ToList();
 
                     //grant codes section 
                     var grantCodeControls =
@@ -6456,7 +6461,7 @@ namespace EM.Entities.Repositories
                         }
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
-                    if ((award.ConnectorKeyValues?.Any() != true || 
+                    if ((award.ConnectorKeyValues?.Any() != true ||
                         award.ConnectorKeyValues.Where(item => item.ObjectKey.Equals("JOURNAL ENTRY")).Any() != true) && isBamlBroker)
                     {
                         var code = new GeneralCodes() { Id = 0, ObjectKey = "JOURNAL ENTRY", ObjectValue = "Journal Entry", ControlType = "checkbox", IsRequired = false, ValueFromCode = "N" };

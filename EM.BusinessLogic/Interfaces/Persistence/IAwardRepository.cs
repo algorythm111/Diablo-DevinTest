@@ -109,6 +109,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId);
         ISaveResult ActivateAllPendingGrant(int companyId, int userId);
         ISaveResult ActivatePendingRS(int awardId, int companyId, int userId);
+        ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId);
         ISaveResult ActivateAllPendingRS(int companyId, int userId);
         ISaveResult ModifyVestingSchedule(VestingSchedule vestingSchedule, int companyId, int userId);
         ISaveResult CreateNewVestingSchedules(VestingSchedule vestingSchedule, int companyId, int userId, int roleId);
