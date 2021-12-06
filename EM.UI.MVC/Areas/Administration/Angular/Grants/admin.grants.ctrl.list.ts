@@ -72,7 +72,7 @@
             const grantsWithLongSharesLots = selectedGrants.filter((grant: any) =>
                 grant.hasOwnProperty("hasLongSharesLots") && !!grant.hasLongSharesLots
             );
-            
+
             if (grantsWithLongSharesLots.length > 0) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
@@ -184,6 +184,7 @@
                     return;
                 }
 
+                var rsAwardIds = [];
                 var activatePromises = [];
                 pendingselectedGrants.forEach(function (grant) {
 
@@ -191,13 +192,15 @@
                         activatePromises.push(grantService.activateOption(grant.id));
                     }
                     else {
-                        activatePromises.push(grantService.activateRS(grant.id));
+                        rsAwardIds.push(grant.id);
                     }
                 });
 
-                $q.all(activatePromises).then(function (results) {
-                    var successfulCount = 0;
+                if (rsAwardIds.length) activatePromises.push(grantService.activateRsAwards(rsAwardIds));
 
+                $q.all(activatePromises).then(function (results: any[]) {
+                    var successfulCount = 0;
+                    results = _.flatten(results, true);
                     results.forEach(function (result) {
                         if (result.successful) successfulCount++;
                     });
