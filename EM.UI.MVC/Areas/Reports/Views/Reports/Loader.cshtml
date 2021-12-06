@@ -826,12 +826,12 @@
             }
 
             vm.clearData = function () {
-                var json = localStorage.getItem("InteractiveReport-Construct");
+                var json = sessionStorage.getItem("InteractiveReport-Construct");
                 var cunstructData = json && JSON.parse(json);
                 if (cunstructData && cunstructData.data && cunstructData.data.Report) {
                     var state = CustomJQX.getCustomSaveStateObj();
                     cunstructData.data.Report.InteractiveData = JSON.stringify(state);
-                    localStorage.setItem("InteractiveReport-Construct", JSON.stringify(cunstructData));
+                    sessionStorage.setItem("InteractiveReport-Construct", JSON.stringify(cunstructData));
                 }
                 if (window.opener && window.opener.constructObj)
                     window.opener.constructObj = undefined;
@@ -1083,13 +1083,13 @@
     </script>
     <script type="text/javascript">
         (function () {
-            var lsConstructObj = localStorage.getItem("InteractiveReport-Construct");
+            var lsConstructObj = sessionStorage.getItem("InteractiveReport-Construct");
             if (lsConstructObj) {
                 lsConstructObj = JSON.parse(lsConstructObj);
             }
             var constructObj = window.opener && window.opener.constructObj ? window.opener.constructObj : undefined;
             if (constructObj) {
-                localStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
+                sessionStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
             }
             var currentConstructObj = !!constructObj ? constructObj : !!lsConstructObj ? lsConstructObj : {};
 
