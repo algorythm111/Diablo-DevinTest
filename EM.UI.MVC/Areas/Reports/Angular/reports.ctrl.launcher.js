@@ -377,7 +377,7 @@
                 setTimeout(function () {
                     var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN STANDARD CLASSIC"; });
                     if (action) {
-                        action.disabled = selectedValue.id === "custom" || selectedValue.id === "pdf" || selectedValue.id === "xlsx";
+                        action.disabled = selectedValue.id === "custom" || selectedValue.id === "pdf" || selectedValue.id === "xlsx" || selectedValue.id === "xxlsx";
                     }
                 }, 100);
             }

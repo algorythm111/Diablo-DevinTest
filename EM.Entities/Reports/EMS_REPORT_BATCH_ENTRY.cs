@@ -65,6 +65,12 @@ namespace EM.Entities.Reports
 
         [StringLength(100)]
         public string XLSXFILENAME { get; set; }
+
+        [StringLength(1)]
+        public string CREATEXXLSXFLAG { get; set; }
+
+        [StringLength(100)]
+        public string XXLSXFILENAME { get; set; }
         [StringLength(1)]
         public string CREATETSVFLAG { get; set; }
 
