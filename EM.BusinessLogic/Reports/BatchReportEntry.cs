@@ -27,12 +27,14 @@ namespace EM.BusinessLogic.Reports
             CreatePDF = report.IsPdf;
             CreateHTML = report.IsHtml;
             CreateXLSX = report.IsXlsx;
+            CreateXXLSX = report.IsXXlsx;
             CreateTSV = report.IsTsv;
             PDFFileName = report.PdfFileName;
             CSVFileName = report.CsvFileName;
             CCSVFileName = report.CcsvFileName;
             HTMLFileName = report.HtmlFileName;
             XLSXFileName = report.XlsxFileName;
+            XXLSXFileName = report.XXlsxFileName;
             TSVFileName = report.TsvFileName;
             SummaryOnly = report.IsSummary;
             UserId = report.UserId;
@@ -55,6 +57,7 @@ namespace EM.BusinessLogic.Reports
         //Below 3 properties (CreateHTML,CreateXLSX,CreateTSV) added by Shravan 7-Dec-18
         public bool CreateHTML { get; set; }
         public bool CreateXLSX { get; set; }
+        public bool CreateXXLSX { get; set; }
         public bool CreateTSV { get; set; }
 
         public string PDFFileName { get; set; }
@@ -64,6 +67,7 @@ namespace EM.BusinessLogic.Reports
         //Below 3 properties (HTMLFileName,XLSXFileName,TSVFileName) added by Shravan 7-Dec-18
         public string HTMLFileName { get; set; }
         public string XLSXFileName { get; set; }
+        public string XXLSXFileName { get; set; }
         public string TSVFileName { get; set; }
 
         public bool SummaryOnly { get; set; }
