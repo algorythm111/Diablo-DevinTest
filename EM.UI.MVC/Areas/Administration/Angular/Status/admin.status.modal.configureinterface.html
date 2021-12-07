@@ -54,21 +54,26 @@
         <div class="row">
             <div class="col-sm-3">
                 <div class="form form-group">
-                    <label>&nbsp;</label>
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="useCustomFileNameCompanyIdentifier" ng-model="ctrl.useCustomFileNameCompanyIdentifier">
-                        <label class="control-label" for="useCustomFileNameCompanyIdentifier">File Name Company Identifier</label>
-                    </div>
+                    <label>FILENAME COMPANY IDENTIFIER</label>
+                    <select name="useCustomFileNameCompanyIdentifier"
+                            id="useCustomFileNameCompanyIdentifier"
+                            class="form-control input-sm"
+                            ng-options="(x ? 'Custom Identifier' : 'Ticker Symbol') for x in [false, true]"
+                            ng-model="ctrl.useCustomFileNameCompanyIdentifier">
+                    </select>
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-if="ctrl.useCustomFileNameCompanyIdentifier">
                 <div class="form form-group">
-                    <label>&nbsp;</label>
+                    <label>CUSTOM IDENTIFIER</label>
                     <input type="text"
                            name="customFileNameCompanyIdentifier"
                            id="customFileNameCompanyIdentifier"
                            class="form-control input-sm"
                            element-modifier="inputValModifier"
+                           maxlength="10"
+                           ng-pattern="/^$|^[A-Za-z0-9]+$/"
+                           pattern-err-type="alphanumericOnly"
                            ng-disabled="!ctrl.useCustomFileNameCompanyIdentifier"
                            ng-required="ctrl.useCustomFileNameCompanyIdentifier"
                            ng-model="ctrl.brokerProfile.fileNameCompanyIdentifier" />
@@ -157,8 +162,8 @@
         <div class="row">
             <div class="col-sm-12">
                 <!------------------------------------------------------------------------------------------------------
-            NEW
-            ------------------------------------------------------------------------------------------------------>
+                NEW
+                ------------------------------------------------------------------------------------------------------>
 
                 <div class="row">
                     <div class="col-sm-12">
@@ -260,8 +265,8 @@
                 </div>
 
                 <!------------------------------------------------------------------------------------------------------
-            EXISTING
-            ------------------------------------------------------------------------------------------------------>
+                EXISTING
+                ------------------------------------------------------------------------------------------------------>
 
                 <table class="table">
                     <thead>

@@ -285,6 +285,11 @@
             this.brokerProfile.releaseLookbackDays = 0;
             this.brokerProfile.releaseLookForwardDays = 0;
         }
+
+        if (!this.useCustomFileNameCompanyIdentifier) {
+            this.brokerProfile.fileNameCompanyIdentifier = null;
+        }
+
         // @ts-ignore
         if (typeof (this.brokerProfile.importScheduleStart.toZonelessString) === typeof (Function))
             // @ts-ignore
