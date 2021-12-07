@@ -2,7 +2,6 @@
 
     initialized = false;
     public hasOptionalFiles = false;
-    public useCustomFileNameCompanyIdentifier: boolean;
 
     enableLookahead: boolean;
     useDates: ('defaultDates' | 'specificDates');
@@ -94,7 +93,6 @@
     ) {
         modalAlertService.clearAlerts();
         this.enableLookahead = brokerProfile.enableRsReleaseLookbackAheadConfiguration;
-        this.useCustomFileNameCompanyIdentifier = !!this.brokerProfile.fileNameCompanyIdentifier
         this.hasOptionalFiles = brokerProfile.exportFileDefinitions.some(x => x.isOptional);
 
         this.useDates = this.brokerProfile.releaseLookbackDays > 0 || this.brokerProfile.releaseLookForwardDays > 0
@@ -179,6 +177,11 @@
             this.modalAlertService.clearAlerts();
             this.modalAlertService.createErrorAlert(e);
         });
+    }
+
+    public get showCustomFileNameCompanyIdentifier() {
+        return this.brokerProfile.exportFileDefinitions
+            .some(x => x.fileName.toUpperCase().indexOf('%FILENAMECOMPANYID%') != -1);
     }
 
     public getOptionsSet(category) {
@@ -284,10 +287,6 @@
         if (this.useDates === 'defaultDates') {
             this.brokerProfile.releaseLookbackDays = 0;
             this.brokerProfile.releaseLookForwardDays = 0;
-        }
-
-        if (!this.useCustomFileNameCompanyIdentifier) {
-            this.brokerProfile.fileNameCompanyIdentifier = null;
         }
 
         // @ts-ignore

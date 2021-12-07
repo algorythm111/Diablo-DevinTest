@@ -715,25 +715,6 @@ namespace EM.Entities.Repositories
                 fileEntity.INCLUDED = file.IsIncluded ? "Y" : "N";
             }
 
-            profile.ExportFileDefinitions.ForEach(x =>
-            {
-                var fileEntity = context.EMS_CONNECTOR_COMPANY_FILES
-                    .Where(f => f.COMPANYID == companyId
-                             && f.CONNECTORCOMPANYFILEID == x.ConnectorCompanyFileId
-                             && x.ConnectorFileId == f.CONNECTORFILEID)
-                    .Select(f => new { f, f.EMS_CONNECTOR_FILE.TEMPLATEFILENAME })
-                    .First();
-
-                if (string.IsNullOrWhiteSpace(profile.FileNameCompanyIdentifier))
-                {
-                    fileEntity.f.FILENAME = fileEntity.TEMPLATEFILENAME;
-                }
-                else
-                {
-                    fileEntity.f.FILENAME = fileEntity.TEMPLATEFILENAME.Replace("%TICKER%", profile.FileNameCompanyIdentifier);
-                }
-            });
-
             try
             {
                 result.RecordsChanged = context.SaveChanges();

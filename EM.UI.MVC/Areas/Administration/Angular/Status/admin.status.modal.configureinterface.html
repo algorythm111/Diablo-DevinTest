@@ -50,36 +50,22 @@
                     <input type="text" class="form-control input-sm" id="fileNamePrefix" name="fileNamePrefix" ng-model="ctrl.brokerProfile.fileNamePrefix" element-modifier="inputValModifier" />
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-if="ctrl.showCustomFileNameCompanyIdentifier">
                 <div class="form form-group">
                     <label>FILENAME COMPANY IDENTIFIER</label>
-                    <select name="useCustomFileNameCompanyIdentifier"
-                            id="useCustomFileNameCompanyIdentifier"
-                            class="form-control input-sm"
-                            ng-options="(x ? 'Custom Identifier' : 'Ticker Symbol') for x in [false, true]"
-                            ng-model="ctrl.useCustomFileNameCompanyIdentifier">
-                    </select>
-                </div>
-            </div>
-            <div class="col-sm-3" ng-if="ctrl.useCustomFileNameCompanyIdentifier">
-                <div class="form form-group">
-                    <label>CUSTOM IDENTIFIER</label>
                     <input type="text"
-                           name="customFileNameCompanyIdentifier"
-                           id="customFileNameCompanyIdentifier"
+                           name="fileNameCompanyIdentifier"
+                           id="fileNameCompanyIdentifier"
                            class="form-control input-sm"
                            element-modifier="inputValModifier"
                            maxlength="10"
                            ng-pattern="/^$|^[A-Za-z0-9]+$/"
                            pattern-err-type="alphanumericOnly"
-                           ng-disabled="!ctrl.useCustomFileNameCompanyIdentifier"
-                           ng-required="ctrl.useCustomFileNameCompanyIdentifier"
                            ng-model="ctrl.brokerProfile.fileNameCompanyIdentifier" />
                 </div>
             </div>
         </div>
+
         <div class="row">
             <div class="col-sm-12">
                 <table class="table">

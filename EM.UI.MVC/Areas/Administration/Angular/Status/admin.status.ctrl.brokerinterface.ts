@@ -333,21 +333,17 @@
                 var tempAutoApprove = result.profile.automaticApproval;
                 var importPromise = me.gateway.updateBrokerProfile(result.profile);
                 importPromise.then(function () {
-                    me.gateway.getBrokerProfile().then((profile: ConnectorCompanyBrokerProfile) => {
-                        me.brokerProfile.fileNameCompanyIdentifier = profile.fileNameCompanyIdentifier;
-                        me.brokerProfile.exportFileDefinitions = profile.exportFileDefinitions;
-                        uiAlertsService.success("Update Successful");
+                    uiAlertsService.success("Update Successful");
 
-                        if (!tempAutoApprove) {
-                            me.oneTimeApproval = false;
-                            me.updateApprovalFlags();
-                        }
-
-                        me.brokerProfileLoading = false;
-                    });
+                    if (!tempAutoApprove) {
+                        me.oneTimeApproval = false;
+                        me.updateApprovalFlags();
+                    }
                 }).catch(function (err) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
+                }).finally(function () {
+                    me.brokerProfileLoading = false;
                 });
 
                 return;
