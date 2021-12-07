@@ -1,357 +1,439 @@
-﻿(function () {
-    angular.module("userprofile").service("profileState", svcFn);
+﻿class ProfileState {
 
-    svcFn.$inject = ["gatewaySvc", "$q", "$localStorage"];
-    function svcFn(gatewaySvc, $q, $localStorage) {
-        const me = this;
-        me.initialized = false;
-        me.initializing = false;
-        if ($localStorage["userProfileLocal"] === undefined || $localStorage["userProfileLocal"] === null) {
-            $localStorage["userProfileLocal"] = {};
+    private static readonly userProfileLocal = "userProfileLocal";
+    private static readonly userSession = "userSession";
+
+    initialized = false;
+    initializing = false;
+    storage: UserProfileLocalStorage;
+
+    // this service is used to hold the state of the current user
+    // this should be extended to hold UI preferences when we implement that
+
+    // must not save sensitive information to local storage!
+    //public suid = "";
+    //public userName = "";
+    //public userId = 0;
+    //public userEmail = "";
+
+    public roleId = 0;
+    public roleName = "";
+    public brokerId = 0;
+    public isCapTableAnalyticsCompany = false;
+    public companyId = 0;
+    public proxyCompanyId = 0;
+    public proxyEquityholderId = 0;
+    public clientCompanyId = "";
+    public companyCount = 0;
+    public roleCount = 0;
+    public participantPortalChoice = 0;
+    public companyName = "";
+    public configCompanyName = "";
+    public companyDateFormat = ""
+    public hasBoxApiKey = false;
+    public rootDirectory = ""; //<- get
+    public version = "";
+    public securityLevel = 0;
+    public isValid = false;
+    public lastload = null;
+    public accessibleMenus = null;
+    public connectorTypes = null;
+    public legacyHRPC = false;
+    public showBrokerJurisdiction = false;
+    public showClassicExperienceSwitcher = false;
+    public showChangePasswordLink = false;
+    public readOnlyMenusPerRole = null;
+    public deuPrecision;
+    public hideEqhCode;
+    public companyCity = "";
+    public companyState = "";
+    public certentEmployee = false;
+    public certentSupport = false;
+    public showChat = false;
+    public defaultSchema = "";
+    public publiclyTradedFlag = false;
+    public netsuiteInternalId = 0;
+    public channelPartnerId = 0;
+    public hideInteractive = 'N';
+    public hideInteractiveV1 = 'N';
+    public enableLongShares = false;
+    public enablePendo = true;
+    public enableSeedCapital = false;
+    public enableTotango = false;
+    public enablePGV = false;
+    public sharePrecision = 0;
+    public brokerPartner = null;
+    public enableAuditUI = false;
+    public showPIU = false;
+    public foreignExchangeRateEnabled = false;
+    public capTableAnalyticsEnabled = false;
+    public esppTradeRestrictionsEnabled = false;
+    public preClearanceEnabled = false;
+    public enableStatisticalVolatality = false;
+    public exerciseAgreementType = "";
+    public utxEnabled = false;
+    public onBoardingEnabled = false;
+    public enabledFeatures = [];
+
+    private userSession = {} as UserSession;
+
+    static readonly $inject = [
+        "userProfileGateway",
+        "$sessionStorage",
+        "$q",
+        "$localStorage",
+    ];
+
+    constructor(
+        private readonly userProfileGateway: UserProfileGateway,
+        private readonly $sessionStorage,
+        private readonly $q: IQService,
+        private readonly $localStorage,
+    ) {
+        if (this.$localStorage[ProfileState.userProfileLocal] == null) {
+            this.$localStorage[ProfileState.userProfileLocal] = {};
         }
-        me.storage = $localStorage["userProfileLocal"] as UserProfileLocalStorage;
-
-        // this service is used to hold the state of the current user
-        // this should be extended to hold UI preferences when we implement that
-        me.userName = "";
-        me.userId = 0;
-        me.roleId = 0;
-        me.roleName = "";
-        me.brokerId = 0;
-        me.isCapTableAnalyticsCompany = false;
-        me.companyId = 0;
-        me.proxyCompanyId = 0;
-        me.proxyEquityholderId = 0;
-        me.clientCompanyId = 0;
-        me.companyCount = 0;
-        me.roleCount = 0;
-        me.participantPortalChoice = 0;
-        me.suid = "";
-        me.companyName = "";
-        me.configCompanyName = "";
-        me.userEmail = "";
-        me.hasBoxApiKey = false;
-        me.rootDirectory = ""; //<- get
-        me.version = "";
-        me.securityLevel = 0;
-        me.companyCity = "";
-        me.companyState = "";
-        me.certentEmployee = false;
-        me.certentSupport = false;
-        me.showChangePasswordLink = false;
-        me.showChat = false;
-        me.defaultSchema = "";
-        me.publiclyTradedFlag = false;
-        me.netsuiteInternalId = "";
-        me.channelPartnerId = 0;
-        me.hideInteractive = 'N';
-        me.hideInteractiveV1 = 'N';
-        me.enableLongShares = 'N';
-        me.enablePendo = true;
-        me.enableSeedCapital = false;
-        me.enableTotango = false;
-        me.enablePGV = false;
-        me.sharePrecision = 0;
-        me.brokerPartner = null;
-        me.enableAuditUI = false;
-        me.showPIU = false;
-        me.foreignExchangeRateEnabled = false;
-        me.capTableAnalyticsEnabled = false;
-        me.esppTradeRestrictionsEnabled = false;
-        me.preClearanceEnabled = false;
-        me.exerciseAgreementType = "";
-        me.utxEnabled = false;
-        me.onBoardingEnabled = false;
-        me.enabledFeatures = [];
-
-        me.clear = function () {
-            me.userName = "";
-            me.userId = 0;
-            me.roleId = 0;
-            me.roleName = "";
-            me.companyId = 0;
-            me.brokerId = 0;
-            me.companyName = "";
-            me.configCompanyName = "";
-            me.companyDateFormat = "";
-            me.isCapTableAnalyticsCompany = false;
-            me.proxyCompanyId = 0;
-            me.proxyEquityholderId = 0;
-            me.clientCompanyId = 0;
-            me.companyCount = 0;
-            me.roleCount = 0;
-            me.suid = "";
-            me.participantPortalChoice = 0;
-            me.rootDirectory = "";
-            me.hasBoxApiKey = null;
-            me.version = "";
-            me.userEmail = "";
-            me.securityLevel = 0;
-            me.isValid = false;
-            me.lastload = null;
-            me.accessibleMenus = null;
-            me.connectorTypes = null;
-            me.legacyHRPC = false;
-            me.showBrokerJurisdiction = false;
-            me.showClassicExperienceSwitcher = false;
-            me.showChangePasswordLink = false;
-            me.readOnlyMenusPerRole = null;
-            me.companyCity = "";
-            me.companyState = "";
-            me.certentEmployee = false;
-            me.defaultSchema = "";
-            me.publiclyTradedFlag = false;
-            me.showChat = false;
-            me.netsuiteInternalId = "";
-            me.channelPartnerId = 0;
-            me.enablePendo = true;
-            me.enableSeedCapital = false;
-            me.enableTotango = false;
-            me.enablePGV = false;
-            me.certentSupport = false;
-            me.sharePrecision = 0;
-            me.brokerPartner = null;
-            me.enableAuditUI = false;
-            me.showPIU = false;
-            me.preClearanceEnabled = false;
-            me.enableStatisticalVolatality = false;
-            me.foreignExchangeRateEnabled = false;
-            me.capTableAnalyticsEnabled = false;
-            me.esppTradeRestrictionsEnabled = false;
-            me.exerciseAgreementType = "";
-            me.utxEnabled = false;
-            me.onBoardingEnabled = false;
-        }
-
-        me.reload = function (forceReload) {
-            const defer = $q.defer();
-            me.initializing = true;
-            let mustFetch = false;
-
-            if (me.storage["isValid"] && !forceReload) {
-                const lastLoad = new Date(me.storage["lastload"]);
-                const lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
-                const nowDate = new Date();
-                const nowDateMs = nowDate.getTime();
-                if (lastLoadMs + 7200000 < nowDateMs) {
-                    // more than 2 hours has passed. reload!
-                    mustFetch = true;
-                } else {
-                    loadStateFromCache();
-                    me.initializing = false;
-                    me.initialized = true;
-                    defer.resolve(true);
-                }
-            } else {
-                mustFetch = true;
-            }
-
-            if (mustFetch || forceReload) {
-                const profileResource = gatewaySvc.createResource("/EM/api/account/profile");
-                const actualPromise = profileResource.query().$promise;
-                actualPromise.then(function (result) {
-                    me.userName = result.userName;
-                    me.userId = result.userId;
-                    me.userEmail = result.userEmail;
-                    me.roleId = result.roleId;
-                    me.roleName = result.roleName;
-                    me.brokerId = result.brokerId;
-                    me.companyId = result.company.id;
-                    me.companyName = result.company.companyName;
-                    me.configCompanyName = result.configCompanyName;
-                    me.companyDateFormat = result.company.dateFormat;
-                    me.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
-                    me.proxyCompanyId = result.proxyCompanyId;
-                    me.proxyEquityholderId = result.proxyEquityholderId;
-                    me.suid = result.suid;
-                    me.hasBoxApiKey = result.company.hasBoxApiKey;
-                    me.participantPortalChoice = result.company.participantPortalChoice;
-                    me.rootDirectory = result.rootDirectory;
-                    me.clientCompanyId = result.company.clientCompanyId;
-                    me.companyCount = result.companyCount;
-                    me.roleCount = result.roleCount;
-                    me.version = result.version;
-                    me.securityLevel = result.securityLevel;
-                    me.accessibleMenus = result.accessibleMenus;
-                    me.connectorTypes = result.company.connectorTypes;
-                    me.legacyHRPC = result.company.legacyHRPC;
-                    me.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
-                    me.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
-                    me.showChangePasswordLink = result.showChangePasswordLink;
-                    me.readOnlyMenusPerRole = result.readonlyMenusForRole;
-                    me.deuPrecision = result.company.deuPrecision;
-                    me.hideEqhCode = result.company.hideEquityholderCode;
-                    me.certentEmployee = result.certentEmployee;
-                    me.defaultSchema = result.defaultSchema;
-                    me.publiclyTradedFlag = result.company.publiclyTradedFlag;
-                    me.channelPartnerId = result.company.channelPartnerId;
-                    me.showChat = result.company.showChat;
-                    me.netsuiteInternalId = result.company.netsuiteInternalId;
-                    me.enablePendo = result.enablePendo;
-                    me.enableSeedCapital = result.enableSeedCapital;
-                    me.enableTotango = result.enableTotango;
-                    me.enablePGV = result.company.enablePGV;
-                    me.sharePrecision = result.sharePrecision;
-                    if (result.company.companyAddress) {
-                        me.companyCity = result.company.companyAddress.city;
-                        me.companyState = result.company.companyAddress.state;
-                    }
-                    $localStorage.companyDateFormat = result.company.dateFormat;
-                    me.hideInteractive = result.company.hideInteractive;
-                    me.hideInteractiveV1 = result.company.hideInteractiveV1;
-                    me.enableLongShares = result.company.enableLongShares;
-                    me.brokerPartner = result.brokerPartner;
-                    me.certentSupport = result.certentSupport;
-                    me.enableAuditUI = result.enableAuditUI;
-                    me.showPIU = result.showPIU;
-                    me.preClearanceEnabled = result.preClearanceEnabled;
-                    me.enableStatisticalVolatality = result.enableStatisticalVolatality;
-                    me.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
-                    me.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
-                    me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
-                    me.exerciseAgreementType = result.exerciseAgreementType;
-                    me.utxEnabled = result.utxEnabled;
-                    me.onBoardingEnabled = result.onBoardingEnabled;
-                    me.enabledFeatures = result.enabledFeatures;
-                    saveToCache();
-                    me.initializing = false;
-                    me.initialized = true;
-                    defer.resolve(true);
-                });
-                actualPromise.catch(function (err) {
-                    console.log(err);
-                    me.initializing = false;
-                    me.initialized = false;
-                    defer.reject(err);
-                });
-            }
-
-            return defer.promise;
-        }
-
-        function loadStateFromCache() {
-            me.userName = me.storage["userName"];
-            me.userId = me.storage["userId"];
-            me.roleId = me.storage["roleId"];
-            me.roleName = me.storage["roleName"];
-            me.companyId = me.storage["companyId"];
-            me.brokerId = me.storage["brokerId"];
-            me.companyName = me.storage["companyName"];
-            me.configCompanyName = me.storage["configCompanyName"];
-            me.userEmail = me.storage["userEmail"];
-            me.companyDateFormat = me.storage["companyDateFormat"];
-            me.isCapTableAnalyticsCompany = me.storage["isCapTableAnalyticsCompany"];
-            me.proxyCompanyId = me.storage["proxyCompanyId"];
-            me.proxyEquityholderId = me.storage["proxyEquityholderId"];
-            me.clientCompanyId = me.storage["clientCompanyId"];
-            me.companyCount = me.storage["companyCount"];
-            me.roleCount = me.storage["roleCount"];
-            me.suid = me.storage["suid"];
-            me.participantPortalChoice = me.storage["participantPortalChoice"];
-            me.rootDirectory = me.storage["rootDirectory"];
-            me.hasBoxApiKey = me.storage["hasBoxApiKey"];
-            me.version = me.storage["version"];
-            me.securityLevel = me.storage["securityLevel"];
-            me.showClassicExperienceSwitcher = me.storage["showClassicExperienceSwitcher"];
-            me.showChangePasswordLink = me.storage["showChangePasswordLink"];
-            me.readOnlyMenusPerRole = me.storage["readOnlyMenusPerRole"];
-            me.deuPrecision = me.storage["deuPrecision"];
-            me.hideEqhCode = me.storage["hideEqhCode"];
-            me.companyCity = me.storage["companyCity"];
-            me.companyState = me.storage["companyState"];
-            me.certentEmployee = me.storage["certentEmployee"];
-            me.publiclyTradedFlag = me.storage["publiclyTradedFlag"];
-            me.showChat = me.storage["showChat"];
-            me.defaultSchema = me.storage["defaultSchema"];
-            me.netsuiteInternalId = me.storage["netsuiteInternalId"];
-            me.channelPartnerId = me.storage["channelPartnerId"];
-            me.hideInteractive = me.storage["hideInteractive"];
-            me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
-            me.enableLongShares = me.storage["enableLongShares"];
-            me.enablePendo = me.storage["enablePendo"];
-            me.enableSeedCapital = me.storage["enableSeedCapital"];
-            me.enableTotango = me.storage["enableTotango"];
-            me.enablePGV = me.storage["enablePGV"];
-            me.sharePrecision = me.storage["sharePrecision"];
-            me.brokerPartner = me.storage["brokerPartner"];
-            me.certentSupport = me.storage["certentSupport"];
-            me.enableAuditUI = me.storage["enableAuditUI"];
-            me.showPIU = me.storage["showPIU"];
-            me.preClearanceEnabled = me.storage["preClearanceEnabled"];
-            me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
-            me.foreignExchangeRateEnabled = me.storage["foreignExchangeRateEnabled"];
-            me.capTableAnalyticsEnabled = me.storage["capTableAnalyticsEnabled"];
-            me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
-            me.exerciseAgreementType = me.storage["exerciseAgreementType"];
-            me.utxEnabled = me.storage["utxEnabled"];
-            me.onBoardingEnabled = me.storage["onBoardingEnabled"];
-            me.enabledFeatures = me.storage["enabledFeatures"];
-        }
-
-        function saveToCache() {
-            me.storage["userName"] = me.userName;
-            me.storage["userEmail"] = me.userEmail;
-            me.storage["userId"] = me.userId;
-            me.storage["roleId"] = me.roleId;
-            me.storage["roleName"] = me.roleName;
-            me.storage["companyId"] = me.companyId;
-            me.storage["brokerId"] = me.brokerId;
-            me.storage["companyName"] = me.companyName;
-            me.storage["configCompanyName"] = me.configCompanyName;
-            me.storage["companyDateFormat"] = me.companyDateFormat;
-            me.storage["isCapTableAnalyticsCompany"] = me.isCapTableAnalyticsCompany;
-            me.storage["proxyCompanyId"] = me.proxyCompanyId;
-            me.storage["proxyEquityholderId"] = me.proxyEquityholderId;
-            me.storage["clientCompanyId"] = me.clientCompanyId;
-            me.storage["companyCount"] = me.companyCount;
-            me.storage["roleCount"] = me.roleCount;
-            me.storage["suid"] = me.suid;
-            me.storage["participantPortalChoice"] = me.participantPortalChoice;
-            me.storage["rootDirectory"] = me.rootDirectory;
-            me.storage["hasBoxApiKey"] = me.hasBoxApiKey;
-            me.storage["version"] = me.version;
-            me.storage["securityLevel"] = me.securityLevel;
-            me.storage["accessibleMenus"] = me.accessibleMenus;
-            me.storage["isValid"] = true;
-            me.storage["lastload"] = new Date().toUTCString();
-            me.storage["connectorTypes"] = me.connectorTypes;
-            me.storage["legacyHRPC"] = me.legacyHRPC;
-            me.storage["showBrokerJurisdiction"] = me.showBrokerJurisdiction;
-            me.storage["showClassicExperienceSwitcher"] = me.showClassicExperienceSwitcher;
-            me.storage["showChangePasswordLink"] = me.showChangePasswordLink;
-            me.storage["readOnlyMenusPerRole"] = me.readOnlyMenusPerRole;
-            me.storage["deuPrecision"] = me.deuPrecision;
-            me.storage["hideEqhCode"] = me.hideEqhCode;
-            me.storage["companyCity"] = me.companyCity;
-            me.storage["companyState"] = me.companyState;
-            me.storage["certentEmployee"] = me.certentEmployee;
-            me.storage["publiclyTradedFlag"] = me.publiclyTradedFlag;
-            me.storage["showChat"] = me.showChat;
-            me.storage["defaultSchema"] = me.defaultSchema;
-            me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
-            me.storage["channelPartnerId"] = me.channelPartnerId;
-            me.storage["hideInteractive"] = me.hideInteractive;
-            me.storage["hideInteractiveV1"] = me.hideInteractiveV1;
-            me.storage["enableLongShares"] = me.enableLongShares;
-            me.storage["enablePendo"] = me.enablePendo;
-            me.storage["enableSeedCapital"] = me.enableSeedCapital;
-            me.storage["enableTotango"] = me.enableTotango;
-            me.storage["enablePGV"] = me.enablePGV;
-            me.storage["sharePrecision"] = me.sharePrecision;
-            me.storage["brokerPartner"] = me.brokerPartner;
-            me.storage["certentSupport"] = me.certentSupport;
-            me.storage["enableAuditUI"] = me.enableAuditUI;
-            me.storage["showPIU"] = me.showPIU;
-            me.storage["preClearanceEnabled"] = me.preClearanceEnabled;
-            me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
-            me.storage["foreignExchangeRateEnabled"] = me.foreignExchangeRateEnabled;
-            me.storage["capTableAnalyticsEnabled"] = me.capTableAnalyticsEnabled;
-            me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
-            me.storage["exerciseAgreementType"] = me.exerciseAgreementType;
-            me.storage["utxEnabled"] = me.utxEnabled;
-            me.storage["onBoardingEnabled"] = me.onBoardingEnabled;
-            me.storage["enabledFeatures"] = me.enabledFeatures;
-        }
-
+        this.storage = this.$localStorage[ProfileState.userProfileLocal] as UserProfileLocalStorage;
     }
-})();
+
+    public clear() {
+        // must not save sensitive information to local storage!
+        //this.suid = "";
+        //this.userEmail = "";
+        //this.userId = 0;
+        //this.userName = "";
+
+        this.roleId = 0;
+        this.roleName = "";
+        this.companyId = 0;
+        this.brokerId = 0;
+        this.companyName = "";
+        this.configCompanyName = "";
+        this.companyDateFormat = "";
+        this.isCapTableAnalyticsCompany = false;
+        this.proxyCompanyId = 0;
+        this.proxyEquityholderId = 0;
+        this.clientCompanyId = "";
+        this.companyCount = 0;
+        this.roleCount = 0;
+        this.participantPortalChoice = 0;
+        this.rootDirectory = "";
+        this.hasBoxApiKey = null;
+        this.version = "";
+        this.securityLevel = 0;
+        this.isValid = false;
+        this.lastload = null;
+        this.accessibleMenus = null;
+        this.connectorTypes = null;
+        this.legacyHRPC = false;
+        this.showBrokerJurisdiction = false;
+        this.showClassicExperienceSwitcher = false;
+        this.showChangePasswordLink = false;
+        this.readOnlyMenusPerRole = null;
+        this.companyCity = "";
+        this.companyState = "";
+        this.certentEmployee = false;
+        this.defaultSchema = "";
+        this.publiclyTradedFlag = false;
+        this.showChat = false;
+        this.netsuiteInternalId = 0;
+        this.channelPartnerId = 0;
+        this.enablePendo = true;
+        this.enableSeedCapital = false;
+        this.enableTotango = false;
+        this.enablePGV = false;
+        this.certentSupport = false;
+        this.sharePrecision = 0;
+        this.brokerPartner = null;
+        this.enableAuditUI = false;
+        this.showPIU = false;
+        this.preClearanceEnabled = false;
+        this.enableStatisticalVolatality = false;
+        this.foreignExchangeRateEnabled = false;
+        this.capTableAnalyticsEnabled = false;
+        this.esppTradeRestrictionsEnabled = false;
+        this.exerciseAgreementType = "";
+        this.utxEnabled = false;
+        this.onBoardingEnabled = false;
+    }
+
+    public reload(forceReload: boolean) {
+        const defer = this.$q.defer();
+        this.initializing = true;
+        let mustFetch = false;
+
+        if (this.storage["isValid"] && !forceReload) {
+            const lastLoad = new Date(this.storage["lastload"]);
+            const lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
+            const nowDate = new Date();
+            const nowDateMs = nowDate.getTime();
+            if (lastLoadMs + 7200000 < nowDateMs) {
+                // more than 2 hours has passed. reload!
+                mustFetch = true;
+            } else {
+                this.loadStateFromCache();
+                this.initializing = false;
+                this.initialized = true;
+                defer.resolve(true);
+            }
+        } else {
+            mustFetch = true;
+        }
+
+        if (mustFetch || forceReload) {
+            const actualPromise = this.userProfileGateway.getCurrentProfile();
+            actualPromise.then(result => {
+                this.userSession.loginId = result.userName;
+                this.userSession.suid = result.suid;
+                this.userSession.userEmail = result.userEmail;
+                this.userSession.userId = result.userId;
+
+                // must not save sensitive information to local storage!
+                //this.suid = result.suid;
+                //this.userEmail = result.userEmail;
+                //this.userId = result.userId;
+                //this.userName = result.userName;
+
+                this.roleId = result.roleId;
+                this.roleName = result.roleName;
+                this.brokerId = result.brokerId;
+                this.companyId = result.company.id;
+                this.companyName = result.company.companyName;
+                this.configCompanyName = result.configCompanyName;
+                this.companyDateFormat = result.company.dateFormat;
+                this.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
+                this.proxyCompanyId = result.proxyCompanyId;
+                this.proxyEquityholderId = result.proxyEquityholderId;
+                this.hasBoxApiKey = result.company.hasBoxApiKey;
+                this.participantPortalChoice = result.company.participantPortalChoice;
+                this.rootDirectory = result.rootDirectory;
+                this.clientCompanyId = result.company.clientCompanyId;
+                this.companyCount = result.companyCount;
+                this.roleCount = result.roleCount;
+                this.version = result.version;
+                this.securityLevel = result.securityLevel;
+                this.accessibleMenus = result.accessibleMenus;
+                this.connectorTypes = result.company.connectorTypes;
+                this.legacyHRPC = result.company.legacyHRPC;
+                this.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
+                this.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
+                this.showChangePasswordLink = result.showChangePasswordLink;
+                this.readOnlyMenusPerRole = result.readonlyMenusForRole;
+                this.deuPrecision = result.company.deuPrecision;
+                this.hideEqhCode = result.company.hideEquityholderCode;
+                this.certentEmployee = result.certentEmployee;
+                this.defaultSchema = result.defaultSchema;
+                this.publiclyTradedFlag = result.company.publiclyTradedFlag;
+                this.channelPartnerId = result.company.channelPartnerId;
+                this.showChat = result.company.showChat;
+                this.netsuiteInternalId = result.company.netsuiteInternalId;
+                this.enablePendo = result.enablePendo;
+                this.enableSeedCapital = result.enableSeedCapital;
+                this.enableTotango = result.enableTotango;
+                this.enablePGV = result.company.enablePGV;
+                this.sharePrecision = result.sharePrecision;
+                if (result.company.companyAddress) {
+                    this.companyCity = result.company.companyAddress.city;
+                    this.companyState = result.company.companyAddress.state;
+                }
+                this.storage.companyDateFormat = result.company.dateFormat;
+                this.hideInteractive = result.company.hideInteractive;
+                this.hideInteractiveV1 = result.company.hideInteractiveV1;
+                this.enableLongShares = result.company.enableLongShares;
+                this.brokerPartner = result.brokerPartner;
+                this.certentSupport = result.certentSupport;
+                this.enableAuditUI = result.enableAuditUI;
+                this.showPIU = result.showPIU;
+                this.preClearanceEnabled = result.preClearanceEnabled;
+                this.enableStatisticalVolatality = result.enableStatisticalVolatality;
+                this.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                this.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
+                this.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
+                this.exerciseAgreementType = result.exerciseAgreementType;
+                this.utxEnabled = result.utxEnabled;
+                this.onBoardingEnabled = result.onBoardingEnabled;
+                this.enabledFeatures = result.enabledFeatures;
+
+                this.saveToCache();
+                this.initializing = false;
+                this.initialized = true;
+                defer.resolve(true);
+            });
+            actualPromise.catch(err => {
+                console.log(err);
+                this.initializing = false;
+                this.initialized = false;
+                defer.reject(err);
+            });
+        }
+
+        return defer.promise;
+    }
+
+    private loadStateFromCache() {
+        // must not save sensitive information to local storage!
+        //this.suid = this.storage["suid"];
+        //this.userEmail = this.storage["userEmail"];
+        //this.userId = this.storage["userId"];
+        //this.userName = this.storage["userName"];
+
+        this.roleId = this.storage["roleId"];
+        this.roleName = this.storage["roleName"];
+        this.companyId = this.storage["companyId"];
+        this.brokerId = this.storage["brokerId"];
+        this.companyName = this.storage["companyName"];
+        this.configCompanyName = this.storage["configCompanyName"];
+        this.companyDateFormat = this.storage["companyDateFormat"];
+        this.isCapTableAnalyticsCompany = this.storage["isCapTableAnalyticsCompany"];
+        this.proxyCompanyId = this.storage["proxyCompanyId"];
+        this.proxyEquityholderId = this.storage["proxyEquityholderId"];
+        this.clientCompanyId = this.storage["clientCompanyId"];
+        this.companyCount = this.storage["companyCount"];
+        this.roleCount = this.storage["roleCount"];
+        this.participantPortalChoice = this.storage["participantPortalChoice"];
+        this.rootDirectory = this.storage["rootDirectory"];
+        this.hasBoxApiKey = this.storage["hasBoxApiKey"];
+        this.version = this.storage["version"];
+        this.securityLevel = this.storage["securityLevel"];
+        this.showClassicExperienceSwitcher = this.storage["showClassicExperienceSwitcher"];
+        this.showChangePasswordLink = this.storage["showChangePasswordLink"];
+        this.readOnlyMenusPerRole = this.storage["readOnlyMenusPerRole"];
+        this.deuPrecision = this.storage["deuPrecision"];
+        this.hideEqhCode = this.storage["hideEqhCode"];
+        this.companyCity = this.storage["companyCity"];
+        this.companyState = this.storage["companyState"];
+        this.certentEmployee = this.storage["certentEmployee"];
+        this.publiclyTradedFlag = this.storage["publiclyTradedFlag"];
+        this.showChat = this.storage["showChat"];
+        this.defaultSchema = this.storage["defaultSchema"];
+        this.netsuiteInternalId = this.storage["netsuiteInternalId"];
+        this.channelPartnerId = this.storage["channelPartnerId"];
+        this.hideInteractive = this.storage["hideInteractive"];
+        this.hideInteractiveV1 = this.storage["hideInteractiveV1"];
+        this.enableLongShares = this.storage["enableLongShares"];
+        this.enablePendo = this.storage["enablePendo"];
+        this.enableSeedCapital = this.storage["enableSeedCapital"];
+        this.enableTotango = this.storage["enableTotango"];
+        this.enablePGV = this.storage["enablePGV"];
+        this.sharePrecision = this.storage["sharePrecision"];
+        this.brokerPartner = this.storage["brokerPartner"];
+        this.certentSupport = this.storage["certentSupport"];
+        this.enableAuditUI = this.storage["enableAuditUI"];
+        this.showPIU = this.storage["showPIU"];
+        this.preClearanceEnabled = this.storage["preClearanceEnabled"];
+        this.enableStatisticalVolatality = this.storage["enableStatisticalVolatality"];
+        this.foreignExchangeRateEnabled = this.storage["foreignExchangeRateEnabled"];
+        this.capTableAnalyticsEnabled = this.storage["capTableAnalyticsEnabled"];
+        this.esppTradeRestrictionsEnabled = this.storage["esppTradeRestrictionsEnabled"];
+        this.exerciseAgreementType = this.storage["exerciseAgreementType"];
+        this.utxEnabled = this.storage["utxEnabled"];
+        this.onBoardingEnabled = this.storage["onBoardingEnabled"];
+        this.enabledFeatures = this.storage["enabledFeatures"];
+    }
+
+    public saveToCache() {
+        this.encodeUserSession(this.userSession);
+
+        // must not save sensitive information to local storage!
+        //this.storage["suid"] = this.suid;
+        //this.storage["userEmail"] = this.userEmail;
+        //this.storage["userId"] = this.userId;
+        //this.storage["userName"] = this.userName;
+
+        this.storage["roleId"] = this.roleId;
+        this.storage["roleName"] = this.roleName;
+        this.storage["companyId"] = this.companyId;
+        this.storage["brokerId"] = this.brokerId;
+        this.storage["companyName"] = this.companyName;
+        this.storage["configCompanyName"] = this.configCompanyName;
+        this.storage["companyDateFormat"] = this.companyDateFormat;
+        this.storage["isCapTableAnalyticsCompany"] = this.isCapTableAnalyticsCompany;
+        this.storage["proxyCompanyId"] = this.proxyCompanyId;
+        this.storage["proxyEquityholderId"] = this.proxyEquityholderId;
+        this.storage["clientCompanyId"] = String(this.clientCompanyId);
+        this.storage["companyCount"] = this.companyCount;
+        this.storage["roleCount"] = this.roleCount;
+        this.storage["participantPortalChoice"] = this.participantPortalChoice;
+        this.storage["rootDirectory"] = this.rootDirectory;
+        this.storage["hasBoxApiKey"] = this.hasBoxApiKey;
+        this.storage["version"] = this.version;
+        this.storage["securityLevel"] = this.securityLevel;
+        this.storage["accessibleMenus"] = this.accessibleMenus;
+        this.storage["isValid"] = true;
+        this.storage["lastload"] = new Date().toUTCString();
+        this.storage["connectorTypes"] = this.connectorTypes;
+        this.storage["legacyHRPC"] = this.legacyHRPC;
+        this.storage["showBrokerJurisdiction"] = this.showBrokerJurisdiction;
+        this.storage["showClassicExperienceSwitcher"] = this.showClassicExperienceSwitcher;
+        this.storage["showChangePasswordLink"] = this.showChangePasswordLink;
+        this.storage["readOnlyMenusPerRole"] = this.readOnlyMenusPerRole;
+        this.storage["deuPrecision"] = this.deuPrecision;
+        this.storage["hideEqhCode"] = this.hideEqhCode;
+        this.storage["companyCity"] = this.companyCity;
+        this.storage["companyState"] = this.companyState;
+        this.storage["certentEmployee"] = this.certentEmployee;
+        this.storage["publiclyTradedFlag"] = this.publiclyTradedFlag;
+        this.storage["showChat"] = this.showChat;
+        this.storage["defaultSchema"] = this.defaultSchema;
+        this.storage["netsuiteInternalId"] = this.netsuiteInternalId;
+        this.storage["channelPartnerId"] = this.channelPartnerId;
+        this.storage["hideInteractive"] = this.hideInteractive;
+        this.storage["hideInteractiveV1"] = this.hideInteractiveV1;
+        this.storage["enableLongShares"] = this.enableLongShares;
+        this.storage["enablePendo"] = this.enablePendo;
+        this.storage["enableSeedCapital"] = this.enableSeedCapital;
+        this.storage["enableTotango"] = this.enableTotango;
+        this.storage["enablePGV"] = this.enablePGV;
+        this.storage["sharePrecision"] = this.sharePrecision;
+        this.storage["brokerPartner"] = this.brokerPartner;
+        this.storage["certentSupport"] = this.certentSupport;
+        this.storage["enableAuditUI"] = this.enableAuditUI;
+        this.storage["showPIU"] = this.showPIU;
+        this.storage["preClearanceEnabled"] = this.preClearanceEnabled;
+        this.storage["enableStatisticalVolatality"] = this.enableStatisticalVolatality;
+        this.storage["foreignExchangeRateEnabled"] = this.foreignExchangeRateEnabled;
+        this.storage["capTableAnalyticsEnabled"] = this.capTableAnalyticsEnabled;
+        this.storage["esppTradeRestrictionsEnabled"] = this.esppTradeRestrictionsEnabled;
+        this.storage["exerciseAgreementType"] = this.exerciseAgreementType;
+        this.storage["utxEnabled"] = this.utxEnabled;
+        this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
+        this.storage["enabledFeatures"] = this.enabledFeatures;
+    }
+
+    public getUserSession() {
+        const deferred = this.$q.defer<UserSession>();
+        const userSession = this.decodeUserSession();
+        if (userSession) {
+            deferred.resolve(userSession);
+        } else {
+            this.reload(true).then(x => {
+                const userSession = this.decodeUserSession();
+                if (userSession) deferred.resolve(userSession);
+                else deferred.reject();
+            }).catch(x => {
+                deferred.reject();
+            });
+        }
+
+        return deferred.promise;
+    }
+
+    public clearUserSession() {
+        delete this.$sessionStorage[ProfileState.userSession];
+    }
+
+    private encodeUserSession(userSession: UserSession) {
+        const json = angular.toJson(userSession);
+        this.$sessionStorage[ProfileState.userSession] = window.btoa(unescape(encodeURIComponent(json)));
+    }
+
+    private decodeUserSession() {
+        const json = this.$sessionStorage[ProfileState.userSession];
+        if (json) {
+            return angular.fromJson(decodeURIComponent(escape(window.atob(json)))) as UserSession
+        }
+        return null;
+    }
+}
+
+angular.module("userprofile").service("profileState", ProfileState);

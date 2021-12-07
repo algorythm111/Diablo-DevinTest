@@ -165,6 +165,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/DeveloperOperations/Angular/**/*.js
 
 /EM.UI.MVC/Scripts/currentContext.js
+/EM.UI.MVC/Scripts/totango.js
 
 # PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
@@ -225,6 +226,7 @@ EM.Services/EM.Services.XML
 
 # Scripts files converted to TypeScript
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
+/EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
 
 # Espp offer period area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
@@ -354,6 +356,8 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
+/EM.UI.MVC/Scripts/Angular/modules/header/nav.help.ctrl.js
+/EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
@@ -361,6 +365,7 @@ serilog.local.json
 # Login - Account Settings
 /EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.profileCtrl.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js
+/EM.UI.MVC/Scripts/Angular/modules/account/account.svc.accountSvc.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
@@ -370,7 +375,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/Services/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
 
-/EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longSharesDetail.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.profile.js
