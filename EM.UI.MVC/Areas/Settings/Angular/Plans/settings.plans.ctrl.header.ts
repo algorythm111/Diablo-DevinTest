@@ -217,6 +217,10 @@
                             }
                         });
 
+                        // totango tacking
+                        if (useTotango) {
+                            totango.track('Update Plan', totangoModules.setting);
+                        }
                         if (this.localStorage.securityLevel == 1 && this.localStorage.roleId == 22 && !this.isProposed) {
                             this.uiAlertsService.addNewAlert({
                                 type: 'success',
@@ -285,6 +289,11 @@
                     this.planService.planDetail.id = resp.createdPlanId;
                     this.planService.planDetail.sequenceNumber = resp.createdSequenceNumber;
                     this.isNewPlan = false;
+
+                    // totango tacking
+                    if (useTotango) {
+                        totango.track('Update Plan', totangoModules.setting);
+                    }
 
                     alert.type = 'success';
                     this.uiAlertsService.addNewAlert(alert);

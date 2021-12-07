@@ -525,6 +525,10 @@
                 if (result.successful) {
                     alert.type = 'success';
                     alert.message = 'Processed records sucessfully.';
+                    // totango tracking
+                    if (useTotango) {
+                        totango.track("Processing Tax Events - Restricted Stock", totangoModules.grant);
+                    }
                 } else {
                     alert.type = 'warning';
                     alert.message = 'Unable to process the selected records.';
@@ -625,6 +629,10 @@
                 if (result.successful) {
                     alert.type = 'success';
                     alert.message = 'Processed records sucessfully.';
+                    // totango tracking
+                    if (useTotango) {
+                        totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
+                    }
                 } else {
                     alert.type = 'warning';
                     alert.message = 'Unable to process the selected records.';
@@ -800,6 +808,10 @@
                     if (result.successful) {
                         alert.type = 'success';
                         alert.message = 'Processed records successfully.';
+                        // totango tracking
+                        if (useTotango) {
+                            totango.track("Processing Tax Events - Profits Interest", totangoModules.grant);
+                        }
                     } else {
                         alert.type = 'warning';
                         alert.message = 'Unable to process the selected records.';

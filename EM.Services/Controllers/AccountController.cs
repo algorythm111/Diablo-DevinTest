@@ -974,6 +974,9 @@ namespace EM.Services.Controllers
             dto.EnableSeedCapital = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            dto.EnableTotango = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
+                .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             dto.EnableAuditUI = _companyRepo.IsAuditUIEnabled(companyId);
             dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(companyId);
             var role = _userRepo.GetRoleById(SessionVars.RoleID);

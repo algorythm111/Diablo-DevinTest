@@ -127,6 +127,10 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/Angular/modules/pendo/pendo.svc.js")
                 );
 
+            bundles.Add(new ScriptBundle("~/bundles/js/totango")
+                .Include("~/Scripts/totango.js")
+                );
+
             bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
               .Include("~/Content/node_modules/tinymce/tinymce.js")
               .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")

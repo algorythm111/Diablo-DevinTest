@@ -14,4 +14,5 @@ declare function GetAvailableAgents(...args: any[]);
 
 interface Window {
     pendo: any;
+    totango: TotangoContext;
 }

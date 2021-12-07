@@ -38,6 +38,7 @@ namespace EM.DTO.Users
         public bool CertentEmployee { get; set; }
         public bool EnablePendo { get; set; }
         public bool EnableSeedCapital { get; set; }
+        public bool EnableTotango { get; set; }
         public int SharePrecision { get; set; }
         public BrokerPartnerDTO BrokerPartner { get; set; }
         public bool CertentSupport { get; set; }

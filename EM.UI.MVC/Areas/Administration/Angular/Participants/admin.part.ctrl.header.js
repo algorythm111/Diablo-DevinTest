@@ -168,6 +168,16 @@
                             return;
                         }
 
+                        if (useTotango) {
+                            totango.track("Update Participant", totangoModules.participant);
+                            if (vm.participantService.equityHolder.participantAdvisor.id === 0) {
+                                totango.track("Processing New Brokerage Information", totangoModules.participant)
+                            }
+                            else {
+                                totango.track("Processing Update Brokerage Information", totangoModules.participant)
+                            }
+                        }
+
                         if (vm.shouldExitAfterOperation) {
                             if (hasNoId()) {
                                 window.location.href = './Index';
@@ -199,6 +209,16 @@
                     if (!resp.successful) {
                         uiAlertsService.createErrorAlert(resp.errors[0]);
                         return;
+                    }
+
+                    // totango tacking
+                    if (useTotango) {
+                        totango.track("Update Participant", totangoModules.participant);
+                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.status &&
+                            vm.participantService.equityHolder.equityHolderCompanyInfo.status.toUpperCase() === "TERMINATED" &&
+                            vm.participantService.participantLoadedStatus.toUpperCase() === "ACTIVE") {
+                            totango.track("Processing Termination", totangoModules.participant);
+                        }
                     }
 
                     if (vm.shouldExitAfterOperation) {
@@ -268,6 +288,12 @@
                     uiAlertsService.createErrorAlert(resp.errors[0]);
                     return;
                 }
+
+                // totango tacking
+                if (useTotango) {
+                    totango.track("Add Participant", totangoModules.participant);
+                }
+               
 
                 if (vm.shouldExitAfterOperation) {
                     window.location.href = './Index';

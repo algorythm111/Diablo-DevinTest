@@ -536,6 +536,15 @@
             //return report;
 
             //if (me.reportFormat === "html") {
+
+            //    // totango tracking
+            //    if (useTotango) {
+            //        if (me.report.category === "Accounting" && me.report.subCategory.indexOf("Expense") > -1) {
+            //            totango.track("Run Expense Report", totangoModules.report);
+            //        } else if (me.report.category === "Capital") {
+            //            totango.track("Run Cap Table Report", totangoModules.report);
+            //        }
+            //    }
             //     //$http.post(standardReportURL, filterObj)
             //    //    .success(function (data, textStatus, jqXhr) {
             //    //        me.isInitialized.initialized = true;
@@ -558,6 +567,17 @@
                 me.reportFormat = filter.reportFilterItems[0].id;
 
             if (me.reportFormat === "html") {
+
+                // totango tracking
+                if (useTotango) {
+                    if (me.report.category === "Accounting" && me.report.subCategory.indexOf("Expense") > -1) {
+                        totango.track("Run Expense Report", totangoModules.report);
+                    } else if (me.report.category === "Capital") {
+                        totango.track("Run Cap Table Report", totangoModules.report);
+                    }
+                }
+
+
                 $http.post(standardv1ReportURL, filterObj)
                     .success(function (data, textStatus, jqXhr) {
                         me.isInitialized.initialized = true;
@@ -652,6 +672,14 @@
 
             //if (me.reportFormat === "html") {
 
+            // totango tracking
+            if (useTotango) {
+                if (me.report.category === "Accounting" && me.report.subCategory.indexOf("Expense") > -1) {
+                    totango.track("Run Expense Report", totangoModules.report);
+                } else if (me.report.category === "Capital") {
+                    totango.track("Run Cap Table Report", totangoModules.report);
+                }
+            }
             $http.post(interactiveReportURL, filterObj)
                 .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
