@@ -38,10 +38,15 @@
             <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
                 <div class="form form-group">
                     <label class="control-label" for="bofALEPNumber">BofA LEP Number</label>
-                    <input type="text" class="form-control input-sm"
-                           pattern="^[a-zA-Z0-9]{1,9}$" custom-error="This can only have maximum 9 alphanumeric characters"
-                           id="bofALEPNumber" name="bofALEPNumber" ng-model="ctrl.brokerProfile.bofALEPNumber" element-modifier="inputValModifier"
-                           oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g,'')" />
+                    <input type="text"
+                           class="form-control input-sm"
+                           maxlength="9"
+                           ng-pattern="/^$|^[A-Za-z0-9]+$/"
+                           pattern-err-type="alphanumericOnly"
+                           id="bofALEPNumber"
+                           name="bofALEPNumber"
+                           ng-model="ctrl.brokerProfile.bofALEPNumber"
+                           element-modifier="inputValModifier" />
                 </div>
             </div>
             <div class="col-sm-3" ng-if="ctrl.brokerProfile.showExportFileNamePrefixField">
@@ -52,7 +57,7 @@
             </div>
             <div class="col-sm-3" ng-if="ctrl.showCustomFileNameCompanyIdentifier">
                 <div class="form form-group">
-                    <label>FILENAME COMPANY IDENTIFIER</label>
+                    <label>FILE NAME COMPANY ID</label>
                     <input type="text"
                            name="fileNameCompanyIdentifier"
                            id="fileNameCompanyIdentifier"
