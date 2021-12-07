@@ -77,6 +77,7 @@ namespace EM.BusinessLogic.Reports
 
         public bool IsHtml { get; set; }
         public bool IsXlsx { get; set; }
+        public bool IsXXlsx { get; set; }
         public bool IsTsv { get; set; }
 
         public bool IsSummary { get; set; }
@@ -87,6 +88,8 @@ namespace EM.BusinessLogic.Reports
         //Below 3 properties (HtmlFileName,XlsxFileName,TsvFileName) added by Shravan 7-Dec-18
         public string HtmlFileName { get; set; }
         public string XlsxFileName { get; set; }
+
+        public string XXlsxFileName { get; set; }
         public string TsvFileName { get; set; }
 
 
