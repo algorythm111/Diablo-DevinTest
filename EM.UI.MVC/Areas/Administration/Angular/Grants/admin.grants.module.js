@@ -16,13 +16,7 @@
             "uic",
             "userprofile",
             "admin.documentManagement.listDirectives"
-        ]).run([
-            'defaultErrorMessageResolver',
-            function (defaultErrorMessageResolver) {
-                defaultErrorMessageResolver.getErrorMessages().then(function (errorMessages) {
-                    errorMessages['notNegative'] = 'This value cannot be negative';
-                });
-            }]);
+        ]);
 
     angular.element(document).ready(function () {
         angular.bootstrap(document.getElementById("admin.grants"), ["admin.grants"]);

@@ -1,8 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Integrations;
-using EM.BusinessLogic.Connectors.Enums;
+﻿using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Taxes.Enums;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Connectors
 {

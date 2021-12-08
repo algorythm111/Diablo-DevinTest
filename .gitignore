@@ -290,8 +290,14 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.header.ctrl.js
 
 
-# Status page TypeScript
+# Administration Status
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.configure.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.js
 
 # Long Share stuff that's in Typescript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
@@ -324,11 +330,6 @@ EM.Services/EM.Services.XML
 
 # Local Serilog config overrides. Each developer should populate these files with custom settings for their local dev environment.
 serilog.local.json
-/EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
-
-# Administration Status
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
 
 # Administration - Analytics
 /EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js

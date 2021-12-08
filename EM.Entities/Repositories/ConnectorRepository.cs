@@ -90,28 +90,28 @@ namespace EM.Entities.Repositories
                 var entities = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                 x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
                                 x.QUEUETIMESTAMP.HasValue)
-                        .Where(x => roleId == 0 || 
-                                    ( roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
+                        .Where(x => roleId == 0 ||
+                                    (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || FileDataTypes.Count() == 0
-                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin 
+                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
                                         && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))))
                         .Select(x => new
-                                {
-                                    x.TRANSFERQUEUEID,
-                                    x.QUEUETIMESTAMP,
-                                    Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
-                                    x.TRANSFERTYPECODE,
-                                    x.MANUALLYQUEUED,
-                                    x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
-                                    x.RETRYCOUNT,
-                                    x.LASTMODDATETIME,
-                                    x.COMMENTS,
-                                    x.RUNID,
-                                    ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
-                                    x.CONNECTORCOMPANYFILEID,
-                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
-                                    x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
-                                }).OrderByDescending(x => x.QUEUETIMESTAMP);
+                        {
+                            x.TRANSFERQUEUEID,
+                            x.QUEUETIMESTAMP,
+                            Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
+                            x.TRANSFERTYPECODE,
+                            x.MANUALLYQUEUED,
+                            x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                            x.RETRYCOUNT,
+                            x.LASTMODDATETIME,
+                            x.COMMENTS,
+                            x.RUNID,
+                            ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
+                            x.CONNECTORCOMPANYFILEID,
+                            x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                            x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
+                        }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
                 var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
                 var trans = new ConnectorEnumTranslator();
@@ -286,6 +286,7 @@ namespace EM.Entities.Repositories
                         x.CONNECTORCLIENTID,
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
+                        x.FILENAMECOMPANYIDENTIFIER,
                         x.USEBANKEDSHARESMODEL,
                         x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
@@ -358,6 +359,7 @@ namespace EM.Entities.Repositories
             profile.ConnectorClientId = entity.CONNECTORCLIENTID ?? "";
             profile.InImplementation = entity.INIMPLEMENTATION == "Y";
             profile.FileNamePrefix = entity.FILENAMEPREFIX ?? "";
+            profile.FileNameCompanyIdentifier = entity.FILENAMECOMPANYIDENTIFIER;
             profile.TaxLookupLocation = entity.PARTICIPANTTAXLOCATIONCODE == "W" ? TaxAddressApplication.Work : TaxAddressApplication.Home;
             profile.ConnectorDataFilters = GetConnectorDataFilters(companyId);
             profile.ImportScheduleId = importSchedule?.Id.ToInt();
@@ -469,6 +471,7 @@ namespace EM.Entities.Repositories
                         x.CONNECTORCLIENTID,
                         x.INIMPLEMENTATION,
                         x.FILENAMEPREFIX,
+                        x.FILENAMECOMPANYIDENTIFIER,
                         x.USEBANKEDSHARESMODEL,
                         x.BOFALEPNUMBER,
                         x.BS__EMS_COMPANY.PARTICIPANTTAXLOCATIONCODE,
@@ -541,6 +544,7 @@ namespace EM.Entities.Repositories
             profile.ConnectorClientId = entity.CONNECTORCLIENTID ?? "";
             profile.InImplementation = entity.INIMPLEMENTATION == "Y";
             profile.FileNamePrefix = entity.FILENAMEPREFIX ?? "";
+            profile.FileNameCompanyIdentifier = entity.FILENAMECOMPANYIDENTIFIER;
             profile.TaxLookupLocation = entity.PARTICIPANTTAXLOCATIONCODE == "W" ? TaxAddressApplication.Work : TaxAddressApplication.Home;
             profile.ConnectorDataFilters = GetConnectorDataFilters(companyId);
             profile.ImportScheduleId = importSchedule?.Id.ToInt();
@@ -649,6 +653,7 @@ namespace EM.Entities.Repositories
             entity.RELEASELOOKFORWARDDAYS = profile.ReleaseLookForwardDays;
             entity.INIMPLEMENTATION = profile.InImplementation ? "Y" : "N";
             entity.FILENAMEPREFIX = profile.FileNamePrefix;
+            entity.FILENAMECOMPANYIDENTIFIER = profile.FileNameCompanyIdentifier;
             entity.USEBANKEDSHARESMODEL = profile.UseBankedSharesModel ? "Y" : "N";
             entity.RELEASEEXPORTEMPTYFILE = profile.ExportEmptyFile ? "Y" : "N";
             entity.CONNECTORCLIENTID = profile.ConnectorClientId;
@@ -2001,14 +2006,14 @@ namespace EM.Entities.Repositories
 
             foreach (DataRow row in UDBIDataTable.Rows)
             {
-                profile.UDBIDescription  = row.Field<string>("DESCRIPTION");
+                profile.UDBIDescription = row.Field<string>("DESCRIPTION");
                 profile.ReleaseStartDate = row.Field<string>("STARTDATE");
-                profile.ReleaseEndDate   = row.Field<string>("ENDDATE");
-                profile.FileDestination  = row.Field<string>("TOBROKERROUTINGCODE");
+                profile.ReleaseEndDate = row.Field<string>("ENDDATE");
+                profile.FileDestination = row.Field<string>("TOBROKERROUTINGCODE");
                 profile.ApprovalDateTime = row.Field<string>("APPROVALDATETIME");
-                profile.ApprovedBy       = row.Field<string>("APPROVEDBY");
-                profile.ApprovedFlag     = row.Field<string>("APPROVED");
-                profile.LastRunDate      = row.Field<string>("LASTRUN");
+                profile.ApprovedBy = row.Field<string>("APPROVEDBY");
+                profile.ApprovedFlag = row.Field<string>("APPROVED");
+                profile.LastRunDate = row.Field<string>("LASTRUN");
                 break;
             }
 
