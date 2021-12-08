@@ -1769,6 +1769,14 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 7)
+            {                
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XXLSX','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
             else  //DEFAULT is HTML
             {
                 document.FileName =
