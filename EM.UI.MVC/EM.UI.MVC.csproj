@@ -400,6 +400,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
@@ -427,6 +428,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.longshares.batch.notification.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
@@ -821,7 +823,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.export.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.configure.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.esppfiles.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.configure.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.configure.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.updateapproval.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.export.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.import.js" />
@@ -835,7 +837,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.uploadstatus.errormodal.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.uploadstatus.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.s16eventlog.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.orders.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.integrations.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.header.js" />
@@ -1742,12 +1744,11 @@
     <Content Include="Content\Certent\Guide_Center_Icon_04.png" />
     <Content Include="Content\Certent\new_help.png" />
     <Content Include="Content\Certent\new_profile.png" />
-    <Content Include="Scripts\Angular\modules\header\nav.help.ctrl.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.help.ctrl.ts" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.help.html" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.netsuiteCase.html" />
     <Content Include="Scripts\Angular\modules\header\nav.netsuiteCase.ctrl.js" />
     <Content Include="Scripts\Angular\modules\pendo\pendo.module.js" />
-    <Content Include="Scripts\Angular\modules\pendo\pendo.svc.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\datetimeformat.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\toolTip.directive.js" />
     <Content Include="Scripts\Angular\modules\util\util.convertDateStringSvc.js" />
@@ -1787,6 +1788,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.gateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -3182,7 +3184,7 @@
     <Content Include="Content\validation.css" />
     <Content Include="Global.asax" />
     <Content Include="Scripts\Angular\modules\account\account.module.js" />
-    <Content Include="Scripts\Angular\modules\account\account.svc.accountSvc.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\forminput.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.module.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
@@ -3256,7 +3258,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
-    <Content Include="Scripts\totango.js" />
+    <TypeScriptCompile Include="Scripts\totango.ts" />
     <Content Include="Scripts\userProfile.js" />
     <Content Include="Tests\Areas\Administration\participants.service.spec.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.dir.widget.pricechart.spec.js" />

@@ -1,4 +1,4 @@
 ﻿
 (function() {
-    angular.module("pendo", []);
+    angular.module("pendo", ["userprofile"]);
 })();

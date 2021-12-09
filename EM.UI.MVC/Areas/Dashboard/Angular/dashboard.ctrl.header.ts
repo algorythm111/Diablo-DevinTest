@@ -19,7 +19,7 @@
         vm.uploadStatusDataExists = false;
         vm.imageAnnouncement = null;
         var reloadPromise;
-        if (vm.state.suid.length === 0) {
+        if (vm.state.companyName.length === 0) {
             reloadPromise = vm.state.reload(true);
         } else
         {

@@ -1,69 +1,132 @@
-﻿interface BrokerPartner {
+﻿/** EM.DTO.Brokers.BrokerPartnerDTO */
+interface BrokerPartner {
     companyId: number;
     companyName: string;
 }
 
+/** enum EM.DTO.Users.UserProfileFeatures */
 declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection' | 'PlanExercisePackageForTransaction';
 
-interface UserProfileLocalStorage {
-    readonly accessibleMenus: string[];
-    readonly brokerId: number;
-    readonly brokerPartner: BrokerPartner;
-    readonly certentEmployee: boolean;
-    readonly certentSupport: boolean;
-    readonly channelPartnerId: number;
-    readonly clientCompanyId: string;
-    readonly companyCity: string;
-    readonly companyCount: number;
-    readonly companyDateFormat: string;
-    readonly companyId: number;
-    readonly companyName: string;
-    readonly companyState: string;
-    readonly configCompanyName: string;
-    readonly connectorTypes: string;
-    readonly defaultSchema: string;
-    readonly deuPrecision: number;
-    readonly enableAuditUI: boolean;
-    readonly enableLongShares: boolean;
-    readonly enablePGV: boolean;
-    readonly enablePendo: boolean;
-    readonly enableSeedCapital: boolean;
-    readonly enableStatisticalVolatality: boolean;
-    readonly enableTotango: boolean;
-    readonly hasBoxApiKey: boolean;
-    readonly hideEqhCode: string;
-    readonly hideInteractive: string;
-    readonly hideInteractiveV1: string;
-    readonly isCapTableAnalyticsCompany: boolean;
-    readonly isValid: boolean;
-    readonly lastload: Date | string;
-    readonly legacyHRPC: boolean;
-    readonly netsuiteInternalId: number;
-    readonly participantPortalChoice: number;
-    readonly proxyCompanyId: number;
-    readonly proxyEquityholderId: number;
-    readonly publiclyTradedFlag: boolean;
-    readonly readOnlyMenusPerRole: string[];
-    readonly roleCount: number;
-    readonly roleId: number;
-    readonly roleName: string;
-    readonly rootDirectory: string;
-    readonly securityLevel: number;
-    readonly sharePrecision: number;
-    readonly showBrokerJurisdiction: boolean;
-    readonly showChangePasswordLink: boolean;
-    readonly showChat: boolean;
-    readonly showClassicExperienceSwitcher: boolean;
-    readonly showPIU: false
-    readonly suid: string;
-    readonly userId: number;
-    readonly userName: string;
-    readonly version: string;
-    readonly foreignExchangeRateEnabled: boolean;
-    readonly capTableAnalyticsEnabled: boolean;
-    readonly preClearanceEnabled: boolean;
-    readonly esppTradeRestrictionsEnabled: boolean;
-    readonly exerciseAgreementType: string;
-    readonly utxEnabled: boolean;
-    readonly enabledFeatures: UserProfileFeatures[];
+interface UserProfileLocalStorage extends Storage, UserProfileDTO {
+    companyCity: string;
+    companyDateFormat: string;
+    companyId: number;
+    companyName: string;
+    companyState: string;
+    connectorTypes: string;
+    deuPrecision: number;
+    enableLongShares: boolean;
+    enablePGV: boolean;
+    hasBoxApiKey: boolean;
+    hideEqhCode: string;
+    hideInteractive: string;
+    hideInteractiveV1: string;
+    isCapTableAnalyticsCompany: boolean;
+    isValid: boolean;
+    lastload: Date | string;
+    legacyHRPC: boolean;
+    netsuiteInternalId: number;
+    participantPortalChoice: number;
+    publiclyTradedFlag: boolean;
+    readOnlyMenusPerRole: string[];
+    showBrokerJurisdiction: boolean;
+    showChat: boolean;
+}
+
+/** EM.DTO.Users.UserProfileDTO */
+interface UserProfileDTO {
+    userName: string; //PII
+    userId: number; //PII
+    userEmail: string; //PII
+    roleId: number;
+    roleName: string;
+    brokerId: number;
+    proxyCompanyId: number;
+    proxyEquityholderId: number;
+    suid: string; //PII
+    company: BasicCompanyDTO;
+    configCompanyName: string;
+    /** how many companies the user has access to */
+    companyCount: number;
+    /** how many roles the user has access to */
+    roleCount: number;
+    rootDirectory: string;
+    version: string;
+    securityLevel: number;
+    accessibleMenus: string[];
+    showClassicExperienceSwitcher: boolean;
+    showChangePasswordLink: boolean;
+    readonlyMenusForRole: string[];
+    defaultSchema: string;
+    certentEmployee: boolean;
+    enablePendo: boolean;
+    enableSeedCapital: boolean;
+    enableTotango: boolean;
+    sharePrecision: number;
+    brokerPartner: BrokerPartner;
+    certentSupport: boolean;
+    enableAuditUI: boolean;
+    showPIU: boolean;
+    enableStatisticalVolatality: boolean;
+    foreignExchangeRateEnabled: boolean;
+    preClearanceEnabled: boolean;
+    esppTradeRestrictionsEnabled: boolean;
+    capTableAnalyticsEnabled: boolean;
+    exerciseAgreementType: string;
+    utxEnabled: boolean;
+    onBoardingEnabled: boolean;
+    enabledFeatures: UserProfileFeatures[];
+}
+
+/** EM.DTO.Companies.BasicCompanyDTO */
+interface BasicCompanyDTO {
+    id: number;
+    companyName: string;
+    dateFormat: string;
+    clientCompanyId: string;
+    participantPortalChoice: number;
+    hasBoxApiKey: boolean;
+    connectorTypes: string[];
+    legacyHRPC: boolean;
+    showBrokerJurisdiction: boolean;
+    deuPrecision: number;
+    companyAddress: Address;
+    channelPartnerId: number;
+    hideEquityholderCode: string;
+    isCapTableAnalyticsCompany: boolean;
+    publiclyTradedFlag: boolean;
+    showChat: boolean;
+    netsuiteInternalId: number;
+    hideInteractive: string;
+    hideInteractiveV1: string;
+    enablePGV: boolean;
+    enableLongShares: boolean;
+}
+
+/** EM.DTO.Common.AddressDTO */
+interface Address {
+    id: number;
+    addressLine1: string;
+    addressLine2: string;
+    addressLine3: string;
+    addressLine4: string;
+    city: string;
+    state: string;
+    stateCode: string;
+    district: string;
+    postalCode: string;
+    country: string;
+    countryCode: string;
+    phone: string;
+    cellPhone: string;
+    fax: string;
+    addressType: string;
+    asOfDate: Date;
+}
+
+interface UserSession {
+    loginId: string;
+    suid: string;
+    userEmail: string;
+    userId: number;
 }

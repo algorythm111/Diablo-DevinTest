@@ -45,6 +45,9 @@ namespace EM.Entities.Connectors
         [StringLength(100)]
         public string FILENAMEPREFIX { get; set; }
 
+        [StringLength(10)]
+        public string FILENAMECOMPANYIDENTIFIER { get; set; }
+
         public DateTime? LASTMODDATETIME { get; set; }
 
         public decimal? LASTMODUSERID { get; set; }

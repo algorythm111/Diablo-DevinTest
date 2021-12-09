@@ -29,12 +29,16 @@ namespace EM.DTO.Reports
         public bool IncludeCsv { get; set; }
         public bool IncludeCcsv { get; set; }
         public bool IncludePdf { get; set; }
+        public bool IncludeHTML { get; set; }
+        public bool IncludeXLSX { get; set; }
+        public bool IncludeXXLSX { get; set; }
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
         public bool CSVExists { get; set; }
         public bool CCSVExists { get; set; }
         public bool HTMLExists { get; set; }
         public bool XLSExists { get; set; }
+        public bool XXLSExists { get; set; }
         public bool TXTExists { get; set; }
     }
 }

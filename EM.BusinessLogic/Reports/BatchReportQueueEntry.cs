@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Reports
         public bool IncludePdf { get; set; }
         public bool IncludeHTML { get; set; }
         public bool IncludeXLSX { get; set; }
+        public bool IncludeXXLSX { get; set; }
         public bool IncludeTSV { get; set; }
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
@@ -42,6 +43,7 @@ namespace EM.BusinessLogic.Reports
         public bool CCSVExists { get; set; }
         public bool HTMLExists { get; set; }
         public bool XLSExists { get; set; }
+        public bool XXLSExists { get; set; }
         public bool TXTExists { get; set; }
     }
 }

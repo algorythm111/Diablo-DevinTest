@@ -9,11 +9,12 @@ namespace EM.BusinessLogic.Connectors
     public class ConnectorCompanyProfile : ConnectorCompanyProfileBase
     {
         public bool AutomaticApproval { get; set; }
-        public bool OneTimeApproval { get; set;  }
+        public bool OneTimeApproval { get; set; }
         public int? ReleaseLookbackDays { get; set; }
         public int? ReleaseLookForwardDays { get; set; }
         public string ConnectorClientId { get; set; }
         public string FileNamePrefix { get; set; }
+        public string FileNameCompanyIdentifier { get; set; }
         public bool EnableRsReleaseLookbackAheadConfiguration { get; set; }
         public bool EnableRsReleaseLookbackAheadExport { get; set; }
         public bool EnableIncludeSentRecords { get; set; }

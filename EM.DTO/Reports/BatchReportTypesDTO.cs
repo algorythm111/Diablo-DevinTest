@@ -12,6 +12,7 @@ namespace EM.DTO.Reports
         public bool CreateCCSV { get; set; }
         public bool CreatePDF { get; set; }
         public bool CreateXLSX { get; set; }
+        public bool CreateXXLSX { get; set; }
         public bool CreateHTML { get; set; }
         public bool CreateTSV { get; set; }
     }
