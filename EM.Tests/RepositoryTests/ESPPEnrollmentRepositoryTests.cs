@@ -29,9 +29,21 @@ namespace EM.Tests.RepositoryTests
         public void GetESPPEnrollmentListTest()
         {
             int companyid = 664772; // 664772 - "Visa, Inc."
-            var filters = new Dictionary<string, List<string>>() { { "equityholdercode", new List<string>() { "0000256" } } };
             var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, null);
-            Assert.NotNull(enrollments);
+            Assert.Equal(100, enrollments.Item2.Count);
+            Assert.True(enrollments.Item1 > 100);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetESPPEnrollmentListWithFilterTest()
+        {
+            int companyid = 664772; // 664772 - "Visa, Inc."
+            var filters = new Dictionary<string, List<string>>() { { "equityholdercode", new List<string>() { "0000256" } } };
+            var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, filters);
+            Assert.Equal(100, enrollments.Item2.Count);
+            Assert.True(enrollments.Item1 > 100);
+            Assert.True(enrollments.Item2.All(x => x.Equityholdercode.Contains("0000256")));
         }
     }
 }

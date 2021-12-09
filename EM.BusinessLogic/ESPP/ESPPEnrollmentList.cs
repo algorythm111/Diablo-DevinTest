@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? PpEndDate { get; set; }
         public DateTime? TerminationDate { get; set; }
         public string EnrollmentStatus { get; set; }
-        public DateTime ElectionDate { get; set; }
+        public DateTime? ElectionDate { get; set; }
         public string PayrollAmount { get; set; }
         public string EnrollmentType { get; set; }
         public DateTime? LastModDateTime { get; set; }
