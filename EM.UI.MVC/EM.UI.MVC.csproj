@@ -1744,7 +1744,7 @@
     <Content Include="Content\Certent\Guide_Center_Icon_04.png" />
     <Content Include="Content\Certent\new_help.png" />
     <Content Include="Content\Certent\new_profile.png" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.help.ctrl.ts" />
+    <Content Include="Scripts\Angular\modules\header\nav.help.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.help.html" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.netsuiteCase.html" />
     <Content Include="Scripts\Angular\modules\header\nav.netsuiteCase.ctrl.js" />
