@@ -40,7 +40,7 @@
             me.companyName = userProfile["companyName"];
         }
 
-        this.spinnerActive = true;
+        me.spinnerActive = true;
         profileState.getUserSession().then(function (userSession) {
             // Personal Identifiable Information (PII), like userEmail, loginId, userId 
             // must not be stored in localStorage. It can be stored encoded in session storage.
@@ -48,7 +48,7 @@
             if (userSession.loginId) me.customerName = userSession.loginId;
             if (userSession.userId) me.userId = userSession.userId;
         }).finally(function () {
-            this.spinnerActive = false;
+            me.spinnerActive = false;
         });
 
         me.isTdaBrand = function () {
