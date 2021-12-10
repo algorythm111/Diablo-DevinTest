@@ -622,7 +622,7 @@ namespace EM.Services.Controllers
         [Route("salaries")]
         [ResponseType(typeof(MetaData<List<ESPPEquityholderPayrollDataDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             //var salaries = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataList(SessionVars.CompanyID);
             //var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(salaries);
@@ -653,7 +653,7 @@ namespace EM.Services.Controllers
         [Route("salariesparticipants")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppParticipants([FromUri]string searchTerm)
+        public HttpResponseMessage GetEsppParticipants([FromUri] string searchTerm)
         {
 
             var equityholders = _esppEquityholderPayrollDataRepository.GetEquityholderList(SessionVars.CompanyID, searchTerm);
@@ -806,7 +806,7 @@ namespace EM.Services.Controllers
         [Route("dispositions")]
         [ResponseType(typeof(MetaData<List<ESPPDispositionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppDispositions(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEsppDispositions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
@@ -1332,7 +1332,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions")]
         [ResponseType(typeof(MetaData<List<ESPPContributionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -1447,7 +1447,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/esppeligibility")]
         [ResponseType(typeof(MetaData<List<ESPPEligibilityDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppEligibilities(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEsppEligibilities(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
             // validate paging inputs
@@ -1647,7 +1647,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
+        public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -1691,7 +1691,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/history")]
         [ResponseType(typeof(MetaData<List<ESPPElectionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = "" )
+        public HttpResponseMessage GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
             // validate paging inputs
@@ -1703,7 +1703,7 @@ namespace EM.Services.Controllers
             var history = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPElectionDTO>>(history);
-            var response = Request.CreateResponseMessage(dtos,count);
+            var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
         /// <summary>
@@ -1720,7 +1720,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentslist")]
         [ResponseType(typeof(MetaData<List<TempEnrollmentsDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
+        public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2084,7 +2084,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
+        public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2308,7 +2308,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage PreviewPurchases(
             int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice
             , int isTrial, DateTime? settlementDate, DateTime? availableForSaleDate
-            , int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = null)
+            , int pageSize, int pageNum, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2731,7 +2731,7 @@ namespace EM.Services.Controllers
         [Route("transactionAmounts")]
         [ResponseType(typeof(MetaData<List<ESPPTransactionsMoneyAmountDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2761,7 +2761,7 @@ namespace EM.Services.Controllers
         [Route("enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentListDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEnrollmentLists( int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
+        public HttpResponseMessage GetEnrollmentLists(int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -2791,7 +2791,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/canproceedwithpurchase")]
         [ResponseType(typeof(int))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetCanProceedWithPurchase(int offeringPeriodId, int purchasePeriodId )
+        public HttpResponseMessage GetCanProceedWithPurchase(int offeringPeriodId, int purchasePeriodId)
         {
             var canProceedWithPurchase = _esppOfferingPeriodsRepository.GetContinueWithPurchase(purchasePeriodId);
             var dto = new PrimitiveDTO() { Value = canProceedWithPurchase };
@@ -2945,7 +2945,7 @@ namespace EM.Services.Controllers
         [Route("notifications/history/list")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetEsppWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetEsppWorkflowNotificationHistory(int page, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
