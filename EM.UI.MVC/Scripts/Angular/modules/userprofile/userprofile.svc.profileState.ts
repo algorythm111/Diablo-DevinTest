@@ -236,7 +236,7 @@
                     this.companyCity = result.company.companyAddress.city;
                     this.companyState = result.company.companyAddress.state;
                 }
-                this.storage.companyDateFormat = result.company.dateFormat;
+                this.$localStorage.companyDateFormat = result.company.dateFormat;
                 this.hideInteractive = result.company.hideInteractive;
                 this.hideInteractiveV1 = result.company.hideInteractiveV1;
                 this.enableLongShares = result.company.enableLongShares;
