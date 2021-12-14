@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
 
     'use strict';
 
@@ -57,7 +57,8 @@
             '83b': "83b",
             'rsureDate': "RSUREDate",
             'rsureVestWRel': "RSUREVestWRel",
-            'rsureVestWDef': "rsureVestWDef"
+            'rsureVestWDef': "rsureVestWDef",
+            'deuVestNotRel': "DEUVestNotRel"
         }
 
         vm.actionList = [];
@@ -97,7 +98,7 @@
                     { field: 'deuSharesAwarded', displayName: 'DEU SHARES', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
-            } else if (vm.selectedEventType === 'dv') {
+            } else if (vm.selectedEventType === 'dv' || vm.selectedEventType === 'deuVestNotRel') {
                 vm.isUnsuspendedCheckboxDisabled = false;
                 vm.processEventsFilters.vestDateStart = monthAgoDate;
                 vm.processEventsFilters.vestDateEnd = todayDate;
@@ -163,9 +164,9 @@
             return 'formatNumberLocale:' + vm.precision;
         }
         vm.viewRecord = function () {
-// ReSharper disable AssignedValueIsNeverUsed
+            // ReSharper disable AssignedValueIsNeverUsed
             var alert = {};
-// ReSharper restore AssignedValueIsNeverUsed
+            // ReSharper restore AssignedValueIsNeverUsed
             uiAlertsService.clearAlerts();
 
             var activeForm = $scope.RSViewProcessEventForm;
@@ -220,7 +221,7 @@
                         vm.isFilterDisabled = vm.showRecords;
 
                         if (vm.grantService.processAward.isWithoutMarketPrice) {
-                            if (['nv', 'dv', 'crsuPayout'].indexOf(vm.selectedEventType) >= 0) {
+                            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel'].indexOf(vm.selectedEventType) >= 0) {
                                 var col = _.findWhere(vm.gridOptions.columnDefs, { 'field': 'vestDate' });
                                 if (col && col.filters) {
                                     if (col.filters.length === 2 && vm.grantService.processAward.isWithoutMarketPrice) {
@@ -301,7 +302,7 @@
         //filter changed
         vm.onFilterChangedFunc = function () {
             uiAlertsService.clearAlerts();
-            if (['nv', 'dv', 'crsuPayout'].indexOf(vm.selectedEventType) >= 0) {
+            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel'].indexOf(vm.selectedEventType) >= 0) {
                 var col = _.findWhere(vm.gridOptions.columnDefs, { 'field': 'vestDate' });
                 if (col) {
 
