@@ -6210,6 +6210,8 @@ namespace EM.Entities.Repositories
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
                 //award.EquityHolder.TaxID = taxid;
 
+                award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
+
                 if (award is ISupportsDEU)
                 {
                     ((ISupportsDEU)award).DividendEquivalentType =
@@ -6234,6 +6236,7 @@ namespace EM.Entities.Repositories
                 var perfAward = award as IPerformanceRestrictedAward;
                 if (perfAward != null)
                 {
+                   // perfAward.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     perfAward.MinimumPerformanceFactorForCreationOfPerformanceSchedule = entity.MinPerfFactor;
                     perfAward.MaximumPerformanceFactorForCreationOfPerformanceSchedule = entity.MaxPerfFactor;
                     if (new[] { AwardType.CPSUM, AwardType.PSSM, AwardType.PSUM }.Contains(award.AwardType))
@@ -6282,10 +6285,11 @@ namespace EM.Entities.Repositories
                             awardTranslator.TranslateDividendEquivalentType(entity.DEUCode ?? "N");
                         supportsDeu.TargetDEUSharesGranted = entity.DEUsGranted ?? 0;
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
-                        supportsDeu.DEUSharesCancelledDueToPerformance = entity.DEUsCancelled ?? 0;
+                        supportsDeu.DEUSharesCancelledDueToPerformance = (entity.DEUsCancelled ?? 0)  
+                             + perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
-                        supportsDeu.ActualDEUSharesEarned = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0);
+                        supportsDeu.ActualDEUSharesEarned = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
                     }
                 }
 
@@ -7054,8 +7058,9 @@ namespace EM.Entities.Repositories
                 var sampleEntity = entities.First(x => x.CycleId == id);
 
                 var sampleEntitySharesData =
-                    entities.Where(a => a.CycleId == id && a.ProcessedDate != null).Select(a => new
+                    entities.Where(a => a.CycleId == id).Select(a => new
                     {
+                        a.ProcessedDate,
                         a.TargetShares,
                         a.CancelledShares,
                         ManualCancelledShares = a.TargetShares - a.EventTargetShares,
@@ -7067,76 +7072,108 @@ namespace EM.Entities.Repositories
                         a.EventTargetShares
                     }).ToList();
 
+                int manualCancelledShares = 0;
+                var targetSharesRemaining = 0;
+                int manualCancelledDEUs = 0;
+                var targetDEUsRemaining = 0;
+
+                if (awardType == AwardType.PNQ)
+                {
+                    var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
+                                              where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
+                                              group cancel by cancel.GRANTID
+                        into grp
+                                              select new
+                                              {
+                                                  CancelledShares = grp.Sum(a => a.SHARESTRANSACTED ?? 0)
+                                              }).FirstOrDefault();
+
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int)sumCancelledShares.CancelledShares;
+
+                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                        a.GRANTID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                }
+                else
+                {
+                    /*
+                     * SumCancelledDEUs and sumCancelledShares gets the cancellations from the cancellation tables
+                     * which are missing from the Banking table.  The Banking table only contain the cancellations
+                     * that occurred during the performance event processing.
+                     */ 
+
+                    var sumCancelledDEUs = context.EMS_DEU_CANCELLATIONS.Join(context.EMS_RS_AWARD_CANCELLATIONS,
+                            deu1 => deu1.RSCANCELLATIONID, rs => rs.RSCANCELLATIONID, (deu1, rs) => new { deu1, rs })
+                        .Where(t => t.rs.RSAWARDID == awardId && t.rs.CANCELLATIONCOMMENT == "Manual Cancellation"
+                                                              && (t.rs.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null))
+                                                              .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum();
+
+                    manualCancelledDEUs = sumCancelledDEUs == null ? 0 : (int)sumCancelledDEUs;
+
+                    var targetDEUsRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETDEUSFORMETRIC);
+                    targetDEUsRemaining = targetDEUsRemainingSum == null ? 0 : (int)targetDEUsRemainingSum;
+
+                    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
+                                              where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
+                                              && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
+                                              group cancel by cancel.RSAWARDID into grp
+                                              select new
+                                              {
+                                                  CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
+                                              }).FirstOrDefault();
+
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int)sumCancelledShares.CancelledShares;
+
+                    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
+                        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
+                    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
+                }
+
+                var targetSharesCycle = sampleEntitySharesData.Sum(a => a.TargetShares);
+                var manualCancelledCycle = manualCancelledShares > targetSharesRemaining
+                    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0)
+                        ? targetSharesCycle
+                        : manualCancelledShares - targetSharesRemaining)
+                    : 0;
+                var targetDEUsCycle = sampleEntitySharesData.Sum(a => a.DEUTargetShares);
+                var manualCancelledDEUsCycle = manualCancelledDEUs > targetDEUsRemaining
+                    ? ((targetDEUsCycle < manualCancelledDEUs && targetDEUsRemaining <= 0)
+                        ? targetDEUsCycle
+                        : manualCancelledDEUs - targetDEUsRemaining)
+                    : 0;
+
                 var sampleEntitySharesDataAll =
                     entities.Where(a => a.CycleId == id).Select(a => new
                     {
                         a.TargetShares,
                         a.CancelledShares,
-                        ManualCancelledShares = a.TargetShares - a.EventTargetShares,
+                        ManualCancelledShares = a.ProcessedDate!=null 
+                                                    ?a.TargetShares - a.EventTargetShares:
+                                                    manualCancelledCycle,
                         a.IncShares,
                         a.DEUTargetShares,
-                        DEUManualCancelledShares = a.DEUTargetShares - a.EventDeuShares,
+                        DEUManualCancelledShares = a.ProcessedDate != null ? a.DEUTargetShares - a.EventDeuShares : manualCancelledDEUsCycle,
                         a.DEUCancelled,
                         a.DEUIncremental,
-                        a.EventTargetShares,
-                        a.EventDeuShares
+                        EventTargetShares = a.ProcessedDate != null? a.EventTargetShares : 0,
+                        EventDeuShares = a.ProcessedDate != null ? a.EventDeuShares : 0
                     }).ToList();
 
-                //int manualCancelledShares = 0;
-                //var targetSharesRemaining = 0;
-
-                //if (awardType == AwardType.PNQ)
-                //{
-                //    var sumCancelledShares = (from cancel in context.EMS_OPTION_CANCELLATIONS
-                //                              where cancel.GRANTID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                //        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
-                //                              group cancel by cancel.GRANTID
-                //        into grp
-                //        select new
-                //        {
-                //            CancelledShares = grp.Sum(a => a.SHARESTRANSACTED ?? 0)
-                //        }).FirstOrDefault();
-
-                //    manualCancelledShares = sumCancelledShares?.CancelledShares == null
-                //        ? 0
-                //        : (int)sumCancelledShares.CancelledShares;
-
-                //    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
-                //        a.GRANTID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
-                //    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
-                //} 
-                //else
-                //{
-                //    var sumCancelledShares = (from cancel in context.EMS_RS_AWARD_CANCELLATIONS
-                //        where cancel.RSAWARDID == awardId && cancel.CANCELLATIONCOMMENT == "Manual Cancellation"
-                //        && (cancel.SYSENTRYDATE <= sampleEntity.ProcessedDate || sampleEntity.ProcessedDate == null)
-                //        group cancel by cancel.RSAWARDID into grp
-                //        select new
-                //        {
-                //            CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
-                //        }).FirstOrDefault();
-
-                //    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int) sumCancelledShares.CancelledShares;
-
-                //    var targetSharesRemainingSum = context.EMS_RS_AWARD_BANKING.Where(a =>
-                //        a.RSAWARDID == awardId && a.CYCLEENDDATE > sampleEntity.CYCLEENDDATE).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC);
-                //    targetSharesRemaining = targetSharesRemainingSum == null ? 0 : (int)targetSharesRemainingSum;
-                //}
-
-                var targetSharesCycle = sampleEntitySharesData.Sum(a => a.EventTargetShares);
 
                 var perfSeg = new PerformanceCycleSegment();
                 perfSeg.Id = sampleEntity.Id.ToInt();
-                perfSeg.BankedSharesForCycle = sampleEntitySharesData.Any()
-                    ? targetSharesCycle
-                     //- (manualCancelledShares > targetSharesRemaining
-                     //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0) 
+                perfSeg.BankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any()
+                    ? sampleEntitySharesData.Sum(a => a.EventTargetShares)
+                    //- (manualCancelledShares > targetSharesRemaining
+                     //    ? ((targetSharesCycle < manualCancelledShares && targetSharesRemaining <= 0)
                      //        ? targetSharesCycle
                      //        : manualCancelledShares - targetSharesRemaining)
                      //    : 0)
                      - sampleEntitySharesData.Sum(a => a.CancelledShares) + sampleEntitySharesData.Sum(a => a.IncShares)
                     : 0;
-                perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Any()
+                perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any()
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
                       sampleEntitySharesData.Sum(a => a.DEUCancelled) +
                       sampleEntitySharesData.Sum(a => a.DEUIncremental)
@@ -7146,13 +7183,13 @@ namespace EM.Entities.Repositories
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
                 perfSeg.PercentSharesGranted = sampleEntity.PercentGranted;
                 perfSeg.CycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.TargetShares);
-                perfSeg.ManualCancelledShares = sampleEntitySharesData.Sum(x => x.ManualCancelledShares);
-                perfSeg.AdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.EventTargetShares);
+                perfSeg.ManualCancelledShares = sampleEntitySharesDataAll.Sum(x => x.ManualCancelledShares);
+                perfSeg.AdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.TargetShares) - sampleEntitySharesDataAll.Sum(x => x.ManualCancelledShares);
                 perfSeg.CycleSharesCancelled = sampleEntitySharesData.Sum(x => x.CancelledShares);
                 perfSeg.CycleIncrementalShares = sampleEntitySharesData.Sum(x => x.IncShares);
                 perfSeg.DEUCycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.DEUTargetShares);
-                perfSeg.DEUManualCancelledShares = sampleEntitySharesData.Sum(x => x.DEUManualCancelledShares);
-                perfSeg.DEUAdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.EventDeuShares);
+                perfSeg.DEUManualCancelledShares = sampleEntitySharesDataAll.Sum(x => x.DEUManualCancelledShares);
+                perfSeg.DEUAdjustedTargetShares = sampleEntitySharesDataAll.Sum(x => x.DEUTargetShares) - sampleEntitySharesDataAll.Sum(x => x.DEUManualCancelledShares);
                 perfSeg.DEUCycleSharesCancelled = sampleEntitySharesData.Sum(x => x.DEUCancelled);
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
                 perfSeg.Time = sampleEntity.TimeUnitCount;
@@ -7169,13 +7206,13 @@ namespace EM.Entities.Repositories
                     metricSeg.MinimumPerformanceFactor = entity.MinPerf;
                     metricSeg.MaximumPerformanceFactor = entity.MaxPerf;
                     metricSeg.MetricTargetShares = entity.TargetShares;
-                    metricSeg.MetricManualCancelledShares = entity.TargetShares - entity.EventTargetShares;
-                    metricSeg.MetricAdjustedTargetShares = entity.EventTargetShares;
+                    metricSeg.MetricManualCancelledShares = entity.TargetShares - entity.EventTargetShares + manualCancelledCycle; 
+                    metricSeg.MetricAdjustedTargetShares = entity.ProcessedDate!=null?entity.EventTargetShares : entity.TargetShares-manualCancelledCycle;
                     metricSeg.MetricCancelledShares = entity.CancelledShares;
                     metricSeg.MetricIncrementalShares = entity.IncShares;
                     metricSeg.DEUMetricTargetShares = entity.DEUTargetShares;
-                    metricSeg.DEUMetricManualCancelledShares = entity.DEUTargetShares - entity.EventDeuShares;
-                    metricSeg.DEUMetricAdjustedTargetShares = entity.EventDeuShares;
+                    metricSeg.DEUMetricManualCancelledShares = entity.DEUTargetShares - entity.EventDeuShares + manualCancelledDEUsCycle; 
+                    metricSeg.DEUMetricAdjustedTargetShares = entity.ProcessedDate != null ? entity.EventDeuShares : entity.DEUTargetShares - manualCancelledDEUsCycle; 
                     metricSeg.DEUMetricCancelledShares = entity.DEUCancelled;
                     metricSeg.DEUMetricIncrementalShares = entity.DEUIncremental;
                     metricSeg.ActualPerformanceFactor = entity.ActualPerfFactor;
