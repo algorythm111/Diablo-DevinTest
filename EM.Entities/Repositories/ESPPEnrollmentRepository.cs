@@ -71,34 +71,32 @@ namespace EM.Entities.Repositories
             var query = context.ESPP_EMPLOYEE_ENROLLMENTS
                 .Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
                 .LeftJoin(context.ESPP_PAYROLL_ELECTION_HISTORY, en => en.ENROLLMENTID, ele => ele.ENROLLMENTID, (en, ele) => new { en, ele })
-                .LeftJoin(context.ESPP_ENROLLMENT_PERIODS, x => x.ele.ENROLLMENTPERIODID ?? 0, ep => ep.ENROLLMENTPERIODID, (x, ep) => new { x.en, x.ele, ep })
-                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.ep.PURCHASEPERIODID ?? 0, enrollpp => enrollpp.PURCHASEPERIODID, (x, enrollpp) => new { x.en, x.ele, x.ep, enrollpp })
-                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.en.PURCHASEPERIODID ?? 0, pp => pp.PURCHASEPERIODID, (x, pp) => new { x.en, x.ele, x.ep, x.enrollpp, pp })
-                .LeftJoin(context.ESPP_OFFERING_PERIODS, x => x.en.ROLLFWDTOOP, rop => rop.OFFERINGPERIODID, (x, rop) => new { x.en, x.ele, x.ep, x.enrollpp, x.pp, rop })
-                .LeftJoin(context.ESPP_PAYROLL_ELECTIONS, x => x.en.ENROLLMENTID, pe => pe.ENROLLMENTID, (x, pe) => new { x.en, x.ele, x.ep, x.enrollpp, x.pp, x.rop, pe })
-                .Where(x => x.ep.COMPANYID == companyId)
+                .LeftJoin(context.ESPP_ENROLLMENT_PERIODS, x => x.ele.ENROLLMENTPERIODID.Value, ep => ep.ENROLLMENTPERIODID, (x, ep) => new { x.en, x.ele, ep })
+                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.ep.PURCHASEPERIODID ?? x.en.PURCHASEPERIODID, pp => pp.PURCHASEPERIODID, (x, pp) => new { x.en, x.ele, x.ep, pp })
+                .LeftJoin(context.ESPP_OFFERING_PERIODS, x => x.en.ROLLFWDTOOP, rop => rop.OFFERINGPERIODID, (x, rop) => new { x.en, x.ele, x.ep, x.pp, rop })
+                .LeftJoin(context.ESPP_PAYROLL_ELECTIONS, x => x.ele == null ? x.en.ENROLLMENTID : (decimal?)null, pe => pe.ENROLLMENTID, (x, pe) => new { x.en, x.ele, x.ep, x.pp, x.rop, pe })
                 .AsExpandable()
                 .Select(x => new ESPPEnrollmentList()
                 {
-                    ElectionDate = (DateTime)DbFunctions.TruncateTime(x.pe.ASOFDATE),
+                    ElectionDate = (DateTime)DbFunctions.TruncateTime((DateTime?)x.ele.ASOFDATE ?? x.pe.ASOFDATE),
                     EnrollmentId = (int)x.en.ENROLLMENTID,
                     EnrollmentStatus = enrollmentStatusQuery.Invoke(x.ele, x.en.ESPP_OFFERING_PERIOD, x.en, x.rop),
                     EnrollmentType = enrollmentTypeQuery.Invoke(x.ele),
                     Equityholdercode = x.en.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    LastModDateTime = x.ele.LASTMODDATETIME,
+                    LastModDateTime = x.ele.LASTMODDATETIME ?? x.pe.LASTMODDATETIME,
                     Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.en.EQUITYHOLDERID, "H", null, null),
                     OfferingPeriodID = (int)x.en.OFFERINGPERIODID,
                     OpBeginDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE),
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
-                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR, x.ele.ELECTIONAMT.Value),
+                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value),
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
-                    PpBeginDate = DbFunctions.TruncateTime(x.enrollpp.PERIODBEGINDATE ?? x.pp.PERIODBEGINDATE),
-                    PpEndDate = DbFunctions.TruncateTime(x.enrollpp.PERIODENDDATE ?? x.pp.PERIODENDDATE),
-                    PpName = F_TO_CHAR.Invoke(x.enrollpp.PURCHASEPERIODNUM ?? x.pp.PURCHASEPERIODNUM.Value, null),
-                    TerminationDate = terminationDateQuery.Invoke(x.en.EMS_EQUITYHOLDER, x.pe.ASOFDATE),
+                    PpBeginDate = DbFunctions.TruncateTime(x.pp.PERIODBEGINDATE),
+                    PpEndDate = DbFunctions.TruncateTime(x.pp.PERIODENDDATE),
+                    PpName = F_TO_CHAR.Invoke(x.pp.PURCHASEPERIODNUM.Value, null),
+                    TerminationDate = terminationDateQuery.Invoke(x.en.EMS_EQUITYHOLDER, (DateTime?)x.ele.ASOFDATE ?? x.pe.ASOFDATE),
                 });
 
             return query;
