@@ -3,10 +3,10 @@ using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Extensions;
-using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -25,13 +25,16 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEnrollmentRepository>();
         private readonly IOracleFunctions oracleFunctions;
+        private readonly IEquityHolderQueryFactory equityHolderQueryFactory;
 
         public ESPPEnrollmentRepository(
             IOracleContext databaseContext,
-            IOracleFunctions oracleFunctions)
+            IOracleFunctions oracleFunctions,
+            IEquityHolderQueryFactory equityHolderQueryFactory)
             : base(databaseContext)
         {
             this.oracleFunctions = oracleFunctions;
+            this.equityHolderQueryFactory = equityHolderQueryFactory;
         }
 
         [Transaction]
@@ -43,62 +46,72 @@ namespace EM.Entities.Repositories
             string sortColumn = null,
             bool sortDescending = false)
         {
+            var payrollLocationKeyId = GetConnectorKeyId("PAYROLL LOCATION");
+            var payrollSiteKeyId = GetConnectorKeyId("PAYROLL SITE ID");
+
             // build queries
-            var query = GetESPPEnrollmentListQuery(companyId);
+            var query = GetESPPEnrollmentListQuery(companyId, payrollLocationKeyId, payrollSiteKeyId);
             var filterQuery = GetESPPEnrollmentListFilterQuery(query, filters);
             var orderedQuery = GetESPPEnrollmentListSortQuery(filterQuery, sortColumn, sortDescending);
+            var pageQuery = orderedQuery.Skip(pageSize * (page - 1)).Take(pageSize);
 
             // execute database requests
             var total = filterQuery.Count();
-            var list = orderedQuery.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            var list = pageQuery.ToList();
 
             return Tuple.Create(total, list);
         }
 
         [Trace]
-        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId)
+        private decimal GetConnectorKeyId(string keyName)
+        {
+            return context.EMS_CONNECTOR_KEYS
+                .FirstOrDefault(x => x.EMS_CONNECTOR_KEYNAME.KEYNAME == keyName)
+                .CONNECTORKEYID;
+        }
+
+        [Trace]
+        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal payrollLocationKeyId, decimal payrollSiteKeyId)
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
-            var F_CONCAT = oracleFunctions.F_CONCAT;
 
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
+            var nameQuery = equityHolderQueryFactory.DisplayNameSelector();
             var payrollAmountQuery = GetPayrollAmountQuery();
-            var payrollLocationQuery = GetConnectorEquityHolderPropQuery("PAYROLL LOCATION");
-            var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery("PAYROLL SITE ID");
+            var payrollLocationQuery = GetConnectorEquityHolderPropQuery(payrollLocationKeyId);
+            var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery(payrollSiteKeyId);
             var terminationDateQuery = GetTerminationDateQuery();
 
             var query = context.ESPP_EMPLOYEE_ENROLLMENTS
                 .Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
                 .LeftJoin(context.ESPP_PAYROLL_ELECTION_HISTORY, en => en.ENROLLMENTID, ele => ele.ENROLLMENTID, (en, ele) => new { en, ele })
-                .LeftJoin(context.ESPP_ENROLLMENT_PERIODS, x => x.ele.ENROLLMENTPERIODID ?? 0, ep => ep.ENROLLMENTPERIODID, (x, ep) => new { x.en, x.ele, ep })
-                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.ep.PURCHASEPERIODID ?? 0, enrollpp => enrollpp.PURCHASEPERIODID, (x, enrollpp) => new { x.en, x.ele, x.ep, enrollpp })
-                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.en.PURCHASEPERIODID ?? 0, pp => pp.PURCHASEPERIODID, (x, pp) => new { x.en, x.ele, x.ep, x.enrollpp, pp })
-                .LeftJoin(context.ESPP_OFFERING_PERIODS, x => x.en.ROLLFWDTOOP, rop => rop.OFFERINGPERIODID, (x, rop) => new { x.en, x.ele, x.ep, x.enrollpp, x.pp, rop })
-                .LeftJoin(context.ESPP_PAYROLL_ELECTIONS, x => x.en.ENROLLMENTID, pe => pe.ENROLLMENTID, (x, pe) => new { x.en, x.ele, x.ep, x.enrollpp, x.pp, x.rop, pe })
-                .Where(x => x.ep.COMPANYID == companyId)
+                .LeftJoin(context.ESPP_ENROLLMENT_PERIODS, x => x.ele.ENROLLMENTPERIODID.Value, ep => ep.ENROLLMENTPERIODID, (x, ep) => new { x.en, x.ele, ep })
+                .LeftJoin(context.ESPP_PURCHASE_PERIODS, x => x.ep.PURCHASEPERIODID ?? x.en.PURCHASEPERIODID, pp => pp.PURCHASEPERIODID, (x, pp) => new { x.en, x.ele, x.ep, pp })
+                .LeftJoin(context.ESPP_OFFERING_PERIODS, x => x.en.ROLLFWDTOOP, rop => rop.OFFERINGPERIODID, (x, rop) => new { x.en, x.ele, x.ep, x.pp, rop })
+                .LeftJoin(context.ESPP_PAYROLL_ELECTIONS, x => x.ele == null ? x.en.ENROLLMENTID : (decimal?)null, pe => pe.ENROLLMENTID, (x, pe) => new { x.en, x.ele, x.ep, x.pp, x.rop, pe })
                 .AsExpandable()
                 .Select(x => new ESPPEnrollmentList()
                 {
-                    ElectionDate = (DateTime)DbFunctions.TruncateTime(x.pe.ASOFDATE),
+                    ElectionDate = (DateTime)DbFunctions.TruncateTime((DateTime?)x.ele.ASOFDATE ?? x.pe.ASOFDATE),
                     EnrollmentId = (int)x.en.ENROLLMENTID,
                     EnrollmentStatus = enrollmentStatusQuery.Invoke(x.ele, x.en.ESPP_OFFERING_PERIOD, x.en, x.rop),
                     EnrollmentType = enrollmentTypeQuery.Invoke(x.ele),
                     Equityholdercode = x.en.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    LastModDateTime = x.ele.LASTMODDATETIME,
-                    Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.en.EQUITYHOLDERID, "H", null, null),
+                    LastModDateTime = x.ele.LASTMODDATETIME ?? x.pe.LASTMODDATETIME,
+                    Name = nameQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     OfferingPeriodID = (int)x.en.OFFERINGPERIODID,
                     OpBeginDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE),
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
-                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR, x.ele.ELECTIONAMT.Value),
+                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value),
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
-                    PpBeginDate = DbFunctions.TruncateTime(x.enrollpp.PERIODBEGINDATE ?? x.pp.PERIODBEGINDATE),
-                    PpEndDate = DbFunctions.TruncateTime(x.enrollpp.PERIODENDDATE ?? x.pp.PERIODENDDATE),
-                    PpName = F_TO_CHAR.Invoke(x.enrollpp.PURCHASEPERIODNUM ?? x.pp.PURCHASEPERIODNUM.Value, null),
-                    TerminationDate = terminationDateQuery.Invoke(x.en.EMS_EQUITYHOLDER, x.pe.ASOFDATE),
+                    PpBeginDate = DbFunctions.TruncateTime(x.pp.PERIODBEGINDATE),
+                    PpEndDate = DbFunctions.TruncateTime(x.pp.PERIODENDDATE),
+                    PpName = F_TO_CHAR.Invoke(x.pp.PURCHASEPERIODNUM.Value, null),
+                    TerminationDate = terminationDateQuery.Invoke(x.en.EMS_EQUITYHOLDER, (DateTime?)x.ele.ASOFDATE ?? x.pe.ASOFDATE),
                 });
 
             return query;
@@ -137,10 +150,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, string>> GetConnectorEquityHolderPropQuery(string keyname)
+        private Expression<Func<EMS_EQUITYHOLDER, string>> GetConnectorEquityHolderPropQuery(decimal connectorKeyId)
         {
             return e => context.EMS_CONNECTOR_EQHOLDER_PROP.FirstOrDefault(
-                x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.EMS_CONNECTOR_KEY.EMS_CONNECTOR_KEYNAME.KEYNAME == keyname).VALUE;
+                x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.CONNECTORKEYID == connectorKeyId).VALUE;
         }
 
         [Trace]
