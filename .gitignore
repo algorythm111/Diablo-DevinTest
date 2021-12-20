@@ -357,7 +357,6 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
-/EM.UI.MVC/Scripts/Angular/modules/header/nav.help.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
