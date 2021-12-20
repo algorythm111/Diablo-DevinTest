@@ -43,20 +43,32 @@ namespace EM.Entities.Repositories
             string sortColumn = null,
             bool sortDescending = false)
         {
+            var payrollLocationKeyId = GetConnectorKeyId("PAYROLL LOCATION");
+            var payrollSiteKeyId = GetConnectorKeyId("PAYROLL SITE ID");
+
             // build queries
-            var query = GetESPPEnrollmentListQuery(companyId);
+            var query = GetESPPEnrollmentListQuery(companyId, payrollLocationKeyId, payrollSiteKeyId);
             var filterQuery = GetESPPEnrollmentListFilterQuery(query, filters);
             var orderedQuery = GetESPPEnrollmentListSortQuery(filterQuery, sortColumn, sortDescending);
+            var pageQuery = orderedQuery.Skip(pageSize * (page - 1)).Take(pageSize);
 
             // execute database requests
             var total = filterQuery.Count();
-            var list = orderedQuery.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            var list = pageQuery.ToList();
 
             return Tuple.Create(total, list);
         }
 
         [Trace]
-        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId)
+        private decimal GetConnectorKeyId(string keyName)
+        {
+            return context.EMS_CONNECTOR_KEYS
+                .FirstOrDefault(x => x.EMS_CONNECTOR_KEYNAME.KEYNAME == keyName)
+                .CONNECTORKEYID;
+        }
+
+        [Trace]
+        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal payrollLocationKeyId, decimal payrollSiteKeyId)
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
             var F_CONCAT = oracleFunctions.F_CONCAT;
@@ -64,8 +76,8 @@ namespace EM.Entities.Repositories
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
             var payrollAmountQuery = GetPayrollAmountQuery();
-            var payrollLocationQuery = GetConnectorEquityHolderPropQuery("PAYROLL LOCATION");
-            var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery("PAYROLL SITE ID");
+            var payrollLocationQuery = GetConnectorEquityHolderPropQuery(payrollLocationKeyId);
+            var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery(payrollSiteKeyId);
             var terminationDateQuery = GetTerminationDateQuery();
 
             var query = context.ESPP_EMPLOYEE_ENROLLMENTS
@@ -135,10 +147,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, string>> GetConnectorEquityHolderPropQuery(string keyname)
+        private Expression<Func<EMS_EQUITYHOLDER, string>> GetConnectorEquityHolderPropQuery(decimal connectorKeyId)
         {
             return e => context.EMS_CONNECTOR_EQHOLDER_PROP.FirstOrDefault(
-                x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.EMS_CONNECTOR_KEY.EMS_CONNECTOR_KEYNAME.KEYNAME == keyname).VALUE;
+                x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.CONNECTORKEYID == connectorKeyId).VALUE;
         }
 
         [Trace]
