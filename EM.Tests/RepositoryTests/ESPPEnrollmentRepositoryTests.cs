@@ -26,8 +26,8 @@ namespace EM.Tests.RepositoryTests
         {
             const int companyid = 139980; // 139980 - "YOUR COMPANY"
             var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, null);
-            Assert.True(enrollments.Item2.Count > 1);
-            Assert.True(enrollments.Item1 > 1);
+            Assert.Equal(6, enrollments.Item2.Count);
+            Assert.Equal(6, enrollments.Item1);
         }
 
         [Fact]
