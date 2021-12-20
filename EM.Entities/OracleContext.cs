@@ -417,6 +417,7 @@ namespace EM.Entities
         public DbSet<EMS_CONNECTOR_KEY> EMS_CONNECTOR_KEYS { get; set; }
         public DbSet<EMS_CONNECTOR_AWARD_PROP> EMS_CONNECTOR_AWARD_PROPS { get; set; }
         public DbSet<EMS_CONNECTOR_GRANT_PROP> EMS_CONNECTOR_GRANT_PROPS { get; set; }
+        public DbSet<EMS_CONNECTOR_EQHOLDER_PROP> EMS_CONNECTOR_EQHOLDER_PROP { get; set; }
         public DbSet<EMS_AWARD_LABEL> EMS_AWARD_LABELS { get; set; }
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
@@ -1084,6 +1085,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_KEY_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_AWARD_PROP_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_GRANT_PROP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_EQHOLDER_PROP_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_CONTROL_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_TABLE_Configuration());
             #endregion
