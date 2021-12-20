@@ -74,7 +74,6 @@ namespace EM.Entities.Repositories
         private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal payrollLocationKeyId, decimal payrollSiteKeyId)
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
-            var F_CONCAT = oracleFunctions.F_CONCAT;
 
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
