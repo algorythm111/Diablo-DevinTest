@@ -3,10 +3,10 @@ using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Extensions;
-using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -25,13 +25,16 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEnrollmentRepository>();
         private readonly IOracleFunctions oracleFunctions;
+        private readonly IEquityHolderQueryFactory equityHolderQueryFactory;
 
         public ESPPEnrollmentRepository(
             IOracleContext databaseContext,
-            IOracleFunctions oracleFunctions)
+            IOracleFunctions oracleFunctions,
+            IEquityHolderQueryFactory equityHolderQueryFactory)
             : base(databaseContext)
         {
             this.oracleFunctions = oracleFunctions;
+            this.equityHolderQueryFactory = equityHolderQueryFactory;
         }
 
         [Transaction]
@@ -75,6 +78,7 @@ namespace EM.Entities.Repositories
 
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
+            var nameQuery = equityHolderQueryFactory.DisplayNameSelector();
             var payrollAmountQuery = GetPayrollAmountQuery();
             var payrollLocationQuery = GetConnectorEquityHolderPropQuery(payrollLocationKeyId);
             var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery(payrollSiteKeyId);
@@ -96,7 +100,7 @@ namespace EM.Entities.Repositories
                     EnrollmentType = enrollmentTypeQuery.Invoke(x.ele),
                     Equityholdercode = x.en.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     LastModDateTime = x.ele.LASTMODDATETIME ?? x.pe.LASTMODDATETIME,
-                    Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.en.EQUITYHOLDERID, "H", null, null),
+                    Name = nameQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     OfferingPeriodID = (int)x.en.OFFERINGPERIODID,
                     OpBeginDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE),
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
