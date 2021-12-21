@@ -63,15 +63,15 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private decimal GetConnectorKeyId(string keyName)
+        private decimal? GetConnectorKeyId(string keyName)
         {
             return context.EMS_CONNECTOR_KEYS
                 .FirstOrDefault(x => x.EMS_CONNECTOR_KEYNAME.KEYNAME == keyName)
-                .CONNECTORKEYID;
+                ?.CONNECTORKEYID;
         }
 
         [Trace]
-        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal payrollLocationKeyId, decimal payrollSiteKeyId)
+        private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal? payrollLocationKeyId, decimal? payrollSiteKeyId)
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
 
@@ -154,6 +154,14 @@ namespace EM.Entities.Repositories
         {
             return e => context.EMS_CONNECTOR_EQHOLDER_PROP.FirstOrDefault(
                 x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.CONNECTORKEYID == connectorKeyId).VALUE;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_EQUITYHOLDER, string>> GetConnectorEquityHolderPropQuery(decimal? connectorKeyId)
+        {
+            return connectorKeyId.HasValue
+                ? GetConnectorEquityHolderPropQuery(connectorKeyId.Value)
+                : x => null;
         }
 
         [Trace]
