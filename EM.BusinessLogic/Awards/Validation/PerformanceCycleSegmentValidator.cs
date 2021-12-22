@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x).Must(Totals100).WithMessage("Metric cycle segment percentages must tally to 100");
             RuleFor(x => x.CycleNumber).GreaterThan(0);
-            RuleFor(x => x.Time).GreaterThan(0);
+            RuleFor(x => x.Time).GreaterThanOrEqualTo(0);
             RuleFor(x => x.Unit).NotEmpty();
             RuleForEach(x => x.PerformanceMetricSegments).SetValidator(new PerformanceMetricSegmentValidator());
         }
