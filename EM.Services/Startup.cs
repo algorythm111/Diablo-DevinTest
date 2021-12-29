@@ -299,6 +299,7 @@ namespace EM.Services
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<IBrokerRepository, BrokerRepository>();
             collection.AddScoped<IConnectorRepository, ConnectorRepository>();
+            collection.AddScoped<IConnectorValidationRepository, ConnectorValidationRepository>();
             collection.AddScoped<ITaxRepository, TaxRepository>();
             collection.AddScoped<IEquityHolderRepository, EquityHolderRepository>();
             collection.AddScoped<IPlanRepository, PlanRepository>();

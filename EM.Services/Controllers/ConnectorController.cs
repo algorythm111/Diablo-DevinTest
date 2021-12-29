@@ -1,24 +1,25 @@
-﻿using System;
+﻿using AutoMapper;
+using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.DTO;
+using EM.DTO.Common;
+using EM.DTO.Connectors;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using AutoMapper;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO;
-using EM.Services.Attributes;
-using EM.Services.Helpers;
-using EM.BusinessLogic.Connectors;
-using EM.BusinessLogic.Connectors.Enums;
-using EM.DTO.Connectors;
-using EM.Entities.Helpers;
-using System.Threading.Tasks;
-using EM.DTO.Common;
-using EM.Entities.Results;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -30,14 +31,17 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ConnectorController>();
         private readonly IConnectorRepository _connectorRepository;
+        private readonly IConnectorValidationRepository _connectorValidationRepository;
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="connectorRepository"></param>
-        public ConnectorController(IConnectorRepository connectorRepository)
+        /// <param name="connectorValidationRepository"></param>
+        public ConnectorController(IConnectorRepository connectorRepository, IConnectorValidationRepository connectorValidationRepository)
         {
             _connectorRepository = connectorRepository;
+            _connectorValidationRepository = connectorValidationRepository;
         }
 
         /// <summary>
@@ -84,7 +88,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateCompanyProfileForConnector(int connectorCompanyId, ConnectorCompanyBrokerProfileDTO profile)
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
-            var result = _connectorRepository.UpdateConnectorCompanyProfile(SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Broker, bo);
+            var result = bo.Save(_connectorRepository, _connectorValidationRepository, SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Broker);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -111,7 +115,7 @@ namespace EM.Services.Controllers
             var jobs = _connectorRepository.GetTransferJobs(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI, pageSize, page);
             var count = _connectorRepository.GetTransferJobCount(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI);
             var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
-            return Request.CreateResponseMessage(dtos,count);
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         /// <summary>
@@ -215,7 +219,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
         [Route("{connectorId:int}/import/filetypes")]
-        [ResponseType(typeof(MetaData<Dictionary<int,string>>))]
+        [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetImportFileTypes(int connectorId)
         {
@@ -235,7 +239,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> ImportFile(int connectorId, int fileTypeId)
-        {            
+        {
             var file = await Request.Content.ReadAsByteArrayAsync();
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, fileTypeId, file);
@@ -551,7 +555,7 @@ namespace EM.Services.Controllers
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-                } 
+                }
             }
             catch (Exception ex)
             {
@@ -650,7 +654,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateCompanyProfileForIssuer(int connectorCompanyId, ConnectorCompanyIssuerProfileDTO profile)
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
-            var result = _connectorRepository.UpdateConnectorCompanyProfile(SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Issuer, bo);
+            var result = bo.Save(_connectorRepository, _connectorValidationRepository, SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Issuer);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
