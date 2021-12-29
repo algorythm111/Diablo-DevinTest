@@ -13,7 +13,8 @@ namespace EM.Entities.Repositories.Validation
 
         public bool IsUniqueFileNameCompanyIdentifier(string fileNameCompanyIdentifier)
         {
-            return !context.EMS_CONNECTOR_COMPANY.Any(x => x.FILENAMECOMPANYIDENTIFIER == fileNameCompanyIdentifier);
+            return !context.EMS_CONNECTOR_COMPANY
+                .Any(x => x.FILENAMECOMPANYIDENTIFIER.ToUpper() == fileNameCompanyIdentifier.ToUpper());
         }
     }
 }
