@@ -6053,7 +6053,7 @@ namespace EM.Entities.Repositories
                 SharesReleased = (decimal?)OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate),
                 //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
                 SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                DeferredShares = (decimal?)x.EMS_RSU_DEFERRAL.Sum(y => y.SHARESDEFERRED + y.DESHARESDEFERRED),
+                DeferredShares = (decimal?)x.EMS_RSU_DEFERRAL.Sum(y => y.SHARESDEFERRED),
                 TermDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID.Value, asOfDate),
                 MinimumSegmentMetricId = x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Min(y => y.SEGMENTMETRICID) : 0,
                 PerfSchedule =
