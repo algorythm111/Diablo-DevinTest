@@ -3,7 +3,7 @@
         angular.module('admin.grants').service('grantGateway', svcFn);
 
         svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
-        function svcFn($resource, gatewaySvc, $q) {
+        function svcFn($resource, gatewaySvc: GatewayService, $q: IQService) {
             var vm = this;
 
 
@@ -499,6 +499,11 @@
                 return activatePromise.update().$promise;
             }
 
+            vm.activateRsAwards = function (grantIds: number[]) {
+                var activatePromise = gatewaySvc.createResourceWithParams('/em/api/award/rs/activate', null, true);
+                return activatePromise.update(grantIds).$promise;
+            }
+
             vm.activateOption = function(grantId) {
                 var activatePromise = gatewaySvc.createResourceWithParams('/em/api/award/options/:id/activate', { id: grantId });
                 return activatePromise.update().$promise;
@@ -582,7 +587,7 @@
             }
 
             vm.processPiuRepurchase = (processInterimSelectedAward) => {
-                const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards/process');
+                const apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piurepurchases/awards/process', null);
                 const savePromise = apiResource.set(processInterimSelectedAward).$promise;
                 return savePromise;
             }

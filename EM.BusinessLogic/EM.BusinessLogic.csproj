@@ -599,6 +599,7 @@
     <Compile Include="Connectors\ConnectorRelationship.cs" />
     <Compile Include="Connectors\TransferJob.cs" />
     <Compile Include="Connectors\TransferJobError.cs" />
+    <Compile Include="Connectors\Validation\ConnectorCompanyProfileValidator.cs" />
     <Compile Include="Connectors\Validation\FilterConfigurationValidator.cs" />
     <Compile Include="Connectors\Validation\TransferJobValidator.cs" />
     <Compile Include="Dividends\DEUVestingScheduleDetails.cs" />
@@ -738,6 +739,7 @@
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
+    <Compile Include="Interfaces\Validation\IConnectorValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="InvestorView\Enums\LinkStatusType.cs" />
     <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />

@@ -1,19 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.Connectors.Validation;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Connectors
 {
     public class ConnectorCompanyProfile : ConnectorCompanyProfileBase
     {
         public bool AutomaticApproval { get; set; }
-        public bool OneTimeApproval { get; set;  }
+        public bool OneTimeApproval { get; set; }
         public int? ReleaseLookbackDays { get; set; }
         public int? ReleaseLookForwardDays { get; set; }
         public string ConnectorClientId { get; set; }
         public string FileNamePrefix { get; set; }
+        public string FileNameCompanyIdentifier { get; set; }
         public bool EnableRsReleaseLookbackAheadConfiguration { get; set; }
         public bool EnableRsReleaseLookbackAheadExport { get; set; }
         public bool EnableIncludeSentRecords { get; set; }
@@ -39,6 +43,36 @@ namespace EM.BusinessLogic.Connectors
 
         public ConnectorCompanyProfile() : base()
         {
+        }
+
+        [Transaction]
+        public ValidationResult Validate(IConnectorValidationRepository connectorValidationRepository)
+        {
+            var validator = new ConnectorCompanyProfileValidator(connectorValidationRepository);
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult Save(
+            IConnectorRepository repository,
+            IConnectorValidationRepository connectorValidationRepository,
+            int companyId,
+            int userId,
+            ConnectorType connectorType)
+        {
+            if (IsValid)
+            {
+                return repository.UpdateConnectorCompanyProfile(companyId, userId, connectorType, this);
+            }
+            var result = Validate(connectorValidationRepository);
+            if (result.IsValid)
+            {
+                return Save(repository, connectorValidationRepository, companyId, userId, connectorType);
+            }
+
+            return new ResultErrorFactory().GetErrorResult(result);
         }
     }
 }

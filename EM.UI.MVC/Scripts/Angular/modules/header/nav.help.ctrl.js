@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     angular.module('nav').controller('helpController', ctrlFn);
 
     ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState"];
@@ -24,7 +24,7 @@
         me.profileState = profileState;
         me.showContactUs = false;
 
-        if(userProfile && userProfile["brokerPartner"]) {
+        if (userProfile && userProfile["brokerPartner"]) {
             me.brokerPartner = userProfile["brokerPartner"];
         }
 
@@ -32,25 +32,24 @@
             me.chatEnabled = true;
         }
 
-        if (userProfile && userProfile["userEmail"]) {
-            me.customerEmail = userProfile["userEmail"];
-        }
-
         if (userProfile && userProfile["netsuiteInternalId"]) {
             me.netsuiteInternalId = userProfile["netsuiteInternalId"];
         }
 
-        if (userProfile && userProfile["userName"]) {
-            me.customerName = userProfile["userName"];
-        }
-
-        if(userProfile && userProfile["companyName"]) {
+        if (userProfile && userProfile["companyName"]) {
             me.companyName = userProfile["companyName"];
         }
 
-        if(userProfile && userProfile["userId"]) {
-            me.userId = userProfile["userId"];
-        }
+        me.spinnerActive = true;
+        profileState.getUserSession().then(function (userSession) {
+            // Personal Identifiable Information (PII), like userEmail, loginId, userId 
+            // must not be stored in localStorage. It can be stored encoded in session storage.
+            if (userSession.userEmail) me.customerEmail = userSession.userEmail;
+            if (userSession.loginId) me.customerName = userSession.loginId;
+            if (userSession.userId) me.userId = userSession.userId;
+        }).finally(function () {
+            me.spinnerActive = false;
+        });
 
         me.isTdaBrand = function () {
             return $window.document.body.classList.contains('tda');
@@ -127,15 +126,15 @@
             ContivioCustomizeCustomerNameField("Customer Name", me.customerName, false);
             ContivioCustomizeCustomerEmailField("Email Address", me.customerEmail, false);
             ContivioCustomizeCustomerPhoneField("Phone", me.customerPhone, "false");
-            ContivioAddAdditionalFields("CRMCaseID", "Netsuite ID", "input", "", false); 
-            ContivioAddAdditionalFields("CaseNumber", "Netsuite ID", "input", me.caseId, false); 
+            ContivioAddAdditionalFields("CRMCaseID", "Netsuite ID", "input", "", false);
+            ContivioAddAdditionalFields("CaseNumber", "Netsuite ID", "input", me.caseId, false);
             ContivioAddAdditionalFields("CRMContactID", "Contact ID", "input", "", false);
             ContivioAddAdditionalFields("CRMAccountID", "Internal ID", "input", me.netsuiteInternalId, false);
             ContivioAddAdditionalFields("OverrideCrmScreenPOP", "Screen Pop", "input", me.chatScreenPop, false);
             ContivioStartChat(me.serviceID, me.queueID, me.iframeID);
-        } 
+        }
 
-        me.helpAction = function() {
+        me.helpAction = function () {
             $uibModalInstance.dismiss();
             window.currentContext.go(me.profileState.storage.roleId);
         }
@@ -153,13 +152,13 @@
             me.showContactUs = true;
         }
 
-        me.holidayHoursAction = function() {
+        me.holidayHoursAction = function () {
             $uibModalInstance.dismiss();
             $window.open(window.location.protocol + "//" + window.location.hostname + "/em/help/Content/D_Resources/Support/support.htm", '_blank');
         }
 
-        me.getCompanyAndIssuerSubject = function() {
-            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS' + me.userId + ']' : '';
+        me.getCompanyAndIssuerSubject = function () {
+            return (me.companyName && me.userId) ? '?subject=[' + me.companyName + ', IS' + me.userId + ']' : '';
         }
     }
 })();

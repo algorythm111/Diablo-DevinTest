@@ -14,6 +14,8 @@ namespace EM.BusinessLogic.Reports
         public bool IncludeCCSV { get; set; }
         public bool IncludeHTML { get; set; }
         public bool IncludeXLSX { get; set; }
+
+        public bool IncludeXXLSX { get; set; }
         public bool IncludeTXT { get; set; }
         public bool EmailOnComplete { get; set; }
         public string EmailAddress { get; set; }
