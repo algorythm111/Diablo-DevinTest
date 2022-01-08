@@ -2,6 +2,6 @@
 {
     public interface IConnectorValidationRepository
     {
-        bool IsUniqueFileNameCompanyIdentifier(string fileNameCompanyIdentifier);
+        bool IsUniqueFileNameCompanyIdentifier(string fileNameCompanyIdentifier, int companyId);
     }
 }
