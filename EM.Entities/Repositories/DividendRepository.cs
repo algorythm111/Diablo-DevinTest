@@ -1112,7 +1112,7 @@ namespace EM.Entities.Repositories
                     // Should fix legacy and the stored procedure.
                     //result.Errors.Add("There was an error trying to create deu.");
 
-                    Log.Error("Error creating dividend transaction", e);
+                    Log.Error("There was an error trying to create DEU", e);
                 }
             }
 
@@ -1130,12 +1130,17 @@ namespace EM.Entities.Repositories
                     x.de.NRSHARES,
                 }).FirstOrDefault();
 
-            if (segmentsAndShares == null) Log.Error("Error querying divEquivalentsId {divEquivalentsId}", divEquivalentsId);
+            if (segmentsAndShares == null)
+            {
+                Log.Error("Error querying divEquivalentsId {divEquivalentsId}", divEquivalentsId);
+                return;
+            }
 
             var segments = segmentsAndShares.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(x => x.SEGMENTID);
-            var totalShares = segmentsAndShares.NRSHARES ?? 0;
-            var sharesVested = segments.Select(x => totalShares * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
-            var roundedSharesVested = GetSharesVested(sharesVested, totalShares, x => _planRoundingProvider.Round(x, roundingRule, precision));
+            decimal total = segmentsAndShares.NRSHARES ?? 0;
+            decimal roundFunc(decimal x) => _planRoundingProvider.Round(x, roundingRule, precision);
+            IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
+            IList<decimal> roundedSharesVested = GetSharesVested(sharesVested, total, roundFunc);
 
             segments.Zip(roundedSharesVested, (segment, shares) => segment.SHARESVESTED = shares).ToList();
         }
