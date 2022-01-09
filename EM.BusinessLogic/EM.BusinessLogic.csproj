@@ -1070,8 +1070,6 @@
     <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />
     <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
-    <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
-    <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
     <Compile Include="Services\EnvironmentService.cs" />
     <Compile Include="Services\FileService.cs" />

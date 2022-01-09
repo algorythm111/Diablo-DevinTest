@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Helpers
         [Transaction]
         public static decimal Round(decimal value, RoundingRule rule, int precision)
         {
+            if (rule == RoundingRule.Standard54) return Math.Round(value, precision);
+
             var pow = (decimal)Math.Pow(10, precision);
             return Round(value * pow, rule) / pow;
         }
