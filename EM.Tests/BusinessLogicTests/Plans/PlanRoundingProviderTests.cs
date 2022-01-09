@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessLogicTests.Plans
         [Trait("TestCategory", "UnitTest")]
         [Theory]
         [MemberData(nameof(RoundTrancheSharesData))]
-        public void RoundTrancheShares2(int precision, RoundingRule roundingRule, decimal[] input, decimal[] expected)
+        public void RoundTrancheShares(int precision, RoundingRule roundingRule, decimal[] input, decimal[] expected)
         {
             var provider = new PlanRoundingProvider();
             decimal total = expected.Sum();
