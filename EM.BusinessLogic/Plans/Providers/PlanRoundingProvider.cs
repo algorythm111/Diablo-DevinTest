@@ -2,8 +2,6 @@
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using NewRelic.Api.Agent;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace EM.BusinessLogic.Plans.Providers
 {
