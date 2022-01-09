@@ -726,6 +726,7 @@
     <Compile Include="Features\InvestorLinkingFeature.cs" />
     <Compile Include="Features\NotificationFeature.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
+    <Compile Include="Helpers\MathHelper.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementNotificationRepository.cs" />

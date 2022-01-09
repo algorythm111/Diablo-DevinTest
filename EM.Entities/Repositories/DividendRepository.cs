@@ -2,10 +2,10 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
+using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -30,18 +30,15 @@ namespace EM.Entities.Repositories
 
         private IAwardRepository _awardRepository;
         private IPlanRepository _planRepository;
-        private IPlanRoundingProvider _planRoundingProvider;
 
         public DividendRepository(
             IOracleContext databaseContext,
             IAwardRepository awardRepository,
-            IPlanRepository planRepository,
-            IPlanRoundingProvider planRoundingProvider
+            IPlanRepository planRepository
             ) : base(databaseContext)
         {
             _awardRepository = awardRepository;
             _planRepository = planRepository;
-            _planRoundingProvider = planRoundingProvider;
         }
 
         [Transaction]
@@ -1139,7 +1136,7 @@ namespace EM.Entities.Repositories
             var segments = segmentsAndShares.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(x => x.SEGMENTID);
             decimal total = segmentsAndShares.NRSHARES ?? 0;
             IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
-            IList<decimal> roundedSharesVested = _planRoundingProvider.RoundTrancheShares(sharesVested, total, roundingRule, precision);
+            IList<decimal> roundedSharesVested = MathHelper.RoundTranches(sharesVested, total, roundingRule, precision);
 
             segments.Zip(roundedSharesVested, (segment, shares) => segment.SHARESVESTED = shares).ToList();
         }
@@ -1257,8 +1254,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private int CreateDividendEquivalentTransaction(DividendTransaction transaction, DEU dividend,
-            int userId)
+        private int CreateDividendEquivalentTransaction(DividendTransaction transaction, DEU dividend, int userId)
         {
             var entity = new EMS_DIV_EQUIVALENTS();
             var awardEntity =

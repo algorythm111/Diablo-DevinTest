@@ -21,21 +21,5 @@ namespace EM.BusinessLogic.Plans.Providers
             else
                 return Math.Round(value, precision);
         }
-
-        [Transaction]
-        public IList<decimal> RoundTrancheShares(IList<decimal> input, decimal total, RoundingRule roundingRule, int precision = 0)
-        {
-            decimal sum = 0;
-            var result = input.Select((x, i) =>
-            {
-                var t = i < input.Count - 1
-                    ? Round(input.Take(i + 1).Sum() - sum, roundingRule, precision)
-                    : total - sum;
-                sum += t;
-                return t;
-            }).ToList();
-
-            return result;
-        }
     }
 }
