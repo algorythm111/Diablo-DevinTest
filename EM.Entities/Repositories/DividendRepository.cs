@@ -1099,7 +1099,7 @@ namespace EM.Entities.Repositories
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
-                        CalculateTrancheSharesVested(newDeuKey, roundingRule, 0);
+                        RoundDeuTrancheShares(newDeuKey, roundingRule, 0);
                         result.RecordsChanged += context.SaveChanges();
 
                         context.Database.ExecuteSqlCommand(
@@ -1120,7 +1120,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void CalculateTrancheSharesVested(int divEquivalentsId, RoundingRule roundingRule, int precision)
+        private void RoundDeuTrancheShares(int divEquivalentsId, RoundingRule roundingRule, int precision)
         {
             var segmentsAndShares = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivalentsId)
                 .Join(context.BS__EMS_VESTING_SCHEDULES, x => x.VESTINGSCHEDULEID, x => x.VESTINGSCHEDULEID, (de, vs) => new { de, vs })
