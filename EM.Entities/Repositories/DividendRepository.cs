@@ -1138,34 +1138,10 @@ namespace EM.Entities.Repositories
 
             var segments = segmentsAndShares.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(x => x.SEGMENTID);
             decimal total = segmentsAndShares.NRSHARES ?? 0;
-            decimal roundFunc(decimal x) => _planRoundingProvider.Round(x, roundingRule, precision);
             IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
-            IList<decimal> roundedSharesVested = GetSharesVested(sharesVested, total, roundFunc);
+            IList<decimal> roundedSharesVested = _planRoundingProvider.RoundTrancheShares(sharesVested, total, roundingRule, precision);
 
             segments.Zip(roundedSharesVested, (segment, shares) => segment.SHARESVESTED = shares).ToList();
-        }
-
-        [Trace]
-        private IList<decimal> GetSharesVested(IList<decimal> input, decimal total, Func<decimal, decimal> func)
-        {
-            var result = new List<decimal>();
-
-            for (int i = 0; i < input.Count; i++)
-            {
-                if (i < input.Count - 1)
-                {
-                    var value = input.Take(i + 1).Sum() - result.Take(i).Sum();
-                    var val = func(value);
-                    result.Add(val);
-                }
-                else
-                {
-                    var value = total - result.Sum();
-                    result.Add(value);
-                }
-            }
-
-            return result;
         }
 
         [Trace]
