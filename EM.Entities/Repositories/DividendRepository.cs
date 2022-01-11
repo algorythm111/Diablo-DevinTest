@@ -29,16 +29,11 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
 
         private IAwardRepository _awardRepository;
-        private IPlanRepository _planRepository;
 
-        public DividendRepository(
-            IOracleContext databaseContext,
-            IAwardRepository awardRepository,
-            IPlanRepository planRepository
-            ) : base(databaseContext)
+        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository)
+            : base(databaseContext)
         {
             _awardRepository = awardRepository;
-            _planRepository = planRepository;
         }
 
         [Transaction]
@@ -578,60 +573,53 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var setResult = new SaveResult();
 
-            var roundingRule = _planRepository
-                .GetRoundingRuleDefinitions(companyId, dividend.StockOptionPlanId)
-                .FirstOrDefault(x => x.RoundingPurposeCode == RoundingPurposeCodes.DividendEquivalentShares)
-                ?.RoundingRule ?? RoundingRule.Down;
+            var roundingRule = GetDeuRoundingRule(dividend.StockOptionPlanId, companyId);
+            var precision = GetDeuPrecision(companyId);
 
             if (dividend.StockOptionPlanId != 0)
             {
                 if (dividend.GrantType == AwardType.ALL)
                 {
-                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, precision, userId);
+                    result.Add(setResult);
                 }
-                else if (dividend.GrantType != null) return CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, userId);
+                else if (dividend.GrantType != null)
+                {
+                    return CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, precision, userId);
+                }
                 return result;
             }
             var planIds = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => x.STOCKOPTIONPLANID).ToList();
             foreach (var id in planIds)
             {
-
                 dividend.StockOptionPlanId = id.ToInt();
                 if (dividend.GrantType == AwardType.ALL)
                 {
-                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, precision, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, precision, userId);
+                    result.Add(setResult);
                 }
                 else if (dividend.GrantType != null)
                 {
-                    CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, userId);
+                    setResult = CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, precision, userId);
+                    result.Add(setResult);
                 }
             }
             return result;
@@ -736,9 +724,7 @@ namespace EM.Entities.Repositories
                         .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
                         parameters).FirstOrDefault();
 
-            deuVestingScheduleDetails.DeuPecision =
-                (int)(context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.DEUPRECISION)
-                           .FirstOrDefault() ?? 2);
+            deuVestingScheduleDetails.DeuPecision = GetDeuPrecision(companyId);
 
             deuVestingScheduleDetails.DEVestingSegments = GetDEVestingSegments(divEquivId,
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
@@ -1026,7 +1012,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult CreatePaymentSet(DEU dividend, AwardType awardType, RoundingRule roundingRule, int userId)
+        private SaveResult CreatePaymentSet(DEU dividend, AwardType awardType, RoundingRule roundingRule, int precision, int userId)
         {
             var result = new SaveResult();
             var awardTranslator = new AwardEnumTranslator();
@@ -1096,7 +1082,7 @@ namespace EM.Entities.Repositories
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
-                        RoundDeuTrancheShares(newDeuKey, roundingRule, 0);
+                        RoundDeuTrancheShares(newDeuKey, roundingRule, precision);
                         result.RecordsChanged += context.SaveChanges();
 
                         context.Database.ExecuteSqlCommand(
@@ -1138,7 +1124,11 @@ namespace EM.Entities.Repositories
             IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
             IList<decimal> roundedSharesVested = MathHelper.RoundTranches(sharesVested, total, roundingRule, precision);
 
-            segments.Zip(roundedSharesVested, (segment, shares) => segment.SHARESVESTED = shares).ToList();
+            // save rounded values into entity
+            foreach (var x in segments.Zip(roundedSharesVested, Tuple.Create))
+            {
+                x.Item1.SHARESVESTED = x.Item2;
+            }
         }
 
         [Trace]
@@ -2312,6 +2302,32 @@ namespace EM.Entities.Repositories
                 });
             transactions = entities.ToList();
             return transactions;
+        }
+
+        [Trace]
+        private int GetDeuPrecision(int companyId)
+        {
+            return (int)(context.BS__EMS_COMPANIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => x.DEUPRECISION)
+                .FirstOrDefault() ?? 0);
+        }
+
+        [Trace]
+        private RoundingRule GetDeuRoundingRule(int stockOptionPlanId, int companyId)
+        {
+            var ruleCode = context.EMS_ROUNDINGS
+                .Where(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId)
+                .Where(x => x.ROUNDINGPURPOSECODE == (decimal)RoundingPurposeCodes.DividendEquivalentShares)
+                .Select(x => x.RULE)
+                .FirstOrDefault();
+
+            var rule = string.IsNullOrEmpty(ruleCode)
+                ? RoundingRule.Down
+                : new PlanEnumTranslator().TranslateRoundingRule(ruleCode);
+
+            return rule;
         }
     }
 }
