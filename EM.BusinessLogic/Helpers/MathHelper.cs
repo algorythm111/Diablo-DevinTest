@@ -35,9 +35,13 @@ namespace EM.BusinessLogic.Helpers
             decimal sum = 0;
             var result = input.Select((x, i) =>
             {
-                var t = i < input.Count - 1
-                    ? Round(input.Take(i + 1).Sum() - sum, roundingRule, precision)
-                    : total - sum;
+                var rounded = Round(input.Take(i + 1).Sum() - sum, roundingRule, precision);
+                var t =
+                    i == input.Count - 1
+                        ? total - sum
+                        : sum + rounded > total
+                            ? Round(total - sum, RoundingRule.Down, precision)
+                            : rounded;
                 sum += t;
                 return t;
             }).ToList();
