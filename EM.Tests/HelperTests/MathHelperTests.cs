@@ -22,6 +22,10 @@ namespace EM.Tests.HelperTests
             new object[] { 1.075078864, 1.08m, 2, RoundingRule.Up },
             new object[] { 1.075078864, 1.08m, 2, RoundingRule.Standard54},
             new object[] { 1.075078864, 1.07m, 2, RoundingRule.Down },
+
+            new object[] { 1.075078864, 1.07507887m, 8, RoundingRule.Up },
+            new object[] { 1.075078864, 1.07507886m, 8, RoundingRule.Standard54},
+            new object[] { 1.075078864, 1.07507886m, 8, RoundingRule.Down },
         };
 
         [Theory]
@@ -38,19 +42,24 @@ namespace EM.Tests.HelperTests
             new object[] { 0, RoundingRule.Up, new[] { 0.6m, 0.6m, 0.6m, 0.6m }, new[] { 1m, 1m, 0m, 0m } },
             new object[] { 0, RoundingRule.Up, new[] { 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m }, new[] { 1m, 0m, 0m, 1m, 0m, 0m, 1m, 0m, 0m, 0m } },
             new object[] { 0, RoundingRule.Up, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 2m, 1m, 0m } },
-            new object[] { 1, RoundingRule.Up, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1.1m, 1.1m, 1.1m } },
 
             new object[] { 0, RoundingRule.Standard54, new[] { 0.3m, 0.3m, 0.3m }, new [] { 0m, 1m, 0m } },
             new object[] { 0, RoundingRule.Standard54, new[] { 0.6m, 0.6m, 0.6m, 0.6m }, new[] { 1m, 0m, 1m, 0m } },
             new object[] { 0, RoundingRule.Standard54, new[] { 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m }, new[] { 0m, 1m, 0m, 0m, 0m, 1m, 0m, 0m, 1m, 0m } },
             new object[] { 0, RoundingRule.Standard54, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1m, 1m, 1m } },
-            new object[] { 1, RoundingRule.Standard54, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1.1m, 1.1m, 1.0m } },
 
             new object[] { 0, RoundingRule.Down, new[] { 0.3m, 0.3m, 0.3m }, new [] { 0m, 0m, 1m } },
             new object[] { 0, RoundingRule.Down, new[] { 0.6m, 0.6m, 0.6m, 0.6m }, new[] { 0m, 1m, 0m, 1m } },
             new object[] { 0, RoundingRule.Down, new[] { 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m, 0.3m }, new[] { 0m, 0m, 0m, 1m, 0m, 0m, 1m, 0m, 0m, 1m } },
             new object[] { 0, RoundingRule.Down, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1m, 1m, 1m } },
+
+            new object[] { 1, RoundingRule.Up, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1.1m, 1.1m, 1.1m } },
+            new object[] { 1, RoundingRule.Standard54, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1.1m, 1.1m, 1.0m } },
             new object[] { 1, RoundingRule.Down, new[] { 1.075078864m, 1.075078864m, 1.067507886m }, new [] { 1.0m, 1.1m, 1.1m } },
+
+            new object[] { 4, RoundingRule.Up, new[] { 0.02145m, 0.02145m, 0.02145m, 0.02145m }, new [] { 0.0215m, 0.0214m, 0.0215m, 0.0214m } },
+            new object[] { 4, RoundingRule.Standard54, new[] { 0.02145m, 0.02145m, 0.02145m, 0.02145m }, new [] { 0.0214m, 0.0215m, 0.0214m, 0.0215m } },
+            new object[] { 4, RoundingRule.Down, new[] { 0.02145m, 0.02145m, 0.02145m, 0.02145m }, new [] { 0.0214m, 0.0215m, 0.0214m, 0.0215m } },
         };
 
         [Theory]
