@@ -2571,7 +2571,7 @@ namespace EM.Entities.Repositories
                 //Added By Shravan 20-Dec-18
                 if (rptInformation.XlsxEnabled) dictionary.Add("xlsx", "Excel File (XLSX)");
                 if (rptInformation.PdfEnabled) dictionary.Add("pdf", "PDF File (PDF)");
-                // if (rptInformation.XXlsxEnabled) dictionary.Add("xxlsx", "Excel File - Detailed (XLSX)");
+                if (rptInformation.XXlsxEnabled) dictionary.Add("xxlsx", "Excel File - Detailed (XLSX)");
             }
             else
             {
