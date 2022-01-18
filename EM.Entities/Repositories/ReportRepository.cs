@@ -1825,6 +1825,8 @@ namespace EM.Entities.Repositories
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "htmlfilename").Select(jp => jp.PARAMVALUE),
                   XlsxFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "xlsxfilename").Select(jp => jp.PARAMVALUE),
+                  XxlsxFileName =
+                      x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "xxlsxfilename").Select(jp => jp.PARAMVALUE),
                   TsvFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvFileName =
@@ -1867,6 +1869,9 @@ namespace EM.Entities.Repositories
                 case 6:
                     fileName = batchReport.CcsvFileName.First();
                     break;
+                case 7:
+                    fileName = batchReport.XxlsxFileName.First();
+                    break;
             }
 
             string outMsg = "";
@@ -1902,6 +1907,11 @@ namespace EM.Entities.Repositories
                 var XlsxFileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var XxlsxFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XXLSX','name') FROM DUAL",
                             parameters)
                         .FirstOrDefault();
                 var TsvFileName =
@@ -1973,6 +1983,13 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
                         }
                     }
+                    else if (fileType == 7)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
@@ -1983,7 +2000,8 @@ namespace EM.Entities.Repositories
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName))
                     {
                         //if all files don't exist then set the status to D
 
