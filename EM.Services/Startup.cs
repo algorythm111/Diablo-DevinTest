@@ -27,8 +27,6 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
-using EM.BusinessLogic.Plans.Providers;
-using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
@@ -427,7 +425,6 @@ namespace EM.Services
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-            collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
