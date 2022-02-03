@@ -4731,6 +4731,16 @@ namespace EM.Entities.Repositories
                 }
                 context.SaveChanges();
 
+                if (createNew)
+                {
+                    var cmdParams = new[]
+                    {
+                        new OracleParameter("InRSAwardId", OracleDbType.Decimal).Value = entity.RSAWARDID.ToInt(),
+                        new OracleParameter("InUserId", OracleDbType.Decimal).Value = userId
+                    };
+                    context.Database.ExecuteSqlCommand("begin pkg_ems_rs_award.reset_rs_tax_payment_methods_from_plan(InRSAwardId => :InRSAwardId, InUserId => :InUserId); end;", cmdParams);
+                }
+
                 // save overrides
                 try
                 {
