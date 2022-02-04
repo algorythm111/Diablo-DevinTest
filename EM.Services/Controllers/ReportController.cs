@@ -249,8 +249,9 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("KeepAlive")]
         [Transaction(Web = true)]
-        public void KeepAlive()
+        public bool KeepAlive()
         {
+            return true;
         }
 
         [HttpGet]
