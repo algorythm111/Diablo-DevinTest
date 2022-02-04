@@ -560,6 +560,9 @@
             promise.catch(function () {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert('Timeout Session');
+                if (me.previewPurchaseAPICompleted) {
+                    clearInterval(me.previewPurchaseInterval);
+                }
             });
           
         }       
