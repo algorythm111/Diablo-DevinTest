@@ -36,8 +36,8 @@
         }
         me.validationContext.isElectionSettingsFormVisited = false;
         me.validationContext.isProfileFormVisited = false;
-
-
+        me.previewPurchaseInterval = 0;
+        me.previewPurchaseAPICompleted = false;
 
         me.getOfferingPeriodDetail = function(id) {
             return me.gateway.getOfferingPeriodDetail(id);
@@ -547,5 +547,21 @@
             var hasActiveLotsPromise = me.gateway.hasActiveLots(equityHolderId, sourceId);
             return hasActiveLotsPromise;
         };
+
+        me.keepAlive=function() {         
+            let promise = me.gateway.keepAlive();
+            promise.then(function () {
+                uiAlertsService.clearAlerts();                   
+
+                if (me.previewPurchaseAPICompleted) {
+                    clearInterval(me.previewPurchaseInterval);
+                }
+            });
+            promise.catch(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Timeout Session');
+            });
+          
+        }       
     }
 })();
