@@ -26,8 +26,7 @@
         vm.isPriceChanged = false;
         vm.isCreatingNew = isCreatingNew;
 
-        //for keepAlive             
-        vm.lastTimeUpdate = new Date();
+        //for keepAlive
         vm.waitingTime = 5 * 1000;       
 
         vm.availableForSaleDateVisible = vm.esppTradeRestrictionsEnabled && vm.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled
