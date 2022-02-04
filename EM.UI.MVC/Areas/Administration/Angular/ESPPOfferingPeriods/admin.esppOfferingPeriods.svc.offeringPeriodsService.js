@@ -549,7 +549,7 @@
         };
 
         me.keepAlive=function() {         
-            let promise = me.gateway.keepAlive();
+            var promise = me.gateway.keepAlive();
             promise.then(function () {
                 uiAlertsService.clearAlerts();                   
 

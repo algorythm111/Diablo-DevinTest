@@ -184,11 +184,11 @@
 
         function previewPurchase() {
            
-           vm.offeringPeriodsSvc.previewPurchaseInterval =setInterval(function () {
+           vm.offeringPeriodsSvc.previewPurchaseInterval = setInterval(function () {
                 vm.offeringPeriodsSvc.keepAlive()
             }, vm.waitingTime);            
 
-            let promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
+            var promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
                 vm.offeringPeriodsSvc.selectedOfferingPeriodId,
                 vm.offeringPeriodsSvc.selectedPurchasePeriodId,
                 vm.offeringPeriodsSvc.purchaseDate,
