@@ -762,7 +762,7 @@ namespace EM.Entities.Repositories
                       join te in context.EMS_RS_TAXABLE_EVENTS on 
                       new {awardId = schedule.RSAWARDID, date = schedule.VESTDATE} equals 
                       new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE} into segmentGroup
-                      from se in segmentGroup.DefaultIfEmpty()
+                      from se in segmentGroup.DefaultIfEmpty().Where(x => x.RSTAXEVENTTYPECODE != "DEUVestNotRel")
                         select new
                         {
                             schedule.SEGMENTID,
