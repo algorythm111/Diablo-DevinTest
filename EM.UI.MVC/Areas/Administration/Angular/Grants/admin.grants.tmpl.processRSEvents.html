@@ -75,7 +75,7 @@
                 <div class="col-sm-12">
 
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="['nv', 'dv', 'crsuPayout'].indexOf(ctrl.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="['nv', 'dv', 'crsuPayout', 'deuVestNotRel'].indexOf(ctrl.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
@@ -100,7 +100,7 @@
                         </div>
                     </div>-->
                     <!-- Deferred Release Date Range -->
-                    <div class="col-sm-6" ng-if="['dv', 'dr', 'rsureVestWDef'].indexOf(ctrl.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="['dv', 'dr', 'rsureVestWDef', 'deuVestNotRel'].indexOf(ctrl.selectedEventType) > -1">
                         <div class="form form-group">
                             <label class="control-label">DEFERRED RELEASE DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="deferredReleaseDateStart" from-name="deferredReleaseDateStart" to-id="deferredReleaseDateEnd" to-name="deferredReleaseDateEnd"

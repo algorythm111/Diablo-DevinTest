@@ -492,7 +492,7 @@ namespace EM.Entities.Repositories
             var sql = @"
               select rsawardid id, awardnumber, equityholderid, name, eventtype, eventdate, equityholdercode, awardtype, restrictedstocktypecode, awarddate, sharesgranted,
                      vestdate, suspensionreleasedate, grantacceptancereleasedate, retirementeligibilitydate, stockoptionplanname,
-                     relationship, equityholderstatus, releasedate, country, subsidiary, branch, labels, grantpackagecode, numberofeventshares, deusharesawarded, marketpricedate
+                     relationship, equityholderstatus, releasedate, country, subsidiary, branch, labels, grantpackagecode, numberofeventshares, deusharesawarded, marketpricedate, divequivalentsid
                 from (
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, DECODE(LOWER(TE.RSTAXEVENTTYPECODE), '83b', '83b Election', 'dr', 'Releases', 'Vesting')  AS eventtype, eventdate, equityholder.equityholdercode,
                          case
@@ -518,8 +518,9 @@ namespace EM.Entities.Repositories
                               select l.value
                                 from bs__lookup_value l
                                where l.lookupid = award.grantpackagecodeid
-                         ) grantpackagecode, (te.sharestaxed + te.desharestaxed) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
-                         pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate
+                         ) grantpackagecode, decode(lower(te.rstaxeventtypecode), 'deuvestnotrel', te.desharestaxed, (te.sharestaxed + te.desharestaxed)) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
+                         pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate,
+                         te.divequivalentsid
                     from ems_rs_award award, ems_equityholder equityholder, bs__ems_stock_option_plan plan, (
                              select ed.equityholderid,
                                    case
@@ -570,7 +571,7 @@ namespace EM.Entities.Repositories
                      and equityholder.equityholderid = branch.equityholderid (+)
                      and award.rsawardid = te.rsawardid
                      and te.securityissueid = si.securityissueid (+)
-                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu')
+                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu', 'deuvestnotrel')
                    union all
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, 'Deferral' AS eventtype, DEFERREDDATE AS eventdate, equityholder.equityholdercode,
                          case
@@ -596,8 +597,9 @@ namespace EM.Entities.Repositories
                               select l.value
                                 from bs__lookup_value l
                                where l.lookupid = award.grantpackagecodeid
-                         ) grantpackagecode, (df.sharesdeferred + df.desharesdeferred) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
-                         pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate
+                         ) grantpackagecode, decode(lower(te.rstaxeventtypecode), 'deuvestnotrel', df.desharesdeferred, (df.sharesdeferred + df.desharesdeferred)) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
+                         pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate,
+                         te.divequivalentsid
                     from ems_rs_award award, ems_equityholder equityholder, bs__ems_stock_option_plan plan, (
                              select ed.equityholderid,
                                    case
@@ -650,7 +652,7 @@ namespace EM.Entities.Repositories
                      and df.rsudeferralid = te.rsudeferralid
                      and df.securityissueid = si.securityissueid (+)
                    )
-               order by vestdate, name";
+               order by vestdate, name, numberofeventshares";
 
             return sql;
 
@@ -673,6 +675,7 @@ namespace EM.Entities.Repositories
                 {"RSUREDate", "RSU/DSU – Retirement Eligibility Date"},
                 {"RSUREVestWRel", "RSU/DSU – Vest with Release after Retirement Eligibility Date"},
                 {"RSUREVestWDef", "RSU/DSU – Vest with Deferral after Retirement Eligibility Date"},
+                {"DEUVestNotRel", "DEU Vested Not Released"}
             };
             return data;
         }
@@ -733,6 +736,11 @@ namespace EM.Entities.Repositories
                     {
                         List<ProcessSelectedRsAward> awards;
 
+                        if(processAward.EventsFilters.TaxEventTypeCode == "DEUVestNotRel")
+                        {
+                            DeleteNonSelectedDEUVestNotRelFromTempTaxableEvents(processAward.Awards);
+                        }
+
                         if (processAward.Awards.Count <= 500)
                         {
                             awards = processAward.Awards;
@@ -792,6 +800,7 @@ namespace EM.Entities.Repositories
                             break;
                         case "DV":
                         case "RSUREVestWDef":
+                        case "DEUVestNotRel":
                             sql.Append(
                                 "SP_EMS_PROCESS_RS_VEST_W_DEF(in_companyid => :in_companyid, InRSTaxEventTypeCode => :InRsTaxEventTypeCode, in_userid => :in_userid);");
                             break;
@@ -864,6 +873,31 @@ namespace EM.Entities.Repositories
             deleteSQl.AppendLine("where e1.rsawardid = e2.id");
             deleteSQl.AppendLine("and e1.eventdate = e2.eventdate");
 
+            deleteSQl.AppendLine(")");
+            context.Database.ExecuteSqlCommand(deleteSQl.ToString());
+        }
+
+        /// <summary>
+        /// execute query to delete temp tax data
+        /// </summary>
+        /// <param name="awards"></param>
+        /// <param name="exists"></param>
+        [Trace]
+        private void DeleteNonSelectedDEUVestNotRelFromTempTaxableEvents(List<ProcessSelectedRsAward> awards)
+        {
+            var deleteSQl = new StringBuilder();
+
+            var unionSql = string.Join(" union all ", awards.Select(a => $"select {a.Id} Id, to_date('{a.EventDate:MM/dd/yyyy}', 'MM/dd/yyyy') eventDate from dual"));
+            var divEquivalentsIds = "(" + string.Join(",", awards.SelectMany(a => a.DivEquivalentsIds)) + ")";
+
+            deleteSQl.AppendLine("delete from ems_temp_rs_taxable_event e1");
+            deleteSQl.AppendLine("where not exists (");
+            deleteSQl.AppendLine("select null from (");
+            deleteSQl.AppendLine($"{unionSql}");
+            deleteSQl.AppendLine(") e2");
+            deleteSQl.AppendLine("where e1.rsawardid = e2.id");
+            deleteSQl.AppendLine("and e1.eventdate = e2.eventdate");
+            deleteSQl.AppendLine($"and e1.divequivalentsid in {divEquivalentsIds}");
             deleteSQl.AppendLine(")");
             context.Database.ExecuteSqlCommand(deleteSQl.ToString());
         }
