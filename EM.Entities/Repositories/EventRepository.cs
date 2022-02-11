@@ -738,7 +738,7 @@ namespace EM.Entities.Repositories
 
                         if(processAward.EventsFilters.TaxEventTypeCode == "DEUVestNotRel")
                         {
-                            DeleteNoneSelectedDEUVestNotRelFromTempTaxableEvents(processAward.Awards);
+                            DeleteNonSelectedDEUVestNotRelFromTempTaxableEvents(processAward.Awards);
                         }
 
                         if (processAward.Awards.Count <= 500)
@@ -883,42 +883,21 @@ namespace EM.Entities.Repositories
         /// <param name="awards"></param>
         /// <param name="exists"></param>
         [Trace]
-        private void DeleteNoneSelectedDEUVestNotRelFromTempTaxableEvents(List<ProcessSelectedRsAward> awards)
+        private void DeleteNonSelectedDEUVestNotRelFromTempTaxableEvents(List<ProcessSelectedRsAward> awards)
         {
-            var index = 0;
-            var unionSql = new StringBuilder();
             var deleteSQl = new StringBuilder();
-            var divEquivalentsIds = new StringBuilder();
-            divEquivalentsIds.Append("(");
 
-            awards.ForEach(award =>
-            {
-                unionSql.AppendLine($"select {award.Id} Id, to_date('{award.EventDate:d}', 'mm/dd/yyyy') eventDate from dual");
-                index++;
-                if (awards.Count != index) unionSql.AppendLine("union all");
-                award.DivEquivalentsIds.ForEach(divEquivalentsId => {
-                    divEquivalentsIds.Append(divEquivalentsId);
-                    if (award.DivEquivalentsIds.IndexOf(divEquivalentsId) != award.DivEquivalentsIds.Count - 1)
-                    {
-                        divEquivalentsIds.Append(",");
-                    }
-                    else
-                    {
-                        divEquivalentsIds.Append(")");
-                    }
-                });
-            });
+            var unionSql = string.Join(" union all ", awards.Select(a => $"select {a.Id} Id, {a.EventDate:MM/dd/yyyy} eventDate from dual"));
+            var divEquivalentsIds = "(" + string.Join(",", awards.SelectMany(a => a.DivEquivalentsIds)) + ")";
 
             deleteSQl.AppendLine("delete from ems_temp_rs_taxable_event e1");
             deleteSQl.AppendLine("where not exists (");
-
             deleteSQl.AppendLine("select null from (");
             deleteSQl.AppendLine($"{unionSql}");
             deleteSQl.AppendLine(") e2");
             deleteSQl.AppendLine("where e1.rsawardid = e2.id");
             deleteSQl.AppendLine("and e1.eventdate = e2.eventdate");
             deleteSQl.AppendLine($"and e1.divequivalentsid in {divEquivalentsIds}");
-
             deleteSQl.AppendLine(")");
             context.Database.ExecuteSqlCommand(deleteSQl.ToString());
         }
