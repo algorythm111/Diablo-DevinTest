@@ -514,7 +514,9 @@
                     }
                 }
                 if (!idFound) {
-                    const award = { id: row.id, eventDate: row.vestDate };
+                    const divequivalentsids = $scope.selectedRecords.rows.filter(item => item.id === row.id).map(item => item.divEquivalentsId)
+                        .filter((value, index, self) => self.indexOf(value) === index);
+                    const award = { id: row.id, eventDate: row.vestDate, divequivalentsids: divequivalentsids};
                     awards.push(award);
                 }
             });
@@ -759,7 +761,7 @@
                     }
                 });
                 me.grantService.processInterimSelectedAward.awards = awards;
-            } else if ([1, 2, 3, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+            } else if ([1, 2, 3, 4, 7].indexOf(me.grantService.selectedEventType) >= 0) {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
@@ -795,7 +797,7 @@
 
                 if ([0, 5].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPiuEvents(me.grantService.processInterimSelectedAward);
-                } else if ([1, 2, 3, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+                } else if ([1, 2, 3, 4, 7].indexOf(me.grantService.selectedEventType) >= 0) {
                     savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
                         me.grantService.selectedEventType,
                         me.grantService.processEventsFilters.performanceModel,
