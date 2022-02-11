@@ -887,7 +887,7 @@ namespace EM.Entities.Repositories
         {
             var deleteSQl = new StringBuilder();
 
-            var unionSql = string.Join(" union all ", awards.Select(a => $"select {a.Id} Id, {a.EventDate:MM/dd/yyyy} eventDate from dual"));
+            var unionSql = string.Join(" union all ", awards.Select(a => $"select {a.Id} Id, to_date('{a.EventDate:MM/dd/yyyy}', 'MM/dd/yyyy') eventDate from dual"));
             var divEquivalentsIds = "(" + string.Join(",", awards.SelectMany(a => a.DivEquivalentsIds)) + ")";
 
             deleteSQl.AppendLine("delete from ems_temp_rs_taxable_event e1");
