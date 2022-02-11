@@ -4,11 +4,11 @@ using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
@@ -50,7 +50,6 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesQueryFactory _longSharesQuery;
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly IPlanRepository _planRepository;
-        private readonly IPlanRoundingProvider _planRoundingProvider;
         private readonly IDocumentManagementRepository _documentManagementRepository;
 
         public TransactionRepository(
@@ -64,7 +63,6 @@ namespace EM.Entities.Repositories
             ILongSharesQueryFactory longSharesQuery,
             ILongSharesLotRepository longSharesLotRepository,
             IPlanRepository planRepository,
-            IPlanRoundingProvider planRoundingProvider,
             IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
@@ -77,7 +75,6 @@ namespace EM.Entities.Repositories
             _longSharesQuery = longSharesQuery;
             _longSharesLotRepository = longSharesLotRepository;
             _planRepository = planRepository;
-            _planRoundingProvider = planRoundingProvider;
             _documentManagementRepository = documentManagementRepository;
         }
 
@@ -2982,13 +2979,13 @@ namespace EM.Entities.Repositories
                 var sarTaxPaymentRoundingRule = roundingRules.FirstOrDefault(rr => rr.StockOptionPlanId == entity.PlanId
                     && rr.RoundingPurposeCode == RoundingPurposeCodes.OptionSARsTaxPaymentWithholdToCover);
 
-                exer.SharesWithheldGrantPrice = _planRoundingProvider.Round(entity.SHARESWHGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
-                exer.SharesWithheldTax = _planRoundingProvider.Round(entity.SHARESWHTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
+                exer.SharesWithheldGrantPrice = MathHelper.Round(entity.SHARESWHGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
+                exer.SharesWithheldTax = MathHelper.Round(entity.SHARESWHTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
                 exer.SharesWithheldValue = Math.Round(entity.SHARESWHVALUE, 2);
                 exer.SharesWithheldTotal = entity.SHARESWHTOTAL;
 
-                exer.SharesSwapGrantPrice = _planRoundingProvider.Round(entity.SHARESSWAPGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
-                exer.SharesSwapTax = _planRoundingProvider.Round(entity.SHARESSWAPTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
+                exer.SharesSwapGrantPrice = MathHelper.Round(entity.SHARESSWAPGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
+                exer.SharesSwapTax = MathHelper.Round(entity.SHARESSWAPTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
                 exer.SharesSwapValue = Math.Round(entity.SHARESSWAPVALUE, 2);
                 exer.SharesSwapTotal = entity.SHARESSWAPTOTAL;
 

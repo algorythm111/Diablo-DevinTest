@@ -46,9 +46,9 @@ namespace EM.BusinessLogic.Connectors
         }
 
         [Transaction]
-        public ValidationResult Validate(IConnectorValidationRepository connectorValidationRepository)
+        public ValidationResult Validate(IConnectorValidationRepository connectorValidationRepository, int companyId)
         {
-            var validator = new ConnectorCompanyProfileValidator(connectorValidationRepository);
+            var validator = new ConnectorCompanyProfileValidator(connectorValidationRepository, companyId);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
@@ -66,7 +66,7 @@ namespace EM.BusinessLogic.Connectors
             {
                 return repository.UpdateConnectorCompanyProfile(companyId, userId, connectorType, this);
             }
-            var result = Validate(connectorValidationRepository);
+            var result = Validate(connectorValidationRepository, companyId);
             if (result.IsValid)
             {
                 return Save(repository, connectorValidationRepository, companyId, userId, connectorType);
