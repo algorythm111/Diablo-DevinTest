@@ -37,9 +37,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="([2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2) || (ctrl.grantService.selectedEventType && ctrl.grantService.selectedEventType !== 5 && !ctrl.grantService.selectedModel)"
+                                   ng-required="([2, 3, 4, 7].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2) || (ctrl.grantService.selectedEventType && ctrl.grantService.selectedEventType !== 5 && !ctrl.grantService.selectedModel)"
                                    element-modifier="inputValModifier" ng-model="ctrl.grantService.performanceFactor"
-                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0)" ng-keyup="ctrl.resettingLabel()" />
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4, 7].indexOf(ctrl.grantService.selectedEventType) >= 0)" ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
 
@@ -86,7 +86,7 @@
                 </div>
 
                 <!-- vest date -->
-                <div class="col-sm-6" ng-if="[1,2,3, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
+                <div class="col-sm-6" ng-if="[1,2,3, 4, 7].indexOf(ctrl.grantService.selectedEventType) > -1">
                     <div class="form form-group">
                         <label class="control-label" for="vestDate">VEST DATE RANGE</label>
                         <date-range left-text="Begin:" right-text="End:" from-id="fromVestBeginDate" from-name="fromVestBeginDate" to-id="toVestBeginDate" to-name="toVestBeginDate"
@@ -161,7 +161,7 @@
                     </div>
                     
                     <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 1 || ctrl.grantService.selectedEventType === 2 
-                         || ctrl.grantService.selectedEventType === 3 || ctrl.grantService.selectedEventType === 4) && !ctrl.noRecordsFound">
+                         || ctrl.grantService.selectedEventType === 3 || ctrl.grantService.selectedEventType === 4 || ctrl.grantService.selectedEventType === 7) && !ctrl.noRecordsFound">
 
                     <!-- Override Accounting Effective Date -->
                         <div class="col-sm-3">

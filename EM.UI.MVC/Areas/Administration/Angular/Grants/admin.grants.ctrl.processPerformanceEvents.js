@@ -124,10 +124,11 @@
                     { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
             }
-            else if (vm.grantService.selectedEventType === 3) { // Vest with deferral
+            else if (vm.grantService.selectedEventType === 3 || vm.grantService.selectedEventType === 7) { // Vest with deferral and DEU Vested Not Released
                 vm.isUnsuspendedCheckboxDisabled = false;
                 columns = [
                     { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+                    { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                     { field: 'suspensionReleaseDate', displayName: 'SUSPENSE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'grantAcceptanceReleaseDate ', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'deferredDate', displayName: 'DEFERRAL RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
@@ -266,7 +267,7 @@
                 return;
             }
 
-            if ([0, 2, 3, 4].indexOf(vm.grantService.selectedEventType) >= 0) {
+            if ([0, 2, 3, 4, 7].indexOf(vm.grantService.selectedEventType) >= 0) {
                 if (activeForm.performanceFactor.$invalid) {
                     vm.useValidLabel = false;
                     alert.type = "danger";
@@ -295,7 +296,7 @@
             alert.type = 'info';
             alert.message = 'Getting event type information...';
 
-            if ([2, 3, 4, 5].indexOf(vm.grantService.selectedEventType) >= 0) {
+            if ([2, 3, 4, 5, 7].indexOf(vm.grantService.selectedEventType) >= 0) {
                 generatePerfEvents();
             }
 

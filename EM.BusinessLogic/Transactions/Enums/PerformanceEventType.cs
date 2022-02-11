@@ -17,6 +17,8 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("Deferred Release")]
         DeferredRelease,
         [Description("PIU Performance True Up")]
-        PIUPerfTrueUp
+        PIUPerfTrueUp,
+        [Description("DEU Vested Not Released")]
+        DEUVestedNotReleased
     }
 }

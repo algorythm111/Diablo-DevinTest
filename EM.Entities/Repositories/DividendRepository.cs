@@ -757,21 +757,21 @@ namespace EM.Entities.Repositories
                              };
 
             var entities = (from schedule in segmentGrp
-                            join te in context.EMS_RS_TAXABLE_EVENTS on
-                            new { awardId = schedule.RSAWARDID, date = schedule.VESTDATE } equals
-                            new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE } into segmentGroup
-                            from se in segmentGroup.DefaultIfEmpty()
-                            select new
-                            {
-                                schedule.SEGMENTID,
-                                schedule.SHARESVESTED,
-                                schedule.CASHDEU,
-                                schedule.CASHDEUINTEREST,
-                                schedule.VESTDATE,
-                                schedule.RSAWARDID,
-                                se.EVENTDATE,
-                                schedule.PERFORMANCEFACTOR
-                            }).OrderBy(schedule => schedule.VESTDATE).ToList();
+                      join te in context.EMS_RS_TAXABLE_EVENTS on 
+                      new {awardId = schedule.RSAWARDID, date = schedule.VESTDATE} equals 
+                      new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE} into segmentGroup
+                      from se in segmentGroup.DefaultIfEmpty().Where(x => x.RSTAXEVENTTYPECODE != "DEUVestNotRel")
+                        select new
+                        {
+                            schedule.SEGMENTID,
+                            schedule.SHARESVESTED,
+                            schedule.CASHDEU,
+                            schedule.CASHDEUINTEREST,
+                            schedule.VESTDATE,
+                            schedule.RSAWARDID,
+                            se.EVENTDATE,
+                            schedule.PERFORMANCEFACTOR
+                        }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
 

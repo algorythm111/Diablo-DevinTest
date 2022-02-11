@@ -72,6 +72,8 @@ namespace EM.Entities.Taxes
 
         public decimal? TRANSACTIONREFERENCEID { get; set; }
 
+        public decimal? DIVEQUIVALENTSID { get; set; }
+
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
         public virtual EMS_RSU_DEFERRAL EMS_RSU_DEFERRAL { get; set; }
