@@ -450,5 +450,10 @@
                 { equityholderId: equityHolderId, sourceId: sourceId });
             return resource.query().$promise;
         };
+
+        me.keepAlive = function () {
+            var getRecentReportsResource = gatewaySvc.createResource("/EM/api/reports/KeepAlive");
+            return getRecentReportsResource.query().$promise;
+        };
     }
 })();

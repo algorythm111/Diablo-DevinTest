@@ -276,13 +276,15 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            var document = context.EMS_PARTICIPANT_DOCUMENTS.Where(x => x.COMPANYID == companyId && x.DOCID == docId).FirstOrDefault();
-            if (document == null)
-                return result;
+            var documentLinks = context.EMS_PARTICIPANT_DOCUMENT_LINKS.Where(x => x.COMPANYID == companyId && x.DOCID == docId);
+            context.EMS_PARTICIPANT_DOCUMENT_LINKS.RemoveRange(documentLinks);
 
-            try {
-                context.EMS_PARTICIPANT_DOCUMENTS.Remove(document);
-                context.SaveChanges();
+            var documents = context.EMS_PARTICIPANT_DOCUMENTS.Where(x => x.COMPANYID == companyId && x.DOCID == docId);
+            context.EMS_PARTICIPANT_DOCUMENTS.RemoveRange(documents);
+
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
             }
             catch(Exception ex)
             {

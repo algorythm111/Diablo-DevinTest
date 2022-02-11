@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
+using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -17,15 +13,23 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
     public class DividendRepository : SessionInfoRepository, IDividendRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
+
         private IAwardRepository _awardRepository;
+
         public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository)
             : base(databaseContext)
         {
@@ -78,7 +82,6 @@ namespace EM.Entities.Repositories
 
         private string ParseDividendAndDeuSortColumns(string sortColumn)
         {
-            
             if (sortColumn.ToLower() == "identifier") return "Identifier";
             if (sortColumn.ToLower() == "planname") return "PlanName";
             if (sortColumn.ToLower() == "recorddate") return "RecordDate";
@@ -198,7 +201,7 @@ namespace EM.Entities.Repositories
             {
                 var divEquivIdParam = new OracleParameter("InDEUPaymentID", OracleDbType.Int64).Value = dividendEquivId;
                 var userIdParam = new OracleParameter("InUserId", OracleDbType.Int64).Value = userId;
-                var parameters = new[] {divEquivIdParam, userIdParam};
+                var parameters = new[] { divEquivIdParam, userIdParam };
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEUs_banking(InDEUPaymentID => :InDEUPaymentID, InUserid => :InUserId); END;",
                     parameters);
@@ -228,7 +231,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var divEquivIdParam = new OracleParameter("InDEUID", OracleDbType.Int64).Value = dividendEquivId;
-                var parameters = new[] {divEquivIdParam};
+                var parameters = new[] { divEquivIdParam };
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEU_banking(InDEUID => :InDEUID); END;",
                     parameters);
@@ -324,14 +327,14 @@ namespace EM.Entities.Repositories
 
                 if (div.declarationDate.HasValue) dividend.DeclarationDate = div.declarationDate.Value.Date;
                 dividend.AppliesTo = dividendTranslator.TranslateDividendAppliesTo(div.appliesTo);
-                dividend.RestrictedStockTypeCode = !string.IsNullOrEmpty(div.RSTypeCode) ? awardTypeTranslator.TranslateAwardType(div.RSTypeCode) : (AwardType?) null;
+                dividend.RestrictedStockTypeCode = !string.IsNullOrEmpty(div.RSTypeCode) ? awardTypeTranslator.TranslateAwardType(div.RSTypeCode) : (AwardType?)null;
                 dividend.Identifier = div.identifier;
                 var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.DIVIDENDID == dividendId).Select(x => new
                 {
                     transactId = x.DIVIDENDXACTID,
                     equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                     equityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    RESTRICTEDSTOCKTYPECODE = context.EMS_RS_AWARDS.Where(y => y.RSAWARDID == x.AWARDID).Max(y=>y.RESTRICTEDSTOCKTYPECODE),
+                    RESTRICTEDSTOCKTYPECODE = context.EMS_RS_AWARDS.Where(y => y.RSAWARDID == x.AWARDID).Max(y => y.RESTRICTEDSTOCKTYPECODE),
                     GrantDate = context.EMS_RS_AWARDS.Where(y => y.RSAWARDID == x.AWARDID).Max(y => y.AWARDDATE),
                     AwardNumber = context.EMS_RS_AWARDS.Where(y => y.RSAWARDID == x.AWARDID).Max(y => y.AWARDNUMBER),
                     seqNumber = x.DIVSEQUENCENUMBER,
@@ -341,7 +344,6 @@ namespace EM.Entities.Repositories
                     taxableComp = x.TAXABLECOMP,
                     sharesIssued = x.TOTALSHARESISSUED,
                     awardId = x.AWARDID
-                    
                 }).ToList();
                 foreach (var entity in entities)
                 {
@@ -349,7 +351,7 @@ namespace EM.Entities.Repositories
                     transaction.Id = entity.transactId.ToInt();
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();
                     var equityHolderIdParam = new OracleParameter("equityholderid", OracleDbType.Int64).Value = entity.equityHolderId;
-                    var parameters = new[] {equityHolderIdParam};
+                    var parameters = new[] { equityHolderIdParam };
                     transaction.Name = context.Database.SqlQuery<string>("SELECT F_EMS_EQUITYHOLDER_NAME(:equityholderid,'F') FROM dual", parameters).FirstOrDefault();
                     transaction.Location =
                         context.Database.SqlQuery<string>(
@@ -374,8 +376,7 @@ namespace EM.Entities.Repositories
                         {
                             var autoGenerated = context.EMS_PERF_SCHEDULES.Where(y => y.COMPANYID == companyId && y.PERFSCHEDULEID == awardEntity.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y";
                             transaction.GrantType = _awardRepository.DetermineBankingOrMultiplier(awardEntity.PERFAWARDTYPEID.ToInt(), transaction.GrantType, autoGenerated);
-                        } 
-
+                        }
                     }
                     transaction.EquityHolderCode = entity.equityHolderCode;
                     transaction.SharesHeld = entity.sharesHeld;
@@ -572,55 +573,52 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var setResult = new SaveResult();
 
+            var roundingRule = GetVestingRoundingRule(dividend.StockOptionPlanId);
+
             if (dividend.StockOptionPlanId != 0)
             {
                 if (dividend.GrantType == AwardType.ALL)
                 {
-                    setResult = CreatePaymentSet(dividend, AwardType.RSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.PSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, userId);
+                    result.Add(setResult);
                 }
-                else if (dividend.GrantType != null) return CreatePaymentSet(dividend, dividend.GrantType.Value, userId);
+                else if (dividend.GrantType != null)
+                {
+                    return CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, userId);
+                }
                 return result;
             }
             var planIds = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => x.STOCKOPTIONPLANID).ToList();
             foreach (var id in planIds)
             {
-
                 dividend.StockOptionPlanId = id.ToInt();
                 if (dividend.GrantType == AwardType.ALL)
                 {
-                    setResult = CreatePaymentSet(dividend, AwardType.RSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.RSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CRSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.PSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.PSU, roundingRule, userId);
+                    result.Add(setResult);
 
-                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, userId);
-                    result.CreatedIds.AddRange(setResult.CreatedIds);
-                    result.Errors.ToList().AddRange(setResult.Errors.ToList());
+                    setResult = CreatePaymentSet(dividend, AwardType.CPSU, roundingRule, userId);
+                    result.Add(setResult);
                 }
                 else if (dividend.GrantType != null)
                 {
-                    CreatePaymentSet(dividend, dividend.GrantType.Value, userId);
+                    setResult = CreatePaymentSet(dividend, dividend.GrantType.Value, roundingRule, userId);
+                    result.Add(setResult);
                 }
             }
             return result;
@@ -649,21 +647,21 @@ namespace EM.Entities.Repositories
 
             // load basic information
             var deuEntity = (from de in context.EMS_DIV_EQUIVALENTS
-                              join p in context.EMS_DIV_EQUIV_PAYMENTS
-                              on de.DIVEQUIVPAYMENTID equals p.DIVEQUIVPAYMENTID
-                              join rs in context.EMS_RS_AWARDS
-                              on de.RSAWARDID equals rs.RSAWARDID
-                     where de.DIVEQUIVALENTSID == divEquivId
-                              select new
-                              {
-                                  de.DESEQUENCENUMBER,
-                                  de.NRSHARES,
-                                  de.DIVDATE,
-                                  de.RSAWARDID,
-                                  rs.AWARDNUMBER,
-                                  p.DEVESTINGMETHOD,
-                                  p.DIVEQUIV
-                              }).FirstOrDefault();
+                             join p in context.EMS_DIV_EQUIV_PAYMENTS
+                             on de.DIVEQUIVPAYMENTID equals p.DIVEQUIVPAYMENTID
+                             join rs in context.EMS_RS_AWARDS
+                             on de.RSAWARDID equals rs.RSAWARDID
+                             where de.DIVEQUIVALENTSID == divEquivId
+                             select new
+                             {
+                                 de.DESEQUENCENUMBER,
+                                 de.NRSHARES,
+                                 de.DIVDATE,
+                                 de.RSAWARDID,
+                                 rs.AWARDNUMBER,
+                                 p.DEVESTINGMETHOD,
+                                 p.DIVEQUIV
+                             }).FirstOrDefault();
 
             if (deuEntity.DEVESTINGMETHOD == "E")
             {
@@ -683,9 +681,9 @@ namespace EM.Entities.Repositories
             deuVestingScheduleDetails.GrantNumber = deuEntity.AWARDNUMBER;
             deuVestingScheduleDetails.DividendEquivalentUnits = deuEntity.NRSHARES;
             deuVestingScheduleDetails.RecordDate = deuEntity.DIVDATE;
-            
+
             var p1 = new OracleParameter("InDEUID", OracleDbType.Int64).Value = divEquivId;
-            var parameters = new[] {p1};
+            var parameters = new[] { p1 };
             deuVestingScheduleDetails.Vested =
                 context.Database
                     .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_VESTED_PER_SCHEDULE(:divequivalentsid, sysdate) FROM DUAL", parameters).FirstOrDefault()
@@ -696,7 +694,7 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.Unvested =
                 context.Database
-                    .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_UNVSTED_PER_SCHEDULE(:divequivalentsid, sysdate) FROM DUAL",parameters).FirstOrDefault() -
+                    .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_UNVSTED_PER_SCHEDULE(:divequivalentsid, sysdate) FROM DUAL", parameters).FirstOrDefault() -
                 context.Database
                     .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate, 'T') FROM DUAL", parameters).FirstOrDefault();
 
@@ -720,14 +718,14 @@ namespace EM.Entities.Repositories
                 .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
                     parameters).FirstOrDefault();
 
-            deuVestingScheduleDetails.CancelledCashPlusInterest = 
+            deuVestingScheduleDetails.CancelledCashPlusInterest =
                 context.Database
                         .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
                         parameters).FirstOrDefault();
 
             deuVestingScheduleDetails.DeuPecision =
-                (int) (context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.DEUPRECISION)
-                           .FirstOrDefault() ?? 2);
+                (int)(context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.DEUPRECISION)
+                          .FirstOrDefault() ?? 2);
 
             deuVestingScheduleDetails.DEVestingSegments = GetDEVestingSegments(divEquivId,
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
@@ -745,35 +743,35 @@ namespace EM.Entities.Repositories
         public List<DEVestingSegment> GetDEVestingSegments(int divEquivId, DateTime asOfDate)
         {
             var segmentGrp = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
-                         from de in context.EMS_DIV_EQUIVALENTS
+                             from de in context.EMS_DIV_EQUIVALENTS
                              where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate
-                         select new
-                         {
-                             vss.SEGMENTID,
-                             vss.SHARESVESTED,
-                             vss.CASHDEU,
-                             vss.CASHDEUINTEREST,
-                             vss.VESTDATE,
-                             de.RSAWARDID,
-                             vss.PERFORMANCEFACTOR
-                         };
+                             select new
+                             {
+                                 vss.SEGMENTID,
+                                 vss.SHARESVESTED,
+                                 vss.CASHDEU,
+                                 vss.CASHDEUINTEREST,
+                                 vss.VESTDATE,
+                                 de.RSAWARDID,
+                                 vss.PERFORMANCEFACTOR
+                             };
 
             var entities = (from schedule in segmentGrp
-                      join te in context.EMS_RS_TAXABLE_EVENTS on 
-                      new {awardId = schedule.RSAWARDID, date = schedule.VESTDATE} equals 
-                      new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE} into segmentGroup
-                      from se in segmentGroup.DefaultIfEmpty()
-                        select new
-                        {
-                            schedule.SEGMENTID,
-                            schedule.SHARESVESTED,
-                            schedule.CASHDEU,
-                            schedule.CASHDEUINTEREST,
-                            schedule.VESTDATE,
-                            schedule.RSAWARDID,
-                            se.EVENTDATE,
-                            schedule.PERFORMANCEFACTOR
-                        }).OrderBy(schedule => schedule.VESTDATE).ToList();
+                            join te in context.EMS_RS_TAXABLE_EVENTS on
+                            new { awardId = schedule.RSAWARDID, date = schedule.VESTDATE } equals
+                            new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE } into segmentGroup
+                            from se in segmentGroup.DefaultIfEmpty()
+                            select new
+                            {
+                                schedule.SEGMENTID,
+                                schedule.SHARESVESTED,
+                                schedule.CASHDEU,
+                                schedule.CASHDEUINTEREST,
+                                schedule.VESTDATE,
+                                schedule.RSAWARDID,
+                                se.EVENTDATE,
+                                schedule.PERFORMANCEFACTOR
+                            }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
 
@@ -812,7 +810,7 @@ namespace EM.Entities.Repositories
             var deus = new List<DeuCancellation>();
 
             var entities = context.EMS_DIV_EQUIVALENTS
-                .Where(a => a.RSAWARDID == awardId  &&
+                .Where(a => a.RSAWARDID == awardId &&
                             a.EMS_RS_AWARD.COMPANYID == companyId &&
                             (a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S" || a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "A"))
                 .Select(a => new
@@ -913,7 +911,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult UpdateDeVestingScheduleSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments )
+        public ISaveResult UpdateDeVestingScheduleSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments)
         {
             var result = new SaveResult();
 
@@ -940,8 +938,8 @@ namespace EM.Entities.Repositories
                         if (seg != null)
                         {
                             segment.SHARESVESTED = seg.Shares;
-                            segment.PERCENTVESTED = totalShares == 0 ? 0 : (double) (seg.Shares / totalShares * 100);
-                            segment.CASHDEU = (decimal) seg.CashDeu;
+                            segment.PERCENTVESTED = totalShares == 0 ? 0 : (double)(seg.Shares / totalShares * 100);
+                            segment.CASHDEU = (decimal)seg.CashDeu;
                         }
                     });
                 }
@@ -1015,7 +1013,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult CreatePaymentSet(DEU dividend, AwardType awardType, int userId)
+        private SaveResult CreatePaymentSet(DEU dividend, AwardType awardType, RoundingRule roundingRule, int userId)
         {
             var result = new SaveResult();
             var awardTranslator = new AwardEnumTranslator();
@@ -1027,9 +1025,9 @@ namespace EM.Entities.Repositories
                     "select PKG_EMS_GET_TAXABLE_EVENTS.GET_DE_Vesting_Method(:InPlanID, :InRSTaxEventTypeCode) from dual",
                     parameters).FirstOrDefault();
 
-                var dividendCreated = false;
-                foreach (var transaction in dividend.Transactions)
-                {
+            var dividendCreated = false;
+            foreach (var transaction in dividend.Transactions)
+            {
                 try
                 {
                     if (transaction.RestrictedStockTypeCode ==
@@ -1085,20 +1083,53 @@ namespace EM.Entities.Repositories
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
+                        RoundDeuTrancheShares(newDeuKey, roundingRule);
+                        result.RecordsChanged += context.SaveChanges();
+
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
                     }
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
                     // not catching exception for now, as SP_EMS_UpdateDEU_banking is throwing an unknown error that legacy has. 
                     // Should fix legacy and the stored procedure.
                     //result.Errors.Add("There was an error trying to create deu.");
+
+                    Log.Error("There was an error trying to create DEU", e);
                 }
             }
 
-
             return result;
+        }
+
+        [Trace]
+        private void RoundDeuTrancheShares(int divEquivalentsId, RoundingRule roundingRule)
+        {
+            var segmentsAndShares = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivalentsId)
+                .Join(context.BS__EMS_VESTING_SCHEDULES, x => x.VESTINGSCHEDULEID, x => x.VESTINGSCHEDULEID, (de, vs) => new { de, vs })
+                .Select(x => new
+                {
+                    x.vs.BS__EMS_VESTING_SCHED_SEGMENT,
+                    x.de.NRSHARES,
+                }).FirstOrDefault();
+
+            if (segmentsAndShares == null)
+            {
+                Log.Error("Error querying divEquivalentsId {divEquivalentsId}", divEquivalentsId);
+                return;
+            }
+
+            var segments = segmentsAndShares.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(x => x.SEGMENTID);
+            decimal total = segmentsAndShares.NRSHARES ?? 0;
+            IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
+            IList<decimal> roundedSharesVested = MathHelper.RoundTranches(sharesVested, total, roundingRule, 0);
+
+            // save rounded values into entity
+            foreach (var x in segments.Zip(roundedSharesVested, Tuple.Create))
+            {
+                x.Item1.SHARESVESTED = x.Item2;
+            }
         }
 
         [Trace]
@@ -1214,8 +1245,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private int CreateDividendEquivalentTransaction(DividendTransaction transaction, DEU dividend,
-            int userId)
+        private int CreateDividendEquivalentTransaction(DividendTransaction transaction, DEU dividend, int userId)
         {
             var entity = new EMS_DIV_EQUIVALENTS();
             var awardEntity =
@@ -1233,7 +1263,7 @@ namespace EM.Entities.Repositories
             var planIdParam = new OracleParameter("STOCKOPTIONPLANID", OracleDbType.Int64).Value = dividend.StockOptionPlanId;
             var nrSharesValueParam =
                 new OracleParameter("VALUE", OracleDbType.Decimal).Value =
-                    (transaction.UnvestedUnits * dividend.PaymentAmountPerUnit /dividend.FmvForRecordDate ) * (decimal)Math.Pow(10, deuPrecision.ToDouble());
+                    (transaction.UnvestedUnits * dividend.PaymentAmountPerUnit / dividend.FmvForRecordDate) * (decimal)Math.Pow(10, deuPrecision.ToDouble());
             var precisionParam = new OracleParameter("DEUPrecision", OracleDbType.Decimal).Value = deuPrecision;
             var nrSharesParams = new[]
             {
@@ -1286,7 +1316,7 @@ namespace EM.Entities.Repositories
                         var parameters = new[] { companyIdParam, asOfDateParam };
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DIVIDEND.SP_EMS_RS_DIV_SHARESHELD(in_companyid => :in_companyid, in_asofdate => :in_asofdate); END;", parameters);
-                        transactions= GetDividendAwardInfo(dividend, companyId, conn);
+                        transactions = GetDividendAwardInfo(dividend, companyId, conn);
                     }
                     else if (dividend.AppliesTo == DividendAppliesTo.Security)
                     {
@@ -1317,7 +1347,7 @@ namespace EM.Entities.Repositories
                     var p4 = new OracleParameter("in_calconboth", dividend.CalculateBothUnvestedAndVested ? 1 : 0);
                     var p5 = new OracleParameter("in_grantbegindate", dividend.GrantBeginDate);
                     var p6 = new OracleParameter("in_grantenddate", dividend.GrantEndDate);
-                    var parameters = new object[] {p1, p2, p3, p4, p5, p6};
+                    var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
 
                     var sql = @"
                                 begin
@@ -1367,13 +1397,14 @@ namespace EM.Entities.Repositories
             cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u ");
             cmd.Append(" WHERE r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
             cmd.Append(" and u.rsawardid = r.rsawardid ");
-            cmd.Append(" and r.companyid = :COMPANYID" );
+            cmd.Append(" and r.companyid = :COMPANYID");
             if (dividend.RestrictedStockTypeCode != AwardType.ALL && dividend.RestrictedStockTypeCode != null)
             {
                 if (dividend.RestrictedStockTypeCode.ToString() == "RSA")
                 {
                     cmd.Append(" and r.restrictedstocktypecode = 'A' ");
-                }else if (dividend.RestrictedStockTypeCode.ToString() == "RSP")
+                }
+                else if (dividend.RestrictedStockTypeCode.ToString() == "RSP")
                 {
                     cmd.Append(" and r.restrictedstocktypecode = 'P' ");
                 }
@@ -1511,7 +1542,7 @@ namespace EM.Entities.Repositories
                         cmd.Parameters.Add("RSTYPE", OracleDbType.Varchar2).Value = awardType;
                     }
                 }
-                
+
                 if (dividend.StockOptionPlanId != 0)
                 {
                     cmd.Parameters.Add("PLANID", OracleDbType.Decimal).Value = dividend.StockOptionPlanId;
@@ -1622,7 +1653,7 @@ namespace EM.Entities.Repositories
                 cmd.Append(" and awarddate <= :awardenddate ");
             }
 
-            if (dividend.AwardLabelsId.HasValue) 
+            if (dividend.AwardLabelsId.HasValue)
             {
                 cmd.Append(" and r.rsawardid in ");
                 cmd.Append("(select b.grantorawardid from ems_award_label b ");
@@ -1659,7 +1690,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        cmd.Parameters.Add(":CALCPRICE", OracleDbType.Decimal).Value = dividend.FmvForRecordDate; 
+                        cmd.Parameters.Add(":CALCPRICE", OracleDbType.Decimal).Value = dividend.FmvForRecordDate;
                     }
                 }
                 cmd.Parameters.Add(":COMPANYID", OracleDbType.Decimal).Value = companyId;
@@ -1732,7 +1763,7 @@ namespace EM.Entities.Repositories
             }
             transaction.StockOptionPlanId = reader["StockOptionPlanId"]?.ToDecimal();
             transaction.RSTypeCode = reader["RSTypeCode"]?.ToString();
-            transaction.AwardDate = reader["AwardDate"] != DBNull.Value ? Convert.ToDateTime(reader["AwardDate"]) : (DateTime?)null ;
+            transaction.AwardDate = reader["AwardDate"] != DBNull.Value ? Convert.ToDateTime(reader["AwardDate"]) : (DateTime?)null;
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
@@ -1774,7 +1805,7 @@ namespace EM.Entities.Repositories
         private List<DividendAndDeu> QueryDividends(int companyId, Dictionary<string, List<string>> filters)
         {
             var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
-            
+
             divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             var divFiltersPredicate = BuildDividendFilterPredicate(filters);
@@ -1787,25 +1818,25 @@ namespace EM.Entities.Repositories
             var entities =
                 context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate)
                     .Select(x => new
-                {
-                    DividendId = x.DIVIDENDID,
-                    Identifier = x.DIVIDENDIDENTIFIER,
-                    DividendDate = x.DIVIDENDDATE,
-                    FmvForRecordDate = x.MARKETPRICE,
-                    PaymentDate = x.DIVIDENDISSUEDATE,
-                    PaymentMethod = x.DIVIDENDTYPE,
-                    StockOptionPlanId = x.STOCKOPTIONPLANID,
-                    AwardType = x.RESTRICTEDSTOCKTYPECODE,
-                    RecordDate = x.DIVIDENDDATE,
-                    CashPaymentRate = x.CASHPERSHARE,
-                    SharePaymentRate = x.DIVIDENDRATE,
-                    AppliesTo = x.AWARDORSECURITY,
-                    DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
-                    SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
-                    payout = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
-                    unvestedShares = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
-                    totalSharesPaid = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED)
-                });
+                    {
+                        DividendId = x.DIVIDENDID,
+                        Identifier = x.DIVIDENDIDENTIFIER,
+                        DividendDate = x.DIVIDENDDATE,
+                        FmvForRecordDate = x.MARKETPRICE,
+                        PaymentDate = x.DIVIDENDISSUEDATE,
+                        PaymentMethod = x.DIVIDENDTYPE,
+                        StockOptionPlanId = x.STOCKOPTIONPLANID,
+                        AwardType = x.RESTRICTEDSTOCKTYPECODE,
+                        RecordDate = x.DIVIDENDDATE,
+                        CashPaymentRate = x.CASHPERSHARE,
+                        SharePaymentRate = x.DIVIDENDRATE,
+                        AppliesTo = x.AWARDORSECURITY,
+                        DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
+                        SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
+                        payout = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
+                        unvestedShares = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
+                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED)
+                    });
 
             var divs = entities.ToList();
 
@@ -2074,7 +2105,7 @@ namespace EM.Entities.Repositories
             {
                 var startDate = filters["paymentDate"][0].ToDateTime().Date;
                 var endDate = filters["paymentDate"][1].ToDateTime().Date;
-                predicate = predicate.And(x => x.PAYMENTDATE.HasValue 
+                predicate = predicate.And(x => x.PAYMENTDATE.HasValue
                                                && x.PAYMENTDATE >= startDate && x.PAYMENTDATE <= endDate);
             }
 
@@ -2168,7 +2199,7 @@ namespace EM.Entities.Repositories
                 dividendEquivalentId = x.DIVIDENDXACTID,
                 taxableComp = x.TAXABLECOMP,
                 sharesIssued = x.TOTALSHARESISSUED
-            }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page -1)).Take(page).ToList();
+            }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(page).ToList();
             foreach (var entity in entities)
             {
                 var transaction = new DividendTransaction();
@@ -2266,12 +2297,27 @@ namespace EM.Entities.Repositories
                     SharesHeld = entity.sharesHeld,
                     TotalPayment = entity.payout,
                     SharesPaid = entity.divEquiv == "C" || entity.divEquiv == "A" ? null : entity.nrshares,
-                    VestedUnits =  (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
+                    VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
                 });
             transactions = entities.ToList();
             return transactions;
+        }
+
+        [Trace]
+        private RoundingRule GetVestingRoundingRule(int stockOptionPlanId)
+        {
+            var ruleCode = context.BS__EMS_STOCK_OPTION_PLANS
+                .Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId)
+                .Select(x => x.VESTROUNDING)
+                .FirstOrDefault();
+
+            var rule = string.IsNullOrEmpty(ruleCode)
+                ? RoundingRule.Down
+                : new PlanEnumTranslator().TranslateRoundingRule(ruleCode);
+
+            return rule;
         }
     }
 }

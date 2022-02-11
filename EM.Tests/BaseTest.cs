@@ -24,8 +24,6 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
-using EM.BusinessLogic.Plans.Providers;
-using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
@@ -347,7 +345,6 @@ namespace EM.Tests
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IStandAlonePackageCreateValidator, StandAlonePackageCreateValidator>();
-            collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IFeature, InvestorLinkingFeature>();

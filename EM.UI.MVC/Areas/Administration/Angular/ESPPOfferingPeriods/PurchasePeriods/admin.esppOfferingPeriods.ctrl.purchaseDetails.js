@@ -20,11 +20,14 @@
         vm.esppTradeRestrictionsEnabled = esppTradeRestrictionsEnabled;
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
-
+        
         vm.isLoadingModal = false;
         vm.invalidFields = false;
         vm.isPriceChanged = false;
         vm.isCreatingNew = isCreatingNew;
+
+        //for keepAlive
+        vm.waitingTime = 5 * 1000;       
 
         vm.availableForSaleDateVisible = vm.esppTradeRestrictionsEnabled && vm.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.enabled
 
@@ -180,6 +183,11 @@
         }
 
         function previewPurchase() {
+           
+           vm.offeringPeriodsSvc.previewPurchaseInterval = setInterval(function () {
+                vm.offeringPeriodsSvc.keepAlive()
+            }, vm.waitingTime);            
+
             var promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
                 vm.offeringPeriodsSvc.selectedOfferingPeriodId,
                 vm.offeringPeriodsSvc.selectedPurchasePeriodId,
@@ -192,6 +200,7 @@
             modalAlertService.createSavingAlert();
             promise.then(function (result) {
                 var residualsUsedPromise = vm.offeringPeriodsSvc.residualsUsedInNextPurchase(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+                vm.offeringPeriodsSvc.previewPurchaseAPICompleted = true;
                 residualsUsedPromise.then(function (result) {
                     if (result.value == true) {
                         modalAlertService.clearAlerts();
@@ -210,13 +219,14 @@
                 });
             });
             promise.catch(function (errors) {
+                vm.offeringPeriodsSvc.previewPurchaseAPICompleted = true;
                 modalAlertService.clearAlerts();
                 modalAlertService.createErrorAlert(errors.data.exceptionMessage);
             });
             promise.finally(function () {
                 vm.isLoadingModal = false;
             });
-        }
+        }       
 
 
         vm.cancel = function () {
