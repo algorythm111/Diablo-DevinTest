@@ -1003,9 +1003,9 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var peerGroupProfile = GetPeerGroupProfile(companyId);
 
-            if (peerGroupProfile.Count >= 12)
+            if (peerGroupProfile.Count >= 100)
             {
-                result.Errors.Add("Cannot have more than 12 ticker symbols in profile.");
+                result.Errors.Add("Cannot have more than 100 ticker symbols in profile.");
                 return result;
             }
 
