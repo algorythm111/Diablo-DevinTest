@@ -394,7 +394,7 @@
 
                 vm.alertsSvc.addNew("info", "", actionMessage);
 
-                if (obj.event.frequencyType === 4 && //soft check for strings or number
+                if (String(obj.event.frequencyType) === "4" && //soft check for strings or number
                     obj.event.weekDays !== null &&
                     obj.event.weekDays.length > 0) {
                     obj.event.weekDays = obj.event.weekDays.join(",").toUpperCase();
