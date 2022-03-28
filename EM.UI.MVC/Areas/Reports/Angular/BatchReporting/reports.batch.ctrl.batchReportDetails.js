@@ -421,8 +421,12 @@
 
                 var promise = action(obj);
                 promise.then(function (response) {
-                    vm.alertsSvc.clearAlerts();
-                    vm.alertsSvc.addNew("saved", "", successMessage);
+                    if (response.successful === false) {
+                        vm.alertsSvc.clearAndError("Batch Schedule", null);
+                    } else {
+                        vm.alertsSvc.clearAlerts();
+                        vm.alertsSvc.addNew("saved", "", successMessage);
+                    }
                     // handle errors gracefully
                 });
             }
@@ -443,7 +447,7 @@
         });
 
         $scope.$on("manualValidation", function (event, data) {
-            vm.validationSvc.setFormDirty($scope.generalForm);
+            vm.validationSvc.setFormDirty($scope.adminForm);
         });
 
         function updateFiltersWithCriteria() {
