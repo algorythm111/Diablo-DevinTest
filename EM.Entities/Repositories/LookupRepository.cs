@@ -1471,7 +1471,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public LookupsValidationResult LookupsVallidation(int[] lookupValueIds, int companyId)
+        public LookupsValidationResult LookupsValidation(int[] lookupValueIds, int companyId)
         {
             var validationResult = new LookupsValidationResult();
             foreach (var lookupValueId in lookupValueIds)

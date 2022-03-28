@@ -37,10 +37,10 @@
             return saveResource.set(lookup).$promise;
         };
 
-        me.lookupsVallidation = function (lookupIds) {
-            var lookupsVallidationResource = gatewaySvc
-                .createResource('/EM/api/lookup/lookupsvallidation');
-            return lookupsVallidationResource.set(lookupIds).$promise;
+        me.lookupsValidation = function (lookupIds) {
+            var lookupsValidationResource = gatewaySvc
+                .createResource('/EM/api/lookup/lookupsvalidation');
+            return lookupsValidationResource.set(lookupIds).$promise;
         }
 
         me.deleteLookupChanges = function(lookupValueId) {

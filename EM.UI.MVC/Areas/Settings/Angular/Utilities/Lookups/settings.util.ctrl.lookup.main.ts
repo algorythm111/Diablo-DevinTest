@@ -92,7 +92,7 @@
                         lookupIds.push(lookup.id);
                     });
 
-                    vm.lookupService.lookupsVallidation(lookupIds).then(function (result) {
+                    vm.lookupService.lookupsValidation(lookupIds).then(function (result) {
                         $scope.selectedValues.rows.forEach(function (lookup) {
                             promises.push(vm.lookupService.deleteLookupChanges(lookup.id));
                         });

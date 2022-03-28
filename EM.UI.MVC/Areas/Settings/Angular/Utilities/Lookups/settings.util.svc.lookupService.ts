@@ -58,9 +58,9 @@
             return createPromise;
         };
 
-        me.lookupsVallidation = function (lookupIds) {
-            var lookupsVallidationPromise = lookupGatewaySvc.lookupsVallidation(lookupIds);
-            return lookupsVallidationPromise;
+        me.lookupsValidation = function (lookupIds) {
+            var lookupsValidationPromise = lookupGatewaySvc.lookupsValidation(lookupIds);
+            return lookupsValidationPromise;
         }
 
         me.deleteLookupChanges = function (lookupValueId) {

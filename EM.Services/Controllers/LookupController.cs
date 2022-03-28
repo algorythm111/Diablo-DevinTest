@@ -221,17 +221,17 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
         /// <summary>
-        /// Lookups Vallidation
+        /// Lookups Validation
         /// </summary>
         /// <param name="lookupValueIds"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("lookupsvallidation")]
+        [Route("lookupsvalidation")]
         [ResponseType(typeof(MetaData<string>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage LookupsVallidation(int[] lookupValueIds)
+        public HttpResponseMessage LookupsValidation(int[] lookupValueIds)
         {
-            var validationResult = _lookupRepository.LookupsVallidation(lookupValueIds, SessionVars.CompanyID);
+            var validationResult = _lookupRepository.LookupsValidation(lookupValueIds, SessionVars.CompanyID);
             return Request.CreateResponse(validationResult.Status == Status.Failed ? HttpStatusCode.BadRequest : HttpStatusCode.OK, validationResult.Message);
         }
 
