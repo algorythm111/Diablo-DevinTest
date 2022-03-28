@@ -22,7 +22,8 @@
                     <div class="form form-group">
                         <label class="control-label" for="scheduleDuration">SCHEDULE DURATION</label>
                         <date-range from-id="scheduleDuration-From" from-name="scheduleDuration-From" from-date="ctrl.schedule.event.sRunTime"
-                                    to-id="scheduleDuration-To" to-name="scheduleDuration-To" to-date="ctrl.schedule.event.fRunTime">
+                                    to-id="scheduleDuration-To" to-name="scheduleDuration-To" to-date="ctrl.schedule.event.fRunTime"
+                                    is-required="ctrl.schedule.scheduleName.length != 0" id="scheduleDuration">
                         </date-range>
                     </div>
                 </div>
