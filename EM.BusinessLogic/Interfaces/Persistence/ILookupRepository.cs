@@ -24,5 +24,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         LookupCategoryDomain GetJobTitleOptions(int companyId);
         LookupCategoryDomain GetDepartmentOptions(int companyId);
         LookupCategoryDomain GetExperienceGroups(int companyId);
+        LookupsValidationResult LookupsValidation(int[] lookupValueIds, int companyId);
     }
 }

@@ -276,6 +276,9 @@ EM.Services/EM.Services.XML
 # Grant stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentEnvelopes/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.ctrl.lookup.main.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupService.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
