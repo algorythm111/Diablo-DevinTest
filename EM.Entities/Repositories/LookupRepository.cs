@@ -1471,6 +1471,32 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public LookupsValidationResult LookupsVallidation(int[] lookupValueIds, int companyId)
+        {
+            var validationResult = new LookupsValidationResult();
+            foreach (var lookupValueId in lookupValueIds)
+            {
+                var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(
+                a => a.LOOKUPID == lookupValueId && a.COMPANYID == companyId);
+                if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                {
+                    var grantsWithGrantPackageCode =
+                        context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == lookupValueId);
+                    var awardsWithGrantPackageCode =
+                        context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == lookupValueId);
+                    if (grantsWithGrantPackageCode.Any() || awardsWithGrantPackageCode.Any())
+                    {
+                        var message = "The selected Grant Package Code(s) you are attempting to delete are currently in use. " +
+                            "To view which grants are attached to a Grant Package Code, go to Administration > COMMUNICATIONS > Online Grant Communications.";
+                        validationResult = new LookupsValidationResult(message);
+                        return validationResult;
+                    }
+                }
+            }
+            return validationResult;        
+        }
+
+        [Transaction]
         public ISaveResult DeleteLookup(int lookupValueId, int companyId)
         {
             var result = new SaveResult();
@@ -1503,7 +1529,7 @@ namespace EM.Entities.Repositories
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
                     result.RecordsChanged += context.SaveChanges();
-                    
+
                     if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                     {
                         var deleteResult = documentManagementRepository

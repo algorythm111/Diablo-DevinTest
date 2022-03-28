@@ -745,6 +745,7 @@
     <Compile Include="InvestorView\Enums\LinkStatusType.cs" />
     <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Lookup\LookupsValidationResult.cs" />
     <Compile Include="Merge\Abstractions\OverrideTag.cs" />
     <Compile Include="Merge\Exceptions\TagArgumentException.cs" />
     <Compile Include="Merge\Formatters.cs" />
