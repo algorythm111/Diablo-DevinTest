@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.DTO;
 using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Helpers;
@@ -218,6 +219,20 @@ namespace EM.Services.Controllers
 
             var result = _lookupRepository.SaveLookups(lookup.Id, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+        /// <summary>
+        /// Lookups Validation
+        /// </summary>
+        /// <param name="lookupValueIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("lookupsvalidation")]
+        [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage LookupsValidation(int[] lookupValueIds)
+        {
+            var validationResult = _lookupRepository.LookupsValidation(lookupValueIds, SessionVars.CompanyID);
+            return Request.CreateResponse(validationResult.Status == Status.Failed ? HttpStatusCode.BadRequest : HttpStatusCode.OK, validationResult.Message);
         }
 
         /// <summary>

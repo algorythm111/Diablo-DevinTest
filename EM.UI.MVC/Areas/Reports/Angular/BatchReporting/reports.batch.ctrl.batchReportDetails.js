@@ -394,8 +394,9 @@
 
                 vm.alertsSvc.addNew("info", "", actionMessage);
 
-                if (obj.event.frequencyType === 4 && //soft check for strings or number
+                if (String(obj.event.frequencyType) === "4" && //soft check for strings or number
                     obj.event.weekDays !== null &&
+                    Array.isArray(obj.event.weekDays) &&
                     obj.event.weekDays.length > 0) {
                     obj.event.weekDays = obj.event.weekDays.join(",").toUpperCase();
                 }
@@ -420,8 +421,12 @@
 
                 var promise = action(obj);
                 promise.then(function (response) {
-                    vm.alertsSvc.clearAlerts();
-                    vm.alertsSvc.addNew("saved", "", successMessage);
+                    if (response.successful === false) {
+                        vm.alertsSvc.clearAndError("Batch Schedule", null);
+                    } else {
+                        vm.alertsSvc.clearAlerts();
+                        vm.alertsSvc.addNew("saved", "", successMessage);
+                    }
                     // handle errors gracefully
                 });
             }
@@ -442,7 +447,7 @@
         });
 
         $scope.$on("manualValidation", function (event, data) {
-            vm.validationSvc.setFormDirty($scope.generalForm);
+            vm.validationSvc.setFormDirty($scope.adminForm);
         });
 
         function updateFiltersWithCriteria() {

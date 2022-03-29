@@ -1824,7 +1824,7 @@
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.tmpl.lookup.exchange.ratesdetails.html" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.tmpl.lookup.exchange.rates.html" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.tmpl.lookkupdetails.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.ctrl.lookup.main.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.ctrl.lookup.main.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.ctrl.newPerfcycle.js" />
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.ctrl.perfcycles.js" />
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.ctrl.perfcycleDetail.js" />
@@ -1833,11 +1833,11 @@
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.tmpl.perfcycles.html" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.sendnotification.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.modal.sendnotification.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupGateway.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupGateway.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.svc.perfcyclesGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\PerformanceCycles\settings.util.svc.perfcyclesService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountGateway.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupService.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountService.js" />
     <Content Include="Areas\Administration\Content\grants.css" />
     <Content Include="Areas\Administration\Content\participants.css" />
