@@ -1402,7 +1402,7 @@ namespace EM.Entities.Repositories
                                                     "inoutreportbatchscheduleid => :inoutreportbatchscheduleid);" +
                                                     "END;", parameters.ToArray());
 
-                result.CreatedIds.Add((int)pOut.Value);
+                result.CreatedIds.Add(pOut.Value.ToInt());
             }
             catch (Exception ex)
             {
