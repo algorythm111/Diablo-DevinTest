@@ -1042,9 +1042,8 @@ namespace EM.Entities.Repositories
                 case PerformanceEventType.VestWithRelease:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
-                        a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                        (a.GRANTACTIONCHANGEDATETIME == null ||
-                         a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
+                        a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
+                        a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
 
                     if (isPiuBased)
                     {
