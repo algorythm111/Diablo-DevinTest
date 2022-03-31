@@ -1042,9 +1042,8 @@ namespace EM.Entities.Repositories
                 case PerformanceEventType.VestWithRelease:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
-                        a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                        (a.GRANTACTIONCHANGEDATETIME == null ||
-                         a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
+                        a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
+                        a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
 
                     if (isPiuBased)
                     {
@@ -1073,9 +1072,8 @@ namespace EM.Entities.Repositories
                     predicate =
                         predicate.And(
                             a =>
-                                a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                                (a.GRANTACTIONCHANGEDATETIME == null ||
-                                 a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2) &&
+                                a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
+                                                                 a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null) &&
                                 a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") &&
                                 (a.RELEASEDATE != null && a.RELEASEDATE >= a.VESTINGSTOPDATE ||
                                  a.RELEASEATTERMINATIONFLAG.Equals("Y")));
@@ -1089,9 +1087,8 @@ namespace EM.Entities.Repositories
                 case PerformanceEventType.CpsuPayoutWithRelease:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
                     predicate = predicate.And(a =>
-                        a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                        (a.GRANTACTIONCHANGEDATETIME == null ||
-                         a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
+                        a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
+                        a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
 
                     if (isPiuBased)
                     {
@@ -1112,7 +1109,9 @@ namespace EM.Entities.Repositories
 
                 case PerformanceEventType.DeferredRelease:
 
-                    predicate = predicate.And(a => translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) && a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4);
+                    predicate = predicate.And(a => translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) && 
+                                              a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
+                                                                            a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
 
                     awards = GetAwardsToProcessForDeferredReleaseOption(companyId, predicate);
                     break;
