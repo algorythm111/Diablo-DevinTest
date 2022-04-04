@@ -1787,6 +1787,23 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Creates a copy of the specified batch report with an automatically generated name.
+        /// If the original report has an associated schedule, it is *not* copied to the new one.
+        /// </summary>
+        /// <param name="batchReportId">ID of the batch report to copy</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("batch/{batchReportId:int}/copy")]
+        [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CopyBatchReport(int batchReportId)
+        {
+            var result = _reportRepository.CopyBatchReport(batchReportId, SessionVars.CompanyID, SessionVars.UserID);
+            return CreateResponseFromResult(result);
+        }
+
         #endregion
 
         #region batch report entry

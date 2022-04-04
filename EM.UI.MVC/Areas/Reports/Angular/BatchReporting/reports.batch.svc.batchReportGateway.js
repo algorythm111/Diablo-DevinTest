@@ -27,6 +27,11 @@
             return deleteBatchReport.delete().$promise;
         };
 
+        me.copyBatchReport = function (batchId) {
+            var resource = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/:id/copy", { id: batchId }, false);
+            return resource.set().$promise;
+        };
+
         me.saveBatchReportTypes = function (batchId, batchReportTypes) {
             var setBatchReportTypes = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/:id/types", { id: batchId }, false);
             return setBatchReportTypes.set(batchReportTypes).$promise;

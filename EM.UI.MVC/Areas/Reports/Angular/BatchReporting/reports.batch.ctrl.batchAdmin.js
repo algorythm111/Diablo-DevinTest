@@ -84,8 +84,21 @@
             });
         }
 
-        vm.copyThisBatch = function () {
-           
+        vm.copyThisBatch = function() {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.addInfo("Creating a copy of batch report...");
+
+            var selectedBatchId = $scope.selectedRows.rows[0].id;
+            var promise = batchReportSvc.copyBatchReport(selectedBatchId);
+
+            promise.then(function() {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addSuccess("Batch copy created successfully.");
+                vm.reloadData();
+            }).catch(function() {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addDanger("Error creating batch copy.");
+            });
         }
 
         $scope.$watch('selectedRows.rows', function () {
