@@ -59,6 +59,14 @@
 
         function scheduleFromResponse(response) {
             vm.schedule = response;
+
+            vm.schedule.periodSelection =
+                (vm.schedule.periodType > 0 && vm.schedule.periodType < 12 || vm.schedule.periodType == 15) ? "Period"
+                : vm.schedule.periodType == 12 ? "Days"
+                : vm.schedule.periodType == 13 ? "Weeks"
+                : vm.schedule.periodType == 14 ? "Months"
+                : "";
+
             // string dates to Date
             vm.schedule.event.sRunTime = new Date(vm.schedule.event.sRunTime);
             vm.schedule.event.fRunTime = new Date(vm.schedule.event.fRunTime);
