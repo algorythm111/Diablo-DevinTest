@@ -302,6 +302,13 @@
         function scheduleFromResponse(response) {
             vm.schedule = response;
 
+            vm.schedule.periodSelection =
+                (vm.schedule.periodType > 0 && vm.schedule.periodType < 12 || vm.schedule.periodType == 15) ? "Period"
+                : vm.schedule.periodType == 12 ? "Days"
+                : vm.schedule.periodType == 13 ? "Weeks"
+                : vm.schedule.periodType == 14 ? "Months"
+                : "";
+
             if (!angular.isDefined(vm.schedule.scheduleName)) {
                 initializeSchedule();
                 vm.isNewSchedule = true;
