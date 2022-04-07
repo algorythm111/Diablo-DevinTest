@@ -361,7 +361,7 @@
                 this.isUnsuspendedCheckboxDisabled = true;
 
                 if ([PiuEventType.PiuDistribution, PiuEventType.PiuRepurchase].indexOf(this.grantService.selectedEventType) >= 0) {
-                    const monthAgoDate = new Date();
+                    const monthAgoDate = new Date(tempDate.getFullYear(), tempDate.getMonth(), tempDate.getDate());
                     monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
                     this.processEventsFilters.vestDateStart = monthAgoDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
