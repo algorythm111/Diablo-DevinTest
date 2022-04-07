@@ -1040,7 +1040,7 @@ namespace EM.Entities.Repositories
                     awards = GetBankingAwardsToProcess(companyId, performanceFactor, beginDate, endDate, predicate, optionPredicate);
                     break;
                 case PerformanceEventType.VestWithRelease:
-                    predicate = predicate.And(a => a.STATUS.Equals("A") || a.STATUS.Equals("C"));
+                    predicate = predicate.And(a => a.STATUS.Equals("A") || (a.STATUS.Equals("C") && a.RESTRICTEDSTOCKTYPECODE.Equals("PIU")));
                     predicate = predicate.And(a =>
                         a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
                         a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
