@@ -1881,7 +1881,8 @@ namespace EM.Entities.Repositories
                                          ManualOrTerminationCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                              a.RSAWARDID == award.RSAWARDID
                                              && a.VESTDATE == segment.VESTDATE
-                                             && (a.CANCELLATIONCOMMENT == "Manual Cancellation" || a.CANCELLATIONCOMMENT == "System Generated Termination")).Sum(a => a.SHARESCANCELLED)
+                                             && (a.CANCELLATIONCOMMENT == "Manual Cancellation" || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && 
+                                                                                                    a.CANCELLATIONCOMMENT == "System Generated Termination"))).Sum(a => a.SHARESCANCELLED)
                                      }).ToList();
 
 
@@ -1934,7 +1935,14 @@ namespace EM.Entities.Repositories
                         decimal.Round(
                             (a.EventTargetShares - a.CancelledShares + a.IncrementalShares)/(a.EventTargetShares)*100, 2);
                 }
-                if(performanceAward.EventTargetShares > 0)
+                if(performanceAward.RestrictedStockTypeCode == "PIU")
+                {
+                    if(performanceAward.EventTargetShares > 0)
+                    {
+                        awards.Add(performanceAward);
+                    }
+                }
+                else
                 {
                     awards.Add(performanceAward);
                 }
