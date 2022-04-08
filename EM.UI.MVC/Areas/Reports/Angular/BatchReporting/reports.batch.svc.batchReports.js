@@ -72,7 +72,7 @@
                         appendJobNumberInName: false,
                         prefixClientCompanyIdInName: false,
                         includeFiscalPeriodInName: false,
-                        includePlanFasParamReport: false,
+                        includePlanFasParameterReport: false,
                         includeDateInName: false,
                         ftpReport: false,
                         suppressReportParametersOnCSV: false,
