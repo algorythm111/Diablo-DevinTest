@@ -467,7 +467,7 @@
                     angular.forEach(items,
                         function (item) {
                             item.checked = false;
-                            if (item.model) {
+                            if (item.model && item.model.hasOwnProperty('isSelected')) {
                                 item.model.isSelected = item.checked;
                             }
                         });
