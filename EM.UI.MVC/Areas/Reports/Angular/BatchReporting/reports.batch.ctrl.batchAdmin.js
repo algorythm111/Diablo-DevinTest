@@ -86,18 +86,18 @@
 
         vm.copyThisBatch = function() {
             uiAlertsService.clearAlerts();
-            uiAlertsService.addInfo("Creating a copy of batch report...");
+            uiAlertsService.addInfo("Cloning batch report...");
 
             var selectedBatchId = $scope.selectedRows.rows[0].id;
             var promise = batchReportSvc.copyBatchReport(selectedBatchId);
 
             promise.then(function() {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.addSuccess("Batch copy created successfully.");
+                uiAlertsService.addSuccess("Batch report cloned successfully.");
                 vm.reloadData();
             }).catch(function() {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.addDanger("Error creating batch copy.");
+                uiAlertsService.addDanger("Error cloning batch report.");
             });
         }
 
