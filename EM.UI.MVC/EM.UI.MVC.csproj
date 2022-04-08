@@ -3465,6 +3465,7 @@
     <Content Include="Content\bower_components\angular-ui-grid\less\core.less" />
     <Content Include="Content\bower_components\angular-ui-grid\CHANGELOG.md" />
     <Content Include="Content\bower_components\angular-ui-grid\less\ui-grid.eot" />
+	<Content Include="Content\package-lock.json" />
     <Content Include="Content\package.json" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
