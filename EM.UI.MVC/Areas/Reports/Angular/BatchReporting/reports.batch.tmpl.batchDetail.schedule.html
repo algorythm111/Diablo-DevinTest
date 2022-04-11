@@ -15,7 +15,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="scheduleName">SCHEDULE NAME</label>
                         <input type="text" class="form-control input-sm" name="" id="scheduleName" element-modifier="inputValModifier"
-                               ng-model="ctrl.schedule.scheduleName" />
+                               ng-model="ctrl.schedule.scheduleName" ng-required="ctrl.hasSchedule()" />
                     </div>
                 </div>
                 <div class="col-sm-6">
@@ -23,7 +23,7 @@
                         <label class="control-label" for="scheduleDuration">SCHEDULE DURATION</label>
                         <date-range from-id="scheduleDuration-From" from-name="scheduleDuration-From" from-date="ctrl.schedule.event.sRunTime"
                                     to-id="scheduleDuration-To" to-name="scheduleDuration-To" to-date="ctrl.schedule.event.fRunTime"
-                                    is-required="ctrl.schedule.scheduleName.length != 0" id="scheduleDuration">
+                                    is-required="ctrl.hasSchedule()" id="scheduleDuration">
                         </date-range>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
                             <input type="radio" name="scheduleFrequency" id="scheduleFrequency" element-modifier="inputValModifier"
                                    value="{{key}}"
                                    ng-model="ctrl.schedule.event.frequencyType"
-                                   ng-required="ctrl.schedule.scheduleName.length != 0" />
+                                   ng-required="ctrl.hasSchedule()" />
                             <label class="control-label" for="scheduleFrequency">{{value}}</label>
                         </div>
                     </div>
@@ -46,22 +46,23 @@
                                      options="day for day in ctrl.options.weekDays" show-all="true"
                                      header="Select..." selected-header="options selected" multiple="true" complex-models="true"
                                      enable-filter="false"
-                                     ng-required="ctrl.schedule.scheduleName.length != 0 && ctrl.schedule.event.frequencyType == 4">
+                                     register-custom-form-control
+                                     require-non-empty="{{ctrl.hasSchedule() && ctrl.schedule.event.frequencyType == 4}}">
                         </multiselect>
                     </div>
                     <div class="form form-group" ng-show="ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6">
                         <label class="control-label">Day of the Month</label>
-                        <select name="reportDatePeriodType" id="monthDay" class="input-sm form-control" element-modifier="inputValModifier"
+                        <select id="monthDay" class="input-sm form-control" element-modifier="inputValModifier"
                                 ng-model="ctrl.schedule.event.dayOfMonth"
                                 ng-options="key*1 as value for (key, value) in ctrl.options.monthsDays"
-                                ng-required="ctrl.schedule.scheduleName.length != 0 && (ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6)"></select>
+                                ng-required="ctrl.hasSchedule() && (ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6)"></select>
                     </div>
                     <div class="form form-group" ng-show="ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8">
                         <label class="control-label">Time of Quarter</label>
-                        <select name="reportDatePeriodType" id="quarter" class="input-sm form-control" element-modifier="inputValModifier"
+                        <select id="quarter" class="input-sm form-control" element-modifier="inputValModifier"
                                 ng-model="ctrl.schedule.event.dayOfQuarter"
                                 ng-options="key*1 as value for (key, value) in ctrl.options.quarterTime"
-                                ng-required="ctrl.schedule.scheduleName.length != 0 && (ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8)"></select>
+                                ng-required="ctrl.hasSchedule() && (ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8)"></select>
                     </div>
                 </div>
 
@@ -72,13 +73,14 @@
                             <input type="radio" name="periodSelection" id="reportDatePeriods" element-modifier="inputValModifier"
                                    value="Period"
                                    ng-model="ctrl.schedule.periodSelection"
-                                   ng-required="ctrl.schedule.scheduleName.length != 0" />
+                                   ng-required="ctrl.hasSchedule()" />
                             <label class="control-label" for="reportDatePeriods">Specific Period</label>
                         </div>
                         <div class="" ng-show="ctrl.schedule.periodSelection === 'Period'">
                             <select name="reportDatePeriodType" id="reportDatePeriodType" class="input-sm form-control" element-modifier="inputValModifier"
-                                    ng-model="ctrl.schedule.periodType"
-                                    ng-options="key*1 as value for (key,value) in ctrl.options.periodTypes"></select>
+                                    ng-model="ctrl.schedule.specificPeriodType"
+                                    ng-options="key*1 as value for (key,value) in ctrl.options.periodTypes"
+                                    ng-required="ctrl.hasSchedule() && ctrl.schedule.periodSelection === 'Period'"></select>
                         </div>
                         <div class="radio radio-primary">
                             <input type="radio" name="periodSelection" id="reportDateDays" element-modifier="inputValModifier"

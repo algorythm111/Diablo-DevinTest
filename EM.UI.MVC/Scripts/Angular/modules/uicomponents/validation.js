@@ -167,6 +167,7 @@ angular.module('uic').run([
                 errorMessages['alphanumericOnly'] = 'Only alphanumeric characters are allowed';
                 errorMessages['greaterThanZero'] = 'This value must be greater than zero';
                 errorMessages['notNegative'] = 'This value cannot be negative';
+                errorMessages['requireNonEmpty'] = 'Please select at least one item';
             });
         }
     ]);
