@@ -154,6 +154,7 @@
                     "prohibitOptionLongShares": combinedParticipant.prohibitOptionLongShares,
                     "prohibitRsLongShares": combinedParticipant.prohibitRsLongShares
                 };
+                combinedParticipant.participantAdvisor.accActivationSetting = combinedParticipant.accActivationSetting;
                 var promise = vm.participantService.saveBrokerageInformation(combinedParticipant.participantAdvisor)
                 promise.then(function result(resp) {
                     if (!resp.successful) {

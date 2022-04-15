@@ -302,6 +302,18 @@
         function scheduleFromResponse(response) {
             vm.schedule = response;
 
+            vm.schedule.periodSelection =
+                (vm.schedule.periodType > 0 && vm.schedule.periodType < 12 || vm.schedule.periodType == 15) ? "Period"
+                : vm.schedule.periodType == 12 ? "Days"
+                : vm.schedule.periodType == 13 ? "Weeks"
+                : vm.schedule.periodType == 14 ? "Months"
+                : "";
+
+            vm.schedule.specificPeriodType =
+                (vm.schedule.periodType > 0 && vm.schedule.periodType < 12 || vm.schedule.periodType == 15)
+                ? vm.schedule.periodType
+                : null;
+
             if (!angular.isDefined(vm.schedule.scheduleName)) {
                 initializeSchedule();
                 vm.isNewSchedule = true;
@@ -386,6 +398,10 @@
             if (vm.schedule.scheduleName.length === 0) return false;
         };
 
+        vm.hasSchedule = function () {
+            return angular.isDefined(vm.schedule.scheduleName) && vm.schedule.scheduleName.length > 0 || angular.isDefined(vm.schedule.event);
+        };
+
         function doActionOnSchedule(action, obj, actionMessage, successMessage) {
 
             if (angular.isDefined(obj.event)) {
@@ -394,10 +410,7 @@
 
                 vm.alertsSvc.addNew("info", "", actionMessage);
 
-                if (String(obj.event.frequencyType) === "4" && //soft check for strings or number
-                    obj.event.weekDays !== null &&
-                    Array.isArray(obj.event.weekDays) &&
-                    obj.event.weekDays.length > 0) {
+                if (Array.isArray(obj.event.weekDays)) {
                     obj.event.weekDays = obj.event.weekDays.join(",").toUpperCase();
                 }
                 obj.reportBatchId = batchReportId;
@@ -414,16 +427,24 @@
                     case "All":
                         obj.periodType = 15;
                         break;
+                    case "Period":
+                        obj.periodType = obj.specificPeriodType;
+                        break;
                     default:
-                        obj.periodType = obj.periodType;
+                        obj.periodType = null;
                         break;
                 }
 
                 var promise = action(obj);
                 promise.then(function (response) {
-                    vm.alertsSvc.clearAlerts();
-                    vm.alertsSvc.addNew("saved", "", successMessage);
-                    // handle errors gracefully
+                    if (response.successful === false) {
+                        vm.alertsSvc.clearAndError("Batch Schedule", null);
+                    } else {
+                        vm.alertsSvc.clearAlerts();
+                        vm.alertsSvc.addNew("saved", "", successMessage);
+                    }
+                }).catch(function (response) {
+                    vm.alertsSvc.clearAndError("Batch Schedule", null);
                 });
             }
 
@@ -437,13 +458,13 @@
 
                 //Force the field validation
                 if (vm.batchReportSvc.validationContext.persistTabErrors) {
-                    vm.validationSvc.setFormDirty($scope.generalForm);
+                    vm.validationSvc.setFormDirty($scope.adminForm);
                 }
             }
         });
 
         $scope.$on("manualValidation", function (event, data) {
-            vm.validationSvc.setFormDirty($scope.generalForm);
+            vm.validationSvc.setFormDirty($scope.adminForm);
         });
 
         function updateFiltersWithCriteria() {

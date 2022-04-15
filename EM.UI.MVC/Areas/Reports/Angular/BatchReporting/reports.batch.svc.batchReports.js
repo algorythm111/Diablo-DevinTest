@@ -72,7 +72,7 @@
                         appendJobNumberInName: false,
                         prefixClientCompanyIdInName: false,
                         includeFiscalPeriodInName: false,
-                        includePlanFasParamReport: false,
+                        includePlanFasParameterReport: false,
                         includeDateInName: false,
                         ftpReport: false,
                         suppressReportParametersOnCSV: false,
@@ -117,8 +117,12 @@
             //});
         }
 
-        me.deleteBatchReport = function(batchReportId){
+        me.deleteBatchReport = function (batchReportId) {
             return me.gateway.deleteBatchReport(batchReportId);
+        }
+
+        me.copyBatchReport = function (batchReportId) {
+            return me.gateway.copyBatchReport(batchReportId);
         }
 
         me.saveBatchReportTypes = function(batchId, batchReportTypes) {

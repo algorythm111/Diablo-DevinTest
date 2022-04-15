@@ -4974,8 +4974,9 @@ namespace EM.Entities.Repositories
                     x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
                     x.EMS_EQUITYHOLDER.DATEOFBIRTH,
                     x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
-                    x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
-                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate)
+                    x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,                    
+                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
+                    StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
                 ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
@@ -5024,6 +5025,7 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
             var optionFactory = new StockOptionFactory();
+            var translator = new EquityHolderEnumTranslator();
             foreach (var entity in materializedEntities)
             {
                 // get the specific award from the factory
@@ -5111,6 +5113,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.AsOfDate = DateTime.Now.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.TerminationDate = entity.TermDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
+                award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -6058,7 +6061,8 @@ namespace EM.Entities.Repositories
                     x.EMS_EQUITYHOLDER.DATEOFBIRTH,
                     x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
                     x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
-                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate)
+                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
+                    StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
                 },
                 SharesReleased = (decimal?)OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate),
                 //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
@@ -6118,6 +6122,7 @@ namespace EM.Entities.Repositories
             var planTranslator = new PlanEnumTranslator();
             var awardFactory = new RestrictedAwardFactory();
             var eqhTranslator = new EquityHolderEnumTranslator();
+            var translator = new EquityHolderEnumTranslator();
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materializedEntities)
             {
@@ -6216,6 +6221,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.AsOfDate = DateTime.Now.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.TerminationDate = entity.TermDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
+                award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
                 // commenting out as this is not being shown in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
                 //award.EquityHolder.TaxID = taxid;

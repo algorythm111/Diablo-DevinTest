@@ -400,7 +400,7 @@
                             scope.isModelValueSet = false;
                         }
                         getHeaderText();
-                        modelCtrl.$setValidity('required', scope.valid());
+                        modelCtrl.$setValidity('required', scope.validRequired());
                     },
                     true);
 
@@ -409,10 +409,14 @@
                 element.append($popup);
                 $timeout(function () { recalculatePosition(); }, 100);
 
-                scope.valid = function validModel() {
+                scope.validRequired = function () {
                     if (!required) return true;
                     let value = modelCtrl.$modelValue;
                     return (angular.isArray(value) && value.length > 0) || (!angular.isArray(value) && value !== null);
+                };
+
+                scope.valid = function () {
+                    return modelCtrl.$valid && scope.validRequired();
                 };
 
                 scope.checkAll = function () {
@@ -467,7 +471,7 @@
                     angular.forEach(items,
                         function (item) {
                             item.checked = false;
-                            if (item.model) {
+                            if (item.model && item.model.hasOwnProperty('isSelected')) {
                                 item.model.isSelected = item.checked;
                             }
                         });

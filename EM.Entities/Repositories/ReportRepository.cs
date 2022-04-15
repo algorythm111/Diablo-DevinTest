@@ -325,6 +325,93 @@ namespace EM.Entities.Repositories
             return DeleteByPrimaryKey("ems_report_batch", "reportbatchid", batchReportId.ToString(), userId);
         }
 
+        [Transaction]
+        public ISaveResult CopyBatchReport(int batchReportId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+            var sourceEntity = context.EMS_REPORT_BATCH.FirstOrDefault(x => x.COMPANYID == companyId && x.REPORTBATCHID == batchReportId);
+
+            if (sourceEntity == null)
+            {
+                result.Errors.Add("Batch report not found");
+                return result;
+            }
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var batchReportCopyName = NextBatchReportCopyName(companyId, sourceEntity.BATCHNAME ?? "");
+
+                    var newBatchReportId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_REPORT_BATCH.NEXTVAL FROM DUAL").FirstOrDefault();
+
+                    var entity = new EMS_REPORT_BATCH()
+                    {
+                        REPORTBATCHID = newBatchReportId,
+                        COMPANYID = companyId,
+                        ROLEID = sourceEntity.ROLEID,
+                        BATCHNAME = batchReportCopyName,
+                        DESTINATIONFOLDER = sourceEntity.DESTINATIONFOLDER,
+                        RUNONCEBATCHFLAG = sourceEntity.RUNONCEBATCHFLAG,
+                        APPENDJOBNBRFLAG = sourceEntity.APPENDJOBNBRFLAG,
+                        PREFIXCLIENTCOMPANYIDFLAG = sourceEntity.PREFIXCLIENTCOMPANYIDFLAG,
+                        INCLUDEFISCALPERIODCODEFLAG = sourceEntity.INCLUDEFISCALPERIODCODEFLAG,
+                        INCLUDEDATEFLAG = sourceEntity.INCLUDEDATEFLAG,
+                        SUPPRESSREPORTPARAMETERSONCSV = sourceEntity.SUPPRESSREPORTPARAMETERSONCSV,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId,
+                        FTPFLAG = sourceEntity.FTPFLAG,
+                        FTPDOMAIN = sourceEntity.FTPDOMAIN,
+                        FTPPASSWORD = sourceEntity.FTPPASSWORD,
+                        FTPUSERNAME = sourceEntity.FTPUSERNAME,
+                    };
+                    context.EMS_REPORT_BATCH.Add(entity);
+
+                    result.RecordsChanged += context.SaveChanges();
+                    result.CreatedIds.Add(newBatchReportId);
+                    using (var cmd = new OracleCommand("sp_ems_copy_report_batch", context.Database.Connection as OracleConnection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.BindByName = true;
+                        cmd.Parameters.Add("InExistingReportBatchID", OracleDbType.Int32).Value = batchReportId;
+                        cmd.Parameters.Add("InNewReportBatchID", OracleDbType.Int32).Value = newBatchReportId;
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    trans.Rollback();
+                    Log.Error(ex, "Failed to save batch report");
+                    result.Errors.Add("Database error during save operation");
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Find a batch name (of the form "OriginalName - Copy", "OriginalName - Copy 2", etc.) that is not taken by any existing batch
+        /// </summary>
+        private string NextBatchReportCopyName(int companyId, string sourceBatchName)
+        {
+            var existingCopies = new HashSet<string>(
+                context.EMS_REPORT_BATCH
+                    .Where(x => x.COMPANYID == companyId && x.BATCHNAME.StartsWith(sourceBatchName + " - Copy"))
+                    .Select(x => x.BATCHNAME));
+
+            string batchCopyName;
+            int copyIndex = 0;
+            do
+            {
+                copyIndex++;
+                batchCopyName = sourceBatchName + " - Copy" + (copyIndex > 1 ? " " + copyIndex : "");
+            } while (existingCopies.Contains(batchCopyName));
+
+            return batchCopyName;
+        }
+
         /// <summary>
         /// private query batch reports
         /// </summary>
@@ -1402,7 +1489,7 @@ namespace EM.Entities.Repositories
                                                     "inoutreportbatchscheduleid => :inoutreportbatchscheduleid);" +
                                                     "END;", parameters.ToArray());
 
-                result.CreatedIds.Add((int)pOut.Value);
+                result.CreatedIds.Add(pOut.Value.ToInt());
             }
             catch (Exception ex)
             {
