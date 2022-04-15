@@ -854,7 +854,8 @@
                     dateOpened: null,
                     dateClosed: null,
                     wireRoutingNumber: '',
-                    defaultFixBroker: ''
+                    defaultFixBroker: '',
+                    accActivationSetting:'requireOneShare'
                 }
             };
         }

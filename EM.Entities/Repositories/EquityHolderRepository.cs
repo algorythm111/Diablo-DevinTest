@@ -8030,6 +8030,8 @@ namespace EM.Entities.Repositories
                 entity.DATECLOSED = participantAdvisor.DateClosed;
                 entity.DATEOPENED = participantAdvisor.DateOpened;
                 entity.WIREROUTINGNUMBER = participantAdvisor.WireRoutingNumber;
+                entity.EMS_EQUITYHOLDER.ACCACTIVATIONSETTING = participantAdvisor.AccActivationSetting;
+
                 if (createNew)
                 {
                     // save the initial record so we have an ID to work with
