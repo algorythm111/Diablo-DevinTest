@@ -19,5 +19,6 @@ namespace EM.DTO.Equityholders
         public DateTime? DateClosed { get; set; }
         public string WireRoutingNumber { get; set; }
         public string DefaultFixBroker { get; set; }
+        public string AccActivationSetting { get; set; }
     }
 }
