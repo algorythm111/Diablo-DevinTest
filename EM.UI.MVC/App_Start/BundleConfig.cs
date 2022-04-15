@@ -201,7 +201,7 @@ namespace EM.UI.MVC
             BundleTable.EnableOptimizations = true;
 #if DEBUG
             // force minification even in debug mode
-            BundleTable.EnableOptimizations = true;
+            BundleTable.EnableOptimizations = false;
 #endif
 
         }
