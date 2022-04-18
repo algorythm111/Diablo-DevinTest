@@ -90,7 +90,7 @@
                             <label class="control-label" for="notificationTemplateText">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
                                     srcdoc="{{ctrl.body}}"
-                                    iframe-autoheight />
+                                    iframe-autoheight></iframe>
                         </div>
                         <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">
                             <label class="control-label" for="tinymcetextarea">NOTIFICATION TEMPLATE EDITOR</label>
@@ -109,7 +109,7 @@
                            data-toggle="collapse"
                            aria-expanded="false"
                            data-target="#tags-collapse-{{::$index}}">
-                        <span class="glyphicon glyphicon-triangle-right" aria-toggle="true" /> {{group}}
+                        <span class="glyphicon glyphicon-triangle-right" aria-toggle="true"></span> {{group}}
                     </label>
                     <ul style="padding-left: 1.5rem; line-height: normal;" class="tags-collapse list-unstyled multi-collapse collapse" id="tags-collapse-{{::$index}}">
                         <li role="button" ng-repeat="tag in groupTags" title="{{tag.keys.join(', ')}}" ng-click="ctrl.insertTag(tag)">
