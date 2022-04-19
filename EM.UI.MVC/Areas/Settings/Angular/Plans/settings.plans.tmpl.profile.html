@@ -47,7 +47,7 @@
                                             class="form-control input-sm"
                                             element-modifier="inputValModifier"
                                             ng-options="item as item.displaySecurityName for item in ctrl.planService.securityList | orderBy: 'displaySecurityName' track by item.id"
-                                            id="securityList" />
+                                            id="securityList"></select>
                                 </div>
                             </div>
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
@@ -70,7 +70,7 @@
                                             element-modifier="inputValModifier"
                                             ng-disabled="!ctrl.planService.vestingTemplateList.length"
                                             ng-options="item as item.scheduleName for item in ctrl.planService.vestingTemplateList | orderBy: 'scheduleName' track by item.id"
-                                            required />
+                                            required></select>
                                 </div>
                             </div>
                         </div>

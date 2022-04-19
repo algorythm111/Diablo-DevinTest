@@ -27,7 +27,7 @@
                                         name="votingRights"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        ng-model="ctrl.securitySvc.securityDetail.votingRights" />
+                                        ng-model="ctrl.securitySvc.securityDetail.votingRights"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -79,7 +79,7 @@
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-change="ctrl.onLiquidationPreferenceChange()"
-                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPreference" />
+                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPreference"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -93,7 +93,7 @@
                                         ng-change="ctrl.onLiquidationRightsPreferenceChange()"
                                         ng-options="x.value as x.value for x in ctrl.availableLiquidationRightsPreferenceOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
-                                        ng-model="ctrl.securitySvc.securityDetail.liquidationRightsPreference" />
+                                        ng-model="ctrl.securitySvc.securityDetail.liquidationRightsPreference"></select>
                             </div>
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.isLiquidationRightsPricePerShare">
@@ -191,7 +191,7 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         input-name="redemptionRights"
                                         ng-change="ctrl.onRedemptionRightsChange()"
-                                        ng-model="ctrl.securitySvc.securityDetail.redemptionRights" />
+                                        ng-model="ctrl.securitySvc.securityDetail.redemptionRights"></select>
                             </div>
                         </div>
                         <div class="col-sm-5">
@@ -289,7 +289,7 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         name="dividendRights"
                                         ng-change="ctrl.onDividendRightsChange()"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendRights" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendRights"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -302,7 +302,7 @@
                                         min="0"
                                         ng-options="type.value as type.value for type in ctrl.availableDividendPayoutOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendPayout" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendPayout"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -314,7 +314,7 @@
                                         class="form-control input-sm"
                                         ng-options="type.value as type.value for type in ctrl.availableDividendsAccrualFrequencyOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendsAccrualFrequency" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendsAccrualFrequency"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -326,7 +326,7 @@
                                         class="form-control input-sm"
                                         ng-options="type.value as type.value for type in ctrl.availableAccrualDaysOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendAccrualDays" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendAccrualDays"></select>
                             </div>
                         </div>
                     </div>
@@ -342,7 +342,7 @@
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponLiquidation" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponLiquidation"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -356,7 +356,7 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-change="ctrl.onPaidUponConversionChange()"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -369,7 +369,7 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         name="dividendPaidUponRedemption"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponRedemption" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponRedemption"></select>
                             </div>
                         </div>
                     </div>
@@ -384,7 +384,7 @@
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendCompounding" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendCompounding"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -396,7 +396,7 @@
                                         class="form-control input-sm"
                                         ng-options="type.value as type.value for type in ctrl.availableDividendsPaidInOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendsPaidIn" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendsPaidIn"></select>
                             </div>
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.isPaymentPriceCalculationDisplayed">
@@ -409,7 +409,7 @@
                                         class="form-control input-sm"
                                         ng-options="x.value as x.value for x in ctrl.availablePaymentPriceCalculationOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaymentPriceCalc" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendPaymentPriceCalc"></select>
                             </div>
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.isDividendFixedValuePerShareDisplayed">
@@ -510,7 +510,7 @@
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-change="ctrl.onParticipationChange()"
-                                        ng-model="ctrl.securitySvc.securityDetail.participation" />
+                                        ng-model="ctrl.securitySvc.securityDetail.participation"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -524,7 +524,7 @@
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-change="ctrl.onParticipationChange()"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.participation"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationCap" />
+                                        ng-model="ctrl.securitySvc.securityDetail.participationCap"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -539,7 +539,7 @@
                                         ng-options="type.value as type.value for type in ctrl.availableParticipationCapBasisOptions"
                                         ng-change="ctrl.onParticipationCapBasisChange()"
                                         ng-disabled="ctrl.isParticipationCapBasisDisabled"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationCapBasis" />
+                                        ng-model="ctrl.securitySvc.securityDetail.participationCapBasis"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -571,7 +571,7 @@
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
                                         ng-disabled="ctrl.isIncludeDividendsInCapDisabled"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap" />
+                                        ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap"></select>
                             </div>
                         </div>
                     </div>
