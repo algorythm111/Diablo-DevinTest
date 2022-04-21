@@ -9,8 +9,6 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Web.Http;
 using System.Web.Http.Description;
-using RazorEngine;
-using RazorEngine.Templating;
 using System.Xml;
 using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -412,93 +410,6 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        ///// <param name="reportType"></param>
-        ///// <param name="filterGraph"></param>
-        ///// <returns></returns>
-        //[HttpPost]
-        //[SkipURLCheck]
-        //public HttpResponseMessage RunReport(int reportType, ReportFilterGraphDTO filterGraph)
-        //{
-        //    if (!new [] { 1,2,3 }.Contains(reportType))
-        //        return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Report Type not supported");
-
-        //    var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-        //    var runReport = _reportRepository.RunReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID, (ReportType) reportType, bo) as ReportResult;
-
-        //    var reportFormat = reportType == 1 ?
-        //        filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ??
-        //        "html"
-        //        :"html";
-        //    if (reportFormat == "csv")
-        //    {
-        //        var result = new HttpResponseMessage(HttpStatusCode.OK);
-        //        result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(runReport.StringData)); //new StringContent(runReport.CSVData);
-        //        result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-        //        result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileName = runReport.Report.CsvFileName };
-        //        return result;
-        //    }
-
-        //    var response = Request.CreateResponse(runReport);
-        //    return response;
-        //}
-
-        //Method commmented by Shravan 22-Oct-18 and replacecd with below new method
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        ///// <param name="filterGraph"></param>
-        ///// <returns></returns>
-        //[HttpPost]
-        //[Route("standard")]
-        //[ResponseType(typeof(ReportResultDTO))]
-        //[SkipReadOnlyCheck]
-        //public HttpResponseMessage RunStandardReport(ReportFilterGraphDTO filterGraph)
-        //{
-        //    var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-
-        //    var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
-
-        //    var runReport =
-        //        _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
-        //            SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
-        //    var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
-
-        //    var result = new HttpResponseMessage(HttpStatusCode.OK);
-        //    if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
-        //    {
-        //        result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
-        //        result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-        //        result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
-        //        {
-        //            FileName =
-        //                reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : dtoReport.Report.TxtFileName
-        //        };
-        //        return result;
-        //    }
-
-        //    var response = Request.CreateResponse(dtoReport);
-        //    return response;
-
-        //    #region razor
-
-        //    //result = new HttpResponseMessage(HttpStatusCode.OK);
-
-        //    ////string template = File.ReadAllText("/Views/standardReport.cshtml");
-        //    ////var razorHtml = Engine.Razor.RunCompile(template, "standardReportTemplate", typeof(ReportResult), result);
-
-        //    //var razorHtml = RenderPartialViewToString($"{Request.RequestUri}/HtmlTemplates/", "standardReport", "_StandardReport.cshtml", runReport);
-        //    //result.Content = new StringContent(razorHtml);
-        //    //result.Content.Headers.ContentType = new MediaTypeHeaderValue("text/html");
-
-        //    //return result;
-
-        //    #endregion
-        //}
-
-
         //Method added by Shravan 22-Oct-18 for submitting run standard job to que
         /// <summary>
         /// 
@@ -621,22 +532,8 @@ namespace EM.Services.Controllers
 
             var response = Request.CreateResponse(dtoReport);
             return response;
-
-            #region razor
-
-            //result = new HttpResponseMessage(HttpStatusCode.OK);
-
-            ////string template = File.ReadAllText("/Views/standardReport.cshtml");
-            ////var razorHtml = Engine.Razor.RunCompile(template, "standardReportTemplate", typeof(ReportResult), result);
-
-            //var razorHtml = RenderPartialViewToString($"{Request.RequestUri}/HtmlTemplates/", "standardReport", "_StandardReport.cshtml", runReport);
-            //result.Content = new StringContent(razorHtml);
-            //result.Content.Headers.ContentType = new MediaTypeHeaderValue("text/html");
-
-            //return result;
-
-            #endregion
         }
+
         /// <summary>
         /// Cancel batch report job
         /// </summary>
@@ -789,14 +686,6 @@ namespace EM.Services.Controllers
             var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
             var response = Request.CreateResponse(dtoReport);
             return response;
-        }
-
-        [Trace]
-        private static string RenderPartialViewToString<T>(string templatePath, string templateName, string viewName, T model)
-        {
-            var template = File.ReadAllText(Path.Combine(templatePath, viewName));
-            var renderedText = Engine.Razor.RunCompile(template, templateName, typeof(T), model);
-            return renderedText;
         }
 
         /*//////////Commented by Shravan 25-Jul-18- Replaced with new method
