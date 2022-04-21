@@ -688,28 +688,6 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        /*//////////Commented by Shravan 25-Jul-18- Replaced with new method
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="filterGraph"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("interactive")]
-        [ResponseType(typeof(ReportResult))]
-        [SkipReadOnlyCheck]
-        public HttpResponseMessage RunInteractiveReport(ReportFilterGraphDTO filterGraph)
-        {
-            var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-            var runReport =
-                _reportRepository.RunInteractiveReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
-                    SessionVars.CompanyID, ReportType.Standard, bo) as ReportResult;
-            runReport.InteractiveData.SUID = SessionVars.SUID;
-            var response = Request.CreateResponse(runReport);
-            return response;
-        }
-        */
-
         //////////////Below method added by Shravan 25-Jul-18
         /// <summary>
         /// 
