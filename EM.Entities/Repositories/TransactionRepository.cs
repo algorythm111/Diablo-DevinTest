@@ -2754,7 +2754,8 @@ namespace EM.Entities.Repositories
                         CreatedByRoleId = (decimal?)x.EMS_EXERCISE_ACTION
                             .Where(ea => "CREATED".Equals(ea.EMS_EXERCISE_ACTION_TYPE.ACTIONCODE.ToUpper()))
                             .Select(ea => ea.ROLEID)
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+                        SharePrecision = x.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SHAREPRECISION
                     })
                 .Sort(sortColumn, sortDescending);
 
@@ -2980,13 +2981,13 @@ namespace EM.Entities.Repositories
                 var sarTaxPaymentRoundingRule = roundingRules.FirstOrDefault(rr => rr.StockOptionPlanId == entity.PlanId
                     && rr.RoundingPurposeCode == RoundingPurposeCodes.OptionSARsTaxPaymentWithholdToCover);
 
-                exer.SharesWithheldGrantPrice = MathHelper.Round(entity.SHARESWHGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
-                exer.SharesWithheldTax = MathHelper.Round(entity.SHARESWHTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
+                exer.SharesWithheldGrantPrice = MathHelper.Round(entity.SHARESWHGRANTPRICE, grantPriceRoundingRule.RoundingRule, entity.SharePrecision.ToInt());
+                exer.SharesWithheldTax = MathHelper.Round(entity.SHARESWHTAX, sarTaxPaymentRoundingRule.RoundingRule, entity.SharePrecision.ToInt());
                 exer.SharesWithheldValue = Math.Round(entity.SHARESWHVALUE, 2);
                 exer.SharesWithheldTotal = entity.SHARESWHTOTAL;
 
-                exer.SharesSwapGrantPrice = MathHelper.Round(entity.SHARESSWAPGRANTPRICE, grantPriceRoundingRule.RoundingRule, 6);
-                exer.SharesSwapTax = MathHelper.Round(entity.SHARESSWAPTAX, sarTaxPaymentRoundingRule.RoundingRule, 6);
+                exer.SharesSwapGrantPrice = MathHelper.Round(entity.SHARESSWAPGRANTPRICE, grantPriceRoundingRule.RoundingRule, entity.SharePrecision.ToInt());
+                exer.SharesSwapTax = MathHelper.Round(entity.SHARESSWAPTAX, sarTaxPaymentRoundingRule.RoundingRule, entity.SharePrecision.ToInt());
                 exer.SharesSwapValue = Math.Round(entity.SHARESSWAPVALUE, 2);
                 exer.SharesSwapTotal = entity.SHARESSWAPTOTAL;
 
