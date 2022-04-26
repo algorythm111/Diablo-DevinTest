@@ -275,12 +275,12 @@
                 abstract:
                     "Used to upload grant package information and acceptance status for awards and PIUs already in the system."
             },
-	        {
+            {
                 type: "Transaction",
                 templateName: "Grant User Codes",
                 fileName: "grantcodes.txt",
                 abstract: "Used to add custom grant codes to grants that will display in the download of certain accounting reports. Grant codes serve no active function in the system."
-	        },
+            },
             {
                 type: "Transaction",
                 templateName: "Award Labels",
@@ -416,6 +416,13 @@
             },
             {
                 type: "ESPP",
+                templateName: "ESPP Contribution with Currency Conversion",
+                fileName: "esppcontcur.txt",
+                abstract:
+                    "Used to load foreign currency contribution records with a currency conversion, denominated in USD"
+            },
+            {
+                type: "ESPP",
                 templateName: "ESPP Payroll",
                 fileName: "espppayroll.txt",
                 abstract: "Used to upload payroll records"
@@ -441,7 +448,15 @@
                     "Used to import details about a reset that occurs for purchases uploaded with the ESPP Historical Purchase template"
             }
         ];
-        //vm.gridOptions.data = vm.data;
+
+        //exclude templates for non baml platform
+        if (userProfile.configCompanyName.toLowerCase() !== "baml") {
+            vm.data = _.filter(vm.data, 
+                function(item) {
+                    return item.fileName !== "esppcontcur.txt";
+                });
+        }
+
         if (userProfile.roleId === 23) {
 
             vm.esppdata = _.filter(vm.data,
