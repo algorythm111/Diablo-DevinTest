@@ -418,6 +418,7 @@ namespace EM.Entities
         public DbSet<EMS_CONNECTOR_AWARD_PROP> EMS_CONNECTOR_AWARD_PROPS { get; set; }
         public DbSet<EMS_CONNECTOR_GRANT_PROP> EMS_CONNECTOR_GRANT_PROPS { get; set; }
         public DbSet<EMS_CONNECTOR_EQHOLDER_PROP> EMS_CONNECTOR_EQHOLDER_PROP { get; set; }
+        public DbSet<EMS_CONNECTOR_COMPANY_PROP> EMS_CONNECTOR_COMPANY_PROP { get; set; }
         public DbSet<EMS_AWARD_LABEL> EMS_AWARD_LABELS { get; set; }
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
@@ -941,6 +942,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_PART_BROKERAGE_ACCT_COUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
+            modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1086,6 +1088,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_AWARD_PROP_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_GRANT_PROP_Configuration());
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_EQHOLDER_PROP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CONNECTOR_COMPANY_PROP_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_CONTROL_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_TABLE_Configuration());
             #endregion
