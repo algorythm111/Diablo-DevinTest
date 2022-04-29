@@ -69,6 +69,28 @@
                            ng-model="ctrl.brokerProfile.fileNameCompanyIdentifier" />
                 </div>
             </div>
+            <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
+                <div class="form form-group">
+                    <label class="control-label" for="brokerImportFileName">Broker Exercise File Name</label>
+                    <input type="text"
+                           class="form-control input-sm"
+                           maxlength="255"
+                           ng-pattern="/^[^\\\\/:*?\x22\x3c\x3e]*$/"
+                           id="brokerImportFileName"
+                           name="brokerImportFileName"
+                           ng-model="ctrl.brokerProfile.brokerImportFileName"
+                           element-modifier="inputValModifier" />
+                </div>
+            </div>
+            <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
+                <div class="form form-group">
+                    <label>&nbsp;</label>
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="processInboundReleases" ng-model="ctrl.brokerProfile.processInboundReleases">
+                        <label class="control-label" for="processInboundReleases">Process Inbound Releases</label>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row">

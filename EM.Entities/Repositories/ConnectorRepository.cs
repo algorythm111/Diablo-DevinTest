@@ -302,7 +302,9 @@ namespace EM.Entities.Repositories
                         ShowExportEmptyFileField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportEmptyFileField" && y.VALUE == "True"),
                         ShowUseBankSharesModelField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowUseBankSharesModelField" && y.VALUE == "True"),
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
-                        NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now)
+                        NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
+                        BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
+                        ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
                     }).FirstOrDefault();
             if (entity == null) throw new NullReferenceException("Missing company connector");
 
@@ -384,6 +386,8 @@ namespace EM.Entities.Repositories
             profile.ShowExportFileNamePrefixField = entity.ShowExportFileNamePrefixField;
             profile.ShowUseBankSharesModelField = entity.ShowUseBankSharesModelField;
             profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
+            profile.BrokerImportFileName = entity.BrokerImportFileName;
+            profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES
@@ -487,7 +491,9 @@ namespace EM.Entities.Repositories
                         ShowExportEmptyFileField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportEmptyFileField" && y.VALUE == "True"),
                         ShowUseBankSharesModelField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowUseBankSharesModelField" && y.VALUE == "True"),
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
-                        NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now)
+                        NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
+                        BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
+                        ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
                     }).FirstOrDefault();
             if (entity == null) throw new NullReferenceException("Missing company connector");
 
@@ -569,6 +575,8 @@ namespace EM.Entities.Repositories
             profile.ShowExportFileNamePrefixField = entity.ShowExportFileNamePrefixField;
             profile.ShowUseBankSharesModelField = entity.ShowUseBankSharesModelField;
             profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
+            profile.BrokerImportFileName = entity.BrokerImportFileName;
+            profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES
@@ -715,6 +723,10 @@ namespace EM.Entities.Repositories
                 fileEntity.INCLUDED = file.IsIncluded ? "Y" : "N";
             }
 
+            // update company connector properties
+            SetConnectorCompanyPropValueIfKeyExists(entity.CONNECTORID, companyId, "ImportFileName", profile.BrokerImportFileName, userId);
+            SetConnectorCompanyPropValueIfKeyExists(entity.CONNECTORID, companyId, "ProcessInboundReleases", profile.ProcessInboundReleases ?? false ? "Y" : "N", userId);
+
             try
             {
                 result.RecordsChanged = context.SaveChanges();
@@ -726,6 +738,38 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private void SetConnectorCompanyPropValueIfKeyExists(decimal connectorId, int companyId, string key, string value, int userId)
+        {
+            var entityConnectorCompanyProp = context.EMS_CONNECTOR_COMPANY_PROP
+                .FirstOrDefault(x =>
+                    x.COMPANYID == companyId &&
+                    x.EMS_CONNECTOR_KEY.CONNECTORID == connectorId &&
+                    x.EMS_CONNECTOR_KEY.EMS_CONNECTOR_KEYNAME.KEYNAME == key);
+
+            if (entityConnectorCompanyProp == null)
+            {
+                var connectorKeyId = context.EMS_CONNECTOR_KEYS
+                    .SingleOrDefault(k => k.CONNECTORID == connectorId && k.EMS_CONNECTOR_KEYNAME.KEYNAME == key)
+                    ?.CONNECTORKEYID;
+                
+                if (connectorKeyId != null)
+                {
+                    context.EMS_CONNECTOR_COMPANY_PROP.Add(new EMS_CONNECTOR_COMPANY_PROP
+                    {
+                        COMPANYID = companyId,
+                        CONNECTORKEYID = connectorKeyId.Value,
+                        VALUE = value,
+                        LASTMODIFIEDDATE = DateTime.Now,
+                        LASTMODIFIEDUSER = userId
+                    });
+                }
+            }
+            else
+            {
+                entityConnectorCompanyProp.VALUE = value;
+            }
         }
 
         [Transaction]

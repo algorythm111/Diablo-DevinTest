@@ -829,6 +829,15 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Get the value of a company connector property
+        /// </summary>
+        [DbFunction("CodeFirstDatabaseSchema", "F_GET_CONNECTOR_COMPANY_PROP")]
+        public static string F_GET_CONNECTOR_COMPANY_PROP(decimal connectorId, decimal companyId, string keyName)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Wrapper function for REGEXP_INSTR
         /// </summary>
         /// <param name="source_string"></param>
