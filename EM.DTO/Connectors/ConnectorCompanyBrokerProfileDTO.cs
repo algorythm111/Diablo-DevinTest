@@ -53,6 +53,8 @@ namespace EM.DTO.Connectors
         public string ApprovedFlag { get; set; }
         public string LastRunDate { get; set; }
         public string BofALEPNumber { get; set; }
+        public string BrokerImportFileName { get; set; }
+        public bool? ProcessInboundReleases { get; set; }
         // End BAML & Schwab fields
 
         public ConnectorCompanyBrokerProfileDTO()

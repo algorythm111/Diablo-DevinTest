@@ -10,6 +10,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "es-check": "^5.1.0"
+    "es-check": "^6.2.1"
   }
 }

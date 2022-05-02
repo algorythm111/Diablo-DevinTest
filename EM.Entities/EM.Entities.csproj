@@ -398,6 +398,7 @@
     <Compile Include="Brokers\Configurations\EMS_BROKER_INTERFACE_LIST_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_ERROR_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_INTERFACE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_COMPANY_PROP_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_EQHOLDER_PROP_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_AWARD_PROP_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_CACHE_Configuration.cs" />
@@ -424,6 +425,7 @@
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_EVENT_LOG_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_Configuration.cs" />
     <Compile Include="Brokers\EMS_BROKER_VALIDATION_ERROR.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_COMPANY_PROP.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_AWARD_PROP.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_CACHE.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_EQHOLDER_PROP.cs" />
@@ -629,6 +631,7 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONDATE_Convention.cs" />
+    <Compile Include="Functions\F_GET_CONNECTOR_COMPANY_PROP_Convention.cs" />
     <Compile Include="Functions\F_WRAP_VESTED_LESS_CANCELLED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_STATUS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EXER_RESIDUAL_AMOUNT_Convention.cs" />
