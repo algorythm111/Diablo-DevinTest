@@ -5331,6 +5331,7 @@ namespace EM.Entities.Repositories
                             from gp in context.EMS_CONNECTOR_GRANT_PROPS.Where(a => a.GRANTID == awardId)
                             join k in context.EMS_CONNECTOR_KEYS on gp.CONNECTORKEYID equals k.CONNECTORKEYID
                             join kn in context.EMS_CONNECTOR_KEYNAMES on k.CONNECTORKEYNAMEID equals kn.CONNECTORKEYNAMEID
+                            where k.CONNECTORID == connectorId
                             select new
                             {
                                 PropId = gp.CONNECTORGRANTPROPID,
@@ -6457,6 +6458,7 @@ namespace EM.Entities.Repositories
                         from gp in context.EMS_CONNECTOR_AWARD_PROPS.Where(a => a.RSAWARDID == awardId)
                         join k in context.EMS_CONNECTOR_KEYS on gp.CONNECTORKEYID equals k.CONNECTORKEYID
                         join kn in context.EMS_CONNECTOR_KEYNAMES on k.CONNECTORKEYNAMEID equals kn.CONNECTORKEYNAMEID
+                        where k.CONNECTORID == connectorId
                         select new
                         {
                             PropId = gp.CONNECTORAWARDPROPID,
