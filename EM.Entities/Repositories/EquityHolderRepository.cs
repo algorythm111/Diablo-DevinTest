@@ -8030,7 +8030,13 @@ namespace EM.Entities.Repositories
                 entity.DATECLOSED = participantAdvisor.DateClosed;
                 entity.DATEOPENED = participantAdvisor.DateOpened;
                 entity.WIREROUTINGNUMBER = participantAdvisor.WireRoutingNumber;
-                entity.EMS_EQUITYHOLDER.ACCACTIVATIONSETTING = participantAdvisor.AccActivationSetting;
+                if (entity.EMS_EQUITYHOLDER != null)
+                    entity.EMS_EQUITYHOLDER.ACCACTIVATIONSETTING = participantAdvisor.AccActivationSetting;
+                else
+                {
+                    entity.EMS_EQUITYHOLDER = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == participantAdvisor.EquityHolderId);
+                    entity.EMS_EQUITYHOLDER.ACCACTIVATIONSETTING = participantAdvisor.AccActivationSetting;
+                }
 
                 if (createNew)
                 {
