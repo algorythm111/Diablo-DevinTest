@@ -40,6 +40,8 @@ interface ConnectorCompanyBrokerProfile extends ConnectorCompanyProfileBase {
     enableIncludeSentRecords: boolean;
     useBankedSharesModel: boolean;
     bofALEPNumber: string;
+    brokerImportFileName: string;
+    processInboundReleases: boolean;
 }
 
 interface ExportFileDefinition {
