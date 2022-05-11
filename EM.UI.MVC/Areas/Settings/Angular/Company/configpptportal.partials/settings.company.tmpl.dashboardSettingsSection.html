@@ -96,10 +96,31 @@
         <div class="col-sm-4">
             <div class="row">
                 <div class="col-sm-12">
+                    <label class="control-label">BASIS FOR PIU VALUE ESTIMATE</label>
+                    <div class="form form-group">
+                        <div class="radio radio-primary">
+                            <input type="radio" name="methodNetValue" id="methodGrossValue"
+                                   value="Gross" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.methodForEstimatedPIUValueColumn" />
+                            <label class="control-label" for="methodGrossValue">Use Gross Value</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="radio radio-primary">
+                            <input type="radio" name="methodNetValue" id="methodNetValue"
+                                   value="Net" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.methodForEstimatedPIUValueColumn" />
+                            <label class="control-label" for="methodNetValue">Use Net Value</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showChartWidget" id="showChartWidget" element-modifier="inputValModifier"
-                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showChartWidget" />
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showChartWidget" />
                             <label class="control-label" for="showChartWidget"> Show Pie Chart Widget </label>
                         </div>
                     </div>
@@ -108,7 +129,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showEstimatedValueColumn" id="showEstimatedValueColumn" element-modifier="inputValModifier"
-                                 ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedValueColumn" />
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedValueColumn" />
                             <label class="control-label" for="showEstimatedValueColumn"> Display Estimated Value Column in Pie Chart </label>
                         </div>
                     </div>

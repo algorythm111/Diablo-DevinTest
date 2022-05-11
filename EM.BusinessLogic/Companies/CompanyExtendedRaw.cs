@@ -31,6 +31,7 @@ namespace EM.BusinessLogic.Companies
         public decimal PASSWORDVALIDFORDAYS { get; set; }
         public DateTime PPT_ACTIVITYSTARTDATE { get; set; }
         public string PPT_CHART_EST_VALUE_METHOD { get; set; }
+        public string PPT_PIU_EST_VALUE_METHOD { get; set; }
         public string PPT_CHART_SHOW_FMV { get; set; }
         public string PPT_DASH_CHART_MODELER { get; set; }
         public string PPT_DASH_SHOW_ACTIONS { get; set; }

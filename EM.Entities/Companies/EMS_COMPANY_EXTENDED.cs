@@ -145,6 +145,9 @@ namespace EM.Entities.Companies
         public string PPT_CHART_EST_VALUE_METHOD { get; set; }
 
         [StringLength(1)]
+        public string PPT_PIU_EST_VALUE_METHOD { get; set; }
+
+        [StringLength(1)]
         public string PPT_SHOWTRANSACTIONS { get; set; }
 
         public DateTime? PPT_TRANSACTIONSTARTDATE { get; set; }

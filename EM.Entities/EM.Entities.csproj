@@ -654,6 +654,7 @@
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\EstimatedPIUValueMethodTranslator.cs" />
     <Compile Include="Helpers\FeatureFilterKeyEnumTranslator.cs" />
     <Compile Include="Helpers\LinkStatusTypeTranslator.cs" />
     <Compile Include="Helpers\LongSharesEnumTranslator.cs" />

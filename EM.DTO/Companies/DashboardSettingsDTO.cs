@@ -15,6 +15,7 @@ namespace EM.DTO.Companies
         public bool ShowChartWidget { get; set; }
         public bool ShowEstimatedValueColumn { get; set; }
         public string MethodForEstimatedValueColumn { get; set; }
+        public string MethodForEstimatedPIUValueColumn { get; set; }
         public bool ShowFMVEstimatedValueColumnHeader { get; set; }
         public bool ShowFMVModeler { get; set; }
         public bool PCWVestedExercisable { get; set; }
