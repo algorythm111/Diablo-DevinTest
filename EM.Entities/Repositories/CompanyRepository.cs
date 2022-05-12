@@ -196,6 +196,7 @@ namespace EM.Entities.Repositories
                     {
                         ActivityStartDate = raw.PPT_ACTIVITYSTARTDATE,
                         MethodForEstimatedValueColumn = raw.PPT_CHART_EST_VALUE_METHOD != null ? EstimatedValueMethodTranslator.TranslateEstimatedValueMethod(raw.PPT_CHART_EST_VALUE_METHOD) : EstimatedValueMethod.Market,
+                        MethodForEstimatedPIUValueColumn = raw.PPT_PIU_EST_VALUE_METHOD != null ? EstimatedPIUValueMethodTranslator.TranslateEstimatedPIUValueMethod(raw.PPT_PIU_EST_VALUE_METHOD) : EstimatedPIUValueMethod.Gross,
                         ShowActionsWidget = string.Equals(raw.PPT_DASH_SHOW_ACTIONS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowActivityWidget = string.Equals(raw.PPT_DASH_SHOW_ACTIVITY ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowChartWidget = string.Equals(raw.PPT_DASH_SHOW_CHART ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2248,6 +2249,7 @@ namespace EM.Entities.Repositories
             entity.PPT_DASH_SHOW_CHART = npo.ShowChartWidget ? "Y" : "N";
             entity.ISDISPVALUE = npo.ShowEstimatedValueColumn ? "Y" : "N";
             entity.PPT_CHART_EST_VALUE_METHOD = EstimatedValueMethodTranslator.TranslateEstimatedValueMethod(npo.MethodForEstimatedValueColumn);
+            entity.PPT_PIU_EST_VALUE_METHOD = EstimatedPIUValueMethodTranslator.TranslateEstimatedPIUValueMethod(npo.MethodForEstimatedPIUValueColumn);
             entity.PPT_CHART_SHOW_FMV = npo.ShowFMVEstimatedValueColumnHeader ? "Y" : "N";
             entity.PPT_DASH_CHART_MODELER = npo.ShowFMVModeler ? "Y" : "N";
 
@@ -2582,6 +2584,8 @@ namespace EM.Entities.Repositories
                 ShowEstimatedValueColumn = String.Equals(entity.EMS_COMPANY_EXTENDED.ISDISPVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 MethodForEstimatedValueColumn = entity.EMS_COMPANY_EXTENDED.PPT_CHART_EST_VALUE_METHOD != null ? EstimatedValueMethodTranslator.TranslateEstimatedValueMethod(entity.EMS_COMPANY_EXTENDED.PPT_CHART_EST_VALUE_METHOD)
                     : EstimatedValueMethod.Market,
+                MethodForEstimatedPIUValueColumn = entity.EMS_COMPANY_EXTENDED.PPT_PIU_EST_VALUE_METHOD != null ? EstimatedPIUValueMethodTranslator.TranslateEstimatedPIUValueMethod(entity.EMS_COMPANY_EXTENDED.PPT_PIU_EST_VALUE_METHOD)
+                    : EstimatedPIUValueMethod.Gross,
                 ShowFMVEstimatedValueColumnHeader = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_CHART_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowFMVModeler = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_CHART_MODELER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWVestedExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_VESTEDEXERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),

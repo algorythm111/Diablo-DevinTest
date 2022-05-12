@@ -25,6 +25,17 @@ namespace EM.Services.Mappings.FromDTO.Companies
         }
 
         /// <summary>
+        /// Maps for EstimatedPIUValueMethod
+        /// </summary>
+        /// <param name="estimatedPIUValueMethod"></param>
+        /// <returns></returns>
+        [Transaction]
+        public static EstimatedPIUValueMethod MapEstimatedPIUValue(string estimatedPIUValueMethod)
+        {
+            return estimatedPIUValueMethod.GetValueFromDescription<EstimatedPIUValueMethod>();
+        }
+
+        /// <summary>
         /// Maps for FMVBasis
         /// </summary>
         /// <param name="fmvBasis"></param>

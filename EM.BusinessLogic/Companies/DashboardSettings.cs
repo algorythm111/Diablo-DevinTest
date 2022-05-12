@@ -18,6 +18,7 @@ namespace EM.BusinessLogic.Companies
         public bool ShowChartWidget { get; set; }
         public bool ShowEstimatedValueColumn { get; set; }
         public EstimatedValueMethod MethodForEstimatedValueColumn { get; set; }
+        public EstimatedPIUValueMethod MethodForEstimatedPIUValueColumn { get; set; }
         public bool ShowFMVEstimatedValueColumnHeader { get; set; }
         public bool ShowFMVModeler { get; set; }
         public bool PCWVestedExercisable { get; set; }
@@ -46,7 +47,7 @@ namespace EM.BusinessLogic.Companies
 
         public DashboardSettings(string splashScreenMessage, bool showActionsWidget, bool showNewsAndUpdatesWidget, bool displayBlackoutPeriodBanner, DateTime activityStartDate, 
                                  bool showActivityWidget, bool showChartWidget, bool showEstimatedValueColumn,
-                                 EstimatedValueMethod methodForEstimatedValueColumn, bool showFMVEstimatedValueColumnHeader, 
+                                 EstimatedValueMethod methodForEstimatedValueColumn, EstimatedPIUValueMethod methodForEstimatedPIUValueColumn, bool showFMVEstimatedValueColumnHeader,
                                  bool showFMVModeler, bool PCWVestedExercisable, bool PCWUnvestedExercisable,
                                  bool PCWUnvestedOptions, bool PCWExercisePending, bool PCWUnvestedAwards,
                                  bool PCWReleasableAwards, bool PCWAwardsDeferredVested, bool PCWEarnablePerfAwards, 
@@ -60,6 +61,7 @@ namespace EM.BusinessLogic.Companies
             ShowChartWidget = showChartWidget;
             ShowEstimatedValueColumn = showEstimatedValueColumn;
             MethodForEstimatedValueColumn = methodForEstimatedValueColumn;
+            MethodForEstimatedPIUValueColumn = methodForEstimatedPIUValueColumn;
             ShowFMVEstimatedValueColumnHeader = showFMVEstimatedValueColumnHeader;
             ShowFMVModeler = showFMVModeler;
             this.PCWVestedExercisable = PCWVestedExercisable;
