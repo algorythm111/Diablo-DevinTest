@@ -19,6 +19,11 @@
             vm.options.monthsDays[i] = i;
         }
         vm.options.monthsDays[0] = "Last";
+
+        vm.delayDays = {};
+        for (var i = 0; i < 31; i++) {
+            vm.delayDays[i] = i;
+        }
         
         vm.scheduleInitialized = false;
         vm.isNewSchedule = !selectedBatch.hasSchedule;
@@ -53,7 +58,8 @@
                 reportDateSelection: "",
                 dateAmount: 0,
                 notifyOnCompletion: false,
-                emailForNotification: ""
+                emailForNotification: "",
+                delayBatchInDays: 0
             };
         }
 

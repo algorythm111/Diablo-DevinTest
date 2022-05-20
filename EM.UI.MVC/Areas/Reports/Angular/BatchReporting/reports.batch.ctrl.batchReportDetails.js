@@ -45,6 +45,11 @@
         }
         vm.options.monthsDays[0] = "Last";
 
+        vm.delayDays = {};
+        for (var i = 0; i < 31; i++) {
+            vm.delayDays[i] = i;
+        }
+
         vm.scheduleInitialized = false;
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -295,7 +300,8 @@
                 reportDateSelection: "",
                 dateAmount: 0,
                 notifyOnCompletion: false,
-                emailForNotification: ""
+                emailForNotification: "",
+                delayBatchInDays: 0
             };
         }
 

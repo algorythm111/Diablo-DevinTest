@@ -83,6 +83,8 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string FTPFLAG { get; set; }
 
+        public int DELAYBATCHINDAYS { get; set; }
+
         public virtual EMS_JOB_PRIORITIES EMS_JOB_PRIORITIES { get; set; }
 
         public virtual EMS_REPORT_BATCH EMS_REPORT_BATCH { get; set; }
