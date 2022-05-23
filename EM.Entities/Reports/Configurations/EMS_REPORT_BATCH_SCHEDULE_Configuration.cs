@@ -106,6 +106,8 @@ namespace EM.Entities.Reports.Configurations
                 Property(e => e.FTPFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+                Property(e => e.DELAYBATCHINDAYS);
         }
     }
 }
