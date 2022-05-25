@@ -46,9 +46,10 @@
         vm.options.monthsDays[0] = "Last";
 
         vm.delayDays = {};
-        for (var i = 0; i < 31; i++) {
+        for (var i = 1; i < 32; i++) {
             vm.delayDays[i] = i;
         }
+        vm.delayDays[0] = "";
 
         vm.scheduleInitialized = false;
 
