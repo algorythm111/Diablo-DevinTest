@@ -1377,6 +1377,7 @@ namespace EM.Entities.Repositories
                               PeriodCounter = s.PERIODCOUNTER,
                               State = s.STATE,
                               FTPFlag = s.FTPFLAG,
+                              DelayBatchInDays = s.DELAYBATCHINDAYS,
                               EventScheduleId = e.EVENTSCHEDULEID, //fk to EMS_job_sch_event
                               FrequencyType = e.FREQUENCYTYPE,
                               DayOfMonth = e.DAYOFMONTH,
@@ -1414,6 +1415,7 @@ namespace EM.Entities.Repositories
             schedule.PeriodCounter = entity.PeriodCounter;
             schedule.State = StateEnumTranslator.TranslateState(entity.State);
             schedule.FTPFlag = FtpFlagEnumTranslator.TranslateFlag(entity.FTPFlag);
+            schedule.DelayBatchInDays = entity.DelayBatchInDays;
             schedule.Event = new BatchScheduleEvent()
             {
                 Id = entity.EventScheduleId.ToInt(),
@@ -1456,13 +1458,14 @@ namespace EM.Entities.Repositories
                 new OracleParameter("incompanyid", companyId),
                 new OracleParameter("indescription", brs.ScheduleName),
                 new OracleParameter("inperiodtype", brs.PeriodType?.ToInt()),
-                new OracleParameter("inperiodcounter", brs.PeriodType >= 12 && brs.PeriodType <= 14 ? brs.PeriodCounter?.ToInt() : 0),
+                new OracleParameter("inperiodcounter", brs.PeriodType >= 12 && brs.PeriodType <= 14 ? brs.PeriodCounter?.ToInt() : 0),               
                 new OracleParameter("instartruntime", brs.Event.SRunTime),
                 new OracleParameter("infinalruntime", brs.Event.FRunTime),
                 new OracleParameter("infrequencytype", brs.Event.FrequencyType),
                 new OracleParameter("indaysofweek", brs.Event.WeekDays),
                 new OracleParameter("indayofmonth", brs.Event.DayOfMonth?.ToInt()),
                 new OracleParameter("indayofquarter", brs.Event.DayOfQuarter?.ToInt()),
+                new OracleParameter("indelaybatchindays", brs.DelayBatchInDays),
                 pOut
             };
 
@@ -1486,6 +1489,7 @@ namespace EM.Entities.Repositories
                                                     "indaysofweek => :indaysofweek," +
                                                     "indayofmonth => :indayofmonth," +
                                                     "indayofquarter => :indayofquarter," +
+                                                    "indelaybatchindays => :indelaybatchindays," +
                                                     "inoutreportbatchscheduleid => :inoutreportbatchscheduleid);" +
                                                     "END;", parameters.ToArray());
 

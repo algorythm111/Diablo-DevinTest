@@ -104,8 +104,8 @@
     <Reference Include="NewRelic.LogEnrichers.Serilog, Version=1.0.0.0, Culture=neutral, PublicKeyToken=0f1b6df23b18ab4f, processorArchitecture=MSIL">
       <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.0\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.122.19.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
       <HintPath>..\packages\Oracle.ManagedDataAccess.19.8.0\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
@@ -654,6 +654,7 @@
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\EstimatedPIUValueMethodTranslator.cs" />
     <Compile Include="Helpers\FeatureFilterKeyEnumTranslator.cs" />
     <Compile Include="Helpers\LinkStatusTypeTranslator.cs" />
     <Compile Include="Helpers\LongSharesEnumTranslator.cs" />

@@ -41,6 +41,7 @@ namespace EM.DTO.Reports
         public decimal? PeriodCounter { get; set; }
         public string State { get; set; }
         public string FTPFlag { get; set; }
+        public int DelayBatchInDays { get; set; }
 
         public BatchScheduleEventDTO Event { get; set; }
         

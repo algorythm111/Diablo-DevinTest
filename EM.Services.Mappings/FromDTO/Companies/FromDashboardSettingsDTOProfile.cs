@@ -17,7 +17,8 @@ namespace EM.Services.Mappings.FromDTO.Companies
         protected override void Configure()
         {
             Mapper.CreateMap<DashboardSettingsDTO, DashboardSettings>()
-                .ForMember(dest => dest.MethodForEstimatedValueColumn, src => src.ResolveUsing(x => ReverseCompaniesEnumMapping.MapEstimatedValue(x.MethodForEstimatedValueColumn)));
+                .ForMember(dest => dest.MethodForEstimatedValueColumn, src => src.ResolveUsing(x => ReverseCompaniesEnumMapping.MapEstimatedValue(x.MethodForEstimatedValueColumn)))
+                .ForMember(dest => dest.MethodForEstimatedPIUValueColumn, src => src.ResolveUsing(x => ReverseCompaniesEnumMapping.MapEstimatedPIUValue(x.MethodForEstimatedPIUValueColumn)));
         }
     }
 }

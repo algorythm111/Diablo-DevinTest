@@ -64,6 +64,13 @@
                                 ng-options="key*1 as value for (key, value) in ctrl.options.quarterTime"
                                 ng-required="ctrl.hasSchedule() && (ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8)"></select>
                     </div>
+                    <!--ng-show="ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8"-->
+                    <div class="form form-group">
+                        <label class="control-label">Days to Delay Batch</label>
+                        <select name="delayBatchInDays" id="delaybatchindays" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.schedule.delayBatchInDays"
+                                ng-options="key*1 as value for (key, value) in ctrl.delayDays"></select>
+                    </div>
                 </div>
 
                 <div class="col-sm-4">
