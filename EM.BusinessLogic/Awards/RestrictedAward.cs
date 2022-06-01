@@ -147,6 +147,7 @@ namespace EM.BusinessLogic.Awards
                     // create vesting scheudles
                     repo.CreateVestingSchedules(Id, userId, "RS");
 
+                    repo.CreateRSAwardTaxPaymentMethod(Id, AwardType, PlanId);
                     return saveResult;
                 }
 

@@ -76,6 +76,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateOptionFairValueOverride(int companyId, int userId, int awardId, OptionFairValueOverride optionOverride);
         void UpdateOptionExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateOptionForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
+        ISaveResult CreateRSAwardTaxPaymentMethod(int id, AwardType awardType, int planId);
         void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride);
         void UpdateRSFairValueOverride(int companyId, int userId, int awardId, AwardFairValueOverride awardOverride);
         void UpdateRSExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
