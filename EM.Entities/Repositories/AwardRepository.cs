@@ -8824,45 +8824,6 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
-        public ISaveResult CreateRSAwardTaxPaymentMethod(int awardId, AwardType awardType, int planId)
-        {
-            var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
-            {
-                var translator = new AwardEnumTranslator();
-                var restrictedStockTypeCode = translator.TranslateAwardType(awardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
-                var entities = context.EMS_RS_TAX_PMNT_METHODS.Where(x => x.STOCKOPTIONPLANID == planId && x.RESTRICTEDSTOCKTYPECODE == restrictedStockTypeCode)
-                    .Select(x => new {
-                        TransactionTypCode = x.TRANSACTIONTYPECODE,
-                        DefaultPaymentMethod = x.DEFAULTPAYMENTMETHOD
-                    });
-                foreach (var entity in entities.ToList())
-                {
-                    var newDefEntity = new EMS_RS_AWARD_TX_PMNT_METHOD();
-                    newDefEntity.RSAWARDID = awardId;
-                    newDefEntity.TRANSACTIONTYPECODE = entity.TransactionTypCode;
-                    newDefEntity.SHAREELECTION = context.Database.SqlQuery<string>("SELECT F_EMS_GET_RS_SHARE_ELECTION(:awardId, :transactionTypCode) FROM dual", awardId, entity.TransactionTypCode).FirstOrDefault();
-                    newDefEntity.TAXPAYMENTMETHOD = entity.DefaultPaymentMethod;
-                    newDefEntity.LASTMODDATETIME = DateTime.Now;
-                    context.EMS_RS_AWARD_TX_PMNT_METHODS.Add(newDefEntity);
-
-                }
-                try
-                {
-                    result.RecordsChanged += context.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Failed to Create RS Award Tax Payment Method");
-                    result.Errors.Add("Database error during save operation");
-
-                }
-            }
-            return result;
-        }
-
-
         /// <summary>
         /// get dictionary object for vesting template units
         /// </summary>
