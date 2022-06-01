@@ -198,15 +198,16 @@ namespace EM.Services.Controllers
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="companyId"></param>
+        /// <param name="isReadOnly"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("company/role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId)
+        public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId, bool isReadOnly)
         {
-            Log.Debug($"Assigning a user with userId - {userId} and role with roleId - {roleId} to a company with companyId - {companyId}");
-            var result = _userManagementRepository.AssignUserAndRoleToCompany(userId, roleId, companyId, LegacySecurityLevel.Read, SessionVars.UserID);
+            Log.Debug($"Assigning a user with userId - {userId} and role with roleId - {roleId} to a company with companyId - {companyId}. The role read-only attribute will be - { isReadOnly}");
+            var result = _userManagementRepository.AssignUserAndRoleToCompany(userId, roleId, companyId, isReadOnly, SessionVars.UserID);
             var response = Request.CreateResponse(result);
             return response;
         }
