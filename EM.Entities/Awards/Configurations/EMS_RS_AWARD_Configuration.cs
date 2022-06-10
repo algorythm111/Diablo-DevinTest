@@ -14,7 +14,10 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.EQUITYHOLDERID)
                 .HasPrecision(38, 0);
 
-            
+                Property(e => e.GRANTPRICE)
+               .HasPrecision(38, 0);
+
+
                 Property(e => e.COMPANYID)
                 .HasPrecision(38, 0);
 
