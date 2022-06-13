@@ -565,6 +565,15 @@ namespace EM.Entities.Repositories
                         }
                     }
                     context.BS__EMS_OPTION_GRANTS.Remove(existingEntity);
+                    if(existingEntity.OPTIONTYPECODE.ToString() == "N" && existingEntity.ISO422ID != null)
+                    {
+                        var existingISOEntity =
+                            context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == existingEntity.ISO422ID && x.COMPANYID == companyId);
+                        if (existingISOEntity != null)
+                        {
+                            context.BS__EMS_OPTION_GRANTS.Remove(existingISOEntity);
+                        }
+                    }
                     result.RecordsChanged = context.SaveChanges();
                 }
             }
@@ -6713,6 +6722,7 @@ namespace EM.Entities.Repositories
                     stockOption.ShareBalance = Math.Max(0,
                         stockOption.SharesGranted - stockOption.ExercisedShares - stockOption.CancelledShares);
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
+                    stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
                     {
                         if (entity.ExerciseExpirationDate.HasValue)
@@ -6915,6 +6925,7 @@ namespace EM.Entities.Repositories
                           && x.SHARESGRANTED != x.ORIGINALSHARESGRANTED
                           && s.GRANTNUMBER == x.GRANTNUMBER + "N"
                           && s.COMPANYID == x.COMPANYID),
+                    ISO422ID = x.ISO422ID
                 });
             return entities;
         }

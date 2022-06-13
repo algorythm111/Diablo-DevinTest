@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Awards
         public bool ShowReturnExerciseToBroker { get; set; }
         public decimal? OriginalSharesGranted { get; set; }
         public decimal? MarketPriceAtAward { get; set; }
+        public decimal? ISO422ID { get; set; }
 
         public abstract void Exercise();
         public abstract void Reprice();
