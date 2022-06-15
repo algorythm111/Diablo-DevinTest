@@ -98,6 +98,14 @@
                 uiAlertsService.addNewAlert(alert);
 
                 var promises = [];
+                var originalSelectedGrantsCount = $scope.selectedGrants.length;
+                var selectedNQSO = $scope.selectedGrants.filter(x => x.awardType === 'NQSO');
+                selectedNQSO.forEach(function (grant) {
+                    if (!!grant.isO422ID) {
+                        $scope.selectedGrants = $scope.selectedGrants.filter(x => x.awardType !== 'ISO' && x.id !== grant.isO422ID)
+                    }
+                });
+
                 $scope.selectedGrants.forEach(function (grant) {
 
                     promises.push(grantService.deleteMethodCaller(grant));
@@ -126,7 +134,7 @@
                         alert.message = 'Unable to delete ' + originalGrantIds.length + ' grant(s).';
                     } else if (successfulCount === $scope.selectedGrants.length) {
                         alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' grant(s).';
+                        alert.message = 'Deleted ' + originalSelectedGrantsCount + ' grant(s).';
                     } else {
                         alert.type = 'danger';
                         alert.message = 'Error deleting grant(s).';
