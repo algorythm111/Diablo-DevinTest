@@ -102,7 +102,7 @@
                 var selectedNQSO = $scope.selectedGrants.filter(x => x.awardType === 'NQSO');
                 selectedNQSO.forEach(function (grant) {
                     if (!!grant.isO422ID) {
-                        $scope.selectedGrants = $scope.selectedGrants.filter(x => x.awardType !== 'ISO' && x.id !== grant.isO422ID)
+                        $scope.selectedGrants = $scope.selectedGrants.filter(x => x.awardType !== 'ISO' || x.id !== grant.isO422ID)
                     }
                 });
 
