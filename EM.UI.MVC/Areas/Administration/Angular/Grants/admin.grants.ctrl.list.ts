@@ -81,8 +81,13 @@
                 });
                 return;
             }
+            let confirmationText = 'Selected grant(s) will be deleted. This cannot be reversed.';
 
-            $confirm({ text: 'Selected grant(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
+            if ($scope.selectedGrants.find(x => x.awardType === 'NQSO' && !!x.isO422ID)) {
+                confirmationText = 'Some NQSO grant(s) relate to an ISO grant by way of an ISO 422 Adjustment. Deleting these NQSOs will also delete the underlying ISO grant. This also cannot be reversed.';
+            }
+
+            $confirm({ text: confirmationText }, { size: 'sm' }).then(function () {
                 uiAlertsService.clearAlerts();
                 me.spinnerStatus.active = true;
 
@@ -93,6 +98,14 @@
                 uiAlertsService.addNewAlert(alert);
 
                 var promises = [];
+                var originalSelectedGrantsCount = $scope.selectedGrants.length;
+                var selectedNQSO = $scope.selectedGrants.filter(x => x.awardType === 'NQSO');
+                selectedNQSO.forEach(function (grant) {
+                    if (!!grant.isO422ID) {
+                        $scope.selectedGrants = $scope.selectedGrants.filter(x => x.awardType !== 'ISO' || x.id !== grant.isO422ID)
+                    }
+                });
+
                 $scope.selectedGrants.forEach(function (grant) {
 
                     promises.push(grantService.deleteMethodCaller(grant));
@@ -121,7 +134,7 @@
                         alert.message = 'Unable to delete ' + originalGrantIds.length + ' grant(s).';
                     } else if (successfulCount === $scope.selectedGrants.length) {
                         alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' grant(s).';
+                        alert.message = 'Deleted ' + originalSelectedGrantsCount + ' grant(s).';
                     } else {
                         alert.type = 'danger';
                         alert.message = 'Error deleting grant(s).';
@@ -520,7 +533,7 @@
             me.actionList.forEach(function (item) {
                 if (item.displayName === 'DELETE SELECTED') {
                     item.disabled = $scope.selectedGrants.length === 0 || $scope.selectedGrants.some(function (element) {
-                        return element.awardType === "ISO" && element.relatedISOSplitGrantPresent;
+                        return element.awardType === "ISO" && element.relatedISOSplitGrantPresent && !$scope.selectedGrants.find(x => x.id === element.isO422ID);
                     });;
                 }
                 if (item.displayName === 'ACTIVATE SELECTED PENDING') {
