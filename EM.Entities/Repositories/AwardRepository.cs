@@ -8133,7 +8133,8 @@ namespace EM.Entities.Repositories
                             DATEPERFORMANCEFACTORAPPLIED = segment.DatePerformanceFactorApplied,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
-                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
+                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100,
+                            SHARESCANCELLED = (decimal)segment.CancelledShares
                         };
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });
@@ -8326,7 +8327,8 @@ namespace EM.Entities.Repositories
                                     LASTMODUSERID = userId,
                                     DATEPERFORMANCEFACTORAPPLIED = segment.DATEPERFORMANCEFACTORAPPLIED,
                                     INCREMENTALSHARES = segment.INCREMENTALSHARES,
-                                    PERFORMANCEFACTOR = segment.PERFORMANCEFACTOR
+                                    PERFORMANCEFACTOR = segment.PERFORMANCEFACTOR,
+                                    SHARESCANCELLED = (decimal)segment.SHARESCANCELLED
                                 };
 
                                 context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(newSegment);

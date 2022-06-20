@@ -10,5 +10,6 @@ namespace EM.DTO.Awards
         public string VestFrequency { get; set; } // enum
         public DateTime? DatePerformanceFactorApplied { get; set; }
         public bool Processed { get; set; }
+        public decimal CancelledShares { get; set; }
     }
 }
