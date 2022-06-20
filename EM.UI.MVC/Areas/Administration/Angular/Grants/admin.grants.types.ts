@@ -57,6 +57,7 @@
         datePerformanceFactorApplied: boolean;
         processed: boolean;
         noDeleteRequired: boolean;
+        cancelledShares: number;
     }
 
     export interface IVestingTemplateDTO {
