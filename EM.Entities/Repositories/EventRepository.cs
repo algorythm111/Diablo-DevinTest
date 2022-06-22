@@ -571,7 +571,7 @@ namespace EM.Entities.Repositories
                      and equityholder.equityholderid = branch.equityholderid (+)
                      and award.rsawardid = te.rsawardid
                      and te.securityissueid = si.securityissueid (+)
-                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu', 'deuvestnotrel')
+                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu', 'deuvestnotrel', 'vr83b')
                    union all
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, 'Deferral' AS eventtype, DEFERREDDATE AS eventdate, equityholder.equityholdercode,
                          case
@@ -675,7 +675,8 @@ namespace EM.Entities.Repositories
                 {"RSUREDate", "RSU/DSU – Retirement Eligibility Date"},
                 {"RSUREVestWRel", "RSU/DSU – Vest with Release after Retirement Eligibility Date"},
                 {"RSUREVestWDef", "RSU/DSU – Vest with Deferral after Retirement Eligibility Date"},
-                {"DEUVestNotRel", "DEU Vested Not Released"}
+                {"DEUVestNotRel", "DEU Vested Not Released"},
+                {"VR83b", "Vest with Release after 83b"}
             };
             return data;
         }
@@ -795,6 +796,7 @@ namespace EM.Entities.Repositories
                         case "RSUREDate":
                         case "RSUREVestWRel":
                         case "PIU":
+                        case "VR83b":
                             sql.Append(
                                 "SP_EMS_PROCESS_RS_VEST_W_REL(in_companyid => :in_companyid, InRSTaxEventTypeCode => :InRsTaxEventTypeCode, in_userid => :in_userid);");
                             break;

@@ -58,7 +58,8 @@
             'rsureDate': "RSUREDate",
             'rsureVestWRel': "RSUREVestWRel",
             'rsureVestWDef': "rsureVestWDef",
-            'deuVestNotRel': "DEUVestNotRel"
+            'deuVestNotRel': "DEUVestNotRel",
+            'vR83b': "VR83b"
         }
 
         vm.actionList = [];
