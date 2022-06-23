@@ -43,7 +43,7 @@ namespace EM.DTO.Awards
         public List<ServicePeriodOverrideDTO> ServicePeriodOverrides { get; set; }
         public string AwardSuspensionType { get; set; } // enum
         public DateTime? SuspenseEffectiveDate { get; set; }
-        public DateTime? SuspenseReleaseDate { get; set; }        
+        public DateTime? SuspenseReleaseDate { get; set; }
         public int? LinkedCancelledGrantId { get; set; }
         public int? LinkedReGrantId { get; set; }
         public string LinkedCancelledGrant { get; set; }
@@ -69,6 +69,7 @@ namespace EM.DTO.Awards
         public List<GeneralCodesDTO> ConnectorKeyValues { get; set; }
 
         public bool HasLongSharesLots { get; set; }
+        public decimal? ISO422ID {get; set;}
 
         public BaseAwardDTO()
         {            

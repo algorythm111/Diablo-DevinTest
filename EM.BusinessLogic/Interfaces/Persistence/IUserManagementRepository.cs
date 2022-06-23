@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult AssignRoleToCompany(int roleId, int companyId, int? lastModUser = null);
         ISaveResult AssignUserToRole(int userId, int roleId, int? lastModUser = null);
-        ISaveResult AssignUserAndRoleToCompany(int userId, int roleId, int companyId, LegacySecurityLevel securityLevel, int? lastModUser = null);
+        ISaveResult AssignUserAndRoleToCompany(int userId, int roleId, int companyId, bool isReadOnly = true, int? lastModUser = null);
 
         ISaveResult RemoveRoleAndCompanyAssociation(int roleId, int companyId);
         ISaveResult RemoveUserAssociation(int userId, int? roleId = null);

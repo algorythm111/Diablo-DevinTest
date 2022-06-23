@@ -48,6 +48,7 @@ namespace EM.BusinessLogic.Reports
         public decimal? PeriodCounter { get; set; }
         public State State { get; set; }
         public FtpFlag FTPFlag { get; set; }
+        public int DelayBatchInDays { get; set; }
 
         public BatchScheduleEvent Event { get; set; }
 

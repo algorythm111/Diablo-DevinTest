@@ -732,13 +732,12 @@ namespace EM.Entities.Repositories
                     entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
                         .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
                         .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
-                foreach (var featureId in featureIds)
+
+                var allFeaturesEnabled = featureIds.All(featureId => IsFeatureEnabled(entity.COMPANYID, featureId, typeTemplatePartner, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER));
+                if (!allFeaturesEnabled)
                 {
-                    if (!IsFeatureEnabled(entity.COMPANYID, featureId, typeTemplatePartner, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER))
-                    {
-                        _logger.LogWarning("Feature is disabled. Notification automation skipped (Notification Automation ID: {NotificationAutomationId}).", entity.NOTIFICATIONAUTOMATIONID);
-                        continue;
-                    }
+                    _logger.LogWarning("Feature is disabled. Notification automation skipped (Notification Automation ID: {NotificationAutomationId}).", entity.NOTIFICATIONAUTOMATIONID);
+                    continue;
                 }
 
                 scheduleIds = Enumerable.Empty<decimal>();

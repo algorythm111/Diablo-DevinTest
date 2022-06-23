@@ -90,6 +90,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? PiuSharesRespurchased { get; set; }
         public bool HasLongSharesLots { get; set; }
         public bool RelatedISOSplitGrantPresent { get; set; }
+        public decimal? ISO422ID { get; set; }
 
         public AwardAndOption()
         {

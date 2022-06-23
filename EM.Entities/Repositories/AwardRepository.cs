@@ -565,6 +565,15 @@ namespace EM.Entities.Repositories
                         }
                     }
                     context.BS__EMS_OPTION_GRANTS.Remove(existingEntity);
+                    if(existingEntity.OPTIONTYPECODE.ToString() == "N" && existingEntity.ISO422ID != null)
+                    {
+                        var existingISOEntity =
+                            context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == existingEntity.ISO422ID && x.COMPANYID == companyId);
+                        if (existingISOEntity != null)
+                        {
+                            context.BS__EMS_OPTION_GRANTS.Remove(existingISOEntity);
+                        }
+                    }
                     result.RecordsChanged = context.SaveChanges();
                 }
             }
@@ -4738,7 +4747,7 @@ namespace EM.Entities.Repositories
                         new OracleParameter("InRSAwardId", OracleDbType.Decimal).Value = entity.RSAWARDID.ToInt(),
                         new OracleParameter("InUserId", OracleDbType.Decimal).Value = userId
                     };
-                    context.Database.ExecuteSqlCommand("begin pkg_ems_rs_award.reset_rs_tax_payment_methods_from_plan(InRSAwardId => :InRSAwardId, InUserId => :InUserId); end;", cmdParams);
+                    context.Database.ExecuteSqlCommand("begin pkg_ems_rs_award.merge_rs_tax_payment_methods_from_plan(InRSAwardId => :InRSAwardId, InUserId => :InUserId); end;", cmdParams);
                 }
 
                 // save overrides
@@ -6713,6 +6722,7 @@ namespace EM.Entities.Repositories
                     stockOption.ShareBalance = Math.Max(0,
                         stockOption.SharesGranted - stockOption.ExercisedShares - stockOption.CancelledShares);
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
+                    stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
                     {
                         if (entity.ExerciseExpirationDate.HasValue)
@@ -6915,6 +6925,7 @@ namespace EM.Entities.Repositories
                           && x.SHARESGRANTED != x.ORIGINALSHARESGRANTED
                           && s.GRANTNUMBER == x.GRANTNUMBER + "N"
                           && s.COMPANYID == x.COMPANYID),
+                    ISO422ID = x.ISO422ID
                 });
             return entities;
         }
@@ -8122,7 +8133,8 @@ namespace EM.Entities.Repositories
                             DATEPERFORMANCEFACTORAPPLIED = segment.DatePerformanceFactorApplied,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
-                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100
+                            PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100,
+                            SHARESCANCELLED = (decimal)segment.CancelledShares
                         };
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });
@@ -8315,7 +8327,8 @@ namespace EM.Entities.Repositories
                                     LASTMODUSERID = userId,
                                     DATEPERFORMANCEFACTORAPPLIED = segment.DATEPERFORMANCEFACTORAPPLIED,
                                     INCREMENTALSHARES = segment.INCREMENTALSHARES,
-                                    PERFORMANCEFACTOR = segment.PERFORMANCEFACTOR
+                                    PERFORMANCEFACTOR = segment.PERFORMANCEFACTOR,
+                                    SHARESCANCELLED = (decimal)segment.SHARESCANCELLED
                                 };
 
                                 context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(newSegment);

@@ -286,11 +286,12 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="companyId"></param>
-        /// <param name="securityLevel"></param>
+        /// <param name="isReadOnly"></param>
         /// <param name="lastModUser"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult AssignUserAndRoleToCompany(int userId, int roleId, int companyId, LegacySecurityLevel securityLevel, int? lastModUser = null)
+        public ISaveResult AssignUserAndRoleToCompany(int userId, int roleId, int companyId,
+            bool isReadOnly = true, int? lastModUser = null)
         {
             var result = new SaveResult();
 
@@ -340,6 +341,8 @@ namespace EM.Entities.Repositories
                 if (!result.Successful) return result;
                 result = new SaveResult();
             }
+
+            var securityLevel = isReadOnly ? LegacySecurityLevel.Read : LegacySecurityLevel.ReadWrite;
 
             companyRoleUser = new BS__EMS_COMPANY_ROLE_USER();
             companyRoleUser.USERID = userId;

@@ -650,6 +650,7 @@
                                     segment.vestFrequency = itemSegment.vestFrequency;
                                     segment.datePerformanceFactorApplied = itemSegment.datePerformanceFactorApplied;
                                     segment.processed = itemSegment.processed;
+                                    segment.cancelledShares = itemSegment.cancelledShares;
                                     segment.noDeleteRequired = false;
                                     vm.grantLastVestDate = segment.vestDate;
                                     vestingSchedule.vestingSegments.push(segment);

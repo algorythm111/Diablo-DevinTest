@@ -42,8 +42,8 @@
                         <label class="control-label">Days of the Week</label>
                         <multiselect class="multiselect" ng-model="ctrl.schedule.event.weekDays"
                                      options="day for day in ctrl.options.weekDays" show-all="true"
-                                     header="Select..." selected-header="options selected" multiple="true" complex-models="true" 
-                                     enable-filter="false" >
+                                     header="Select..." selected-header="options selected" multiple="true" complex-models="true"
+                                     enable-filter="false">
                         </multiselect>
                     </div>
                     <div class="form form-group" ng-show="ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6">
@@ -57,6 +57,13 @@
                         <select name="reportDatePeriodType" id="quarter" class="input-sm form-control" element-modifier="inputValModifier"
                                 ng-model="ctrl.schedule.event.dayOfQuarter"
                                 ng-options="key*1 as value for (key, value) in ctrl.options.quarterTime"></select>
+                    </div>
+                    <!--ng-show="ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8"-->
+                    <div class="form form-group">
+                        <label class="control-label">Days to Delay Batch</label>
+                        <select name="delayBatchInDays" id="delaybatchindays" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.schedule.delayBatchInDays"
+                                ng-options="key*1 as value for (key, value) in ctrl.delayDays"></select>
                     </div>
                 </div>
                 
