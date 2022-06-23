@@ -54,7 +54,8 @@
             'Dividend Payout - OI',
             'RSU/ DSU -  Retirement Eligibility Date',
             'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
-            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date'
+            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date',
+            'Vest with Release after 83b'
         ];
         if (vm.showPIU) {
             fixedAwardTypes.push("PIU");
