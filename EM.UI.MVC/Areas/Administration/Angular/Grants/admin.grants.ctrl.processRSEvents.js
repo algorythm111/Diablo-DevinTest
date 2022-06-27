@@ -86,7 +86,7 @@
 
             var columns = [];
 
-            if (vm.selectedEventType === 'nv') {
+            if (vm.selectedEventType === 'nv' || vm.selectedEventType === 'vR83b') {
                 vm.isUnsuspendedCheckboxDisabled = false;
                 vm.processEventsFilters.vestDateStart = monthAgoDate;
                 vm.processEventsFilters.vestDateEnd = todayDate;
@@ -222,7 +222,7 @@
                         vm.isFilterDisabled = vm.showRecords;
 
                         if (vm.grantService.processAward.isWithoutMarketPrice) {
-                            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel'].indexOf(vm.selectedEventType) >= 0) {
+                            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel','vR83b'].indexOf(vm.selectedEventType) >= 0) {
                                 var col = _.findWhere(vm.gridOptions.columnDefs, { 'field': 'vestDate' });
                                 if (col && col.filters) {
                                     if (col.filters.length === 2 && vm.grantService.processAward.isWithoutMarketPrice) {
@@ -303,7 +303,7 @@
         //filter changed
         vm.onFilterChangedFunc = function () {
             uiAlertsService.clearAlerts();
-            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel'].indexOf(vm.selectedEventType) >= 0) {
+            if (['nv', 'dv', 'crsuPayout', 'deuVestNotRel', 'vR83b'].indexOf(vm.selectedEventType) >= 0) {
                 var col = _.findWhere(vm.gridOptions.columnDefs, { 'field': 'vestDate' });
                 if (col) {
 
