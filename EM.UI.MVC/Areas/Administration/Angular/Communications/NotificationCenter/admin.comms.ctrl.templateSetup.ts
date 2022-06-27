@@ -318,7 +318,8 @@
 
         private static Tags = {
             [TagGroup.Company]: [
-                "CompanyName"
+                "CompanyName",
+                "CompanyLogoEmbedded"
             ],
 
             [TagGroup.EquityHolder]: [
