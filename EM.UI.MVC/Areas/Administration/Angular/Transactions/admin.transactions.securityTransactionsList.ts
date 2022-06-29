@@ -224,7 +224,7 @@
                             break;
                         case "REPURCHASE SELECTED SHARES":
 	                        var repurchased =
-		                        _.filter(vm.selectedTransactions, function (item) { return item.certificateNumber === 'Treasury' && item.issueType === 'Purchase'; });
+                                _.filter(vm.selectedTransactions, function (transaction: any) { return transaction.certificateNumber === 'Treasury' && transaction.issueType === 'Purchase'; });
 	                        item.disabled = vm.selectedTransactions.length === 0 ||
 		                        vm.selectedTransactions.length > 1 ||
                                 ["Cancelled", "Repurchased", "Transferred"].indexOf(vm.selectedTransactions[0].issueStatus) >= 0
