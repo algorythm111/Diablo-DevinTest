@@ -488,6 +488,7 @@ namespace EM.Entities.Repositories
                 sessionInfo.URL = url;
                 sessionInfo.REPORTCODE = reportCode;
                 sessionInfo.PARENTROLEID = sessionInfo.PARENTROLEID;
+                sessionInfo.BROWSERINFO = browserinfo;
                 sessionInfo.TIMESTAMP = DateTime.Now;
                 sessionInfo.LOGFLAG = "Y";
             }
