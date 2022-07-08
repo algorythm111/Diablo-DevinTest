@@ -3339,7 +3339,7 @@
     <Content Include="Areas\Reports\Views\BatchReporting\Console.cshtml" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.createGrantCancellation.js" />
     <Content Include="Areas\Administration\Views\Transactions\TransactionDetail.cshtml" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.securityTransactionsList.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.securityTransactionsList.ts" />
     <Content Include="Areas\Administration\Views\Grants\ViewProcessEvents.cshtml" />
     <Content Include="Areas\Reports\Views\BatchReporting\BatchReportDetail.cshtml" />
     <Content Include="Areas\Navigation\Views\web.config" />

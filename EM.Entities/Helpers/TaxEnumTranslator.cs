@@ -69,6 +69,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "RSUREVESTWREL") return TaxEventType.RSUVestWithReleaseAfterRetirementEligibility;
             if (code.ToUpper().Trim() == "RSUREVESTWDEF") return TaxEventType.RSUVestWithDeferralAfterRetirementEligibility;
             if (code.ToUpper().Trim() == "DEUVESTNOTREL") return TaxEventType.DEUVestedNotReleased;
+            if (code.ToUpper().Trim() == "VR83B") return TaxEventType.VR83b;
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
         }
 
@@ -85,6 +86,7 @@ namespace EM.Entities.Helpers
             if (code == TaxEventType.RSUVestWithReleaseAfterRetirementEligibility) return "RSUREVestWRel";
             if (code == TaxEventType.RSUVestWithDeferralAfterRetirementEligibility) return "RSUREVestWDef";
             if (code == TaxEventType.DEUVestedNotReleased) return "DEUVestNotRel";
+            if (code == TaxEventType.VR83b) return "VR83b";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

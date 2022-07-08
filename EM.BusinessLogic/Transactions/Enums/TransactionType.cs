@@ -41,7 +41,9 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("Long Share Sales")]
         LongSharesSale,
         [Description("PIU Repurchase")]
-        PIURepurchase
-        
+        PIURepurchase,
+        [Description("Vest with Release after 83b")]
+        VR83b
+
     }
 }

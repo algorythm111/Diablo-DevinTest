@@ -32,6 +32,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSUREVestWDef") return TransactionType.RSUREVestWDef;
                 if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
+                if (code.Trim() == "VR83b") return TransactionType.VR83b;
             }
             else
             {
@@ -54,6 +55,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSUREVestWDef;
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
+                if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
@@ -87,6 +89,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
+                if (code == TransactionType.VR83b) return "VR83b";
             }
             else
             {
@@ -109,6 +112,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWDef) return "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date";
                 if (code == TransactionType.LongSharesSale) return "Long Share Sales";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
+                if (code == TransactionType.VR83b) return "Vest with Release after 83b";
             }
 
             throw new ArgumentException("Unsupported value for " + code);

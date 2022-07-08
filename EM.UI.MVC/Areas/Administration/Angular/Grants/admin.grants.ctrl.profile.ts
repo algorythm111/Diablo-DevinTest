@@ -64,6 +64,7 @@
         me.defaultSet_1 = {
             taxEvents: [
                 "Normal Vesting w/ Release", "Deferred Release",
+                "Vest with Release after 83b",
                 "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
             ],
             electionMethods: ["Hold All", "Sell All", "Sell to Cover", "Withhold to Cover"],
