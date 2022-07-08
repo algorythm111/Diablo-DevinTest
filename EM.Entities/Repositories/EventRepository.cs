@@ -1777,12 +1777,11 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in context.EMS_RS_AWARD_BANKING
                                 join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on new { A = (decimal)bank.RSAWARDID } equals
                                 new { A = award.RSAWARDID }
-                                group bank by new { bank.RSAWARDID, bank.CYCLEENDDATE }
+                                group bank by bank.RSAWARDID
                 into grp
                                 select new
                                 {
-                                    RSAWARDID = grp.Key.RSAWARDID,
-                                    CYCLEENDDATE = grp.Key.CYCLEENDDATE,
+                                    RSAWARDID = grp.Key,
                                     INCREMENTALSHARES = grp.Sum(a => a.INCREMENTALSHARES),
                                     CANCELLEDSHARES = grp.Sum(a => a.CANCELLEDSHARES),
                                     ProcessedCount = grp.Count(a => a.DATEPROCESSED == null)
@@ -1827,7 +1826,6 @@ namespace EM.Entities.Repositories
                                      && award.SHARESORUNITSISSUED > 0
                                      && award.SHARESORUNITSISSUED > bankingAward.CANCELLEDSHARES
                                      && r == null
-                                     && segment.VESTDATE >= bankingAward.CYCLEENDDATE
                                      select new
                                      {
                                          Id = award.RSAWARDID,
@@ -2165,12 +2163,11 @@ namespace EM.Entities.Repositories
             var bankingRecs = from b in context.EMS_RS_AWARD_BANKING
                               join grant in context.BS__EMS_OPTION_GRANTS on b.GRANTID equals grant.GRANTID
                               where grant.COMPANYID == companyId
-                              group b by new { b.GRANTID, b.CYCLEENDDATE }
+                              group b by b.GRANTID
                 into grp
                               select new
                               {
-                                  GRANTID = grp.Key.GRANTID,
-                                  CYCLEENDDATE = grp.Key.CYCLEENDDATE,
+                                  GRANTID = grp.Key,
                                   IncrementalShares = grp.Sum(a => a.INCREMENTALSHARES),
                                   CancelledShares = grp.Sum(a => a.CANCELLEDSHARES),
                                   Cycles = grp.Count(),
@@ -2202,7 +2199,6 @@ namespace EM.Entities.Repositories
                                             && ((action == null) || ((action != null) && (ed.STATUSCODE != "T" || (ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))))
                                             && grant.SHARESGRANTED > 0
                                             && grant.SHARESGRANTED > banking.CancelledShares
-                                            && segment.VESTDATE >= banking.CYCLEENDDATE
                                       select new
                                       {
                                           Id = grant.GRANTID,
