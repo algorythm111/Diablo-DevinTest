@@ -675,7 +675,8 @@ namespace EM.Entities.Repositories
                 {"RSUREDate", "RSU/DSU – Retirement Eligibility Date"},
                 {"RSUREVestWRel", "RSU/DSU – Vest with Release after Retirement Eligibility Date"},
                 {"RSUREVestWDef", "RSU/DSU – Vest with Deferral after Retirement Eligibility Date"},
-                {"DEUVestNotRel", "DEU Vested Not Released"}
+                {"DEUVestNotRel", "DEU Vested Not Released"},
+                {"VR83b", "Vest with Release after 83b"}
             };
             return data;
         }
