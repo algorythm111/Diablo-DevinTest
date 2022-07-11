@@ -75,6 +75,25 @@ namespace EM.Tests.RepositoryTests
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
+        public async void ProcessManyNotificationQueueItems()
+        {
+            var queueIds = Enumerable.Range(0, 10).Select(i =>
+                NotificationRepository.QueueNewNotification(
+                    typeTemplateId: 1001, // On-boarding Introduction Notification
+                    notificationQueueType: NotificationQueueType.EquityHolderId,
+                    entityId: 4380744, // EquityHolderId
+                    queueState: NotificationQueueState.Processing,
+                    isManual: false,
+                    sendAfter: null))
+                .Select(i => i.ToInt())
+                .ToList();
+
+            await Database.SaveChangesAsync();
+            await NotificationService.ProcessNotificationQueueItemsAsync(queueIds);
+        }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AttemptNotificationTokenTest()
         {
             var invalid = new NotificationToken()
