@@ -488,44 +488,9 @@
                     this.planGrantNamingRules = [];
                 }
                 else {
-                    var index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CSAR"));
-                    this.moveItem(this.planGrantNamingRules, index, 0);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "ISO"));
-                    this.moveItem(this.planGrantNamingRules, index, 1);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "NQSO"));
-                    this.moveItem(this.planGrantNamingRules, index, 2);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PNQ"));
-                    this.moveItem(this.planGrantNamingRules, index, 3);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "SSAR"));
-                    this.moveItem(this.planGrantNamingRules, index, 4);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSA"));
-                    this.moveItem(this.planGrantNamingRules, index, 5);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSP"));
-                    this.moveItem(this.planGrantNamingRules, index, 6);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 7);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 8);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PSS"));
-                    this.moveItem(this.planGrantNamingRules, index, 9);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CPSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 10);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CRSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 11);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PIU"));
-                    this.moveItem(this.planGrantNamingRules, index, 12);
+                    this.planGrantNamingRules = namingRuleAwardTypes
+                        .map(awardType => result.data.find(nr => nr.awardType == awardType))
+                        .filter(nr => nr);
                 }
                 namingRuleAwardTypes.forEach((awardType) => {
                     let found = false;
