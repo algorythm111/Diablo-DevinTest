@@ -2,7 +2,7 @@
 
     // reference data
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
-    const namingRuleAwardTypes = ['ISO', 'NQSO', 'PNQ', 'SSAR', 'CSAR'];
+    const namingRuleAwardTypes = ['CSAR', 'ISO', 'NQSO', 'PNQ', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
 
     export class PlanService {
 
@@ -64,6 +64,10 @@
                     && this.validationContext.profitInterestForm
                     && this.validationContext.rightsForm;
             }
+        }
+
+        get showPIU() {
+            return this.$localStorage.userProfileLocal.showPIU;
         }
 
         get sharePrecision() {
@@ -296,11 +300,11 @@
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
 
             this.planProvisions = [
-                { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
+                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
             ];
 
 
@@ -308,8 +312,10 @@
 
             this.planGrantNamingRules = [];
             namingRuleAwardTypes.forEach((awardType) => {
-                const rule = this.generateGrantNamingRule(awardType);
-                this.planGrantNamingRules.push(rule);
+                if (this.showPIU || awardType != 'PIU') {
+                    const rule = this.generateGrantNamingRule(awardType);
+                    this.planGrantNamingRules.push(rule);
+                }
             });
 
             let planFMVDefinitions: IFairMarketValueDefinition[] = [
@@ -467,13 +473,19 @@
             });
             return promise;
         }
-
+ 
         private initializePlanGrantNamingRules() {
             const promise = this.getPlanGrantNamingRules(this.planId);
             promise.then((result) => {
+                
                 this.planGrantNamingRules = result.data;
                 if (!this.planGrantNamingRules) {
                     this.planGrantNamingRules = [];
+                }
+                else {
+                    this.planGrantNamingRules = namingRuleAwardTypes
+                        .map(awardType => result.data.find(nr => nr.awardType == awardType))
+                        .filter(nr => nr);
                 }
                 namingRuleAwardTypes.forEach((awardType) => {
                     let found = false;
