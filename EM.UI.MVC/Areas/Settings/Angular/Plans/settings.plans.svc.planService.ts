@@ -2,7 +2,8 @@
 
     // reference data
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
-    const namingRuleAwardTypes = ['CSAR', 'ISO', 'NQSO', 'PNQ', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
+    let namingRuleAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
+    const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
 
     export class PlanService {
 
@@ -483,9 +484,6 @@
                     this.planGrantNamingRules = [];
                 }
                 else {
-                    this.planGrantNamingRules = namingRuleAwardTypes
-                        .map(awardType => result.data.find(nr => nr.awardType == awardType))
-                        .filter(nr => nr);
                 }
                 namingRuleAwardTypes.forEach((awardType) => {
                     let found = false;
@@ -499,8 +497,11 @@
                         const rule = this.generateGrantNamingRule(awardType);
                         this.planGrantNamingRules.push(rule);
                     }
-
                 });
+                namingRuleAwardTypes = namingRuleAwardTypes.filter(nr => nr != 'PIU' || this.showPIU);
+                this.planGrantNamingRules = namingRuleAwardTypes
+                    .map(awardType => this.planGrantNamingRules.find(nr => nr.awardType == awardType))
+                    .filter(nr => nr);
             });
             return promise;
         }
@@ -508,7 +509,9 @@
         private initializePlanProvisions() {
             const promise = this.getPlanProvisions(this.planId);
             promise.then((result) => {
-                this.planProvisions = result.data;
+                this.planProvisions = optionPlanProvisions
+                    .map(awardType => result.data.find(pp => pp.awardType == awardType))
+                    .filter(pp => pp);
             });
             return promise;
         }
