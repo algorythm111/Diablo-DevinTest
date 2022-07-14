@@ -55,6 +55,7 @@
         ];
 
         vm.showParticipantId = function () {
+            vm.eqhCodeVisible = true;
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
             });
