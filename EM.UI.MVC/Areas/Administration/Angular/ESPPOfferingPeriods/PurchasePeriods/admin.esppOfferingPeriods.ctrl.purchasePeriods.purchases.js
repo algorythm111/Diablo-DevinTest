@@ -54,8 +54,7 @@
             , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
         ];
 
-        vm.showParticipantId = function () {
-            vm.eqhCodeVisible = true;
+        vm.showParticipantId = function () {           
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
             });
@@ -275,6 +274,12 @@
                         if (!vm.eqhCodeVisible) {
                             item.equityholderCodeActual = item.equityholderCode;
                             item.equityholderCode = vm.listpageSvc.EqhBuffer;
+                        }
+
+                        var itemfound = vm.selectedRows.find(x => x.id === item.id);
+
+                        if (itemfound) {
+                            item.equityholderCode = itemfound.equityholderCode;
                         }
                     });
                     if (containsApprovedpurchase == 1)
