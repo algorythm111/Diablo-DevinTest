@@ -19,7 +19,7 @@
         vm.selectedRows = [];
         vm.allPurchaseData = [];
         vm.purchasesWithActiveLot = [];
-
+        vm.unMaskedRows = {};
         vm.downloadFileSvc = downloadFileSvc;
         vm.listpageSvc = listpageSvc;
 
@@ -57,6 +57,7 @@
         vm.showParticipantId = function () {           
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
+                vm.unMaskedRows[item.equityholderCode]=true;
             });
         };
 
@@ -264,6 +265,7 @@
 
                     var containsApprovedpurchase = 0;
                     dataList.forEach(function (item) {
+                         
                         if (item.approved == "Yes") {
                             containsApprovedpurchase = 1;
                         }
@@ -274,15 +276,15 @@
                         if (!vm.eqhCodeVisible) {
                             item.equityholderCodeActual = item.equityholderCode;
                             item.equityholderCode = vm.listpageSvc.EqhBuffer;
+
+                            var itemfound = vm.unMaskedRows[item.equityholderCodeActual];
+
+                            if (itemfound) {
+                                item.equityholderCode = item.equityholderCodeActual;
+                            }
                         }
 
-                        var itemfound = vm.selectedRows.find(function (x) {
-                            return x.id === item.id
-                        });
-
-                        if (itemfound) {
-                            item.equityholderCode = itemfound.equityholderCode;
-                        }
+                        
                     });
                     if (containsApprovedpurchase == 1)
                     {
