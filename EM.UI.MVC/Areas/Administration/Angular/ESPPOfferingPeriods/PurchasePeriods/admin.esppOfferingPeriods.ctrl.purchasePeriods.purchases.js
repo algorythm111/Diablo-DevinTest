@@ -276,7 +276,9 @@
                             item.equityholderCode = vm.listpageSvc.EqhBuffer;
                         }
 
-                        var itemfound = vm.selectedRows.find(x => x.id === item.id);
+                        var itemfound = vm.selectedRows.find(function (x) {
+                            return x.id === item.id
+                        });
 
                         if (itemfound) {
                             item.equityholderCode = itemfound.equityholderCode;
