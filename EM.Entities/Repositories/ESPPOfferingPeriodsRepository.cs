@@ -1384,6 +1384,7 @@ namespace EM.Entities.Repositories
 
                 foreach (var enrollmentElection in enrollment.PayrollElections)
                 {
+                    amount = GetAmount(enrollmentElection, payPeriodSalary);
                     isMidCycle = !enrollmentElection.EnrollmentPeriodId.HasValue;
                     if (enrollmentElection.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
                     {
@@ -1393,6 +1394,7 @@ namespace EM.Entities.Repositories
                             {
                                 history.DecreaseCount++;
                                 history.TotalChangeCount++;
+                                history.LatestAmount = amount;
                             }
                             suspended = true;
                         }
@@ -1400,7 +1402,6 @@ namespace EM.Entities.Repositories
                     else
                     {
                         suspended = false;
-                        amount = GetAmount(enrollmentElection, payPeriodSalary);
                         if (amount.Method == ElectionContributionMethod.Dollar || amount.Method == ElectionContributionMethod.Percentage)
                         {
                             if (amount.IsDuplicateOf(history.LatestAmount))
