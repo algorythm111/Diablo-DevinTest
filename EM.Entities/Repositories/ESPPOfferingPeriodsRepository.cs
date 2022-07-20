@@ -27,6 +27,7 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 using NewRelic.Api.Agent;
+using EM.DTO.ESPP;
 
 namespace EM.Entities.Repositories
 {
@@ -36,12 +37,14 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
+        private readonly IESPPEquityholderPayrollDataRepository _esppEquityholderPayrollDataRepository;
 
-        public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository) : base(dbContext)
+        public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository, IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository) : base(dbContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _esppPlanRepository = esppPlansRepository;
+            _esppEquityholderPayrollDataRepository = esppEquityholderPayrollDataRepository;
         }
 
         [Transaction]
@@ -1251,6 +1254,23 @@ namespace EM.Entities.Repositories
                 }
             }
 
+            if (DateTime.Compare(enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate, election.ElectionDate) > 0)
+            {
+                Log.Error("Election Date must be grater then " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Election Date must be grater then " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                return errResult;
+            }
+
+            var errorMessage = ValidateMidCyleElection(enrollment, election, companyId);
+            if (!String.IsNullOrEmpty(errorMessage))
+            {
+                Log.Error(errorMessage);
+                var errResult = new SaveResult();
+                errResult.Errors.Add(errorMessage);
+                return errResult;
+            }
+
             //using (var conn = context.Database.Connection as OracleConnection)
             using (var conn = new OracleConnection(context.Database.Connection.ConnectionString))
             {
@@ -1304,6 +1324,235 @@ namespace EM.Entities.Repositories
             results.Add("RefundAmount", refundAmountOutputParam.Value.ToDecimal());
             results.Add("RefundTaxnId", refundTransactionIdOutputParam.Value.ToInt());
             return results;
+        }
+
+        [Trace]
+        private Amount GetAmount(ESPPElection electionlection, decimal? payPeriodSalary)
+        {
+            var amount = new Amount
+            {
+                SalaryDefined = (payPeriodSalary.HasValue && (payPeriodSalary.Value > 0))
+            };
+            if (electionlection.ElectionAmount.HasValue)
+            {
+                amount.ElectionAmount = electionlection.ElectionAmount.Value;
+                amount.Method = electionlection.ElectionContributionMethod;
+                if (amount.Method == ElectionContributionMethod.Dollar)
+                {
+                    amount.Dollar = electionlection.ElectionAmount.Value;
+                    if (amount.SalaryDefined)
+                    {
+                        amount.Percentage = (amount.Dollar.Value == 0) ? 0 : decimal.Round(100m * amount.Dollar.Value / payPeriodSalary.Value, 2);
+                    }
+                }
+                else if (amount.Method == ElectionContributionMethod.Percentage)
+                {
+                    amount.Percentage = electionlection.ElectionAmount;
+                    if (amount.SalaryDefined)
+                    {
+                        amount.Dollar = decimal.Round(amount.Percentage.Value * payPeriodSalary.Value / 100m, 2);
+                    }
+                }
+            }
+            return amount;
+
+        }
+        public PayrollElectionHistoricInfo GetPayrollElectionHistoricInfo(ESPPEnrollment enrollment, ESPPOfferingPeriodShallow offeringPeriod, int companyid)
+        {
+            Amount amount;
+            bool incrementDecreases;
+            bool incrementIncreases;
+            bool incrementTotalChangeCount;
+            bool isMidCycle;
+            bool suspended = false;
+            decimal? previous;
+            decimal? payPeriodSalary = null;
+            var history = new PayrollElectionHistoricInfo();
+
+            if (enrollment.PayrollElections.Count() > 0)
+            {
+                List<ESPPEquityholderPayrollDataShallow> esppEquityholderPayrollDataShallow = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(companyid, enrollment.Equityholder.Id);
+                var payrollData = esppEquityholderPayrollDataShallow.Where(x => x.AsOfDate.Date.CompareTo(enrollment.EnrollmentPeriodEndDate) <= 0).OrderByDescending(x => x.AsOfDate).FirstOrDefault();
+                if (payrollData != null && payrollData.PayPeriodFrequency.TryGetPayPeriodsPerYear(out decimal payPeriodsPerYear) && payPeriodsPerYear > 0)
+                {
+                    payPeriodSalary = (payrollData.AnnualSalary ?? 0) / payPeriodsPerYear;
+                    if (payPeriodSalary <= 0)
+                    {
+                        payPeriodSalary = null;
+                    }
+                }
+
+                foreach (var enrollmentElection in enrollment.PayrollElections)
+                {
+                    isMidCycle = !enrollmentElection.EnrollmentPeriodId.HasValue;
+                    if (enrollmentElection.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
+                    {
+                        if (offeringPeriod.IncSuspendAsDecrease)
+                        {
+                            if (isMidCycle && !suspended)
+                            {
+                                history.DecreaseCount++;
+                                history.TotalChangeCount++;
+                            }
+                            suspended = true;
+                        }
+                    }
+                    else
+                    {
+                        suspended = false;
+                        amount = GetAmount(enrollmentElection, payPeriodSalary);
+                        if (amount.Method == ElectionContributionMethod.Dollar || amount.Method == ElectionContributionMethod.Percentage)
+                        {
+                            if (amount.IsDuplicateOf(history.LatestAmount))
+                            {
+                                continue; //Skip duplicates. This also prevents resumes from being counted.
+                            }
+                            incrementIncreases = false;
+                            incrementDecreases = false;
+
+                            if (isMidCycle
+                                && amount.ElectionAmount.HasValue
+                                && (history.LatestAmount.Method != ElectionContributionMethod.None))
+                            {
+                                previous = amount.Method == ElectionContributionMethod.Dollar ? history.LatestAmount.Dollar : history.LatestAmount.Percentage;
+                                if (previous.HasValue)
+                                {
+                                    if (amount.ElectionAmount.Value < previous)
+                                    {
+                                        incrementDecreases = true;
+                                    }
+                                    else if (amount.ElectionAmount.Value > previous)
+                                    {
+                                        incrementIncreases = true;
+                                    }
+                                }
+                                else
+                                {
+                                    //Previous amount undefined so increment both
+                                    incrementDecreases = true;
+                                    incrementIncreases = true;
+                                }
+                            }
+
+                            //Increment only once per effective election
+                            incrementTotalChangeCount = false;
+                            if (incrementDecreases)
+                            {
+                                history.DecreaseCount++;
+                                incrementTotalChangeCount = true;
+                            }
+                            if (incrementIncreases)
+                            {
+                                history.IncreaseCount++;
+                                incrementTotalChangeCount = true;
+                            }
+                            if (incrementTotalChangeCount)
+                            {
+                                history.TotalChangeCount++;
+                            }
+
+                            history.LatestAmount = amount;
+                        }
+                    }
+                }
+            }
+            return history;
+        }
+
+        [Trace]
+        private string ValidateMidCyleElection(ESPPEnrollment enrollment, ESPPElection election, int companyid)
+        {
+            var midcycleDecreaseErrorMessage = "You are unable to decrease the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
+            var midcycleIncreaseErrorMessage = "You are unable to increase the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
+            var midcycleErrorMessage = "You are unable to make changes the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
+            var offeringPeriod = GetEsppOfferingPeriodsListByEquityHolderIdShallow(companyid, enrollment.Equityholder.Id).FirstOrDefault(x => x.Id == enrollment.OfferingPeriodId);
+            var historicElectionInfo = GetPayrollElectionHistoricInfo(enrollment, offeringPeriod, companyid);
+ 
+            if (offeringPeriod.EnableDecreaseAndIncreaseLimits)
+            {
+                decimal? lastAmount = election.ElectionContributionMethod == ElectionContributionMethod.Dollar
+                                    ? historicElectionInfo.LatestAmount.Dollar : historicElectionInfo.LatestAmount.Percentage;
+                if (lastAmount.HasValue)
+                {
+                    if (election.ElectionAmount < lastAmount.Value)
+                    {
+                        if (offeringPeriod.MidcycleDecreases != ESPPPlanMidCycleDecrease.UnlimitedDecreases)
+                        {
+                            if (offeringPeriod.MidcycleDecreases == ESPPPlanMidCycleDecrease.NoDecreasesAllowed)
+                            {
+                                return midcycleDecreaseErrorMessage;
+
+                            }
+                            else
+                            {
+                                if (!offeringPeriod.TotalDecreasesAllowed.HasValue)
+                                {
+                                    return midcycleDecreaseErrorMessage;
+                                }
+                                if (historicElectionInfo.DecreaseCount >= offeringPeriod.TotalDecreasesAllowed.Value)
+                                {
+                                    return midcycleDecreaseErrorMessage;
+                                }
+                            }
+                        }
+                    }
+                    else if (election.ElectionAmount > lastAmount.Value)
+                    {     
+                        if (offeringPeriod.MidcycleIncreases != ESPPPlanMidCycleIncrease.UnlimitedIncreases)
+                        {
+                            if (offeringPeriod.MidcycleIncreases == ESPPPlanMidCycleIncrease.NoIncreasesAllowed)
+                            {
+                                return midcycleIncreaseErrorMessage;
+                            }
+                            else
+                            {
+                                if (!offeringPeriod.TotalIncreasesAllowed.HasValue)
+                                {
+                                    return midcycleIncreaseErrorMessage;
+                                }
+                                if (historicElectionInfo.IncreaseCount >= offeringPeriod.TotalIncreasesAllowed.Value)
+                                {
+                                    return midcycleIncreaseErrorMessage;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (offeringPeriod.MidcycleDecreases == ESPPPlanMidCycleDecrease.NoDecreasesAllowed && offeringPeriod.MidcycleIncreases == ESPPPlanMidCycleIncrease.NoIncreasesAllowed)
+                        {
+                            return midcycleErrorMessage;
+                        }
+                    }
+                }
+                else
+                {
+                    //Unable to determine increase or decrease without payroll data
+                    return midcycleErrorMessage;
+                }
+            }
+            else
+            {
+                if (offeringPeriod.MidcycleChanges != ESPPMidCycleChange.UnlimitedChanges)
+                {
+                    if (offeringPeriod.MidcycleChanges == ESPPMidCycleChange.NoChangesAllowed)
+                    {
+                        return midcycleErrorMessage;
+                    }
+                    else
+                    {
+                        if (!offeringPeriod.TotalChangesAllowed.HasValue)
+                        {
+                            return midcycleErrorMessage;
+                        }
+                        if (historicElectionInfo.TotalChangeCount >= offeringPeriod.TotalChangesAllowed.Value)
+                        {
+                            return midcycleErrorMessage;
+                        }
+                    }
+                }
+            }
+            return string.Empty;
         }
 
         [Transaction]

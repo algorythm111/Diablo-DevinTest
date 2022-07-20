@@ -722,7 +722,9 @@
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
     <Compile Include="Equityholders\ParticipantLongSharesData.cs" />
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
+    <Compile Include="ESPP\Amount.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
+    <Compile Include="ESPP\PayrollElectionHistoricInfo.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\InvestorLinkingFeature.cs" />
     <Compile Include="Features\NotificationFeature.cs" />
