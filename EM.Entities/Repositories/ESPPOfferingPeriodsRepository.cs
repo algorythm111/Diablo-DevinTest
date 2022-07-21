@@ -4366,20 +4366,24 @@ namespace EM.Entities.Repositories
                 foreach (var electionEntity in entity.PayrollElections)
                 {
                     var election = new ESPPElection();
-                    var intialElectionCount = 0;
-
-                    if (electionEntity.ASOFDATE >= enrollmentPeriod.BeginDate && electionEntity.ASOFDATE <= enrollmentPeriod.EndDate)
+                    if (electionEntity.ELECTIONTYPE == "E")
                     {
-                        intialElectionCount = context.Database.SqlQuery<int>("select count(*) from espp_payroll_election_history h where h.asofdate >= :enrollBeginDate and h.asofdate <= :enrollEndDate " +
-                                           "and h.isdeleted = 'N' and h.enrollmentid = :enrollmentId", enrollmentPeriod.BeginDate, enrollmentPeriod.EndDate, entity.Id.ToInt()).FirstOrDefault();
+                        var intialElectionCount = context.Database.SqlQuery<int>(
+                                "select count(*) from espp_payroll_election_history h " +
+                                "where h.electiontype = 'E' " +
+                                "and h.isdeleted = 'N' " +
+                                "and h.enrollmentid = :enrollmentId",
+                                entity.Id.ToInt())
+                            .FirstOrDefault();
 
+                        // An initial election can only be deleted when there is another historical election to replace it
+                        election.canDelete = intialElectionCount > 1;
                     }
-
-                    if (intialElectionCount == 1)
+                    else
                     {
-                        election.canDelete = false;
+                        // Mid-cycle elections are always deletable
+                        election.canDelete = true;
                     }
-                    else { election.canDelete = true; }
 
                     election.ElectionDate = electionEntity.ASOFDATE;
                     election.ElectionAmount = electionEntity.ELECTIONAMT;
