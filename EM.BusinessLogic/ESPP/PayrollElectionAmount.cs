@@ -4,7 +4,7 @@ using System;
 
 namespace EM.BusinessLogic.ESPP
 {
-    public class Amount
+    public class PayrollElectionAmount
     {
         public decimal? Dollar { get; set; }
         public decimal? ElectionAmount { get; set; }
@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? Percentage { get; set; }
         public bool SalaryDefined { get; set; }
 
-        public Amount()
+        public PayrollElectionAmount()
         {
             Dollar = null;
             ElectionAmount = null;
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.ESPP
             SalaryDefined = false;
         }
 
-        public bool IsDuplicateOf(Amount otherAmount)
+        public bool IsDuplicateOf(PayrollElectionAmount otherAmount)
         {
             if (otherAmount == null)
             {

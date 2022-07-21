@@ -1254,7 +1254,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            if (DateTime.Compare(enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate, election.ElectionDate) > 0)
+            if (enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate > election.ElectionDate)
             {
                 Log.Error("Election Date must be grater then " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
                 var errResult = new SaveResult();
@@ -1327,9 +1327,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Amount GetAmount(ESPPElection electionlection, decimal? payPeriodSalary)
+        private PayrollElectionAmount GetAmount(ESPPElection electionlection, decimal? payPeriodSalary)
         {
-            var amount = new Amount
+            var amount = new PayrollElectionAmount
             {
                 SalaryDefined = (payPeriodSalary.HasValue && (payPeriodSalary.Value > 0))
             };
@@ -1359,7 +1359,7 @@ namespace EM.Entities.Repositories
         }
         public PayrollElectionHistoricInfo GetPayrollElectionHistoricInfo(ESPPEnrollment enrollment, ESPPOfferingPeriodShallow offeringPeriod, int companyid)
         {
-            Amount amount;
+            PayrollElectionAmount amount;
             bool incrementDecreases;
             bool incrementIncreases;
             bool incrementTotalChangeCount;
@@ -1466,6 +1466,7 @@ namespace EM.Entities.Repositories
             var midcycleDecreaseErrorMessage = "You are unable to decrease the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
             var midcycleIncreaseErrorMessage = "You are unable to increase the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
             var midcycleErrorMessage = "You are unable to make changes the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
+            var payrollDataRequiredErrorMessage = "Switching contribution methods mid-cycle requires equity holder payroll data";
             var offeringPeriod = GetEsppOfferingPeriodsListByEquityHolderIdShallow(companyid, enrollment.Equityholder.Id).FirstOrDefault(x => x.Id == enrollment.OfferingPeriodId);
             var historicElectionInfo = GetPayrollElectionHistoricInfo(enrollment, offeringPeriod, companyid);
  
@@ -1529,7 +1530,7 @@ namespace EM.Entities.Repositories
                 else
                 {
                     //Unable to determine increase or decrease without payroll data
-                    return midcycleErrorMessage;
+                    return payrollDataRequiredErrorMessage;
                 }
             }
             else

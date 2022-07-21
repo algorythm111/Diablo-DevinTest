@@ -329,6 +329,8 @@
                 if (action.displayName === "DELETE SELECTED") {
                     action.disabled = newVal.length === 0;
                     if (newVal.length > 0) {
+                        newVal = newVal.sort(function (a, b) { return new Date(a.electionDate) - new Date(b.electionDate);});
+                        vm.enrollment.payrollElections = vm.enrollment.payrollElections.sort(function (a, b) { return new Date(a.electionDate) - new Date(b.electionDate);});
                         var newValIndex = newVal.length - 1;
                         var payrollElectionIndex = vm.enrollment.payrollElections.length - 1;
                         while (newValIndex >= 0) {

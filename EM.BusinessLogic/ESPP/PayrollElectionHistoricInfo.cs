@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.ESPP
     {
         public int DecreaseCount { get; set; }
         public int IncreaseCount { get; set; }
-        public Amount LatestAmount { get; set; }
+        public PayrollElectionAmount LatestAmount { get; set; }
         public int TotalChangeCount { get; set; }
 
 
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.ESPP
         {
             DecreaseCount = 0;
             IncreaseCount = 0;
-            LatestAmount = new Amount();
+            LatestAmount = new PayrollElectionAmount();
             TotalChangeCount = 0;
         }
     }
