@@ -1347,7 +1347,7 @@ namespace EM.Entities.Repositories
                 }
                 else if (amount.Method == ElectionContributionMethod.Percentage)
                 {
-                    amount.Percentage = electionlection.ElectionAmount;
+                    amount.Percentage = electionlection.ElectionAmount;             
                     if (amount.SalaryDefined)
                     {
                         amount.Dollar = decimal.Round(amount.Percentage.Value * payPeriodSalary.Value / 100m, 2);
@@ -1394,7 +1394,9 @@ namespace EM.Entities.Repositories
                             {
                                 history.DecreaseCount++;
                                 history.TotalChangeCount++;
-                                history.LatestAmount = amount;
+                                history.LatestAmount.Dollar = 0;
+                                history.LatestAmount.Percentage = 0;
+                                history.LatestAmount.ElectionAmount = 0;
                             }
                             suspended = true;
                         }
@@ -1472,8 +1474,18 @@ namespace EM.Entities.Repositories
  
             if (offeringPeriod.EnableDecreaseAndIncreaseLimits)
             {
-                decimal? lastAmount = election.ElectionContributionMethod == ElectionContributionMethod.Dollar
+                decimal? lastAmount;
+                if (election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
+                {
+                    election.ElectionAmount = 0;
+                    lastAmount = historicElectionInfo.LatestAmount.Method == ElectionContributionMethod.Dollar 
+                                         ? historicElectionInfo.LatestAmount.Dollar : historicElectionInfo.LatestAmount.Percentage;
+                }
+                else
+                {
+                    lastAmount = election.ElectionContributionMethod == ElectionContributionMethod.Dollar
                                     ? historicElectionInfo.LatestAmount.Dollar : historicElectionInfo.LatestAmount.Percentage;
+                }
                 if (lastAmount.HasValue)
                 {
                     if (election.ElectionAmount < lastAmount.Value)
