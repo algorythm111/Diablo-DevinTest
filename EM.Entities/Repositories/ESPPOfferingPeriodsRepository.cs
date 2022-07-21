@@ -1472,7 +1472,7 @@ namespace EM.Entities.Repositories
             var offeringPeriod = GetEsppOfferingPeriodsListByEquityHolderIdShallow(companyid, enrollment.Equityholder.Id).FirstOrDefault(x => x.Id == enrollment.OfferingPeriodId);
             var historicElectionInfo = GetPayrollElectionHistoricInfo(enrollment, offeringPeriod, companyid);
  
-            if (offeringPeriod.EnableDecreaseAndIncreaseLimits)
+            if (offeringPeriod.EnableDecreaseAndIncreaseLimits && historicElectionInfo != null)
             {
                 decimal? lastAmount;
                 if (election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
@@ -1559,7 +1559,7 @@ namespace EM.Entities.Repositories
                         {
                             return midcycleErrorMessage;
                         }
-                        if (historicElectionInfo.TotalChangeCount >= offeringPeriod.TotalChangesAllowed.Value)
+                        if (historicElectionInfo != null && historicElectionInfo.TotalChangeCount >= offeringPeriod.TotalChangesAllowed.Value)
                         {
                             return midcycleErrorMessage;
                         }
