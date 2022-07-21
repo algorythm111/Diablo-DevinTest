@@ -4436,7 +4436,7 @@ namespace EM.Entities.Repositories
 
                 enrollment.InitialElection = "";
 
-                if (initialElection != null)
+                if (initialElection != null && initialElection.Any())
                 {
                     var InitElec = initialElection[0];
                     if (InitElec.percentordollar == "%")
