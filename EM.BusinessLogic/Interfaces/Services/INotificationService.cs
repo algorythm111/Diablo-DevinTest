@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     public interface INotificationService
     {
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
-        Task ProcessNotificationQueueItemsAsync(List<int> lists);
+        Task ProcessNotificationQueueItemsAsync(List<int> queueIds);
         void ProcessNotificationQueueItems(List<int> queueIds);
     }
 }

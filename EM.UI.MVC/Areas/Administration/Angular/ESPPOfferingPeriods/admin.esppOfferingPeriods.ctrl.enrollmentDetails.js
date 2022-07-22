@@ -99,17 +99,21 @@
                     }
 
                     vm.enrollment.election = result.data[0].initialElection;
-                    vm.enrollment.electionDate = new Date(result.data[0].payrollElections[0].electionDate);
                     var elections = result.data[0].payrollElections;
+                    var firstElection = elections.length > 0 ? elections[0] : null;
+                    vm.enrollment.electionDate = firstElection && firstElection.electionDate ? new Date(firstElection.electionDate) : null;
                     var status = vm.enrollment.status;
                     var midcycleElections = [];
                     var enrollmentEndDate = new Date(vm.enrollment.enrollmentPeriodEndDate);
                     var withdrawDate = new Date(vm.enrollment.withdrawDate);
+                    
                     var firstelectionstatus = "";
-                    elections[0].electionTypes.forEach(function (electiontype) {
-                        firstelectionstatus += electiontype + ", ";
-                    });
-                    firstelectionstatus = firstelectionstatus.slice(0, -2);
+                    if (firstElection && firstElection.electionTypes) {
+                        firstElection.electionTypes.forEach(function (electiontype) {
+                            firstelectionstatus += electiontype + ", ";
+                        });
+                        firstelectionstatus = firstelectionstatus.slice(0, -2);
+                    }
                     if (firstelectionstatus != "Payroll Change")
                         status = firstelectionstatus.replace("Payroll Change, ", "");
                     else
