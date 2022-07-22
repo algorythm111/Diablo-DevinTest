@@ -756,25 +756,22 @@ namespace EM.Entities.Repositories
                                  vss.PERFORMANCEFACTOR
                              };
 
-            var entities = (
-                from schedule in segmentGrp
-                select new
-                {
-                    schedule.SEGMENTID,
-                    schedule.SHARESVESTED,
-                    schedule.CASHDEU,
-                    schedule.CASHDEUINTEREST,
-                    schedule.VESTDATE,
-                    schedule.RSAWARDID,
-                    schedule.PERFORMANCEFACTOR,
-                    HasTaxableEvents = (
-                            from te in context.EMS_RS_TAXABLE_EVENTS
-                            where te.RSAWARDID == schedule.RSAWARDID
-                                  && te.EVENTSCHEDULEDDATE == schedule.VESTDATE
-                                  && (te.RSTAXEVENTTYPECODE != "DEUVestNotRel" || te.DIVEQUIVALENTSID == divEquivId)
-                            select te)
-                        .Any(),
-                }).OrderBy(schedule => schedule.VESTDATE).ToList();
+            var entities = (from schedule in segmentGrp
+                      join te in context.EMS_RS_TAXABLE_EVENTS on 
+                      new {awardId = schedule.RSAWARDID, date = schedule.VESTDATE} equals 
+                      new { awardId = te.RSAWARDID.Value, date = te.EVENTDATE} into segmentGroup
+                      from se in segmentGroup.DefaultIfEmpty().Where(x => x.RSTAXEVENTTYPECODE != "DEUVestNotRel")
+                        select new
+                        {
+                            schedule.SEGMENTID,
+                            schedule.SHARESVESTED,
+                            schedule.CASHDEU,
+                            schedule.CASHDEUINTEREST,
+                            schedule.VESTDATE,
+                            schedule.RSAWARDID,
+                            se.EVENTDATE,
+                            schedule.PERFORMANCEFACTOR
+                        }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
 
@@ -790,7 +787,7 @@ namespace EM.Entities.Repositories
                     CashDeuInterest = entity.CASHDEUINTEREST,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
-                    IsShareEditable = !entity.HasTaxableEvents,
+                    IsShareEditable = entity.EVENTDATE == null,
                     CancelledCash = performanceFactorCash.CancelledCash,
                     IncrementalCash = performanceFactorCash.IncrementalCash
                 };
