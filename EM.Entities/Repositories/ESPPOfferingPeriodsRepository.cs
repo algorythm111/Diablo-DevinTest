@@ -1465,10 +1465,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private string ValidateMidCyleElection(ESPPEnrollment enrollment, ESPPElection election, int companyid)
         {
-            var midcycleDecreaseErrorMessage = "You are unable to decrease the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
-            var midcycleIncreaseErrorMessage = "You are unable to increase the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
-            var midcycleErrorMessage = "You are unable to make changes the Contribution Election amount for this participant. Please refer to the settings entered under Offering Periods and Election Settings.";
-            var payrollDataRequiredErrorMessage = "Switching contribution methods mid-cycle requires equity holder payroll data";
             var offeringPeriod = GetEsppOfferingPeriodsListByEquityHolderIdShallow(companyid, enrollment.Equityholder.Id).FirstOrDefault(x => x.Id == enrollment.OfferingPeriodId);
             var historicElectionInfo = GetPayrollElectionHistoricInfo(enrollment, offeringPeriod, companyid);
  
@@ -1494,18 +1490,32 @@ namespace EM.Entities.Repositories
                         {
                             if (offeringPeriod.MidcycleDecreases == ESPPPlanMidCycleDecrease.NoDecreasesAllowed)
                             {
-                                return midcycleDecreaseErrorMessage;
+                                if(election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
+                                {
+                                    return "Suspend is considered as mid-cycle decreases and no decreases are allowed.";
+                                }
+                                else
+                                {
+                                    return "Mid-cycle decreases are not allowed.";
+                                }
 
                             }
                             else
                             {
                                 if (!offeringPeriod.TotalDecreasesAllowed.HasValue)
                                 {
-                                    return midcycleDecreaseErrorMessage;
+                                    return "Offering period configured to limit mid-cycle decreases but the allowed count is null.";
                                 }
                                 if (historicElectionInfo.DecreaseCount >= offeringPeriod.TotalDecreasesAllowed.Value)
                                 {
-                                    return midcycleDecreaseErrorMessage;
+                                    if (election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions) 
+                                    {
+                                        return "Suspend is considered as mid-cycle decreases. The number of mid-cycle decreases allowed have been exceeded.";
+                                    }
+                                    else
+                                    {
+                                        return "The number of mid-cycle decreases allowed have been exceeded.";
+                                    }
                                 }
                             }
                         }
@@ -1516,17 +1526,18 @@ namespace EM.Entities.Repositories
                         {
                             if (offeringPeriod.MidcycleIncreases == ESPPPlanMidCycleIncrease.NoIncreasesAllowed)
                             {
-                                return midcycleIncreaseErrorMessage;
+
+                                return "Mid-cycle increases are not allowed"; 
                             }
                             else
                             {
                                 if (!offeringPeriod.TotalIncreasesAllowed.HasValue)
                                 {
-                                    return midcycleIncreaseErrorMessage;
+                                    return "Offering period configured to limit mid-cycle increases but the allowed count is null.";
                                 }
                                 if (historicElectionInfo.IncreaseCount >= offeringPeriod.TotalIncreasesAllowed.Value)
                                 {
-                                    return midcycleIncreaseErrorMessage;
+                                    return "The number of mid-cycle increases allowed have been exceeded.";
                                 }
                             }
                         }
@@ -1535,14 +1546,14 @@ namespace EM.Entities.Repositories
                     {
                         if (offeringPeriod.MidcycleDecreases == ESPPPlanMidCycleDecrease.NoDecreasesAllowed && offeringPeriod.MidcycleIncreases == ESPPPlanMidCycleIncrease.NoIncreasesAllowed)
                         {
-                            return midcycleErrorMessage;
+                            return "Mid-cycle changes are prohibited.";
                         }
                     }
                 }
                 else
                 {
                     //Unable to determine increase or decrease without payroll data
-                    return payrollDataRequiredErrorMessage;
+                    return "Switching contribution methods mid-cycle requires equity holder payroll data.";
                 }
             }
             else
@@ -1551,17 +1562,31 @@ namespace EM.Entities.Repositories
                 {
                     if (offeringPeriod.MidcycleChanges == ESPPMidCycleChange.NoChangesAllowed)
                     {
-                        return midcycleErrorMessage;
+                        if(election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
+                        {
+                            return "Suspend is considered as mid-cycle decreases and no changes are allowed.";
+                        }
+                        else
+                        {
+                            return "Mid-cycle changes are not allowed.";
+                        }
                     }
                     else
                     {
                         if (!offeringPeriod.TotalChangesAllowed.HasValue)
                         {
-                            return midcycleErrorMessage;
+                            return "Offering period configured to limit mid-cycle changes but the allowed count is null";
                         }
                         if (historicElectionInfo != null && historicElectionInfo.TotalChangeCount >= offeringPeriod.TotalChangesAllowed.Value)
                         {
-                            return midcycleErrorMessage;
+                            if (election.EsppContributionStatus == ESPPElectionStatus.SuspendPayrollContributions)
+                            {
+                                return "Suspend is considered as mid-cycle decreases. The number of mid-cycle changes allowed have been exceeded.";
+                            }
+                            else
+                            {
+                                return "The number of mid-cycle changes allowed have been exceeded.";
+                            }
                         }
                     }
                 }
