@@ -72,8 +72,10 @@ namespace EM.BusinessLogic.Services
                 (decimal companyId, decimal typeTemplateId),
                 (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)>();
 
-            IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, sendgridApiKey, inSandboxMode, cache));
-            await Task.WhenAll(tasks);
+            foreach (var id in queueIds)
+            {
+                await ProcessNotificationQueueItemAsync(id, sendgridApiKey, inSandboxMode, cache);
+            }
         }
 
         [Trace]

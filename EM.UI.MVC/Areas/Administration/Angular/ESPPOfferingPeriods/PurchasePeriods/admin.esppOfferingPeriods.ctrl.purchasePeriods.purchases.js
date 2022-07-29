@@ -19,7 +19,7 @@
         vm.selectedRows = [];
         vm.allPurchaseData = [];
         vm.purchasesWithActiveLot = [];
-
+        vm.unMaskedRows = {};
         vm.downloadFileSvc = downloadFileSvc;
         vm.listpageSvc = listpageSvc;
 
@@ -54,9 +54,10 @@
             , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
         ];
 
-        vm.showParticipantId = function () {
+        vm.showParticipantId = function () {           
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
+                vm.unMaskedRows[item.equityholderCode]=true;
             });
         };
 
@@ -264,6 +265,7 @@
 
                     var containsApprovedpurchase = 0;
                     dataList.forEach(function (item) {
+                         
                         if (item.approved == "Yes") {
                             containsApprovedpurchase = 1;
                         }
@@ -274,7 +276,15 @@
                         if (!vm.eqhCodeVisible) {
                             item.equityholderCodeActual = item.equityholderCode;
                             item.equityholderCode = vm.listpageSvc.EqhBuffer;
+
+                            var itemfound = vm.unMaskedRows[item.equityholderCodeActual];
+
+                            if (itemfound) {
+                                item.equityholderCode = item.equityholderCodeActual;
+                            }
                         }
+
+                        
                     });
                     if (containsApprovedpurchase == 1)
                     {
