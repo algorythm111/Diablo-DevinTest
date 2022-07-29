@@ -1255,21 +1255,24 @@ namespace EM.Entities.Repositories
             }
             var isInitialElection = election.ElectionDate >= enrollment.EnrollmentPeriodBeginDate && election.ElectionDate <= enrollment.EnrollmentPeriodEndDate;
 
-            if (!isInitialElection && enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate > election.ElectionDate)
+            if (!isInitialElection)
             {
-                Log.Error("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
-                return errResult;
-            }
+                if (enrollment.PayrollElections.Any() && enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate > election.ElectionDate)
+                {
+                    Log.Error("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                    return errResult;
+                }
 
-            var errorMessage = ValidateMidCyleElection(enrollment, election, companyId);
-            if (!String.IsNullOrEmpty(errorMessage))
-            {
-                Log.Error(errorMessage);
-                var errResult = new SaveResult();
-                errResult.Errors.Add(errorMessage);
-                return errResult;
+                var errorMessage = ValidateMidCyleElection(enrollment, election, companyId);
+                if (!String.IsNullOrEmpty(errorMessage))
+                {
+                    Log.Error(errorMessage);
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add(errorMessage);
+                    return errResult;
+                }
             }
 
             //using (var conn = context.Database.Connection as OracleConnection)
