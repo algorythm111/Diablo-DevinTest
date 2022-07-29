@@ -1253,12 +1253,13 @@ namespace EM.Entities.Repositories
                     return errResult;
                 }
             }
+            var isInitialElection = election.ElectionDate >= enrollment.EnrollmentPeriodBeginDate && election.ElectionDate <= enrollment.EnrollmentPeriodEndDate;
 
-            if (enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate > election.ElectionDate)
+            if (!isInitialElection && enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate > election.ElectionDate)
             {
-                Log.Error("Election Date must be grater then " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                Log.Error("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
                 var errResult = new SaveResult();
-                errResult.Errors.Add("Election Date must be grater then " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
+                errResult.Errors.Add("Election Date must be greater than " + enrollment.PayrollElections[enrollment.PayrollElections.Count - 1].ElectionDate.ToString("MM/dd/yyyy"));
                 return errResult;
             }
 
