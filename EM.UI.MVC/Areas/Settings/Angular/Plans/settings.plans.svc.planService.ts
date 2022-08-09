@@ -473,7 +473,12 @@
             });
             return promise;
         }
- 
+
+        moveItem(arr, fromIndex, toIndex) {
+            let itemRemoved = arr.splice(fromIndex, 1)
+            arr.splice(toIndex, 0, itemRemoved[0]) 
+            return arr;
+        }   
         private initializePlanGrantNamingRules() {
             const promise = this.getPlanGrantNamingRules(this.planId);
             promise.then((result) => {
