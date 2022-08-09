@@ -224,7 +224,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<BS__EMS_STK_OPT_PLAN_PROVISION> GetPlanProvisionsQuery(int companyId, int planId)
         {
-            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU" };
+            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU", "A", "CPSU", "CRSU",  "P", "PIU", "PSS", "PSU", "U"};
 
             return context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
                      x =>
