@@ -2,7 +2,7 @@
 
     // reference data
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
-    const namingRuleAwardTypes = ['CSAR', 'ISO', 'NQSO', 'PNQ', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
+    const namingRuleAwardTypes = terminationAwardTypes;
 
     export class PlanService {
 
@@ -304,7 +304,15 @@
                 { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
+                { awardType: 'RSA', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'RSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'RSP', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'CRSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'PSS', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'PSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'CPSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                this.showPIU ? { awardType: 'PIU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false } : null
             ];
 
 
@@ -474,58 +482,12 @@
             return promise;
         }
 
-        moveItem(arr, fromIndex, toIndex) {
-            let itemRemoved = arr.splice(fromIndex, 1)
-            arr.splice(toIndex, 0, itemRemoved[0]) 
-            return arr;
-        }   
         private initializePlanGrantNamingRules() {
             const promise = this.getPlanGrantNamingRules(this.planId);
             promise.then((result) => {
-                
                 this.planGrantNamingRules = result.data;
                 if (!this.planGrantNamingRules) {
                     this.planGrantNamingRules = [];
-                }
-                else {
-                    var index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CSAR"));
-                    this.moveItem(this.planGrantNamingRules, index, 0);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "ISO"));
-                    this.moveItem(this.planGrantNamingRules, index, 1);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "NQSO"));
-                    this.moveItem(this.planGrantNamingRules, index, 2);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PNQ"));
-                    this.moveItem(this.planGrantNamingRules, index, 3);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "SSAR"));
-                    this.moveItem(this.planGrantNamingRules, index, 4);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSA"));
-                    this.moveItem(this.planGrantNamingRules, index, 5);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSP"));
-                    this.moveItem(this.planGrantNamingRules, index, 6);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "RSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 7);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 8);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PSS"));
-                    this.moveItem(this.planGrantNamingRules, index, 9);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CPSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 10);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "CRSU"));
-                    this.moveItem(this.planGrantNamingRules, index, 11);
-
-                    index = this.planGrantNamingRules.indexOf(this.planGrantNamingRules.find(x => x.awardType == "PIU"));
-                    this.moveItem(this.planGrantNamingRules, index, 12);
                 }
                 namingRuleAwardTypes.forEach((awardType) => {
                     let found = false;
