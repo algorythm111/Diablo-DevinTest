@@ -2,7 +2,7 @@
 
     // reference data
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
-    const namingRuleAwardTypes = terminationAwardTypes;
+    const namingRuleAwardTypes = ['ISO', 'NQSO', 'PNQ', 'SSAR', 'CSAR'];
 
     export class PlanService {
 
@@ -64,10 +64,6 @@
                     && this.validationContext.profitInterestForm
                     && this.validationContext.rightsForm;
             }
-        }
-
-        get showPIU() {
-            return this.$localStorage.userProfileLocal.showPIU;
         }
 
         get sharePrecision() {
@@ -300,19 +296,11 @@
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
 
             this.planProvisions = [
-                { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'RSA', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'RSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'RSP', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CRSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PSS', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CPSU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                this.showPIU ? { awardType: 'PIU', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false } : null
+                { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
             ];
 
 
@@ -320,10 +308,8 @@
 
             this.planGrantNamingRules = [];
             namingRuleAwardTypes.forEach((awardType) => {
-                if (this.showPIU || awardType != 'PIU') {
-                    const rule = this.generateGrantNamingRule(awardType);
-                    this.planGrantNamingRules.push(rule);
-                }
+                const rule = this.generateGrantNamingRule(awardType);
+                this.planGrantNamingRules.push(rule);
             });
 
             let planFMVDefinitions: IFairMarketValueDefinition[] = [
