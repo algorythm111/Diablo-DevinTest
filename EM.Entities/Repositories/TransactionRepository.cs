@@ -1285,6 +1285,7 @@ namespace EM.Entities.Repositories
                     x => x.COMPANYID == companyId && convertedIds.Contains(x.SECURITYISSUEID)).ToList();
             foreach (var entity in entities)
             {
+                entity.PREVIOUSSTATUS = entity.STATUS;
                 entity.STATUS = "C";
                 entity.CANCELLATIONDATE = cancellationDate;
             }
@@ -1298,6 +1299,34 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Unable to cancel selected security transactions");
                 result.AddError("Unable to cancel selected security transactions");
+            }
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult UncancelSecurityTransactions(int companyId, List<int> uncancelIds)
+        {
+            var convertedIds = uncancelIds.Select(id => id.ToDecimal()).ToList();
+            var entities =
+                context.BS__EMS_SECURITY_ISSUES.Where(
+                    x => x.COMPANYID == companyId && convertedIds.Contains(x.SECURITYISSUEID) && x.STATUS == "C").ToList();
+            foreach (var entity in entities)
+            {
+                entity.STATUS = string.IsNullOrEmpty(entity.PREVIOUSSTATUS) ? "A" : entity.PREVIOUSSTATUS;
+
+                entity.PREVIOUSSTATUS = "C";
+                entity.CANCELLATIONDATE = null;
+            }
+
+            var result = new SaveResult();
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to uncancel selected security transactions");
+                result.AddError("Unable to uncancel selected security transactions");
             }
             return result;
         }

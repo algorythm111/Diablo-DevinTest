@@ -45,6 +45,9 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string STATUS { get; set; }
 
+        [StringLength(1)]
+        public string PREVIOUSSTATUS { get; set; }
+
         public DateTime? LASTSPLITDATE { get; set; }
 
         public decimal? LASTMODCOMPANYFIRMID { get; set; }
