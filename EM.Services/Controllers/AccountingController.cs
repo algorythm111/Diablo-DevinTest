@@ -268,6 +268,7 @@ namespace EM.Services.Controllers
                 return errResponse;
             }
             expectedLife.CompanyId = SessionVars.CompanyID;
+            expectedLife.UserId = SessionVars.UserID;
             var result = expectedLife.Save(_accountingRepository);
 
             if (!result.Successful)
@@ -304,6 +305,7 @@ namespace EM.Services.Controllers
                 return errResponse;
             }
             expectedLife.CompanyId = SessionVars.CompanyID;
+            expectedLife.UserId = SessionVars.UserID;
             var result = expectedLife.Save(_accountingRepository);
 
             if (!result.Successful)

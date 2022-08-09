@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
     public class PricingTermExpectedLife : BaseEntity
     {
         public int CompanyId { get; set; }
+        public int UserId { get; set; }
         public string ExperienceGroup { get; set; }
         public decimal? VestingYears { get; set; }
         public DateTime AsOfDate { get; set; }

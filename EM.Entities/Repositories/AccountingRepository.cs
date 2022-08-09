@@ -459,6 +459,8 @@ namespace EM.Entities.Repositories
                 entity.EXPERIENCEGROUPID = experienceGroupId;
             }
             entity.ASOFDATE = expectedLife.AsOfDate;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = expectedLife.UserId;
             if (expectedLife.VestingYears == null)  // we get null if user leaves the default all selected
             {
                 entity.ALLVESTINGYEARS = "Y";
@@ -1354,6 +1356,7 @@ namespace EM.Entities.Repositories
                     LOOKBACKPERIOD = durationYears,
                     FREQUENCY = frequency,
                     LASTMODUSERID = userId,
+                    LASTMODDATETIME = DateTime.Now,
                     PEERGROUPVOLCALCID = peerGroupVolatilityId
                 });
 
