@@ -114,7 +114,7 @@ namespace EM.Entities.Repositories
 
             var entities = from nextnums in context.BS__EMS_OPTION_GRANT_NEXT_NUMS
                            where nextnums.STOCKOPTIONPLANID == planId
-                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && nextnums.OPTIONTYPECODE.Trim() != "Plan"
+                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
                            select new
                            {
                                NextNumber = nextnums.NEXTNUMBER,
@@ -224,7 +224,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<BS__EMS_STK_OPT_PLAN_PROVISION> GetPlanProvisionsQuery(int companyId, int planId)
         {
-            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU", "A", "CPSU", "CRSU",  "P", "PIU", "PSS", "PSU", "U"};
+            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU" };
 
             return context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
                      x =>
@@ -1763,18 +1763,15 @@ namespace EM.Entities.Repositories
         private void UpdatePlanLevelNextNumber(int nextNumber, int planId)
         {
             BS__EMS_OPTION_GRANT_NEXT_NUM nextnumEntity =
-                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == "Plan");
+                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == "P");
 
             if (nextnumEntity == null)
             {
                 nextnumEntity = new BS__EMS_OPTION_GRANT_NEXT_NUM();
                 nextnumEntity.STOCKOPTIONPLANID = planId;
-                nextnumEntity.OPTIONTYPECODE = "Plan";
+                nextnumEntity.OPTIONTYPECODE = "P";
                 context.BS__EMS_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
             }
-
-            nextnumEntity.LASTMODDATETIME = DateTime.Now;
-            nextnumEntity.NEXTNUMBER = nextNumber;
         }
 
         [Trace]
@@ -1791,12 +1788,9 @@ namespace EM.Entities.Repositories
                 provisionEntity = new BS__EMS_STK_OPT_PLAN_PROVISION();
                 provisionEntity.STOCKOPTIONPLANID = planId;
                 provisionEntity.OPTIONTYPECODE = optionCode;
-
+                // only add the new provision for "option" type awards
                 if (awardType == AwardType.CSAR || awardType == AwardType.ISO || awardType == AwardType.NQSO ||
-                    awardType == AwardType.PNQ || awardType == AwardType.SSAR || awardType == AwardType.RSA || 
-                    awardType == AwardType.RSU || awardType == AwardType.RSP || awardType == AwardType.CRSU || 
-                    awardType == AwardType.CPSU || awardType == AwardType.PSS || awardType == AwardType.PSU ||
-                    awardType == AwardType.PIU)
+                    awardType == AwardType.PNQ || awardType == AwardType.SSAR)
                 {
                     context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Add(provisionEntity);
                 }
@@ -2171,7 +2165,7 @@ namespace EM.Entities.Repositories
                     GrantNumberPrefixLevel = x.GRANTNBRPREFIXLOCATION ?? "P",
                     GrantNumberSuffixLevel = x.GRANTNBRSUFFIXLOCATION ?? "P",
                     PlanLevelGrantPrefix = x.GRANTNBRPREFIX,
-                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "Plan"),
+                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "P"),
                     PlanlevelGrantSuffix = x.GRANTNBRSUFFIX,
                     CalcVolatilityDynamically = x.COMPUTEVOLATILITYDYNAMICALLY == "Y",
                     VolatilityLookbackYears = x.DYNAMICVOLATILITYYEARS,
