@@ -1285,7 +1285,6 @@ namespace EM.Entities.Repositories
                     x => x.COMPANYID == companyId && convertedIds.Contains(x.SECURITYISSUEID)).ToList();
             foreach (var entity in entities)
             {
-                entity.PREVIOUSSTATUS = entity.STATUS;
                 entity.STATUS = "C";
                 entity.CANCELLATIONDATE = cancellationDate;
             }
