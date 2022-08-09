@@ -19,6 +19,9 @@
         vm.transferDetails = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.certificateLocations = [];
+        vm.spinnerStatus = {
+            active: false
+        };
 
         uiAlertsService.clearAlerts();
 
@@ -46,6 +49,33 @@
 
         vm.exit = function() {
             $state.go("Transactions.SecurityTransactions", { selectedUsers: [1, 2, 3] });
+        };
+
+        vm.uncancel = function() {
+            vm.spinnerStatus.active = true;
+            var uncancelPromise = transactionSvc.uncancelSecurityTransaction([vm.securityTransaction.id]);
+            uiAlertsService.clearAlerts();
+            var alert = {
+                type: "info",
+                message: "Uncanceling transaction."
+            };
+            uiAlertsService.addNewAlert(alert);
+            uncancelPromise.then(function () {
+                uiAlertsService.clearAlerts();
+                var alert = {
+                    type: "success",
+                    message: "Transaction Uncanceled Successfully"
+                };
+                uiAlertsService.addNewAlert(alert);
+                $state.reload();
+            });
+            uncancelPromise.catch(function (response) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(response);
+            });
+            uncancelPromise.finally(function () {
+                vm.spinnerStatus.active = false;
+            });
         };
 
         vm.persistTransaction = function(shouldExit) {
@@ -92,6 +122,12 @@
                 safeForReadOnly: false
             },
             {
+                displayName: "Uncancel Selected",
+                action: vm.uncancel,
+                disabled: true,
+                safeForReadOnly: false
+            },
+            {
                 displayName: "Exit Without Saving",
                 action: vm.exit
             }
@@ -123,6 +159,18 @@
         }, function() {
             vm.transactionSvc.isInitialized.initialized = true;
         });
+
+        $scope.$watch(function () {
+            return vm.transactionSvc.isInitialized.initialized;
+        },
+            function () {
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "UNCANCEL SELECTED") {
+                        action.disabled = vm.securityTransaction ? vm.securityTransaction.issueStatus !== "Cancelled" : true;
+                    }
+
+                });
+            });
 
         // validation
 
