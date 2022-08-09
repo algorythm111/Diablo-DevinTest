@@ -30,20 +30,17 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
-        private readonly ICompanyRepository _companyRepo;
 
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
             IAwardRepository awardRepository,
-            IDocumentManagementRepository documentManagementRepository,
-            ICompanyRepository companyRepository
+            IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
             _awardRepository = awardRepository;
             _documentManagementRepository = documentManagementRepository;
-            _companyRepo = companyRepository;
         }
 
         [Transaction]
@@ -114,7 +111,7 @@ namespace EM.Entities.Repositories
 
             var entities = from nextnums in context.BS__EMS_OPTION_GRANT_NEXT_NUMS
                            where nextnums.STOCKOPTIONPLANID == planId
-                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
+                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && nextnums.OPTIONTYPECODE.Trim() != "P"
                            select new
                            {
                                NextNumber = nextnums.NEXTNUMBER,
@@ -124,7 +121,6 @@ namespace EM.Entities.Repositories
 
             var namingRules = new List<GrantNamingRule>();
             var translator = new AwardEnumTranslator();
-            var isPIUEnabled = _companyRepo.IsPIUEnabled(companyId);
             // get next number for options only, next number for plan stored elsewhere
             foreach (var entity in entities.ToList())
             {
@@ -132,10 +128,7 @@ namespace EM.Entities.Repositories
                 rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
                 rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
 
-                if(isPIUEnabled || entity.OptionCode.Trim() != "PIU") 
-                {
-                    namingRules.Add(rule);
-                }
+                namingRules.Add(rule);
             }
 
 
@@ -145,11 +138,6 @@ namespace EM.Entities.Repositories
                 Prefix = x.GRANTNBRPREFIX,
                 Suffix = x.GRANTNBRSUFFIX
             }).ToList();
-
-            if (!isPIUEnabled)
-            {
-                namingEntities.Remove(namingEntities.Find(x => x.OptionCode == "PIU"));
-            }
             // get prefix and suffix for options only, plan level stored elsewhere
             foreach (var entity in namingEntities)
             {
@@ -1772,6 +1760,9 @@ namespace EM.Entities.Repositories
                 nextnumEntity.OPTIONTYPECODE = "P";
                 context.BS__EMS_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
             }
+
+            nextnumEntity.LASTMODDATETIME = DateTime.Now;
+            nextnumEntity.NEXTNUMBER = nextNumber;
         }
 
         [Trace]
