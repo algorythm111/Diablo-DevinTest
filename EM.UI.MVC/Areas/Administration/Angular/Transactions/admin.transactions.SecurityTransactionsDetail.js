@@ -122,7 +122,7 @@
                 safeForReadOnly: false
             },
             {
-                displayName: "Uncancel Selected",
+                displayName: "Uncancel",
                 action: vm.uncancel,
                 disabled: true,
                 safeForReadOnly: false
@@ -165,7 +165,7 @@
         },
             function () {
                 vm.actionList.forEach(function (action) {
-                    if (action.displayName === "UNCANCEL SELECTED") {
+                    if (action.displayName === "UNCANCEL") {
                         action.disabled = vm.securityTransaction ? vm.securityTransaction.issueStatus !== "Cancelled" : true;
                     }
 
