@@ -58,6 +58,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public ISaveResult UncancelSecurityTransactions(int companyId, List<int> uncancelIds)
+        {
+            throw new NotImplementedException();
+        }
+
         public ISaveResult CreateExercise(int companyId, int userId, int roleId, ExerciseSubmission exerSubmission)
         {
             throw new NotImplementedException();

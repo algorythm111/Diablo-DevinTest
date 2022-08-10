@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null);
         ISaveResult DeleteSecurityTransactions(int companyId, List<int> deletionIds, int userId);
         ISaveResult CancelSecurityTransactions(int companyId, List<int> cancelIds, DateTime cancellationDate);
+        ISaveResult UncancelSecurityTransactions(int companyId, List<int> uncancelIds);
         ISaveResult RepurchaseSecurityIssue(int companyId, decimal existingSecTransId, DateTime repurchaseDate, decimal sharesToRepurchase, decimal repurchasePrice, bool taxPurpose = false);
         ISaveResult CreateSecurityIssuance(int companyId, SecurityTransaction securityTransaction);
         ISaveResult UpdateSecurityIssuance(int companyId, SecurityTransaction securityTransaction);

@@ -152,6 +152,11 @@
             return deletePromise;
         };
 
+        vm.uncancelSecurityTransaction = function (transactionIds) {
+            var uncancelPromise = vm.transactionsGateway.uncancelSecurityTransaction(transactionIds);
+            return uncancelPromise;
+        };
+
         vm.cancelSecurityTransaction = function (transactionIds, cancellationDate) {
             var cancelPromise = vm.transactionsGateway.cancelSecurityTransaction(transactionIds, cancellationDate);
             return cancelPromise;

@@ -589,6 +589,27 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Uncancels the security transactions for the supplied IDs
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("securitytransactions/uncancel")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UncancelSecurityTransactions([FromUri] List<int> uncancelIds)
+        {
+            var result = _transactionRepository.UncancelSecurityTransactions(SessionVars.CompanyID, uncancelIds);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
         /// Repurchases a security issuance
         /// </summary>
         /// <returns></returns>
