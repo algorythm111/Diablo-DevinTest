@@ -397,7 +397,7 @@ namespace EM.Entities.Repositories
 
         #region Pricing Term Expected Life
         [Transaction]
-        public ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife)
+        public ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife, int userId)
         {
             var result = new SaveResult();
             try
@@ -409,7 +409,7 @@ namespace EM.Entities.Repositories
                 var entity =
                     context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.COMPANYID == expectedLife.CompanyId && x.ASOFDATE == expectedLife.AsOfDate
                         && x.VESTINGYEARS == expectedLife.VestingYears && x.EXPERIENCEGROUPID == (experienceGroupId == 0 ? null : experienceGroupId));
-                result = PersistExpectedLives(expectedLife, entity == null);
+                result = PersistExpectedLives(expectedLife, entity == null, userId);
             }
             catch (Exception ex)
             {
@@ -421,7 +421,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, bool createNew)
+        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, bool createNew, int userId)
         {
             var result = new SaveResult();
             EMS_OPTION_EXPECTED_LIFE entity;
@@ -460,7 +460,7 @@ namespace EM.Entities.Repositories
             }
             entity.ASOFDATE = expectedLife.AsOfDate;
             entity.LASTMODDATETIME = DateTime.Now;
-            entity.LASTMODUSERID = expectedLife.UserId;
+            entity.LASTMODUSERID = userId;
             if (expectedLife.VestingYears == null)  // we get null if user leaves the default all selected
             {
                 entity.ALLVESTINGYEARS = "Y";

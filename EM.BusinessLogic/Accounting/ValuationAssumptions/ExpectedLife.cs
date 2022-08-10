@@ -11,8 +11,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
     public class PricingTermExpectedLife : BaseEntity
     {
-        public int CompanyId { get; set; }
-        public int UserId { get; set; }
+        public int CompanyId { get; set; }       
         public string ExperienceGroup { get; set; }
         public decimal? VestingYears { get; set; }
         public DateTime AsOfDate { get; set; }
@@ -20,16 +19,16 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public decimal? DaysAfterVest { get; set; }
 
         [Transaction]
-        public ISaveResult Save(IAccountingRepository accountingRepository)
+        public ISaveResult Save(IAccountingRepository accountingRepository, int userID)
         {
             if (IsValid)
             {
-                return accountingRepository.SavePricingTermExpectedLife(this);
+                return accountingRepository.SavePricingTermExpectedLife(this, userID);
             }
             var result = Validate();
             if (IsValid)
             {
-                var saveResult = Save(accountingRepository);
+                var saveResult = Save(accountingRepository, userID);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();

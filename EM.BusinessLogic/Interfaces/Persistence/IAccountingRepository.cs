@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<PricingTermExpectedLife> GetExpectedLivesList(int companyId);
         PricingTermExpectedLife GetExpectedLife(int companyId, int expectedLifeId);
-        ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife);
+        ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife, int userId);
         ISaveResult DeletePricingTermExpectedLife(int expectedLifeId);
 
         List<DividendRate> GetDividendRates(int companyId);
