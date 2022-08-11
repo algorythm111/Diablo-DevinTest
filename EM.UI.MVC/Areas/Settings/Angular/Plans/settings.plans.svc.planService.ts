@@ -2,8 +2,7 @@
 
     // reference data
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
-    let namingRuleAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
-    const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
+    const namingRuleAwardTypes = ['ISO', 'NQSO', 'PNQ', 'SSAR', 'CSAR'];
 
     export class PlanService {
 
@@ -65,10 +64,6 @@
                     && this.validationContext.profitInterestForm
                     && this.validationContext.rightsForm;
             }
-        }
-
-        get showPIU() {
-            return this.$localStorage.userProfileLocal.showPIU;
         }
 
         get sharePrecision() {
@@ -301,11 +296,11 @@
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
 
             this.planProvisions = [
-                { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
                 { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
+                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
             ];
 
 
@@ -313,10 +308,8 @@
 
             this.planGrantNamingRules = [];
             namingRuleAwardTypes.forEach((awardType) => {
-                if (this.showPIU || awardType != 'PIU') {
-                    const rule = this.generateGrantNamingRule(awardType);
-                    this.planGrantNamingRules.push(rule);
-                }
+                const rule = this.generateGrantNamingRule(awardType);
+                this.planGrantNamingRules.push(rule);
             });
 
             let planFMVDefinitions: IFairMarketValueDefinition[] = [
@@ -474,16 +467,13 @@
             });
             return promise;
         }
- 
+
         private initializePlanGrantNamingRules() {
             const promise = this.getPlanGrantNamingRules(this.planId);
             promise.then((result) => {
-                
                 this.planGrantNamingRules = result.data;
                 if (!this.planGrantNamingRules) {
                     this.planGrantNamingRules = [];
-                }
-                else {
                 }
                 namingRuleAwardTypes.forEach((awardType) => {
                     let found = false;
@@ -497,11 +487,8 @@
                         const rule = this.generateGrantNamingRule(awardType);
                         this.planGrantNamingRules.push(rule);
                     }
+
                 });
-                namingRuleAwardTypes = namingRuleAwardTypes.filter(nr => nr != 'PIU' || this.showPIU);
-                this.planGrantNamingRules = namingRuleAwardTypes
-                    .map(awardType => this.planGrantNamingRules.find(nr => nr.awardType == awardType))
-                    .filter(nr => nr);
             });
             return promise;
         }
@@ -509,9 +496,7 @@
         private initializePlanProvisions() {
             const promise = this.getPlanProvisions(this.planId);
             promise.then((result) => {
-                this.planProvisions = optionPlanProvisions
-                    .map(awardType => result.data.find(pp => pp.awardType == awardType))
-                    .filter(pp => pp);
+                this.planProvisions = result.data;
             });
             return promise;
         }
