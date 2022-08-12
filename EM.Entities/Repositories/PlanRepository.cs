@@ -30,17 +30,20 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
+        private readonly ICompanyRepository _companyRepo;
 
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
             IAwardRepository awardRepository,
-            IDocumentManagementRepository documentManagementRepository
+            IDocumentManagementRepository documentManagementRepository,
+            ICompanyRepository companyRepository
             ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
             _awardRepository = awardRepository;
             _documentManagementRepository = documentManagementRepository;
+            _companyRepo = companyRepository;
         }
 
         [Transaction]
@@ -111,7 +114,7 @@ namespace EM.Entities.Repositories
 
             var entities = from nextnums in context.BS__EMS_OPTION_GRANT_NEXT_NUMS
                            where nextnums.STOCKOPTIONPLANID == planId
-                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && nextnums.OPTIONTYPECODE.Trim() != "P"
+                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && nextnums.OPTIONTYPECODE.Trim() != "Plan"
                            select new
                            {
                                NextNumber = nextnums.NEXTNUMBER,
@@ -121,6 +124,7 @@ namespace EM.Entities.Repositories
 
             var namingRules = new List<GrantNamingRule>();
             var translator = new AwardEnumTranslator();
+            var isPIUEnabled = _companyRepo.IsPIUEnabled(companyId);
             // get next number for options only, next number for plan stored elsewhere
             foreach (var entity in entities.ToList())
             {
@@ -128,7 +132,10 @@ namespace EM.Entities.Repositories
                 rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
                 rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
 
-                namingRules.Add(rule);
+                if (isPIUEnabled || entity.OptionCode.Trim() != "PIU")
+                {
+                    namingRules.Add(rule);
+                }
             }
 
 
@@ -138,6 +145,11 @@ namespace EM.Entities.Repositories
                 Prefix = x.GRANTNBRPREFIX,
                 Suffix = x.GRANTNBRSUFFIX
             }).ToList();
+
+            if (!isPIUEnabled)
+            {
+                namingEntities.Remove(namingEntities.Find(x => x.OptionCode == "PIU"));
+            }
             // get prefix and suffix for options only, plan level stored elsewhere
             foreach (var entity in namingEntities)
             {
@@ -1751,13 +1763,13 @@ namespace EM.Entities.Repositories
         private void UpdatePlanLevelNextNumber(int nextNumber, int planId)
         {
             BS__EMS_OPTION_GRANT_NEXT_NUM nextnumEntity =
-                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == "P");
+                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == "Plan");
 
             if (nextnumEntity == null)
             {
                 nextnumEntity = new BS__EMS_OPTION_GRANT_NEXT_NUM();
                 nextnumEntity.STOCKOPTIONPLANID = planId;
-                nextnumEntity.OPTIONTYPECODE = "P";
+                nextnumEntity.OPTIONTYPECODE = "Plan";
                 context.BS__EMS_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
             }
 
@@ -1779,9 +1791,12 @@ namespace EM.Entities.Repositories
                 provisionEntity = new BS__EMS_STK_OPT_PLAN_PROVISION();
                 provisionEntity.STOCKOPTIONPLANID = planId;
                 provisionEntity.OPTIONTYPECODE = optionCode;
-                // only add the new provision for "option" type awards
+
                 if (awardType == AwardType.CSAR || awardType == AwardType.ISO || awardType == AwardType.NQSO ||
-                    awardType == AwardType.PNQ || awardType == AwardType.SSAR)
+                    awardType == AwardType.PNQ || awardType == AwardType.SSAR || awardType == AwardType.RSA ||
+                    awardType == AwardType.RSU || awardType == AwardType.RSP || awardType == AwardType.CRSU ||
+                    awardType == AwardType.CPSU || awardType == AwardType.PSS || awardType == AwardType.PSU ||
+                    awardType == AwardType.PIU)
                 {
                     context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Add(provisionEntity);
                 }
@@ -2156,7 +2171,7 @@ namespace EM.Entities.Repositories
                     GrantNumberPrefixLevel = x.GRANTNBRPREFIXLOCATION ?? "P",
                     GrantNumberSuffixLevel = x.GRANTNBRSUFFIXLOCATION ?? "P",
                     PlanLevelGrantPrefix = x.GRANTNBRPREFIX,
-                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "P"),
+                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "Plan"),
                     PlanlevelGrantSuffix = x.GRANTNBRSUFFIX,
                     CalcVolatilityDynamically = x.COMPUTEVOLATILITYDYNAMICALLY == "Y",
                     VolatilityLookbackYears = x.DYNAMICVOLATILITYYEARS,
