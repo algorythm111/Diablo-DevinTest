@@ -504,6 +504,10 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId, bool isProposed)
         {
+            var awardCodes = new List<string>()
+            {
+                "A", "CPSU", "CRSU", "P", "PSS", "PSU", "U", "PIU"
+            };
             var entities = isProposed
                 ? context.EMS_PROP_PLAN_PROVISIONS.Where(x => x.PROPOSEDPLANID == planId && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                     .Select(x => new
@@ -527,7 +531,8 @@ namespace EM.Entities.Repositories
                             TermTypeCode = y.TERMINATIONTYPELOOKUPID
                         })
                     })
-                : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId &&
+                                                                !awardCodes.Contains(x.OPTIONTYPECODE))
                     .Select(x => new
                     {
                         AwardCode = x.OPTIONTYPECODE,
@@ -620,10 +625,6 @@ namespace EM.Entities.Repositories
             }
 
             // get termination actions for RSA, RSP, RSU, PSU, PSS, CRSU, CPSU, PIU
-            var awardCodes = new List<string>()
-            {
-                "A", "CPSU", "CRSU", "P", "PSS", "PSU", "U", "PIU"
-            };
             var predicate = PredicateBuilder.True<EMS_PLAN_TERM_ACTION>();
             predicate = predicate.And(x => x.STOCKOPTIONPLANID == planId);
             predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
