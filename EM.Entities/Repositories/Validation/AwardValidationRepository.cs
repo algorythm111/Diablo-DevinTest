@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories.Validation
                                     select new
                                     {
                                         StockOptionPlanId = p.STOCKOPTIONPLANID,
-                                        OptionTypeCode = p.NEXTGRANTNBRLOCATION == "P" ? "P" : g.OPTIONTYPECODE,
+                                        OptionTypeCode = p.NEXTGRANTNBRLOCATION == "P" ? "Plan" : g.OPTIONTYPECODE,
                                         VestingScheduleId = g.VESTINGSCHEDULEID,
                                         VestingStartDate = g.VESTINGSTARTDATE
                                         
