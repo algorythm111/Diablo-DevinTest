@@ -2400,7 +2400,7 @@ namespace EM.Entities.Repositories
             var nextNum = "";
             var trans = new AwardEnumTranslator();
             string awardCode = trans.TranslateAwardType(awardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
-            if (awardType.IsOptionGrant())
+            if (awardType.IsOptionGrant() || awardType.IsRestrictedAward())
             {
                 var p1 = new OracleParameter("InStockOptionPlanID", planId);
                 var p2 = new OracleParameter("InOptionTypeCode", awardCode);
