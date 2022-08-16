@@ -123,6 +123,26 @@ namespace EM.BusinessLogic.Awards.Helpers
             if (models.Contains(awardType)) return true;
             return false;
         }
+        [Transaction]
+        public static bool IsRestrictedAward(this AwardType awardType)
+        {
+            var models = new List<AwardType>
+            {
+                AwardType.RSA,
+                AwardType.RSP,
+                AwardType.RSU,
+                AwardType.PSUM,
+                AwardType.PSUB,
+                AwardType.PSSM,
+                AwardType.PSSB,
+                AwardType.CPSUM,
+                AwardType.CPSUB,
+                AwardType.CRSU,
+                AwardType.PIU
+            };
+            if (models.Contains(awardType)) return true;
+            return false;
+        }
 
         [Transaction]
         public static bool IsUnitType(this AwardType awardType)
