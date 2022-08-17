@@ -887,6 +887,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_GET_SHARES_VESTED_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQUITYHOLDER_NAME_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_FMT_GRANT_NUMBER_Convention());
+            modelBuilder.Conventions.Add(new F_BS__EMS_FMT_AWARD_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_FMT_GRANT_PREFIX_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_FMT_GRANT_SUFFIX_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EMS_RPT_SAVE_PARMS_Convention());
