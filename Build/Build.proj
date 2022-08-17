@@ -60,7 +60,8 @@
 
     <Copy SourceFiles="@(EMPartnerSharedBinaries)"
           DestinationFolder="$(EMPartnerSharedBinDir)"
-          OverwriteReadOnlyFiles="true" />
+          OverwriteReadOnlyFiles="true"
+          Condition="$(BUILD_SOURCEBRANCHNAME) != 'merge' " />
   </Target>
 
  <Target Name="CopyBinariesForSyncFusionBlink">
