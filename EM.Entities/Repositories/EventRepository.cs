@@ -2397,7 +2397,7 @@ namespace EM.Entities.Repositories
                     Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int)award.EQUITYHOLDERID, "H", companyId, null),
                     EquityholderId = award.EQUITYHOLDERID,
                     EquityholderCode = equityholder.EQUITYHOLDERCODE,
-                    AwardNumber = award.AWARDNUMBER,
+                    AwardNumber = OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(award.RSAWARDID),
                     AwardType = award.RESTRICTEDSTOCKTYPECODE,
                     RestrictedStockTypeCode = award.RESTRICTEDSTOCKTYPECODE,
                     AwardDate = award.AWARDDATE,

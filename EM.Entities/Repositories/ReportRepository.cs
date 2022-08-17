@@ -5163,7 +5163,7 @@ namespace EM.Entities.Repositories
                     .Concat(context.EMS_RS_AWARDS.Where(a => a.COMPANYID == companyId)
                     .Select(a => new
                     {
-                        AwardNumber = a.AWARDNUMBER,
+                        AwardNumber = OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(a.RSAWARDID),
                         AwardId = a.RSAWARDID
                     }));
 

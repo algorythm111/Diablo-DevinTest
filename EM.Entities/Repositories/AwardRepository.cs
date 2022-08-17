@@ -835,8 +835,11 @@ namespace EM.Entities.Repositories
             {
                 if (existingEntity.REGRANTAWARDID != null)
                 {
+                    var awardNumber =
+                        context.Database.SqlQuery<string>(
+                            $"select F_BS__EMS_FMT_AWARD_NUMBER({existingEntity.RSAWARDID}) from dual").First();
                     result.Warnings.Add(
-                        $"Grant number {existingEntity.AWARDNUMBER} cannot be deleted as this has already been cancelled and replaced with a new grant.");
+                        $"Grant number {awardNumber} cannot be deleted as this has already been cancelled and replaced with a new grant.");
                     result.CreatedIds.Add(awardId);
                 }
                 else
@@ -1452,8 +1455,11 @@ namespace EM.Entities.Repositories
             {
                 if (existingEntity.REGRANTAWARDID != null)
                 {
+                    var awardNumber =
+                        context.Database.SqlQuery<string>(
+                            $"select F_BS__EMS_FMT_AWARD_NUMBER({existingEntity.RSAWARDID}) from dual").First();
                     result.Warnings.Add(
-                        $"Grant number {existingEntity.AWARDNUMBER} cannot be deleted as this has already been cancelled and replaced with a new grant.");
+                        $"Grant number {awardNumber} cannot be deleted as this has already been cancelled and replaced with a new grant.");
                     result.CreatedIds.Add(awardId);
                 }
                 else
@@ -8985,7 +8991,8 @@ namespace EM.Entities.Repositories
                                             IncrementalShares = (int)banking.INCREMENTALSHARES,
                                             DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
-                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null
+                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null,
+                                            GrantNumberWithPrefixAndSuffix = OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(award.RSAWARDID)
                                             ,
                                             //ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                             //    a.RSAWARDID == award.RSAWARDID
@@ -9046,7 +9053,7 @@ namespace EM.Entities.Repositories
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
                     DeleteFlag = entity.DeleteFlag,
-                    GrantNumberWithPrefixAndSuffix = entity.AwardNumber
+                    GrantNumberWithPrefixAndSuffix = entity.GrantNumberWithPrefixAndSuffix
                 };
                 if (awardType == AwardType.PIU && entity.DeleteFlag == true)
                 {

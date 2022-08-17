@@ -234,6 +234,16 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Gets award name for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_NUMBER")]
+        public static string F_BS__EMS_FMT_AWARD_NUMBER(decimal InAwardId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Gets award prefix for grant id
         /// </summary>
         /// <returns></returns>

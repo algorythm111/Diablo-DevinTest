@@ -275,7 +275,7 @@ namespace EM.Entities.Repositories
                                  null converted 
                                 , piusharesrepurchased
                             from (select r.rsAwardId awardId,
-                                         r.awardnumber,
+                                         F_BS__EMS_FMT_AWARD_NUMBER(r.rsAwardId) awardnumber,
                                          r.awarddate,
                                          r.marketpriceataward,
                                          decode (restrictedstocktypecode, 'PIU', nvl(r.grantprice,0), nvl(r.purchaseprice, 0))  as purchaseprice, -------------  Code change to be done in ParticipantSummaryRepository.cs
