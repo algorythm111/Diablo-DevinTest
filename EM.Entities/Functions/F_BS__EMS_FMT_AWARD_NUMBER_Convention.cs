@@ -3,7 +3,7 @@ using System.Data.Entity.Core.Metadata.Edm;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.ModelConfiguration.Conventions;
 
-namespace EM.Entities.Features
+namespace EM.Entities.Functions
 {
     public class F_BS__EMS_FMT_AWARD_NUMBER_Convention : IStoreModelConvention<EdmModel>
     {
