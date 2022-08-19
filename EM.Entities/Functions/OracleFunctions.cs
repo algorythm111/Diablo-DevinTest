@@ -264,6 +264,26 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Gets award prefix for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_PREFIX")]
+        public static string F_BS__EMS_FMT_AWARD_PREFIX(decimal InAwardId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets award suffix for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_SUFFIX")]
+        public static string F_BS__EMS_FMT_AWARD_SUFFIX(decimal InAwardId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Gets the most recent termination date for an equityholder
         /// </summary>
         /// <returns></returns>
