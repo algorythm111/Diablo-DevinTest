@@ -3416,12 +3416,12 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("prefix") && filters["prefix"].Count > 0)
             {
                 var searchItem = filters["prefix"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(x.RSAWARDID).ToLower().Contains(searchItem));
+                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_PREFIX(x.RSAWARDID).ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("suffix") && filters["suffix"].Count > 0)
             {
                 var searchItem = filters["suffix"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(x.RSAWARDID).ToLower().Contains(searchItem));
+                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_SUFFIX(x.RSAWARDID).ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
             {
