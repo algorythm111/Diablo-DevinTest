@@ -6130,7 +6130,13 @@ namespace EM.Entities.Repositories
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
                 ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
-                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED)
+                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED),
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
+                StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
+                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX)
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -6241,6 +6247,9 @@ namespace EM.Entities.Repositories
                 // commenting out as this is not being shown in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
                 //award.EquityHolder.TaxID = taxid;
+
+                award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
+                award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
 
