@@ -10,7 +10,7 @@
         planId = 0;
         isProposed = false;
 
-        // data structures of the whole plan
+        // data structures of the whole plan    
         isInitialized = { initialized: false };
         securityList = [];
         vestingTemplateList = [] as IVestingTemplateSlice[];

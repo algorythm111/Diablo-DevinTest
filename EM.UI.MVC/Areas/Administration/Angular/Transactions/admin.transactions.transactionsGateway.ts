@@ -192,6 +192,11 @@
             var cancelResource = gatewaySvc.createResourceWithParams("/em/api/transaction/securitytransactions/cancel", { cancelIds: transactionIds, cancellationDate: cancellationDate });
             return cancelResource.delete().$promise;
         };
+        
+        vm.uncancelSecurityTransaction = function(transactionIds) {
+            var uncancelResource = gatewaySvc.createResourceWithParams("/em/api/transaction/securitytransactions/uncancel", { uncancelIds: transactionIds });
+            return uncancelResource.update().$promise;
+        };
 
         vm.repurchaseShares = function(transactionId, repurchaseDetails) {
             var repurchaseResource = gatewaySvc

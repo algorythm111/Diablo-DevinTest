@@ -835,8 +835,11 @@ namespace EM.Entities.Repositories
             {
                 if (existingEntity.REGRANTAWARDID != null)
                 {
+                    var awardNumber =
+                        context.Database.SqlQuery<string>(
+                            $"select F_BS__EMS_FMT_AWARD_NUMBER({existingEntity.RSAWARDID}) from dual").First();
                     result.Warnings.Add(
-                        $"Grant number {existingEntity.AWARDNUMBER} cannot be deleted as this has already been cancelled and replaced with a new grant.");
+                        $"Grant number {awardNumber} cannot be deleted as this has already been cancelled and replaced with a new grant.");
                     result.CreatedIds.Add(awardId);
                 }
                 else
@@ -1452,8 +1455,11 @@ namespace EM.Entities.Repositories
             {
                 if (existingEntity.REGRANTAWARDID != null)
                 {
+                    var awardNumber =
+                        context.Database.SqlQuery<string>(
+                            $"select F_BS__EMS_FMT_AWARD_NUMBER({existingEntity.RSAWARDID}) from dual").First();
                     result.Warnings.Add(
-                        $"Grant number {existingEntity.AWARDNUMBER} cannot be deleted as this has already been cancelled and replaced with a new grant.");
+                        $"Grant number {awardNumber} cannot be deleted as this has already been cancelled and replaced with a new grant.");
                     result.CreatedIds.Add(awardId);
                 }
                 else
@@ -2400,7 +2406,7 @@ namespace EM.Entities.Repositories
             var nextNum = "";
             var trans = new AwardEnumTranslator();
             string awardCode = trans.TranslateAwardType(awardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
-            if (awardType.IsOptionGrant())
+            if (awardType.IsOptionGrant() || awardType.IsRestrictedAward())
             {
                 var p1 = new OracleParameter("InStockOptionPlanID", planId);
                 var p2 = new OracleParameter("InOptionTypeCode", awardCode);
@@ -3407,9 +3413,15 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["awardNumber"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.AWARDNUMBER.ToLower().Contains(searchItem));
             }
-            if ((filters.ContainsKey("suffix") && filters["suffix"].Count > 0) || (filters.ContainsKey("prefix") && filters["prefix"].Count > 0))
+            if (filters.ContainsKey("prefix") && filters["prefix"].Count > 0)
             {
-                predicate = predicate.And(x => false);
+                var searchItem = filters["prefix"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_PREFIX(x.RSAWARDID).ToLower().Contains(searchItem));
+            }
+            if (filters.ContainsKey("suffix") && filters["suffix"].Count > 0)
+            {
+                var searchItem = filters["suffix"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_FMT_AWARD_SUFFIX(x.RSAWARDID).ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
             {
@@ -6124,7 +6136,13 @@ namespace EM.Entities.Repositories
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
                 ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
-                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED)
+                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED),
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
+                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
+                StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
+                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX)
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -6235,6 +6253,9 @@ namespace EM.Entities.Repositories
                 // commenting out as this is not being shown in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
                 //award.EquityHolder.TaxID = taxid;
+
+                award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
+                award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
 
@@ -8985,7 +9006,8 @@ namespace EM.Entities.Repositories
                                             IncrementalShares = (int)banking.INCREMENTALSHARES,
                                             DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
-                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null
+                                                         segments.DATEPERFORMANCEFACTORAPPLIED == null,
+                                            GrantNumberWithPrefixAndSuffix = OracleFunctions.F_BS__EMS_FMT_AWARD_NUMBER(award.RSAWARDID)
                                             ,
                                             //ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                             //    a.RSAWARDID == award.RSAWARDID
@@ -9046,7 +9068,7 @@ namespace EM.Entities.Repositories
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
                     DeleteFlag = entity.DeleteFlag,
-                    GrantNumberWithPrefixAndSuffix = entity.AwardNumber
+                    GrantNumberWithPrefixAndSuffix = entity.GrantNumberWithPrefixAndSuffix
                 };
                 if (awardType == AwardType.PIU && entity.DeleteFlag == true)
                 {

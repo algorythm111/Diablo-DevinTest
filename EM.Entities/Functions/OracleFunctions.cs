@@ -234,6 +234,16 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Gets award name for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_NUMBER")]
+        public static string F_BS__EMS_FMT_AWARD_NUMBER(decimal InAwardId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Gets award prefix for grant id
         /// </summary>
         /// <returns></returns>
@@ -249,6 +259,26 @@ namespace EM.Entities.Functions
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_GRANT_SUFFIX")]
         public static string F_BS__EMS_FMT_GRANT_SUFFIX(decimal InGrantId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets award prefix for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_PREFIX")]
+        public static string F_BS__EMS_FMT_AWARD_PREFIX(decimal InAwardId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets award suffix for award id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_AWARD_SUFFIX")]
+        public static string F_BS__EMS_FMT_AWARD_SUFFIX(decimal InAwardId)
         {
             throw new NotSupportedException();
         }

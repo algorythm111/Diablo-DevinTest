@@ -30,7 +30,7 @@
   <Target Name="BuildDiablo">
     <MSBuild Projects="%(ItemsToBuildForDiablo.Identity)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);OutDir=$(BUILD_BINARIESDIRECTORY)" />
 
-    <CallTarget Targets="CopyBinariesForPartnerIntegration" />
+    <CallTarget Targets="CopyBinariesForPartnerIntegration" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
     <CallTarget Targets="CopyBinariesForSyncFusionBlink" />
   </Target>
 
@@ -60,7 +60,7 @@
 
     <Copy SourceFiles="@(EMPartnerSharedBinaries)"
           DestinationFolder="$(EMPartnerSharedBinDir)"
-          OverwriteReadOnlyFiles="true" />
+          OverwriteReadOnlyFiles="true" />          
   </Target>
 
  <Target Name="CopyBinariesForSyncFusionBlink">

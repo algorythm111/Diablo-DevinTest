@@ -330,7 +330,7 @@ namespace EM.Tests.RepositoryTests
             ISaveResult result = null;
             try
             {
-                 result = AccountingRepository.SavePricingTermExpectedLife(expectedLife);
+                 result = AccountingRepository.SavePricingTermExpectedLife(expectedLife, 0);
                 Assert.Equal(1, result.RecordsChanged);
                 var savedExpectedLife = AccountingRepository.GetExpectedLife(companyId, result.CreatedIds[0]); // there should be only 1 idCreated
                 Assert.Equal(asOfDate, savedExpectedLife.AsOfDate);
@@ -361,7 +361,7 @@ namespace EM.Tests.RepositoryTests
             vestingSchedule.ExpectedLife = 3;
             vestingSchedule.VestingYears = 5;
             ISaveResult result = null;
-            result = AccountingRepository.SavePricingTermExpectedLife(expectedLife);
+            result = AccountingRepository.SavePricingTermExpectedLife(expectedLife, 0);
             AccountingRepository.DeletePricingTermExpectedLife(result.CreatedIds[0]);
             var newExpectedLife = AccountingRepository.GetExpectedLife(companyId, result.CreatedIds[0]);
             Assert.Null(newExpectedLife);
