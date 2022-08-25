@@ -84,6 +84,7 @@ namespace EM.UI.MVC
 
             // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
             bundles.Add(new Bundle("~/bundles/phone")
+                .Include("~/Content/node_modules/jquery-migrate/dist/jquery-migrate.js")
                 .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
                 .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
             );
