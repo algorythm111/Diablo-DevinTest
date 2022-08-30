@@ -1783,8 +1783,9 @@
                 if (doc.id) {
                     this.documentEnvelopeService.getDocumentsContent([doc.id])
                         .then(d => {
-                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                            this.quickViewFileSvc.quickViewFile(d.data, fileName);
+                            const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                            const contentType = d.headers["content-type"];
+                            this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
                         });
                 } else {
                     this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
