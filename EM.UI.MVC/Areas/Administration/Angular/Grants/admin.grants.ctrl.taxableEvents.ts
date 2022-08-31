@@ -33,7 +33,8 @@
 
                     if (this.grantService.grant.taxableEvents) {
                         this.grantService.grant.taxableEvents.forEach(taxableEvent => {
-                            const taxGainDiff = taxableEvent.taxableGain - taxableEvent.taxAmount;
+                            const taxGainDiff = taxableEvent.taxEventType === 'Vest with Release after 83b' ? taxableEvent.sharesTaxed * taxableEvent.fairMarketValueAtEvent
+                                : taxableEvent.taxableGain - taxableEvent.taxAmount;
                             taxableEvent.netCashAmount = (taxGainDiff >= 0 ? taxGainDiff : 0).toFixed(2);
                         });
                         this.gridOptions.data = this.grantService.grant.taxableEvents;
