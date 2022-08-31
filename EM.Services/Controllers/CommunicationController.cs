@@ -818,7 +818,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage RetryNotifications(decimal[] ids)
         {
             var result = _notificationRepository.RetryNotifications(ids);
-            var response = Request.CreateResponse(result);
+            var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            var response = Request.CreateResponse(statusCode, result);
             return response;
         }
 

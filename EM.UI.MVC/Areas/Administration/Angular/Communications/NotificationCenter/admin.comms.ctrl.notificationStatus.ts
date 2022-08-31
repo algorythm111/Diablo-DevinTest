@@ -33,20 +33,15 @@
         }
 
         private retryNotifications() {
-            const handleError = () => {
-                this.spinnerStatus.active = false;
-                this.uiAlertsService.danger("Error updating notifications");
-            };
             const ids = this.selectedItems.map(x => x.queueid);
             this.spinnerStatus.active = true;
             this.notificationService.retryNotifications(ids).then(r => {
-                if (!r.successful) {
-                    handleError();
-                    return;
-                }
                 this.uiAlertsService.clearAndSuccess("Notifications");
                 this.$state.reload();
-            }, handleError);
+            }, e => {
+                this.spinnerStatus.active = false;
+                this.uiAlertsService.danger("Error updating notifications");
+            });
         }
 
         private getColumnDefs() {
