@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Communications
 {
     public class NotificationStatus
     {
+        public decimal queueid { get; set; }
         public decimal equityholderid { get; set; }
         public string equityholdercode { get; set; }
         public string firstName { get; set; }

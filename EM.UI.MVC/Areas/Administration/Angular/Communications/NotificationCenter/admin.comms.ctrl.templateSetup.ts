@@ -31,8 +31,8 @@
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: uic.UiAlertsService,
-            private $scope,
-            private $timeout
+            private $scope: ng.IScope,
+            private $timeout: ng.ITimeoutService,
         ) {
             this.getNotificationTemplates();
 
