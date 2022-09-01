@@ -4,11 +4,11 @@ namespace EM.BusinessLogic.Plans.Enums
 {
     public enum GrantActionSetup
     {
-        None,
-        Acknowledgement,
+        None = 0,
+        Acknowledgement = 1,
         [Description("Acceptance Requested")]
-        AcceptanceRequested,
+        AcceptanceRequested = 2,
         [Description("Acceptance Required")]
-        AcceptanceRequired
+        AcceptanceRequired = 3
     }
 }

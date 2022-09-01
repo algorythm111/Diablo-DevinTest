@@ -587,6 +587,10 @@
                                 }
                                 vm.rsEvent.restrictedAward.eventIncrementalShares = cycleIncremental;
                                 vm.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance = cycleCancelled;
+                            } else if (vm.rsEvent.taxEventType === 'DEU Vested Not Released') {
+                                vm.rsEvent.actualPerformanceFactor = 100;
+                                vm.rsEvent.restrictedAward.eventIncrementalShares = 0;
+                                vm.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance = 0;
                             } else {
                                 const findPerfCycleSegment = _.find(results[0].performanceCycleSegments,
                                     (segment: any) => {
@@ -605,7 +609,8 @@
                                 } else if (results[0].performanceCycleSegments &&
                                     results[0].performanceCycleSegments.length > 0 &&
                                     results[0].performanceCycleSegments[0].performanceMetricSegments &&
-                                    results[0].performanceCycleSegments[0].performanceMetricSegments.length > 0) {
+                                    results[0].performanceCycleSegments[0].performanceMetricSegments.length > 0 &&
+                                    vm.rsEvent.eventShares && vm.rsEvent.eventShares > 0) {
                                     // If just single event then grab first one
                                     vm.rsEvent.actualPerformanceFactor =
                                         results[0].performanceCycleSegments[0].performanceMetricSegments[0]
