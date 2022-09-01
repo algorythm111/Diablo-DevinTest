@@ -11,6 +11,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions;
@@ -1014,6 +1015,10 @@ namespace EM.Entities.Repositories
 
             var isPiuBased = translatedGrantTypes.Count == 1 && translatedGrantTypes.First().Equals("PIU");
 
+            Expression<Func<EMS_RS_AWARD, bool>> awardAcceptedOrNotRequiredPredicate = a =>
+                a.GRANTACTIONSETUPCODE != (int)GrantActionSetup.AcceptanceRequired ||
+                a.GRANTACTIONSETUPCODE == (int)GrantActionSetup.AcceptanceRequired && a.GRANTACTIONSTATUSCODE == (int)GrantActionStatus.Accepted && a.GRANTACTIONCHANGEDATETIME != null;
+
             if(!string.IsNullOrEmpty(grantNumber)){
                 predicate = predicate.And(a => a.AWARDNUMBER == grantNumber);
                 optionPredicate = optionPredicate.And(a => a.GRANTNUMBER == grantNumber);
@@ -1043,9 +1048,8 @@ namespace EM.Entities.Repositories
                     break;
                 case PerformanceEventType.VestWithRelease:
                     predicate = predicate.And(a => a.STATUS.Equals("A") || (a.STATUS.Equals("C") && a.RESTRICTEDSTOCKTYPECODE.Equals("PIU")));
-                    predicate = predicate.And(a =>
-                        a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
-                        a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
+                    predicate = predicate.And(a => a.SUSPENDVESTPROCESS == 0);
+                    predicate = predicate.And(awardAcceptedOrNotRequiredPredicate);
 
                     if (isPiuBased)
                     {
@@ -1070,14 +1074,13 @@ namespace EM.Entities.Repositories
                     break;
                 case PerformanceEventType.VestWithDeferral:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
-                    predicate =
-                        predicate.And(
-                            a =>
-                                a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
-                                                                 a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null) &&
-                                a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") &&
-                                (a.RELEASEDATE != null && a.RELEASEDATE >= a.VESTINGSTOPDATE ||
-                                 a.RELEASEATTERMINATIONFLAG.Equals("Y")));
+                    predicate = predicate.And(awardAcceptedOrNotRequiredPredicate);
+                    predicate = predicate.And(
+                        a =>
+                            a.SUSPENDVESTPROCESS == 0 &&
+                            a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") &&
+                            (a.RELEASEDATE != null && a.RELEASEDATE >= a.VESTINGSTOPDATE ||
+                             a.RELEASEATTERMINATIONFLAG.Equals("Y")));
 
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
@@ -1087,11 +1090,11 @@ namespace EM.Entities.Repositories
 
                 case PerformanceEventType.DEUVestedNotReleased:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
+                    predicate = predicate.And(awardAcceptedOrNotRequiredPredicate);
                     predicate =
                         predicate.And(
                             a =>
-                                a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
-                                                                 a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null) &&
+                                a.SUSPENDVESTPROCESS == 0 &&
                                 a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") &&
                                 (a.RELEASEDATE != null && a.RELEASEDATE >= a.VESTINGSTOPDATE ||
                                  a.RELEASEATTERMINATIONFLAG.Equals("Y")));
@@ -1101,9 +1104,8 @@ namespace EM.Entities.Repositories
 
                 case PerformanceEventType.CpsuPayoutWithRelease:
                     predicate = predicate.And(a => a.STATUS.Equals("A") || (isPiuBased && a.STATUS.Equals("C")));
-                    predicate = predicate.And(a =>
-                        a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
-                        a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
+                    predicate = predicate.And(a => a.SUSPENDVESTPROCESS == 0);
+                    predicate = predicate.And(awardAcceptedOrNotRequiredPredicate);
 
                     if (isPiuBased)
                     {
@@ -1124,9 +1126,8 @@ namespace EM.Entities.Repositories
 
                 case PerformanceEventType.DeferredRelease:
 
-                    predicate = predicate.And(a => translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) &&
-                                              a.SUSPENDVESTPROCESS == 0 && (a.GRANTACTIONSETUPCODE != 3 ||
-                                                                            a.GRANTACTIONSETUPCODE == 3 && a.GRANTACTIONSTATUSCODE == 2 && a.GRANTACTIONCHANGEDATETIME != null));
+                    predicate = predicate.And(a => translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) && a.SUSPENDVESTPROCESS == 0);
+                    predicate = predicate.And(awardAcceptedOrNotRequiredPredicate);
 
                     awards = GetAwardsToProcessForDeferredReleaseOption(companyId, predicate);
                     break;
