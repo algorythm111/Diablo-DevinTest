@@ -26,9 +26,13 @@
                     <div class="col-sm-3">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
-                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedModel" id="performanceModel" name="performanceModel" ng-required="ctrl.grantService.selectedEventType >= 2 && ctrl.grantService.selectedEventType !==5" element-modifier="inputValModifier"
-                                    ng-disabled="ctrl.isPerfModelSelectDisabled" ng-change="ctrl.resettingPerformanceFactor()"
-                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
+                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedModel" id="performanceModel" name="performanceModel"
+                                    ng-required="[2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0"
+                                    element-modifier="inputValModifier"
+                                    ng-disabled="ctrl.isPerfModelSelectDisabled"
+                                    ng-change="ctrl.resettingPerformanceFactor()"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes">
+                            </select>
                         </div>
                     </div>
 
@@ -37,9 +41,10 @@
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="([2, 3, 4, 7].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2) || (ctrl.grantService.selectedEventType && ctrl.grantService.selectedEventType !== 5 && !ctrl.grantService.selectedModel)"
+                                   ng-required="([2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2) || (ctrl.grantService.selectedEventType && [5, 7].indexOf(ctrl.grantService.selectedEventType) < 0 && !ctrl.grantService.selectedModel)"
                                    element-modifier="inputValModifier" ng-model="ctrl.grantService.performanceFactor"
-                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4, 7].indexOf(ctrl.grantService.selectedEventType) >= 0)" ng-keyup="ctrl.resettingLabel()" />
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0)"
+                                   ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
 
@@ -161,7 +166,7 @@
                     </div>
                     
                     <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 1 || ctrl.grantService.selectedEventType === 2 
-                         || ctrl.grantService.selectedEventType === 3 || ctrl.grantService.selectedEventType === 4 || ctrl.grantService.selectedEventType === 7) && !ctrl.noRecordsFound">
+                         || ctrl.grantService.selectedEventType === 3 || ctrl.grantService.selectedEventType === 4) && !ctrl.noRecordsFound">
 
                     <!-- Override Accounting Effective Date -->
                         <div class="col-sm-3">

@@ -184,11 +184,12 @@
             vm.filteredRows = 0;
 
             vm.isViewButtonClicked = false;
-            if ([0, 1, 5].indexOf(vm.grantService.selectedEventType) >= 0) {
-                //Banking, NQ && Deferred Release
-                if (vm.grantService.selectedEventType !== 5) {
+            if ([0, 1, 5, 7].indexOf(vm.grantService.selectedEventType) >= 0) {
+                if ([0, 1].indexOf(vm.grantService.selectedEventType) >= 0) {
+                    // Banking, NQ Vesting
                     vm.grantService.selectedModel = 2;
                 } else {
+                    // Deferred Release, DEU Vested Not Released
                     vm.grantService.selectedModel = null;
                 }
                 vm.isPerfModelSelectDisabled = true;

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Transactions.Enums;
+﻿using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 
@@ -29,6 +30,17 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         public static TransactionType MapTransactionType(string transType)
         {
             return transType.GetValueFromDescription<TransactionType>();
+        }
+
+        /// <summary>
+        /// Maps from TaxEventType
+        /// </summary>
+        /// <param name="taxEventType"></param>
+        /// <returns></returns>
+        [Transaction]
+        public static TaxEventType MapTaxEventType(string taxEventType)
+        {
+            return taxEventType.GetValueFromDescription<TaxEventType>();
         }
 
         /// <summary>
