@@ -1243,7 +1243,7 @@ namespace EM.Entities.Repositories
                 CategoryId = d.EMS_PARTICIPANT_DOCUMENT.CATEGORYID,
                 ContentLength = (int?)d.EMS_PARTICIPANT_DOCUMENT.FILESIZE,
                 ContentType = d.EMS_PARTICIPANT_DOCUMENT.CONTENTTYPE,
-                Data = d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
+                Data = d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE?.DOCUMENT,
                 Description = d.EMS_PARTICIPANT_DOCUMENT.DESCR,
                 FileName = d.EMS_PARTICIPANT_DOCUMENT.FILENAME,
                 Id = d.EMS_PARTICIPANT_DOCUMENT.DOCID,
