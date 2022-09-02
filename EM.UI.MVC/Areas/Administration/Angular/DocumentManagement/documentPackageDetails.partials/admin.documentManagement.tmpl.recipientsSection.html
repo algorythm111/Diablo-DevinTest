@@ -35,7 +35,11 @@
                         <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signOrder" ng-disabled="ctrl.vm.isPackageReleased" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
                         </div>
-                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}" ng-if="ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'"><span class="icon icon-sm icon-grip-vertical"></span></div>
+                        <div class="documentManagement-myHandle"
+                             ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}"
+                             ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'">
+                            <span class="icon icon-sm icon-grip-vertical"></span>
+                        </div>
                     </div>
                     <div class="col-sm-11">
                         <div class="row">
@@ -121,7 +125,11 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.actions.deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
+                                <span class="glyphicon glyphicon-trash pull-right"
+                                      name="signerDelete-{{::$index}}"
+                                      id="signerDelete-{{::$index}}"
+                                      ng-click="ctrl.actions.deleteSigner(signer)"
+                                      ng-if="!ctrl.vm.isPackageReleased && !signer.isPlaceHolderSigner"></span>
                             </div>
                         </div>
 
