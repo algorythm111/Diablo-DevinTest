@@ -51,8 +51,7 @@
             {
                 displayName: "DELETE SELECTED",
                 action: deleteSelected,
-                safeForReadOnly: false,
-                disabled: true
+                safeForReadOnly: false
             }
         ];
 
@@ -332,12 +331,6 @@
             vm.actionList.forEach(function (action) {
                 if (action.displayName === "DELETE SELECTED") {
                     action.disabled = newVal.length === 0;
-                    if (newVal.length > 0) {
-                        var minSelectedDate = Math.min.apply(Math, newVal.map(function (r) { return moment(r.electionDate, 'M/D/YYYY'); }));
-                        var enrollmentsAfterMinSelectedDate = vm.enrollment.payrollElections.filter(function (r) { return moment(r.electionDate, 'M/D/YYYY') > minSelectedDate; });
-                        var selectedElectionIds = newVal.map(function (r) { return r.electionId; });
-                        action.disabled = enrollmentsAfterMinSelectedDate.some(function (r) { return selectedElectionIds.indexOf(r.electionId) < 0; });
-                    }
                 }
             });
         });
