@@ -1469,11 +1469,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private string ValidateMidCyleElection(ESPPEnrollment enrollment, ESPPElection election, int companyid)
         {
-            if (election.EsppContributionStatus == ESPPElectionStatus.WithdrawFromOfferingPeriod)
-            {
-                return String.Empty;
-            }
-
             var offeringPeriod = GetEsppOfferingPeriodsListByEquityHolderIdShallow(companyid, enrollment.Equityholder.Id).FirstOrDefault(x => x.Id == enrollment.OfferingPeriodId);
             var historicElectionInfo = GetPayrollElectionHistoricInfo(enrollment, offeringPeriod, companyid);
  
