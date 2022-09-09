@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Transactions
         public int AwardId { get; set; }
         public DateTime? EventDate { get; set; }
         public TransactionType TransactionType { get; set; }
+        public TaxEventType TaxEventType { get; set; }
         public DateTime? ProcessedEventDate { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public decimal EventShares { get; set; }

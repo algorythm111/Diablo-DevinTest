@@ -608,8 +608,16 @@ namespace EM.BusinessLogic.Users
             // federated verifications
             if (loginType == SSOLoginType.Federated)
             {
+                var providerIdAsString =
+                    _schemaPropertiesRepository.GetSchemaPropertyValueByName("SSO_PROVIDER_ID_FOR_OKTA_EM", "162355");
+
+                var parseInternalProviderIdSuccess = int.TryParse(providerIdAsString, out int internalUserProviderId);
+                var internalProvider = parseInternalProviderIdSuccess &&
+                                       UserCompanyRelations.ProviderID == internalUserProviderId;
+
                 // test if we are a sysadmin and get company/roles
-                if (UserCompanyRelations.AdminRoleCount > 0) return SSOSignInResult.SYSADMIN_NOT_ALLOWED;
+                if (!internalProvider && UserCompanyRelations.AdminRoleCount > 0) return SSOSignInResult.SYSADMIN_NOT_ALLOWED;
+
                 if (UserCompanyRelations.RoleCount == 1 && roleId == 0)
                     Role = _userRepository.GetRoleById(UserCompanyRelations.SingleRoleID);
                 if (UserCompanyRelations.CompanyCount == 1 && companyId == 0)

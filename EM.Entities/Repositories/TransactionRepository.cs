@@ -3401,6 +3401,7 @@ namespace EM.Entities.Repositories
                 evt.EquityholderId = entity.eqhId.ToInt();
                 evt.EventDate = entity.EVENTDATE?.Date;
                 evt.TransactionType = transTrans.TranslateTransactionType(transCode, true);
+                evt.TaxEventType = taxTrans.TranslateRSTaxEventType(entity.RSTAXEVENTTYPECODE);
                 evt.ProcessedEventDate = evt.EventDate;
                 evt.ScheduledDate = entity.EVENTSCHEDULEDDATE;
                 evt.EventShares = entity.SHARESTAXED ?? 0;

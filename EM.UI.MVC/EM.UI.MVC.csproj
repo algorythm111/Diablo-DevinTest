@@ -1817,7 +1817,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.dividends.svc.dividendsGateway.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.dividends.svc.dividendsService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.tmpl.newDividend.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\ImporterTemplates\settings.util.importertemplates.ctrl.list.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ImporterTemplates\settings.util.importertemplates.ctrl.list.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\ImporterTemplates\settings.util.importertemplates.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.ctrl.lookup.exchange.rates.details.js" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.ctrl.lookup.exchange.rates.js" />
@@ -3668,6 +3668,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
     <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />
   </ItemGroup>
   <PropertyGroup>

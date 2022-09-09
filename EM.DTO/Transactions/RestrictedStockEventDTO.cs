@@ -13,6 +13,7 @@ namespace EM.DTO.Transactions
         public int AwardId { get; set; }
         public DateTime? EventDate { get; set; }
         public string TransactionType { get; set; } // enum
+        public string TaxEventType { get; set; } // enum
         public DateTime? ProcessedEventDate { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public decimal EventShares { get; set; }
