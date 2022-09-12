@@ -808,6 +808,21 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Resend bounced notifications
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        [HttpPut] // Patch?
+        [Route("notificationcenter/retrynotifications")]
+        public HttpResponseMessage RetryNotifications(decimal[] ids)
+        {
+            var result = _notificationRepository.RetryNotifications(ids);
+            var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            var response = Request.CreateResponse(statusCode, result);
+            return response;
+        }
+
         #endregion
 
         /// <summary>

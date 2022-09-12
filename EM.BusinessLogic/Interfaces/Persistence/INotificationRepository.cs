@@ -29,6 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
         decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
+        ISaveResult RetryNotifications(params decimal[] queueids);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 
         ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration, int companyId);

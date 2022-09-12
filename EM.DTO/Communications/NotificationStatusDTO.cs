@@ -8,6 +8,7 @@ namespace EM.DTO.Communications
 {
     public class NotificationStatusDTO
     {
+        public int queueid { get; set; }
         public decimal equityholderid { get; set; }
         public string equityholdercode { get; set; }
         public string firstName { get; set; }

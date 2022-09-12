@@ -80,6 +80,12 @@
             return getPromise;
         }
 
+        me.retryNotifications = function (ids) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/retrynotifications');
+            var promise = apiResource.update(ids).$promise;
+            return promise;
+        }
+
         me.getActivationNoticeRecipients = function (typeTemplateId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/activationnoticerecipients', { typeTemplateId: typeTemplateId }, false);
             var getPromise = apiResource.query().$promise;
