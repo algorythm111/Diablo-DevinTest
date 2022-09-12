@@ -357,7 +357,8 @@
                 this.documentEnvelopeService.getDocumentsContent([row.id])
                     .then(d => {
                         const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                        this.quickViewFileSvc.quickViewFile(d.data, fileName);
+                        const contentType = d.headers["content-type"];
+                        this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
                     })
                     .finally(() => this.isViewing = row.isViewing = false);
             }

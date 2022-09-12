@@ -192,8 +192,9 @@
                         appscopeprovider: {
                             download: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                             quickView: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => {
-                                let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                                this.quickViewFileSvc.quickViewFile(d.data, fileName);
+                                const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                const contentType = d.headers["content-type"];
+                                this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
                             }),
                         }
                     },
