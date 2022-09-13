@@ -1937,6 +1937,7 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
                         EnvelopeMessageType = (EnvelopeMessageType?)m.EnvelopeMessageType,
                     })
+                .OrderBy(x => x.TIMESTAMP)
                 .AsExpandable();
 
             var result = query.ToList().Select(e =>
