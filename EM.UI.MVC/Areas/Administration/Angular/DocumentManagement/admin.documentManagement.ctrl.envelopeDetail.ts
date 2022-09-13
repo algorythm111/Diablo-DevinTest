@@ -1,20 +1,5 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement")
-            .controller("admin.documentManagement.envelopeDetailController", [
-                "$stateParams",
-                "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-                "admin.documentManagement.documentPackages.documentPackageService",
-                "uiGridConstants",
-                "$q",
-                "downloadFileSvc",
-                "quickViewFileSvc",
-                "$window",
-                "$scope",
-                ($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, quickViewFileSvc, $window, $scope) =>
-                    new EnvelopeDetail($stateParams, documentEnvelopeService, documentPackageService, uiGridConstants, $q, downloadFileSvc, quickViewFileSvc, $window, $scope)
-            ]);
-
         interface IEnvelopeStateParams {
             envelopeId: number;
         }
@@ -22,6 +7,13 @@
         interface IEnvelopeRecipientVm extends documentEnvelopes.IEnvelopeRecipientDto {
             statusDetailVm: string;
             isCheckboxRemoved: boolean;
+        }
+
+        interface IEnvelopeDetailEventVM {
+            eventType: string;
+            message: string;
+            performedBy: string;
+            timeStamp: string | Date;
         }
 
         class EnvelopeDetail implements ng.IController {
@@ -41,16 +33,28 @@
                 loading: boolean;
             }
 
-            constructor(params: IEnvelopeStateParams,
+            // Injection notation needed for proper minification
+            public static $inject: string[] = [
+                "$stateParams",
+                "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
+                "admin.documentManagement.documentPackages.documentPackageService",
+                "uiGridConstants",
+                "$q",
+                "downloadFileSvc",
+                "quickViewFileSvc",
+                "$scope",
+            ];
+
+            constructor(
+                params: IEnvelopeStateParams,
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
-                $window: ng.IWindowService,
-                $scope: ng.IScope) {
-
+                $scope: ng.IScope
+            ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
@@ -176,16 +180,34 @@
                         actionlist: [docDownloadAction],
                         selectedrows: [],
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "NAME", type: "string" },
-                            { field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name, displayName: "DOCUMENT CODE", type: "string" },
-                            { field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name, displayName: "CATEGORY", type: "string" },
                             {
-                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name, displayName: "ACTIONS", width: 162,
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
+                                displayName: "NAME",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name,
+                                displayName: "DOCUMENT CODE",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name,
+                                displayName: "CATEGORY",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
+                                displayName: "ACTIONS",
+                                width: 162,
                                 cellTemplate: "<div class='text-center actions-column'>" +
                                     "<i class='fa fa-download fa-2x' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
                                     "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
-                                filteringDisabled: true
+                                filteringDisabled: true,
+                                visible: true
                             }
                         ],
                         datasourcepromise: docPromise,
@@ -201,23 +223,90 @@
                     envelopeEventsListView: {
                         actionlist: [],
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventType").name, displayName: "EVENT", type: "string", filter: { type: "select" } },
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name, displayName: "DETAILS", type: "string" },
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name, displayName: "DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                            { field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name, displayName: "EVENT BY", type: "string" },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventType").name,
+                                displayName: "EVENT",
+                                type: "string",
+                                filter: { type: "select" },
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
+                                displayName: "DETAILS",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name,
+                                displayName: "DATE",
+                                type: "date",
+                                cellFilter: "date:'MM/dd/yyyy'",
+                                filterCellFiltered: true,
+                                cellClass: 'grid-align-center',
+                                headerCellClass: 'grid-align-center',
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name,
+                                displayName: "EVENT BY",
+                                type: "string",
+                                visible: true
+                            },
                         ],
                         datasourcepromise: eventPromise,
                     },
                     envelopeRecipientsListView: {
                         actionlist: [],
                         columndefs: [
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name, displayName: "ORDER", type: "number", sort: { direction: uiGridConstants.ASC } },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("displayName").name, displayName: "NAME", type: "string" },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("equityHolderCode").name, displayName: "PARTICIPANT ID", type: "string" },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("email").name, displayName: "EMAIL", type: "string" },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signerRoleDetail").chain("description").name, displayName: "ROLE", type: "string", filter: { type: "select" } },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDetail").chain("description").name, displayName: "STATUS", type: "string", filter: { type: "select" } },
-                            { field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name, displayName: "STATUS DATE", type: "date", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name,
+                                displayName: "ORDER",
+                                type: "number",
+                                sort: { direction: uiGridConstants.ASC },
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("displayName").name,
+                                displayName: "NAME",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("equityHolderCode").name,
+                                displayName: "PARTICIPANT ID",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("email").name,
+                                displayName: "EMAIL",
+                                type: "string",
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("signerRoleDetail").chain("description").name,
+                                displayName: "ROLE",
+                                type: "string",
+                                filter: { type: "select" },
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDetail").chain("description").name,
+                                displayName: "STATUS",
+                                type: "string",
+                                filter: { type: "select" },
+                                visible: true
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name,
+                                displayName: "STATUS DATE",
+                                type: "date",
+                                cellFilter: "date:'MM/dd/yyyy'",
+                                filterCellFiltered: true,
+                                cellClass: 'grid-align-center',
+                                headerCellClass: 'grid-align-center',
+                                visible: true
+                            },
                         ],
                         datasourcepromise: recPromise,
                     }
@@ -238,11 +327,7 @@
             }
         }
 
-        interface IEnvelopeDetailEventVM {
-            eventType: string;
-            message: string;
-            performedBy: string;
-            timeStamp: string | Date;
-        }
+        angular.module("admin.documentManagement")
+            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetail);
     })();
 }
