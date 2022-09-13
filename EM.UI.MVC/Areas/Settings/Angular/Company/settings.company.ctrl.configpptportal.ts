@@ -42,8 +42,9 @@
         me.esppColumnsSection.open = true;
 
         me.toggleAllText = "Collapse All";
-        var availablePrecisions = [0, 1, 2, 3, 4, 5, 6];
-        me.shareQuantityPrecisions = availablePrecisions;
+        const availablePrecisions = [0, 1, 2, 3, 4, 5, 6];
+        const availableShareQuantityPrecisions = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        me.shareQuantityPrecisions = availableShareQuantityPrecisions;
         me.stockPricePrecisions = availablePrecisions;
         me.dollarAmountPrecisions = availablePrecisions;
         me.showPIU = $localStorage.userProfileLocal.showPIU;
