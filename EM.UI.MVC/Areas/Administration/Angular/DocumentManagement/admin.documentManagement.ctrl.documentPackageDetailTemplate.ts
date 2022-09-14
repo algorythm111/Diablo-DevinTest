@@ -331,26 +331,26 @@
                     },
                     transactionsListGridOptions: {
                         columnDefs: [
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('equityHolder').chain('displayName').name, displayName: 'NAME', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('equityHolder').chain('equityHolderCode').name, displayName: 'PARTICIPANT ID', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('grantNumber').name, displayName: 'GRANT NUMBER', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('awardType').name, displayName: 'GRANT TYPE', enableColumnMenu: false },
+                            { field: "transaction.equityHolder.displayName", displayName: 'NAME', enableColumnMenu: false },
+                            { field: "transaction.equityHolder.equityHolderCode", displayName: 'PARTICIPANT ID', enableColumnMenu: false },
+                            { field: "transaction.grantNumber", displayName: 'GRANT NUMBER', enableColumnMenu: false },
+                            { field: "transaction.awardType", displayName: 'GRANT TYPE', enableColumnMenu: false },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('grantDate').name, displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.grantDate", displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
                                 enableColumnMenu: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('sharesGranted').name, displayName: 'SHARES GRANTED', cellFilter: formatShareNumber,
+                                field: "transaction.sharesGranted", displayName: 'SHARES GRANTED', cellFilter: formatShareNumber,
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', enableColumnMenu: false
                             },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('transactionType').name, minWidth: 200, displayName: 'EVENT TYPE', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('exerciseStatus').name, displayName: 'EVENT STATUS', enableColumnMenu: false },
+                            { field: "transaction.transactionType", minWidth: 200, displayName: 'EVENT TYPE', enableColumnMenu: false },
+                            { field: "transaction.exerciseStatus", displayName: 'EVENT STATUS', enableColumnMenu: false },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('eventDate').name, displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.eventDate", displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"',
                                 enableColumnMenu: false, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('eventShares').name, displayName: 'EVENT SHARES', cellFilter: formatShareNumber,
+                                field: "transaction.eventShares", displayName: 'EVENT SHARES', cellFilter: formatShareNumber,
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', enableColumnMenu: false
                             },
                         ],
