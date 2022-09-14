@@ -1819,20 +1819,49 @@
 
         class ValidationResultController implements ng.IController {
             vm: {
-                validationResults: uic.types.ISimpleListPageVIewModel<documentEnvelopes.IEnvelopeValidationDto>;
+                validationResults: uiGrid.IGridOptionsOf<documentEnvelopes.IEnvelopeValidationDto>;
                 okAction: () => void;
             };
 
-            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-                validationResults: documentEnvelopes.IEnvelopeValidationDto[]) {
+            constructor(
+                $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                validationResults: documentEnvelopes.IEnvelopeValidationDto[]
+            ) {
+                const data = [...validationResults];
+                data.forEach(x => x.isCheckboxRemoved = true);
                 this.vm = {
                     validationResults: {
                         columnDefs: [
-                            { displayName: "RECIPIENT", field: nameOfChain(validationResults).prop(0).prop("displayName").name, type: "string", width: "*" },
-                            { displayName: "RECIPIENT ROLE", field: nameOfChain(validationResults).prop(0).prop("recipientRole").name, type: "string", filter: { type: "select" }, width: "*" },
-                            { displayName: "ISSUE ", field: nameOfChain(validationResults).prop(0).prop("validationMessage").name, type: "string", width: "60%" },
+                            {
+                                displayName: "RECIPIENT",
+                                field: nameOfChain(validationResults).prop(0).prop("displayName").name,
+                                type: "string",
+                                width: "*",
+                                enableColumnMenu: false,
+                                enableCellEdit: false,
+                            },
+                            {
+                                displayName: "RECIPIENT ROLE",
+                                field: nameOfChain(validationResults).prop(0).prop("recipientRole").name,
+                                type: "string",
+                                filter: { type: "select" },
+                                width: "*",
+                                enableColumnMenu: false,
+                                enableCellEdit: false,
+                            },
+                            {
+                                displayName: "ISSUE",
+                                field: nameOfChain(validationResults).prop(0).prop("validationMessage").name,
+                                type: "string",
+                                width: "60%",
+                                enableColumnMenu: false,
+                                enableCellEdit: false,
+                            },
                         ],
-                        data: validationResults.sort((vr1, vr2) =>
+                        enableRowHeaderSelection: false,
+                        enableFullRowSelection: false,
+                        enableRowSelection: false,
+                        data: data.sort((vr1, vr2) =>
                             // sort first by sign order, then by recipient index
                             vr1.signOrder < vr2.signOrder ?
                                 -1 :
