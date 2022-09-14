@@ -38,6 +38,7 @@
                 "admin.documentmanagement.documentPackages.enumDetailLookup",
                 "downloadFileSvc",
                 "quickViewFileSvc",
+                "uiAlertsService",
             ];
 
             constructor(
@@ -51,6 +52,7 @@
                 private packageEnumDetailLookup: documentPackages.IEnumDetailsProvider,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
+                private uiAlertsService: uic.UiAlertsService,
             ) {
                 this.entityLinkId = Number(this.$scope.entityLinkId);
                 this.recipientLinkType = this.$scope.recipientLinkType;
@@ -73,7 +75,7 @@
                     },
                     {
                         action: this.downloadSelected.bind(this),
-                        disabled: false,
+                        disabled: () => !this.$scope.selectedRows?.length,
                         displayName: "DOWNLOAD SELECTED",
                     },
                 ];
@@ -160,7 +162,7 @@
                         width: 120,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-spinner fa-pulse":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
+                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -172,7 +174,7 @@
                         width: 110,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-spinner fa-pulse":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
+                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -288,6 +290,9 @@
 
             private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
                 switch (dto.recipientLinkType) {
+                    case null:
+                    case void 0:
+                        return "None";
                     case recipients.RecipientLinkType.StockOption:
                     case recipients.RecipientLinkType.RsAward:
                         return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
@@ -350,6 +355,7 @@
                         const contentType = d.headers["content-type"];
                         this.downloadFileSvc.downloadFile(d.data, fileName, contentType);
                     })
+                    .catch(x => this.uiAlertsService.danger("Error retrieving document."));
             }
 
             private viewDocument(row: IEnvelopeDocumentLibraryDtoVm) {
@@ -360,6 +366,7 @@
                         const contentType = d.headers["content-type"];
                         this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
                     })
+                    .catch(x => this.uiAlertsService.danger("Error retrieving document."))
                     .finally(() => this.isViewing = row.isViewing = false);
             }
 

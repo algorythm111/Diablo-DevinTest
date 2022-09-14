@@ -577,7 +577,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\WaterfallAnalysis\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailSummary.ts" />

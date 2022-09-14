@@ -9,7 +9,9 @@
         documentIndex: number,
         contentLength: number,
         contentType?: string,
-        id?: number
+        id?: number,
+        isDownloading?: boolean,
+        isViewing?: boolean,
     }
 
     interface IAddSignerResult {

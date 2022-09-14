@@ -33,6 +33,8 @@
                 loading: boolean;
             }
 
+            private isViewing: boolean;
+
             // Injection notation needed for proper minification
             public static $inject: string[] = [
                 "$stateParams",
@@ -43,6 +45,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "$scope",
+                "uiAlertsService",
             ];
 
             constructor(
@@ -51,9 +54,10 @@
                 documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
-                downloadFileSvc: util.interfaces.IDownloadService,
+                private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
-                $scope: ng.IScope
+                $scope: ng.IScope,
+                private uiAlertsService: uic.UiAlertsService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
@@ -156,15 +160,24 @@
                     });
 
                 let docDownloadAction: uic.types.ICallbackAction = {
-                    action: () => documentEnvelopeService.getDocumentsContent(this.vm.documentsListView.selectedrows.map(r => r.docId))
-                        .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
-                    disabled: true,
+                    action: () => {
+                        const ids = this.vm.documentsListView.selectedrows.map(r => {
+                            r.isDownloading = true;
+                            return r.docId;
+                        });
+                        documentEnvelopeService.getDocumentsContent(ids)
+                            .then(d => {
+                                const fileName = d.headers["content-disposition"].split("=").splice(-1)[0];
+                                const contentType = d.headers["content-type"];
+                                downloadFileSvc.downloadFile(d.data, fileName, contentType);
+                            })
+                            .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                            .finally(() => this.vm.documentsListView.selectedrows.forEach(x => x.isDownloading = false));
+                    },
+                    disabled: () => !this.vm.documentsListView.selectedrows?.length
+                        || this.vm.documentsListView.selectedrows.some(x => x.isDownloading),
                     displayName: "DOWNLOAD SELECTED"
                 }
-
-                $scope.$watch(() => this.vm.documentsListView.selectedrows, n => {
-                    docDownloadAction.disabled = n.length === 0;
-                });
 
                 this.vm = {
                     envelopeDetails: null,
@@ -201,10 +214,10 @@
                             {
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
                                 displayName: "ACTIONS",
-                                width: 162,
-                                cellTemplate: "<div class='text-center actions-column'>" +
-                                    "<i class='fa fa-download fa-2x' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
-                                    "<i class='fa fa-eye fa-2x' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
+                                width: 90,
+                                cellTemplate: "<div class='ui-grid-cell-contents actions-column'>" +
+                                    "<i class='fa fa-download fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
+                                    "<i class='fa fa-eye fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
                                 filteringDisabled: true,
                                 visible: true
@@ -212,12 +225,32 @@
                         ],
                         datasourcepromise: docPromise,
                         appscopeprovider: {
-                            download: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
-                            quickView: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => {
-                                const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                                const contentType = d.headers["content-type"];
-                                this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
-                            }),
+                            download: e => {
+                                if (!e.isDownloading) {
+                                    e.isDownloading = true;
+                                    documentEnvelopeService.getDocumentsContent([e.docId])
+                                        .then(d => {
+                                            const fileName = d.headers["content-disposition"].split("=").splice(-1)[0];
+                                            const contentType = d.headers["content-type"];
+                                            this.downloadFileSvc.downloadFile(d.data, fileName, contentType);
+                                        })
+                                        .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                                        .finally(() => e.isDownloading = false);
+                                }
+                            },
+                            quickView: e => {
+                                if (!this.isViewing) {
+                                    this.isViewing = e.isViewing = true;
+                                    documentEnvelopeService.getDocumentsContent([e.docId])
+                                        .then(d => {
+                                            const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                            const contentType = d.headers["content-type"];
+                                            this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
+                                        })
+                                        .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                                        .finally(() => this.isViewing = e.isViewing = false);
+                                }
+                            },
                         }
                     },
                     envelopeEventsListView: {

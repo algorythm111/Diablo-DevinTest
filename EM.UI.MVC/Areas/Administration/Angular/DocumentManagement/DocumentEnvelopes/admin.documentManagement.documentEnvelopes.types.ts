@@ -174,6 +174,8 @@
         name: string;
         documentCode: string;
         category: string;
+        isViewing: boolean;
+        isDownloading: boolean;
     }
 
     export interface IEnvelopeRecipientDto {

@@ -12,7 +12,6 @@
                 {
                     url: '/DocumentLibrary',
                     templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentLibrary.html',
-                    controller: 'adminDocumentLibraryController as ctrl',
                     onEnter: function () {
                         currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY');
                     }
