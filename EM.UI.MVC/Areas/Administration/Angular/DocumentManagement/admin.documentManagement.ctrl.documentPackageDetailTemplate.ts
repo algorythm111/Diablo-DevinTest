@@ -77,6 +77,7 @@
             public acceptFileTypes: string;
 
             private savedPackageJson: string;
+            private isViewing: boolean;
 
             // Injection notation needed for proper minification
             public static $inject: string[] = [
@@ -509,6 +510,13 @@
             public get isLinkTypeRequired() {
                 return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            public get isAddLinksButtonDisabled() {
+                return this.isExistingStandAlonePackage
+                    || !this.vm.attachmentType
+                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.None
+                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers;
             }
 
             private get isExistingStandAlonePackage() {
@@ -1774,8 +1782,13 @@
 
             private download(doc: IDocument) {
                 if (doc.id) {
-                    this.documentEnvelopeService.getDocumentsContent([doc.id])
-                        .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]));
+                    if (!doc.isDownloading) {
+                        doc.isDownloading = true;
+                        this.documentEnvelopeService.getDocumentsContent([doc.id])
+                            .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]))
+                            .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                            .finally(() => doc.isDownloading = false);
+                    }
                 } else {
                     this.downloadFileSvc.downloadFile(doc.fileData, doc.fileName, doc.contentType);
                 }
@@ -1783,12 +1796,17 @@
 
             private quickView(doc: IDocument) {
                 if (doc.id) {
-                    this.documentEnvelopeService.getDocumentsContent([doc.id])
-                        .then(d => {
-                            const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                            const contentType = d.headers["content-type"];
-                            this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
-                        });
+                    if (!this.isViewing) {
+                        this.isViewing = doc.isViewing = true;
+                        this.documentEnvelopeService.getDocumentsContent([doc.id])
+                            .then(d => {
+                                const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                const contentType = d.headers["content-type"];
+                                this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
+                            })
+                            .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                            .finally(() => this.isViewing = doc.isViewing = false);
+                    }
                 } else {
                     this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
                 }

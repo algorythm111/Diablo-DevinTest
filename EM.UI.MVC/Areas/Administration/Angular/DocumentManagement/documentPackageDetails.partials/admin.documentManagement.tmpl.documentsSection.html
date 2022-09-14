@@ -76,13 +76,19 @@
                                 </div>
                             </div>
                             <div class="col-sm-1">
-                                <div class="top-buffer20 left-buffer-lg">
-                                    <span class="fa fa-download fa-2x" aria-hidden="true" ng-click="ctrl.actions.download(document)"></span>
+                                <div class="top-buffer25 left-buffer-lg">
+                                    <span class="fa fa-download fa-2x"
+                                          ng-class="{'fa-circle-o-notch fa-spin':document.isDownloading}"
+                                          aria-hidden="true"
+                                          ng-click="ctrl.actions.download(document)"></span>
                                 </div>
                             </div>
                             <div class="col-sm-1">
-                                <div class="top-buffer20 right-buffer">
-                                    <span class="fa fa-eye fa-2x" aria-hidden="true" ng-click="ctrl.actions.quickView(document)"></span>
+                                <div class="top-buffer25 right-buffer">
+                                    <span class="fa fa-eye fa-2x"
+                                          ng-class="{'fa-circle-o-notch fa-spin':document.isViewing}"
+                                          aria-hidden="true"
+                                          ng-click="ctrl.actions.quickView(document)"></span>
                                 </div>
                             </div>
                         </div>
