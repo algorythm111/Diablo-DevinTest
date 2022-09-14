@@ -5,11 +5,10 @@
         </button>
         <h3 class="modal-title">Validations</h3>
     </div>
-    <div class="modal-body" ng-if="!modalCtrl.vm.validationResults.data.length">
-        <label>Envelope has not yet been released.</label>
-    </div>
-    <div class="modal-body" ng-if="modalCtrl.vm.validationResults.data.length">
-        <simple-list-page options="modalCtrl.vm.validationResults"
+    <div class="modal-body">
+        <p ng-if="!modalCtrl.vm.validationResults.data.length">Envelope has not yet been released.</p>
+        <simple-list-page ng-if="modalCtrl.vm.validationResults.data.length"
+                          options="modalCtrl.vm.validationResults"
                           noRowClick="'true'"
                           enablecheckboxremoved="true"></simple-list-page>
     </div>
