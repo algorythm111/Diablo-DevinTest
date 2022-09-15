@@ -1,18 +1,5 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module('admin.documentManagement').controller('adminDocMgmtAddSignersController', [
-            "docMgmtSvc",
-            "$uibModalInstance",
-            "settings.company.contacts.contactListControllerService",
-            "settings.company.contacts.contactDetailControllerService",
-            "settings.company.contacts.contactService",
-            "$q",
-            "uiAlertsService",
-            "validationService",
-            "packageType",
-            (docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType) =>
-                new DocumentManagementAddSignersController(docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType)]);
-
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
@@ -36,10 +23,20 @@
                 addDistributionGroup: () => void,
                 onDistributionGroupSelect: (distributionGroup: settings.utilities.lookups.services.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
-            };           
+            };
+
+            public static readonly $inject = [
+                "$uibModalInstance",
+                "settings.company.contacts.contactListControllerService",
+                "settings.company.contacts.contactDetailControllerService",
+                "settings.company.contacts.contactService",
+                "$q",
+                "uiAlertsService",
+                "validationService",
+                "packageType",
+            ];
 
             constructor(
-                private docMgmtSvc: IDocumentManagementService,
                 private $uibModalInstance: any,
                 private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
                 private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
@@ -47,8 +44,8 @@
                 private $q: ng.IQService,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
-                private packageType: string) {
-
+                public packageType: string // 'packageType' is used in the template
+            ) {
                 this.actions = {
                     dataPager: this.dataPager.bind(this),
                     addSelectedCompanyContacts: this.addSelectedCompanyContacts.bind(this),
@@ -96,7 +93,7 @@
                     .then(detailVm => {
                         this.detailsVm = detailVm;
                     });
-              
+
             }
 
             private onSignerSourceSelectionChange(value) {
@@ -197,5 +194,7 @@
             }
         }
 
+        angular.module('admin.documentManagement')
+            .controller('adminDocMgmtAddSignersController', DocumentManagementAddSignersController);
     })();
 }
