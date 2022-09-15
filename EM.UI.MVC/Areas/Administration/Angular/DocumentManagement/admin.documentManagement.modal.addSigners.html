@@ -19,19 +19,19 @@
         <div class="form form-group documentManagement-left-margin-padding">
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="ctrl.vm.addSignerSource" value="EquityHolder" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
-                <label class="control-label" for="notificationsEnabled">Participant</label>
+                <label class="control-label" for="particpantSignerSelection">Participant</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="CompanyContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
-                <label class="control-label" for="notificationsDisabled">Company Contact</label>
+                <label class="control-label" for="companyContactSignerSelection">Company Contact</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad" ng-if="ctrl.packageType === 'Signature'">
                 <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="DistributionGroup" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
-                <label class="control-label" for="notificationsDisabled">Distribution Group</label>
+                <label class="control-label" for="distributionGroupSelection">Distribution Group</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="ctrl.vm.addSignerSource" value="NewContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
-                <label class="control-label" for="notificationsDisabled">New Contact</label>
+                <label class="control-label" for="newContactSelection">New Contact</label>
             </div>
         </div>
         <hr />
@@ -55,40 +55,40 @@
         </list-page>
     </div>
     <div ng-show="ctrl.vm.addSignerSource === 'DistributionGroup' && ctrl.packageType === 'Signature'">
-            <div class="card-heading">
-                Distribution Group
-                <div class="col-sm-2 pull-right text-right">
-                    <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()">
-                        ADD SELECTED
-                    </button>
-                </div>
+        <div class="card-heading">
+            Distribution Group
+            <div class="col-sm-2 pull-right text-right">
+                <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()">
+                    ADD SELECTED
+                </button>
             </div>
-            <div class="card-body">
-                Upon release, one envelope will be created for each member of the distribution group. Additional signer(s) will receive each envelope.
-                <br /><br /><br />
-                <treasure-overlay-spinner active="ctrl.vm.loading">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>Name</th>
-                                <th>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr ng-repeat="distributionGroup in ctrl.vm.distributionGroups">
-                                <td> <input type="radio" name="groupName" ng-model="ctrl.vm.selectedDistributionGroup" ng-value="distributionGroup" ng-change="ctrl.actions.onDistributionGroupSelect(distributionGroup)" /></td>
-                                <td>{{distributionGroup.value}}</td>
-                                <td>{{distributionGroup.description}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </treasure-overlay-spinner>
-            </div>
+        </div>
+        <div class="card-body">
+            Upon release, one envelope will be created for each member of the distribution group. Additional signer(s) will receive each envelope.
+            <br /><br /><br />
+            <treasure-overlay-spinner active="ctrl.vm.loading">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Name</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="distributionGroup in ctrl.vm.distributionGroups">
+                            <td> <input type="radio" name="groupName" ng-model="ctrl.vm.selectedDistributionGroup" ng-value="distributionGroup" ng-change="ctrl.actions.onDistributionGroupSelect(distributionGroup)" /></td>
+                            <td>{{distributionGroup.value}}</td>
+                            <td>{{distributionGroup.description}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </treasure-overlay-spinner>
+        </div>
     </div>
     <div ng-show="ctrl.vm.addSignerSource === 'NewContact'">
         <div class="card-heading">
-                    Create New Contact
+            Create New Contact
             <div class="col-sm-2 pull-right text-right">
                 <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
             </div>
@@ -104,6 +104,7 @@
                                                               force-active="{value: true}"
                                                               contact="ctrl.detailsVm.contact"
                                                               contact-form-callback="ctrl.actions.contactFormFn"
-                                                              saving="ctrl.vm.contactSaving"></settings-company-contacts-directives-contact-details>
+                                                              saving="ctrl.vm.contactSaving">
+        </settings-company-contacts-directives-contact-details>
     </div>
-    </div>
+</div>
