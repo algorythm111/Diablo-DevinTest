@@ -15,7 +15,7 @@ namespace admin.documentManagement {
         class DocumentManagementAddSecurityController implements ng.IController {
             vm: {
                 selectedRows: any,
-                gridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                gridOptions: uiGrid.IGridOptionsOf<any>,
                 spinner: boolean
             };
             actions: {

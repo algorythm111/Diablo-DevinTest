@@ -67,6 +67,7 @@
         displayName: string;
         recipientRole: recipients.SignerRole;
         validationMessage: string;
+        isCheckboxRemoved?: boolean;
     }
 
     export interface IDocumentEnvelopeService {
