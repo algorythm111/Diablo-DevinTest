@@ -10,8 +10,6 @@
         contentLength: number,
         contentType?: string,
         id?: number,
-        isDownloading?: boolean,
-        isViewing?: boolean,
     }
 
     interface IAddSignerResult {

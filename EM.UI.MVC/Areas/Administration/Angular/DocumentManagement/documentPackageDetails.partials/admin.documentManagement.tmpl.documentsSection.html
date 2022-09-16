@@ -78,7 +78,7 @@
                             <div class="col-sm-1">
                                 <div class="top-buffer25 left-buffer-lg">
                                     <span class="fa fa-download fa-2x"
-                                          ng-class="{'fa-circle-o-notch fa-spin':document.isDownloading}"
+                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isDownloading(document)}"
                                           aria-hidden="true"
                                           ng-click="ctrl.actions.download(document)"></span>
                                 </div>
@@ -86,7 +86,7 @@
                             <div class="col-sm-1">
                                 <div class="top-buffer25 right-buffer">
                                     <span class="fa fa-eye fa-2x"
-                                          ng-class="{'fa-circle-o-notch fa-spin':document.isViewing}"
+                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isViewing(document)}"
                                           aria-hidden="true"
                                           ng-click="ctrl.actions.quickView(document)"></span>
                                 </div>

@@ -77,7 +77,8 @@
             public acceptFileTypes: string;
 
             private savedPackageJson: string;
-            private isViewing: boolean;
+            private viewingIds: number[] = [];
+            private downloadingIds: number[] = [];
 
             // Injection notation needed for proper minification
             public static $inject: string[] = [
@@ -1780,14 +1781,22 @@
                 }
             }
 
+            public isDownloading(doc: IDocument) {
+                return this.downloadingIds.indexOf(doc.id) > -1;
+            }
+
+            public isViewing(doc: IDocument) {
+                return this.viewingIds.indexOf(doc.id) > -1;
+            }
+
             private download(doc: IDocument) {
                 if (doc.id) {
-                    if (!doc.isDownloading) {
-                        doc.isDownloading = true;
+                    if (!this.isDownloading(doc)) {
+                        this.downloadingIds.push(doc.id);
                         this.documentEnvelopeService.getDocumentsContent([doc.id])
                             .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]))
                             .catch(x => this.uiAlertsService.danger("Error retrieving document."))
-                            .finally(() => doc.isDownloading = false);
+                            .finally(() => this.removeItemFromArray(this.downloadingIds, doc.id));
                     }
                 } else {
                     this.downloadFileSvc.downloadFile(doc.fileData, doc.fileName, doc.contentType);
@@ -1796,8 +1805,8 @@
 
             private quickView(doc: IDocument) {
                 if (doc.id) {
-                    if (!this.isViewing) {
-                        this.isViewing = doc.isViewing = true;
+                    if (!this.viewingIds.length) {
+                        this.viewingIds.push(doc.id);
                         this.documentEnvelopeService.getDocumentsContent([doc.id])
                             .then(d => {
                                 const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
@@ -1805,10 +1814,17 @@
                                 this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
                             })
                             .catch(x => this.uiAlertsService.danger("Error retrieving document."))
-                            .finally(() => this.isViewing = doc.isViewing = false);
+                            .finally(() => this.removeItemFromArray(this.viewingIds, doc.id));
                     }
                 } else {
                     this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
+                }
+            }
+
+            private removeItemFromArray(array: number[], item: number) {
+                const index = array.indexOf(item, 0);
+                if (index > -1) {
+                    array.splice(index, 1);
                 }
             }
 
