@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-12 notification-template-body-container">
                         <div class="form form-group" ng-if="ctrl.template.body && !ctrl.template.isEditable">
                             <label class="control-label" for="notificationTemplateText">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
@@ -101,7 +101,7 @@
             </ng-form>
 
             <!-- RIGHT: TAGS -->
-            <div class="col-lg-2" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
+            <div class="col-lg-2 visible-lg" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
                 <h4 class="noselect" ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
                 <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
                     <label class="control-label collapse-toggle text-uppercase collapsed"
