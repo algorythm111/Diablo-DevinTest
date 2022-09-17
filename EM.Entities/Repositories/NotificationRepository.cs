@@ -1257,7 +1257,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<(List<NotificationStatus> data, int total, int filtered)> GetNotificationStatusForCompanyParticipants(
+        public async Task<(List<NotificationStatus> data, int count)> GetNotificationStatusForCompanyParticipants(
             int companyId,
             int page,
             int pageSize,
@@ -1334,10 +1334,9 @@ namespace EM.Entities.Repositories
                 .Take(pageSize);
 
             var data = await query.ToListAsync(cancellationToken);
-            var total = await baseQuery.CountAsync(cancellationToken);
-            var filtered = await filterQuery.CountAsync(cancellationToken);
+            var count = await filterQuery.CountAsync(cancellationToken);
 
-            return (data, total, filtered);
+            return (data, count);
         }
 
         [Transaction]

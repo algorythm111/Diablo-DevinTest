@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
         IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
         decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
-        Task<(List<NotificationStatus> data, int total, int filtered)> GetNotificationStatusForCompanyParticipants(int companyId, int page, int pageSize, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken);
+        Task<(List<NotificationStatus> data, int count)> GetNotificationStatusForCompanyParticipants(int companyId, int page, int pageSize, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken);
         ISaveResult RetryNotifications(params decimal[] queueids);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 

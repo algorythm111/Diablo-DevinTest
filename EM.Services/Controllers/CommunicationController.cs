@@ -809,10 +809,14 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
 
-            var (data, total, filtered) = await _notificationRepository
+            if (page < 1) page = 1;
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var (data, count) = await _notificationRepository
                 .GetNotificationStatusForCompanyParticipants(SessionVars.CompanyID, page, pageSize, deserializedFilters, sortDto, cancellationToken);
             var dto = Mapper.Map<List<NotificationStatusDTO>>(data);
-            var response = Request.CreateResponseMessage(dto, filtered);
+            var response = Request.CreateResponseMessage(dto, count);
             return response;
         }
 

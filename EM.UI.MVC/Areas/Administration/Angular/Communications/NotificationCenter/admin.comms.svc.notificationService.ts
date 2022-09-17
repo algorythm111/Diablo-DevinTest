@@ -96,7 +96,7 @@
         return getPromise;
     }
 
-    public getNotificationLog(pageSize: number, pageNum: number, filters: any, sort: uic.types.ISort) {
+    public getNotificationLog(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
         var getPromise = this.notificationGatewayService.getNotificationLog(pageSize, pageNum, filters, sort);
         return getPromise;
     }
