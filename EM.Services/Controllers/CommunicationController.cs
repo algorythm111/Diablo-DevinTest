@@ -26,6 +26,8 @@ using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Interfaces.Services;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {
@@ -800,11 +802,17 @@ namespace EM.Services.Controllers
         [Route("notificationcenter/notificationStatus")]
         [ResponseType(typeof(MetaData<List<NotificationStatusDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetNotificationStatus()
+        public async Task<HttpResponseMessage> GetNotificationStatus(int page, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
         {
-            List<NotificationStatus> notificationStatuses = _notificationRepository.GetNotificationStatusForCompanyParticipants(SessionVars.CompanyID);
-            var dto = Mapper.Map<List<NotificationStatusDTO>>(notificationStatuses);
-            var response = Request.CreateResponseMessage(dto);
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+
+            var (data, total, filtered) = await _notificationRepository
+                .GetNotificationStatusForCompanyParticipants(SessionVars.CompanyID, page, pageSize, deserializedFilters, sortDto, cancellationToken);
+            var dto = Mapper.Map<List<NotificationStatusDTO>>(data);
+            var response = Request.CreateResponseMessage(dto, filtered);
             return response;
         }
 

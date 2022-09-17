@@ -18,6 +18,10 @@
         sortColumn: string;
     }
 
+    export interface IFilters {
+        [key: string]: Array<any>;
+    }
+
     export interface IListPageViewModel<T> extends IListPageDataViewModel<T, T> {
 
     }
