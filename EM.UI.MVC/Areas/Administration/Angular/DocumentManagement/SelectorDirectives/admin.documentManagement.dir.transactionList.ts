@@ -40,7 +40,7 @@
                             {
                                 displayName: "Add Selected",
                                 action: () => $scope.onAddSelected(),
-                                disabled: false
+                                disabled: () => !$scope.selectedRows?.length
                             }
                         ],
                         columndefs: [
