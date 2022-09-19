@@ -453,7 +453,7 @@ var rsTransactionInfo = tables["GET_RS_TRANSACTION_INFO"].Rows.Cast<DataRow>().W
                 <td>Taxes</td>
                 <td>@(ReportHelper.GetDisplay(rsSettlement, "cashPaymentAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                 <td>@(GetField<string>(rsSettlement, "cashPaymentType"))</td>
-                <td>@(ReportHelper.GetDisplay(rsSettlement, "sharePaymentAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(GetField<string>(rsSettlement, "sharePaymentAmt"))</td>
                 <td>@(GetField<string>(rsSettlement, "sharePaymentType"))</td>
                 <td>@(ReportHelper.GetDisplay(rsSettlement, "sharePaymentFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                 <td>@(ReportHelper.GetDisplay(rsSettlement, "valueOfShares", ReportHelper.DisplayType.Currency, currencySymbol))</td>
