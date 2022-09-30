@@ -1,33 +1,5 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailTemplateController", [
-            "$scope",
-            "$state",
-            "docMgmtSvc",
-            "$confirm",
-            "uiAlertsService",
-            "validationService",
-            "$filter",
-            "$uibModal",
-            "admin.documentmanagement.contactinfo.enumDetailLookup",
-            "$window",
-            "$localStorage",
-            "admin.documentmanagement.documentPackages.enumDetailLookup",
-            "setActions",
-            "package",
-            "$q",
-            "admin.documentManagement.documentPackages.documentPackageService",
-            "uiGridConstants",
-            "$stateParams",
-            "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-            "downloadFileSvc",
-            "quickViewFileSvc",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions,
-                existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage,
-                    docpackagesEnumDetailProvider, setActions, existingPackage, $q, documentPackageService, uiGridConstants, $stateParams, documentEnvelopeService, downloadFileSvc, quickViewFileSvc)
-        ]);
-
         class DocumentPackageDetailTemplateController implements ng.IController {
             existingPlaceholderSigner: recipients.ISigner = null;
             participantSignerFirstName = "PARTICIPANT SIGNER";
@@ -53,13 +25,13 @@
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
-                participantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                grantListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                planListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                grantPackageCodeGridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                securityListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                transactionsListGridOptions: uic.types.ISimpleListPageVIewModel<recipients.ILink>,
-                securityIssueListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                participantListGridOptions: uiGrid.IGridOptionsOf<any>,
+                grantListGridOptions: uiGrid.IGridOptionsOf<any>,
+                planListGridOptions: uiGrid.IGridOptionsOf<any>,
+                grantPackageCodeGridOptions: uiGrid.IGridOptionsOf<any>,
+                securityListGridOptions: uiGrid.IGridOptionsOf<any>,
+                transactionsListGridOptions: uiGrid.IGridOptionsOf<recipients.ILink>,
+                securityIssueListGridOptions: uiGrid.IGridOptionsOf<any>,
                 linkDescriptionMessage: string,
 
                 selectedRows: recipients.ILink[],
@@ -102,9 +74,39 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
-            private savedPackageJson: string;
+            public acceptFileTypes: string;
 
-            constructor(private $scope: IScope,
+            private savedPackageJson: string;
+            private viewingIds: number[] = [];
+            private downloadingIds: number[] = [];
+
+            // Injection notation needed for proper minification
+            public static $inject: string[] = [
+                "$scope",
+                "$state",
+                "docMgmtSvc",
+                "$confirm",
+                "uiAlertsService",
+                "validationService",
+                "$filter",
+                "$uibModal",
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
+                "$window",
+                "$localStorage",
+                "admin.documentmanagement.documentPackages.enumDetailLookup",
+                "setActions",
+                "package",
+                "$q",
+                "admin.documentManagement.documentPackages.documentPackageService",
+                "uiGridConstants",
+                "$stateParams",
+                "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
+                "downloadFileSvc",
+                "quickViewFileSvc",
+            ];
+
+            constructor(
+                private $scope: IScope,
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
                 private $confirm: IConfirmFactory,
@@ -125,8 +127,8 @@
                 private $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
-                private quickViewFileSvc: util.interfaces.IQuickViewService) {
-
+                private quickViewFileSvc: util.interfaces.IQuickViewService
+            ) {
                 let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 uiAlertsService.clearAlerts();
 
@@ -174,8 +176,8 @@
 
                 this.vm = {
                     linkDescriptionMessage: "Document(s) will visible to all participant portal users",
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
+                    mergeTypes: ["htm", "html", "doc", "docx"],
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
@@ -330,26 +332,26 @@
                     },
                     transactionsListGridOptions: {
                         columnDefs: [
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('equityHolder').chain('displayName').name, displayName: 'NAME', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('equityHolder').chain('equityHolderCode').name, displayName: 'PARTICIPANT ID', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('grantNumber').name, displayName: 'GRANT NUMBER', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('awardType').name, displayName: 'GRANT TYPE', enableColumnMenu: false },
+                            { field: "transaction.equityHolder.displayName", displayName: 'NAME', enableColumnMenu: false },
+                            { field: "transaction.equityHolder.equityHolderCode", displayName: 'PARTICIPANT ID', enableColumnMenu: false },
+                            { field: "transaction.grantNumber", displayName: 'GRANT NUMBER', enableColumnMenu: false },
+                            { field: "transaction.awardType", displayName: 'GRANT TYPE', enableColumnMenu: false },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('grantDate').name, displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.grantDate", displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
                                 enableColumnMenu: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('sharesGranted').name, displayName: 'SHARES GRANTED', cellFilter: formatShareNumber,
+                                field: "transaction.sharesGranted", displayName: 'SHARES GRANTED', cellFilter: formatShareNumber,
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', enableColumnMenu: false
                             },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('transactionType').name, minWidth: 200, displayName: 'EVENT TYPE', enableColumnMenu: false },
-                            { field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('exerciseStatus').name, displayName: 'EVENT STATUS', enableColumnMenu: false },
+                            { field: "transaction.transactionType", minWidth: 200, displayName: 'EVENT TYPE', enableColumnMenu: false },
+                            { field: "transaction.exerciseStatus", displayName: 'EVENT STATUS', enableColumnMenu: false },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('eventDate').name, displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.eventDate", displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"',
                                 enableColumnMenu: false, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
-                                field: nameOfChain(this.vm).prop('transactionsListGridOptions').prop('data').prop(0).prop('transaction').chain('eventShares').name, displayName: 'EVENT SHARES', cellFilter: formatShareNumber,
+                                field: "transaction.eventShares", displayName: 'EVENT SHARES', cellFilter: formatShareNumber,
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', enableColumnMenu: false
                             },
                         ],
@@ -422,6 +424,8 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
+                this.acceptFileTypes = this.vm.acceptedTypes.map(x => `.${x}`).join();
+
                 this.$scope.$on('docsUploaded', (event, files: FileList) => {
                     this.uiAlertsService.clearAlerts();
                     var documentsAggregateSize = 0;
@@ -431,10 +435,10 @@
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
-                        let extension = files[i].name.split('.').pop();
-                        if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
+                        let extension = /(?:\.([^.]+))?$/.exec(files[i].name)[1];
+                        if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
                             let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
-                            if (this.vm.mergeTypes.indexOf(extension) < 0) {
+                            if (this.vm.mergeTypes.indexOf(extension.toLowerCase()) < 0) {
                                 newFile.useMergeTags = false;
                             }
                             documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
@@ -507,6 +511,13 @@
             public get isLinkTypeRequired() {
                 return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            public get isAddLinksButtonDisabled() {
+                return this.isExistingStandAlonePackage
+                    || !this.vm.attachmentType
+                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.None
+                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers;
             }
 
             private get isExistingStandAlonePackage() {
@@ -1770,10 +1781,23 @@
                 }
             }
 
+            public isDownloading(doc: IDocument) {
+                return this.downloadingIds.indexOf(doc.id) > -1;
+            }
+
+            public isViewing(doc: IDocument) {
+                return this.viewingIds.indexOf(doc.id) > -1;
+            }
+
             private download(doc: IDocument) {
                 if (doc.id) {
-                    this.documentEnvelopeService.getDocumentsContent([doc.id])
-                        .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]));
+                    if (!this.isDownloading(doc)) {
+                        this.downloadingIds.push(doc.id);
+                        this.documentEnvelopeService.getDocumentsContent([doc.id])
+                            .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]))
+                            .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                            .finally(() => this.removeItemFromArray(this.downloadingIds, doc.id));
+                    }
                 } else {
                     this.downloadFileSvc.downloadFile(doc.fileData, doc.fileName, doc.contentType);
                 }
@@ -1781,13 +1805,26 @@
 
             private quickView(doc: IDocument) {
                 if (doc.id) {
-                    this.documentEnvelopeService.getDocumentsContent([doc.id])
-                        .then(d => {
-                            let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                            this.quickViewFileSvc.quickViewFile(d.data, fileName);
-                        });
+                    if (!this.viewingIds.length) {
+                        this.viewingIds.push(doc.id);
+                        this.documentEnvelopeService.getDocumentsContent([doc.id])
+                            .then(d => {
+                                const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                                const contentType = d.headers["content-type"];
+                                this.quickViewFileSvc.quickViewFile(d.data, fileName, false, contentType);
+                            })
+                            .catch(x => this.uiAlertsService.danger("Error retrieving document."))
+                            .finally(() => this.removeItemFromArray(this.viewingIds, doc.id));
+                    }
                 } else {
                     this.quickViewFileSvc.quickViewFile(doc.fileData, doc.fileName, true);
+                }
+            }
+
+            private removeItemFromArray(array: number[], item: number) {
+                const index = array.indexOf(item, 0);
+                if (index > -1) {
+                    array.splice(index, 1);
                 }
             }
 
@@ -1918,6 +1955,8 @@
                 return null;
             }
         }
+
+        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailTemplateController", DocumentPackageDetailTemplateController);
     })();
 }
 

@@ -39,7 +39,7 @@
 	}
 
 	export interface IQuickViewService {
-		quickViewFile: (data: any, filename: string, isFileType?: boolean) => void;
+		quickViewFile: (data: any, filename: string, isFileType?: boolean, type?: string) => void;
 	}
 
 	export interface IValidationResult {

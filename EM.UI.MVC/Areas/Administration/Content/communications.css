@@ -22,3 +22,7 @@
 .comms-optional-card {
     margin-top:5px;
 }
+
+.notification-template-body-container {
+    min-height: 466px;
+}

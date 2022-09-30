@@ -31,8 +31,8 @@
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: uic.UiAlertsService,
-            private $scope,
-            private $timeout
+            private $scope: ng.IScope,
+            private $timeout: ng.ITimeoutService,
         ) {
             this.getNotificationTemplates();
 
@@ -180,6 +180,7 @@
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
                 allow_conditional_comments: true,
                 branding: false,
+                min_height: 432,
                 init_instance_callback: editor => {
                     editor.setContent(this.template.body);
                 },

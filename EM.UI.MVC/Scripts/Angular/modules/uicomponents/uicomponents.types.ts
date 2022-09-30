@@ -45,11 +45,6 @@
         appscopeprovider: TGridData;
     }
 
-    export interface ISimpleListPageVIewModel<T> {
-        data: T[];
-        columnDefs: IListPageColumnDefinition[];
-    }
-
     export interface IListPageColumnDefinition extends uiGrid.IColumnDef {
         /** When true header filter will be hidden */
         filteringDisabled?: boolean;

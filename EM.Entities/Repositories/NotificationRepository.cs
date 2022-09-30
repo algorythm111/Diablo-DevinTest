@@ -981,19 +981,21 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                string QueuedNotificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
-                decimal QueuedNotificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == QueuedNotificationQueueStateString).FirstOrDefault().QUEUESTATEID;
-                string ReadyNotificationQueueStateString = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Ready).ToUpper();
-                decimal ReadyNotificationQueueStateId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == ReadyNotificationQueueStateString).FirstOrDefault().QUEUESTATEID;
+                var readyNotificationQueueStateId = GetNotificationQueueStateId(NotificationQueueState.Ready);
+                var queueStateIds = new[]
+                {
+                    GetNotificationQueueStateId(NotificationQueueState.Queued),
+                    GetNotificationQueueStateId(NotificationQueueState.Retry)
+                };
 
-
-                IQueryable<NOTIFICATION_QUEUE> queueItems = context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID == QueuedNotificationQueueStateId);
+                var queueItems = context.NOTIFICATION_QUEUE
+                    .Where(n => queueStateIds.Contains(n.QUEUESTATEID));
 
                 foreach (NOTIFICATION_QUEUE queueItem in queueItems)
                 {
                     if (queueItem.SENDAFTER == null || queueItem.SENDAFTER < DateTime.Now)
                     {
-                        queueItem.QUEUESTATEID = ReadyNotificationQueueStateId;
+                        queueItem.QUEUESTATEID = readyNotificationQueueStateId;
                     }
                 }
 
@@ -1290,6 +1292,36 @@ namespace EM.Entities.Repositories
                 .ThenByDescending(x => x.sendAfter);
 
             var result = query.ToList();
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult RetryNotifications(params decimal[] queueids)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var retryStateId = GetNotificationQueueStateId(NotificationQueueState.Retry);
+                var failedStateId = GetNotificationQueueStateId(NotificationQueueState.Failed);
+                using (var transaction = context.BeginTransaction())
+                {
+                    var entities = context.NOTIFICATION_QUEUE
+                        .Where(x => queueids.Contains(x.QUEUEID) && x.QUEUESTATEID == failedStateId);
+                    foreach (var entity in entities)
+                    {
+                        entity.QUEUESTATEID = retryStateId;
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        result.CreatedIds.Add(entity.QUEUEID.ToInt());
+                    }
+                    result.RecordsChanged = context.SaveChanges();
+                    transaction.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unable to retry notifications", queueids);
+                result.AddError("Unable to retry notifications");
+            }
             return result;
         }
 
@@ -1700,6 +1732,7 @@ namespace EM.Entities.Repositories
         {
             return (q, e) => new NotificationStatus()
             {
+                queueid = q.QUEUEID,
                 equityholderid = e.EQUITYHOLDERID,
                 equityholdercode = e.EQUITYHOLDERCODE,
                 firstName = e.FIRSTNAME,
@@ -1720,6 +1753,7 @@ namespace EM.Entities.Repositories
         {
             return (q, e) => new NotificationStatus()
             {
+                queueid = q.QUEUEID,
                 equityholderid = default,
                 equityholdercode = default,
                 firstName = e.FIRSTNAME,

@@ -103,6 +103,11 @@
             return getPromise;
         }
 
+        me.retryNotifications = function (ids) {
+            var promise = notificationGatewayService.retryNotifications(ids);
+            return promise;
+        }
+
         me.queueNotifications = function (typeTemplateId, equityHolderIds) {
             var postPromise = notificationGatewayService.queueNotifications(typeTemplateId, equityHolderIds);
             return postPromise;

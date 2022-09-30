@@ -2,15 +2,46 @@
 
     class NotificationStatusController {
 
-        public actionList = [];
-        public columnDefs: uiGrid.IColumnDef[];
+        public readonly actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Retry Selected",
+                action: () => this.retryNotifications(),
+                disabled: () => this.spinnerStatus.active
+                    || !this.selectedItems?.length
+                    || !this.selectedItems.every(x => x.status === 'Failed'),
+            }
+        ];
+
+        public readonly spinnerStatus = { active: false };
+        public readonly columnDefs: uiGrid.IColumnDef[];
         public datasourcePromise;
+        public selectedItems: NotificationStatus[];
 
-        public static readonly $inject = ["notificationService"];
+        public static readonly $inject = [
+            "notificationService",
+            "uiAlertsService",
+            "$state"
+        ];
 
-        constructor(private notificationService) {
+        constructor(
+            private readonly notificationService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $state: ng.ui.IStateService,
+        ) {
             this.columnDefs = this.getColumnDefs();
             this.getNotificationLog();
+        }
+
+        private retryNotifications() {
+            const ids = this.selectedItems.map(x => x.queueid);
+            this.spinnerStatus.active = true;
+            this.notificationService.retryNotifications(ids).then(r => {
+                this.uiAlertsService.clearAndSuccess("Notifications");
+                this.$state.reload();
+            }, e => {
+                this.spinnerStatus.active = false;
+                this.uiAlertsService.danger("Error updating notifications");
+            });
         }
 
         private getColumnDefs() {

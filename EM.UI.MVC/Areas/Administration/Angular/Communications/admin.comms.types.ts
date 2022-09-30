@@ -1,5 +1,22 @@
 declare namespace admin.comms {
 
+    /* EM.DTO.Communications.NotificationStatusDTO */
+    export interface NotificationStatus {
+        queueid: number;
+        equityholderid: number;
+        equityholdercode: string;
+        firstName: string;
+        lastName: string;
+        emailaddress: string;
+        isManualEmail: string;
+        templateName: string;
+        notificationType: string;
+        status: string;
+        sendAfter: Date | null;
+        queueTimeStamp: Date | null;
+        lastModifiedDate: Date | null;
+    }
+
     /** EM.BusinessLogic.Merge.MergeTagInfo */
     export interface MergeTagInfo {
         group: string;

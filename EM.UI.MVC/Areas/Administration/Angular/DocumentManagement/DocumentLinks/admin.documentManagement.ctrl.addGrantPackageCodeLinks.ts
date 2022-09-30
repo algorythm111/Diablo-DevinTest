@@ -17,7 +17,7 @@
             vm: {
                 newCodeActionList: uic.types.ICallbackAction[],
                 selectedRows: settings.utilities.lookups.services.ILookupValueDto[],
-                gridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                gridOptions: uiGrid.IGridOptionsOf<any>,
                 spinner: boolean,
                 newLookupCategoryValue: settings.utilities.lookups.services.ILookupCategoryValueDto,
                 isNewGrantPackageCode: boolean,

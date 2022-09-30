@@ -14,16 +14,18 @@
                         <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENT(S)' : 'ADD DOCUMENT'}}</span>
                     </label>
                     <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
-                    <input ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-                    <input ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+                    <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                    <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
                 </div>
             </div>
         </div>
-        <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" ng-disabled="ctrl.vm.isPackageReleased" class="list-group list-group-flush">
+        <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" class="list-group list-group-flush">
             <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
                 <div class="row">
                     <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
-                        <div class="documentManagement-myHandle"> <span class="icon icon-sm icon-grip-vertical"></span></div>
+                        <div ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'" class="documentManagement-myHandle">
+                            <span class="icon icon-sm icon-grip-vertical"></span>
+                        </div>
                     </div>
                     <div class="col-xs-10 col-sm-11 col-md-10 col-lg-11">
                         <div class="row">
@@ -33,7 +35,11 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right" name="documentDelete-{{::$index}}" id="documentDelete-{{::$index}}" ng-click="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone' && ctrl.actions.deleteDocument(document)"></span>
+                                <span class="glyphicon glyphicon-trash pull-right"
+                                      name="documentDelete-{{::$index}}"
+                                      id="documentDelete-{{::$index}}"
+                                      ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
+                                      ng-click="ctrl.actions.deleteDocument(document)"></span>
                             </div>
                         </div>
                         <div class="row" ng-if="document.contentType === 'application/pdf'">
@@ -70,13 +76,19 @@
                                 </div>
                             </div>
                             <div class="col-sm-1">
-                                <div class="top-buffer20 left-buffer-lg">
-                                    <span class="fa fa-download fa-2x" aria-hidden="true" ng-click="ctrl.actions.download(document)"></span>
+                                <div class="top-buffer25 left-buffer-lg">
+                                    <span class="fa fa-download fa-2x"
+                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isDownloading(document)}"
+                                          aria-hidden="true"
+                                          ng-click="ctrl.actions.download(document)"></span>
                                 </div>
                             </div>
                             <div class="col-sm-1">
-                                <div class="top-buffer20 right-buffer">
-                                    <span class="fa fa-eye fa-2x" aria-hidden="true" ng-click="ctrl.actions.quickView(document)"></span>
+                                <div class="top-buffer25 right-buffer">
+                                    <span class="fa fa-eye fa-2x"
+                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isViewing(document)}"
+                                          aria-hidden="true"
+                                          ng-click="ctrl.actions.quickView(document)"></span>
                                 </div>
                             </div>
                         </div>
@@ -91,8 +103,8 @@
                     <span class="icon icon-lg icon-add-file"></span>
                 </span>
             </label>
-            <input ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-            <input ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+            <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+            <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
         </div>
 
     </div>

@@ -9,7 +9,7 @@
         documentIndex: number,
         contentLength: number,
         contentType?: string,
-        id?: number
+        id?: number,
     }
 
     interface IAddSignerResult {
