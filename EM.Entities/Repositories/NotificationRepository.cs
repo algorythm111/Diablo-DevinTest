@@ -722,6 +722,12 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in _notificationDal.GetNotificationAutomationEnabled().Where(x => automatedSupport.Contains(x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE)))
             {
+                if (!_featureRepository.IsNotificationAutomationEnabled(entity.COMPANYID))
+                {
+                    _logger.LogInformation("Notification Automation is disabled for company {CompanyId}", entity.COMPANYID);
+                    continue;
+                }
+
                 if (!typeTemplatePartners.ContainsKey(entity.TYPETEMPLATEID))
                 {
                     _partnerIntegrationRepository.TryGetNotificationPartnerId(entity.TYPETEMPLATEID, out Partner tempPartner);
