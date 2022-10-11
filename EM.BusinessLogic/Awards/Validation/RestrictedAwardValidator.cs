@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x.SharesGranted).GreaterThan(0);
             RuleFor(x => x.SharesGranted).LessThanOrEqualTo(999999999999);
-            RuleFor(x => x.MarketPriceAtAward).GreaterThan(0).When(x=>x.AwardType != AwardType.PIU);
+            RuleFor(x => x.MarketPriceAtAward).GreaterThan(0).When(x => x.AwardType != AwardType.PIU);
             RuleFor(x => x.MarketPriceAtAward).LessThan(999999);
 
             RuleFor(x => x)
