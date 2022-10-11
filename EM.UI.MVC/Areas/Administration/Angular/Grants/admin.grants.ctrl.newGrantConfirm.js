@@ -75,7 +75,9 @@
                 if (isValidateOnly) {
                     vm.grantService.isValidNewGrants = true;
 
-                    if (vm.grantService.grantType === 'PIU' && newGrants.some(newGrant => newGrant.marketPriceAtAward === 0)) {
+                    if (vm.grantService.grantType === 'PIU' && newGrants.some(function(newGrant) {
+                        return newGrant.marketPriceAtAward === 0;
+                    })) {
                         alert.type = "warning";
                         alert.message = "if the market price = 0 at grant, then the expense reports could be incorrect, so a FVO setting should be used. ";
                         uiAlertsService.addNewAlert(alert);
