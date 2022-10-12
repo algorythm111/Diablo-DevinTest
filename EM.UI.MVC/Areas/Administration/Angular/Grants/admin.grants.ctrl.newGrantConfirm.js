@@ -79,7 +79,7 @@
                         return newGrant.marketPriceAtAward === 0;
                     })) {
                         alert.type = "warning";
-                        alert.message = "if the market price = 0 at grant, then the expense reports could be incorrect, so a FVO setting should be used. ";
+                        alert.message = "If the market price = 0 at grant, then the expense reports could be incorrect. A FVO setting should be used.";
                         uiAlertsService.addNewAlert(alert);
                     }
                 }
