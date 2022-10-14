@@ -1,48 +1,52 @@
 ﻿.btn {
-  font-size: 12px; }
+  font-size: 12px;
+}
 
 .btn-big {
-  height: 35px; }
+  height: 35px;
+}
 
 .form-control[disabled].btn-primary {
-  background-color: #FF7934; }
+  background-color: #278838;
+}
 
 .btn-primary-inverse {
-  color: #FF7934;
+  color: #278838;
   background-color: #fff;
-  border-color: #ff6017; }
-  .btn-primary-inverse:focus, .btn-primary-inverse.focus {
-    color: #FF7934;
-    background-color: #fff;
-    border-color: #ff6017; }
-  .btn-primary-inverse:hover {
-    color: #fff;
-    background-color: #ff7934;
-    border-color: #d84400; }
-  .btn-primary-inverse:active, .btn-primary-inverse.active,
-  .open > .btn-primary-inverse.dropdown-toggle {
-    color: #FF7934;
-    background-color: #e6e6e6;
-    border-color: #d84400; }
-    .btn-primary-inverse:active:hover, .btn-primary-inverse:active:focus, .btn-primary-inverse:active.focus, .btn-primary-inverse.active:hover, .btn-primary-inverse.active:focus, .btn-primary-inverse.active.focus,
-    .open > .btn-primary-inverse.dropdown-toggle:hover,
-    .open > .btn-primary-inverse.dropdown-toggle:focus,
-    .open > .btn-primary-inverse.dropdown-toggle.focus {
-      color: #FF7934;
-      background-color: #fff;
-      border-color: #ff6017; }
-  .btn-primary-inverse:active, .btn-primary-inverse.active,
-  .open > .btn-primary-inverse.dropdown-toggle {
-    background-image: none; }
-  .btn-primary-inverse.disabled:hover, .btn-primary-inverse.disabled:focus, .btn-primary-inverse.disabled.focus, .btn-primary-inverse[disabled]:hover, .btn-primary-inverse[disabled]:focus, .btn-primary-inverse[disabled].focus,
-  fieldset[disabled] .btn-primary-inverse:hover,
-  fieldset[disabled] .btn-primary-inverse:focus,
-  fieldset[disabled] .btn-primary-inverse.focus {
-    background-color: #fff;
-    border-color: #ff6017; }
-  .btn-primary-inverse .badge {
-    color: #fff;
-    background-color: #FF7934; }
+  border-color: #217430;
+}
+.btn-primary-inverse:focus, .btn-primary-inverse.focus {
+  color: #278838;
+  background-color: #fff;
+  border-color: #217430;
+}
+.btn-primary-inverse:hover {
+  color: #fff;
+  background-color: #278838;
+  border-color: #14451c;
+}
+.btn-primary-inverse:active, .btn-primary-inverse.active, .open > .btn-primary-inverse.dropdown-toggle {
+  color: #278838;
+  background-color: #e6e6e6;
+  border-color: #14451c;
+}
+.btn-primary-inverse:active:hover, .btn-primary-inverse:active:focus, .btn-primary-inverse:active.focus, .btn-primary-inverse.active:hover, .btn-primary-inverse.active:focus, .btn-primary-inverse.active.focus, .open > .btn-primary-inverse.dropdown-toggle:hover, .open > .btn-primary-inverse.dropdown-toggle:focus, .open > .btn-primary-inverse.dropdown-toggle.focus {
+  color: #278838;
+  background-color: #fff;
+  border-color: #217430;
+}
+.btn-primary-inverse:active, .btn-primary-inverse.active, .open > .btn-primary-inverse.dropdown-toggle {
+  background-image: none;
+}
+.btn-primary-inverse.disabled:hover, .btn-primary-inverse.disabled:focus, .btn-primary-inverse.disabled.focus, .btn-primary-inverse[disabled]:hover, .btn-primary-inverse[disabled]:focus, .btn-primary-inverse[disabled].focus, fieldset[disabled] .btn-primary-inverse:hover, fieldset[disabled] .btn-primary-inverse:focus, fieldset[disabled] .btn-primary-inverse.focus {
+  background-color: #fff;
+  border-color: #217430;
+}
+.btn-primary-inverse .badge {
+  color: #fff;
+  background-color: #278838;
+}
 
 .form-group .multiselect button.btn {
-  margin-top: 0px; }
+  margin-top: 0px;
+}

@@ -125,8 +125,8 @@
  }
  .jqx-dropdownlist-light.jqx-fill-state-pressed-light {
     color: #fff ;
-    background-color: #ff7130;
-    border-color: #ff7130;
+    background-color: #278838;
+    border-color: #278838;
     *background-color: #fff;
 }
 
@@ -152,8 +152,8 @@
 
 .jqx-button-light  {
     color: #fff;
-    border-color: #ff6017;
-    background-color:#ff7130;
+    border-color: #238032;
+    background-color:#278838;
     padding:6px 15px;
     cursor:pointer;
     font-size:12px;
@@ -170,8 +170,8 @@
      -ms-transition: background-color 100ms linear;
      transition: background-color 100ms linear;
      color: #fff;
-background-color: #fc4f00;
-border-color: #d84400;
+background-color: #1d752b;
+border-color: #176b24;
 }
 .jqx-button-light.jqx-fill-state-pressed  {
     *zoom: 1;
@@ -181,8 +181,8 @@ border-color: #d84400;
      -ms-transition: background-color 100ms linear;
      transition: background-color 100ms linear;
      color: #fff;
-background-color: #fc4f00;
-border-color: #d84400;
+background-color: #176b24;
+border-color: #0e5817;
 }
 
 .jqx-dropdownlist-state-normal-light, .jqx-dropdownlist-state-hover-light, .jqx-dropdownlist-state-selected-light,

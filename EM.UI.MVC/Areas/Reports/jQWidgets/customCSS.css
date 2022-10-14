@@ -109,14 +109,14 @@ body #errorMsgs {
 .btn-primary:focus,
 .btn-primary:visited {
     color: #fff;
-    background-color: #FF7130 !important;
-    border-color: #ff6017 !important;
+    background-color: #278838 !important;
+    border-color: #238032 !important;
 }
 
     .btn-primary:hover, .btn-primary:active {
         color: #fff;
-        background-color: #fc4f00 !important;
-        border-color: #d84400 !important;
+        background-color: #238032 !important;
+        border-color: #1d752b !important;
     }
 
 div#soaControls .form-control, div#soaControls .btn {

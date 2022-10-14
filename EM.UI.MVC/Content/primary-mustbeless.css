@@ -1425,12 +1425,12 @@ select.ui-grid-filter-select:hover {
 /*-- END VARIABLES (DO NOT REMOVE THESE COMMENTS) --*/
 .title-bar {
   background-color: white;
-  box-shadow: #B0BEC5 0 1px 1px;
+  box-shadow: #278838 0 1px 1px;
   position: relative;
 }
 /* Only giving the first column a bottom border*/
 .certent-underline {
-  border-bottom-color: #FF7130 !important;
+  border-bottom-color: #1e2556 !important;
   border-bottom-style: solid;
   border-bottom-width: 1px;
 }
@@ -1483,7 +1483,7 @@ select.ui-grid-filter-select:hover {
   background-color: #FAFAFA;
   padding-top: 10px;
   border-bottom-width: 1px !important;
-  border-bottom-color: #ffeeee;
+  border-bottom-color: #eefff4;
   border-bottom-style: solid;
   font-size: 13px;
 }
@@ -1515,7 +1515,7 @@ select.ui-grid-filter-select:hover {
 .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell,
 .ui-grid-row .ui-grid-cell {
   background-color: white;
-  border-bottom: #ffeeee solid 1px !important;
+  border-bottom: #e8f8eb solid 1px !important;
 }
 .ui-grid-header-row-container {
   padding-left: 20px;
@@ -1528,7 +1528,7 @@ select.ui-grid-filter-select:hover {
   border-radius: 2px;
 }
 .ui-grid-header-row-container .filter-picker.filtered {
-  border-color: #FFBA97;
+  border-color: #a0deab;
 }
 .ui-grid-header-cell-wrapper {
   background: #FAFAFA;
@@ -1540,7 +1540,7 @@ select.ui-grid-filter-select:hover {
   margin-top: 6px;
 }
 .checkbox.checkbox-primarylabel {
-  background-color: #FF7130 !important;
+  background-color: #1e2556 !important;
   outline: none;
 }
 .checkbox.checkbox-primary > input[type="checkbox"] {
@@ -1578,7 +1578,7 @@ select.ui-grid-filter-select:hover {
   border-radius: 3px;
 }
 .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-  background-color: #FF7130;
+  background-color: #1e2556;
 }
 .ui-grid-selection-row-header-buttons:focus {
   outline: none;
@@ -1599,7 +1599,7 @@ input[type="text"].ui-grid-filter-input {
   margin-bottom: 11px;
 }
 input[type="text"].ui-grid-filter-input:focus {
-  background-color: #FFF5EF;
+  background-color: #f8fdf7;
   outline: none;
 }
 input[type="text"].ui-grid-filter-input:hover {
@@ -1610,7 +1610,7 @@ input[type="text"].ui-grid-filter-input:hover {
   margin-bottom: 11px;
 }
 input[type="text"].ui-grid-filter-input.ng-not-empty {
-  border-color: #FFBA97;
+  border-color: #a0deab;
 }
 select.ui-grid-filter-select {
   border-width: 1px;
@@ -1634,7 +1634,7 @@ select.ui-grid-filter-select:hover {
   border-radius: 2px;
 }
 select.ui-grid-filter-select.ng-not-empty {
-  border-color: #FFBA97;
+  border-color: #a0deab;
 }
 .ui-grid-filter-container {
   padding: 4px 5px 0 5px;
@@ -1643,7 +1643,7 @@ select.ui-grid-filter-select.ng-not-empty {
   width: 95%;
 }
 .ui-grid-filter-container .multiselect .multi-select-popup {
-  background-color: #FFF5EF;
+  background-color: #f8fdf7;
   margin: 0;
 }
 .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
@@ -1653,7 +1653,7 @@ select.ui-grid-filter-select.ng-not-empty {
   border-radius: 2px;
 }
 .ui-grid-filter-container .multiselect .multiselect-not-empty .btn.dropdown-toggle {
-  border-color: #FFBA97;
+  border-color: #a0deab;
 }
 .ui-grid-filter-container .multiselect input[type="text"] {
   border-width: 1px;
@@ -1664,7 +1664,7 @@ select.ui-grid-filter-select.ng-not-empty {
   margin-bottom: 2px;
 }
 .ui-grid-filter-container .multiselect input[type="text"]:focus {
-  background-color: #FFF5EF;
+  background-color: #f8fdf7;
   outline: none;
 }
 .ui-grid-filter-container .multiselect input[type="text"]:hover {
@@ -1675,11 +1675,11 @@ select.ui-grid-filter-select.ng-not-empty {
   margin-bottom: 2px;
 }
 .ui-grid-filter-container .multiselect input[type="text"].ng-not-empty {
-  border-color: #FFBA97;
+  border-color: #a0deab;
 }
 .ui-grid-all-selected {
   color: white;
-  background-color: #FF7130;
+  background-color: #1e2556;
   border-width: 1px;
   border-color: #888;
   border-style: solid;

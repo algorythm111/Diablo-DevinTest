@@ -72,7 +72,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     }
 
     & .certent-navbar-active{
-        border-bottom-color: #455A64 !important;
+        border-bottom-color: #278838 !important;
     }
     
     & .nav-env-label{
@@ -81,13 +81,13 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
             position: relative;
             top: 38px;
             font-weight: bold;
-            color: #455A64;
+            color: #68ac74;
             font-size: 12px;
         }
     }
     
     & .search-box > input, & .search-box-input-btn{
-        background-color: #DC662C !important; // this is to overwrite interactive report actuate css 
+        background-color: #254f84 !important; // this is to overwrite interactive report actuate css 
     }    
 
     & .form-control{
@@ -215,7 +215,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
         }
     }
     // this block of css is to control when it is non-production and responsive
-    & .navbar-non-prod{
+    .navbar-non-prod{
             & .responsive-nav {
 
             background-color: $certent-primary;
@@ -226,7 +226,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
                     & li{
                         > a{
-                            color: #455A64;
+                            color: #94a6af;
                             background-color: $certent-primary;
                         }
                         > a:hover {
