@@ -32,7 +32,7 @@
 
 .nav-tabs-title a {
     color:  $certent-text-light !important;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
 }
 
 .tab-title-active{
@@ -40,7 +40,7 @@
     border-bottom-width: 2px!important;
     border-bottom-color: $certent-primary !important;
     color: $certent-contrast !important;
-    font-family: "Open Sans" !important;
+    font-family: 'Inter', sans-serif !important;
 }
 
 .tab-title-error a {
@@ -50,7 +50,7 @@
 
 .tab-title-error a::after {
    content: '\f111';
-   font-family: FontAwesome;
+   font-family: 'Inter', sans-serif;
    font-weight: normal;
    font-style: normal;
    font-size:xx-small;
@@ -132,6 +132,6 @@ label.label-disabled {
 }
 
 body{
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
     overflow-x: hidden;
 }

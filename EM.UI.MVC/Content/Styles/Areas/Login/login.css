@@ -1,12 +1,9 @@
-﻿.login-page-wrapper {
+﻿/* isw primary */
+/* isw secondary */
+/* isw neutrals */
+/* isw utility */
+.login-page-wrapper {
   display: block;
-  min-height: 100%;
-  text-align: center;
-}
-
-.login-page {
-  background: url(../../../assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
-  background-size: cover;
   min-height: 100%;
 }
 
@@ -20,7 +17,7 @@
 }
 
 .login-btn-link {
-  color: #53828B;
+  color: #007ac9;
   font-size: 10pt !important;
   margin-top: 20px;
   padding-left: 0px;
@@ -38,9 +35,9 @@ body {
 }
 
 .login-form select, .login-form input[type=text], .login-form input[type=password] {
-  height: 35px;
+  height: 40px;
   width: 335px;
-  background-color: #F5F6FA !important;
+  border-radius: 3px;
 }
 @media (max-width: 450px) {
   .login-form select, .login-form input[type=text], .login-form input[type=password] {
@@ -49,15 +46,21 @@ body {
 }
 
 .login-btn-continue-to-login, .login-form .login-btn {
-  height: 35px;
-  background-color: #465A65;
-  font-weight: 600;
-  color: white;
-  width: 335px !important;
+  height: 40px;
+  background-color: #278838;
+  color: #fff;
   font-size: 14px;
+  width: auto !important;
+  border-radius: 5px !important;
+  border: none;
+  font-weight: normal;
+  padding: 0 16px;
 }
 .login-btn-continue-to-login:hover, .login-form .login-btn:hover {
-  opacity: 0.8;
+  background-color: #1f6d2d;
+}
+.login-btn-continue-to-login:active, .login-form .login-btn:active {
+  background-color: #175222;
 }
 @media (max-width: 450px) {
   .login-btn-continue-to-login, .login-form .login-btn {
@@ -66,7 +69,7 @@ body {
 }
 
 .login-form {
-  margin-top: 31.5vh;
+  margin-top: 25vh;
 }
 .login-form .form-group {
   margin-bottom: 12px;
@@ -92,29 +95,30 @@ body {
 }
 .login-form ::-webkit-input-placeholder {
   /* WebKit, Blink, Edge */
-  color: #B6C0C1;
+  color: #8392a5;
 }
 .login-form :-moz-placeholder {
   /* Mozilla Firefox 4 to 18 */
-  color: #B6C0C1;
+  color: #8392a5;
   opacity: 1;
 }
 .login-form ::-moz-placeholder {
   /* Mozilla Firefox 19+ */
-  color: #B6C0C1;
+  color: #8392a5;
   opacity: 1;
 }
 .login-form :-ms-input-placeholder {
   /* Internet Explorer 10-11 */
-  color: #B6C0C1;
+  color: #8392a5;
 }
 
 .logo-wrapper {
-  padding: 15px 50px 10px 50px;
+  padding: 2rem 0 4rem 0;
+  margin-left: -7px;
 }
 .logo-wrapper .login-form-logo {
   display: block;
-  width: 225px;
+  width: 100%;
 }
 @media (max-width: 450px) {
   .logo-wrapper {
@@ -126,12 +130,11 @@ body {
 }
 
 .login-error {
-  /*color: #465A65 !important;*/
-  color: #53828B;
-  font-size: 12pt !important;
+  color: #c31818;
   margin-top: 20px;
   padding-left: 0px;
   padding-top: 0px;
+  text-align: center;
 }
 
 .profile-label {
@@ -147,14 +150,17 @@ body {
 }
 
 .login-center {
-  border: solid 5px #626689;
   background-color: white;
-  min-height: 400px;
-  width: 425px;
+  min-height: 450px;
+  width: 700px;
   padding: 25px 45px 35px 45px;
   margin-left: auto;
   margin-right: auto;
   float: none;
+  border-radius: 10px;
+  -webkit-box-shadow: 0px 3px 36px -4px rgba(0, 0, 0, 0.25);
+  -moz-box-shadow: 0px 3px 36px -4px rgba(0, 0, 0, 0.25);
+  box-shadow: 0px 3px 36px -4px rgba(0, 0, 0, 0.25);
 }
 @media (max-width: 450px) {
   .login-center {
@@ -163,18 +169,10 @@ body {
   }
 }
 
-.login-center-profile {
-  border: solid 5px #626689;
-  background-color: white;
-  height: 420px;
-  width: 425px;
-  padding: 0 45px 45px 45px;
-}
-
 .login-content-text {
   font-size: 13px;
-  margin-top: 5px;
-  color: #B6C0C1;
+  margin-top: 25px;
+  color: #546176;
 }
 
 .treasure-overlay-spinner-container {

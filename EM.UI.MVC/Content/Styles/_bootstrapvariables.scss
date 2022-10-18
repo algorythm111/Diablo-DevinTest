@@ -1,3 +1,46 @@
+// == ISW Brand Guidelines == //
+/* isw primary */
+$isw-brand-green: #31ab46;
+$isw-primary-blue: #007ac9;
+$isw-primary-green: #278838;
+$isw-destructive-red: #c31818;
+$isw-dark-navy: #1e2556;
+
+/* isw secondary */
+$isw-green-darker: #175222;
+$isw-green-dark: #1f6d2d;
+$isw-green-light: #92c39b;
+$isw-destructive-darker: #750e0e;
+$isw-destructive-dark: #9c1313;
+$isw-destructive-light: #edbaba;
+
+/* isw neutrals */
+$isw-primary: #001737;
+$isw-secondary: #546176;
+$isw-tertiary: #8392a5;
+$isw-line-gray: #dee1ea;
+$isw-background-gray: #edf0f3;
+$isw-disabled-gray: #f4f6f8;
+$isw-backgrdound-light-gray: #f8f9fa;
+
+/* isw utility */
+$isw-border-gray: #b8c5d5;
+$isw-state-blue: $isw-primary-blue;
+$isw-state-blue-light: #a1d1ef;
+$isw-state-blue-lighter: #e8f4fc;
+$isw-error-red: #c7532f;
+$isw-error-light: #e7a3a3;
+$isw-error-lighter: #fcf3f3;
+$isw-success-green: #278838;
+$isw-success-light: #a0deab;
+$isw-success-lighter: #e8f8eb;
+$isw-warning-orange: #f2994a;
+$isw-warning-light: #efc6a2;
+$isw-warning-lighter: #feefe2;
+$isw-yellow-orange: #f8e643;
+$isw-yellow-light: #f8ee9d;
+$isw-yellow-lighter: #fffacf;
+
 $bootstrap-sass-asset-helper: false !default;
 //
 // Variables
@@ -69,8 +112,8 @@ $link-hover-decoration: underline !default;
 //
 //## Font, line-height, and color for body text, headings, and more.
 
-$font-family-sans-serif:  'Open Sans Regular', sans-serif !default;
-$font-family-serif:       "Open Sans Regular", "Times New Roman", Times, serif !default;
+$font-family-sans-serif:  'Inter', sans-serif !default;
+$font-family-serif:       'Inter', sans-serif !default;
 //** Default monospace fonts for `<code>`, `<kbd>`, and `<pre>`.
 $font-family-monospace:   Menlo, Monaco, Consolas, "Courier New", monospace !default;
 $font-family-base:        $font-family-sans-serif !default;

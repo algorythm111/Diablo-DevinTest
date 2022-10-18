@@ -1621,11 +1621,11 @@ select.ui-grid-filter-select {
   padding-left: 10px;
 }
 select.ui-grid-filter-select option {
-  background-color: #FFF5EF;
+  background-color: #f8fdf7;
 }
 select.ui-grid-filter-select:focus {
   outline: none;
-  background-color: #FFF5EF;
+  background-color: #f8fdf7;
 }
 select.ui-grid-filter-select:hover {
   border-width: 1px;

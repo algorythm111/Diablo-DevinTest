@@ -48,11 +48,11 @@
 }
 .navbar-non-prod .navbar-nav > li > a:hover {
   color: white;
-  background-color: #626689;
+  background-color: #1f6d2d;
 }
 .navbar-non-prod .navbar-nav > li > a:focus {
   color: white;
-  background-color: #626689;
+  background-color: #1f6d2d;
 }
 .navbar-non-prod .navbar-brand {
   margin: 10px 0 0 0 !important;
@@ -177,14 +177,14 @@
   }
   .navbar-non-prod .responsive-nav > .navbar-nav .dropdown-menu li > a:hover {
     color: white !important;
-    background-color: #626689;
+    background-color: #1f6d2d;
   }
   .navbar-non-prod .responsive-nav > .navbar-nav .dropdown-menu li > a:active {
-    background-color: #626689;
+    background-color: #1f6d2d;
   }
   .navbar-non-prod .responsive-nav > .navbar-nav .dropdown-menu li > a:focus {
     color: white !important;
-    background-color: #626689 !important;
+    background-color: #1f6d2d !important;
   }
   .navbar-non-prod .responsive-nav .certent-navbar-active {
     border-bottom: none;
