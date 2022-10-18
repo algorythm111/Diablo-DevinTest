@@ -526,7 +526,7 @@
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';
-                    alert.message = 'Processed records sucessfully.';
+                    alert.message = 'Processed records successfully.';
                     // totango tracking
                     if (useTotango) {
                         totango.track("Processing Tax Events - Restricted Stock", totangoModules.grant);
@@ -630,7 +630,7 @@
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';
-                    alert.message = 'Processed records sucessfully.';
+                    alert.message = 'Processed records successfully.';
                     // totango tracking
                     if (useTotango) {
                         totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);

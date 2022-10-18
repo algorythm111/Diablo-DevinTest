@@ -1456,7 +1456,7 @@
             private deleteSelectedRows() {
                 var confirmStr = " Document Link(s) will be deleted. Continue?";
                 var infoStr = "Deleting selected document link(s)...";
-                var alertStr = "Sucessfully deleted selected document link(s)";
+                var alertStr = "Successfully deleted selected document link(s)";
                 var deleteIds = [];
                 var accepted = false;
                 var confirmResult = this.$confirm({
