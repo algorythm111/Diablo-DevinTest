@@ -1021,10 +1021,8 @@
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
                     alert.message = "Grant Price must be greater than 0.";
-                } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') && grant.marketPriceAtAward <= 0) {
+                } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') && grant.marketPriceAtAward <= 0) {
                     alert.message = "Market Price at Grant must be greater than 0.";
-                } else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
-                    alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 } else if ((grantType === 'PSS' || grantType === 'PSU' || grantType === 'CPSU') && grant.performanceAwardType === 'Multiplier') {
 
                     if (grant.minimumPerformanceFactor < 0 || grant.minimumPerformanceFactor > 9999) {
@@ -1178,14 +1176,11 @@
 
                     alert.message = message;
                 }
-                else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') {
+                else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') {
 
                     if (grant.marketPriceAtAward <= 0 || grant.marketPriceAtAward >= 999999) {
                         alert.message = "Market Price must be greater than 0 and less than 999999.";
                     }
-                }
-                else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
-                    alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 }
 
                 if (alert.message.length === 0 && grant.awardComment.length > 250) {
