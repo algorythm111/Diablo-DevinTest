@@ -65,3 +65,7 @@ input.input-sm, select.input-sm {
     margin-bottom: 30px;
     margin-top: -15px;
 }
+
+.form-control:hover {
+    border-color: $isw-primary-blue;
+}
