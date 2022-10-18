@@ -1,4 +1,4 @@
-﻿@import "sass_vars.scss";
+﻿@import "_bootstrapvariables.scss";
 
 $baml-1: #012169;
 $baml-2: #0052c2;
@@ -52,7 +52,8 @@ $baml-header-bottom-border: #cccccc;
 
 body.baml {
     color: $baml-text1 !important;
-    background-color: $baml-7;    
+    background-color: $baml-7;
+    font-family: "Open Sans",sans-serif !important;
 }
 
 .baml {
@@ -107,7 +108,9 @@ body.baml {
     }
 
     button.btn-primary,
-    button.btn-primary-inverse {
+    button.btn-primary-inverse,
+    input.btn-primary,
+    input.btn-primary-inverse {
         background-color: $baml-1 !important;
         border-color: $baml-1 !important;
         color: #ffffff;
@@ -118,11 +121,14 @@ body.baml {
     }
 
     button.btn-primary:hover,
-    button.btn-primary-inverse:hover {
+    button.btn-primary-inverse:hover,
+    input.btn-primary:hover,
+    input.btn-primary-inverse:hover {
         background-color: rgba( $baml-1, .8 ) !important;
     }
 
-    button.btn-default {
+    button.btn-default,
+    input.btn-default {
         background-color: $baml-5;
         border-color: $baml-4;
         color: #ffffff;
@@ -132,7 +138,8 @@ body.baml {
         }
     }
 
-    button.btn-default:hover {
+    button.btn-default:hover,
+    input.btn-default:hover {
         background-color: $baml-6;
         border-color: $baml-4;
         color: #ffffff;
@@ -318,18 +325,64 @@ body.baml {
         border: 0;
     }
 
+    .login-page-wrapper {
+        text-align: center;
+    }
+
+    .login-page {
+        background: url(assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
+        background-size: cover;
+        min-height: 100%;
+    }
+
+    .login-form {
+        margin-top: 31.5vh;
+    }
+
     .login-center {
         border: solid 5px $baml-1;
         background-color: white;
         height: 400px;
+        min-height: 400px;
         width: 425px;
         padding: 0 45px 45px 45px;
-    }
+        border-radius: 0;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+        box-shadow: none;
 
-    .login-form-logo {
-        display: block;
-        width: 300px;
-        margin: 10px 50px 0px 20px;
+        .login-form-logo {
+            display: block;
+            width: 225px !important;
+            margin: 10px 50px 0px 20px;
+        }
+
+        .logo-wrapper {
+            padding: 15px 50px 10px 50px;
+            margin-left: 0;
+        }
+
+        input.btn-primary {
+            height: 35px;
+            background-color: #465a65 !important;
+            font-weight: 600;
+            color: #fff;
+            width: 335px !important;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .login-content-text {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #b6c0c1;
+        }
+
+        input[type=text], input[type=password], select {
+            height: 35px;
+            width: 335px;
+            background-color: #f5f6fa !important;
+        }
     }
 
     .md-click-catcher {

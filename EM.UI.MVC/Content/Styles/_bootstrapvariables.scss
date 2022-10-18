@@ -47,8 +47,8 @@ $bootstrap-sass-asset-helper: false !default;
 // --------------------------------------------------
 
 // == Certent Colors
-$certent-primary:       #278838 !default;
-$certent-secondary:     #B0BEC5 !default;
+$certent-primary:       $isw-dark-navy;
+$certent-secondary:     $isw-primary-green;
 $certent-contrast:      #455A64 !default;
 $certent-background:    #F5F5F5 !default;
 
@@ -57,9 +57,9 @@ $certent-chart-2:       #FFBF62 !default;
 $certent-chart-3:       #3E5887 !default;
 $certent-chart-4:       #81B2CA !default;
 
-$certent-btn-primary:         #278838 !default;
-$certent-btn-primary-hover:   #238032 !default;
-$certent-btn-primary-pressed: #1d752b !default;
+$certent-btn-primary: $isw-success-green;
+$certent-btn-primary-hover: $isw-green-dark;
+$certent-btn-primary-pressed: $isw-green-darker;
 
 $certent-btn-secondary:         #B0BEC5 !default;
 $certent-btn-secondary-hover:   #A3B1B8 !default;

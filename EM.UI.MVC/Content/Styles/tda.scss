@@ -570,6 +570,20 @@ body.tda {
     }
     //endregion
     //region LoginForm
+    .login-page-wrapper {
+        text-align: center;
+    }
+
+    .login-page {
+        background: url(assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
+        background-size: cover;
+        min-height: 100%;
+    }
+
+    .login-form {
+        margin-top: 31.5vh;
+    }
+
     .login-btn-link {
         @include link;
     }
@@ -583,10 +597,44 @@ body.tda {
         border: solid 3px $tda-gray-100 !important;
         border-radius: 3px;
         background-color: white;
+        height: 400px;
+        min-height: 400px;
+        width: 425px;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+        box-shadow: none;
+
+        input.btn-primary {
+            border: 1px solid transparent;
+            font-size: 14px;
+            border-radius: 22px;
+            -webkit-user-select: none;
+            background-color: #0a8f00 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+            box-shadow: none !important;
+            outline: none !important;
+            width: 335px !important;
+            text-transform: uppercase;
+            padding: 6px 12px;
+        }
+
+        .login-content-text {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #b6c0c1;
+        }
+
+        input[type=text], input[type=password], select {
+            height: 35px;
+            width: 335px;
+            background-color: #f5f6fa !important;
+        }
     }
 
     .logo-wrapper {
         padding: 25px;
+        margin-left: 0;
 
         .login-form-logo {
             display: block;
@@ -751,7 +799,6 @@ body.tda {
         background-color: $tda-highlight;
         color: $tda-black;
     }
-
     //region Support Modal
 
     .help-modal {
@@ -807,7 +854,6 @@ body.tda {
     .help-modal-body-tda {
         display: block !important;
     }
-
     //endregion
 }
 

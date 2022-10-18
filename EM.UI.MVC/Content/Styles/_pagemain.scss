@@ -1,6 +1,6 @@
 @import "Mixins/_v-align.scss";
 @import "_bootstrapvariables.scss";
-@import "sass_vars.scss";
+
 /* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
 :focus{
     outline: none;
