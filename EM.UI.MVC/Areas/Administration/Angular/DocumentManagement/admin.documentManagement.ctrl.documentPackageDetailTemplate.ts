@@ -500,6 +500,8 @@
 
             public get linkDescriptionMessage() {
                 switch (this.vm.attachmentType) {
+                    case admin.documentManagement.recipients.AttachmentType.None:
+                        return "Document(s) will not be visible on the participant portal.";
                     case admin.documentManagement.recipients.AttachmentType.EquityHolder:
                         return "Document(s) will be visible to each linked participant.";
                     case admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode:
@@ -510,16 +512,10 @@
                         return "Document(s) will be visible to participants with a grant in a linked plan(s).";
                     case admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers:
                         return "Document(s) will be visible on all participants' portals.";
-                    case admin.documentManagement.recipients.AttachmentType.Securities:
-                        return "";
-                    case admin.documentManagement.recipients.AttachmentType.SecurityIssues:
-                        return "";
-                    case admin.documentManagement.recipients.AttachmentType.SeedCapital:
-                        return "";
                     case admin.documentManagement.recipients.AttachmentType.Transactions:
                         return "Document(s) will be visible to the participant for each linked transaction(s).";
                     default:
-                        return "Document(s) will not be visible on the participant portal.";
+                        return "";
                 }
             }
 
