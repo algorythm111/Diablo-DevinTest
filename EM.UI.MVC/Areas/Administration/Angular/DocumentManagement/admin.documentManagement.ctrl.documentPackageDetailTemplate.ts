@@ -1454,62 +1454,36 @@
             }
 
             private deleteSelectedRows() {
-                var confirmStr = " Document Link(s) will be deleted. Continue?";
-                var infoStr = "Deleting selected document link(s)...";
-                var alertStr = "Successfully deleted selected document link(s)";
-                var deleteIds = [];
-                var accepted = false;
-                var confirmResult = this.$confirm({
-                    text: this.vm.selectedRows.length + confirmStr
-                },
-                    {
-                        size: "sm"
-                    })
-                    .then(() => {
-                        accepted = true;
-                    });
-                confirmResult.finally(() => {
-                    if (accepted) {
-                        let alert: IAlert = {
-                            type: "info",
-                            message: infoStr
-                        };
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert(alert);
-                        angular.forEach(this.vm.selectedRows, (value, key) => {
-                            var index = this.vm.newPlaceHolderSigner.links.indexOf(value);
-                            if (index >= 0) {
-                                if (value.id > 0) {
-                                    deleteIds.push(value.id);
-                                }
-                                this.vm.newPlaceHolderSigner.links.splice(index, 1);
+                const alertStr = "Successfully deleted selected document link(s)";
+                const deleteIds = [];
+                this.$confirm(
+                    { text: `${this.vm.selectedRows.length} Document Link(s) will be deleted. Continue?` },
+                    { size: "sm" }
+                ).then(() => {
+                    this.uiAlertsService.info("Deleting selected document link(s)...");
+                    for (let i = this.vm.selectedRows.length; i >= 0; i--) {
+                        const value = this.vm.selectedRows[i];
+                        const index = this.vm.newPlaceHolderSigner.links.indexOf(value);
+                        if (index >= 0) {
+                            if (value.id > 0) {
+                                deleteIds.push(value.id);
                             }
-                        });
-
-                        if (deleteIds.length > 0) {
-                            this.docMgmtSvc.deleteLinks(deleteIds, false)
-                                .then(result => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "success",
-                                        message: alertStr
-                                    });
-                                    this.deleteFromSavedLinks(deleteIds);
-                                })
-                                .catch(error => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "danger",
-                                        message: "Error deleting links"
-                                    });
-                                });
-                        } else {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: alertStr
-                            });
+                            this.vm.newPlaceHolderSigner.links.splice(index, 1);
+                            this.vm.selectedRows.splice(index, 1);
                         }
+                    }
+
+                    if (deleteIds.length > 0) {
+                        this.docMgmtSvc.deleteLinks(deleteIds, false)
+                            .then(result => {
+                                this.uiAlertsService.success(alertStr);
+                                this.deleteFromSavedLinks(deleteIds);
+                            })
+                            .catch(error => {
+                                this.uiAlertsService.danger("Error deleting links");
+                            });
+                    } else {
+                        this.uiAlertsService.success(alertStr);
                     }
                 });
             }
