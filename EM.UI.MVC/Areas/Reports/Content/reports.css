@@ -1,4 +1,4 @@
-﻿.fa-icon-favorite {
+﻿.ri-star-fill {
     color:#f8e643;
 }
 
@@ -14,12 +14,16 @@
     padding: 5px;
 }
 
-.report-icon-not-favorite {
+.ri-eye-line {
+    color:#808080
+}
+
+.ri-star-line {
     color: #808080;
 }
 
 .report-icon-quicklook {
-    color: #8f92ab;
+    color: #808080;
     position: relative;
     top: 4px;
 }

@@ -411,6 +411,17 @@ body.tda .navbar .nav-pills .dropdown-menu-custom-rightarrow:after {
 body.tda .navbar .nav-pills .dropdown-menu-custom-leftarrow:after {
   left: 13px;
 }
+body.tda .login-page-wrapper {
+  text-align: center;
+}
+body.tda .login-page {
+  background: url(assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
+  background-size: cover;
+  min-height: 100%;
+}
+body.tda .login-form {
+  margin-top: 31.5vh;
+}
 body.tda .login-btn-link {
   color: #0055B7 !important;
   text-decoration: underline !important;
@@ -486,9 +497,40 @@ body.tda .login-center {
   border: solid 3px #D8D8D8 !important;
   border-radius: 3px;
   background-color: white;
+  height: 400px;
+  min-height: 400px;
+  width: 425px;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+}
+body.tda .login-center input.btn-primary {
+  border: 1px solid transparent;
+  font-size: 14px;
+  border-radius: 22px;
+  -webkit-user-select: none;
+  background-color: #0a8f00 !important;
+  border-color: #fff !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  width: 335px !important;
+  text-transform: uppercase;
+  padding: 6px 12px;
+}
+body.tda .login-center .login-content-text {
+  font-size: 13px;
+  margin-top: 5px;
+  color: #b6c0c1;
+}
+body.tda .login-center input[type=text], body.tda .login-center input[type=password], body.tda .login-center select {
+  height: 35px;
+  width: 335px;
+  background-color: #f5f6fa !important;
 }
 body.tda .logo-wrapper {
   padding: 25px;
+  margin-left: 0;
 }
 body.tda .logo-wrapper .login-form-logo {
   display: block;

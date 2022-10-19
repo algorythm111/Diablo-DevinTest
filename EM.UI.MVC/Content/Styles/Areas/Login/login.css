@@ -45,29 +45,6 @@ body {
   }
 }
 
-.login-btn-continue-to-login, .login-form .login-btn {
-  height: 40px;
-  background-color: #278838;
-  color: #fff;
-  font-size: 14px;
-  width: auto !important;
-  border-radius: 5px !important;
-  border: none;
-  font-weight: normal;
-  padding: 0 16px;
-}
-.login-btn-continue-to-login:hover, .login-form .login-btn:hover {
-  background-color: #1f6d2d;
-}
-.login-btn-continue-to-login:active, .login-form .login-btn:active {
-  background-color: #175222;
-}
-@media (max-width: 450px) {
-  .login-btn-continue-to-login, .login-form .login-btn {
-    width: 100% !important;
-  }
-}
-
 .login-form {
   margin-top: 25vh;
 }

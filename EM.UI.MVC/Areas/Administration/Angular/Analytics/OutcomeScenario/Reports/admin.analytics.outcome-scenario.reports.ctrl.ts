@@ -221,7 +221,7 @@
                         selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
                     },
                     cellTemplate:
-                        "<div class='text-center'><i ng-class='{\"fa fa-star fa-2x fa-icon-favorite\": row.entity.isFavorite, \"fa fa-star-o fa-2x report-icon-not-favorite\": !row.entity.isFavorite }' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
+                        "<div class='text-center'><i ng-class='{\"fa fa-star fa-2x fa-icon-favorite\": row.entity.isFavorite, \"fa fa-star-o fa-2x ri-star-line\": !row.entity.isFavorite }' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
                 },
                 {
                     field: "reportCode",
