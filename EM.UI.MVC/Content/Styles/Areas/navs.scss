@@ -1,6 +1,6 @@
 @import "../_bootstrapvariables.scss";
 
-$certent-background: #F5F5F5;
+$certent-background: #ffffff;
 $certent-navbar-item-height: 63px;
 // Plus 2px for the 1px border on top and bottom of .navbar
 $certent-main-nav-height: $certent-navbar-item-height + 2px ;
@@ -24,46 +24,121 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     }
 }
 
-.navbar-nav > li > a{
+.navbar-nav > li > a {
     height: $certent-navbar-item-height !important;
-    padding: 18px 25px 20px 25px;
+    padding: 18px 20px 20px 20px;
     line-height: 20px;
-    font-size: 1.25em;
+    font-size: 1.1em;
+    text-transform: capitalize;
 }
 
-.certent-navbar-active{
-    font-weight: 600;
-    color:white !important;
+.navbar-nav > li > a > i {
+    &[class^="ri-"] {
+        font-family: 'remixicon' !important;
+        font-style: normal;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-size: 1.5em;
+        position: relative;
+        top: 5px;
+    }
+    /* -- TopNav --*/
+    &.ri-administration:before {
+        content: "\f02d";
+    }
+
+    &.ri-reports:before {
+        content: "\efa9";
+    }
+
+    &.ri-settings:before {
+        content: "\f0e6";
+    }    
+}
+
+.navbar-nav .caret {
+    position: relative;
+    top: 2px;
+    font-size: .75em;
+}
+
+.navbar-nav > li > a.navbar-dashboard:before {
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    content: "\ee8f";
+    font-size: 1.5em;
+    position: relative;
+    top: 5px;
+    margin-right: 4px;
+
+}
+
+/* -- SubNav icons --*/
+.navbar-nav > li > ul > li > a:before,
+.navbar-nav .dropdown-menu-custom > li > a > i{
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 1.5em;
+    margin-right: 10px;
+    color: $isw-secondary;
+}
+
+.navbar-nav > li > ul > li > a:before {
+    position: relative;
+    top: 6px;
+}
+
+.navbar-nav > li > ul > li.ri-participants > a:before { content: "\ede2"; }
+.navbar-nav > li > ul > li.ri-grants > a:before { content: "\ed83"; }
+.navbar-nav > li > ul > li.ri-transactions > a:before { content: "\f1c8"; }
+.navbar-nav > li > ul > li.ri-status > a:before { content: "\f1f9"; }
+.navbar-nav > li > ul > li.ri-communications > a:before { content: "\eefb"; }
+.navbar-nav > li > ul > li.ri-document > a:before { content: "\ed89"; }
+.navbar-nav > li > ul > li.ri-run > a:before { content: "\efa9"; }
+.navbar-nav > li > ul > li.ri-batch > a:before { content: "\f180"; }
+.navbar-nav > li > ul > li.ri-report > a:before { content: "\f21a"; }
+.navbar-nav > li > ul > li.ri-company > a:before { content: "\eb0e"; }
+.navbar-nav > li > ul > li.ri-securities > a:before { content: "\eda0"; }
+.navbar-nav > li > ul > li.ri-plans > a:before { content: "\ed6f"; }
+.navbar-nav > li > ul > li.ri-accounting > a:before { content: "\eb1e"; }
+.navbar-nav > li > ul > li.ri-utilities > a:before { content: "\ed75"; }
+.navbar-nav > li > ul > li.ri-offering > a:before { content: "\ee52"; }
+.navbar-nav > li > ul > li.ri-dispositions > a:before { content: "\f02c"; }
+.navbar-nav > li > ul > li.ri-participant > a:before { content: "\f1c8"; }
+.navbar-nav > li > ul > li.ri-enrollment > a:before { content: "\ecec"; }
+.navbar-nav > li > ul > li.ri-notifications > a:before { content: "\eefb"; }
+.navbar-nav > li > ul > li.ri-salaries > a:before { content: "\ec07"; }
+
+.certent-navbar-active {
+    color: white !important;
     border-bottom-style: solid;
     border-bottom-color: $certent-primary !important;
     border-bottom-width: 3px !important;
     border-radius: 0 !important;
 }
 
-.search-box > input {
-    background-color: #2c363b !important; // this is to overwrite interactive report actuate css 
-}
-
-// below are for responsive header and production/non-production css
-// we should never touch responsive-nav class unless we are in media query block
-
-.navbar-non-prod {
-
-    // this block of css is for non-proudction theme
+// this block of css is for proudction theme
+.navbar-prod {
     background-color: $certent-primary;
     border-color: $certent-primary;
     border-left: none;
     border-right: none;
 
-    & .navbar-nav > li > a{
+    & .navbar-nav > li > a {
         color: white;
-        &:hover{
-        color: white;
-        background-color: $certent-btn-primary-hover;
+
+        &:hover {
+            color: white;
+            background-color: $isw-brand-green;
         }
-        &:focus{
-        color: white;
-        background-color: $certent-btn-primary-hover;
+
+        &:focus {
+            color: white;
+            background-color: $isw-green-dark;
         }
     }
 
@@ -71,35 +146,89 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
         margin: 10px 0 0 0 !important;
     }
 
-    & .certent-navbar-active{
-        border-bottom-color: #278838 !important;
+    & .certent-navbar-active {
+        border-bottom-color: $isw-brand-green !important;
     }
-    
-    & .nav-env-label{
-        margin-right: 15px;
-        > span {
-            position: relative;
-            top: 38px;
-            font-weight: bold;
-            color: #68ac74;
-            font-size: 12px;
+}
+
+// this block of css is for non-production theme
+.navbar-non-prod {    
+    background-color: $isw-green-darker;
+    border-color: $isw-green-darker;
+    border-left: none;
+    border-right: none;
+
+    & .navbar-nav > li > a {
+        color: white;
+
+        &:hover {
+            color: white;
+            background-color: $isw-green-dark;
+        }
+
+        &:focus {
+            color: white;
+            background-color: $isw-green-dark;
         }
     }
-    
-    & .search-box > input, & .search-box-input-btn{
-        background-color: #254f84 !important; // this is to overwrite interactive report actuate css 
-    }    
 
-    & .form-control{
+    & .navbar-brand {
+        margin: 10px 0 0 0 !important;
+    }
+
+    & .certent-navbar-active {
+        border-bottom-color: $isw-brand-green !important;
+    }
+
+    & .nav-env-label,
+    & .nav-env-label-sm {
+        float: left;
+        margin-left: 10px;
+        font-weight: normal;
+        font-size: .85em;
+        padding: 3px 10px 10px 20px;
+        border-left: 1px solid #ffffff;
+        margin-top: 16px;
+        color: #ffffff;
+
+
+        i[class^="ri-"] {
+            font-family: 'remixicon' !important;
+            font-style: normal;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-size: 1.75em;
+            position: relative;
+            top: 5px;
+            margin-right: 5px;
+        }
+    }
+
+    & .search-box > input, & .search-box-input-btn {
+        background-color: $isw-green-dark; // this is to overwrite interactive report actuate css
+        border-color: $isw-line-gray !important;
+
+        > i {
+            color: #ffffff !important;
+            font-size: 18px;
+        }
+    }
+
+    & .form-control {
         box-shadow: inset 0 0 0;
     }
 
-    & .navbar-company-name{
+    & .navbar-company-name {
         color: white;
     }
 
-    & .search-box-input-btn > i{
+    & .search-box-input-btn > i {
         color: white;
+    }
+
+    .nav-env-label-sm {
+        display: none;
     }
     // end of non-proudction css
 }
@@ -110,37 +239,37 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
     .container-fluid {
 
-            & >.navbar-header {
-                float: none;
-                & >.navbar-toggle {
-                    display: block;
-                    margin-left: 0px;
-                    margin-top: 12px;
-                    background-color: transparent;
-                }
-            }
-
-            & >.navbar-collapse {
-                margin-left: -15px;
-                margin-right: -15px;
-
-                border-top: 1px solid transparent;
-                box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
-                    &.collapse {
-                        display: none!important;
-                        &.in { 
-                            display: block!important;
-                        }
-                }
-            }
-
-            & .collapsing {
-                overflow: hidden!important;
-      -webkit-transition: none;
-           -o-transition: none;
-              transition: none;
+        & >.navbar-header {
+            float: none;
+            & >.navbar-toggle {
+                display: block;
+                margin-left: 0px;
+                margin-top: 12px;
+                background-color: transparent;
             }
         }
+
+        & >.navbar-collapse {
+            margin-left: -15px;
+            margin-right: -15px;
+
+            border-top: 1px solid transparent;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+            &.collapse {
+                display: none!important;
+                &.in { 
+                    display: block!important;
+                }
+            }
+        }
+
+        & .collapsing {
+            overflow: hidden!important;
+            -webkit-transition: none;
+            -o-transition: none;
+            transition: none;
+        }
+    }
 
     .responsive-nav {
         width: 40%;
@@ -184,73 +313,108 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
     }
 
-    // this block of css is to control when it is production and responsive
-    .navbar-default{
-         & .responsive-nav {
+    // this block of css is to control when it is responsive
+    .navbar-default,
+    .navbar-non-prod {
+        & .responsive-nav {
             margin-top: 3px;
-            background-color: #324047;
-            border-color: #242e34;
+            background-color: #ffffff;
+            color: $isw-dark-navy !important;
+            border: 1px solid $isw-line-gray;
+            border-radius: 3px;
+            -webkit-box-shadow: 0 6px 12px rgb(0 0 0 / 18%);
+            box-shadow: 0 6px 12px rgb(0 0 0 / 18%);
 
-            & >.navbar-nav {
-                & .dropdown-menu{
-                    & > li > a{
-                        color: white;
-                        background-color: #324047;
-                        &:hover{
-                        color: white;
-                        background-color: #37474f;
+            & > .navbar-nav {
+                & > li > a {
+                    color: $isw-dark-navy !important;
+                    background-color: #ffffff;
+                    font-size: 1em;
+                    font-weight: 400;
+
+                    &:hover {
+                        background-color: $isw-state-blue-lighter;
+                    }
+
+                    &:focus {
+                        color: $isw-dark-navy;
+                        background-color: #ffffff !important;
+                    }
+
+                    &:before,
+                    > i {
+                        color: $isw-secondary;
+                    }
+
+                    .caret {
+                        top: 4px;
+                        float: right;
+
+                        &:before {
+                            font-size: 2em;
+                            content: "\ea6e";
                         }
-                        &:focus{
-                        color: white;
-                        background-color: #37474f !important;
+                    }
+
+                    &[aria-expanded=true] {
+                        .caret:before {
+                            content: "\ea4e";
                         }
                     }
                 }
             }
 
-            & .certent-navbar-active{
-                border-bottom-color: #324047 !important;
-            }
-   
-        }
-    }
-    // this block of css is to control when it is non-production and responsive
-    .navbar-non-prod{
-            & .responsive-nav {
-
-            background-color: $certent-primary;
-            border-color: $certent-primary;
-
-            & >.navbar-nav {
-                & .dropdown-menu {
-
-                    & li{
-                        > a{
-                            color: #94a6af;
-                            background-color: $certent-primary;
-                        }
-                        > a:hover {
-                            color: white !important;
-                            background-color:  $certent-btn-primary-hover;
-                        }               
-                        > a:active{
-                            background-color: $certent-btn-primary-hover;
-                        }
-                        > a:focus {
-                            color: white !important;
-                            background-color: $certent-btn-primary-hover !important;
-                        }
-                    } 
-                }
-            }
-
-            & .certent-navbar-active{
+            & .certent-navbar-active {
                 border-bottom: none;
             }
-   
+
+            ul.dropdown-menu {
+                border-top: 2px solid $isw-line-gray !important;
+                border-bottom: 2px solid $isw-line-gray !important;
+                border-radius: 0;
+
+                li a {
+                    padding-left: 60px;
+                }
+            }
         }
+
+        .nav-env-label-sm {
+            display: inline-block;
+        }
+
+        .nav-env-label {
+            display: none;
+        }
+    }    
+}
+
+@media (max-width: 767px) {
+
+    .navbar-default .navbar-nav .open .dropdown-menu > li > a {
+        color: $isw-dark-navy;
+    }
+
+    .navbar-nav > li > a {
+        padding: 13px 10px 15px 20px;
+        height: auto !important;
+    }
+
+    .navbar-default .responsive-nav ul.dropdown-menu li a,
+    .navbar-non-prod .responsive-nav ul.dropdown-menu li a {
+        padding: 10px 15px 10px 40px;
+    }
+
+    .navbar-default .navbar-nav .open .dropdown-menu > li > a:hover,
+    .navbar-default .navbar-nav .open .dropdown-menu > li > a:focus {
+        background-color: $isw-state-blue-lighter;
+    }
+
+    .responsive-nav {
+        width: 60%;
     }
 }
+
 .static-first-row {
     position: fixed;
     width: 100%;
