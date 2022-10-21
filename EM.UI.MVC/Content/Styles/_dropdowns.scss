@@ -44,6 +44,11 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     background-color: $isw-state-blue-lighter;
 }
 
+.dropdown-menu {
+    border-color: $isw-border-gray;
+    border-radius: 5px;
+}
+
 .caret {
     width: auto;
     height: auto;
