@@ -182,13 +182,27 @@
     font-family: "Open Sans Semibold All Caps";
     padding-top: 2px;
     .checkbox-border;
-    &.ui-grid-row-selected{
-        background-color: #007ac9;
+    &:hover {
+        border-color:#007ac9;
     }
-    &:focus{
-        outline: none;
+        &.ui-grid-row-selected{
+            background-color: #007ac9; 
+            
+            &:hover{
+            outline: 1px solid #1e2556;
+            outline-offset: 1px;
+            background-color: #1e2556;
+            }
+            
+        &:focus{
+            outline: none;
+        }
+        &:hover{
+            outline: 1px solid #1e2556;
+        }
     }
 }
+
 
 .input-text-border {
     border-width: 1px;
@@ -271,7 +285,17 @@ select.ui-grid-filter-select {
     color: white;
     background-color: #007ac9;
     .checkbox-border;
+    &:hover{
+        outline: 1px solid #1e2556;
+        outline-offset: 1px;
+        background-color: #1e2556;
+        }
 }
+
+// .ui-grid-all-selected:hover {
+//     outline: #007ac9;
+//     outline-offset: 1px;
+// }
 
 .dropdown-menu {
     float: right;

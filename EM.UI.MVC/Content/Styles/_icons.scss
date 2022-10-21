@@ -176,3 +176,13 @@ $icon-sm-height:24px;
 .icon-btn {
     color: $certent-btn-secondary-hover;
 }
+
+.card-heading.widget-heading {
+  display: flex;
+
+}
+
+.ri-bar-chart-grouped-line, .ri-newspaper-line, .ri-alert-line, .ri-notification-4-line {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}

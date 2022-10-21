@@ -25,6 +25,25 @@ label.dbl_height_label{
     margin-top: -3px;
 }
 
+// Checkbox formatting
+
+.checkbox-primary input[type=checkbox]:checked + label::before, .checkbox-primary input[type=radio]:checked + label::before {
+    background-color: $isw-primary-blue;
+    border-color: $isw-primary-blue;
+}
+
+.checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before {
+    border-color: $isw-primary-blue;
+    // outline: 1px solid #007ac9;
+    // outline-offset: 1px;
+
+}
+
+.checkbox-primary input[type=checkbox] + label::before, .checkbox-primary input[type=radio] + label::before {
+    border-color: $isw-secondary;
+}
+
+
 label{
     font-family: 'Inter', sans-serif;
     font-size: .9em;
@@ -68,4 +87,19 @@ input.input-sm, select.input-sm {
 
 .form-control:hover {
     border-color: $isw-primary-blue;
+}
+
+// Radio button formats
+
+.radio-primary input[type=radio]:checked + label::before {
+    border-color: $isw-secondary;
+}
+
+.radio-primary input[type=radio]:hover + label::before {
+    border-color: $isw-primary-blue;
+}
+
+.radio-primary input[type=radio]:checked + label::after {
+    border-color: $isw-primary-blue;
+    background-color: $isw-primary-blue;
 }
