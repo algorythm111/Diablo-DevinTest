@@ -18,6 +18,7 @@
         position: absolute;
         top: 13px;
         right: 25px;
+        color: $isw-tertiary;
 
         .form-group > label + date-picker-input & {
             top: 32px;

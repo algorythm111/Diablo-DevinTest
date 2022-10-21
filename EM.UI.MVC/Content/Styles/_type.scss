@@ -22,7 +22,7 @@
 @mixin txt-section-title {
   font-size:$font-size-largish;
   color:$certent-text;
-  font-weight: $font-weight-base;
+  font-weight: $font-weight-bold;
   font-family: 'Inter', sans-serif;
 }
 .txt-section-title,.section-header{

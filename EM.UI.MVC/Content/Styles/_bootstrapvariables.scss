@@ -50,7 +50,7 @@ $bootstrap-sass-asset-helper: false !default;
 $certent-primary:       $isw-dark-navy;
 $certent-secondary:     $isw-primary-green;
 $certent-contrast:      $isw-primary !default;
-$certent-background:    #ffffff !default;
+$certent-background:    $isw-background-light-gray !default;
 
 $certent-chart-1:       #FF7934 !default;
 $certent-chart-2:       #FFBF62 !default;
@@ -69,7 +69,7 @@ $certent-text:        $certent-contrast !default;
 $certent-text-light:  #8F9CA2 !default;
 $certent-text-lighter:  #C6CFD4 !default;
 
-$certent-card:      #E4E4E4 !default;
+$certent-card: $isw-line-gray !default;
 
 $certent-field-label: #B9C2C7;
 
