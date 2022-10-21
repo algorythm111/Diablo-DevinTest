@@ -7,6 +7,15 @@
     font-weight: 500;
 }
 
+.btn:focus, 
+.btn.focus, 
+.btn:active:focus, 
+.btn:active.focus, 
+.btn.active:focus, 
+.btn.active.focus {
+    outline: none;
+}
+
 .btn-big {
     height: 35px;
 }
@@ -21,4 +30,34 @@
 
 .form-group .multiselect button.btn {
     margin-top: 0px;
+}
+
+.btn-secondary {
+    border-color: $isw-border-gray;
+    background-color: #ffffff;
+    color: $isw-secondary;
+
+    i {
+        color: $isw-tertiary;
+    }
+
+    &:hover {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-lighter;
+        color: $isw-primary-blue;
+
+        i {
+            color: $isw-primary-blue;
+        }
+    }
+
+    &:focus {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-light;
+        color: $isw-primary-blue;
+
+        i {
+            color: $isw-primary-blue;
+        }
+    }
 }

@@ -152,14 +152,8 @@ $icon-sm-height:24px;
     border-radius: 2px;
 }
 
-.icon-custom-cols-background{
-    height: 32px;
-    width: 32px;
-    position:absolute;
-    display: inline;
-    padding-left: 7px;
-    background-color: white;
-    @include icon-border;
+.icon-custom-cols-background i {
+    font-size: 2em;
 }
 
 
