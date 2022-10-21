@@ -1540,7 +1540,7 @@ select.ui-grid-filter-select:hover {
   margin-top: 6px;
 }
 .checkbox.checkbox-primarylabel {
-  background-color: #1e2556 !important;
+  background-color: #007ac9 !important;
   outline: none;
 }
 .checkbox.checkbox-primary > input[type="checkbox"] {
@@ -1578,7 +1578,7 @@ select.ui-grid-filter-select:hover {
   border-radius: 3px;
 }
 .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-  background-color: #1e2556;
+  background-color: #007ac9;
 }
 .ui-grid-selection-row-header-buttons:focus {
   outline: none;
@@ -1679,7 +1679,7 @@ select.ui-grid-filter-select.ng-not-empty {
 }
 .ui-grid-all-selected {
   color: white;
-  background-color: #1e2556;
+  background-color: #007ac9;
   border-width: 1px;
   border-color: #888;
   border-style: solid;
