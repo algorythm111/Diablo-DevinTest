@@ -21,7 +21,7 @@ $isw-tertiary: #8392a5;
 $isw-line-gray: #dee1ea;
 $isw-background-gray: #edf0f3;
 $isw-disabled-gray: #f4f6f8;
-$isw-backgrdound-light-gray: #f8f9fa;
+$isw-background-light-gray: #f8f9fa;
 
 /* isw utility */
 $isw-border-gray: #b8c5d5;
@@ -49,8 +49,8 @@ $bootstrap-sass-asset-helper: false !default;
 // == Certent Colors
 $certent-primary:       $isw-dark-navy;
 $certent-secondary:     $isw-primary-green;
-$certent-contrast:      #455A64 !default;
-$certent-background:    #F5F5F5 !default;
+$certent-contrast:      $isw-primary !default;
+$certent-background:    #ffffff !default;
 
 $certent-chart-1:       #FF7934 !default;
 $certent-chart-2:       #FFBF62 !default;
@@ -84,11 +84,11 @@ $gray:                   lighten($gray-base, 33.5%) !default; // #555
 $gray-light:             lighten($gray-base, 46.7%) !default; // #777
 $gray-lighter:           lighten($gray-base, 93.5%) !default; // #eee
 
-$brand-primary:          #278838 !default;
-$brand-success:         #5cb85c !default;
-$brand-info:            #5bc0de !default;
-$brand-warning:         #f0ad4e !default;
-$brand-danger:          #d9534f !default;
+$brand-primary: $isw-brand-green !default;
+$brand-success: $isw-success-green!default;
+$brand-info: $isw-primary-blue !default;
+$brand-warning: $isw-warning-orange !default;
+$brand-danger: $isw-error-red !default;
 
 
 //== Scaffolding
