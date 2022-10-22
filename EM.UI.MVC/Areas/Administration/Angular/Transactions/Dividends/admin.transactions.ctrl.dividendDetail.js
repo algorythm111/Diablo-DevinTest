@@ -54,11 +54,11 @@
 
             var confirmStr = " Dividend equivalent transaction(s) will be deleted. Continue?";
             var infoStr = "Deleting selected divdend equivalent transaction(s)...";
-            var alertStr = "Sucessfully deleted selected dividend equivalent transaction(s)";
+            var alertStr = "Successfully deleted selected dividend equivalent transaction(s)";
             if (vm.divOrDe === "DIV") {
                 confirmStr = " Dividend transaction(s) will be deleted. Continue?";
                 infoStr = "Deleting selected divdend transaction(s)...";
-                alertStr = "Sucessfully deleted selected dividend transaction(s)";
+                alertStr = "Successfully deleted selected dividend transaction(s)";
             }
 
             $confirm({

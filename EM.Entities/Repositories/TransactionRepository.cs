@@ -4729,7 +4729,7 @@ namespace EM.Entities.Repositories
                 order.Form144Filed = entity.FORM144FILEDFLAG == "Y";
                 order.OrderActionType = transactionTranslator.TranslateOrderActionType(entity.ACTION ?? "", true);
                 order.OrderStatus = transactionTranslator.TranslateOrderStatus(entity.STATUS ?? "", true);
-                order.LastOrderStatusUpdate = entity.STATUSLASTUPDATED;
+                order.LastOrderStatusUpdate = entity.LASTMODDATETIME;
                 order.OrderCancellationRejected = entity.CANCELREJECTED == "Y";
                 order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD ?? "");
                 order.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD);
