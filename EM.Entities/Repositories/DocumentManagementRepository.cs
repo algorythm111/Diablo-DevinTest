@@ -4890,7 +4890,7 @@ namespace EM.Entities.Repositories
             else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
-                string MergeDoc = string.Concat(document.Data);
+                string MergeDoc = "";
                 foreach (byte x in document.Data)
                 {
                     MergeDoc += (char)x;
