@@ -78,7 +78,7 @@
                         {
                             displayName: "Add Selected",
                             action: this.actions.addSelectedPlans,
-                            disabled: false,
+                            disabled: () => !this.$scope.selectedRows?.length,
                         }
                     ],
                     dataPromise: directiveService.getPlanList(),
