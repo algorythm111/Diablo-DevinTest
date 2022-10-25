@@ -102,6 +102,7 @@ input.input-sm, select.input-sm {
     border-color: $isw-primary-blue;
 }
 
+
 // Radio button formats
 
 .radio-primary input[type=radio]:checked + label::before {
@@ -131,12 +132,20 @@ input.input-sm, select.input-sm {
     border: 1px solid #b8c5d5;
     border-radius: 2px;
     box-shadow: none;
+
 }
 
 .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
     background-color: #f4f6f8;
     opacity: 1;
+    border: 1px solid #b8c5d5;
+    outline: none;
+    &:focus {
+        border: 1px solid #b8c5d5;
+        outline: none;
+    }
 }
+
 
 .form-control:focus {
     border-color: $isw-primary-blue;

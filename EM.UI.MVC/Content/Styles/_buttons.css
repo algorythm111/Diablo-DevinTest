@@ -7,6 +7,15 @@
   font-weight: 500;
 }
 
+.btn:focus,
+.btn.focus,
+.btn:active:focus,
+.btn:active.focus,
+.btn.active:focus,
+.btn.active.focus {
+  outline: none;
+}
+
 .btn-big {
   height: 35px;
 }
@@ -57,11 +66,32 @@
   margin-top: 0px;
 }
 
-.btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
+.btn-secondary {
+  border-color: #b8c5d5;
+  background-color: #ffffff;
+  color: #546176;
+}
+.btn-secondary i {
+  color: #8392a5;
+}
+.btn-secondary:hover {
   border-color: #007ac9;
+  background-color: #e8f4fc;
+  color: #007ac9;
+}
+.btn-secondary:hover i {
+  color: #007ac9;
+}
+.btn-secondary:focus {
+  border-color: #007ac9;
+  background-color: #a1d1ef;
+  color: #007ac9;
+}
+.btn-secondary:focus i {
+  color: #007ac9;
 }
 
-.btn:hover, .btn:focus, .btn.focus {
-  color: #fff;
-  text-decoration: none;
+.btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
+  background-color: #f4f6f8;
+  border-color: #007ac9;
 }
