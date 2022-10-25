@@ -12,5 +12,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId);
         IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId);
         void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId);
+        bool IsNotificationAutomationEnabled(decimal entityCompanyId);
     }
 }

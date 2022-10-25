@@ -55,7 +55,7 @@
                             uiAlertsService.clearAlerts();
                             alert = {
                                 type: "success",
-                                message: "Sucessfully delete selected Dividends or Dividend Equivalents."
+                                message: "Successfully delete selected Dividends or Dividend Equivalents."
                             }
                             vm.reloadData();
                             uiAlertsService.addNewAlert(alert);

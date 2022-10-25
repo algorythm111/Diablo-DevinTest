@@ -87,6 +87,7 @@
                                id="contactDetailsFirstName"
                                name="contactDetailsFirstName"
                                required
+                               maxlength="50"
                                element-modifier="inputValModifier"
                                ng-model="contactDetailControl.contact.firstName"
                                ng-disabled="contactDetailControl.contact.participant !== null" />
@@ -99,6 +100,7 @@
                                id="contactDetailsLastName"
                                name="contactDetailsLastName"
                                required
+                               maxlength="50"
                                element-modifier="inputValModifier"
                                ng-model="contactDetailControl.contact.lastName"
                                ng-disabled="contactDetailControl.contact.participant !== null" />
@@ -113,6 +115,7 @@
                         <input type="text" class="form-control input-sm"
                                id="contactDetailsCompany"
                                name="contactDetailsCompany"
+                               maxlength="255"
                                ng-model="contactDetailControl.contact.company"
                                ng-disabled="contactDetailControl.contact.participant !== null" />
                     </div>
@@ -141,6 +144,7 @@
                                ng-model="contactDetailControl.contact.email"
                                ng-disabled="contactDetailControl.contact.participant !== null"
                                required
+                               maxlength="254"
                                element-modifier="inputValModifier" />
                         <a class="control-label" ng-hide="contactDetailControl.contact.email || !contactDetailControl.contact.participant"
                            href="/em/Administration/Participants/Detail/{{contactDetailControl.contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>

@@ -35,6 +35,7 @@
                                                ng-model="ctrl.vm.package.name"
                                                ng-disabled="ctrl.vm.isPackageReleased"
                                                element-modifier="inputValModifier"
+                                               maxlength="100"
                                                required />
                                     </div>
                                 </div>
@@ -48,6 +49,7 @@
                                                name="packageDescription"
                                                id="packageDescription"
                                                element-modifier="inputValModifier"
+                                               maxlength="256"
                                                ng-model="ctrl.vm.package.description" />
                                     </div>
                                 </div>

@@ -12,7 +12,7 @@
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
                         <button class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
-                        <div ng-if="ctrl.actions.shouldShowLinkDescription()" class="card-body-element-pad-top-bottom">{{ctrl.vm.linkDescriptionMessage}}</div>
+                        <div ng-if="ctrl.actions.shouldShowLinkDescription()" class="card-body-element-pad-top-bottom">{{ctrl.linkDescriptionMessage}}</div>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -33,11 +33,6 @@
                     </div>
                 </div>
             </div>
-
-            <div ng-if="ctrl.vm.linkDescriptionMessage">
-                <hr class="documentManagement-divider" />
-            </div>
-
             <div ng-if="ctrl.vm.attachmentType === 'EquityHolder'">
                 <simple-list-page options="ctrl.vm.participantListGridOptions"
                                   selected="ctrl.vm.selectedRows"
