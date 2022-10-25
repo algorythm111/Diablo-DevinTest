@@ -130,7 +130,7 @@
     .filter-picker {
         .input-text-border;
         &.filtered {
-            border-color: @certent-border-highlight;
+            border-color: #007ac9;
         }
     }
 }
@@ -187,16 +187,15 @@
             background-color: #007ac9; 
             
             &:hover{
-            outline: 1px solid #1e2556;
-            outline-offset: 1px;
-            background-color: #1e2556;
+            outline: 1px solid #a1d1ef;
+            background-color: #007ac9;
             }
             
         &:focus{
             outline: none;
         }
         &:hover{
-            outline: 1px solid #1e2556;
+            outline: 1px solid #a1d1ef;
         }
     }
 }
@@ -214,15 +213,17 @@ input[type="text"].ui-grid-filter-input {
     padding-left: 10px;
     margin-bottom: 11px;
     &:focus {
-        background-color: #f8fdf7;
-        outline: none;
+        border-color: #007ac9;
+        outline: 1px solid #a1d1ef;
     }
     &:hover {
         .input-text-border;
         margin-bottom: 11px;
+        border-color: #007ac9;
     }
     &.ng-not-empty {
-        border-color: @certent-border-highlight;
+        border-color: #007ac9;
+        outline: 1px solid #a1d1ef;
     }
 }
 
@@ -231,17 +232,17 @@ select.ui-grid-filter-select {
     height: 40px;
     padding-left: 10px;
     option {
-        background-color: #f8fdf7;
     }
     &:focus {
-        outline: none;
-        background-color: #f8fdf7;
+        border-color: #007ac9;
+        outline: 1px solid #a1d1ef;
     }
     &:hover {
         .input-text-border;
+        border-color: #007ac9;
     }
     &.ng-not-empty {
-        border-color: @certent-border-highlight;
+        border-color: #007ac9;
     }
 }
 
@@ -257,24 +258,34 @@ select.ui-grid-filter-select {
     }
     & .btn.dropdown-toggle {
         .input-text-border;
+        &:focus {
+            border-color: #007ac9;
+            outline: 1px solid #a1d1ef;
+        }
+        &:hover {
+            .input-text-border;
+            margin-bottom: 2px;
+            border-color: #007ac9;
+        }
     }
     & .multiselect-not-empty .btn.dropdown-toggle {        
-        border-color: @certent-border-highlight;
+        border-color: #007ac9;
     }
     & input[type="text"]{
         .input-text-border;
         padding-left: 10px;
         margin-bottom: 2px;
         &:focus {
-            background-color: #f8fdf7;
-            outline: none;
+            border-color: #007ac9;
+            outline: 1px solid #a1d1ef;
         }
         &:hover {
             .input-text-border;
             margin-bottom: 2px;
+            border-color: #007ac9;
         }
         &.ng-not-empty {
-            border-color: @certent-border-highlight;
+            border-color: #007ac9;
         }
     }
 }
@@ -284,9 +295,8 @@ select.ui-grid-filter-select {
     background-color: #007ac9;
     .checkbox-border;
     &:hover{
-        outline: 1px solid #1e2556;
-        outline-offset: 1px;
-        background-color: #1e2556;
+        outline: 1px solid #a1d1ef;
+        background-color: #007ac9;
         }
 }
 

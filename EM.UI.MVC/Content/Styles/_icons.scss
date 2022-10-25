@@ -179,10 +179,8 @@ $icon-sm-height:24px;
 
 .card-heading.widget-heading {
   display: flex;
-
-}
-
-.ri-bar-chart-grouped-line, .ri-newspaper-line, .ri-alert-line, .ri-notification-4-line {
-  padding-left: 1rem;
-  padding-right: 1rem;
+  [class^=ri-] {
+      padding-left: 1rem;
+      padding-right: 1rem;
+  }
 }

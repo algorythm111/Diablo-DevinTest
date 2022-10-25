@@ -12,7 +12,8 @@
 }
 
 .form-control[disabled].btn-primary{
-    background-color: $certent-btn-primary;
+    background-color: #f4f6f8;
+    color: #8392a5;
 }
 
 .btn-primary-inverse {
@@ -21,4 +22,13 @@
 
 .form-group .multiselect button.btn {
     margin-top: 0px;
+}
+
+.btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
+    border-color: #007ac9;
+}
+
+.btn:hover, .btn:focus, .btn.focus {
+    color: #fff;
+    text-decoration: none;
 }

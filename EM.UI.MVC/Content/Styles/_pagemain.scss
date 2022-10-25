@@ -44,7 +44,7 @@
 }
 
 .tab-title-error a {
-    color:red!important;
+    color:#c7532f!important;
     font-weight:bold;
 }
 
@@ -94,26 +94,26 @@
 
 // icon customization
 .fa-icon-red {
-    color:#984C4A;
+    color:#c7532f;
     background-color:#FEB0AE;
 }
 
-.fa-info-circle-red {
-    color:#FF0000;
+.ri-information-line {
+    color:#c7532f;
     margin:0 0 0 5px;
 }
 
 // validation colors
 input.input-invalid {
-    background-color:#FEB0AE;
+    background-color:#fcf3f3;
 }
 
 select.select-invalid {
-    background-color:#FEB0AE;
+    background-color:#fcf3f3;
 }
 
 label.label-invalid {
-    color:#FF0000 !important;
+    color:#c7532f !important;
     margin-bottom: 5px !important;
 }
 
@@ -136,3 +136,5 @@ body{
     font-weight: 300;
     overflow-x: hidden;
 }
+
+
