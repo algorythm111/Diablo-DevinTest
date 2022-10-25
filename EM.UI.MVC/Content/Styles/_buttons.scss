@@ -7,6 +7,15 @@
     font-weight: 500;
 }
 
+.btn:focus, 
+.btn.focus, 
+.btn:active:focus, 
+.btn:active.focus, 
+.btn.active:focus, 
+.btn.active.focus {
+    outline: none;
+}
+
 .btn-big {
     height: 35px;
 }
@@ -24,11 +33,32 @@
     margin-top: 0px;
 }
 
-.btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
-    border-color: #007ac9;
-}
+.btn-secondary {
+    border-color: $isw-border-gray;
+    background-color: #ffffff;
+    color: $isw-secondary;
 
-.btn:hover, .btn:focus, .btn.focus {
-    color: #fff;
-    text-decoration: none;
+    i {
+        color: $isw-tertiary;
+    }
+
+    &:hover {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-lighter;
+        color: $isw-primary-blue;
+
+        i {
+            color: $isw-primary-blue;
+        }
+    }
+
+    &:focus {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-light;
+        color: $isw-primary-blue;
+
+        i {
+            color: $isw-primary-blue;
+        }
+    }
 }
