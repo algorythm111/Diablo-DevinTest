@@ -747,7 +747,7 @@
             }
 
             private deleteDocument(file: IDocument) {
-                this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
                         this.uiAlertsService.clearAlerts();

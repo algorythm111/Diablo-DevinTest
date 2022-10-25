@@ -261,7 +261,7 @@
                 this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
                     "sm",
                     this.vm.selectedPackages,
-                    "Delete Packages",
+                    "packages",
                     { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
                     true,
                     this.uiAlertsService,
