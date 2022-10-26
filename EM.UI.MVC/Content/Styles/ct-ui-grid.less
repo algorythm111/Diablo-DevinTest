@@ -188,10 +188,11 @@
         border-color:@isw-primary-blue;
     }
         &.ui-grid-row-selected{
-            background-color: @isw-primary-blue; 
+            background-color: @isw-primary-blue;
+            border-color:@isw-primary-blue; 
             
             &:hover{
-            outline: 1px solid @isw-state-blue-light;
+            outline: 2px solid @isw-state-blue-light;
             background-color: @isw-primary-blue;
             }
             
@@ -199,7 +200,7 @@
             outline: none;
         }
         &:hover{
-            outline: 1px solid @isw-state-blue-light;
+            outline: 2px solid @isw-state-blue-light;
         }
     }
 }
@@ -312,8 +313,9 @@ select.ui-grid-filter-select {
     color: white;
     background-color: #007ac9;
     .checkbox-border;
+    border-color:@isw-primary-blue; 
     &:hover{
-        outline: 1px solid #a1d1ef;
+        outline: 2px solid #a1d1ef;
         background-color: #007ac9;
         }
 }

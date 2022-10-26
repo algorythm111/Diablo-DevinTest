@@ -32,17 +32,14 @@ label.dbl_height_label{
     border-color: $isw-primary-blue;
 }
 
-
-
-.checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before {
+.checkbox-primary input[type=checkbox]:checked:hover + label::before, .checkbox-primary input[type=radio]:checked:hover + label::before {
+    background-color: $isw-primary-blue;
     border-color: $isw-primary-blue;
-    // outline: 1px solid #007ac9;
-    // outline-offset: 1px;
-
+    outline: 2px solid $isw-state-blue-light;
 }
 
 .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before{
-    outline: 2px solid #a1d1ef;
+    border-color: $isw-primary-blue;
     // background-color: #007ac9;
     border-radius: 3px;
 }
@@ -50,6 +47,7 @@ label.dbl_height_label{
 .checkbox-primary input[type=checkbox]:disabled + label::before, .checkbox-primary input[type=radio]:disabled + label::before{
     background-color: #a1d1ef;
     outline: none;
+    border-color: #a1d1ef;
 }
 
 .checkbox-primary input[type=checkbox] + label::before, .checkbox-primary input[type=radio] + label::before {
@@ -115,6 +113,10 @@ input.input-sm, select.input-sm {
 
 .radio-primary input[type=radio]:checked + label::after {
     border-color: $isw-primary-blue;
+    background-color: $isw-primary-blue;
+}
+
+.radio-primary input[type=radio] + label::after {
     background-color: $isw-primary-blue;
 }
 

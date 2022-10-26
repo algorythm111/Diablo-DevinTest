@@ -95,3 +95,21 @@
   background-color: #f4f6f8;
   border-color: #007ac9;
 }
+
+.btn-default:active:hover, .btn-default:active:focus, .btn-default:active.focus, .btn-default.active:hover, .btn-default.active:focus, .btn-default.active.focus, .open > .btn-default.dropdown-toggle:hover, .open > .btn-default.dropdown-toggle:focus, .open > .btn-default.dropdown-toggle.focus {
+  color: #555555;
+  background-color: transparent;
+  border-color: #8c8c8c;
+}
+
+.btn-default:focus, .btn-default.focus {
+  color: #555555;
+  background-color: none;
+  border-color: #8c8c8c;
+}
+
+.btn-default {
+  color: #555555;
+  background-color: none;
+  border-color: #8c8c8c;
+}
