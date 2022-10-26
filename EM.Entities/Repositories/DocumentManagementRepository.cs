@@ -438,6 +438,7 @@ namespace EM.Entities.Repositories
                  Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
                  LinkedItemQuery = new SecurityTransaction
                  {
+                     Id = (int)p.securityIssue.SECURITYISSUEID,
                      CertificateNumber = p.securityIssue.CERTIFICATENUMBER,
                      IssueType = _securityEnumTranslator.TranslateIssueType(p.securityIssue.ISSUETYPECODE),
                      IssueDate = p.securityIssue.ISSUEDATE,
