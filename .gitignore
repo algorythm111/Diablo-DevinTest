@@ -393,3 +393,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
+
+**/uicomponents/validation.js
