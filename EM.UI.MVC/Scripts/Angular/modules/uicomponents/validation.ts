@@ -1,10 +1,10 @@
-﻿
-angular.module('uic').factory('inputValModifier', [
+﻿angular.module('uic').factory('inputValModifier', [
     () => {
 
         let addValidationStateIcons = false;
 
-        const reset = (el: HTMLElement): void => {
+        const reset = (el): void => {
+
             angular.forEach(el.find('i'),
                 spanEl => {
                     spanEl = angular.element(spanEl);
