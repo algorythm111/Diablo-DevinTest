@@ -144,7 +144,7 @@
                                ng-model="contactDetailControl.contact.email"
                                ng-disabled="contactDetailControl.contact.participant !== null"
                                required
-                               maxlength="254"
+                               maxlength="120"
                                element-modifier="inputValModifier" />
                         <a class="control-label" ng-hide="contactDetailControl.contact.email || !contactDetailControl.contact.participant"
                            href="/em/Administration/Participants/Detail/{{contactDetailControl.contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>

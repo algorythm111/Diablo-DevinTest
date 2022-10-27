@@ -65,7 +65,7 @@ namespace EM.Entities.Users
         [StringLength(15)]
         public string FAXPHONE { get; set; }
 
-        [StringLength(50)]
+        [StringLength(254)]
         public string EMAILADDRESS { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
