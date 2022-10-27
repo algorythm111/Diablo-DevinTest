@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
-                .MaximumLength(254);
+                .MaximumLength(120);
 
             RuleFor(x => x.FirstName)
                 .NotEmpty()
