@@ -1876,6 +1876,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.gateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
@@ -3124,7 +3125,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\validation.js" />
     <Content Include="Content\primary-mustbeless.less" />
     <Content Include="Content\bower_components\jquery-ui\.bower.json" />
     <Content Include="Content\bower_components\jquery-ui\bower.json" />
