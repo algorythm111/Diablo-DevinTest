@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -6,7 +7,7 @@ namespace EM.BusinessLogic.Awards.Validation
     {
         public PIUValidator(IAwardValidationRepository repo) : base(repo)
         {
-
+            RuleFor(x => x.MarketPriceAtAward).GreaterThanOrEqualTo(0);
         }
     }
 }
