@@ -4877,6 +4877,7 @@ namespace EM.Entities.Repositories
                         {
                             wordDocument.Save(stream, FormatType.Docx);
                             document.Data = stream.ToArray();
+                            document.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
                             return document;
                         }
                     }
@@ -4884,6 +4885,7 @@ namespace EM.Entities.Repositories
                     {
                         document.Data = this.ConvertWordToPdf(wordDocument);
                         wordDocument.Close();
+                        document.ContentType = "application/pdf";
                         return document;
                     }
                 }
@@ -4914,10 +4916,12 @@ namespace EM.Entities.Repositories
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    document.ContentType = "text/html";
                 }
                 else if (returnFormat == DocumentFormat.PDF)
                 {
                     document.Data = ConvertHtmlToPdf(MergeDoc);
+                    document.ContentType = "application/pdf";
                 }
             }
 
