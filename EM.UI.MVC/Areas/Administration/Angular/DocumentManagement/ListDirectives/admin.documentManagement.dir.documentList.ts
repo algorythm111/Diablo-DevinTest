@@ -298,7 +298,7 @@
                         return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                     default:
                         return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description
-                            + ": " + dto.attachedIdentifier;
+                            + (dto.attachedIdentifier ? ": " + dto.attachedIdentifier : "");
                 }
             }
 
