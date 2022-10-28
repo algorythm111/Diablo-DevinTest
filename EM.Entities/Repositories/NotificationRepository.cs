@@ -9,6 +9,7 @@ using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.TokenStore.Enums;
+using EM.DTO.Common;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -16,6 +17,7 @@ using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
+using EM.Entities.Extensions;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
 using EM.Entities.Preclearance;
@@ -33,6 +35,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -1260,13 +1263,20 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId)
+        public async Task<(List<NotificationStatus> data, int count)> GetNotificationStatusForCompanyParticipants(
+            int companyId,
+            int page,
+            int pageSize,
+            Dictionary<string, List<string>> filters, 
+            SortDTO sort,
+            CancellationToken cancellationToken = default)
         {
-            string notificationQueueStateQueued = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
+            string notificationQueueStateQueued = _notificationEnumTranslator
+                .TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
             var equityHolderSelector = EquityHolderToNotificationStatus();
             var recipientSelector = EnvelopeRecipientToNotificationStatus();
 
-            var query = context.NOTIFICATION_QUEUE
+            var baseQuery = context.NOTIFICATION_QUEUE
                 .LeftJoin(
                     context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId),
                     q => new { Type = q.NotificationQueueType, ID = q.ENTITYID },
@@ -1293,12 +1303,46 @@ namespace EM.Entities.Repositories
                     ra => new { Type = NotificationQueueType.PreclearanceRequestId, ID = ra.PRECLEARANCEID },
                     (x, pc) => new { x.q, x.e, x.g, x.ra, x.er, pc = pc == null ? null : equityHolderSelector.Invoke(x.q, pc.EMS_EQUITYHOLDER) })
                 .Select(x => x.e ?? x.g ?? x.ra ?? x.er ?? x.pc)
-                .Where(x => x != null)
-                .OrderByDescending(x => x.status.ToUpper() == notificationQueueStateQueued)
-                .ThenByDescending(x => x.sendAfter);
+                .Where(x => x != null);
 
-            var result = query.ToList();
-            return result;
+            var filterQuery = baseQuery
+                .AsExpandable()
+                .Where(x => x.FirstName, x => x.FirstName, filters)
+                .Where(x => x.LastName, x => x.LastName, filters)
+                .Where(x => x.EmailAddress, x => x.EmailAddress, filters)
+                .Where(x => x.TemplateName, x => x.TemplateName, filters)
+                .WhereSimpleEnum(x => x.Status, x => x.Status, filters)
+                .Where(x => x.SendAfter, x => x.SendAfter, filters)
+                .Where(x => x.QueueTimeStamp, x => x.QueueTimeStamp, filters)
+                .Where(x => x.LastModifiedDate, x => x.LastModifiedDate, filters)
+                .Where(x => x.EquityHolderCode, x => x.EquityHolderCode, filters)
+                .Where(x => x.IsManualEmail, x => x.IsManualEmail, filters)
+                ;
+
+            var sortQuery = !string.IsNullOrWhiteSpace(sort?.SortColumn)
+                ? filterQuery.OrderBy(x => 0)
+                    .Sort(x => x.FirstName, sort)
+                    .Sort(x => x.LastName, sort)
+                    .Sort(x => x.EmailAddress, sort)
+                    .Sort(x => x.TemplateName, sort)
+                    .Sort(x => x.Status, sort)
+                    .Sort(x => x.SendAfter, sort)
+                    .Sort(x => x.QueueTimeStamp, sort)
+                    .Sort(x => x.LastModifiedDate, sort)
+                    .Sort(x => x.EquityHolderCode, sort)
+                    .Sort(x => x.IsManualEmail, sort)
+                : filterQuery
+                    .OrderByDescending(x => x.Status.ToUpper() == notificationQueueStateQueued)
+                    .ThenByDescending(x => x.SendAfter);
+
+            var query = sortQuery
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize);
+
+            var data = await query.ToListAsync(cancellationToken);
+            var count = await filterQuery.CountAsync(cancellationToken);
+
+            return (data, count);
         }
 
         [Transaction]
@@ -1738,19 +1782,19 @@ namespace EM.Entities.Repositories
         {
             return (q, e) => new NotificationStatus()
             {
-                queueid = q.QUEUEID,
-                equityholderid = e.EQUITYHOLDERID,
-                equityholdercode = e.EQUITYHOLDERCODE,
-                firstName = e.FIRSTNAME,
-                lastName = e.LASTNAME,
-                emailaddress = e.EMAILADDRESS,
-                isManualEmail = q.MANUAL,
-                lastModifiedDate = q.LASTMODDATETIME,
-                templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-                notificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
-                sendAfter = q.SENDAFTER,
-                status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
-                queueTimeStamp = q.QUEUETIMESTAMP
+                QueueId = q.QUEUEID,
+                Equityholderid = e.EQUITYHOLDERID,
+                EquityHolderCode = e.EQUITYHOLDERCODE,
+                FirstName = e.FIRSTNAME,
+                LastName = e.LASTNAME,
+                EmailAddress = e.EMAILADDRESS,
+                IsManualEmail = q.MANUAL,
+                LastModifiedDate = q.LASTMODDATETIME,
+                TemplateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                NotificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
+                SendAfter = q.SENDAFTER,
+                Status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
+                QueueTimeStamp = q.QUEUETIMESTAMP
             };
         }
 
@@ -1759,19 +1803,19 @@ namespace EM.Entities.Repositories
         {
             return (q, e) => new NotificationStatus()
             {
-                queueid = q.QUEUEID,
-                equityholderid = default,
-                equityholdercode = default,
-                firstName = e.FIRSTNAME,
-                lastName = e.LASTNAME,
-                emailaddress = e.EMAIL,
-                isManualEmail = q.MANUAL,
-                lastModifiedDate = q.LASTMODDATETIME,
-                templateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
-                notificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
-                sendAfter = q.SENDAFTER,
-                status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
-                queueTimeStamp = q.QUEUETIMESTAMP
+                QueueId = q.QUEUEID,
+                Equityholderid = default,
+                EquityHolderCode = default,
+                FirstName = e.FIRSTNAME,
+                LastName = e.LASTNAME,
+                EmailAddress = e.EMAIL,
+                IsManualEmail = q.MANUAL,
+                LastModifiedDate = q.LASTMODDATETIME,
+                TemplateName = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
+                NotificationType = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NAME,
+                SendAfter = q.SENDAFTER,
+                Status = q.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE,
+                QueueTimeStamp = q.QUEUETIMESTAMP
             };
         }
 
