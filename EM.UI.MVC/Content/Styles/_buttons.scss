@@ -14,6 +14,12 @@
 .btn.active:focus, 
 .btn.active.focus {
     outline: none;
+    // color: inherit;
+}
+
+.btn:hover, .btn.focus {
+    color: #546176;
+    text-decoration: none;
 }
 
 .btn-big {
@@ -33,6 +39,12 @@
     margin-top: 0px;
 }
 
+.btn-primary:hover {
+    color: #fff;
+    background-color: #268336;
+    border-color: #1e682a;
+}
+
 .btn-secondary {
     border-color: $isw-border-gray;
     background-color: #ffffff;
@@ -41,29 +53,35 @@
     i {
         color: $isw-tertiary;
     }
-
-    &:hover {
-        border-color: $isw-primary-blue;
-        background-color: $isw-state-blue-lighter;
-        color: $isw-primary-blue;
-
-        i {
-            color: $isw-primary-blue;
-        }
-    }
-
-    &:focus {
-        border-color: $isw-primary-blue;
-        background-color: $isw-state-blue-light;
-        color: $isw-primary-blue;
-
-        i {
-            color: $isw-primary-blue;
-        }
-    }
 }
 
-.btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
-    background-color: #f4f6f8;
+.btn-secondary:hover {
     border-color: $isw-primary-blue;
+    background-color: $isw-state-blue-lighter;
+    color: $isw-primary-blue;
 }
+
+.btn-secondary:active { 
+    border-color: $isw-primary-blue;
+    background-color: $isw-state-blue-light;
+    color: $isw-primary-blue;
+}
+
+// .btn-primary.disabled:hover, .btn-primary.disabled:focus, .btn-primary.disabled.focus, .btn-primary[disabled]:hover, .btn-primary[disabled]:focus, .btn-primary[disabled].focus, fieldset[disabled] .btn-primary:hover, fieldset[disabled] .btn-primary:focus, fieldset[disabled] .btn-primary.focus {
+//     background-color: #f4f6f8;
+//     // border-color: $isw-primary-blue;
+// }
+
+.btn-destructive {
+    border-color: #c31818;
+    background-color:#c31818;
+    color: #fff;
+}
+
+.btn-destructive:disabled {
+    border-color: #c31818;
+    background-color:#c31818;
+    color: #fff;
+}
+
+

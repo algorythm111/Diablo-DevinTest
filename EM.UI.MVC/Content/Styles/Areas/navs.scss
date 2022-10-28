@@ -13,14 +13,26 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 }
 
 .nav-tabs-title {
-    padding-top: 1px;
+    padding-top: 8px;
 }
 .nav-tabs > li {
     padding-top: 1px;
 
     & a:hover {
-        background-color: $certent-background;
+        background-color: transparent;
+        color: $isw-primary-blue;
+        border-color: transparent;
     }
+}
+
+.nav > li > a:hover, .nav > li > a:focus:hover {
+    text-decoration: none;
+    color: $isw-primary-blue;
+}
+
+.nav > li > a:hover, .nav > li > a:focus {
+    text-decoration: none;
+    background-color: transparent;
 }
 
 .navbar-nav > li > a {
@@ -426,7 +438,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     position: fixed;
     width: 100%;
     top: 151px;
-    background-color: white;
+    background-color: transparent;
     z-index: 3;
 }  
 .static-third-row-tall {

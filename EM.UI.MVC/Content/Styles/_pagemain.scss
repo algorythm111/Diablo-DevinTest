@@ -22,7 +22,7 @@
 
 .title-bar h1 {
     padding-bottom: $padding-base-vertical;
-    padding-top: $padding-base-vertical;
+    padding-top: 12px;
     padding-left: $padding-base-horizontal;
     padding-right: $padding-base-horizontal;
 }
@@ -32,9 +32,18 @@
 }
 
 .nav-tabs-title a {
-    color:  $certent-text-light !important;
+    color:  $certent-text-light;
     font-family: 'Inter', sans-serif;
 }
+
+.nav-tabs > li > a {
+    margin-right: 2px;
+    line-height: 1;
+    border: 1px solid transparent;
+    border-radius: 2px 2px 0 0;
+    font-weight: 400;
+}
+
 
 .tab-title-active{
     border-bottom-style: solid!important;
@@ -44,9 +53,18 @@
     font-family: 'Inter', sans-serif !important;
 }
 
+.tab-title-active:hover{
+    border-bottom-style: solid!important;
+    border-bottom-width: 2px!important;
+    border-bottom-color: $isw-primary-blue !important;
+    color: $isw-primary-blue !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
 .tab-title-error a {
     color:#c7532f!important;
     font-weight:bold;
+    border-bottom: 2px solid #c7532f !important;
 }
 
 .tab-title-error a::after {
@@ -137,5 +155,3 @@ body{
     font-weight: 300;
     overflow-x: hidden;
 }
-
-
