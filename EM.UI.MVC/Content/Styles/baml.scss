@@ -127,25 +127,10 @@ body.baml {
         background-color: rgba( $baml-1, .8 ) !important;
     }
 
-    button.btn-default,
-    input.btn-default {
-        background-color: $baml-5;
-        border-color: $baml-4;
-        color: #ffffff;
-
-        i {
-            color: #ffffff;
-        }
-    }
-
-    button.btn-default:hover,
-    input.btn-default:hover {
-        background-color: $baml-6;
-        border-color: $baml-4;
-        color: #ffffff;
-
-        i {
-            color: #ffffff;
+    .navbar-default .navbar-toggle {
+        
+        .icon-bar {
+            background-color: #888 !important;
         }
     }
 
@@ -165,10 +150,6 @@ body.baml {
             border-color: #cccccc;
             color: #000000;
         }
-    }
-
-    .btn {
-        border-radius: 0;
     }
 
     #dashboad i {
@@ -203,40 +184,8 @@ body.baml {
         border-bottom-color: $baml-6 !important;
     }
 
-    .date-picker .uib-daypicker button.btn.btn-default {
-        border-radius: 0;
-    }
-
-    .date-picker {
-        thead {
-            background-color: $baml-5;
-
-            button.btn-default {
-                background-color: $baml-5;
-                color: #ffffff;
-
-                &:hover {
-                    background-color: $baml-5;
-                }
-            }
-        }
-
-        button.btn-default {
-            background-color: #ffffff;
-            color: #000000;
-
-            &:hover {
-                background-color: $baml-4;
-            }
-
-            &.active {
-                background-color: $baml-1;
-            }
-        }
-
-        i {
-            color: #ffffff;
-        }
+    .date-picker button.btn.btn-default.active {
+        background-color: $baml-1;
     }
 
     .title-bar {
@@ -325,64 +274,18 @@ body.baml {
         border: 0;
     }
 
-    .login-page-wrapper {
-        text-align: center;
-    }
-
-    .login-page {
-        background: url(assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
-        background-size: cover;
-        min-height: 100%;
-    }
-
-    .login-form {
-        margin-top: 31.5vh;
-    }
-
     .login-center {
         border: solid 5px $baml-1;
         background-color: white;
         height: 400px;
-        min-height: 400px;
         width: 425px;
         padding: 0 45px 45px 45px;
-        border-radius: 0;
-        -webkit-box-shadow: none;
-        -moz-box-shadow: none;
-        box-shadow: none;
+    }
 
-        .login-form-logo {
-            display: block;
-            width: 225px !important;
-            margin: 10px 50px 0px 20px;
-        }
-
-        .logo-wrapper {
-            padding: 15px 50px 10px 50px;
-            margin-left: 0;
-        }
-
-        input.btn-primary {
-            height: 35px;
-            background-color: #465a65 !important;
-            font-weight: 600;
-            color: #fff;
-            width: 335px !important;
-            font-size: 14px;
-            text-transform: uppercase;
-        }
-
-        .login-content-text {
-            font-size: 13px;
-            margin-top: 5px;
-            color: #b6c0c1;
-        }
-
-        input[type=text], input[type=password], select {
-            height: 35px;
-            width: 335px;
-            background-color: #f5f6fa !important;
-        }
+    .login-form-logo {
+        display: block;
+        width: 225px !important;
+        margin: 10px 50px 0px 20px;
     }
 
     .md-click-catcher {
@@ -462,11 +365,11 @@ body.baml {
     //***** dev environments ******
     .navbar-non-prod {
 
-        .nav-env-label {
-            margin-left: -30px;
-            margin-top: 5px;
+        .nav-env-label, .nav-env-label-sm {
+            border-left: 1px solid $baml-1;
+            color: $baml-1;
         }
-    }
+    }    
 
     &.non-prod {
         .title-bar {
