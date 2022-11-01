@@ -41,6 +41,7 @@ using EM.Entities.Taxes;
 using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using HtmlAgilityPack;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -4893,25 +4894,31 @@ namespace EM.Entities.Repositories
             else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
-                string MergeDoc = "";
-                foreach (byte x in document.Data)
+                HtmlDocument doc = new HtmlDocument();
+                using (var stream = new MemoryStream(document.Data))
                 {
-                    MergeDoc += (char)x;
+                    doc.Load(stream);
                 }
+                var textNodes = doc.DocumentNode
+                    .SelectNodes("//text()[normalize-space()][string-length(.) > 0]")
+                    .Cast<HtmlTextNode>();
+                foreach (var node in textNodes)
+                {
+                    foreach (var dbTag in dbReplacementTags)
+                    {
+                        node.Text = node.Text.Replace(dbTag.Key, dbTag.Value);
+                    }
 
-                foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
-                {
-                    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
+                    //replacement tags from library 
+                    foreach (var tag in signatureReplacementTags)
+                    {
+                        //Giving the tag a white span so it becomes transparent
+                        string replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
+                        string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                        node.Text = node.Text.Replace(searchTag, replaceValue);
+                    }
                 }
-
-                //replacement tags from library 
-                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
-                {
-                    //Giving the tag a white span so it becomes transparent
-                    string replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
-                    string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
-                }
+                var MergeDoc = doc.DocumentNode.OuterHtml;
 
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
