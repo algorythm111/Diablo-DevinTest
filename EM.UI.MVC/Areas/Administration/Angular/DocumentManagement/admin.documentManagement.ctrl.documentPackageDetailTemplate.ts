@@ -1470,7 +1470,7 @@
                     { size: "sm" }
                 ).then(() => {
                     this.uiAlertsService.info("Deleting selected document link(s)...");
-                    for (let i = this.vm.selectedRows.length; i >= 0; i--) {
+                    for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
                         const value = this.vm.selectedRows[i];
                         const index = this.vm.newPlaceHolderSigner.links.indexOf(value);
                         if (index >= 0) {
@@ -1478,7 +1478,7 @@
                                 deleteIds.push(value.id);
                             }
                             this.vm.newPlaceHolderSigner.links.splice(index, 1);
-                            this.vm.selectedRows.splice(index, 1);
+                            this.vm.selectedRows.splice(i, 1);
                         }
                     }
 
