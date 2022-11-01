@@ -10,7 +10,7 @@
                         <label class="control-label" for="contactDetailsParticipantSearch">PARTICIPANT</label>
                         <div class="multiselect" ng-if="!(contactDetailControl.contact.id > 0)">
                             <div class="btn-group" uib-dropdown is-open="contactDetailControl.vm.isopen" auto-close="outsideClick">
-                                <button type="button" class="btn btn-default" uib-dropdown-toggle>
+                                <button type="button" class="btn btn-secondary" uib-dropdown-toggle>
                                     <span ng-if="contactDetailControl.contact.participant!= null" class="text-left" style="float: left;">{{contactDetailControl.contact.participant.displayNameAndEquityHolderCode}}</span>
                                     <span ng-if="contactDetailControl.contact.participant == null">Search by Name or Participant ID</span>
                                     <span class="caret pull-right"></span>
@@ -70,7 +70,7 @@
                                    ng-disabled="true"
                                    ng-model="contactDetailControl.contact.participant.equityHolderCode" />
                             <span class="input-group-btn">
-                                <button class="btn btn-lg btn-default color-gray" type="button" ng-click="contactDetailControl.actions.openParticipant()">
+                                <button class="btn btn-lg btn-secondary color-gray" type="button" ng-click="contactDetailControl.actions.openParticipant()">
                                     <i class="glyphicon glyphicon-eye-open glyp"></i>
                                 </button>
                             </span>

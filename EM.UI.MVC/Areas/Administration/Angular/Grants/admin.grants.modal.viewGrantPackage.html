@@ -237,7 +237,7 @@
             <div class="row" ng-if="ctrl.safeForReadOnly">
        
                 <div class="col-sm-4 align-center" ng-if="ctrl.grantService.grantPackageModels.grantActionSetup === 'Acknowledgement'">
-                    <button class="btn btn-primary btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(1)">ACKNOWLEDGE FOR PARTICIPANT</button>
+                    <button class="btn btn-primary-inverse btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(1)">ACKNOWLEDGE FOR PARTICIPANT</button>
                     <p ng-if="ctrl.grantService.grant.grantStatus === 'Pending'" class="input-sm">*This will activate the grant.</p>
                 </div>
 
@@ -247,7 +247,7 @@
                 </div>
 
                 <div class="col-sm-3 align-center" ng-if="ctrl.grantService.grantPackageModels.grantActionSetup !== 'None'">
-                    <button class="btn btn-default btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(3)">DECLINE FOR PARTICIPANT</button>
+                    <button class="btn btn-secondary btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(3)">DECLINE FOR PARTICIPANT</button>
                     <p ng-if="ctrl.grantService.grant.grantStatus === 'Pending'" class="input-sm">*This will activate the grant.</p>
                 </div>
             </div>
@@ -261,5 +261,5 @@
 
 <!-- modal footer -->
 <div class="modal-footer">
-    <button class="btn btn-default" type="button" ng-click="ctrl.exitModal()">Exit</button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.exitModal()">Exit</button>
 </div>

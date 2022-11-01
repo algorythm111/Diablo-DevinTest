@@ -38,6 +38,16 @@ label.dbl_height_label{
     outline: 2px solid $isw-state-blue-light;
 }
 
+.checkbox-primary input[type=checkbox]:checked:disabled + label::before, .checkbox-primary input[type=radio]:checked:disabled + label::before {
+    background-color: $isw-state-blue-light;
+    border-color: $isw-state-blue-light;
+}
+
+.checkbox-primary input[type=checkbox]:checked:disabled:hover + label::before, .checkbox-primary input[type=radio]:checked:disabled:hover + label::before {
+    background-color: $isw-state-blue-light;
+    border-color: $isw-state-blue-light;
+}
+
 .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before{
     border-color: $isw-primary-blue;
     // background-color: #007ac9;
@@ -45,14 +55,21 @@ label.dbl_height_label{
 }
 
 .checkbox-primary input[type=checkbox]:disabled + label::before, .checkbox-primary input[type=radio]:disabled + label::before{
-    background-color: #a1d1ef;
+    background-color: transparent;
     outline: none;
-    border-color: #a1d1ef;
+    border-color: #8392a5;
+}
+
+.checkbox-primary input[type=checkbox]:disabled:hover + label::before, .checkbox-primary input[type=radio]:disabled:hover + label::before{
+    background-color: transparent;
+    outline: none;
+    border-color: #8392a5;
 }
 
 .checkbox-primary input[type=checkbox] + label::before, .checkbox-primary input[type=radio] + label::before {
     border-color: $isw-secondary;
 }
+
 
 
 label{
@@ -111,6 +128,10 @@ input.input-sm, select.input-sm {
     border-color: $isw-primary-blue;
 }
 
+.radio-primary input[type=radio]:hover:disabled + label::before {
+    border-color: #b8c5d5;
+}
+
 .radio-primary input[type=radio]:checked + label::after {
     border-color: $isw-primary-blue;
     background-color: $isw-primary-blue;
@@ -128,10 +149,10 @@ input.input-sm, select.input-sm {
     padding: 6px 12px;
     font-size: 14px;
     line-height: 1;
-    color: #555555;
-    background-color: #fff;
+    // color: #555555;
+    // background-color: #fff;
     background-image: none;
-    border: 1px solid #b8c5d5;
+    // border: 1px solid #b8c5d5;
     border-radius: 2px;
     box-shadow: none;
 
@@ -166,6 +187,13 @@ input.input-sm, select.input-sm {
     box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%), 0 0 6px #c38685;
     outline: 2px solid #edbaba;
 }
+
+.has-error .input-group-addon {
+    color: #c7532f;
+    background-color: #fcf3f3;
+    border-color: #c7532f;
+}
+
 
 .has-success .form-control {
     border-color: $isw-primary-blue;

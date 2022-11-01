@@ -43,7 +43,7 @@
                 displayName: 'ACTION',
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: '<button ng-click="grid.appScope.rowActionFn()" class="btn btn-primary input-sm">Download</button>',
+                cellTemplate: '<button ng-click="grid.appScope.rowActionFn()" class="btn btn-secondary input-sm">Download</button>',
                 enableFiltering: false,
                 width: 100
             }

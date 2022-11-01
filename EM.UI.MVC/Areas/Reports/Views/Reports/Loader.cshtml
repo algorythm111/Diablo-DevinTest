@@ -45,9 +45,9 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">CLOSE</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">CLOSE</button>
                     <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">SAVE</button>
-                    <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">SAVE AS NEW</button>
+                    <button type="submit" class="btn btn-primary-inverse" data-dismiss="modal" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">SAVE AS NEW</button>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-right">
                 <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReportClick()" id="btnSave">SAVE REPORT</button>
-                <button class="btn btn-default" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
+                <button class="btn btn-destructive" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
     </div>
