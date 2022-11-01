@@ -128,7 +128,7 @@ body.baml {
     }
 
     .navbar-default .navbar-toggle {
-        margin-left: 10px;
+        
         .icon-bar {
             background-color: #888 !important;
         }
@@ -187,7 +187,7 @@ body.baml {
     .date-picker button.btn.btn-default.active {
         background-color: $baml-1;
     }
-    
+
     .title-bar {
         background-color: $baml-1;
         color: #ffffff !important;
@@ -365,11 +365,11 @@ body.baml {
     //***** dev environments ******
     .navbar-non-prod {
 
-        .nav-env-label {
-            margin-left: -30px;
-            margin-top: 5px;
+        .nav-env-label, .nav-env-label-sm {
+            border-left: 1px solid $baml-1;
+            color: $baml-1;
         }
-    }
+    }    
 
     &.non-prod {
         .title-bar {

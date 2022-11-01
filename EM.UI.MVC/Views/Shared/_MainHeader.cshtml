@@ -15,6 +15,16 @@
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
+            @if (isTdaEnv || isBamlEnv)
+            {
+                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
+                    @foreach (var item in Model.NavigationLinks)
+                    {
+                        <span class="icon-bar"></span>
+                    }
+                </button>
+            }
+            
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
@@ -36,16 +46,6 @@
                     <div class="nav-env-label-sm"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
                 }
             </div>
-
-            @if (isTdaEnv || isBamlEnv)
-            {
-                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
-                    @foreach (var item in Model.NavigationLinks)
-                    {
-                        <span class="icon-bar"></span>
-                    }
-                </button>
-            }
         </div>
 
         @* actual nav items. *@
