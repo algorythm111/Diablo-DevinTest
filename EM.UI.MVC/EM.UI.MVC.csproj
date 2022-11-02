@@ -3153,7 +3153,6 @@
     <Content Include="Content\Styles\less_vars.less" />
     <Content Include="Content\Styles\Mixins\_inverse-button.scss" />
     <Content Include="Content\Styles\general.scss" />
-    <Content Include="Content\Styles\sass_vars.scss" />
     <Content Include="Content\Styles\Mixins\_v-align.scss" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css">
