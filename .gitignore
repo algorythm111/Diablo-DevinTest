@@ -311,6 +311,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.useraccounts.main.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.types.js
+/EM.UI.MVC/**/settings.util.importertemplates.ctrl.list.js
 
 # Settings - Utilities - User Groups
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
