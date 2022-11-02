@@ -23,7 +23,7 @@
             <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
                 <div class="row">
                     <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
-                        <div ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.documents.length > 1" class="documentManagement-myHandle">
+                        <div ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone' && ctrl.vm.package.documents.length > 1" class="documentManagement-myHandle">
                             <span class="icon icon-sm icon-grip-vertical"></span>
                         </div>
                     </div>
