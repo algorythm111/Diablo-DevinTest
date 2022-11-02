@@ -178,3 +178,14 @@ $icon-sm-height:24px;
       padding-right: 1rem;
   }
 }
+
+
+/* remix icon overwrites of older font-awesome */
+/* Save As Of icon*/
+.fa-calendar-check-o:before {
+    content: "\ee17";
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}

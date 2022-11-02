@@ -91,14 +91,33 @@
         margin-top: 7px;
     }
 
-    i[class^=ri-]:before {
+    .ui-grid-icon-blank::before {
+        height: 22px;
+    }
+
+    .ui-grid-icon-up-dir::before {
         font-size: 1.7em;
         position: relative;
         top: 5px;
         color: @isw-secondary;
+        font-family: 'remixicon' !important;
+        font-style: normal;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        content: "\ea76";
+        height: 22px;
     }
 
-    .ui-grid-icon-blank::before {
+    .ui-grid-icon-down-dir::before {
+        font-size: 1.7em;
+        position: relative;
+        top: 5px;
+        color: @isw-secondary;
+        font-family: 'remixicon' !important;
+        font-style: normal;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        content: "\ea4c";
         height: 22px;
     }
 }

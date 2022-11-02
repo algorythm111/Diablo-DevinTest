@@ -291,7 +291,7 @@
                 filteringDisabled: true,
                 width: 108,
                 cellTemplate:
-                    "<div class='text-center'><i ng-class='{\"ri-eye-line ri-2x report-icon-not-favorite\": true }' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
+                    "<div class='text-center'><i ng-class='{\"ri-search-eye-line ri-2x report-icon-not-favorite\": true }' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
             }
         ];
 

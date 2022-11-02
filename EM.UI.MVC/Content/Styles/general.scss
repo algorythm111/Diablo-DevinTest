@@ -757,3 +757,81 @@ div[id="reports.audit"] {
 .color-gray {
     color: gray;
 }
+
+
+/* column chooser */
+.modal-body.col-chooser {
+    li {
+        text-transform: capitalize;
+
+
+        &:hover {
+            border-color: $isw-primary-blue;
+            background-color: $isw-state-blue-lighter;
+            color: $isw-primary-blue !important;
+        }
+
+        &:active, &:focus {
+            border-color: $isw-primary-blue;
+            background-color: $isw-state-blue-light;
+            color: $isw-primary-blue !important;
+        }
+    }
+
+    .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-lighter;
+        color: $isw-primary-blue !important;
+    }
+
+    .list-group-item.ui-sortable-handle i {
+        position: relative;
+        top: 3px;
+        right: 10px;
+        cursor: grab;
+    }
+
+    .list-group-item.ui-sortable-handle:active,
+    .list-group-item.ui-sortable-handle i:active {
+        cursor: grabbing;
+    }
+}
+
+/* modals */
+.modal-content {
+    border-radius: 7px;
+    background-color: transparent;
+}
+
+.modal-header {
+    padding: 25px;
+    background-color: $isw-dark-navy;
+    color: #ffffff;
+    border-radius: 7px 7px 0 0;
+
+    h3 {
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    &::after {
+        width: 0;
+        height: 0;
+        border-left: 35px solid transparent;
+        border-right: 0 solid transparent;
+        border-bottom: 35px solid $isw-primary-green;
+        position: absolute;
+        right: 0px;
+        top: 39px;
+    }
+}
+
+.modal-body, .grant-modal-footer
+{
+    background-color: #ffffff;
+}
+
+.modal-footer {
+    background-color: #ffffff;
+    border-radius: 0 0 7px 7px;
+}

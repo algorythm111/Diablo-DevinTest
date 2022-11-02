@@ -31,7 +31,7 @@
         .form-group > label + span + .tooltip + date-picker-input & {
             top: 32px;
         }
-        
+
         & .btn.btn-default {
             margin-top: 0px;
             border: 1px solid white;
@@ -47,6 +47,10 @@
             background-color: $certent-btn-primary;
             border: 1px solid $certent-btn-primary;
         }
+    }
+
+    & .date-picker-btn-readonly {
+        color: $isw-border-gray;
     }
 
     .btn:active, .btn.active {
