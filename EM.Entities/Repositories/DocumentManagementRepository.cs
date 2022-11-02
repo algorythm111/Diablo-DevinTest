@@ -1071,6 +1071,7 @@ namespace EM.Entities.Repositories
             {
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+                entity.DOCUMENTINDEX = document.DocumentIndex;
             }
 
             return entity.DOCID;
@@ -1098,10 +1099,22 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
+                var package = entity.DOCUMENT_PACKAGE;
+
                 context.DOCUMENT_PACKAGE_DOCUMENTS.Remove(entity);
+
+                // update document index
+                var documents = package.DOCUMENT_PACKAGE_DOCUMENTS
+                    .OrderBy(x => x.DOCUMENTINDEX)
+                    .ToList();
+                for (int i = 0; i < documents.Count; i++)
+                {
+                    documents[i].DOCUMENTINDEX = i + 1;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
             }
 
-            result.RecordsChanged += context.SaveChanges();
             return result;
         }
 
@@ -1237,6 +1250,7 @@ namespace EM.Entities.Repositories
         {
             var dbDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
                 .Where(pd => pd.DOCUMENTPACKAGEID == packageId && pd.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .OrderBy(x => x.DOCUMENTINDEX)
                 .ToList();
 
             return dbDocs.Select(d => new Document()
