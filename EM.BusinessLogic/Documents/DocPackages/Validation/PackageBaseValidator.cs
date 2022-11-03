@@ -44,6 +44,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x.Documents)
                 .Transform(x => x.Select(d => d.DocumentIndex))
                 .Must(i => !i.GroupBy(x => x).Any(x => x.Count() > 1))
+                .Unless(x => x.Documents == null)
                 .WithMessage("DocumentIndex must be unique.");
 
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
@@ -97,7 +98,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 _packageDetails = repo.GetPackage(companyId, (decimal)packageId, _packageQuery);
             }
 
-            if(_packageDetails == null)
+            if (_packageDetails == null)
             {
                 return false;
             }
