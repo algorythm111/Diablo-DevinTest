@@ -74,6 +74,7 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
+            public isLoadingLinks = false;
             public acceptFileTypes: string;
 
             private savedPackageJson: string;
@@ -735,9 +736,10 @@
                     }
                 }
 
+                this.isLoadingLinks = true;
                 promise.then(() => {
                     this.resetSavedPackageState();
-                });
+                }).finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
@@ -1470,27 +1472,40 @@
                     { size: "sm" }
                 ).then(() => {
                     this.uiAlertsService.info("Deleting selected document link(s)...");
-                    for (let i = this.vm.selectedRows.length; i >= 0; i--) {
+                    for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
                         const value = this.vm.selectedRows[i];
                         const index = this.vm.newPlaceHolderSigner.links.indexOf(value);
                         if (index >= 0) {
                             if (value.id > 0) {
                                 deleteIds.push(value.id);
+                            } else {
+                                this.vm.newPlaceHolderSigner.links.splice(index, 1);
+                                this.vm.selectedRows.splice(i, 1);
                             }
-                            this.vm.newPlaceHolderSigner.links.splice(index, 1);
-                            this.vm.selectedRows.splice(index, 1);
                         }
                     }
 
                     if (deleteIds.length > 0) {
+                        this.isLoadingLinks = true;
                         this.docMgmtSvc.deleteLinks(deleteIds, false)
                             .then(result => {
                                 this.uiAlertsService.success(alertStr);
                                 this.deleteFromSavedLinks(deleteIds);
+                                for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.newPlaceHolderSigner.links[i].id) >= 0) {
+                                        this.vm.newPlaceHolderSigner.links.splice(i, 1);
+                                    }
+                                }
+                                for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.selectedRows[i].id) >= 0) {
+                                        this.vm.selectedRows.splice(i, 1);
+                                    }
+                                }
                             })
                             .catch(error => {
                                 this.uiAlertsService.danger("Error deleting links");
-                            });
+                            })
+                            .finally(() => this.isLoadingLinks = false);
                     } else {
                         this.uiAlertsService.success(alertStr);
                     }
@@ -1878,13 +1893,15 @@
             };
 
             private linkToDisabled(): boolean {
-                return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
-                    this.existingPackage?.packageType === documentPackages.PackageType.StandAlone ||
-                    (this.vm.package.packageType !== documentPackages.PackageType.Signature &&
-                        this.vm.package.packageType !== documentPackages.PackageType.Distribution &&
-                        this.vm.package.packageType !== documentPackages.PackageType.StandAlone &&
-                        this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation) ||
-                    this.vm.isPackageReleased;
+                return this.vm.loading
+                    || this.isLoadingLinks
+                    || this.vm?.newPlaceHolderSigner?.links?.length > 0
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone
+                    || (this.vm.package.packageType !== documentPackages.PackageType.Signature
+                        && this.vm.package.packageType !== documentPackages.PackageType.Distribution
+                        && this.vm.package.packageType !== documentPackages.PackageType.StandAlone
+                        && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation)
+                    || this.vm.isPackageReleased;
             }
 
             private shouldShowLinkDescription(): boolean {
