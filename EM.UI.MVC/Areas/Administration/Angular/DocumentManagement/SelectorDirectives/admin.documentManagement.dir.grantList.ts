@@ -136,7 +136,7 @@
                         {
                             displayName: "Add Selected",
                             action: this.actions.addSelectedGrants,
-                            disabled: false,
+                            disabled: () => !this.$scope.selectedRows?.length,
                         }
                     ],
                     dataPager: null

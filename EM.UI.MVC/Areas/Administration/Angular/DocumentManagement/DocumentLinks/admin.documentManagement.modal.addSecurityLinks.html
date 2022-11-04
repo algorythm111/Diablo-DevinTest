@@ -1,26 +1,16 @@
 <div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h3 class="modal-title">Link Security</h3>
+</div>
+<div class="modal-body">
     <div class="row">
         <!-- alerts -->
         <div class="col-sm-6 col-sm-offset-3">
             <form-alert class="borderless"></form-alert>
         </div>
     </div>
-    <div class="row">
-        <div class="col-sm-2">
-            <h3 class="modal-title">
-                Link Document
-            </h3>
-        </div>
-        <div class="col-sm-8">
-        </div>
-        <div class="col-sm-2">
-            <h5 class="modal-title text-right">
-                <button type="button" class="btn btn-secondary" ng-click="ctrl.actions.closeModal()"><span>&times;</span></button>
-            </h5>
-        </div>
-    </div>
-</div>
-<div class="modal-body">
     <div class="card-heading">
         SECURITIES
         <div class="col-sm-2 pull-right text-right">
@@ -32,6 +22,6 @@
     <div class="card-body">
         <treasure-overlay-spinner active='ctrl.vm.spinner'>
             <simple-list-page options="ctrl.vm.gridOptions" selected="ctrl.vm.selectedRows"></simple-list-page>
-        </treasure-overlay-spinner>         
+        </treasure-overlay-spinner>
     </div>
 </div>

@@ -95,6 +95,16 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
+        [Transaction]
+        public bool IsNotificationAutomationEnabled(decimal entityCompanyId)
+        {
+            var isOnboardingEnabled = IsFeatureEnabled(FeatureCode.Onboarding, entityCompanyId).Enabled;
+            var isLongSharesEnabled = IsFeatureEnabled(FeatureCode.LongShares, entityCompanyId).Enabled;
+            var isDocumentManagementEnabled = IsFeatureEnabled(FeatureCode.DocumentManagement, entityCompanyId).Enabled;
+            var pleclearanceEnabled = IsFeatureEnabled(FeatureCode.EnablePreClearance, entityCompanyId).Enabled;
+
+            return isOnboardingEnabled || isLongSharesEnabled || isDocumentManagementEnabled || pleclearanceEnabled;
+        }
 
         [Trace]
         private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate,

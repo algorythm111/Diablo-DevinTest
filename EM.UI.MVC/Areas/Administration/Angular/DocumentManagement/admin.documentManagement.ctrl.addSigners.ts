@@ -62,14 +62,14 @@
                         {
                             displayName: "ADD SELECTED",
                             action: this.actions.addSelectedCompanyContacts,
-                            disabled: false
+                            disabled: () => !this.listVm.selectedContacts?.length
                         }
                     ],
                     newContactActionList: [
                         {
                             displayName: "SAVE AND ADD",
                             action: this.saveContact.bind(this),
-                            disabled: false
+                            disabled: () => this.vm.contactSaving?.value
                         }
                     ],
                     addSignerSource: admin.documentManagement.recipients.SignerSource.EquityHolder,
@@ -94,6 +94,10 @@
                         this.detailsVm = detailVm;
                     });
 
+            }
+
+            public get isAddDistributionGroupDisabled() {
+                return !this.vm.selectedDistributionGroup;
             }
 
             private onSignerSourceSelectionChange(value) {

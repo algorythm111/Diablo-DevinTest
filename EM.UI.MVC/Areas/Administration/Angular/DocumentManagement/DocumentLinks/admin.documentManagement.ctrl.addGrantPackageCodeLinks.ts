@@ -80,6 +80,10 @@
                     .finally(() => this.vm.spinner = false);
             }
 
+            public get isAddSelectedDisabled() {
+                return !this.vm.selectedRows?.length;
+            }
+
             private closeModal() {
                 this.uiAlertsService.clearAlerts();
                 this.$uibModalInstance.close();
@@ -88,7 +92,7 @@
             private addSelectedGrantPacakgeCodes() {
                 this.uiAlertsService.clearAlerts();
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ||
-                    this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance || 
+                    this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance ||
                     this.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
@@ -137,7 +141,7 @@
                                 }).finally(() => this.vm.spinner = false);
                             this.vm.isNewGrantPackageCode = false;
                             this.vm.newLookupCategoryValue = this.newLookupCategoryValueDto();
-                        }).catch((invalid: {data: ISaveResult }) => { // invalid here represents the response from server
+                        }).catch((invalid: { data: ISaveResult }) => { // invalid here represents the response from server
                             this.uiAlertsService.clearAlerts();
                             if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
                                 this.uiAlertsService.addNewAlert({

@@ -62,8 +62,8 @@
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
             } else if (me.currentState.includes("Details")) {
-                // if from was invalid and we never got market price, get it here before moving on
-                if (!me.grantService.grant.marketPriceAtAward) {
+                // if from was invalid and we never got market price, get it here before moving on. Allow 0 marketPriceAtAward for PIU as it is correct value
+                if (!me.grantService.grant.marketPriceAtAward && !(me.grantService.grant.awardType === 'PIU' && me.grantService.grant.marketPriceAtAward === 0)) {
                     var marketPricePromise = grantService
                         .getMarketPrice(me.grantService.grant.grantDate,
                             me.grantService.grant.planId,
@@ -526,7 +526,7 @@
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';
-                    alert.message = 'Processed records sucessfully.';
+                    alert.message = 'Processed records successfully.';
                     // totango tracking
                     if (useTotango) {
                         totango.track("Processing Tax Events - Restricted Stock", totangoModules.grant);
@@ -630,7 +630,7 @@
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';
-                    alert.message = 'Processed records sucessfully.';
+                    alert.message = 'Processed records successfully.';
                     // totango tracking
                     if (useTotango) {
                         totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
@@ -1021,8 +1021,10 @@
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
                     alert.message = "Grant Price must be greater than 0.";
-                } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') && grant.marketPriceAtAward <= 0) {
+                } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') && grant.marketPriceAtAward <= 0) {
                     alert.message = "Market Price at Grant must be greater than 0.";
+                } else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
+                    alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 } else if ((grantType === 'PSS' || grantType === 'PSU' || grantType === 'CPSU') && grant.performanceAwardType === 'Multiplier') {
 
                     if (grant.minimumPerformanceFactor < 0 || grant.minimumPerformanceFactor > 9999) {
@@ -1176,11 +1178,14 @@
 
                     alert.message = message;
                 }
-                else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') {
+                else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') {
 
                     if (grant.marketPriceAtAward <= 0 || grant.marketPriceAtAward >= 999999) {
                         alert.message = "Market Price must be greater than 0 and less than 999999.";
                     }
+                }
+                else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
+                    alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 }
 
                 if (alert.message.length === 0 && grant.awardComment.length > 250) {

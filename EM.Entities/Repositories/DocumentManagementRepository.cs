@@ -438,6 +438,7 @@ namespace EM.Entities.Repositories
                  Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
                  LinkedItemQuery = new SecurityTransaction
                  {
+                     Id = (int)p.securityIssue.SECURITYISSUEID,
                      CertificateNumber = p.securityIssue.CERTIFICATENUMBER,
                      IssueType = _securityEnumTranslator.TranslateIssueType(p.securityIssue.ISSUETYPECODE),
                      IssueDate = p.securityIssue.ISSUEDATE,
@@ -4876,6 +4877,7 @@ namespace EM.Entities.Repositories
                         {
                             wordDocument.Save(stream, FormatType.Docx);
                             document.Data = stream.ToArray();
+                            document.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
                             return document;
                         }
                     }
@@ -4883,6 +4885,7 @@ namespace EM.Entities.Repositories
                     {
                         document.Data = this.ConvertWordToPdf(wordDocument);
                         wordDocument.Close();
+                        document.ContentType = "application/pdf";
                         return document;
                     }
                 }
@@ -4890,7 +4893,7 @@ namespace EM.Entities.Repositories
             else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
-                string MergeDoc = string.Concat(document.Data);
+                string MergeDoc = "";
                 foreach (byte x in document.Data)
                 {
                     MergeDoc += (char)x;
@@ -4913,10 +4916,12 @@ namespace EM.Entities.Repositories
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    document.ContentType = "text/html";
                 }
                 else if (returnFormat == DocumentFormat.PDF)
                 {
                     document.Data = ConvertHtmlToPdf(MergeDoc);
+                    document.ContentType = "application/pdf";
                 }
             }
 
