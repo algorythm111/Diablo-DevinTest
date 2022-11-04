@@ -2,12 +2,12 @@ declare namespace admin.comms {
 
     /* EM.DTO.Communications.NotificationStatusDTO */
     export interface NotificationStatus {
-        queueid: number;
-        equityholderid: number;
-        equityholdercode: string;
+        queueId: number;
+        equityHolderId: number;
+        equityHolderCode: string;
         firstName: string;
         lastName: string;
-        emailaddress: string;
+        emailAddress: string;
         isManualEmail: string;
         templateName: string;
         notificationType: string;

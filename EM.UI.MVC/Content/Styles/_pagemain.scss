@@ -2,7 +2,7 @@
 @import "_bootstrapvariables.scss";
 
 /* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
-:focus{
+:focus {
     border-color: $isw-primary-blue;
     // outline: 2px solid #a1d1ef;
 }
@@ -32,7 +32,7 @@
 }
 
 .nav-tabs-title a {
-    color:  $certent-text-light;
+    color: $certent-text-light;
     font-family: 'Inter', sans-serif;
 }
 
@@ -45,37 +45,37 @@
 }
 
 
-.tab-title-active{
-    border-bottom-style: solid!important;
-    border-bottom-width: 2px!important;
+.tab-title-active {
+    border-bottom-style: solid !important;
+    border-bottom-width: 2px !important;
     border-bottom-color: $certent-primary !important;
     color: $certent-contrast !important;
     font-family: 'Inter', sans-serif !important;
 }
 
-.tab-title-active:hover{
-    border-bottom-style: solid!important;
-    border-bottom-width: 2px!important;
+.tab-title-active:hover {
+    border-bottom-style: solid !important;
+    border-bottom-width: 2px !important;
     border-bottom-color: $isw-primary-blue !important;
     color: $isw-primary-blue !important;
     font-family: 'Inter', sans-serif !important;
 }
 
 .tab-title-error a {
-    color:#c7532f!important;
-    font-weight:bold;
+    color: #c7532f !important;
+    font-weight: bold;
     border-bottom: 2px solid #c7532f !important;
 }
 
 .tab-title-error a::after {
-   content: '\eb7c';
-   font-family: 'remixicon', sans-serif;
-   font-weight: normal;
-   font-style: normal;
-   font-size:xx-small;
-   margin: 0 0 0 10px;
-   text-decoration:none;
-   vertical-align: text-top;
+    content: '\eb7c';
+    font-family: 'remixicon', sans-serif;
+    font-weight: normal;
+    font-style: normal;
+    font-size: xx-small;
+    margin: 0 0 0 10px;
+    text-decoration: none;
+    vertical-align: text-top;
 }
 
 .tab-bar {
@@ -103,7 +103,7 @@
 
 // overriding Bootstrap's bottom
 .alert {
-    margin-bottom: 0;    
+    margin-bottom: 0;
 }
 
 .v-align {
@@ -113,31 +113,31 @@
 
 // icon customization
 .fa-icon-red {
-    color:#c7532f;
-    background-color:#FEB0AE;
+    color: #c7532f;
+    background-color: #FEB0AE;
 }
 
 .ri-information-line {
-    color:#c7532f;
-    margin:0 0 0 5px;
+    color: #c7532f;
+    margin: 0 0 0 5px;
 }
 
 // validation colors
 input.input-invalid {
-    background-color:#fcf3f3;
+    background-color: #fcf3f3;
 }
 
 select.select-invalid {
-    background-color:#fcf3f3;
+    background-color: #fcf3f3;
 }
 
 label.label-invalid {
-    color:#c7532f !important;
+    color: #c7532f !important;
     margin-bottom: 5px !important;
 }
 
 label.label-disabled {
-    color:#8F9CA2 !important;
+    color: #8F9CA2 !important;
 }
 
 // used in the detail pages header
@@ -150,7 +150,7 @@ label.label-disabled {
     padding: 0 20px 0px 20px;
 }
 
-body{
+body {
     font-family: 'Inter', sans-serif;
     font-weight: 400;
     overflow-x: hidden;

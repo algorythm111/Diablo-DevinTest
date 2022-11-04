@@ -324,7 +324,7 @@
                 <div class="form-group">
                     <label class="form-label" for="newGrantPrice">NEW FMV AT GRANT</label>
                     <div class="input-group">
-                        <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.marketPriceAtAward" required step="0.000001" min="0.000001" />
+                        <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.marketPriceAtAward" required step="0.000001" min="0" />
                         <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.getPrice()">
                             <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
                         </span>

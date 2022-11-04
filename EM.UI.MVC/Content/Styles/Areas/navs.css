@@ -11,14 +11,26 @@
 }
 
 .nav-tabs-title {
-  padding-top: 1px;
+  padding-top: 8px;
 }
 
 .nav-tabs > li {
   padding-top: 1px;
 }
 .nav-tabs > li a:hover {
-  background-color: #ffffff;
+  background-color: transparent;
+  color: #007ac9;
+  border-color: transparent;
+}
+
+.nav > li > a:hover, .nav > li > a:focus:hover {
+  text-decoration: none;
+  color: #007ac9;
+}
+
+.nav > li > a:hover, .nav > li > a:focus {
+  text-decoration: none;
+  background-color: transparent;
 }
 
 .navbar-nav > li > a {
@@ -42,13 +54,13 @@
   top: 5px;
 }
 .navbar-nav > li > a > i.ri-administration:before {
-  content: "\f02d";
+  content: "\f02c";
 }
 .navbar-nav > li > a > i.ri-reports:before {
   content: "\efa9";
 }
 .navbar-nav > li > a > i.ri-settings:before {
-  content: "\f0e6";
+  content: "\f0e5";
 }
 
 .navbar-nav .caret {
@@ -151,7 +163,7 @@
 }
 
 .navbar-nav > li > ul > li.ri-participant > a:before {
-  content: "\f1c8";
+  content: "\f26d";
 }
 
 .navbar-nav > li > ul > li.ri-enrollment > a:before {
@@ -413,6 +425,7 @@
   .navbar-default .navbar-nav .open .dropdown-menu > li > a:hover,
 .navbar-default .navbar-nav .open .dropdown-menu > li > a:focus {
     background-color: #e8f4fc;
+    color: #1e2556;
   }
 
   .responsive-nav {
@@ -431,7 +444,7 @@
   position: fixed;
   width: 100%;
   top: 151px;
-  background-color: white;
+  background-color: transparent;
   z-index: 3;
 }
 

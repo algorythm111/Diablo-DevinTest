@@ -187,12 +187,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedEquityHolders.bind(this),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                                || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                                || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -290,8 +292,6 @@
                                 linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedEquityHolder, this.vm.linkedEquityHolder.actionlist);
             }
 
             private equityHolderDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedEquityHolderSummaryDto[]> {
@@ -406,12 +406,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrants.bind(this),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                                || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                                || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -503,8 +505,6 @@
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedGrants, this.vm.linkedGrants.actionlist);
             }
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantSummaryDto[]> {
@@ -637,12 +637,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedPlans.bind(this),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                                || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                                || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -738,8 +740,6 @@
                         x.visible = false;
                     }
                 });
-
-                this.configureVmWatch(this.vm.linkedPlans, this.vm.linkedPlans.actionlist);
             }
 
             private planDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedPlanSummaryDto[]> {
@@ -838,12 +838,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedGrantPackageCodes.bind(this),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                                || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                                || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -960,8 +962,6 @@
                                 linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedGrantPackageCodes, this.vm.linkedGrantPackageCodes.actionlist);
             }
 
             private grantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]> {
@@ -1060,12 +1060,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedDistributionGroups.bind(this),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                                || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
-                            disabled: this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement,
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                                || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -1117,8 +1119,6 @@
                                 linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedDistributionGroups, this.vm.linkedDistributionGroups.actionlist);
             }
 
             private distributionGroupsDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedDistributionGroupSummaryDto[]> {
@@ -1254,12 +1254,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedTransactions.bind(this),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                                || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedTransactions.selectedrows).then(() => this.vm.callingLinkedTransactionDataPagerCallback()),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                                || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -1317,8 +1319,6 @@
                                 linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedTransactions, this.vm.linkedTransactions.actionlist);
             }
 
             private transactionDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedTransactionSummaryDto[]> {
@@ -1447,12 +1447,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedSeedCapitalAcceptanceGrantPackageCodes.bind(this),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                                || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback()),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                                || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -1506,8 +1508,6 @@
                                 linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
-
-                this.configureVmWatch(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist);
             }
 
             private SeedCapitalAcceptanceGrantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]> {
@@ -1614,12 +1614,14 @@
                     actionlist: [
                         {
                             action: this.releaseSelectedLinkedNones.bind(this),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                                || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
-                            disabled: false,
+                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                                || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
@@ -1647,8 +1649,6 @@
                                 this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
                             })
                 };
-
-                this.configureVmWatch(this.vm.linkedNones, this.vm.linkedNones.actionlist);
             }
 
             private LinkedNoneDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]> {
@@ -1777,12 +1777,6 @@
                         .finally(() => {
                             this.vm.loading = false;
                         });
-                });
-            }
-
-            private configureVmWatch<T>(vm: Pick<uic.types.IListPageViewModel<T>, listViewProps>, actions: uic.types.ICallbackAction[]) {
-                this.$scope.$watch(() => vm.selectedrows, () => {
-                    actions.forEach(a => a.disabled = vm.selectedrows.length === 0);
                 });
             }
 

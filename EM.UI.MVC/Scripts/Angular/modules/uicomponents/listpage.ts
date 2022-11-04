@@ -887,6 +887,7 @@
                 filterReset = true;
                 vm.filterStatus.filtered = false;
                 vm.filteredRows = 0;
+                vm.pagesLoaded = 0;
                 $scope.gridApi.grid.clearAllFilters();
                 $sessionStorage["participant_ids"] = null;
                 $scope.$emit("filtersChanged");

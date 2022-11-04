@@ -109,7 +109,7 @@
                                  ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR'"
                                            ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
                                  ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'"
-                                           ng-model="ctrl.grantService.grant.marketPriceAtAward" format-numbers />
+                                           ng-model="ctrl.grantService.grant.marketPriceAtAward" format-numbers valuetype="price" precision="6" />
                                 </div>
                             </div>
 

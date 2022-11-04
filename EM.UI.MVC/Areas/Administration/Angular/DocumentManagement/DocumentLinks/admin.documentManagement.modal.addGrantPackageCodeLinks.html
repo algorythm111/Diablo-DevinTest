@@ -1,26 +1,16 @@
 ﻿<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h3 class="modal-title">Link Grant Package Code</h3>
+</div>
+<div class="modal-body">
     <div class="row">
         <!-- alerts -->
         <div class="col-sm-6 col-sm-offset-3">
             <form-alert class="borderless"></form-alert>
         </div>
     </div>
-    <div class="row">
-        <div class="col-sm-2">
-            <h3 class="modal-title">
-                Link Document
-            </h3>
-        </div>
-        <div class="col-sm-8">
-        </div>
-        <div class="col-sm-2">
-            <h5 class="modal-title text-right">
-                <button type="button" class="btn btn-secondary" ng-click="ctrl.actions.closeModal()"><span>&times;</span></button>
-            </h5>
-        </div>
-    </div>
-</div>
-<div class="modal-body">
     <div class="row">
         <div class="form form-group documentManagement-left-margin-padding">
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
@@ -38,7 +28,7 @@
         <div class="card-heading">
             GRANT PACKAGE CODES
             <div class="col-sm-2 pull-right text-right">
-                <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addSelectedGrantPacakgeCodes()">
+                <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addSelectedGrantPacakgeCodes()" ng-disabled="ctrl.isAddSelectedDisabled">
                     ADD SELECTED
                 </button>
             </div>
