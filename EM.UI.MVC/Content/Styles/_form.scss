@@ -70,7 +70,16 @@ label.dbl_height_label{
     border-color: $isw-secondary;
 }
 
+// .checkbox input[type=checkbox]:disabled:checked + label::before, .checkbox input[type=radio]:disabled:checked + label::before {
+//     background-color: $isw-state-blue-light;
+//     color: white;
+//     cursor: not-allowed;
+// }
 
+.ui-grid-cell-focus {
+    outline: 0;
+    background-color: transparent;
+}
 
 label{
     font-family: 'Inter', sans-serif;

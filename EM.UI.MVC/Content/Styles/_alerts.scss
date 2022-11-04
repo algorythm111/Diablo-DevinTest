@@ -4,11 +4,13 @@
 .alert {
     padding: 15px;
     border-radius: 1px;
+    margin: 15px;
 }
 
 // alerts (overridden from bootstrap)
 .alert-danger {
     color: #c7532f;
+    vertical-align: middle;
     background-color: white;
     border-left: 5px solid #c7532f;
     border-right: #fcf3f3;

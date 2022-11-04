@@ -189,3 +189,36 @@ $icon-sm-height:24px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
+
+.fa-exclamation-triangle:before {
+  content: "\eca0";
+  font-size: large;
+  padding: .25em;
+  font-family: 'remixicon' !important;
+  font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fa-check:before {
+  content: "\eb80";
+  padding: .25em;
+  font-size: large;
+  font-family: 'remixicon' !important;
+  font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fa {
+  vertical-align: middle;
+}
+
+.help-icons {
+  padding-top: .2em;
+  color: #1e2556; 
+}
+.help-icons:hover {
+  color: #31ab46;
+}
+.help-icons:active {
+  color: #1f6d2d;
+}

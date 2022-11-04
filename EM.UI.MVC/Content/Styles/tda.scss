@@ -227,7 +227,16 @@ body.tda {
     }
 
     i {
-        color: $tda-primary;
+        .fa-check {
+            color: $tda-primary;
+        }
+        .fa-exclamation-triangle {
+            color: #c7532f;
+        }
+        .fa-spinner {
+            color: #007ac9;
+        }
+        // color: $tda-primary;
     }
 
     .selected-item {
@@ -291,6 +300,7 @@ body.tda {
     .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
         background-color: $tda-primary !important;
         border-color: $tda-primary !important;
+        color: white !important;
     }
 
     .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
@@ -394,7 +404,7 @@ body.tda {
         }
 
         .multi-select-popup {
-            background-color: $tda-highlight;
+            background-color: #FFFFFF;
         }
 
         .btn-link {
@@ -756,7 +766,6 @@ body.tda {
     }
 
     .ui-grid-cell-contents {
-        max-height: 23px;
         overflow: hidden;
     }
 
