@@ -113,6 +113,7 @@ $tda-navbar-color: $tda-white;
     box-shadow: none !important;
     outline: none !important;
     transition: 0.2s ease;
+    border-radius: 22px;
 
     > * {
         color: map-get($colors, default) !important;
@@ -245,30 +246,30 @@ body.tda {
     .btn-primary {
 
         $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
-    
+
         $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
-    
+
         $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
-    
+
         @include btn-type($colors, $borders, $backgrounds);
     }
 
     .btn-secondary {
 
         $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
-    
+
         $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
-    
+
         $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
-    
+
         @include btn-type($colors, $borders, $backgrounds);
     }
 
     .btn-ghost {
         $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
-    
+
         $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
-    
+
         $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
 
         @include btn-type($colors, $borders, $backgrounds);
@@ -415,9 +416,9 @@ body.tda {
         margin-left: 10px;
         font-weight: normal;
         font-size: 0.85em;
-        padding: 15px 15px 20px 35px;
-        border-left: 1px solid #ffffff;
-        margin-top: 16px;
+        padding: 10px 15px 15px 35px;
+        border-left: 1px solid #087900;
+        margin-top: 10px;
         color: #087900;
     }
 
@@ -474,7 +475,7 @@ body.tda {
         outline: none;
     }
 
-    .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before{
+    .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before {
         border-color: #666666;
         // background-color: #007ac9;
         border-radius: 3px;
@@ -555,11 +556,6 @@ body.tda {
                     display: none;
                 }
             }
-        }
-
-        & .nav-env-label {
-            margin-left: -30px;
-            margin-top: 5px;
         }
 
         & .responsive-nav {
@@ -694,17 +690,9 @@ body.tda {
             }
         }
     }
+
     //endregion
     //region LoginForm
-    .login-page-wrapper {
-        text-align: center;
-    }
-
-    .login-page {
-        background: url(assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
-        background-size: cover;
-        min-height: 100%;
-    }
 
     .login-form {
         margin-top: 31.5vh;
@@ -720,17 +708,13 @@ body.tda {
     }
 
     .login-center {
-        border: solid 3px $tda-gray-100 !important;
         border-radius: 3px;
         background-color: white;
         height: 400px;
         min-height: 400px;
         width: 425px;
-        -webkit-box-shadow: none;
-        -moz-box-shadow: none;
-        box-shadow: none;
 
-        input.btn-primary {
+        .btn-primary {
             border: 1px solid transparent;
             font-size: 14px;
             border-radius: 22px;
@@ -740,9 +724,6 @@ body.tda {
             color: #fff !important;
             box-shadow: none !important;
             outline: none !important;
-            width: 335px !important;
-            text-transform: uppercase;
-            padding: 6px 12px;
         }
 
         .login-content-text {
