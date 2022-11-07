@@ -146,6 +146,10 @@ body.baml {
         color: $baml-6 !important;
     }
 
+    .btn:focus-visible {
+        border: none;
+    }
+
     .navbar-default .navbar-toggle {
 
         .icon-bar {
@@ -261,9 +265,9 @@ body.baml {
     .panel-title i {
         color: $certent-text;
     }
-
-    i.report-icon-not-favorite {
-        color: $baml-1;
+    
+    i.ri-star-fill {
+        color: $baml-8;
     }
 
     .sortable i {
@@ -351,6 +355,10 @@ body.baml {
 
     .ui-grid-header-row-container .filter-picker.filtered {
         border-color: #cccccc;
+    }
+
+    .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
+        color: $baml-1 !important;
     }
 
     .ui-grid-filter-container {
