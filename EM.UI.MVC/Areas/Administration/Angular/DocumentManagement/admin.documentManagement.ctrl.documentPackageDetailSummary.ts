@@ -92,88 +92,40 @@
                     callingLinkedNoneDataPagerCallback: null
                 };
 
-
-                let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => {
                         this.vm.package = p.data;
-
-                        $q.all(this.getVmPromises())
-                            .finally(() => this.vm.loading = false);
-                    });
+                        this.addListViewModel();
+                    }).finally(() => this.vm.loading = false);
             }
 
-            private getVmPromises(): ng.IPromise<void>[] {
-                var preResolved = this.$q.defer<void>();
-                preResolved.resolve();
-
-                if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
-                    if (this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-                        return [this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
-                                }
-                            })
-                        ];
-                    }
-                } else {
-                    let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
-                        this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addEquityHolderListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
-                        this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
-                        this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addPlanListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
-                        this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantPackageCodesListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
-                        this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addDistributionGroupListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
-                        this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addTransactionListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let linkedNonePromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedNone ?
-                        this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addLinkedNoneListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise, linkedNonePromise];
+            private addListViewModel() {
+                switch (this.vm.package.linkedTypeDetails?.enum) {
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders:
+                        this.addEquityHolderListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants:
+                        this.addGrantListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans:
+                        this.addPlanListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes:
+                        if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
+                            this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
+                        } else {
+                            this.addGrantPackageCodesListViewModel();
+                        }
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups:
+                        this.addDistributionGroupListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions:
+                        this.addTransactionListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedNone:
+                        this.addLinkedNoneListViewModel();
+                        break;
                 }
             }
 
