@@ -768,20 +768,20 @@ div[id="reports.audit"] {
         &:hover {
             border-color: $isw-primary-blue;
             background-color: $isw-state-blue-lighter;
-            color: $isw-primary-blue !important;
+            color: $isw-primary-blue;
         }
 
         &:active, &:focus {
             border-color: $isw-primary-blue;
             background-color: $isw-state-blue-light;
-            color: $isw-primary-blue !important;
+            color: $isw-primary-blue;
         }
     }
 
     .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-lighter;
-        color: $isw-primary-blue;;
+        color: $isw-primary-blue;
     }
 
     .list-group-item.ui-sortable-handle i {

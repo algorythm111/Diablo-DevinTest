@@ -172,6 +172,26 @@ $tda-navbar-color: $tda-white;
     @include btn-type($colors, $borders, $backgrounds);
 }
 
+.modal-body.col-chooser li:hover {
+    position: relative;
+    color: #333333;
+    display: block;
+    padding: 10px 15px;
+    margin-bottom: -1px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+}
+
+.modal-body.col-chooser li:active, .modal-body.col-chooser li:focus {
+    position: relative;
+    display: block;
+    padding: 10px 15px;
+    margin-bottom: -1px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    color: #333333;
+}
+
 @mixin input {
     border: 1px solid $tda-gray-100;
     background-color: $tda-gray-97;
@@ -218,8 +238,40 @@ body.tda {
         }
     }
 
+    // .btn-primary {
+    //     @include btn-primary;
+    // }
+
     .btn-primary {
-        @include btn-primary;
+
+        $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+    
+        $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+    
+        $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
+    
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    .btn-secondary {
+
+        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+    
+        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+    
+        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+    
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    .btn-ghost {
+        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+    
+        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+    
+        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
     }
 
     .btn-default {
@@ -358,6 +410,42 @@ body.tda {
         }
     }
 
+    .navbar-non-prod .nav-env-label, .navbar-non-prod .nav-env-label-sm {
+        float: left;
+        margin-left: 10px;
+        font-weight: normal;
+        font-size: 0.85em;
+        padding: 15px 15px 20px 35px;
+        border-left: 1px solid #ffffff;
+        margin-top: 16px;
+        color: #087900;
+    }
+
+    .modal-header {
+        background-color: #ffffff;
+        color: #333333;
+        border-radius: 3px 3px 0 0;
+        padding: 15px;
+        border-bottom: 1px solid #e5e5e5;
+
+    }
+
+    .modal-footer {
+        background-color: #ffffff;
+        border-radius: 0px 0px 3px 3px;
+    }
+
+    .modal-header::after {
+        width: 0;
+        height: 0;
+        border-left: 35px solid transparent;
+        border-right: 0 solid transparent;
+        border-bottom: none;
+        position: absolute;
+        right: 0px;
+        top: 39px;
+    }
+
     input[type="radio"]:checked + label {
         &::before {
             border-color: $tda-primary;
@@ -368,15 +456,43 @@ body.tda {
         }
     }
 
+    .radio-primary input[type=radio]:hover + label::before {
+        border-color: #666666;
+    }
+    .radio-primary input[type=radio] + label::after {
+        background-color: $tda-primary;
+    }
+
     .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
         background-color: $tda-primary;
         border-color: $tda-primary;
+    }
+
+    .checkbox-primary input[type="checkbox"]:checked:hover + label::before, .checkbox-primary input[type="radio"]:checked:hover + label::before {
+        background-color: $tda-primary;
+        border-color: $tda-primary;
+        outline: none;
+    }
+
+    .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before{
+        border-color: #666666;
+        // background-color: #007ac9;
+        border-radius: 3px;
     }
 
     & .dropdown-menu > .active > a:hover,
     & .dropdown-menu > .active > a:focus,
     & .dropdown-menu > .active > a {
         background-color: $tda-primary !important;
+    }
+
+    .ui-grid-all-selected {
+        color: white;
+        background-color: #007ac9;
+        border-width: 1px;
+        border-color: #888;
+        border-style: solid;
+        border-radius: 3px;
     }
 
 
@@ -404,7 +520,7 @@ body.tda {
         }
 
         .multi-select-popup {
-            background-color: #FFFFFF;
+            background-color: #ECF7EB;
         }
 
         .btn-link {
@@ -776,8 +892,22 @@ body.tda {
         background-color: $tda-highlight;
     }
 
+    .ui-grid-selection-row-header-buttons:hover {
+        border-color: #888;
+    }
+
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
         background-color: $tda-primary;
+        border-color: #888;
+    }
+
+    .ui-grid-all-selected:hover {
+        outline: none;
+        background-color: $tda-primary;
+    }
+
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover {
+        outline: none;
     }
 
     select.ui-grid-filter-select, input[type="text"].ui-grid-filter-input {
@@ -866,4 +996,6 @@ body.tda {
     //endregion
 }
 
-
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+    background-color: #f5f5f5;
+}
