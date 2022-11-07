@@ -295,8 +295,12 @@ ul.dropdown-menu-custom{
     height: 109px;
 }
 
+.help-form-logo {
+    max-width: 100%;
+}
+
 .help-modal {
-    background-color: $certent-card;
+    background-color: white;
     border-radius: 7px 7px 0px 0px;
 
     .help-header-box {
