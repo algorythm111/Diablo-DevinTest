@@ -994,7 +994,8 @@ namespace EM.Entities.Repositories
                     TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                     TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                     TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
-                    TotalEnvelopeCount = x.DOCUMENT_ENVELOPES.Count(),
+                    TotalEnvelopeCount = x is DocumentPackageExtended ? -1 : x.DOCUMENT_ENVELOPES.Count(),
+                    DocumentCount = x.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
                 });
             return query1;
         }
@@ -1018,6 +1019,8 @@ namespace EM.Entities.Repositories
                 .AndNumberExactFilter(x => x.TotalCompleted, filters)
                 .AndNumberExactFilter(x => x.TotalReleased, filters)
                 .AndNumberExactFilter(x => x.TotalErrors, filters)
+                .AndNumberExactFilter(x => x.TotalEnvelopeCount, filters)
+                .AndNumberExactFilter(x => x.DocumentCount, filters)
                 .AndDateFilter(x => x.EffectiveDate, filters)
                 .Expand()
                 ;
@@ -1032,6 +1035,8 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.TotalCompleted, sortDto)
                 .Sort(x => x.TotalReleased, sortDto)
                 .Sort(x => x.TotalErrors, sortDto)
+                .Sort(x => x.TotalEnvelopeCount, sortDto)
+                .Sort(x => x.DocumentCount, sortDto)
                 .Sort(x => x.EffectiveDate, sortDto)
                 .Sort(x => x.Id, true)
                 ;

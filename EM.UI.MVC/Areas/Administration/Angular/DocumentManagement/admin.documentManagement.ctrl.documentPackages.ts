@@ -54,18 +54,22 @@
                         displayName: "PACKAGE TYPE",
                         field: "packageTypeDetails.description",
                         visible: true,
+                        width: 240,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     },
-                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
-                    { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
-                    { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
-                    { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
+                    { displayName: "DOCUMENTS", field: "documentCount", visible: true, width: 116, filter: { type: "number" } },
+                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, width: 150, filter: { type: "select" } },
+                    { displayName: "ENVELOPES", field: "totalEnvelopeCount", visible: true, width: 108, filter: { type: "number" } },
+                    { displayName: "RELEASED", field: "totalReleased", visible: true, width: 98, type: "number" },
+                    { displayName: "COMPLETED", field: "totalCompleted", visible: true, width: 112, type: "number" },
+                    { displayName: "ERRORS", field: "totalErrors", visible: true, width: 84, type: "number" },
                     { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     {
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
                         visible: true,
+                        width: 180,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     }
@@ -124,6 +128,9 @@
                 if (packageDto.publicToParticipantPortal && !packageDto.linkedTypeDetails) {
                     packageDto.linkedTypeDetails = { description: "All Portal Users", enum: null };
                 }
+                if (packageDto.totalEnvelopeCount < 0) {
+                    delete packageDto.totalEnvelopeCount;
+                }
                 return packageDto;
             });
         }
@@ -133,14 +140,7 @@
             this.vm.spinnerStatus.active = true;
             this.uiAlertsService.clearAlerts();
             var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
-            get.catch(() => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "danger",
-                    message: "Unable to retrieve document packages."
-                });
-            });
-
+            get.catch(() => this.uiAlertsService.danger("Unable to retrieve document packages."));
             get.finally(() => this.vm.spinnerStatus.active = false);
             return get;
         }
