@@ -103,27 +103,40 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     top: 6px;
 }
 
-.navbar-nav > li > ul > li.ri-participants > a:before { content: "\ede2"; }
+/* Administration */
+.navbar-nav > li > ul > li.ri-participants > a:before { content: "\ede2"; }  
+.navbar-nav > li > ul > li.ri-offering > a:before { content: "\ee52"; }  
+.navbar-nav > li > ul > li.ri-dispositions > a:before { content: "\f02c"; }
+.navbar-nav > li > ul > li.ri-participant > a:before { content: "\f26d"; }
+.navbar-nav > li > ul > li.ri-enrollment > a:before { content: "\ecec"; }
 .navbar-nav > li > ul > li.ri-grants > a:before { content: "\ed83"; }
 .navbar-nav > li > ul > li.ri-transactions > a:before { content: "\f1c8"; }
 .navbar-nav > li > ul > li.ri-status > a:before { content: "\f1f9"; }
 .navbar-nav > li > ul > li.ri-communications > a:before { content: "\eefb"; }
+.navbar-nav > li > ul > li.ri-notifications > a:before { content: "\eefb"; }
+.navbar-nav > li > ul > li.ri-espp > a:before { content: "\efd1"; }
 .navbar-nav > li > ul > li.ri-document > a:before { content: "\ed89"; }
+.navbar-nav > li > ul > li.ri-analytics > a:before { content: "\eff5"; }
+
+/* Reports */
 .navbar-nav > li > ul > li.ri-run > a:before { content: "\efa9"; }
 .navbar-nav > li > ul > li.ri-batch > a:before { content: "\f180"; }
 .navbar-nav > li > ul > li.ri-report > a:before { content: "\f21a"; }
+.navbar-nav > li > ul > li.ri-audit > a:before { content: "\eeb9"; }
+
+/* Settings */
 .navbar-nav > li > ul > li.ri-company > a:before { content: "\ee3a"; }
 .navbar-nav > li > ul > li.ri-securities > a:before { content: "\eda2"; }
 .navbar-nav > li > ul > li.ri-plans > a:before { content: "\ed5e"; }
 .navbar-nav > li > ul > li.ri-accounting > a:before { content: "\eb1f"; }
 .navbar-nav > li > ul > li.ri-utilities > a:before { content: "\eebc"; }
-.navbar-nav > li > ul > li.ri-offering > a:before { content: "\ee52"; }
-.navbar-nav > li > ul > li.ri-dispositions > a:before { content: "\f02c"; }
-.navbar-nav > li > ul > li.ri-participant > a:before { content: "\f26d"; }
-.navbar-nav > li > ul > li.ri-enrollment > a:before { content: "\ecec"; }
-.navbar-nav > li > ul > li.ri-notifications > a:before { content: "\eefb"; }
 .navbar-nav > li > ul > li.ri-salaries > a:before { content: "\ec07"; }
-.navbar-nav > li > ul > li.ri-analytics > a:before { content: "\eff5"; }
+.navbar-nav > li > ul > li.ri-lookup > a:before { content: "\f1dd"; }
+.navbar-nav > li > ul > li.ri-dashboard > a:before { content: "\ee8f"; }
+.navbar-nav > li > ul > li.ri-investor > a:before { content: "\f1ed"; }
+
+
+
 
 .certent-navbar-active {
     color: white !important;
