@@ -3586,6 +3586,7 @@
     <Compile Include="Models\Login\ChangePasswordViewModel.cs" />
     <Compile Include="Models\Login\LoginUserViewModel.cs" />
     <Compile Include="Models\Menus\MenuViewModel.cs" />
+    <Compile Include="Models\Menus\NavigationViewModelBase.cs" />
     <Compile Include="Models\Session\SessionTimeoutViewModel.cs" />
     <Compile Include="Models\UnexpectedErrorViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

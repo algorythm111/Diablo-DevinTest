@@ -2,7 +2,7 @@
 
 namespace EM.UI.MVC.Models.Menus
 {
-    public class NavigationViewModel
+    public class NavigationViewModel : NavigationViewModelBase
     {
         public List<NavigationLinkViewModel> NavigationLinks { get; set; }
         public int RoleId { get; set; }
