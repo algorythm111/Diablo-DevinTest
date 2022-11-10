@@ -499,7 +499,7 @@ namespace EM.UI.MVC.Controllers
                 Area = "Administration",
                 Controller = "Analytics",
                 Action = "Index",
-                ElementId = "analyticsNavItem"
+                ElementId = "analyticsNavLink"
             };
 
             administration.SubLinks.Add(participants);
@@ -683,7 +683,7 @@ namespace EM.UI.MVC.Controllers
             //    Area = "Settings",
             //    Controller = "ESPPVolatilityRate",
             //    Action = "Index",
-            //    ElementId = "esppVolatilityRateavItem"
+            //    ElementId = "esppVolatilityRateNavLink"
             //};
             var espplookups = new NavigationLinkViewModel()
             {

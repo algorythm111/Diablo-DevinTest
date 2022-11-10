@@ -191,16 +191,16 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                 </a>
-                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown">
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown" id="helpMenuBox">
                     <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
-                        <a ng-click="ctrl.currentContextHelp();" rel="noopener">
+                        <a ng-click="ctrl.currentContextHelp();" id="currentContextHelpNavLink" rel="noopener">
                             <span class="icon">Help</span>
                         </a>
                     </li>
                     @if (companyName.ToLower() != "baml")
                     {
                         <li>
-                            <a ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
+                            <a id="openSupportCaseNavLink" ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
                                 <span class="icon">Support</span>
                             </a>
                         </li>
@@ -233,34 +233,34 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                 </a>
-                <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
+                <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown" id="userMenuBox">
                     <li ng-if="false">
                         <a href="">
                             <span class="icon">Notification Settings</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
-                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})">
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})" id="switchProfileNavLink">
                             <span class="icon">Switch Profile</span>
                         </a>
                     </li>
                     <li ng-if="false" ng-cloak>
-                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection">
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection" id="switchCompanyNavLink">
                             <span class="icon">Switch Company</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showChangePasswordLink">
-                        <a ng-click="ctrl.showChangePassword()">
+                        <a ng-click="ctrl.showChangePassword()" id="changePasswordNavLink">
                             <span class="icon">Change Password</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showClassicExperienceSwitcher">
-                        <a ng-click="ctrl.goToLegacy()">
+                        <a ng-click="ctrl.goToLegacy()" id="goToLegacyNavLink">
                             <span class="icon">Classic Experience</span>
                         </a>
                     </li>
                     <li>
-                        <a ng-click="ctrl.logout()">
+                        <a ng-click="ctrl.logout()" id="logoutNavLink">
                             <span class="icon">Logout</span>
                         </a>
 
