@@ -192,11 +192,13 @@
                             if (this.vm.isPackageReleased) {
                                 ui.item.sortable.cancel();
                             }
-                        }
+                        },
+                        animation: 150, // animation duration (ms), 0 - no animation
                     },
                     dropindex: 0,
                     signersSortableOptions: {
                         handle: '.documentManagement-myHandle',
+                        animation: 150, // animation duration (ms), 0 - no animation
                         update: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
                             if (this.vm.isPackageReleased) {

@@ -33,12 +33,13 @@
     height: 50px;
 }
 
-#packageCreationId .panel-body {
-    padding: 0px;
+.ui-sortable .ui-sortable-helper {
+    box-shadow: 0 5px 5px -3px rgb(0 0 0 / 20%), 0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);
+    border-color: rgba(0,0,0,0);
 }
 
-#packageCreationId .card-body {
-    padding: 0px;
+.ui-sortable .list-group-item {
+    transition: box-shadow 0.3s cubic-bezier(0.075, 0.820, 0.165, 1.000), border-color 0.3s cubic-bezier(0.075, 0.820, 0.165, 1.000); /* easeOutCirc */
 }
 
 #packageCreationId .card-body-element-pad {
@@ -53,15 +54,6 @@
 #packageCreationId .card-body-element-pad-top-bottom {
     padding-top: 1rem;
     padding-bottom: 1rem;
-}
-
-#packageCreationId .documentManagement-divider {
-    margin-top: 0px;
-    margin-bottom: 0px;
-}
-
-#packageCreationId .card-body .list-group-item {
-    margin-bottom: 0px;
 }
 
 #packageCreationId .place-holder {
