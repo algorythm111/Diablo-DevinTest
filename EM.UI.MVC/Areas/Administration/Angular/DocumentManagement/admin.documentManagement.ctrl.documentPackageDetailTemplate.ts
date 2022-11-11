@@ -74,6 +74,7 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
+            public isLoadingLinks = false;
             public acceptFileTypes: string;
 
             private savedPackageJson: string;
@@ -498,6 +499,27 @@
                 this.watchStateChange();
             }
 
+            public get linkDescriptionMessage() {
+                switch (this.vm.attachmentType) {
+                    case admin.documentManagement.recipients.AttachmentType.None:
+                        return "Document(s) will not be visible on the participant portal.";
+                    case admin.documentManagement.recipients.AttachmentType.EquityHolder:
+                        return "Document(s) will be visible to each linked participant.";
+                    case admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode:
+                        return "Document(s) will be visible to participants with grants with the selected Grant Package Code(s).";
+                    case admin.documentManagement.recipients.AttachmentType.Grants:
+                        return "Document(s) will be visible to the participant of each linked grant.";
+                    case admin.documentManagement.recipients.AttachmentType.Plans:
+                        return "Document(s) will be visible to participants with a grant in a linked plan(s).";
+                    case admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers:
+                        return "Document(s) will be visible on all participants' portals.";
+                    case admin.documentManagement.recipients.AttachmentType.Transactions:
+                        return "Document(s) will be visible to the participant for each linked transaction(s).";
+                    default:
+                        return "";
+                }
+            }
+
             public get allowMultipleFiles() {
                 return this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation;
             }
@@ -714,9 +736,10 @@
                     }
                 }
 
+                this.isLoadingLinks = true;
                 promise.then(() => {
                     this.resetSavedPackageState();
-                });
+                }).finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
@@ -726,7 +749,7 @@
             }
 
             private deleteDocument(file: IDocument) {
-                this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
                         this.uiAlertsService.clearAlerts();
@@ -1364,7 +1387,6 @@
             }
 
             private changeLinkType(linkType: admin.documentManagement.recipients.AttachmentType) {
-                this.vm.linkDescriptionMessage = null;
                 let existingPlaceHolderSigner = this.vm.package.recipients.filter(x => x.type === recipients.SignerSource.Dynamic)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
                 if (index < 0) index = 0;
@@ -1372,47 +1394,36 @@
 
                 if (linkType === admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedEquityHolders);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedGrantPackageCodes);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Grants) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedGrants);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Plans) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedPlans);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers) {
                     this.vm.newPlaceHolderSigner = null;
-                    this.vm.linkDescriptionMessage = "Document(s) will visible to all participant portal users";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedSecurities);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedSecurityIssues);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.SeedCapital) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedGrantPackageCodes);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Transactions) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedTransactions);
-                    this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.None) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedNone);
-                    this.vm.linkDescriptionMessage = "Document(s) will not be visible on the participant portal";
                 }
                 else {
                     this.vm.newPlaceHolderSigner = null;
-                    this.vm.linkDescriptionMessage = "Document(s) will not be visible on the participant portal";
                 }
 
                 if (this.vm.newPlaceHolderSigner && existingPlaceHolderSigner) {
@@ -1454,62 +1465,49 @@
             }
 
             private deleteSelectedRows() {
-                var confirmStr = " Document Link(s) will be deleted. Continue?";
-                var infoStr = "Deleting selected document link(s)...";
-                var alertStr = "Successfully deleted selected document link(s)";
-                var deleteIds = [];
-                var accepted = false;
-                var confirmResult = this.$confirm({
-                    text: this.vm.selectedRows.length + confirmStr
-                },
-                    {
-                        size: "sm"
-                    })
-                    .then(() => {
-                        accepted = true;
-                    });
-                confirmResult.finally(() => {
-                    if (accepted) {
-                        let alert: IAlert = {
-                            type: "info",
-                            message: infoStr
-                        };
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert(alert);
-                        angular.forEach(this.vm.selectedRows, (value, key) => {
-                            var index = this.vm.newPlaceHolderSigner.links.indexOf(value);
-                            if (index >= 0) {
-                                if (value.id > 0) {
-                                    deleteIds.push(value.id);
-                                }
+                const alertStr = "Successfully deleted selected document link(s)";
+                const deleteIds = [];
+                this.$confirm(
+                    { text: `${this.vm.selectedRows.length} Document Link(s) will be deleted. Continue?` },
+                    { size: "sm" }
+                ).then(() => {
+                    this.uiAlertsService.info("Deleting selected document link(s)...");
+                    for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
+                        const value = this.vm.selectedRows[i];
+                        const index = this.vm.newPlaceHolderSigner.links.indexOf(value);
+                        if (index >= 0) {
+                            if (value.id > 0) {
+                                deleteIds.push(value.id);
+                            } else {
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
+                                this.vm.selectedRows.splice(i, 1);
                             }
-                        });
-
-                        if (deleteIds.length > 0) {
-                            this.docMgmtSvc.deleteLinks(deleteIds, false)
-                                .then(result => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "success",
-                                        message: alertStr
-                                    });
-                                    this.deleteFromSavedLinks(deleteIds);
-                                })
-                                .catch(error => {
-                                    this.uiAlertsService.clearAlerts();
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "danger",
-                                        message: "Error deleting links"
-                                    });
-                                });
-                        } else {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: alertStr
-                            });
                         }
+                    }
+
+                    if (deleteIds.length > 0) {
+                        this.isLoadingLinks = true;
+                        this.docMgmtSvc.deleteLinks(deleteIds, false)
+                            .then(result => {
+                                this.uiAlertsService.success(alertStr);
+                                this.deleteFromSavedLinks(deleteIds);
+                                for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.newPlaceHolderSigner.links[i].id) >= 0) {
+                                        this.vm.newPlaceHolderSigner.links.splice(i, 1);
+                                    }
+                                }
+                                for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.selectedRows[i].id) >= 0) {
+                                        this.vm.selectedRows.splice(i, 1);
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                this.uiAlertsService.danger("Error deleting links");
+                            })
+                            .finally(() => this.isLoadingLinks = false);
+                    } else {
+                        this.uiAlertsService.success(alertStr);
                     }
                 });
             }
@@ -1895,13 +1893,15 @@
             };
 
             private linkToDisabled(): boolean {
-                return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
-                    this.existingPackage?.packageType === documentPackages.PackageType.StandAlone ||
-                    (this.vm.package.packageType !== documentPackages.PackageType.Signature &&
-                        this.vm.package.packageType !== documentPackages.PackageType.Distribution &&
-                        this.vm.package.packageType !== documentPackages.PackageType.StandAlone &&
-                        this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation) ||
-                    this.vm.isPackageReleased;
+                return this.vm.loading
+                    || this.isLoadingLinks
+                    || this.vm?.newPlaceHolderSigner?.links?.length > 0
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone
+                    || (this.vm.package.packageType !== documentPackages.PackageType.Signature
+                        && this.vm.package.packageType !== documentPackages.PackageType.Distribution
+                        && this.vm.package.packageType !== documentPackages.PackageType.StandAlone
+                        && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation)
+                    || this.vm.isPackageReleased;
             }
 
             private shouldShowLinkDescription(): boolean {

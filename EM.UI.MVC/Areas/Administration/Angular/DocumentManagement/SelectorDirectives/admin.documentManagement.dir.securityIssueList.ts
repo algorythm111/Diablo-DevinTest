@@ -71,7 +71,7 @@
                         {
                             displayName: "Add Selected",
                             action: this.actions.addSelectedSecurityIssues,
-                            disabled: false,
+                            disabled: () => !this.$scope.selectedRows?.length,
                         }],
                     serverFilters: null,
                     dataPager: null

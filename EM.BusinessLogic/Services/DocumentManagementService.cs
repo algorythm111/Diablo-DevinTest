@@ -937,6 +937,7 @@ namespace EM.BusinessLogic.Services
                     Type = RecipientLinkType.SecurityIssue.ToString(),
                     SecurityIssue = new SecurityTransactionDTO
                     {
+                        Id = l.LinkedItemQuery.Id,
                         CertificateNumber = l.LinkedItemQuery.CertificateNumber,
                         IssueType = EnumExtensions.GetDescription(l.LinkedItemQuery.IssueType),
                         IssueDate = l.LinkedItemQuery.IssueDate,

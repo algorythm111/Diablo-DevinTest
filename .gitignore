@@ -200,8 +200,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longshares.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.securityTransactionsList.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.list.js
-
 
 # Participant files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
@@ -318,6 +318,7 @@ EM.Services/EM.Services.XML
 # Settings - Utilities - Foreign Exchange Rates
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
 
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ImporterTemplates/settings.util.importertemplates.ctrl.list.js
 
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
@@ -393,3 +394,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js

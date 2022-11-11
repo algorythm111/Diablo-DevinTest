@@ -3,8 +3,11 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
+using EM.DTO;
+using EM.DTO.Common;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -28,7 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
         IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode);
         decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId);
-        List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
+        Task<(List<NotificationStatus> data, int count)> GetNotificationStatusForCompanyParticipants(int companyId, int page, int pageSize, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken);
         ISaveResult RetryNotifications(params decimal[] queueids);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
 

@@ -4,8 +4,8 @@
 
     angular.module('admin.grants').controller('adminGrantsNewGrantConfirmController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "grantService", "uiAlertsService", "$state", "$stateParams"];
-    function ctrlFn($scope, grantService, uiAlertsService, $state, $stateParams) {
+    ctrlFn.$inject = ["$scope", "grantService", "uiAlertsService", "$state", "$stateParams", '$confirm'];
+    function ctrlFn($scope, grantService, uiAlertsService, $state, $stateParams, $confirm) {
         uiAlertsService.clearAlerts();
         if (!$stateParams.grantType) {
             $state.go("Grantees");
@@ -54,7 +54,24 @@
                 return;
             }
 
+            if (vm.grantService.grantType === "PIU" && !isValidateOnly && newGrants.some(function (newGrant) {
+                return newGrant.marketPriceAtAward === 0;
+            })) {
+                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
+                    processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
+                }).catch(function () {
+                    vm.isLoading = false;
+                });
+            }
+            else {
+                processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
+            }
+        }
+
+        function processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants) {
             var promise;
+            var alert = {};
+
             uiAlertsService.clearAlerts();
             if (isValidateOnly) {
                 alert.type = 'info';

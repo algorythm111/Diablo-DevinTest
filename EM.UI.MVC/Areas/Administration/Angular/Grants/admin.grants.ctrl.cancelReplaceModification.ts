@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.grants").controller("adminGrantsCancelReplaceModificationController", ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "$scope", "validationService", "modalAlertService", "$uibModalInstance", "uiAlertsService", "$timeout"];
+    ctrlFn.$inject = ["grantService", "$scope", "validationService", "modalAlertService", "$uibModalInstance", "uiAlertsService", "$timeout", "$confirm"];
 
-    function ctrlFn(grantService, $scope, validationService, modalAlertService, $uibModalInstance, uiAlertsService, $timeout) {
+    function ctrlFn(grantService, $scope, validationService, modalAlertService, $uibModalInstance, uiAlertsService, $timeout, $confirm) {
 
         modalAlertService.clearAlerts();
 
@@ -184,6 +184,17 @@
             }
         }
 
+        vm.proccessPersistAward = (shouldExitAfterSave) => {
+            if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
+                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
+                    vm.persistAward(shouldExitAfterSave);
+                });
+            }
+            else {
+                vm.persistAward(shouldExitAfterSave);
+            }
+        }
+
         vm.loadDefaultGrantAction = () => {
             if (vm.newGrant.planId !== 0) {
                 vm.isIRC422Validated = false; 
@@ -225,11 +236,11 @@
         }
 
         vm.save = () => {
-            vm.persistAward(false);
+            vm.proccessPersistAward(false);
         }
 
         vm.saveAndExit = () => {
-            vm.persistAward(true);
+            vm.proccessPersistAward(true);
         }
 
         vm.exit = () => {
