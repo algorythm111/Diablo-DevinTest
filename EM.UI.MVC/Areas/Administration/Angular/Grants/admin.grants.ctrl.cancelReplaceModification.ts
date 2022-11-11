@@ -186,7 +186,7 @@
 
         vm.proccessPersistAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
-                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A FVO setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
+                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
                 });
             }
