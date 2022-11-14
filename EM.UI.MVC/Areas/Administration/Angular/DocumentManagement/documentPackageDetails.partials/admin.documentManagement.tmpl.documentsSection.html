@@ -52,7 +52,7 @@
                         <div class="row">
                             <div class="col-xs-6 col-sm-6">
                                 <div class="form form-group">
-                                    <label class="control-label" for="documentDisplayName-{{::$index}}">DOCUMENT FRIENDLY NAME</label>
+                                    <label class="control-label" for="documentDisplayName-{{::$index}}">DOCUMENT NAME</label>
                                     <input type="text"
                                            class="form-control input-sm"
                                            name="documentDisplayName-{{::$index}}"
@@ -61,6 +61,8 @@
                                            element-modifier="inputValModifier"
                                            ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
                                            maxlength="200"
+                                           pattern="^[A-Za-z0-9 _\\.\\-]+$"
+                                           pattern-err-type="invalidFormat"
                                            required />
                                 </div>
                             </div>

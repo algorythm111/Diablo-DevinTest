@@ -3858,14 +3858,19 @@ namespace EM.BusinessLogic.Services
             var baseUrl = _environmentService.GetEnvironmentUrl();
             return new DocLib.Models.Envelope()
             {
-                Documents = documents.Select(d => new DocLib.Models.Document()
+                Documents = documents.Select(d =>
                 {
-                    Data = d.Data,
-                    FileExtension = d.ContentType,
-                    FileName = d.FileName,
-                    Index = d.DocumentIndex,
-                    Name = d.Name
-                } as DocLib.IDocument).ToList(),
+                    var extension = Path.GetExtension(d.FileName);
+                    var fileName = d.Name + (string.IsNullOrWhiteSpace(extension) ? ".pdf" : extension);
+                    return new DocLib.Models.Document()
+                    {
+                        Data = d.Data,
+                        FileExtension = d.ContentType,
+                        FileName = fileName,
+                        Index = d.DocumentIndex,
+                        Name = d.Name
+                    } as DocLib.IDocument;
+                }).ToList(),
                 Name = $"{envelopeCodePrefix}-{releaseNumber}",
                 Recipients = recipients.Select((r) =>
                 {
