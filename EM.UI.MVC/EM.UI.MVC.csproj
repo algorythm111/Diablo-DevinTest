@@ -3145,7 +3145,6 @@
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
     <Content Include="Content\Styles\Areas\navs.scss" />
-    <Content Include="Areas\Reports\Views\Reports\LaunchReportV1.cshtml" />
     <Content Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
