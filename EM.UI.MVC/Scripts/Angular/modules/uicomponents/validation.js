@@ -168,6 +168,7 @@ angular.module('uic').run([
                 errorMessages['greaterThanZero'] = 'This value must be greater than zero';
                 errorMessages['notNegative'] = 'This value cannot be negative';
                 errorMessages['requireNonEmpty'] = 'Please select at least one item';
+                errorMessages['invalidFormat'] = 'Input is not in the correct format';
             });
         }
     ]);

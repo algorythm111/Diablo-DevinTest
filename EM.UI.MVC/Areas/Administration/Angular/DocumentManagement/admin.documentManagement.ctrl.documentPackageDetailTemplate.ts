@@ -74,6 +74,7 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
+            public isLoadingLinks = false;
             public acceptFileTypes: string;
 
             private savedPackageJson: string;
@@ -435,19 +436,26 @@
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
-                        let extension = /(?:\.([^.]+))?$/.exec(files[i].name)[1];
+                        const file = files[i];
+                        const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
-                            if (this.vm.mergeTypes.indexOf(extension.toLowerCase()) < 0) {
-                                newFile.useMergeTags = false;
-                            }
-                            documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
+                            const document: IDocument = {
+                                fileName: file.name,
+                                name: file.name.substring(0, file.name.lastIndexOf('.')) || file.name,
+                                categoryId: null,
+                                fileData: file,
+                                useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
+                                documentIndex: 0,
+                                contentLength: file.size,
+                                contentType: file.type
+                            };
+                            documentsAggregateSize = documentsAggregateSize + document.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
-                                this.vm.package.documents.push(newFile);
+                                this.vm.package.documents.push(document);
                             } else {
                                 exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - newFile.contentLength;
+                                documentsAggregateSize = documentsAggregateSize - document.contentLength;
                             }
                         }
                         else {
@@ -735,9 +743,10 @@
                     }
                 }
 
+                this.isLoadingLinks = true;
                 promise.then(() => {
                     this.resetSavedPackageState();
-                });
+                }).finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
@@ -1470,27 +1479,40 @@
                     { size: "sm" }
                 ).then(() => {
                     this.uiAlertsService.info("Deleting selected document link(s)...");
-                    for (let i = this.vm.selectedRows.length; i >= 0; i--) {
+                    for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
                         const value = this.vm.selectedRows[i];
                         const index = this.vm.newPlaceHolderSigner.links.indexOf(value);
                         if (index >= 0) {
                             if (value.id > 0) {
                                 deleteIds.push(value.id);
+                            } else {
+                                this.vm.newPlaceHolderSigner.links.splice(index, 1);
+                                this.vm.selectedRows.splice(i, 1);
                             }
-                            this.vm.newPlaceHolderSigner.links.splice(index, 1);
-                            this.vm.selectedRows.splice(index, 1);
                         }
                     }
 
                     if (deleteIds.length > 0) {
+                        this.isLoadingLinks = true;
                         this.docMgmtSvc.deleteLinks(deleteIds, false)
                             .then(result => {
                                 this.uiAlertsService.success(alertStr);
                                 this.deleteFromSavedLinks(deleteIds);
+                                for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.newPlaceHolderSigner.links[i].id) >= 0) {
+                                        this.vm.newPlaceHolderSigner.links.splice(i, 1);
+                                    }
+                                }
+                                for (let i = this.vm.selectedRows.length - 1; i >= 0; i--) {
+                                    if (deleteIds.indexOf(this.vm.selectedRows[i].id) >= 0) {
+                                        this.vm.selectedRows.splice(i, 1);
+                                    }
+                                }
                             })
                             .catch(error => {
                                 this.uiAlertsService.danger("Error deleting links");
-                            });
+                            })
+                            .finally(() => this.isLoadingLinks = false);
                     } else {
                         this.uiAlertsService.success(alertStr);
                     }
@@ -1878,13 +1900,15 @@
             };
 
             private linkToDisabled(): boolean {
-                return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
-                    this.existingPackage?.packageType === documentPackages.PackageType.StandAlone ||
-                    (this.vm.package.packageType !== documentPackages.PackageType.Signature &&
-                        this.vm.package.packageType !== documentPackages.PackageType.Distribution &&
-                        this.vm.package.packageType !== documentPackages.PackageType.StandAlone &&
-                        this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation) ||
-                    this.vm.isPackageReleased;
+                return this.vm.loading
+                    || this.isLoadingLinks
+                    || this.vm?.newPlaceHolderSigner?.links?.length > 0
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone
+                    || (this.vm.package.packageType !== documentPackages.PackageType.Signature
+                        && this.vm.package.packageType !== documentPackages.PackageType.Distribution
+                        && this.vm.package.packageType !== documentPackages.PackageType.StandAlone
+                        && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation)
+                    || this.vm.isPackageReleased;
             }
 
             private shouldShowLinkDescription(): boolean {

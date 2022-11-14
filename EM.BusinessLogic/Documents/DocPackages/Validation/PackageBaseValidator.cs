@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Common.Validation;
-using EM.BusinessLogic.Documents.Links;
+﻿using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Documents.Recipients.Validation;
@@ -46,6 +45,12 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Must(i => !i.GroupBy(x => x).Any(x => x.Count() > 1))
                 .Unless(x => x.Documents == null)
                 .WithMessage("DocumentIndex must be unique.");
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Select(d => d.Name))
+                .Must(n => !n.GroupBy(x => x).Any(g => g.Count() > 1))
+                .Unless(x => x.Documents == null)
+                .WithMessage("Document Name must be unique within a package.");
 
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
