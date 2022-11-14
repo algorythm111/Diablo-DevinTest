@@ -41,6 +41,12 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .MaximumLength(256);
 
             RuleFor(x => x.Documents)
+                .Transform(x => x.Select(d => d.DocumentIndex))
+                .Must(i => !i.GroupBy(x => x).Any(x => x.Count() > 1))
+                .Unless(x => x.Documents == null)
+                .WithMessage("DocumentIndex must be unique.");
+
+            RuleFor(x => x.Documents)
                 .Transform(x => x.Select(d => d.Name))
                 .Must(n => !n.GroupBy(x => x).Any(g => g.Count() > 1))
                 .Unless(x => x.Documents == null)
