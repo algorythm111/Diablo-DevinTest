@@ -89,7 +89,7 @@
                                         else
                                         {
                                             <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
-                                                @Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId })
+                                                @Html.ActionLink(childItem.Caption.ToLower(), childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId })
                                             </li>
                                         }
                                     }
@@ -103,11 +103,11 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
+                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
                             }
                             else
                             {
-                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
+                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
                             }
                         }
                     }
