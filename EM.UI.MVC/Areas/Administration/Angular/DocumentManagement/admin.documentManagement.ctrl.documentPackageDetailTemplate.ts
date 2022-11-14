@@ -831,8 +831,8 @@
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
-                    this.changeLinkType(this.vm.attachmentType);
                     this.vm.hasSigners = true;
+                    this.changeLinkType(this.vm.attachmentType);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
