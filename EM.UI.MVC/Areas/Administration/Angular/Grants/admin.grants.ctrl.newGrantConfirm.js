@@ -57,7 +57,7 @@
             if (vm.grantService.grantType === "PIU" && !isValidateOnly && newGrants.some(function (newGrant) {
                 return newGrant.marketPriceAtAward === 0;
             })) {
-                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A FVO setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
+                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
                 }).catch(function () {
                     vm.isLoading = false;

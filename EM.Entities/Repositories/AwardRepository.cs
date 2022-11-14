@@ -4184,7 +4184,7 @@ namespace EM.Entities.Repositories
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
-                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId)
+                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 var grantActionStatusCode = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
@@ -4483,7 +4483,7 @@ namespace EM.Entities.Repositories
                 entity.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
                 //entity.GRANTLIFEMODEL = model; // not updated in vb code
                 entity.GRANTPACKAGECODEID =
-                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId)
+                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 entity.LASTMODDATETIME = DateTime.Now;
