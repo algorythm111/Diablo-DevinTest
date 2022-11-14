@@ -1,7 +1,7 @@
 ﻿<treasure-overlay-spinner active="!ctrl.isInitialized">
     <div class="row">
         <div class="bottom-buffer col-sm-1 col-sm-offset-9">
-            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>
     </div>
     <div class="row">
@@ -55,13 +55,14 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="row text-center">
-                                    <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
-                                        <i class="fa fa-arrow-right"></i>
+                                    <button class="btn btn-secondary" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
+                                        <i class="ri-arrow-right-line ri-2x"></i>
                                     </button>
                                 </div>
                                 <div class="row text-center">
-                                    <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
-                                        <i class="fa fa-arrow-left"></i>
+                                    <button class="btn btn-secondary" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
+                                        <i class="ri-arrow-left-line ri-2x"></i>
+
                                     </button>
                                 </div>
                             </div>

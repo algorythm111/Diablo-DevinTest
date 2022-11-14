@@ -78,7 +78,7 @@
                     columnDef
                         .cellTemplate =
                         "<div class=\"ui-grid-cell-contents ui-grid-cellNav \"ng-mouseenter=\"hover = true\" ng-mouseleave=\"hover = false\" title=\"TOOLTIP\"> {{COL_FIELD CUSTOM_FILTERS}} " +
-                        "<a class=\"btn btn-small\"  \"ng-mouseenter=\"hover = true\"  ng-style=\"hover ? {display: 'inline', color: '#e34700'} : {display: 'none'}\">" +
+                        "<a class=\"btn btn-small\"  \"ng-mouseenter=\"hover = true\"  ng-style=\"hover ? {display: 'inline', color: '#278838'} : {display: 'none'}\">" +
                         "Edit" +
                         "</a>" +
                         "</div>";

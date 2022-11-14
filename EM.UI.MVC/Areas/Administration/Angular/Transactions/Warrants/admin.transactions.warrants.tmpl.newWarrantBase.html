@@ -37,11 +37,11 @@
 
         </div>
         <div class="col-sm-2 col-sm-offset-2" ng-cloak>
-            <button type="button" class="btn btn-default" ng-disabled="ctrl.currentState.includes('Transactions.Warrants.NewWarrant.SelectOwner')"
+            <button type="button" class="btn btn-ghost" ng-disabled="ctrl.currentState.includes('Transactions.Warrants.NewWarrant.SelectOwner')"
                     ng-click="ctrl.previousStep()">
                 BACK
             </button>
-            <button type="button" class="btn btn-primary" ng-click="ctrl.nextStep()"
+            <button type="button" class="btn btn-ghost" ng-click="ctrl.nextStep()"
                     ng-disabled="ctrl.currentState.includes('Transactions.Warrants.NewWarrant.Details')">
                 NEXT
             </button>

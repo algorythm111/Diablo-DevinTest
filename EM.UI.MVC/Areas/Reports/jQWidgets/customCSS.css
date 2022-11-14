@@ -109,14 +109,14 @@ body #errorMsgs {
 .btn-primary:focus,
 .btn-primary:visited {
     color: #fff;
-    background-color: #FF7130 !important;
-    border-color: #ff6017 !important;
+    background-color: #278838 !important;
+    border-color: #238032 !important;
 }
 
     .btn-primary:hover, .btn-primary:active {
         color: #fff;
-        background-color: #fc4f00 !important;
-        border-color: #d84400 !important;
+        background-color: #238032 !important;
+        border-color: #1d752b !important;
     }
 
 div#soaControls .form-control, div#soaControls .btn {
@@ -133,7 +133,7 @@ div#soaControls .form-control, div#soaControls .btn {
     }
 
 body {
-    font-family: calibri, Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 .jqx-menu-vertical {
@@ -740,7 +740,7 @@ body {
     height:16px;
 }
 .jqx-grid-cell-pinned{
-    font-family: Calibri !important;
+    font-family: 'Inter', sans-serif !important;
     font-weight: bold !important;
     font-style: normal !important;
     text-decoration-line: none !important;
@@ -934,10 +934,10 @@ a:hover {
 }
 .customh3{
     font-size:14px;
-    font-family:calibri, Arial, sans-serif;
+    font-family:'Inter', sans-serif;
 }
 .groupsheaderbar {
-    font-family: calibri, Arial, sans-serif !important;
+    font-family: 'Inter', sans-serif !important;
     font-size: 12px !important;
     background-color: #fff !important;
     color: #000 !important;
