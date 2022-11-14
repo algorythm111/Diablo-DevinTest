@@ -8,9 +8,15 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>Signing Success</title>
+    <title>Document Success</title>
 </head>
-<body>
-    You have successfully signed your document(s)
+<body onload="postFunction()">
+    <script>
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('success', url);
+        }
+    </script>
+    <p>You have successfully signed your document(s)</p>
 </body>
 </html>

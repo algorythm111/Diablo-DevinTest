@@ -99,17 +99,21 @@ a.navbar-item{
 
   > li {
       width: 100%;
-      border-bottom-style: solid;
-      border-bottom-color: $gray-lighter;
-      border-bottom-width: 2px;
+      border: none;
   }
   > li > a {
       cursor: pointer;
       padding-top: 12px;
       padding-bottom: 12px;
-      font-family: "Open Sans";
-      font-weight: 600 !important;
-      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400 !important;
+      font-size: 14px;
+      text-transform: capitalize;
+  }
+
+  > li[class^=ri-] > a {
+      padding-top: 8px;
+      padding-bottom: 16px;
   }
 }
 
@@ -211,18 +215,22 @@ ul.dropdown-menu-custom{
 }
 
 .search-box {
-    padding-top:12px;
+    padding-top: 12px;
     padding-right: 15px;
-    > input{
+
+    > input {
         height: 38.8px !important;
-        border: none !important;
+        border: 1px solid $isw-border-gray;
+        border-right: none;
         width: 200px !important;
-        border-top-left-radius: 100px !important;
-        border-bottom-left-radius: 100px !important;
-        background-color: #2c363b;
+        border-top-left-radius: 3px !important;
+        border-bottom-left-radius: 3px !important;
+        background-color: $isw-tertiary;
         color: white;
-        &:focus{
-            border-color: #66afe9;
+
+        &:focus,
+        &:hover {
+            border-color: $isw-border-gray;
             outline: 0;
             -webkit-box-shadow: none !important;
             box-shadow: none !important;
@@ -242,26 +250,28 @@ ul.dropdown-menu-custom{
 }
 
 .search-box-input-btn {
-    border-top-right-radius: 100px;
-    border-bottom-right-radius: 100px;
-    background-color: #2c363b;
-    border: none;
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-color: $isw-tertiary;
+    border: 1px solid $isw-border-gray;
     width: 40px !important;
-    height: 38.8px !important;
+    height: 36.8px !important;
     box-sizing: content-box;
     padding: 0px;
-    > i{
-        color: #CCDEE6;
+
+    > i {
+        color: #ffffff;
         font-size: 18px;
     }
-    > .search-icon:hover, > .cancel-icon:hover{
+
+    > .search-icon:hover, > .cancel-icon:hover {
         color: white;
         cursor: pointer;
     }
 }
 
 .navbar-company-name {
-    color: #CCDEE6;
+    color: #ffffff;
     padding-right: 15px;
     height: 63px !important;
     display: table;
@@ -285,15 +295,20 @@ ul.dropdown-menu-custom{
     height: 109px;
 }
 
+.help-form-logo {
+    max-width: 100%;
+}
+
 .help-modal {
-    background-color: $certent-card;
+    background-color: white;
+    border-radius: 7px 7px 0px 0px;
 
     .help-header-box {
-        background-color: $navbar-default-bg;
+        // background-color: $navbar-default-bg;
         color: #ffffff;
-        padding: 30px 20px;
+        padding: 20px 20px;
         text-align: center;
-        margin-bottom: 40px;
+        margin-bottom: 20px;
     }
 
     h1 {
@@ -353,19 +368,15 @@ ul.dropdown-menu-custom{
     }
 
     .help-circle-link {
-        height: 125px;
-        width: 125px;
+        height: 140px;
+        width: 140px;
         background-color: #ffffff;
-        border: 3px solid $certent-primary;
+        border: 3px solid #b8c5d5;
         border-radius: 50%;
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
         align-content: center;
-
-        img {
-            margin: 10px 0 0 10px;
-        }
 
         span {
             font-size: 1.1em;
@@ -379,10 +390,10 @@ ul.dropdown-menu-custom{
             height: 0;
         }
 
-        &:hover {
-            background-color: lighten( $certent-primary, 30% );
-            cursor: pointer;
-        }
+        // &:hover {
+        //     background-color: lighten( $certent-primary, 30% );
+        //     cursor: pointer;
+        // }
     }
 
     &.modal-footer {
@@ -393,7 +404,7 @@ ul.dropdown-menu-custom{
 .non-prod {
     .help-modal {
         .help-header-box {
-            background-color: $certent-primary;
+            // background-color: $certent-primary;
         }
     }
 }

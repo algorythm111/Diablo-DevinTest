@@ -1,33 +1,18 @@
 ﻿<div>
     <div class="card card-default">
         <div class="card-heading widget-heading">
-            <i class="fa fa-bell-o" aria-hidden="true"></i>
+            <i class="ri-notification-4-line ri-lg"></i>
             Announcements
             <!--<i class="pull-right fa fa-ellipsis-h"></i>-->
         </div>
         <div class="card-body widget-card">
-            <div class="row">
-                <div class="col-sm-3">
-                    <img id="dashboardAnnouncementsImg" ng-src="{{vm.widgetImageAnn}}" />
-                    <img id="dashboardAnnouncementsImg-baml" ng-src="{{vm.widgetImageAnnBaml}}" />
-                </div>
-                <div class="col-sm-9">
+            <div class="row">                
+                <div class="col-sm-12">
                     <div ng-repeat="item in vm.messages">
                         <div ng-bind-html="item.message | trust">
                         </div>
                     </div>
-                </div>
-                <!--<div class="col-sm-12">
-                    <p><b>Welcome to the new Equity Management experience! Dive right in and enjoy the</b></p>
-                    <p>
-                        <ul>
-                            <li>Updated and intuitive menu structure</li>
-                            <li>Enhanced filtering capabilities</li>
-                            <li>User-friendly, intelligent reporting structure</li>
-                        </ul>
-                        If you have any questions, check out the new, intuitive <a href="../help" target="_blank">help system</a>. Be sure to <a href="http://www.certentsummit.com" target="_blank">register for Certent Summit</a> for hands-on product training and one-on-one consulting sessions with our experts. See you in Nashville!
-                    </p>
-                </div>-->
+                </div>                
                 <div class="col-sm-1"></div>
             </div>
         </div>

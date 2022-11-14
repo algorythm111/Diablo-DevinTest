@@ -98,6 +98,7 @@
 .documentmanagement-envelope-voidreason textarea {
     height: 125px;
     resize: none;
+    line-height: 20px;
 }
 
 .collapse-toggle {

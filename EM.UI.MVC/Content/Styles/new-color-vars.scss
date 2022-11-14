@@ -1,0 +1,283 @@
+/*
+ * Application color, palettes, typography are all defined here.
+ *
+ * For information on creating themes for Angular Material see
+ * https://material.angular.io/guide/theming
+ *
+ * For insightsoftware guidance on colors, typography and layout see the
+ * "insightsoftware PlatformDesign System" guide.
+ */
+ @use "@angular/material" as mat;
+ ​
+ // The angular material core mixin must be included exactly once for an application.
+ // Inlcuding it elsewhere will result in extraneous CSS from being generated.
+ @include mat.core();
+ ​
+ /*
+  * insightsoftware brand colors
+  */
+ ​
+ // Brand
+ $brand-green: #31ab46;
+ ​
+ // Secondary
+ $destructive-dark:   #9c1313; // call-to-action (CTA) destructive hovered
+ $destructive-darker: #750e0e;
+ $destructive-light:  #edbaba;
+ $green-dark:         #1f6d2d;
+ $green-darker:       #175222;
+ $green-light:        #92c39b;
+ ​
+ // Primary
+ $dark-navy:       #1e2556;  // modal headers, menus.
+ $destructive-red: #c31818;  // call-to-action desctructive default
+ $primary-blue:    #0079c9;  // links, certain hover states
+ $primary-green:   #278838;  // call-to-action (CTA)
+ ​
+ // Left-hand navigation
+ $gradient-green:  linear-gradient(180.16deg, $brand-green 0%, $green-darker 100%);
+ ​
+ // Neutrals
+ $background-grey-light: #f8f9fa;  // secondary backgrounds or sections in white containers
+ $background-grey:       #eff0f3;  // backgrounds or sections in white containers
+ $disabled-gray:         #f4f6f8;  // disabled inputs
+ $line-gray:             #dee1ea;  // vertical or horizontal lines, pressed states
+ $neutral-primary:       #001737;  // text with main focus
+ $neutral-secondary:     #546176;  // text with less important focus, icon's default state
+ $neutral-tertiary:      #8392a5;  // text with less important focus. Placeholder texts, helper text
+ ​
+ // Utility
+ $border-gray:        #b8c5d5;  // button borders
+ $error-light:        #e7a3a3;  // States differentiation
+ $error-lighter:      #fcf3f3;  // input field error state (fill)
+ $error-red:          #c7532f;  // input field error state (border)
+ $state-blue-light:   #a1d1ef;  // for component focused state
+ $state-blue-lighter: #e8f4fc;  // input fields outside border
+ $state-blue:         #007ac9;  // links
+ $success-green:      #278838;  // success messages
+ $success-light:      #a0deab;  // States differentiation
+ $success-lighter:    #e8f8eb;  // success backgrounds
+ $warning-light:      #efc6a2;  // States differentiation
+ $warning-lighter:    #feefe2;  // warning backgrounds
+ $warning-orange:     #f2994a;  // warning messages
+ $yellow-light:       #f8ee9d;
+ $yellow-lighter:     #fffacf;
+ $yellow:             #f8e643;
+ ​
+ // Charts
+ // Gray tones: button borders
+ $chart-gray-1: #e5e7eb;
+ $chart-gray-2: #1a3a62;
+ // Blue tones: button hover state
+ $chart-blue-10: #b7e3fe;
+ $chart-blue-30: #51cfff;
+ $chart-blue-50: #33b1ff;
+ $chart-blue-70: #0090ff;
+ $chart-blue-90: #00569b;
+ // Red tones: input field error state (border)
+ $chart-red-10: #ffc9d2;
+ $chart-red-30: #ff88a0;
+ $chart-red-50: #ff476d;
+ $chart-red-70: #ff4765;
+ $chart-red-90: #e21e43;
+ // Green tones: success state for input fields (border)
+ $chart-green-1: #00b879;
+ $chart-green-2: #00935d;
+ ​
+ /*
+  * Sequential color palettes
+  */
+ $blue-10:  #c1e3fa;
+ $blue-20:  #98d3f6;
+ $blue-30:  #76c2f3;
+ $blue-40:  #51b1f0;
+ $blue-50:  #2ba1ec;
+ $blue-60:  #0690e9;
+ $blue-70:  #0573ba;
+ $blue-80:  #04568c;
+ $blue-90:  #023a5d;
+ $blue-100: #011d2f;
+ ​
+ $navy-10:  #c8d3e0;
+ $navy-20:  #a8b9ce;
+ $navy-30:  #879ebb;
+ $navy-40:  #616689;
+ $navy-50:  #6684a9;
+ $navy-60:  #254f84;
+ $navy-70:  #1e3f6a;
+ $navy-80:  #162f4f;
+ $navy-90:  #0f2035;
+ $navy-100: #0f2035;
+ ​
+ /*
+  * Text colors
+  */
+ $primary-text:       #000;
+ $primary-text-dark:  $neutral-primary;
+ $primary-text-light: #fff;
+ ​
+ /*
+  * Sass maps that will be used to create color palettes
+  */
+ $brand-green-map: (
+    50: #e6f5e8,
+   100: #c3e5c6,
+   200: #9cd4a2,
+   300: #74c47d,
+   400: #54b861,
+   500: $brand-green,
+   600: #289c3c,
+   700: #1b8a31,
+   800: #0c7927,
+   900: #005b13,
+   contrast: (
+      50: $primary-text,
+     100: $primary-text,
+     200: $primary-text,
+     300: $primary-text,
+     400: $primary-text,
+     500: $primary-text,
+     600: $primary-text,
+     700: $primary-text,
+     800: $primary-text,
+     900: $primary-text
+   )
+ );
+ ​
+ $primary-blue-map: (
+    50: $blue-10,
+   100: $blue-20,
+   200: $blue-30,
+   300: $blue-40,
+   400: $blue-50,
+   500: $blue-60,
+   600: $blue-70,
+   700: $blue-80,
+   800: $blue-90,
+   900: $blue-100,
+   contrast: (
+      50: $primary-text,
+     100: $primary-text,
+     200: $primary-text,
+     300: $primary-text,
+     400: $primary-text,
+     500: $primary-text,
+     600: $primary-text-light,
+     700: $primary-text-light,
+     800: $primary-text-light,
+     900: $primary-text-light
+   )
+ );
+ ​
+
+//  using colors below - primarily 200, 500, 700
+ $primary-navy-map: (
+    50: #e4e5eb,
+   100: #bcbecc,
+   200: #8f92ab,
+   300: #626689,
+   400: #40466f,
+   500: $dark-navy,
+   600: #1a214f,
+   700: #161b45,
+   800: #12163c,
+   900: #0a0d2b,
+   contrast: (
+      50: $primary-text,
+     100: $primary-text,
+     200: $primary-text,
+     300: $primary-text-light,
+     400: $primary-text-light,
+     500: $primary-text-light,
+     600: $primary-text-light,
+     700: $primary-text-light,
+     800: $primary-text-light,
+     900: $primary-text-light
+   )
+ );
+//  ​using colors below
+ $primary-green-map: (
+    50: #e5f1e7,
+   100: #bedbc3,
+   200: #68ac74,
+   300: #74c47d,
+   400: #479a56,
+//    500s are default colors
+   500: $primary-green,
+   600: #238032,
+   700: #1d752b,
+   800: #176b24,
+   900: #0e5817,
+   contrast: (
+      50: $primary-text,
+     100: $primary-text,
+     200: $primary-text,
+     300: $primary-text,
+     400: $primary-text-light,
+     500: $primary-text-light,
+     600: $primary-text-light,
+     700: $primary-text-light,
+     800: $primary-text-light,
+     900: $primary-text-light
+   )
+ );
+ ​
+ /*
+  * Create the Angular Material palettes using the Sass maps above.
+  *
+  * The define-palette SASS function accepts a color palette, as well as four optional
+  * hue numbers. These four hues represent, in order: the "default" hue, a "lighter" hue,
+  * a "darker" hue, and a "text" hue. If not specified the default, lighter and darker
+  * hues default to 200, 500, 700 respectively.
+  */
+ ​
+// 200, 500, 700 are our primary colors - plug them into the sass vars
+
+ $light-primary-palette: mat.define-palette($primary-navy-map);
+ $light-secondary-palette: mat.define-palette($primary-green-map);
+ $warn-palette: mat.define-palette(mat.$red-palette);
+ ​
+ // Specify "Inter" as the default font family for all levels
+ $inter-font-family: "Inter, Poppins, Helvetica, Arial, sans-serif";
+ ​
+ // see https://material.angular.io/guide/typography#typography-levels
+ $isw-typography: mat.define-typography-config(
+   $font-family: $inter-font-family
+ );
+ ​
+ $light-theme: mat.define-light-theme(
+   (
+     color: (
+       accent: $light-secondary-palette,
+       primary: $light-primary-palette,
+       warn: $warn-palette
+     ),
+     typography: $isw-typography
+   )
+ );
+ ​
+ // Apply the theme by default to the core and all components used in our application
+ @include mat.core-theme($light-theme);
+ @include mat.autocomplete-theme($light-theme);
+ @include mat.badge-theme($light-theme);
+ @include mat.button-theme($light-theme);
+ @include mat.button-toggle-theme($light-theme);
+ @include mat.card-theme($light-theme);
+ @include mat.checkbox-theme($light-theme);
+ @include mat.chips-theme($light-theme);
+ @include mat.datepicker-theme($light-theme);
+ @include mat.dialog-theme($light-theme);
+ @include mat.divider-theme($light-theme);
+ @include mat.expansion-theme($light-theme);
+ @include mat.form-field-theme($light-theme);
+ @include mat.icon-theme($light-theme);
+ @include mat.input-theme($light-theme);
+ @include mat.menu-theme($light-theme);
+ @include mat.paginator-theme($light-theme);
+ @include mat.progress-spinner-theme($light-theme);
+ @include mat.radio-theme($light-theme);
+ @include mat.select-theme($light-theme);
+ @include mat.sort-theme($light-theme);
+ @include mat.tabs-theme($light-theme);
+ @include mat.toolbar-theme($light-theme);
+ @include mat.tooltip-theme($light-theme);
