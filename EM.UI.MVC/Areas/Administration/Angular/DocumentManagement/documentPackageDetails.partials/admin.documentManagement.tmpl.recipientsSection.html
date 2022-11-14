@@ -5,142 +5,140 @@
             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.signatureWorkflowSection.open, 'glyphicon-chevron-right': !ctrl.vm.signatureWorkflowSection.open}"></i>
         </span>
     </uib-accordion-heading>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-2 col-sm-offset-8">
-                <div class="pull-right">
-                    <span class="form form-group vertical-align-checkbox">
-                        <span class="checkbox checkbox-primary">
-                            <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased" />
-                            <label for="setSigningOrder">Set Signing Order</label>
-                        </span>
+    <div class="row">
+        <div class="col-sm-2 col-sm-offset-8">
+            <div class="pull-right">
+                <span class="form form-group vertical-align-checkbox">
+                    <span class="checkbox checkbox-primary">
+                        <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased" />
+                        <label for="setSigningOrder">Set Signing Order</label>
                     </span>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="pull-right card-body-element-pad">
-                    <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'ExerciseAgreement')">ADD SIGNER(S)</button>
-                </div>
+                </span>
             </div>
         </div>
-        <div class="row" ng-if="ctrl.actions.shouldShowSignatureDescription()">
-            <div class="col-sm-12">
-                <div class="card-body-element-pad card-body-element-pad-top-zero">{{ctrl.actions.getSignatureDescriptionMessage()}}</div>
+        <div class="col-sm-2">
+            <div class="pull-right card-body-element-pad">
+                <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'ExerciseAgreement')">ADD SIGNER(S)</button>
             </div>
         </div>
-        <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
-            <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" class="list-group-item" ng-class="{'place-holder': signer.isDistributionGroupSigner || signer.isPlaceHolderSigner}">
-                <div class="row">
-                    <div class="col-sm-1">
-                        <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
-                            <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signOrder" ng-disabled="ctrl.vm.isPackageReleased" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
-                        </div>
-                        <div class="documentManagement-myHandle"
-                             ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}"
-                             ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'">
-                            <span class="icon icon-sm icon-grip-vertical"></span>
-                        </div>
+    </div>
+    <div class="row" ng-if="ctrl.actions.shouldShowSignatureDescription()">
+        <div class="col-sm-12">
+            <div class="card-body-element-pad card-body-element-pad-top-zero">{{ctrl.actions.getSignatureDescriptionMessage()}}</div>
+        </div>
+    </div>
+    <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
+        <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" class="list-group-item" ng-class="{'place-holder': signer.isDistributionGroupSigner || signer.isPlaceHolderSigner}">
+            <div class="row">
+                <div class="col-sm-1">
+                    <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
+                        <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signOrder" ng-disabled="ctrl.vm.isPackageReleased" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
                     </div>
-                    <div class="col-sm-11">
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <div class="form form-group">
-                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label>
-                                    <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
-                                </div>
-
-                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label>
-                                    <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
-                                </div>
-
-                                <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">PHONE:&nbsp;&nbsp;</label>
-                                    <span>{{signer.phone | telephone}}</span>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-xs-3 col-sm-3">
-                                        <div class="form form-group">
-                                            <select name="signerTypes" id="signerTypes" class="input-sm form-control"
-                                                    ng-model="signer.role"
-                                                    ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
-                                                    ng-disabled="ctrl.vm.isPackageReleased || (signer.isPlaceHolderSigner && !signer.allowDynamicCarbonCopy)"
-                                                    ng-change="ctrl.updateRecipientsIndex(); ctrl.checkSignerAuth(signer)"
-                                                    element-modifier="inputValModifier"
-                                                    required></select>
-                                        </div>
-                                    </div>
-                                    <div class="col-xs-4 col-sm-4">
-                                        <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
-                                            <select name="authTypes" id="authTypes" class="input-sm form-control"
-                                                    ng-model="signer.authentication"
-                                                    ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased || signer.isParticipantContact"
-                                                    ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
-                                                    ng-change="ctrl.checkSignerAuth(signer)"
-                                                    element-modifier="inputValModifier"
-                                                    required></select>
-                                        </div>
-                                        <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
-                                            <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                                <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div ng-if="signer.role !== 'CarbonCopy'">
-                                    <label class="control-label collapse-toggle collapsed"
-                                           type="button"
-                                           data-toggle="collapse"
-                                           data-target="#mergeTagsCollapse-{{$index}}"
-                                           aria-expanded="false"
-                                           aria-controls="mergeTagsCollapse-{{$index}}">
-                                        MERGE TAGS
-                                        <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
-                                    </label>
-                                    <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
-                                        <dl class="dl-horizontal">
-                                            <dt>SIGNATURE:</dt>
-                                            <dd>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-
-                                            <dt>SIGNATURE DATE:</dt>
-                                            <dd>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-
-                                            <dt>SIGNER INITIALS:</dt>
-                                            <dd>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-
-                                            <dt>SIGNER NAME:</dt>
-                                            <dd>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-
-                                            <dt>ACCEPT BUTTON:</dt>
-                                            <dd>{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-
-                                            <dt>DECLINE BUTTON:</dt>
-                                            <dd>{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
-                                        </dl>
-                                    </div>
-                                </div>
-                                <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
-                                    <br /><br />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right"
-                                      name="signerDelete-{{::$index}}"
-                                      id="signerDelete-{{::$index}}"
-                                      ng-click="ctrl.actions.deleteSigner(signer)"
-                                      ng-if="!ctrl.vm.isPackageReleased && !signer.isPlaceHolderSigner"></span>
-                            </div>
-                        </div>
-
+                    <div class="documentManagement-myHandle"
+                         ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}"
+                         ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'">
+                        <span class="icon icon-sm icon-grip-vertical"></span>
                     </div>
                 </div>
-            </li>
-        </ul>
-        <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
-            <span class="row text-centerblock documentManagement-addMessage">
-                <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
-            </span>
-        </div>
+                <div class="col-sm-11">
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form form-group">
+                                <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label>
+                                <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
+                            </div>
+
+                            <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                <label class="control-label">EMAIL:&nbsp; &nbsp;</label>
+                                <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
+                            </div>
+
+                            <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
+                                <label class="control-label">PHONE:&nbsp;&nbsp;</label>
+                                <span>{{signer.phone | telephone}}</span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-xs-3 col-sm-3">
+                                    <div class="form form-group">
+                                        <select name="signerTypes" id="signerTypes" class="input-sm form-control"
+                                                ng-model="signer.role"
+                                                ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
+                                                ng-disabled="ctrl.vm.isPackageReleased || (signer.isPlaceHolderSigner && !signer.allowDynamicCarbonCopy)"
+                                                ng-change="ctrl.updateRecipientsIndex(); ctrl.checkSignerAuth(signer)"
+                                                element-modifier="inputValModifier"
+                                                required></select>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4 col-sm-4">
+                                    <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
+                                        <select name="authTypes" id="authTypes" class="input-sm form-control"
+                                                ng-model="signer.authentication"
+                                                ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased || signer.isParticipantContact"
+                                                ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
+                                                ng-change="ctrl.checkSignerAuth(signer)"
+                                                element-modifier="inputValModifier"
+                                                required></select>
+                                    </div>
+                                    <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
+                                        <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
+                                            <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div ng-if="signer.role !== 'CarbonCopy'">
+                                <label class="control-label collapse-toggle collapsed"
+                                       type="button"
+                                       data-toggle="collapse"
+                                       data-target="#mergeTagsCollapse-{{$index}}"
+                                       aria-expanded="false"
+                                       aria-controls="mergeTagsCollapse-{{$index}}">
+                                    MERGE TAGS
+                                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                                </label>
+                                <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
+                                    <dl class="dl-horizontal">
+                                        <dt>SIGNATURE:</dt>
+                                        <dd>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+
+                                        <dt>SIGNATURE DATE:</dt>
+                                        <dd>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+
+                                        <dt>SIGNER INITIALS:</dt>
+                                        <dd>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+
+                                        <dt>SIGNER NAME:</dt>
+                                        <dd>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+
+                                        <dt>ACCEPT BUTTON:</dt>
+                                        <dd>{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+
+                                        <dt>DECLINE BUTTON:</dt>
+                                        <dd>{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
+                                <br /><br />
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="glyphicon glyphicon-trash pull-right"
+                                  name="signerDelete-{{::$index}}"
+                                  id="signerDelete-{{::$index}}"
+                                  ng-click="ctrl.actions.deleteSigner(signer)"
+                                  ng-if="!ctrl.vm.isPackageReleased && !signer.isPlaceHolderSigner"></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </li>
+    </ul>
+    <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
+        <span class="row text-centerblock documentManagement-addMessage">
+            <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
+        </span>
     </div>
 </uib-accordion-group>
