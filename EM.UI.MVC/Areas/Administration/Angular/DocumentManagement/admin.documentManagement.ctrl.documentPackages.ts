@@ -61,7 +61,7 @@
                     { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
                     { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                     { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
-                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", visible: false, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     {
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
