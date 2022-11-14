@@ -328,7 +328,7 @@
                                             <div class="col-sm-2">
                                                 <div class="form form-group">
                                                     <label></label>
-                                                    <button type="button" class="form-control input-sm btn btn-primary" id="deleteFilter{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
+                                                    <button type="button" class="form-control input-sm btn btn-destructive" id="deleteFilter{{ctrl.brokerProfile.connectorDataFilters[i].id}}"
                                                             ng-click="ctrl.deleteFilter($index)">
                                                         DELETE
                                                     </button>
@@ -450,7 +450,7 @@
     <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="brokerConfigForm.$invalid">
         Save
     </button>
-    <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">
         Cancel
     </button>
 </div>

@@ -202,7 +202,7 @@
 
         vm.deleteSelected = function () {
             deleteService.confirmAndDelete(
-                'Deleting the expected term cannot be reversed. Contine?',
+                'Deleting the expected term cannot be reversed. Continue?',
                 'sm',
                 vm.selectedLives,
                 'expected lives',

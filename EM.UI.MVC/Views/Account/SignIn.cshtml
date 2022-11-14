@@ -50,7 +50,7 @@
             <div class="container">
                 <div class="login-form">
                     <div class="row">
-                        <div class="col-md-12 text-center login-center">
+                        <div class="col-md-12 login-center">
                             <div class="logo-wrapper">
                                 @if (isTdaEnv)
                                 {
@@ -61,7 +61,6 @@
                                     <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
                                 }
                             </div>
-                            @*<p class="login-content-text">Welcome to the new Equity Management login page.</p>*@
                             <form action="" method="POST">
                                 @Html.AntiForgeryToken()
                                 <div class="form-group">
@@ -72,21 +71,39 @@
                                 </div>
                                 @Html.HiddenFor(x => x.CommunityReturnURL)
                                 @Html.HiddenFor(x => x.VersionInfo)
-                                <input type="submit" value="LOG IN" name="LoginSubmit:Login" class="btn btn-default btn-block login-btn" id="loginSubmitAction" />
+                                <input type="submit" value="Log In" name="LoginSubmit:Login" class="btn btn-primary btn-lg" id="loginSubmitAction" />
                                 <div class="text-left">
                                     <input type="submit" value="Forgot your password?" name="LoginSubmit:Forgot" class="btn btn-link login-btn-link" id="loginForgotPasswordAction" formnovalidate="formnovalidate" />
                                 </div>
                             </form>
-                            <div class="text-center login-content-text">
-                                <p class="login-content-text">Versions: @versionInfo</p>
-                                @*<small>Current Version - @ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"]</small><br/>*@
-                                @if (colorScheme.ToLower().Contains("non-prod") || isBamlEnv)
-                                {
-                                    <small> Environment - @environment.ToUpper()</small><br />
-                                }
+
+                            @if (!isBamlEnv && !isTdaEnv)
+                            {
+                                <div class="login-content-text">
+                                    Versions: @versionInfo
+                                    @if (colorScheme.ToLower().Contains("non-prod"))
+                                    {
+                                        <small>&nbsp;&nbsp;|&nbsp;&nbsp;Environment - @environment.ToUpper()</small>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center login-content-text">
+                                    <p class="login-content-text">Versions: @versionInfo</p>
+                                    @if (colorScheme.ToLower().Contains("non-prod") || isBamlEnv)
+                                    {
+                                        <small> Environment - @environment.ToUpper()</small><br />
+                                    }
+                                </div>
+                            }
+
+
+
+                            
+
                             </div>
                         </div>
-                    </div>
 
                 </div>
 

@@ -153,7 +153,7 @@
                         <div class="col-sm-1">
                             <div class="form-group" ng-if="ctrl.securitySvc.securityDetail.liquidationRightsSchedules.length > 1">
                                 <label ng-if="$index === 0">&nbsp;</label>
-                                <button class="form-control btn btn-primary-inverse"
+                                <button class="form-control btn btn-destructive"
                                         ng-click="ctrl.deleteLiquidationRightsSchedule($index)"
                                         ng-if="ctrl.safeForReadOnly">
                                     Delete
@@ -251,7 +251,7 @@
                         <div class="col-sm-1">
                             <div class="form-group" ng-if="ctrl.securitySvc.securityDetail.redemptionRightsSchedules.length > 1">
                                 <label ng-if="$index === 0">&nbsp;</label>
-                                <button class="form-control btn btn-primary-inverse"
+                                <button class="form-control btn btn-destructive"
                                         ng-click="ctrl.deleteRedemptionRightsSchedule($index)"
                                         ng-if="ctrl.safeForReadOnly">
                                     Delete
@@ -472,7 +472,7 @@
                         <div class="col-sm-1">
                             <div class="form-group" ng-if="ctrl.securitySvc.securityDetail.dividendRightsSchedules.length > 1">
                                 <label ng-if="$index === 0">&nbsp;</label>
-                                <button class="form-control btn btn-primary-inverse"
+                                <button class="form-control btn btn-destructive"
                                         ng-click="ctrl.deleteDividendRightsSchedule($index)"
                                         ng-if="ctrl.safeForReadOnly">
                                     Delete

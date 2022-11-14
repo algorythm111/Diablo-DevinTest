@@ -1,6 +1,6 @@
 ﻿<div class="row">
     <div class="bottom-buffer col-sm-1 pull-right">
-        <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
     </div>
 </div>
 <div class="row">
@@ -70,7 +70,7 @@
                                 <div class="col-sm-2 no-padding-right" ng-if="ctrl.safeForReadOnly">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary btn-analytics-perf-factor"
+                                        <button type="button" class="form-control input-sm btn btn-destructive btn-analytics-perf-factor"
                                                 ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
                                                 ng-click="ctrl.deleteSelected()">
                                             DELETE SELECTED
@@ -83,7 +83,7 @@
                             <div class="col-sm-offset-10 col-sm-2 no-padding-right">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                    <button type="button" class="form-control input-sm btn btn-secondary"
                                             ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
                                             ng-click="ctrl.exportSelected()">
                                         EXPORT SELECTED
@@ -189,7 +189,7 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                    <button type="button" class="form-control input-sm btn btn-destructive"
                                             ng-disabled="ctrl.selectedExpectedVestFactors.length === 0"
                                             ng-click="ctrl.deleteSelected()">
                                         DELETE SELECTED
@@ -203,7 +203,7 @@
                             <div class="col-sm-offset-10 col-sm-2">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                    <button type="button" class="form-control input-sm btn btn-secondary"
                                             ng-disabled="ctrl.selectedExpectedVestFactors.length === 0"
                                             ng-click="ctrl.exportSelected()">
                                         EXPORT SELECTED
@@ -307,7 +307,7 @@
                                     <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary"
+                                            <button type="button" class="form-control input-sm btn btn-destructive"
                                                     ng-disabled="ctrl.selectedExpectedPerformanceFactors.length === 0"
                                                     ng-click="ctrl.deleteSelected()">
                                                 DELETE SELECTED
@@ -321,7 +321,7 @@
                                     <div class="col-sm-offset-10 col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary"
+                                            <button type="button" class="form-control input-sm btn btn-secondary"
                                                     ng-disabled="ctrl.selectedExpectedPerformanceFactors.length === 0"
                                                     ng-click="ctrl.exportSelected()">
                                                 EXPORT SELECTED
@@ -420,7 +420,7 @@
                                 <div class="row" ng-if="ctrl.safeForReadOnly">
                                     <div class="col-sm-2 pull-right">
                                         <div class="form-group">
-                                            <button type="button" class="form-control input-sm btn btn-primary"
+                                            <button type="button" class="form-control input-sm btn btn-destructive"
                                                     ng-disabled="ctrl.selectedPerformanceFlags.length === 0"
                                                     ng-click="ctrl.deletePerformanceFlag()">
                                                 DELETE SELECTED
@@ -442,7 +442,7 @@
                                     <div class="col-sm-offset-10 col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary"
+                                            <button type="button" class="form-control input-sm btn btn-secondary"
                                                     ng-disabled="ctrl.selectedPerformanceFlags.length === 0"
                                                     ng-click="ctrl.exportSelected()">
                                                 EXPORT SELECTED

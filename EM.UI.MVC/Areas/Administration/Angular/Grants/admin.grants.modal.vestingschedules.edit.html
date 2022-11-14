@@ -111,7 +111,7 @@
                 </div>
                 <div class="col-sm-2" >
                     <div class="form form-group">
-                        <button class="btn btn-primary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteSegment($index)" ng-if="schedule.noDeleteRequired" >Delete</button></div>
+                        <button class="btn btn-destructive" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteSegment($index)" ng-if="schedule.noDeleteRequired" >Delete</button></div>
                 </div>
             </div>
         </div>
@@ -127,5 +127,5 @@
     <button class="btn btn-primary" type="button" ng-click="ctrl.save()" ng-disabled="ctrl.data.schedule.lockAll">
         Save
     </button>
-    <button class="btn btn-default" type="button" ng-click="ctrl.exit()">Exit</button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.exit()">Exit</button>
 </div>

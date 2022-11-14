@@ -436,19 +436,26 @@
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
-                        let extension = /(?:\.([^.]+))?$/.exec(files[i].name)[1];
+                        const file = files[i];
+                        const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
-                            if (this.vm.mergeTypes.indexOf(extension.toLowerCase()) < 0) {
-                                newFile.useMergeTags = false;
-                            }
-                            documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
+                            const document: IDocument = {
+                                fileName: file.name,
+                                name: file.name.substring(0, file.name.lastIndexOf('.')) || file.name,
+                                categoryId: null,
+                                fileData: file,
+                                useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
+                                documentIndex: 0,
+                                contentLength: file.size,
+                                contentType: file.type
+                            };
+                            documentsAggregateSize = documentsAggregateSize + document.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
-                                this.vm.package.documents.push(newFile);
+                                this.vm.package.documents.push(document);
                             } else {
                                 exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - newFile.contentLength;
+                                documentsAggregateSize = documentsAggregateSize - document.contentLength;
                             }
                         }
                         else {
@@ -831,8 +838,8 @@
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
-                    this.changeLinkType(this.vm.attachmentType);
                     this.vm.hasSigners = true;
+                    this.changeLinkType(this.vm.attachmentType);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);

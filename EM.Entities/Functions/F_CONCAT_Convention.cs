@@ -1,4 +1,4 @@
-﻿using EM.NCalc.Domain;
+﻿
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core.Metadata.Edm;

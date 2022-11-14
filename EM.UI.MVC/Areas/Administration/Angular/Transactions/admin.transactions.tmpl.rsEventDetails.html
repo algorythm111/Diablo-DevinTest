@@ -1,6 +1,6 @@
 ﻿    <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>
     </div>
     <div class="row">
@@ -375,7 +375,7 @@
                             <div class="col-sm-2">
                                 <div class="form-group">
                                     <label class="form-label"></label>
-                                    <button type="button" class="btn btn-primary form-control" ng-click="ctrl.reloadTaxItems()">Reload Tax Items</button>
+                                    <button type="button" class="btn btn-primary-inverse form-control" ng-click="ctrl.reloadTaxItems()">Reload Tax Items</button>
                                 </div>
                             </div>
                         </div>
@@ -441,7 +441,7 @@
                             </div>
                             <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
                                 <div class="form-group">
-                                    <button type="button" class="form-control btn btn-primary transactions-delete-tax-btn" ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">Delete</button>
+                                    <button type="button" class="form-control btn btn-destructive transactions-delete-tax-btn" ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">Delete</button>
                                 </div>
                             </div>
                         </div>
