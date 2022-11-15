@@ -18,7 +18,7 @@
         </div>
         <div class="col-sm-2">
             <div class="pull-right card-body-element-pad">
-                <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'ExerciseAgreement')">ADD SIGNER(S)</button>
+                <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'ExerciseAgreement')">ADD SIGNERS</button>
             </div>
         </div>
     </div>
@@ -37,7 +37,7 @@
                     <div class="documentManagement-myHandle"
                          ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}"
                          ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'">
-                        <span class="icon icon-sm icon-grip-vertical"></span>
+                        <i class="ri-more-2-fill"></i>
                     </div>
                 </div>
                 <div class="col-sm-11">
