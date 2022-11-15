@@ -8,6 +8,7 @@
     padding-left: 5px;
     padding-right: 5px;
     padding-top: 30px;
+    font-size: 2rem;
 }
 
 .documentPackageList .treasure-overlay-spinner-container {
@@ -58,7 +59,6 @@
 
 #packageCreationId .place-holder {
     background-color: #eee;
-    font-weight: bold;
 }
 
 #packageCreationId .list-group {

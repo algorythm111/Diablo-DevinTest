@@ -137,6 +137,7 @@
                         type: "string",
                         onClick: true,
                         visible: true,
+                        width: 138,
                     },
                     {
                         displayName: "ENVELOPE STATUS",
@@ -159,7 +160,7 @@
                     {
                         displayName: "DOWNLOAD",
                         field: DocumentListDirectiveController.downloadField,
-                        width: 120,
+                        width: 94,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
                             <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
@@ -167,11 +168,12 @@
                         `,
                         filteringDisabled: true,
                         visible: true,
+                        enableSorting: false,
                     },
                     {
                         displayName: "VIEW",
                         field: DocumentListDirectiveController.viewField,
-                        width: 110,
+                        width: 64,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
                             <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
@@ -179,6 +181,7 @@
                         `,
                         filteringDisabled: true,
                         visible: true,
+                        enableSorting: false,
                     }
                 ];
             }
