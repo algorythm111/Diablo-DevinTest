@@ -30555,7 +30555,7 @@ button[class~=btn-lg] + ul[class~=actions-dropdown-menu] {
 }
 
 .modal-md {
-  width: 600px;
+  width: 498px;
 }
 .modal-md .modal-body {
   height: auto !important;
