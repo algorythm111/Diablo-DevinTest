@@ -1743,7 +1743,9 @@
             ) {
                 this.title = count > 1 ? 'Void envelopes' : 'Void envelope';
                 this.okText = count > 1 ? `VOID ${count} ENVELOPES` : 'VOID ENVELOPE';
-                this.placeholder = count > 1 ? 'Enter reason for voiding envelopes...' : 'Enter reason for voiding envelope...';
+                this.placeholder = count > 1
+                    ? 'Enter reason for voiding envelopes... (optional)'
+                    : 'Enter reason for voiding envelope... (optional)';
             }
 
             ok() {

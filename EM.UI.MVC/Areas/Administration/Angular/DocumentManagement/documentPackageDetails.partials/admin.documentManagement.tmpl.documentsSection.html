@@ -60,7 +60,7 @@
                                        element-modifier="inputValModifier"
                                        ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
                                        maxlength="200"
-                                       pattern="^[A-Za-z0-9 _\\.\\-]+$"
+                                       pattern="{{ctrl.documentNamePattern}}"
                                        pattern-err-type="invalidFormat"
                                        required />
                             </div>
