@@ -5,7 +5,8 @@
                 restrict: "E",
                 scope: {
                     selectedRows: "=",
-                    onAddSelected: "&"
+                    onAddSelected: "&",
+                    rowselectionlimit: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.grantList.html",
                 controller: [

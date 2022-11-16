@@ -1,4 +1,19 @@
-﻿.documentManagement-myHandle {
+﻿.envelopeDetail .ui-grid-container {
+    padding-bottom: 3rem;
+}
+
+.envelopeDetail .stackedList .title-bar {
+    border-bottom-right-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-bottom: none;
+}
+
+.envelopeDetail .stackedList .ui-grid {
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+}
+
+.documentManagement-myHandle {
     display: inline-block;
     height: 20px;
     width: 20px;

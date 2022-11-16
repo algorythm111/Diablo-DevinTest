@@ -22,7 +22,7 @@
         <treasure-overlay-spinner active="ctrl.vm.loading">
             <div class="card card-default">
                 <div class="card-heading">
-                    Details
+                    Envelope Details
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -89,62 +89,28 @@
                 </div>
             </div>
         </treasure-overlay-spinner>
-        <uib-accordion close-others="false">
-            <div class="row-spacer"></div>
-            <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.documentsListIsOpen">
-                <uib-accordion-heading>
-                    <span class="card-heading no-border">Documents</span>
-                    <span class="pull-right">
-                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.documentsListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.documentsListIsOpen}"></i>
-                    </span>
-                </uib-accordion-heading>
-                <div class="card-body no-padding">
-                    <list-page class="stackedList"
-                               datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
-                               columndefs="ctrl.vm.documentsListView.columndefs"
-                               preventrowclick="'true'"
-                               appscopeprovider="ctrl.vm.documentsListView.appscopeprovider"
-                               selectedrows="ctrl.vm.documentsListView.selectedrows"
-                               actionlist="ctrl.vm.documentsListView.actionlist">
-                    </list-page>
-                </div>
-            </uib-accordion-group>
-
-            <div class="row-spacer"></div>
-            <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.recipientListIsOpen">
-                <uib-accordion-heading>
-                    <span class="card-heading no-border">Signature Workflow Status</span>
-                    <span class="pull-right">
-                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.recipientListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.recipientListIsOpen}"></i>
-                    </span>
-                </uib-accordion-heading>
-                <div class="card-body no-padding">
-                    <list-page class="stackedList"
-                               datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
-                               columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
-                               preventrowclick="'true'"
-                               actionlist="ctrl.vm.envelopeRecipientsListView.actionlist">
-                    </list-page>
-                </div>
-            </uib-accordion-group>
-
-            <div class="row-spacer"></div>
-            <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.eventHistoryIsOpen">
-                <uib-accordion-heading>
-                    <span class="card-heading no-border">History</span>
-                    <span class="pull-right">
-                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.eventHistoryIsOpen, 'glyphicon-chevron-right': !ctrl.vm.eventHistoryIsOpen}"></i>
-                    </span>
-                </uib-accordion-heading>
-                <div class="card-body no-padding">
-                    <list-page class="stackedList"
-                               datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
-                               columndefs="ctrl.vm.envelopeEventsListView.columndefs"
-                               preventrowclick="'true'"
-                               actionlist="ctrl.vm.envelopeEventsListView.actionlist">
-                    </list-page>
-                </div>
-            </uib-accordion-group>
-        </uib-accordion>
+        <list-page class="stackedList"
+                   name="Documents"
+                   datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
+                   columndefs="ctrl.vm.documentsListView.columndefs"
+                   preventrowclick="'true'"
+                   appscopeprovider="ctrl.vm.documentsListView.appscopeprovider"
+                   selectedrows="ctrl.vm.documentsListView.selectedrows"
+                   actionlist="ctrl.vm.documentsListView.actionlist">
+        </list-page>
+        <list-page class="stackedList"
+                   name="Signature Workflow Status"
+                   datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
+                   columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
+                   preventrowclick="'true'"
+                   actionlist="ctrl.vm.envelopeRecipientsListView.actionlist">
+        </list-page>
+        <list-page class="stackedList"
+                   name="History"
+                   datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
+                   columndefs="ctrl.vm.envelopeEventsListView.columndefs"
+                   preventrowclick="'true'"
+                   actionlist="ctrl.vm.envelopeEventsListView.actionlist">
+        </list-page>
     </div>
 </div>

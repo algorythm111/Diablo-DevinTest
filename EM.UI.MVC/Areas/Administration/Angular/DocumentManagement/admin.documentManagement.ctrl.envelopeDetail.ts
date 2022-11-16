@@ -222,7 +222,8 @@
                                     "<i class='fa fa-eye fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
                                 filteringDisabled: true,
-                                visible: true
+                                visible: true,
+                                enableSorting: false,
                             }
                         ],
                         datasourcepromise: docPromise,
