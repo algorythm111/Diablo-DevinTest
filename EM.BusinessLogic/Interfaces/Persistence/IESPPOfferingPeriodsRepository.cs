@@ -51,8 +51,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int CountOfferingPeriodEligibilities(int companyId, int offeringPeriodId, Dictionary<string, List<string>> filters = null);
 
         ESPPEligibility GetEligibilityDetails(int companyId, int eligibilityId);
-        ISaveResult AddEligibility(int companyId, ESPPEligibility eligibility);
-        ISaveResult UpdateEligibilty(int companyId, ESPPEligibility eligibility);
+        ISaveResult AddEligibility(int companyId, int userId, ESPPEligibility eligibility);
+        ISaveResult UpdateEligibilty(int companyId, int userId, ESPPEligibility eligibility);
         ISaveResult DeleteEligibilty(int companyId, int eligibilityId);
         List<EquityHolder> GetEnrollmentParticipantList(int companyId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm);
 

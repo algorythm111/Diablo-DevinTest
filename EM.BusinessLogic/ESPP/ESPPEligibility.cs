@@ -53,16 +53,16 @@ namespace EM.BusinessLogic.ESPP
         public int OfferingPeriodId { get; set; }
 
         [Transaction]
-        public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository valRepo, int companyId)
+        public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository valRepo, int companyId, int userId)
         {
             var valResult = Validate(valRepo);
             if (valResult.IsValid)
             {
                 if (Id == 0)
                 {
-                    return repo.AddEligibility(companyId, this);
+                    return repo.AddEligibility(companyId, userId, this);
                 }
-                return repo.UpdateEligibilty(companyId, this);
+                return repo.UpdateEligibilty(companyId, userId, this);
             }
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(valResult);

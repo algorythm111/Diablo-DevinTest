@@ -1489,9 +1489,9 @@ namespace EM.Entities.Repositories
         /// <param name="eligibility"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult AddEligibility(int companyId, ESPPEligibility eligibility)
+        public ISaveResult AddEligibility(int companyId, int userId, ESPPEligibility eligibility)
         {
-            return PersistEligbility(companyId, eligibility, true);
+            return PersistEligbility(companyId, userId, eligibility, true);
         }
 
 
@@ -1502,9 +1502,9 @@ namespace EM.Entities.Repositories
         /// <param name="eligibility"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult UpdateEligibilty(int companyId, ESPPEligibility eligibility)
+        public ISaveResult UpdateEligibilty(int companyId, int userId, ESPPEligibility eligibility)
         {
-            return PersistEligbility(companyId, eligibility, false);
+            return PersistEligbility(companyId, userId, eligibility, false);
         }
 
         /// <summary>
@@ -5485,7 +5485,7 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private ISaveResult PersistEligbility(int companyId, ESPPEligibility eligibility, bool createNew)
+        private ISaveResult PersistEligbility(int companyId, int userId, ESPPEligibility eligibility, bool createNew)
         {
             var result = new SaveResult();
             ESPP_ELIGIBILITY entity;
@@ -5554,6 +5554,9 @@ namespace EM.Entities.Repositories
 
             entity.ENROLLMENTPERIODID = eligibility.EnrollmentPeriodId;
             entity.OFFERINGPERIODID = eligibility.OfferingPeriodId;
+
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
 
             using (var trans = context.Database.BeginTransaction())
             {
