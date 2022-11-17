@@ -26,7 +26,6 @@
                 envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
                 envelopeEvents: IEnvelopeDetailEventVM[];
                 envelopeEventsListView: Pick<uic.types.IListPageViewModel<IEnvelopeDetailEventVM>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
-                package: documentPackages.IPackageDto;
                 documentsListIsOpen: boolean;
                 recipientListIsOpen: boolean;
                 eventHistoryIsOpen: boolean;
@@ -39,36 +38,27 @@
             public static $inject: string[] = [
                 "$stateParams",
                 "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-                "admin.documentManagement.documentPackages.documentPackageService",
                 "uiGridConstants",
                 "$q",
                 "downloadFileSvc",
                 "quickViewFileSvc",
-                "$scope",
                 "uiAlertsService",
             ];
 
             constructor(
                 params: IEnvelopeStateParams,
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
-                $scope: ng.IScope,
                 private uiAlertsService: uic.UiAlertsService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
-                    this.vm.envelopeDetails = r.data
-
-                    return documentPackageService.getPackageSummary(r.data.packageId)
-                        .then(r => {
-                            this.vm.package = r.data;
-                        })
+                    this.vm.envelopeDetails = r.data;
                 });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
@@ -183,7 +173,6 @@
                     envelopeDetails: null,
                     envelopeEvents: null,
                     envelopeRecipients: null,
-                    package: null,
                     documents: null,
                     documentsListIsOpen: true,
                     eventHistoryIsOpen: true,

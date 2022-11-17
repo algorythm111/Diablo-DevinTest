@@ -2793,6 +2793,7 @@ namespace EM.BusinessLogic.Services
                 (p, e, events, recipients, linkToCode, _, awardType) => new EnvelopeDetailDtoQuery()
                 {
                     PackageId = p.Id,
+                    PackageName = p.Name,
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
                     SequenceNumber = e.SequenceNumber,
                     EnvelopeStatus = e.EnvelopeStatus,
@@ -2807,6 +2808,7 @@ namespace EM.BusinessLogic.Services
             return new EnvelopeDetailDTO()
             {
                 PackageId = data.PackageId,
+                PackageName = data.PackageName,
                 EntityId = data.EntityId,
                 EnvelopeCode = $"{envelopeCodePrefix}-{data.SequenceNumber}",
                 EnvelopeStatus = data.EnvelopeStatus.ToString(),
@@ -6242,6 +6244,7 @@ namespace EM.BusinessLogic.Services
         internal class EnvelopeDetailDtoQuery
         {
             public int PackageId { get; set; }
+            public string PackageName { get; set; }
             public int? EntityId { get; set; }
             public int SequenceNumber { get; set; }
             public EnvelopeStatus EnvelopeStatus { get; set; }
