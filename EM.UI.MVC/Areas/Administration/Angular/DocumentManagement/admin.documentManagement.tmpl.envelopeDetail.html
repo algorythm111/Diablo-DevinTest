@@ -10,8 +10,8 @@
             <div class="col-sm-10 pull-left">
                 <h1>
                     <a href="/em/Administration/DocumentManagement/Index" class="disabled-gray">Document Management</a>
-                    <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.package.id"></i>
-                    <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.package.id}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray" ng-cloak>{{ctrl.vm.package.name}}</a>
+                    <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.packageId"></i>
+                    <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.envelopeDetails.packageId}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray" ng-cloak>{{ctrl.vm.envelopeDetails.packageName}}</a>
                     <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.envelopeCode"></i>
                     <span class="ng-cloak">{{ctrl.vm.envelopeDetails.envelopeCode}}</span>
                 </h1>
@@ -67,7 +67,7 @@
                                    id="packageName"
                                    name="packageName"
                                    readonly
-                                   ng-model="ctrl.vm.package.name" />
+                                   ng-model="ctrl.vm.envelopeDetails.packageName" />
                         </div>
                         <div class="col-sm-2 form-group">
                             <label class="control-label text-uppercase" for="linkType">LINKED TO - {{ctrl.linkTypeDetail}}</label>
