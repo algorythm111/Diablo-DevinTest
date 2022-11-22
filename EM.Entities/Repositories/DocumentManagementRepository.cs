@@ -58,6 +58,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -2021,12 +2022,14 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<EMS_EQUITYHOLDER, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var envelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetEquityHolderDynamicRecipientValidations(companyId, packageId),
                 this.GetStaticRecipientValidations(),
-                x => x.EMAILADDRESS);
+                x => x.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.EQUITYHOLDERID && q.LINKTYPE == RecipientLinkType.EquityHolder
+                );
             Expression<Func<DOCUMENT_PACKAGE, DOCUMENT_PACKAGE_RECIPIENT, DOCUMENT_ENVELOPE, DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, int, DateTimeOffset?>> statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             Expression<Func<EMS_EQUITYHOLDER, string>> statusSelector = _equityHolderQueryFactory.StatusTranslator();
@@ -2034,7 +2037,10 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_EQUITYHOLDER, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG = _equityHolderQueryFactory.F_EMS_EQH_MOST_RECENT_STAT_CHG();
             Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE = _equityHolderQueryFactory.F_WRAP_PKG_EQH_TERM_DATE();
 
-            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.EquityHolder,
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas(
+                packageId,
+                companyId,
+                RecipientLinkType.EquityHolder,
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>(),
                 _equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
                 x => x.EQUITYHOLDERID,
@@ -2116,13 +2122,15 @@ namespace EM.Entities.Repositories
 
             var selector = this.GetLinkedGrantsEnvelopesByGrantSelector(companyId, packageId);
 
-            IQueryable<LinkedGrantEnvelopeDTO> q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId,
+            IQueryable<LinkedGrantEnvelopeDTO> q1 = this._documentManagementDal.QueryEnvelopeDatas(
+                packageId,
+                companyId,
                 new[] { RecipientLinkType.RsAward, RecipientLinkType.StockOption },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.Where(x => x is DocumentPackageRecipientLinkStockOption || x is DocumentPackageRecipientLinkRsAward),
                 grants.Concat(rsAwards),
-                x => x is DocumentPackageRecipientLinkStockOption ?
-                    new { entityId = (x as DocumentPackageRecipientLinkStockOption).GRANTID, linkType = RecipientLinkType.StockOption } :
-                    new { entityId = (x as DocumentPackageRecipientLinkRsAward).RSAWARDID, linkType = RecipientLinkType.RsAward },
+                x => x is DocumentPackageRecipientLinkStockOption
+                    ? new { entityId = (x as DocumentPackageRecipientLinkStockOption).GRANTID, linkType = RecipientLinkType.StockOption }
+                    : new { entityId = (x as DocumentPackageRecipientLinkRsAward).RSAWARDID, linkType = RecipientLinkType.RsAward },
                 x => new { entityId = x.entityId, linkType = x.linkType },
                 x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                 x => new { entityId = x.entityId, linkType = x.linkType },
@@ -2137,26 +2145,30 @@ namespace EM.Entities.Repositories
         [Transaction]
         internal Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, EMS_RS_AWARD, RecipientLinkType, decimal, LinkedGrantEnvelopeDTO>> GetLinkedGrantsEnvelopesByGrantSelector(int companyId, int packageId)
         {
-            Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
-            Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<BS__EMS_OPTION_GRANT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
+            var envelopeCode = this.EnvelopeCodeSelector();
+            var stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetStockOptionDynamicRecipientValidations(companyId, packageId, (BS__EMS_OPTION_GRANT x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
-            Expression<Func<EMS_RS_AWARD, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.GRANTID && q.LINKTYPE == RecipientLinkType.StockOption
+            );
+
+            var rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetRsAwardDynamicRecipientValidations(companyId, packageId, (EMS_RS_AWARD x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.RSAWARDID && q.LINKTYPE == RecipientLinkType.RsAward);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
-            Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
-            Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
-            Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
-            Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
+            var rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
+            var soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
+            var grantStatusSelector = _grantDal.StockOptionGrantStatusString();
+            var rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
 
             return (prl, erl, so, rs, linkType, _) => new LinkedGrantEnvelopeDTO()
             {
@@ -2181,14 +2193,16 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
-                Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
-                    rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
-                StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
-                        prl == null ? null : prl.DocumentPackageRecipentDynamic,
-                        erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
-                        erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
-                        erl,
-                        0),
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
+                    : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
+                StatusDate = statusDateSelector.Invoke(
+                    prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
+                    prl == null ? null : prl.DocumentPackageRecipentDynamic,
+                    erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
+                    erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
+                    erl,
+                    0),
             };
         }
 
@@ -2289,18 +2303,20 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<BS__EMS_OPTION_GRANT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetStockOptionDynamicRecipientValidations(companyId, packageId, (BS__EMS_OPTION_GRANT x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
-            Expression<Func<EMS_RS_AWARD, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.GRANTID && q.LINKTYPE == RecipientLinkType.StockOption);
+            var rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetRsAwardDynamicRecipientValidations(companyId, packageId, (EMS_RS_AWARD x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.RSAWARDID && q.LINKTYPE == RecipientLinkType.RsAward);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
@@ -2331,8 +2347,9 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
-                Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
-                    rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
+                    : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -2396,18 +2413,20 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<BS__EMS_OPTION_GRANT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetStockOptionDynamicRecipientValidations(companyId, packageId, (BS__EMS_OPTION_GRANT x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
-            Expression<Func<EMS_RS_AWARD, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.GRANTID && q.LINKTYPE == RecipientLinkType.StockOption);
+            var rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetRsAwardDynamicRecipientValidations(companyId, packageId, (EMS_RS_AWARD x) => x),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.RSAWARDID && q.LINKTYPE == RecipientLinkType.RsAward);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
@@ -2457,12 +2476,13 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayName = x => F_CONCAT.Invoke(x.LASTNAME, F_CONCAT.Invoke(", ", F_CONCAT.Invoke(x.FIRSTNAME, F_CONCAT.Invoke(" ", x.MIDDLEINITIAL)))).Trim();
 
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<COMPANY_CONTACT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var envelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetCompanyContactDynamicRecipientValidations(companyId, packageId, (COMPANY_CONTACT x) => x),
                 this.GetStaticRecipientValidations(),
-               (COMPANY_CONTACT x) => x.EquityHolder != null ? x.EquityHolder.EMAILADDRESS : x.ContactInfo.EMAILADDRESS);
+                (COMPANY_CONTACT x) => x.EquityHolder != null ? x.EquityHolder.EMAILADDRESS : x.ContactInfo.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.ID && q.LINKTYPE == RecipientLinkType.CompanyContact);
             Expression<Func<DOCUMENT_PACKAGE, DOCUMENT_PACKAGE_RECIPIENT, DOCUMENT_ENVELOPE, DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, int, DateTimeOffset?>> statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             Expression<Func<EMS_EQUITYHOLDER, string>> statusSelector = _equityHolderQueryFactory.StatusTranslator();
@@ -2585,24 +2605,27 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
 
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> exerEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var exerEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetStockOptionExerciseDynamicRecipientValidations(companyId, packageId),
                 this.GetStaticRecipientValidations(),
-                x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMAILADDRESS);
-            Expression<Func<EMS_RS_TAXABLE_EVENT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> rsTaxEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.EXERCISEID && q.LINKTYPE == RecipientLinkType.Exercise);
+            var rsTaxEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetRsTaxableEventDynamicRecipientValidations(companyId, packageId),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMAILADDRESS);
-            Expression<Func<EMS_STOCK_REPURCHASE, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> piuEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.RSTAXABLEEVENTID && q.LINKTYPE == RecipientLinkType.RsEvent);
+            var piuEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetStockRepurchaseDynamicRecipientValidations(companyId, packageId),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMAILADDRESS);
+                x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.ID && q.LINKTYPE == RecipientLinkType.PIURepurchase);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             return (prl, erl, exercise, rstax, piu, linkType) => new LinkedTransactionEnvelopeDTO()
@@ -2915,12 +2938,13 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
             Expression<Func<GrantActionSetup, string>> grantActionSetupTranslator = this.GetEnumToNameTranslation<GrantActionSetup>((x1, x2) => x1 == x2);
 
-            Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var envelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 this.GetSeedCapitalSecurityIssueDynamicRecipientValidations(companyId, packageId),
                 this.GetStaticRecipientValidations(),
-                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == x.ID && q.LINKTYPE == RecipientLinkType.SeedCapitalIssue);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.SeedCapitalIssue },
@@ -2994,12 +3018,13 @@ namespace EM.Entities.Repositories
         public (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopes(int companyId, int packageId)
         {
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
-            Expression<Func<string, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(
+            var envelopeStatusSelector = this.GetEnvelopeStatusSelector(
                 companyId,
                 packageId,
                 new List<DynamicValidationContainer<string>>(),
                 this.GetStaticRecipientValidations(),
-                x => null);
+                x => null,
+                (q, x) => q.PACKAGEID == packageId && q.ENTITYID == packageId && q.LINKTYPE == null);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             var f = false;
@@ -5802,7 +5827,8 @@ namespace EM.Entities.Repositories
             int packageId,
             List<DynamicValidationContainer<T>> dynamicValidations,
             List<StaticValidationContainer> staticValidations,
-            Expression<Func<T, string>> emailSelector)
+            Expression<Func<T, string>> emailSelector,
+            Expression<Func<DOCUMENT_ENVELOPE_RELEASE_QUEUE, T, bool>> isReleasingSelector)
         {
             Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> recipientStatusValidator = (x, dpr) => EnvelopeStatus.Pending;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, bool>> packageRecipientsValidator = x => true;
@@ -5810,7 +5836,10 @@ namespace EM.Entities.Repositories
 
             foreach (Expression<Func<T, DocumentPackageRecipientDynamic, bool>> validation in dynamicValidations.Select(x => x.IsValid))
             {
-                Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> temp = (x, dpr) => !validation.Invoke(x, dpr) ? EnvelopeStatus.Invalid : recipientStatusValidator.Invoke(x, dpr);
+                Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> temp = (x, dpr) =>
+                    !validation.Invoke(x, dpr)
+                        ? EnvelopeStatus.Invalid
+                        : recipientStatusValidator.Invoke(x, dpr);
                 recipientStatusValidator = temp.Expand();
             }
 
@@ -5840,11 +5869,26 @@ namespace EM.Entities.Repositories
                 dupeCheck = inner.Expand();
             }
 
-            return (x, dpr, erl) =>
-                erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus :
-                !staticValid ? EnvelopeStatus.Invalid :
-                dupeCheck.Invoke(x) ? EnvelopeStatus.Invalid :
-                recipientStatusValidator.Invoke(x, dpr);
+            //Expression<Func<DOCUMENT_ENVELOPE_RELEASE_Q, bool>> sel = (DOCUMENT_ENVELOPE_RELEASE_Q q) =>
+            //    q.STATUS == QueueStatus.Queued ? EnvelopeStatus.Releasing
+            //  : q.STATUS == QueueStatus.InProgress ? EnvelopeStatus.Releasing
+            //  : !staticValid
+            //                ? EnvelopeStatus.Invalid
+            //                : dupeCheck.Invoke(x)
+            //                    ? EnvelopeStatus.Invalid
+            //                    : recipientStatusValidator.Invoke(x, dpr);
+
+            return (x, dpr, erl) => erl != null
+                ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus
+                : context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(q => isReleasingSelector.Invoke(q, x)).STATUS == QueueStatus.Queued
+                    ? EnvelopeStatus.Queued
+                    : context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(q => isReleasingSelector.Invoke(q, x)).STATUS == QueueStatus.InProgress
+                        ? EnvelopeStatus.Releasing
+                        : !staticValid
+                            ? EnvelopeStatus.Invalid
+                            : dupeCheck.Invoke(x)
+                                ? EnvelopeStatus.Invalid
+                                : recipientStatusValidator.Invoke(x, dpr);
         }
 
         [Transaction]
@@ -6458,8 +6502,135 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private Expression<Func<string, bool>> StringIsNullOrWhitespace() => x => x == null || x.Trim() == string.Empty;
-
         #endregion
+
+        public async Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default)
+        {
+            var result = new SaveResult();
+
+            // check if the package exists
+            // TODO move into transaction?
+            var packageExists = await _documentManagementDal
+                .GetPackages(releaseSubmission.CompanyId, false)
+                .AnyAsync(x => x.DOCUMENTPACKAGEID == releaseSubmission.PackageId, cancellationToken);
+
+            if (!packageExists)
+            {
+                result.Errors.Add("Package not found.");
+                return result;
+            }
+
+            // Filter out duplicates that may come from the user.
+            // This may happen when they select voided and pending envelopes.
+            var items = releaseSubmission.Items.Distinct();
+
+            using (var transaction = context.BeginTransaction())
+            {
+                try
+                {
+                    // Get existing items from the queue
+                    var existing = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE
+                        .Where(x => x.PACKAGEID == releaseSubmission.PackageId
+                                 && x.RECIPIENTDYNAMICTYPE == releaseSubmission.RecipientDynamicType)
+                        .AsEnumerable()
+                        .Where(x => items.Any(l => x.ENTITYID == l.EntityId && x.LINKTYPE == l.LinkType))
+                        .ToList();
+
+                    var queueItemTimeout = DateTime.Now - TimeSpan.FromHours(3);
+
+                    // remove items from queue that were reviously queued, errored out or timed out
+                    var toDelete = existing.Where(x => x.STATUS != QueueStatus.InProgress
+                                                    || x.STATUSDATETIME < queueItemTimeout);
+                    context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.RemoveRange(toDelete);
+                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+
+                    // add new items and re-add deleted items
+                    var entities = items
+                        .Where(x => !existing.Any(x1 => x1.ENTITYID == x.EntityId
+                                                     && x1.LINKTYPE == x.LinkType
+                                                     && x1.STATUS == QueueStatus.InProgress
+                                                     && x1.STATUSDATETIME >= queueItemTimeout))
+                        .Select(entity => new DOCUMENT_ENVELOPE_RELEASE_QUEUE()
+                        {
+                            PACKAGEID = releaseSubmission.PackageId,
+                            USERID = releaseSubmission.UserId,
+                            ROLEID = releaseSubmission.RoleId,
+                            RECIPIENTDYNAMICTYPE = releaseSubmission.RecipientDynamicType,
+                            LINKTYPE = entity.LinkType,
+                            ENTITYID = entity.EntityId,
+                            STATUSDATETIME = DateTime.Now,
+                        }).ToList();
+
+                    // add entities, save changes and commit
+                    var created = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.AddRange(entities);
+                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                    result.CreatedIds.AddRange(created.Select(x => x.ID));
+                    transaction.Commit();
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError(e, "Error queueing envelope release for package {PackageId}", releaseSubmission.PackageId);
+                    result.AddError("Error during save operation");
+                    transaction.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+        public ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus)
+        {
+            var entity = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.Single(x => x.ID == id);
+            entity.STATUS = queueStatus;
+            entity.STATUSDATETIME = DateTime.Now;
+            var recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
+        }
+
+        /// <summary>
+        /// Returnes the release item from the queue and returns that item, or null if queue is empty.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public ReleaseSubmission GetEnvelopeReleaseFromQueue()
+        {
+            var query = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE
+                .GroupBy(x => x.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID, (groupdId, v) => new { groupdId, v })
+                .Select(x => new { QueueItemsWithRank = x.v.Select(v2 => new { Rank = x.v.Count(v3 => v3.ID < v2.ID), QueueItem = v2 }), x.groupdId })
+                .SelectMany(x => x.QueueItemsWithRank)
+                .OrderBy(x => x.Rank)
+                .ThenBy(x => x.QueueItem.ID)
+                .Select(x => x.QueueItem)
+                .Select(x => new ReleaseSubmission
+                {
+                    Id = x.ID,
+                    CompanyId = (int)x.DOCUMENT_PACKAGE.COMPANYID,
+                    PackageId = (int)x.PACKAGEID,
+                    RoleId = x.ROLEID,
+                    UserId = x.USERID,
+                    RecipientDynamicType = x.RECIPIENTDYNAMICTYPE,
+                    Items = new List<ReleaseSubmissionItem>()
+                    {
+                        new ReleaseSubmissionItem()
+                        {
+                             EntityId = x.ENTITYID,
+                             LinkType = x.LINKTYPE
+                        }
+                    }
+                });
+
+            var entities = query.FirstOrDefault();
+            return entities;
+        }
+
+        public ISaveResult DeleteEnvelopeReleaseQueue(int id)
+        {
+            var entities = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.Where(x => x.ID == id);
+            context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.RemoveRange(entities);
+            var recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
+        }
 
         private class EnvelopeRecipientDataContainer
         {

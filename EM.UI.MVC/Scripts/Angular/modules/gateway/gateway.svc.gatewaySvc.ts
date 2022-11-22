@@ -64,7 +64,7 @@ class GatewayService {
     return genericResource;
   }
 
-  createResourceWithParams(endpointUrl: string, params: any, isArray?: boolean, stripTrailingSlash?: boolean, transformResponse?: boolean) {
+  createResourceWithParams(endpointUrl: string, params?: any, isArray?: boolean, stripTrailingSlash?: boolean, transformResponse?: boolean) {
     const actions = this.defaultResourceActions();
 
     if (isArray) {

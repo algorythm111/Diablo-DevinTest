@@ -2,6 +2,8 @@
 {
     public enum EnvelopeStatus
     {
+        Queued = -4,
+        Releasing = -3,
         Uploaded = -2,
         Invalid = -1,
         Pending = 0,

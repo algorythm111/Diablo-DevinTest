@@ -190,6 +190,7 @@
     <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\QueueStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeStatus.cs" />
     <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />

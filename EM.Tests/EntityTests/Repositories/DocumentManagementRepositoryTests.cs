@@ -362,7 +362,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<EMS_EQUITYHOLDER, string>>>())
+                    Arg.Any<Expression<Func<EMS_EQUITYHOLDER, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector()
                     .Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
@@ -471,7 +471,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>())
+                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetStockOptionDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, BS__EMS_OPTION_GRANT>>>())).DoNotCallBase();
@@ -540,7 +540,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>())
+                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetRsAwardDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<EMS_RS_AWARD, EMS_RS_AWARD>>>())).DoNotCallBase();
@@ -643,7 +643,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>())
+                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetStockOptionDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, BS__EMS_OPTION_GRANT>>>())).DoNotCallBase();
@@ -714,7 +714,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>())
+                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetRsAwardDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<EMS_RS_AWARD, EMS_RS_AWARD>>>())).DoNotCallBase();
@@ -819,7 +819,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>())
+                    Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetStockOptionDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<BS__EMS_OPTION_GRANT, BS__EMS_OPTION_GRANT>>>())).DoNotCallBase();
@@ -890,7 +890,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>())
+                    Arg.Any<Expression<Func<EMS_RS_AWARD, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetRsAwardDynamicRecipientValidations(companyId, packageId, Arg.Any<Expression<Func<EMS_RS_AWARD, EMS_RS_AWARD>>>())).DoNotCallBase();
@@ -981,7 +981,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<COMPANY_CONTACT, string>>>())
+                    Arg.Any<Expression<Func<COMPANY_CONTACT, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector()
                     .Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
@@ -1119,17 +1119,17 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId,
                   Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<BS__EMS_STOCK_OPTION_EXERCISE>>>(),
                   staticValidations,
-                  Arg.Any<Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>>>()))
+                  Arg.Any<Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>>>(), (a, b) => false))
               .DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId,
                   Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<EMS_RS_TAXABLE_EVENT>>>(),
                   staticValidations,
-                  Arg.Any<Expression<Func<EMS_RS_TAXABLE_EVENT, string>>>()))
+                  Arg.Any<Expression<Func<EMS_RS_TAXABLE_EVENT, string>>>(), (a, b) => false))
               .DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId,
                   Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<EMS_STOCK_REPURCHASE>>>(),
                   staticValidations,
-                  Arg.Any<Expression<Func<EMS_STOCK_REPURCHASE, string>>>()))
+                  Arg.Any<Expression<Func<EMS_STOCK_REPURCHASE, string>>>(), (a, b) => false))
               .DoNotCallBase();
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
@@ -1140,7 +1140,7 @@ namespace EM.Tests.EntityTests.Repositories
                     uut.GetEnvelopeStatusSelector(companyId, packageId,
                         dynValidations,
                         staticValidations,
-                        Arg.Any<Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>>>())
+                        Arg.Any<Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>>>(), (a, b) => false)
                         .Returns((x1, x2, x3) => expected.Status);
                     uut.GetStockOptionExerciseDynamicRecipientValidations(companyId, packageId).Returns(dynValidations);
                 }
@@ -1150,7 +1150,7 @@ namespace EM.Tests.EntityTests.Repositories
                     uut.GetEnvelopeStatusSelector(companyId, packageId,
                         dynValidations,
                         staticValidations,
-                        Arg.Any<Expression<Func<EMS_RS_TAXABLE_EVENT, string>>>())
+                        Arg.Any<Expression<Func<EMS_RS_TAXABLE_EVENT, string>>>(), (a, b) => false)
                         .Returns((x1, x2, x3) => expected.Status);
                     uut.GetRsTaxableEventDynamicRecipientValidations(companyId, packageId).Returns(dynValidations);
                 }
@@ -1160,7 +1160,7 @@ namespace EM.Tests.EntityTests.Repositories
                     uut.GetEnvelopeStatusSelector(companyId, packageId,
                         dynValidations,
                         staticValidations,
-                        Arg.Any<Expression<Func<EMS_STOCK_REPURCHASE, string>>>())
+                        Arg.Any<Expression<Func<EMS_STOCK_REPURCHASE, string>>>(), (a, b) => false)
                         .Returns((x1, x2, x3) => expected.Status);
                     uut.GetStockRepurchaseDynamicRecipientValidations(companyId, packageId).Returns(dynValidations);
                 }
@@ -1280,7 +1280,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
-                    Arg.Any<Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>>>())
+                    Arg.Any<Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => expected.Status);
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, _) => expected.StatusDate);
                 uut.WhenForAnyArgs(x => x.GetSeedCapitalSecurityIssueDynamicRecipientValidations(companyId, packageId)).DoNotCallBase();
@@ -1355,11 +1355,11 @@ namespace EM.Tests.EntityTests.Repositories
                 DocumentManagementRepository uut = CreateUUTForParts(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusDateSelector()).DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetStaticRecipientValidations()).DoNotCallBase();
-                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>()))
+                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false))
                     .DoNotCallBase();
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, x6) => statusDate);
                 uut.GetStaticRecipientValidations().Returns(staticValidations);
-                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>())
+                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => status);
 
                 // Act
@@ -1426,11 +1426,11 @@ namespace EM.Tests.EntityTests.Repositories
                 DocumentManagementRepository uut = CreateUUTForParts(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusDateSelector()).DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetStaticRecipientValidations()).DoNotCallBase();
-                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>()))
+                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false))
                     .DoNotCallBase();
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, x6) => statusDate);
                 uut.GetStaticRecipientValidations().Returns(staticValidations);
-                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>())
+                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => status);
 
                 // Act
@@ -1496,11 +1496,11 @@ namespace EM.Tests.EntityTests.Repositories
                 DocumentManagementRepository uut = CreateUUTForParts(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
                 uut.WhenForAnyArgs(x => x.GetEnvelopeStatusDateSelector()).DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetStaticRecipientValidations()).DoNotCallBase();
-                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>()))
+                uut.WhenForAnyArgs(x => x.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false))
                     .DoNotCallBase();
                 uut.GetEnvelopeStatusDateSelector().Returns((x1, x2, x3, x4, x5, x6) => statusDate);
                 uut.GetStaticRecipientValidations().Returns(staticValidations);
-                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>())
+                uut.GetEnvelopeStatusSelector(companyId, packageId, Arg.Any<List<DocumentManagementRepository.DynamicValidationContainer<string>>>(), staticValidations, Arg.Any<Expression<Func<string, string>>>(), (a, b) => false)
                     .Returns((x1, x2, x3) => status);
 
                 // Act
