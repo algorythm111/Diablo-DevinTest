@@ -2,6 +2,18 @@
     width: 1200px;
 }
 
+.modal-xl-auto {
+    width: 1200px;
+
+    & .modal-body {
+        height: auto !important;
+    }
+
+    @media screen and (max-width: 1236px) {
+        width: calc(100% - 24px);
+    }
+}
+
 .modal-md {
     width: 498px;
 
