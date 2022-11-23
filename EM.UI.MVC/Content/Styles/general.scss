@@ -764,7 +764,6 @@ div[id="reports.audit"] {
     li {
         text-transform: capitalize;
 
-
         &:hover {
             border-color: $isw-primary-blue;
             background-color: $isw-state-blue-lighter;
@@ -794,6 +793,13 @@ div[id="reports.audit"] {
     .list-group-item.ui-sortable-handle:active,
     .list-group-item.ui-sortable-handle i:active {
         cursor: grabbing;
+    }
+
+    ul {
+        &.list-group {
+            max-width: 98%;      // prevent right-most border on li items from overflowing parent container
+            padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
+        }
     }
 }
 
