@@ -173,24 +173,24 @@ $tda-navbar-color: $tda-white;
     @include btn-type($colors, $borders, $backgrounds);
 }
 
-.modal-body.col-chooser li:hover {
-    position: relative;
-    color: #333333;
-    display: block;
-    padding: 10px 15px;
-    margin-bottom: -1px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-}
-
-.modal-body.col-chooser li:active, .modal-body.col-chooser li:focus {
-    position: relative;
-    display: block;
-    padding: 10px 15px;
-    margin-bottom: -1px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    color: #333333;
+body {
+    &.tda {
+        .modal-body {
+            &.col-chooser {
+                li {
+                    &:active, &:hover, &:focus {
+                        background-color: #fff;
+                        border: 1px solid #ddd;
+                        color: #333;
+                        display: block;
+                        margin-bottom: -1px;
+                        padding: 10px 15px;
+                        position: relative;
+                    }
+                }
+            }
+        }
+    }
 }
 
 @mixin input {
