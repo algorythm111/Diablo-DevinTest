@@ -1,22 +1,12 @@
 ﻿/* High way to hell */
-.modal-body.col-chooser li:hover {
-  position: relative;
-  color: #333333;
-  display: block;
-  padding: 10px 15px;
-  margin-bottom: -1px;
+body.tda .modal-body.col-chooser li:active, body.tda .modal-body.col-chooser li:hover, body.tda .modal-body.col-chooser li:focus {
   background-color: #fff;
   border: 1px solid #ddd;
-}
-
-.modal-body.col-chooser li:active, .modal-body.col-chooser li:focus {
-  position: relative;
+  color: #333;
   display: block;
-  padding: 10px 15px;
   margin-bottom: -1px;
-  background-color: #fff;
-  border: 1px solid #ddd;
-  color: #333333;
+  padding: 10px 15px;
+  position: relative;
 }
 
 body.tda {
