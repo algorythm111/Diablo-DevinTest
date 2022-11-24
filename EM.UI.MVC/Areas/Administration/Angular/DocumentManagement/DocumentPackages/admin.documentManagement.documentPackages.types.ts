@@ -43,7 +43,6 @@
         totalReleased: number;
         linkedType: string;
         totalErrors: number;
-        totalEnvelopeCount: number;
         documentCount: number;
         packageTypeDetails: IEnumDetail<PackageType>;
         statusDetails: IEnumDetail<PackageStatus>;

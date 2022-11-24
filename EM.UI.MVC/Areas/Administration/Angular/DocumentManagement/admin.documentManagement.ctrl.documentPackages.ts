@@ -127,9 +127,6 @@
                 if (packageDto.publicToParticipantPortal && !packageDto.linkedTypeDetails) {
                     packageDto.linkedTypeDetails = { description: "All Portal Users", enum: null };
                 }
-                if (packageDto.totalEnvelopeCount < 0) {
-                    delete packageDto.totalEnvelopeCount;
-                }
                 return packageDto;
             });
         }
