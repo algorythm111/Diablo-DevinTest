@@ -26,7 +26,6 @@
                 envelopeRecipientsListView: Pick<uic.types.IListPageViewModel<IEnvelopeRecipientVm>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
                 envelopeEvents: IEnvelopeDetailEventVM[];
                 envelopeEventsListView: Pick<uic.types.IListPageViewModel<IEnvelopeDetailEventVM>, 'actionlist' | 'columndefs' | 'datasourcepromise'>;
-                package: documentPackages.IPackageDto;
                 documentsListIsOpen: boolean;
                 recipientListIsOpen: boolean;
                 eventHistoryIsOpen: boolean;
@@ -39,36 +38,27 @@
             public static $inject: string[] = [
                 "$stateParams",
                 "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-                "admin.documentManagement.documentPackages.documentPackageService",
                 "uiGridConstants",
                 "$q",
                 "downloadFileSvc",
                 "quickViewFileSvc",
-                "$scope",
                 "uiAlertsService",
             ];
 
             constructor(
                 params: IEnvelopeStateParams,
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
                 $q: ng.IQService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
-                $scope: ng.IScope,
                 private uiAlertsService: uic.UiAlertsService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
-                    this.vm.envelopeDetails = r.data
-
-                    return documentPackageService.getPackageSummary(r.data.packageId)
-                        .then(r => {
-                            this.vm.package = r.data;
-                        })
+                    this.vm.envelopeDetails = r.data;
                 });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
@@ -183,7 +173,6 @@
                     envelopeDetails: null,
                     envelopeEvents: null,
                     envelopeRecipients: null,
-                    package: null,
                     documents: null,
                     documentsListIsOpen: true,
                     eventHistoryIsOpen: true,
@@ -194,22 +183,24 @@
                         selectedrows: [],
                         columndefs: [
                             {
-                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
-                                displayName: "NAME",
-                                type: "string",
-                                visible: true
-                            },
-                            {
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("documentCode").name,
                                 displayName: "DOCUMENT CODE",
+                                type: "string",
+                                visible: true,
+                                width: 150
+                            },
+                            {
+                                field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
+                                displayName: "DOCUMENT NAME",
                                 type: "string",
                                 visible: true
                             },
                             {
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name,
-                                displayName: "CATEGORY",
+                                displayName: "DOCUMENT CATEGORY",
                                 type: "string",
-                                visible: true
+                                visible: true,
+                                width: 250
                             },
                             {
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
@@ -220,7 +211,8 @@
                                     "<i class='fa fa-eye fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
                                 filteringDisabled: true,
-                                visible: true
+                                visible: true,
+                                enableSorting: false,
                             }
                         ],
                         datasourcepromise: docPromise,
@@ -257,6 +249,15 @@
                         actionlist: [],
                         columndefs: [
                             {
+                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name,
+                                displayName: "DATE",
+                                type: "date",
+                                cellFilter: "date:'MM/dd/yyyy hh:mm:ss'",
+                                filterCellFiltered: true,
+                                visible: true,
+                                width: 200
+                            },
+                            {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("eventType").name,
                                 displayName: "EVENT",
                                 type: "string",
@@ -267,16 +268,6 @@
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
                                 displayName: "DETAILS",
                                 type: "string",
-                                visible: true
-                            },
-                            {
-                                field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name,
-                                displayName: "DATE",
-                                type: "date",
-                                cellFilter: "date:'MM/dd/yyyy'",
-                                filterCellFiltered: true,
-                                cellClass: 'grid-align-center',
-                                headerCellClass: 'grid-align-center',
                                 visible: true
                             },
                             {

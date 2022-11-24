@@ -4,7 +4,6 @@ using EM.BusinessLogic.Transactions.Enums;
 using System;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
-using EM.NCalc;
 using System.Linq.Expressions;
 
 namespace EM.Entities.Helpers

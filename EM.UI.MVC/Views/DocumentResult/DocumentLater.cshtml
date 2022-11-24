@@ -8,9 +8,15 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>Sign Later</title>
+    <title>Document Later</title>
 </head>
-<body>
-    You may return later to sign your document(s)
+<body onload="postFunction()">
+    <script>
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('later', url);
+        }
+    </script>
+    <p>You may return later to sign your document(s)</p>
 </body>
 </html>

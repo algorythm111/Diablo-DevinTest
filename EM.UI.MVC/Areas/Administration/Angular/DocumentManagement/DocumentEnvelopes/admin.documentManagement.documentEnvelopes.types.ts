@@ -156,6 +156,7 @@
 
     export interface IEnvelopeDetailDto {
         packageId: number;
+        packageName: string;
         entityId: number;
         envelopeCode: string;
         envelopeStatus: string;

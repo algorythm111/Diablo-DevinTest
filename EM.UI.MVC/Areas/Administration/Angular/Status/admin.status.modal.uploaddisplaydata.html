@@ -48,7 +48,7 @@
         ng-model="ctrl.currentPage"
         ng-change="ctrl.pageChanged()"></ul>
     <button id="btnExport" class="btn btn-primary" type="button" ng-show="ctrl.dataRows.length" ng-csv="ctrl.getExportData()" filename="data.csv" csv-header="ctrl.getExportHeader()">Export</button>
-    <button id="btnClose" class="btn btn-default" type="button" ng-click="ctrl.ok()">
+    <button id="btnClose" class="btn btn-secondary" type="button" ng-click="ctrl.ok()">
         Close
     </button>
 </div>

@@ -1,12 +1,25 @@
 ﻿<div class="documentmanagement-envelope-voidreason">
     <div class="modal-header">
-        <label for="reasonTextArea">ENTER REASON FOR VOIDING {{modalCtrl.vm.message}} ({{1000 - modalCtrl.vm.reason.length}} characters)</label>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="modalCtrl.cancel()">
+            <span aria-hidden="true">&times;</span>
+        </button>
+        <h3 class="modal-title">{{modalCtrl.title}}</h3>
     </div>
     <div class="modal-body">
-        <textarea class="full-width" ng-model="modalCtrl.vm.reason" maxlength="1000" ng-trim="true" draggable="false"></textarea>
+        <div class="form form-group">
+            <label for="reasonTextArea">VOID REASON ({{1000 - modalCtrl.reason.length}} characters)</label>
+            <textarea id="reasonTextArea"
+                      name="reasonTextArea"
+                      class="form-control full-width"
+                      ng-model="modalCtrl.reason"
+                      maxlength="1000"
+                      ng-trim="true"
+                      placeholder="{{modalCtrl.placeholder}}"
+                      draggable="false"></textarea>
+        </div>
     </div>
     <div class="modal-footer">
-        <button class="btn btn-primary" ng-click="modalCtrl.vm.okAction()">OK</button>
-        <button class="btn btn-default" ng-click="modalCtrl.vm.cancelAction()">CANCEL</button>
+        <button class="btn btn-primary" ng-click="modalCtrl.ok()">{{modalCtrl.okText}}</button>
+        <button class="btn btn-default" ng-click="modalCtrl.cancel()">CANCEL</button>
     </div>
 </div>

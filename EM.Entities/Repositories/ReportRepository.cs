@@ -63,7 +63,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Companies.Enums;
 using EM.Utilities.Helpers;
-using EM.NCalc;
 using EM.DTO.Reports;
 using System.Data.Entity;
 using EM.BusinessLogic.Features.Enums;

@@ -6,7 +6,7 @@
 				        ng-hide="ctrl.grantService.grant.awardType === 'PIU'" ng-click="ctrl.createNewCancellation()">New Cancellation</button>
             </div>
             <div class="bottom-buffer col-sm-1">
-                <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+                <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
             </div>
         </div>
 
@@ -142,7 +142,7 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteCancellations()" ng-disabled="ctrl.selectedCancellations.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteCancellations()" ng-disabled="ctrl.selectedCancellations.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                     </div>
                                 </div>
                             </div>
