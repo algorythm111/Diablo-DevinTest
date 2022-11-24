@@ -2,6 +2,7 @@
 using FluentValidation;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -12,6 +13,8 @@ namespace EM.BusinessLogic.DomainServices
         [Transaction]
         public static ISaveResult ToSaveResult(this ValidationResult validationResult)
         {
+            if (validationResult == null) throw new ArgumentNullException(nameof(validationResult));
+
             var groups = validationResult.Errors
                  .GroupBy(x => x.Severity)
                  .ToDictionary(x => x.Key, x => x.Select(e => e.ErrorMessage).ToList());
