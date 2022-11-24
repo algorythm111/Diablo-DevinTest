@@ -132,12 +132,3 @@ input.form-control.input-sm.inline-input{
     height: 38px;
     border-radius: 3px;
 }
-
-/*may need to move this elsewhere*/
-.multiselect-filter {
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: left;
-}
