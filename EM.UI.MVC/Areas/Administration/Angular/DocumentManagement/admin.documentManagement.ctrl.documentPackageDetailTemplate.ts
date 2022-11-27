@@ -75,9 +75,12 @@
             }
 
             public isLoadingLinks = false;
-            public acceptFileTypes: string;
-            public documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
-            public documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+            public isLoadingRecipients = false;
+            public isModalOpening = false;
+            public readonly acceptFileTypes: string;
+            public readonly documentNameMaxLength = 200;
+            public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
+            public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
             private savedPackageJson: string;
             private viewingIds: number[] = [];
@@ -250,13 +253,13 @@
                         {
                             displayName: "SAVE",
                             action: this.saveAndExit.bind(this, false),
-                            disabled: () => this.vm.loading,
+                            disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
-                            disabled: () => this.vm.loading,
+                            disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
@@ -555,6 +558,12 @@
                         && (this.vm.participantListGridOptions?.data?.length >= 1
                             || this.vm.grantListGridOptions?.data?.length >= 1
                             || this.vm.transactionsListGridOptions?.data?.length >= 1));
+            }
+
+            public get isAddSignerButtonDisabled() {
+                return !this.vm.hasSigners
+                    || this.vm.isPackageReleased
+                    || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
             }
 
             private get isExistingStandAlonePackage() {
@@ -895,9 +904,10 @@
             }
 
             private addSignerModal() {
-                let packageType = this.vm.package.packageType;
-                let allowDynamicCarbonCopy = packageType === admin.documentManagement.documentPackages.PackageType.Signature
-                var modalInstance = this.$uibModal.open({
+                if (this.isModalOpening) return;
+                const packageType = this.vm.package.packageType;
+                const allowDynamicCarbonCopy = packageType === documentPackages.PackageType.Signature;
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
@@ -913,8 +923,10 @@
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
                         if (result.source === admin.documentManagement.recipients.SignerSource.EquityHolder) {
+                            const promises = [];
                             angular.forEach(result.participantSigners, (value, key) => {
                                 let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
+                                promises.push(addressPromise);
                                 addressPromise.then((addressResult) => {
                                     this.vm.newSigner = {
                                         firstName: value.firstName,
@@ -940,6 +952,9 @@
                                     this.updateRecipientsIndex();
                                 });
                             });
+
+                            this.isLoadingRecipients = true;
+                            this.$q.all(promises).finally(() => this.isLoadingRecipients = false);
                         }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.CompanyContact) {
                             angular.forEach(result.contactSigners, (value, key) => {
@@ -1045,6 +1060,9 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                this.isModalOpening = true;
+                modalInstance.opened.finally(() => this.isModalOpening = false);
             }
 
             private assignNewSignerSigningOrder() {
@@ -1097,7 +1115,7 @@
             }
 
             private addEquityHolderDocumentLinkModal(maxCount: number) {
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
                     controller: 'adminDocMgmtAddEquityHolderLinkController',
                     controllerAs: 'ctrl',
@@ -1139,10 +1157,12 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                return modalInstance;
             }
 
             private addGrantLinkModal(maxCount: number) {
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
                     controller: 'adminDocMgmtAddGrantLinkController',
                     controllerAs: 'ctrl',
@@ -1183,11 +1203,12 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                return modalInstance;
             }
 
             private addPlanLinkModal() {
-
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
                     controller: 'adminDocMgmtAddPlanLinkController',
                     controllerAs: 'ctrl',
@@ -1229,11 +1250,11 @@
                     }
                 });
 
+                return modalInstance;
             }
 
             private addGrantPackageCodeModal() {
-
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantPackageCodeLinks.html',
                     controller: 'adminDocMgmtAddGrantPackageCodeLinkController',
                     controllerAs: 'ctrl',
@@ -1269,10 +1290,11 @@
                     }
                 });
 
+                return modalInstance;
             }
 
             private addSecurityLinkModal() {
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityLinks.html',
                     controller: 'adminDocMgmtAddSecurityLinkController',
                     controllerAs: 'ctrl',
@@ -1312,10 +1334,12 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                return modalInstance;
             }
 
             private addSecurityIssueLinkModal() {
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityIssueLinks.html',
                     controller: 'adminDocMgmtAddSecurityIssueLinkController',
                     controllerAs: 'ctrl',
@@ -1362,11 +1386,12 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                return modalInstance;
             }
 
             private addTransactionsLinkModal() {
-
-                var modalInstance = this.$uibModal.open({
+                const modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addTransactionDocumentLink.html',
                     controller: 'adminDocMgmtAddTransactionLinkController',
                     controllerAs: 'ctrl',
@@ -1399,6 +1424,8 @@
                         this.updateRecipientsIndex();
                     }
                 });
+
+                return modalInstance;
             }
 
             private changeLinkType(linkType: admin.documentManagement.recipients.AttachmentType) {
@@ -1454,28 +1481,29 @@
             }
 
             private addLinks() {
+                if (this.isModalOpening) return;
                 this.uiAlertsService.clearAlerts();
-                let maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
-                if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.addEquityHolderDocumentLinkModal(maxCount);
-                }
-                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.addGrantLinkModal(maxCount);
-                }
-                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
-                    this.addPlanLinkModal();
-                }
-                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
-                    this.addGrantPackageCodeModal();
-                }
-                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
-                    this.addSecurityLinkModal();
-                }
-                else if (this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.Transactions) {
-                    this.addTransactionsLinkModal();
-                }
-                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
-                    this.addSecurityIssueLinkModal();
+                this.isModalOpening = true;
+                this.openAddLinksModal().opened.finally(() => this.isModalOpening = false);
+            }
+
+            private openAddLinksModal() {
+                const maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
+                switch (this.vm.attachmentType) {
+                    case recipients.AttachmentType.EquityHolder:
+                        return this.addEquityHolderDocumentLinkModal(maxCount);
+                    case recipients.AttachmentType.Grants:
+                        return this.addGrantLinkModal(maxCount);
+                    case recipients.AttachmentType.Plans:
+                        return this.addPlanLinkModal();
+                    case recipients.AttachmentType.GrantAcceptanceCode:
+                        return this.addGrantPackageCodeModal();
+                    case recipients.AttachmentType.Securities:
+                        return this.addSecurityLinkModal();
+                    case recipients.AttachmentType.Transactions:
+                        return this.addTransactionsLinkModal();
+                    case recipients.AttachmentType.SecurityIssues:
+                        return this.addSecurityIssueLinkModal();
                 }
             }
 
@@ -1664,6 +1692,7 @@
                     if (this.vm.package.id !== null && this.vm.package.id !== 0) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavingAlert();
+                        this.vm.loading = true;
                         let updatePromise: ng.IPromise<any> = null;
                         if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
                             updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
@@ -1709,12 +1738,14 @@
                         });
                         updatePromise.finally(() => {
                             activeForm.$setPristine();
+                            this.vm.loading = false;
                         });
                         return updatePromise;
                     }
                     else {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavingAlert();
+                        this.vm.loading = true;
                         var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
                         savePromise.then((result) => {
                             if (result.successful) {
@@ -1740,6 +1771,7 @@
                         });
                         savePromise.finally(() => {
                             activeForm.$setPristine();
+                            this.vm.loading = false;
                         });
                         return savePromise;
                     }
