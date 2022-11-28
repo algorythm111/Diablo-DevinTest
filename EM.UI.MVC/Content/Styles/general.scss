@@ -782,6 +782,7 @@ div[id="reports.audit"] {
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-lighter;
         color: $isw-primary-blue;
+        z-index: 1001;
     }
 
     .list-group-item.ui-sortable-handle i {
