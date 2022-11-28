@@ -63,27 +63,27 @@ $card-padding: 1rem;
         border-top: 1px solid $certent-card;
         padding: 2rem $card-padding;
     }
-}
-
-.list-group-item {
-    position: relative;
-    display: block;
-    padding: 10px 15px;
-    margin-bottom: -1px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-
-    i {
+    .list-group-item {
         position: relative;
-        bottom: 1px;
-        right: 2px;
-        cursor: grab;
+        display: block;
+        padding: 10px 15px;
+        margin-bottom: -1px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+    
+        i {
+            position: relative;
+            bottom: 1px;
+            right: 2px;
+            cursor: grab;
+        }
+    }
+    
+    .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+        // z-index: 2;
+        border-color: #007ac9;
+        background-color: #e8f4fc;
+        color: #007ac9;
     }
 }
 
-.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
-    // z-index: 2;
-    border-color: #007ac9;
-    background-color: #e8f4fc;
-    color: #007ac9;
-}
