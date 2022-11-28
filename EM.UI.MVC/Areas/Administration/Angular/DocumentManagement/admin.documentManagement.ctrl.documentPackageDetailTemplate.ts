@@ -75,9 +75,10 @@
             }
 
             public isLoadingLinks = false;
-            public acceptFileTypes: string;
-            public documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
-            public documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+            public readonly acceptFileTypes: string;
+            public readonly documentNameMaxLength = 200;
+            public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
+            public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
             private savedPackageJson: string;
             private viewingIds: number[] = [];
@@ -445,7 +446,7 @@
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
                             const document: IDocument = {
                                 fileName: file.name,
-                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_'),
+                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
                                 categoryId: null,
                                 fileData: file,
                                 useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
