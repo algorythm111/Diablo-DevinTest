@@ -1,4 +1,4 @@
-﻿<uib-accordion-group is-open="ctrl.vm.documentsSection.open">
+﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.documentsSection.open">
     <uib-accordion-heading>
         <span class="card-heading no-border">Documents</span>
         <span class="pull-right">
@@ -59,7 +59,7 @@
                                        ng-model="document.name"
                                        element-modifier="inputValModifier"
                                        ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
-                                       maxlength="200"
+                                       maxlength="{{ctrl.documentNameMaxLength}}"
                                        pattern="{{ctrl.documentNamePattern}}"
                                        pattern-err-type="invalidFormat"
                                        required />

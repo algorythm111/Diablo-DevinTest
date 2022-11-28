@@ -448,7 +448,7 @@
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
                             const document: IDocument = {
                                 fileName: file.name,
-                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_'),
+                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
                                 categoryId: null,
                                 fileData: file,
                                 useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
