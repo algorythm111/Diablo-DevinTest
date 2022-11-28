@@ -207,8 +207,8 @@
                                 displayName: "ACTIONS",
                                 width: 90,
                                 cellTemplate: "<div class='ui-grid-cell-contents actions-column'>" +
-                                    "<i class='fa fa-download fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
-                                    "<i class='fa fa-eye fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
+                                    "<i class='ri-search-eye-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
+                                    "<i class='ri-file-download-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
                                 filteringDisabled: true,
                                 visible: true,

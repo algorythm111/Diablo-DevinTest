@@ -163,7 +163,7 @@
                         width: 94,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
+                            <i class='ri-file-download-line ri-lg' ng-class='{"ri ri-loader-4-line fa-spin":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -176,7 +176,7 @@
                         width: 64,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
+                            <i class='ri-search-eye-line ri-lg' ng-class='{"ri ri-loader-4-line fa-spin":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
                             </div>
                         `,
                         filteringDisabled: true,
