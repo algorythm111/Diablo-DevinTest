@@ -1,22 +1,28 @@
 ﻿.ftp-button {
-  margin: 13px 0 0 0; }
+  margin: 13px 0 0 0;
+}
 
 .vertical-align-middle {
-  vertical-align: middle; }
+  vertical-align: middle;
+}
 
 img.loading {
   height: 30px;
-  width: 30px; }
+  width: 30px;
+}
 
 .ftp-button label.control-label {
-  line-height: 14px; }
+  line-height: 14px;
+}
 
 .glyphicon {
-  font-size: 16px; }
+  font-size: 16px;
+}
 
 .glyphicon.success {
-  color: green; }
+  color: green;
+}
 
 .glyphicon.fail {
-  color: red; }
-
+  color: red;
+}

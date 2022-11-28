@@ -1,14 +1,4 @@
 ﻿/* High way to hell */
-body.tda .modal-body.col-chooser li:active, body.tda .modal-body.col-chooser li:hover, body.tda .modal-body.col-chooser li:focus {
-  background-color: #fff;
-  border: 1px solid #ddd;
-  color: #333;
-  display: block;
-  margin-bottom: -1px;
-  padding: 10px 15px;
-  position: relative;
-}
-
 body.tda {
   color: #333333;
   background-color: #FFFFFF;
@@ -329,6 +319,15 @@ body.tda .navbar-non-prod .nav-env-label, body.tda .navbar-non-prod .nav-env-lab
   border-left: 1px solid #087900;
   margin-top: 10px;
   color: #087900;
+}
+body.tda .modal-body.col-chooser li:active, body.tda .modal-body.col-chooser li:hover, body.tda .modal-body.col-chooser li:focus {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  color: #333;
+  display: block;
+  margin-bottom: -1px;
+  padding: 10px 15px;
+  position: relative;
 }
 body.tda .modal-header {
   background-color: #ffffff;
@@ -991,4 +990,9 @@ body.tda .help-modal-body-tda {
 
 .dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
   background-color: #f5f5f5;
+}
+
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus:last-of-type {
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
 }
