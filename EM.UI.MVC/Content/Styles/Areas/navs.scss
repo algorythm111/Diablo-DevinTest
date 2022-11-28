@@ -460,14 +460,14 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     position: fixed;
     width: 100%;
     top: 158px;
-    background-color: white;
+    background-color: transparent;
     z-index: 3;
 }   
 .static-second-row {
     position: fixed;
     width: 100%;
     top: 113px;
-    background-color: white;
+    background-color: transparent;
     z-index: 4;
 }
 .static-second-row-tall {
