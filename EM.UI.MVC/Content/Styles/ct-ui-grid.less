@@ -21,6 +21,11 @@
 @import '_ui-grid-variables.less';
 @import 'less_vars.less';
 
+list-page .custom-grid,
+.tabbedList .title-bar {
+    box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+}
+
 .title-bar {
     background-color: white;
     border-bottom: 1px solid @isw-line-gray;
@@ -430,7 +435,7 @@ select.ui-grid-filter-select {
 }
 
 .tabbedList .ui-grid, .tabbedList .ui-grid-viewport {
-    height: calc(100vh - 300px);
+    height: calc(100vh - 310px);
     min-height: 300px;
 }
 

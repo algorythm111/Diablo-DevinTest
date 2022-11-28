@@ -479,7 +479,7 @@
   position: fixed;
   width: 100%;
   top: 158px;
-  background-color: white;
+  background-color: transparent;
   z-index: 3;
 }
 
@@ -487,7 +487,7 @@
   position: fixed;
   width: 100%;
   top: 113px;
-  background-color: white;
+  background-color: transparent;
   z-index: 4;
 }
 
