@@ -764,7 +764,7 @@ div[id="reports.audit"] {
     &.col-chooser {
         ul {
             &.list-group {
-                max-width: 98%;      // prevent right-most border on li items from overflowing parent container
+                max-width: 98%; // prevent right-most border on li items from overflowing parent container
                 padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
             }
         }
@@ -810,6 +810,10 @@ div[id="reports.audit"] {
                 }
 
                 i {
+                    &:active {
+                        cursor: grabbing;
+                    }
+
                     cursor: grab;
                     position: relative;
                     right: 10px;
