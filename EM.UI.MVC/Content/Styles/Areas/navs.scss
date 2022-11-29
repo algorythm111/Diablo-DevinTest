@@ -447,22 +447,22 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     top: 62px;
     background-color: white;
     z-index: 10;
-}   
-
+}
 .static-third-row {
     position: fixed;
     width: 100%;
     top: 151px;
     background-color: transparent;
     z-index: 3;
-}  
+}
 .static-third-row-tall {
     position: fixed;
     width: 100%;
     top: 158px;
     background-color: transparent;
     z-index: 3;
-}   
+    max-height: 5.7rem;
+}
 .static-second-row {
     position: fixed;
     width: 100%;

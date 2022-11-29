@@ -760,47 +760,70 @@ div[id="reports.audit"] {
 
 
 /* column chooser */
-.modal-body.col-chooser {
-    li {
-        text-transform: capitalize;
-
-        &:hover {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-lighter;
-            color: $isw-primary-blue;
-            z-index: 1001;
+.modal-body {
+    &.col-chooser {
+        ul {
+            &.list-group {
+                max-width: 98%; // prevent right-most border on li items from overflowing parent container
+                padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
+            }
         }
 
-        &:active, &:focus {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-light;
-            color: $isw-primary-blue;
+        li {
+            text-transform: capitalize;
+
+            &:active, &:focus, &:hover {
+                border-color: $isw-primary-blue;
+                color: $isw-primary-blue;
+            }
+
+            &:active, &:focus {
+                background-color: $isw-state-blue-light;
+            }
+
+            &:hover {
+                background-color: $isw-state-blue-lighter;
+            }
         }
-    }
 
-    .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
-        border-color: $isw-primary-blue;
-        background-color: $isw-state-blue-lighter;
-        color: $isw-primary-blue;
-        z-index: 1001;
-    }
+        .list-group-item {
+            z-index: 0 !important;
 
-    .list-group-item.ui-sortable-handle i {
-        position: relative;
-        top: 3px;
-        right: 10px;
-        cursor: grab;
-    }
+            &.active,
+            &:focus, &:hover {
+                background-color: $isw-state-blue-lighter;
+                border-color: $isw-primary-blue;
+                color: $isw-primary-blue;
+                z-index: 100 !important;
+            }
 
-    .list-group-item.ui-sortable-handle:active,
-    .list-group-item.ui-sortable-handle i:active {
-        cursor: grabbing;
-    }
+            &.active {
+                &:focus, &:hover {
+                    background-color: $isw-state-blue-light;
+                }
+            }
 
-    ul {
-        &.list-group {
-            max-width: 98%;      // prevent right-most border on li items from overflowing parent container
-            padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
+            &.ui-sortable-handle {
+                &:active {
+                    cursor: grabbing;
+                    z-index: 101 !important;
+                }
+
+                i {
+                    &:active {
+                        cursor: grabbing;
+                    }
+
+                    cursor: grab;
+                    position: relative;
+                    right: 10px;
+                    top: 3px;
+                }
+            }
+        }
+
+        .row {
+            overflow-x: hidden;
         }
     }
 }
