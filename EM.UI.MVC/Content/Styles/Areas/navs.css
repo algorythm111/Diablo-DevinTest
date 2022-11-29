@@ -481,6 +481,7 @@
   top: 158px;
   background-color: transparent;
   z-index: 3;
+  max-height: 5.7rem;
 }
 
 .static-second-row {
