@@ -6326,6 +6326,34 @@ namespace EM.Entities.Repositories
             {
                 new StaticValidationContainer()
                 {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.FIRSTNAME != null
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "First Name is required."
+                    }
+                },
+                new StaticValidationContainer()
+                {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.LASTNAME != null
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Last Name is required."
+                    }
+                },
+                new StaticValidationContainer()
+                {
                     IsValid = x =>  x is DocumentPackageRecipientEquityHolder  ? emailValidator.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS) : true,
                     Select = x =>  new LinkedEnvelopeValidationDTO()
                     {
@@ -6334,6 +6362,20 @@ namespace EM.Entities.Repositories
                         RecipientRole = x.RecipientRole,
                         SignOrder = (int)x.SIGNORDER,
                         ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    }
+                },
+                new StaticValidationContainer()
+                {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS.Length <= 120
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Email address must not exceed 120 characters."
                     }
                 },
                 new StaticValidationContainer()
