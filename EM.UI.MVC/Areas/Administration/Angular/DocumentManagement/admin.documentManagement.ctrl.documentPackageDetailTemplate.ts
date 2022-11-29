@@ -788,21 +788,19 @@
             }
 
             private deleteSigner(signer: recipients.ISigner) {
-                this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                this.$confirm({ text: 'Deleting this signer cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected signer.." });
+                        this.uiAlertsService.info("Deleting selected signer...");
                         this.docMgmtSvc.deleteRecipient(signer.id, false)
-                            .then(result => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
+                            .then((result: ISaveResult) => {
+                                if (!result.successful) throw result;
+                                this.uiAlertsService.success("Signer deleted successfully.");
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
                                 this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
+                                this.uiAlertsService.danger("Error deleting signer.");
                             });
                     }
                     else {
