@@ -4749,9 +4749,13 @@ namespace EM.Entities.Repositories
         {
             switch (recipientLinkType)
             {
-                case RecipientLinkType.StockOption: return GetStockOptionEquityHolderInfo(entityId);
-                case RecipientLinkType.RsAward: return GetRestrictedAwardEquityHolderInfo(entityId);
-                default: throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
+                case RecipientLinkType.Exercise:
+                case RecipientLinkType.StockOption:
+                    return GetStockOptionEquityHolderInfo(entityId);
+                case RecipientLinkType.RsAward:
+                    return GetRestrictedAwardEquityHolderInfo(entityId);
+                default:
+                    throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
             }
         }
 
