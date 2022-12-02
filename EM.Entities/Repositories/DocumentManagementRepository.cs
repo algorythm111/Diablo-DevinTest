@@ -4745,71 +4745,46 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
+        public (string email, string phone) GetEquityHolderInfoForLinkType(int rsAwardOrGrantId, RecipientLinkType recipientLinkType)
         {
-            switch (recipientLinkType)
+            IQueryable<EMS_EQUITYHOLDER> equityHolderQuery;
+            if (recipientLinkType == RecipientLinkType.StockOption || recipientLinkType == RecipientLinkType.Exercise)
             {
-                case RecipientLinkType.Exercise:
-                case RecipientLinkType.StockOption:
-                    return GetStockOptionEquityHolderInfo(entityId);
-                case RecipientLinkType.RsAward:
-                    return GetRestrictedAwardEquityHolderInfo(entityId);
-                default:
-                    throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
+                equityHolderQuery = context.BS__EMS_OPTION_GRANTS
+                    .Where(x => x.GRANTID == rsAwardOrGrantId)
+                    .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
+                    .Select(x => x.EMS_EQUITYHOLDER);
             }
-        }
-
-        [Trace]
-        private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
-        {
-            string email = null;
-            string phone = null;
-
-            var infos = context.EMS_RS_AWARDS
-                .Where(x => x.RSAWARDID == awardId)
-                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
-                .Select(x => new
-                {
-                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
-                });
-
-            var info = infos.FirstOrDefault();
-
-            if (info != null)
+            else if (recipientLinkType == RecipientLinkType.RsAward || recipientLinkType == RecipientLinkType.RsEvent)
             {
-                email = info.EmailAddress;
-                phone = info.Location?.CELLPHONE;
+                equityHolderQuery = context.EMS_RS_AWARDS
+                    .Where(x => x.RSAWARDID == rsAwardOrGrantId)
+                    .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
+                    .Select(x => x.EMS_EQUITYHOLDER);
+            }
+            else
+            {
+                throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
             }
 
-            return (email, phone);
-        }
-
-        [Trace]
-        private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
-        {
-            string email = null;
-            string phone = null;
-
-            var infos = context.BS__EMS_OPTION_GRANTS
-                .Where(x => x.GRANTID == awardId)
-                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
-                .Select(x => new
-                {
-                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
-                });
-
-            var info = infos.FirstOrDefault();
-
-            if (info != null)
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
+            var query = equityHolderQuery.Select(x => new
             {
-                email = info.EmailAddress;
-                phone = info.Location?.CELLPHONE;
+                EmailAddress = x.EMAILADDRESS,
+                CellPhone = locationSelector.Invoke(x, "R", DateTime.Now).CELLPHONE,
+            });
+
+            var result = query.AsExpandable().FirstOrDefault();
+
+            string emailAddress = null;
+            string cellPhone = null;
+            if (result != null)
+            {
+                emailAddress = result.EmailAddress;
+                cellPhone = result.CellPhone;
             }
 
-            return (email, phone);
+            return (emailAddress, cellPhone);
         }
 
         #region Merge Tags
