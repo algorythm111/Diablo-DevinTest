@@ -1,5 +1,4 @@
 ﻿using EM.Entities.Functions;
-using EM.NCalc;
 using System;
 using System.Collections.Generic;
 using System.Linq;

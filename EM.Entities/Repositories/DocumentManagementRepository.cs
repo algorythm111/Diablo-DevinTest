@@ -1071,6 +1071,7 @@ namespace EM.Entities.Repositories
             {
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+                entity.DOCUMENTINDEX = document.DocumentIndex;
             }
 
             return entity.DOCID;
@@ -1098,10 +1099,22 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
+                var package = entity.DOCUMENT_PACKAGE;
+
                 context.DOCUMENT_PACKAGE_DOCUMENTS.Remove(entity);
+
+                // update document index
+                var documents = package.DOCUMENT_PACKAGE_DOCUMENTS
+                    .OrderBy(x => x.DOCUMENTINDEX)
+                    .ToList();
+                for (int i = 0; i < documents.Count; i++)
+                {
+                    documents[i].DOCUMENTINDEX = i + 1;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
             }
 
-            result.RecordsChanged += context.SaveChanges();
             return result;
         }
 
@@ -1237,6 +1250,7 @@ namespace EM.Entities.Repositories
         {
             var dbDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
                 .Where(pd => pd.DOCUMENTPACKAGEID == packageId && pd.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .OrderBy(x => x.DOCUMENTINDEX)
                 .ToList();
 
             return dbDocs.Select(d => new Document()
@@ -5861,7 +5875,13 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            .Concat(this.GetGeneralDynamicRecipientValidations<EMS_EQUITYHOLDER>(companyId, packageId, x => x.EMAILADDRESS, x => eqhDisplayName.Invoke(x)))
+            .Concat(this.GetGeneralDynamicRecipientValidations<EMS_EQUITYHOLDER>(
+                companyId,
+                packageId,
+                x => x.FIRSTNAME,
+                x => x.LASTNAME,
+                x => x.EMAILADDRESS,
+                x => eqhDisplayName.Invoke(x)))
             .ToList();
         }
 
@@ -5910,7 +5930,13 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            .Concat(this.GetGeneralDynamicRecipientValidations<T>(companyId, packageId, x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS, x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)))
+            .Concat(this.GetGeneralDynamicRecipientValidations<T>(
+                companyId,
+                packageId,
+                x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
+                x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
+                x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
+                x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)))
             .ToList();
         }
 
@@ -5959,7 +5985,13 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            .Concat(this.GetGeneralDynamicRecipientValidations<T>(companyId, packageId, x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS, x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)))
+            .Concat(this.GetGeneralDynamicRecipientValidations<T>(
+                companyId,
+                packageId,
+                x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
+                x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
+                x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
+                x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)))
             .ToList();
         }
 
@@ -5969,7 +6001,11 @@ namespace EM.Entities.Repositories
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
-            return this.GetGeneralDynamicRecipientValidations<T>(companyId, packageId,
+            return this.GetGeneralDynamicRecipientValidations<T>(
+                companyId,
+                packageId,
+                x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.FIRSTNAME : ccSelector.Invoke(x).ContactInfo.FIRSTNAME,
+                x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.LASTNAME : ccSelector.Invoke(x).ContactInfo.LASTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.EMAILADDRESS : ccSelector.Invoke(x).ContactInfo.EMAILADDRESS,
                 x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo));
         }
@@ -6043,12 +6079,24 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            .Concat(this.GetGeneralDynamicRecipientValidations<EMS_SEEDCAPITAL_SECURITY_ISSUE>(companyId, packageId, x => x.EMS_EQUITYHOLDER.EMAILADDRESS, x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER)))
+            .Concat(this.GetGeneralDynamicRecipientValidations<EMS_SEEDCAPITAL_SECURITY_ISSUE>(
+                companyId,
+                packageId,
+                x => x.EMS_EQUITYHOLDER.FIRSTNAME,
+                x => x.EMS_EQUITYHOLDER.LASTNAME,
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER)))
             .ToList();
         }
 
         [Trace]
-        private List<DynamicValidationContainer<T>> GetGeneralDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, string>> emailSelector, Expression<Func<T, string>> displayNameSelector)
+        private List<DynamicValidationContainer<T>> GetGeneralDynamicRecipientValidations<T>(
+            int companyId,
+            int packageId,
+            Expression<Func<T, string>> firstNameSelector,
+            Expression<Func<T, string>> lastNameSelector,
+            Expression<Func<T, string>> emailSelector,
+            Expression<Func<T, string>> displayNameSelector)
         {
             Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
             Expression<Func<string, bool>> emailValidator = x => x != null && F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
@@ -6076,7 +6124,31 @@ namespace EM.Entities.Repositories
             {
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid=  (x, dpr) => emailValidator.Invoke(emailSelector.Invoke(x)),
+                    IsValid = (x, dpr) => firstNameSelector.Invoke(x) != null,
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = "First Name is required."
+                    }
+                },
+                new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => lastNameSelector.Invoke(x) != null,
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = "Last Name is required."
+                    }
+                },
+                new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => emailValidator.Invoke(emailSelector.Invoke(x)),
                     Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
@@ -6084,6 +6156,18 @@ namespace EM.Entities.Repositories
                         RecipientRole = dpr.RecipientRole,
                         SignOrder = (int)dpr.SIGNORDER,
                         ValidationMessage = F_CONCAT.Invoke("Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(dpr.RecipientAuth), "."))
+                    }
+                },
+                new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => emailSelector.Invoke(x).Length <= 120,
+                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = "Email address must not exceed 120 characters."
                     }
                 },
                 new DynamicValidationContainer<T>()
@@ -6242,6 +6326,34 @@ namespace EM.Entities.Repositories
             {
                 new StaticValidationContainer()
                 {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.FIRSTNAME != null
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "First Name is required."
+                    }
+                },
+                new StaticValidationContainer()
+                {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.LASTNAME != null
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Last Name is required."
+                    }
+                },
+                new StaticValidationContainer()
+                {
                     IsValid = x =>  x is DocumentPackageRecipientEquityHolder  ? emailValidator.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS) : true,
                     Select = x =>  new LinkedEnvelopeValidationDTO()
                     {
@@ -6250,6 +6362,20 @@ namespace EM.Entities.Repositories
                         RecipientRole = x.RecipientRole,
                         SignOrder = (int)x.SIGNORDER,
                         ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    }
+                },
+                new StaticValidationContainer()
+                {
+                    IsValid = x => x is DocumentPackageRecipientEquityHolder
+                        ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS.Length <= 120
+                        : true,
+                    Select = x =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Email address must not exceed 120 characters."
                     }
                 },
                 new StaticValidationContainer()

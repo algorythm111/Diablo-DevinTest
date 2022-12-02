@@ -54,14 +54,15 @@
                         displayName: "PACKAGE TYPE",
                         field: "packageTypeDetails.description",
                         visible: true,
+                        width: 255,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     },
-                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
-                    { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
-                    { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
-                    { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
-                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, width: 155, filter: { type: "select" } },
+                    { displayName: "RELEASED", field: "totalReleased", visible: true, width: 110, type: "number" },
+                    { displayName: "COMPLETED", field: "totalCompleted", visible: true, width: 115, type: "number" },
+                    { displayName: "ERRORS", field: "totalErrors", visible: true, width: 100, type: "number" },
+                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", visible: false, width: 155, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     {
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
@@ -133,14 +134,7 @@
             this.vm.spinnerStatus.active = true;
             this.uiAlertsService.clearAlerts();
             var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
-            get.catch(() => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "danger",
-                    message: "Unable to retrieve document packages."
-                });
-            });
-
+            get.catch(() => this.uiAlertsService.danger("Unable to retrieve document packages."));
             get.finally(() => this.vm.spinnerStatus.active = false);
             return get;
         }

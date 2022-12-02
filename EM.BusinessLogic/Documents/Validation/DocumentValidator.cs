@@ -1,9 +1,13 @@
 ﻿using FluentValidation;
+using System.Text.RegularExpressions;
 
 namespace EM.BusinessLogic.Documents.Validation
 {
     public class DocumentValidator : AbstractValidator<Document>
     {
+        private static readonly Regex documentNameRegex
+            = new Regex("^[A-Za-z0-9 _\\.\\-]+$", RegexOptions.Compiled);
+
         public DocumentValidator()
         {
             RuleFor(x => x.FileName)
@@ -19,7 +23,8 @@ namespace EM.BusinessLogic.Documents.Validation
 
             RuleFor(x => x.Name)
                 .NotEmpty()
-                .MaximumLength(200);
+                .MaximumLength(200)
+                .Matches(documentNameRegex);
 
             RuleFor(x => x.Description)
                 .MaximumLength(2000);

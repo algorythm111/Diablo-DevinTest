@@ -146,8 +146,8 @@
 
             </div>
             <div class="row row-spacer">
-                <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
-                <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
+                <button class="btn btn-secondary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
+                <button class="btn btn-primary-inverse" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
                 <!--<button class="btn btn-primary" type="button" ng-click="ctrl.scheduleBatch()">Schedule Batch</button>-->
                 <!--<button class="btn btn-primary" type="button" ng-click="ctrl.saveSchedule()">Save Schedule</button>-->
             </div>

@@ -75,7 +75,10 @@
             }
 
             public isLoadingLinks = false;
-            public acceptFileTypes: string;
+            public readonly acceptFileTypes: string;
+            public readonly documentNameMaxLength = 200;
+            public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
+            public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
             private savedPackageJson: string;
             private viewingIds: number[] = [];
@@ -192,11 +195,13 @@
                             if (this.vm.isPackageReleased) {
                                 ui.item.sortable.cancel();
                             }
-                        }
+                        },
+                        animation: 150, // animation duration (ms), 0 - no animation
                     },
                     dropindex: 0,
                     signersSortableOptions: {
                         handle: '.documentManagement-myHandle',
+                        animation: 150, // animation duration (ms), 0 - no animation
                         update: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
                             if (this.vm.isPackageReleased) {
@@ -436,19 +441,26 @@
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
-                        let extension = /(?:\.([^.]+))?$/.exec(files[i].name)[1];
+                        const file = files[i];
+                        const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
-                            if (this.vm.mergeTypes.indexOf(extension.toLowerCase()) < 0) {
-                                newFile.useMergeTags = false;
-                            }
-                            documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
+                            const document: IDocument = {
+                                fileName: file.name,
+                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
+                                categoryId: null,
+                                fileData: file,
+                                useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
+                                documentIndex: 0,
+                                contentLength: file.size,
+                                contentType: file.type
+                            };
+                            documentsAggregateSize = documentsAggregateSize + document.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
-                                this.vm.package.documents.push(newFile);
+                                this.vm.package.documents.push(document);
                             } else {
                                 exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - newFile.contentLength;
+                                documentsAggregateSize = documentsAggregateSize - document.contentLength;
                             }
                         }
                         else {
@@ -539,7 +551,11 @@
                 return this.isExistingStandAlonePackage
                     || !this.vm.attachmentType
                     || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.None
-                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers;
+                    || this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers
+                    || (this.vm.package?.packageType === documentPackages.PackageType.StandAlone
+                        && (this.vm.participantListGridOptions?.data?.length >= 1
+                            || this.vm.grantListGridOptions?.data?.length >= 1
+                            || this.vm.transactionsListGridOptions?.data?.length >= 1));
             }
 
             private get isExistingStandAlonePackage() {
@@ -772,21 +788,19 @@
             }
 
             private deleteSigner(signer: recipients.ISigner) {
-                this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                this.$confirm({ text: 'Deleting this signer cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected signer.." });
+                        this.uiAlertsService.info("Deleting selected signer...");
                         this.docMgmtSvc.deleteRecipient(signer.id, false)
-                            .then(result => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
+                            .then((result: ISaveResult) => {
+                                if (!result.successful) throw result;
+                                this.uiAlertsService.success("Signer deleted successfully.");
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
                                 this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
+                                this.uiAlertsService.danger("Error deleting signer.");
                             });
                     }
                     else {
@@ -831,8 +845,8 @@
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
-                    this.changeLinkType(this.vm.attachmentType);
                     this.vm.hasSigners = true;
+                    this.changeLinkType(this.vm.attachmentType);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);

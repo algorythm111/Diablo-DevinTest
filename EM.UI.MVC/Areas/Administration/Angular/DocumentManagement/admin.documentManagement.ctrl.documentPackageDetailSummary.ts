@@ -1,26 +1,5 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailSummaryController", [
-            "setActions",
-            "admin.documentManagement.documentPackages.documentPackageService",
-            "package",
-            "settings.utilities.lookups.services.lookupService",
-            "$q",
-            "admin.part.services.enumProvider",
-            "admin.documentManagement.documentEnvelopes.enumProvider",
-            "admin.transactions.services.enumProvider",
-            "uiAlertsService",
-            "$state",
-            "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-            "$uibModal",
-            "$scope",
-            "admin.grants.services.enumDetailLookup",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
-                transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
-                    transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider)
-        ]);
-
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
@@ -47,6 +26,23 @@
                 callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: () => void;
                 callingLinkedNoneDataPagerCallback: () => void;
             };
+
+            public static readonly $inject = [
+                "setActions",
+                "admin.documentManagement.documentPackages.documentPackageService",
+                "package",
+                "settings.utilities.lookups.services.lookupService",
+                "$q",
+                "admin.part.services.enumProvider",
+                "admin.documentManagement.documentEnvelopes.enumProvider",
+                "admin.transactions.services.enumProvider",
+                "uiAlertsService",
+                "$state",
+                "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
+                "$uibModal",
+                "$scope",
+                "admin.grants.services.enumDetailLookup",
+            ];
 
             constructor(
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
@@ -92,88 +88,40 @@
                     callingLinkedNoneDataPagerCallback: null
                 };
 
-
-                let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => {
                         this.vm.package = p.data;
-
-                        $q.all(this.getVmPromises())
-                            .finally(() => this.vm.loading = false);
-                    });
+                        this.addListViewModel();
+                    }).finally(() => this.vm.loading = false);
             }
 
-            private getVmPromises(): ng.IPromise<void>[] {
-                var preResolved = this.$q.defer<void>();
-                preResolved.resolve();
-
-                if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
-                    if (this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-                        return [this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
-                                }
-                            })
-                        ];
-                    }
-                } else {
-                    let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
-                        this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addEquityHolderListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
-                        this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
-                        this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addPlanListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
-                        this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantPackageCodesListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
-                        this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addDistributionGroupListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
-                        this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addTransactionListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let linkedNonePromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedNone ?
-                        this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addLinkedNoneListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise, linkedNonePromise];
+            private addListViewModel() {
+                switch (this.vm.package.linkedTypeDetails?.enum) {
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders:
+                        this.addEquityHolderListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants:
+                        this.addGrantListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans:
+                        this.addPlanListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes:
+                        if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
+                            this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
+                        } else {
+                            this.addGrantPackageCodesListViewModel();
+                        }
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups:
+                        this.addDistributionGroupListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions:
+                        this.addTransactionListViewModel();
+                        break;
+                    case admin.documentManagement.recipients.RecipientDynamicType.LinkedNone:
+                        this.addLinkedNoneListViewModel();
+                        break;
                 }
             }
 
@@ -192,8 +140,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows, this.vm.linkedEquityHolder.spinnerstatus).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -272,7 +220,7 @@
                     callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedEquityHolder.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
                                 department: undefined,
                                 displayName: undefined,
@@ -290,7 +238,7 @@
                                 entityId: undefined,
                                 envelopeId: [e.envelopeId],
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedEquityHolder.spinnerstatus)
                 };
             }
 
@@ -411,8 +359,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows, this.vm.linkedGrants.spinnerstatus).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
+                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -486,7 +434,7 @@
                     callingDataPager: this.callingLinkedGrantDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedGrants.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -503,7 +451,7 @@
                                 statusDate: undefined,
                                 entityId: undefined,
                                 envelopeId: [e.envelopeId]
-                            }, null))
+                            }, null), this.vm.linkedGrants.spinnerstatus)
                 };
             }
 
@@ -642,8 +590,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows, this.vm.linkedPlans.spinnerstatus).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
+                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -705,7 +653,7 @@
                     },
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedPlans.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -723,7 +671,7 @@
                                 entityId: undefined,
                                 envelopeId: [e.envelopeId],
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedPlans.spinnerstatus)
                 };
 
                 this.vm.linkedPlans.columndefs.forEach(x => {
@@ -843,8 +791,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows, this.vm.linkedGrantPackageCodes.spinnerstatus).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -943,7 +891,7 @@
                     callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedGrantPackageCodes.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -960,7 +908,7 @@
                                 entityId: undefined,
                                 envelopeId: [e.envelopeId],
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedGrantPackageCodes.spinnerstatus)
                 };
             }
 
@@ -1065,8 +1013,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows, this.vm.linkedDistributionGroups.spinnerstatus).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1105,7 +1053,7 @@
                     callingDataPager: this.callingLinkedDistributionGroupsDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedDistributionGroups.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -1117,7 +1065,7 @@
                                 entityId: undefined,
                                 envelopeId: [e.envelopeId],
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedDistributionGroups.spinnerstatus)
                 };
             }
 
@@ -1259,8 +1207,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedTransactions.selectedrows).then(() => this.vm.callingLinkedTransactionDataPagerCallback()),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedTransactions.selectedrows, this.vm.linkedTransactions.spinnerstatus).then(() => this.vm.callingLinkedTransactionDataPagerCallback()),
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1295,7 +1243,7 @@
                     callingDataPager: this.callingLinkedTransactionDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedTransactions.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -1317,7 +1265,7 @@
                                 transactionStatus: undefined,
                                 transactionType: undefined,
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedTransactions.spinnerstatus)
                 };
             }
 
@@ -1452,8 +1400,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback()),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus).then(() => this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback()),
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1489,7 +1437,7 @@
                     callingDataPager: this.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus) :
                             this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -1506,7 +1454,7 @@
                                 issueDate: undefined,
                                 securityName: undefined,
                                 linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                            }, null), this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus)
                 };
             }
 
@@ -1619,8 +1567,8 @@
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
-                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows, this.vm.linkedNones.spinnerstatus).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
+                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1644,7 +1592,7 @@
                     callingDataPager: this.callingLinkedLinkedNoneDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id), this.vm.linkedNones.spinnerstatus) :
                             this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id).then(x => {
                                 this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
                             })
@@ -1715,27 +1663,33 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private showEnvelopeValidation(validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto[]>) {
-                this.vm.loading = true;
+            private showEnvelopeValidation(
+                validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto[]>,
+                spinner: { active: boolean; }
+            ) {
+                spinner.active = true;
                 validationPromise.then(vrs => {
                     this.$uibModal.open({
                         controllerAs: "modalCtrl",
                         controller: ["$uibModalInstance", ($uibModalInstance) => new ValidationResultController($uibModalInstance, vrs.data)],
                         templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.envelopeValidationResults.html',
-                        size: "xl",
+                        size: "xl-auto",
                         backdrop: "static",
                     })
                 })
-                    .finally(() => this.vm.loading = false);
+                    .finally(() => spinner.active = false);
             }
 
-            private goToEnvelopeDetailPromise(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
-                this.vm.loading = true;
+            private goToEnvelopeDetailPromise(
+                envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>,
+                spinner: { active: boolean; }
+            ) {
+                spinner.active = true;
                 envelopePromise
                     .then(d => {
                         this.goToEnvelopeDetail(d.data[0]);
                     })
-                    .finally(() => { this.vm.loading = false });
+                    .finally(() => spinner.active = false);
             }
 
             private goToEnvelopeDetail(envelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
@@ -1744,39 +1698,29 @@
                 }
             }
 
-            private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
+            private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[], spinner: { active: boolean }) {
+                const envelopeIds = envelopes.filter(e => e.envelopeId > 0).map(e => e.envelopeId);
                 return this.$uibModal.open({
                     controllerAs: "modalCtrl",
-                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance, envelopes.length == 1 ? "ENVELOPE" : "ENVELOPES")],
+                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance, envelopeIds.length)],
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.voidReason.html',
                     size: "sm",
                     backdrop: "static",
                 }).result.then(reason => {
-                    let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
-                    this.vm.loading = true;
-                    console.dir(reason);
+                    spinner.active = true;
                     return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, reason, envelopeIds)
                         .then(r => {
-                            this.alertService.clearAlerts();
-                            if (r.data.successful) {
-                                this.alertService.addNewAlert({
-                                    message: r.data.createdIds.length + " envelopes voided",
-                                    type: "success"
-                                });
+                            if (r?.data?.successful && angular.isArray(r.data.createdIds)) {
+                                const message = r.data.createdIds.length == 1
+                                    ? 'Envelope voided'
+                                    : `${r.data.createdIds.length} envelopes voided`
+                                this.alertService.success(message);
                             } else {
-                                this.alertService.addNewAlert({
-                                    message: r.data.errors[0],
-                                    type: "danger"
-                                });
+                                this.alertService.danger(r.data.errors[0]);
                             }
                         })
-                        .catch(() => {
-                            this.alertService.clearAlerts();
-                            this.alertService.addNewAlert({ message: "Error voiding envelopes", type: "danger" })
-                        })
-                        .finally(() => {
-                            this.vm.loading = false;
-                        });
+                        .catch(() => this.alertService.danger("Error voiding envelopes"))
+                        .finally(() => spinner.active = false);
                 });
             }
 
@@ -1788,26 +1732,28 @@
         }
 
         class VoidReasonController implements ng.IController {
-            vm: {
-                message: string;
-                reason: string;
-                okAction: () => void;
-                cancelAction: () => void;
-            };
+            public readonly title: string;
+            public readonly okText: string;
+            public readonly placeholder: string;
+            public reason: string;
 
-            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService, message: string) {
-                this.vm = {
-                    message: message,
-                    reason: "",
-                    okAction: () => {
-                        console.log("ok");
-                        $uibModalInstance.close(this.vm.reason);
-                    },
-                    cancelAction: () => {
-                        console.log("cancel");
-                        $uibModalInstance.dismiss();
-                    }
-                };
+            constructor(
+                private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                count: number
+            ) {
+                this.title = count > 1 ? 'Void envelopes' : 'Void envelope';
+                this.okText = count > 1 ? `VOID ${count} ENVELOPES` : 'VOID ENVELOPE';
+                this.placeholder = count > 1
+                    ? 'Enter reason for voiding envelopes... (optional)'
+                    : 'Enter reason for voiding envelope... (optional)';
+            }
+
+            ok() {
+                this.$uibModalInstance.close(this.reason);
+            }
+
+            cancel() {
+                this.$uibModalInstance.dismiss();
             }
         }
 
@@ -1866,6 +1812,9 @@
                 }
             }
         }
+
+        angular.module("admin.documentManagement")
+            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController);
     })();
 }
 

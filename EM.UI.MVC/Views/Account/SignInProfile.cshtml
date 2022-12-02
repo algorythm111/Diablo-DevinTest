@@ -45,7 +45,7 @@
             <div class="container" ng-controller="acctProfileController as ctrl">
                 <div class="login-form">
                     <div class="row">
-                        <div class="col-md-12 text-center login-center">
+                        <div class="col-md-12 login-center">
                             <div class="logo-wrapper">
                                 @if (isTdaEnv)
                                 {
@@ -103,7 +103,7 @@
                                 </div>
                                 <div class="form-group">
                                     <treasure-overlay-spinner active="ctrl.profileService.continueButtonSpinner.active && ctrl.profileService.isValid">
-                                        <input type="button" ng-show="ctrl.profileService.isValid" value="CONTINUE" class="btn btn-default btn-block login-btn" ng-click="ctrl.login()" />
+                                        <input type="button" ng-show="ctrl.profileService.isValid" value="Continue" class="btn btn-primary btn-lg" ng-click="ctrl.login()" />
                                     </treasure-overlay-spinner>
                                 </div>
                             </div>
