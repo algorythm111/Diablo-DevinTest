@@ -228,6 +228,7 @@ namespace EM.Tests.EntityTests.Repositories
                     DESCRIPTION = "desc",
                     DOCUMENTPACKAGEID = 22,
                     DOCUMENT_ENVELOPES = new    List<DOCUMENT_ENVELOPE>(),
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                     DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                     {
                         new DocumentPackageRecipientDynamic()

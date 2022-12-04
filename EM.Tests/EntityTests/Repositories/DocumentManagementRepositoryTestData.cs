@@ -654,6 +654,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = null,
                         ISDELETED = null,
@@ -667,6 +668,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = DateTimeOffset.Now.AddDays(2),
                         ISDELETED = null,
@@ -680,6 +682,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = DateTimeOffset.Now.AddDays(-2),
                         ISDELETED = null,
@@ -693,6 +696,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                         {
                             new DocumentPackageRecipientDynamic()
@@ -713,6 +717,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = null,
                         ISDELETED = null,
@@ -727,6 +732,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = DateTimeOffset.Now.AddDays(2),
                         ISDELETED = null,
@@ -741,6 +747,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         EFFECTIVEDATE = DateTimeOffset.Now.AddDays(-2),
                         ISDELETED = null,
@@ -755,6 +762,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                         {
                             new DocumentPackageRecipientDynamic()
@@ -776,6 +784,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -789,6 +798,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                         {
                             new DocumentPackageRecipientDynamic()
@@ -813,6 +823,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -834,6 +845,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -848,6 +860,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -861,6 +874,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                         {
                             new DocumentPackageRecipientDynamic()
@@ -885,6 +899,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -906,6 +921,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -920,6 +936,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -939,6 +956,7 @@ namespace EM.Tests.EntityTests.Repositories
                                 RecipientDynamicType = RecipientDynamicType.LinkedSecurities
                             }
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 22,
@@ -955,6 +973,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -975,6 +994,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -988,6 +1008,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -1000,6 +1021,7 @@ namespace EM.Tests.EntityTests.Repositories
                         DESCRIPTION = "the desc",
                         DOCUMENTPACKAGEID = 21,
                         DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                         {
                             new DocumentPackageRecipientDynamic()
@@ -1023,6 +1045,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
@@ -1043,6 +1066,7 @@ namespace EM.Tests.EntityTests.Repositories
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                             new DOCUMENT_ENVELOPE(){EnvelopeStatus = EnvelopeStatus.Voided},
                         },
+                        DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                         DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
                         ISDELETED = null,
                         LASTMODDATETIME = DateTime.Now,
