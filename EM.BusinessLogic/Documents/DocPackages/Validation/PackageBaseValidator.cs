@@ -52,6 +52,17 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Unless(x => x.Documents == null)
                 .WithMessage("Document Name must be unique within a package.");
 
+            When(x => x.Type == PackageType.ExerciseAgreement || x.Type == PackageType.StandAlone, () =>
+                RuleFor(x => x.Documents)
+                    .NotEmpty()
+                    .WithMessage("At least one document must be attached.")
+            ).Otherwise(() =>
+                RuleFor(x => x.Documents)
+                    .NotEmpty()
+                    .WithMessage("No document attached.")
+                    .WithSeverity(Severity.Warning)
+            );
+
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
             {

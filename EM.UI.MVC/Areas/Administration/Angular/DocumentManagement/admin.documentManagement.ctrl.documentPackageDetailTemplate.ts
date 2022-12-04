@@ -1673,13 +1673,14 @@
                         else {
                             updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
                         }
-                        updatePromise.then((result) => {
+                        updatePromise.then((result: ISaveResult) => {
                             if (result.successful) {
                                 this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({
-                                    type: "success",
-                                    message: "Package updated successfully."
-                                });
+                                if (angular.isArray(result.warnings) && result.warnings.length) {
+                                    for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                                } else {
+                                    this.uiAlertsService.success("Package updated successfully.");
+                                }
 
                                 this.vm.loading = true;
 
@@ -1715,18 +1716,18 @@
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavingAlert();
                         var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
-                        savePromise.then((result) => {
+                        savePromise.then((result: ISaveResult) => {
+                            this.uiAlertsService.clearAlerts();
                             if (result.successful) {
-                                this.uiAlertsService.clearAlerts();
-                                let message = this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone
-                                    ? "Stand-alone document created successfully."
-                                    : "Package created successfully.";
-                                this.uiAlertsService.addNewAlert({
-                                    type: "success",
-                                    message: message,
-                                });
+                                if (angular.isArray(result.warnings) && result.warnings.length) {
+                                    for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                                } else {
+                                    let message = this.vm.package.packageType === documentPackages.PackageType.StandAlone
+                                        ? "Stand-alone document created successfully."
+                                        : "Package created successfully.";
+                                    this.uiAlertsService.success(message);
+                                }
                             } else {
-                                this.uiAlertsService.clearAlerts();
                                 for (var i = 0; i < result.errors.length; i++) {
                                     this.uiAlertsService.createErrorAlert(result.errors[i]);
                                 }

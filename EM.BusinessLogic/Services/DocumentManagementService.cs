@@ -474,11 +474,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var createdIds = new List<decimal>();
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
@@ -494,16 +494,18 @@ namespace EM.BusinessLogic.Services
 
                     return createdIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementCreateValidator.Validate, CreatePackage, () =>
             {
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, exercisePackageCodeId, userId);
                     return new List<decimal>() { packageId }
@@ -511,16 +513,18 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
                 var grantPackageCodeId = _documentManagementRepository.GetGrantPackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, grantPackageCodeId, userId);
                     return new List<decimal>() { packageId }
@@ -528,15 +532,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -544,15 +550,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -560,15 +568,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -576,16 +586,18 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             package.EffectiveDate = DateTimeOffset.Now;
             return ValidateWrapper(package, userId, companyId, _standAloneCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -593,6 +605,8 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
@@ -1063,11 +1077,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionUpgradeValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1097,18 +1111,20 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementUpdateValidator.Validate, UpdatePackage, () =>
             {
-                var UpdatedIds = new List<decimal>();
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
+                    var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId));
                     foreach (Document doc in package.Documents ?? new Document[0])
                     {
@@ -1136,16 +1152,18 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceUpdateValidator.Validate, UpdatePackage, () =>
             {
                 var grantPackageCodeId = _documentManagementRepository.GetGrantPackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, grantPackageCodeId, userId));
@@ -1175,15 +1193,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1213,15 +1233,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1251,15 +1273,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptancePackageUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1289,6 +1313,8 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
@@ -4024,9 +4050,12 @@ namespace EM.BusinessLogic.Services
 
         #region private
         [Trace]
-        private ISaveResult ValidateWrapper<T>(T package, decimal userId, decimal companyId,
+        private ISaveResult ValidateWrapper<T>(
+            T package,
+            decimal userId,
+            decimal companyId,
             Func<T, ValidationResult> validate,
-            Func<T, decimal, decimal, ISaveResult> createPackage,
+            Func<T, decimal, decimal, ISaveResult, ISaveResult> createPackage,
             Func<ISaveResult> func) where T : PackageBase
         {
             if (package.IsValid)
@@ -4034,9 +4063,11 @@ namespace EM.BusinessLogic.Services
                 return func();
             }
             package.CompanyId = companyId;
-            var result = validate(package);
-            package.IsValid = result.IsValid;
-            return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
+            var saveResult = validate(package).ToSaveResult();
+            package.IsValid = saveResult.Successful;
+            return saveResult.Successful
+                ? createPackage(package, userId, companyId, saveResult)
+                : saveResult;
         }
 
         [Trace]
