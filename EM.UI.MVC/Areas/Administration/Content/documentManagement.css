@@ -1,5 +1,10 @@
 ﻿.envelopeDetail .ui-grid-container {
     padding-bottom: 3rem;
+    background-color: white;
+}
+
+.envelopeDetail actions-dropdown button {
+    line-height: normal;
 }
 
 .envelopeDetail .stackedList .title-bar {
@@ -11,6 +16,19 @@
 .envelopeDetail .stackedList .ui-grid {
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
+    border: none;
+    border-top: 1px solid #dee1ea;
+}
+
+.envelopeDetail list-page .custom-grid {
+    box-shadow: none;
+}
+
+.envelopeDetail list-page > div {
+    background-color: white;
+    border: 1px solid #dee1ea;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
 }
 
 .documentManagement-myHandle {
@@ -113,7 +131,7 @@
 .documentmanagement-envelope-voidreason textarea {
     height: 125px;
     resize: none;
-    line-height: 20px;
+    line-height: normal;
 }
 
 .collapse-toggle {

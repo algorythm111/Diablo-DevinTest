@@ -136,16 +136,6 @@
                             }
                         });
 
-                        var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
-                            if (k === nameof<IEnvelopeDetailEventVM>('timeStamp') &&
-                                new Date(v[k]).toDateString() !== undefined &&
-                                new Date(v[k]).toDateString() !== null) {
-                                return new Date(v[k]).toDateString();
-                            } else {
-                                return v[k];
-                            }
-                        }).join());
-                        this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
 
@@ -199,6 +189,7 @@
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name,
                                 displayName: "DOCUMENT CATEGORY",
                                 type: "string",
+                                filter: { type: "select" },
                                 visible: true,
                                 width: 250
                             },
@@ -252,7 +243,7 @@
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name,
                                 displayName: "DATE",
                                 type: "date",
-                                cellFilter: "date:'MM/dd/yyyy hh:mm:ss'",
+                                cellFilter: "companyDateTime",
                                 filterCellFiltered: true,
                                 visible: true,
                                 width: 200
@@ -285,6 +276,7 @@
                             {
                                 field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name,
                                 displayName: "ORDER",
+                                width: 80,
                                 type: "number",
                                 sort: { direction: uiGridConstants.ASC },
                                 visible: true
@@ -325,7 +317,7 @@
                                 field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name,
                                 displayName: "STATUS DATE",
                                 type: "date",
-                                cellFilter: "date:'MM/dd/yyyy'",
+                                cellFilter: "companyDate",
                                 filterCellFiltered: true,
                                 cellClass: 'grid-align-center',
                                 headerCellClass: 'grid-align-center',

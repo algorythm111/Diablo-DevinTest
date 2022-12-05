@@ -5116,6 +5116,11 @@ namespace EM.Entities.Repositories
         [Trace]
         private string GetCustomMessage(EnvelopeEventType envelopeEventType, EnvelopeMessageType? envelopeMessageType, string defaultMessage, string firstName, string lastName, string email)
         {
+            if (envelopeEventType == EnvelopeEventType.Released)
+            {
+                return string.Join(" ", firstName, lastName).Trim();
+            }
+
             if (envelopeEventType == EnvelopeEventType.NotificationQueueIdCreated
                 || envelopeEventType == EnvelopeEventType.RecipientValidationError
                 || envelopeEventType == EnvelopeEventType.RecipientError)
@@ -5128,7 +5133,7 @@ namespace EM.Entities.Repositories
 
                 if (envelopeEventType == EnvelopeEventType.NotificationQueueIdCreated && !string.IsNullOrWhiteSpace(email))
                 {
-                    message = string.IsNullOrWhiteSpace(message) ? email : message + " - " + email;
+                    message = string.IsNullOrWhiteSpace(message) ? email : $"{message} <{email}>";
                 }
 
                 if (!string.IsNullOrWhiteSpace(message))
