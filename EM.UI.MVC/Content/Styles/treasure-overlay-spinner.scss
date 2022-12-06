@@ -98,7 +98,7 @@
 
 /* container */
 treasure-overlay-spinner.treasure-overlay-spinner-active-remove {
-  transition:  all 750ms ease-in;
+  transition:  all 400ms ease-in;
 }
 
 
@@ -113,11 +113,7 @@ treasure-overlay-spinner.treasure-overlay-spinner-active-remove {
   height: 100%;
   background-color: rgba(69,90,100,.5);
   opacity: 0;
-  transition: opacity 500ms ease-in;
-
-    .tabbedList & {
-      height: 115%;
-  }
+  transition: opacity 400ms ease-in;
 }
 
 
