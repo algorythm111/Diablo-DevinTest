@@ -2173,11 +2173,9 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    var (email, phone) = _documentManagementRepository.GetEquityHolderInfoForLinkType(al.EntityId, al.LinkType.Value);
-
                     return new EnvelopeRecipient()
                     {
-                        Email = email,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
@@ -2192,7 +2190,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = phone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2225,14 +2223,14 @@ namespace EM.BusinessLogic.Services
                         x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
-                    EquityHolder equityHolder = _equityHolderRepository.FindById(eqhLink.EntityId, companyId, DateTime.Now);
+
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = eqhLink.Email,
                         EntityId = eqhLink.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = eqhLink.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
                         LastName = eqhLink.LastName,
@@ -2243,7 +2241,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = eqhLink.SmsPhone,
                     };
                 });
         }
@@ -2278,25 +2276,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.StockOption)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.EntityId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.EntityId).EquityHolder;
-                    }
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2304,7 +2293,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2339,25 +2328,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.StockOption)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.EntityId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.EntityId).EquityHolder;
-                    }
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2365,7 +2345,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2400,17 +2380,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    var entity = _companyContactService.GetContact(companyId, al.EntityId);
                     return new EnvelopeRecipient()
                     {
-                        Email = entity.Email,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = entity.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = entity.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2418,7 +2397,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = entity.Phone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2463,7 +2442,6 @@ namespace EM.BusinessLogic.Services
                 l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 (al, envelope) =>
                 {
-                    var equityHolder = _awardRepository.GetStockOption(companyId, al.GrantId).EquityHolder;
                     var rec = _documentManagementRepository.GetPackageRecipients(companyId, al.PackageId, int.MaxValue, 1,
                         x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
                         x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
@@ -2474,7 +2452,7 @@ namespace EM.BusinessLogic.Services
 
                     return new EnvelopeRecipient()
                     {
-                        Email = !string.IsNullOrWhiteSpace(equityHolder.EmailAddress) ? equityHolder.EmailAddress : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
+                        Email = !string.IsNullOrWhiteSpace(al.Email) ? al.Email : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
                         EntityId = al.TransactionId,
                         EnvelopeId = 0,
                         ExternalId = null,
@@ -2489,7 +2467,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2524,26 +2502,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.Exercise)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.GrantId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.GrantId).EquityHolder;
-                    }
-
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2551,7 +2519,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2586,18 +2554,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder = _seedCapitalTransactionRepository.Get(al.EntityId, companyId, new System.Threading.CancellationToken()).Result.EquityHolder;
-
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2605,7 +2571,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }

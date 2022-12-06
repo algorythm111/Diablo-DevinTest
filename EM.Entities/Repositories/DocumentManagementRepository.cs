@@ -2036,6 +2036,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_EQUITYHOLDER, string>> relationshipToCompanySelector = _equityHolderQueryFactory.RelationshipTranslator();
             Expression<Func<EMS_EQUITYHOLDER, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG = _equityHolderQueryFactory.F_EMS_EQH_MOST_RECENT_STAT_CHG();
             Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE = _equityHolderQueryFactory.F_WRAP_PKG_EQH_TERM_DATE();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.EquityHolder,
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>(),
@@ -2047,6 +2048,7 @@ namespace EM.Entities.Repositories
                 {
                     Department = entity.Department != null ? entity.Department.BS__LOOKUP_VALUE.VALUE : null,
                     DisplayName = eqhDisplayName.Invoke(entity.EMS_EQUITYHOLDER),
+                    Email = entity.EMS_EQUITYHOLDER.EMAILADDRESS,
                     EntityId = (int)entity.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                     EnvelopeCode = erl != null ? envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE) : null,
                     EnvelopeId = erl != null ? (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : null,
@@ -2060,6 +2062,7 @@ namespace EM.Entities.Repositories
                     LinkType = RecipientLinkType.EquityHolder,
                     MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
                     RelationshipToCompany = relationshipToCompanySelector.Invoke(entity.EMS_EQUITYHOLDER),
+                    SmsPhone = locationSelector.Invoke(entity.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity.EMS_EQUITYHOLDER, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                     StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
@@ -2160,10 +2163,12 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             return (prl, erl, so, rs, linkType, _) => new LinkedGrantEnvelopeDTO()
             {
                 DisplayName = eqhDisplayName.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Email = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EMAILADDRESS,
                 EntityId = (int)(so != null ? so.GRANTID : rs.RSAWARDID),
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2184,6 +2189,7 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                SmsPhone = locationSelector.Invoke((so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
                 Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
                     rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
@@ -2310,10 +2316,12 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             return (prl, erl, so, rs, linkType, _) => new LinkedPlanEnvelopeDTO()
             {
                 DisplayName = eqhDisplayName.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Email = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EMAILADDRESS,
                 EntityId = (int)(so != null ? so.GRANTID : rs.RSAWARDID),
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2334,6 +2342,7 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                SmsPhone = locationSelector.Invoke((so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
                 Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
                     rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
@@ -2417,10 +2426,12 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             return (prl, erl, so, rs, linkType, _) => new LinkedGrantPackageCodeEnvelopeDTO()
             {
                 DisplayName = eqhDisplayName.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Email = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EMAILADDRESS,
                 EntityId = (int)(so != null ? so.GRANTID : rs.RSAWARDID),
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2441,6 +2452,7 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                SmsPhone = locationSelector.Invoke((so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
                 Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
                     rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
@@ -2470,6 +2482,7 @@ namespace EM.Entities.Repositories
 
             Expression<Func<EMS_EQUITYHOLDER, string>> statusSelector = _equityHolderQueryFactory.StatusTranslator();
             Expression<Func<EMS_EQUITYHOLDER, string>> relationshipToCompanySelector = _equityHolderQueryFactory.RelationshipTranslator();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             var eqhData = _equityHolderQueryFactory.GetEquityHolderDataContainers(companyId);
 
@@ -2483,6 +2496,7 @@ namespace EM.Entities.Repositories
                 (prl, erl, entity) => new LinkedDistributionGroupEnvelopeDTO()
                 {
                     DisplayName = entity.CompanyContact.EquityHolder != null ? eqhDisplayName.Invoke(entity.CompanyContact.EquityHolder) : ciDisplayName.Invoke(entity.CompanyContact.ContactInfo),
+                    Email = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.EMAILADDRESS : entity.CompanyContact.ContactInfo.EMAILADDRESS,
                     EntityId = (int)entity.CompanyContact.ID,
                     EnvelopeCode = erl != null ? envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE) : null,
                     EnvelopeId = erl != null ? (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : null,
@@ -2491,6 +2505,7 @@ namespace EM.Entities.Repositories
                     LastName = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.LASTNAME : entity.CompanyContact.ContactInfo.LASTNAME,
                     LinkType = RecipientLinkType.CompanyContact,
                     MiddleName = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.MIDDLENAME : entity.CompanyContact.ContactInfo.MIDDLEINITIAL,
+                    SmsPhone = entity.CompanyContact.EquityHolder != null ? locationSelector.Invoke(entity.CompanyContact.EquityHolder, "R", DateTime.Now).CELLPHONE : entity.CompanyContact.ContactInfo.CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity.CompanyContact, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                     StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
@@ -2607,10 +2622,12 @@ namespace EM.Entities.Repositories
                 this.GetStaticRecipientValidations(),
                 x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMAILADDRESS);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             return (prl, erl, exercise, rstax, piu, linkType) => new LinkedTransactionEnvelopeDTO()
             {
                 DisplayName = eqhDisplayName.Invoke(exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER),
+                Email = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER).EMAILADDRESS,
                 EntityId = (int)(exercise != null ? exercise.EXERCISEID : rstax != null ? rstax.RSTAXABLEEVENTID : piu.ID),
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2632,6 +2649,7 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(exercise != null ? exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN : rstax != null ? rstax.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN : piu.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANID,
                 PlanName = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN : rstax != null ? rstax.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN : piu.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN : rstax != null ? rstax.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN : piu.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                SmsPhone = locationSelector.Invoke((exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
                 Status = exercise != null ? exerEnvelopeStatusSelector.Invoke(exercise, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
                            rstax != null ? rsTaxEnvelopeStatusSelector.Invoke(rstax, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
                             piuEnvelopeStatusSelector.Invoke(piu, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
@@ -2869,10 +2887,12 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> exerEnvelopeStatusSelector = (x1, x2, x3) => x3 == null ? EnvelopeStatus.Pending : x3.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus;
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             return (prl, erl, exercise) => new LinkedTransactionEnvelopeDTO()
             {
                 DisplayName = eqhDisplayName.Invoke(exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER),
+                Email = exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMAILADDRESS,
                 EntityId = (int)(exercise.EXERCISEID),
                 EnvelopeCode = envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = (int)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2893,6 +2913,7 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANID,
                 PlanName = (exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                SmsPhone = locationSelector.Invoke(exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                 Status = exerEnvelopeStatusSelector.Invoke(exercise, prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                            prl.DocumentPackageRecipentDynamic,
@@ -2925,6 +2946,7 @@ namespace EM.Entities.Repositories
                 this.GetStaticRecipientValidations(),
                 x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.SeedCapitalIssue },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>(),
@@ -2936,6 +2958,7 @@ namespace EM.Entities.Repositories
                 (prl, erl, entity) => new LinkedSeedCapitalIssuanceEnvelopeDTO()
                 {
                     DisplayName = eqhDisplayName.Invoke(entity.EMS_EQUITYHOLDER),
+                    Email = entity.EMS_EQUITYHOLDER.EMAILADDRESS,
                     EntityId = (int)(entity.ID),
                     EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                     EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -2949,6 +2972,7 @@ namespace EM.Entities.Repositories
                     LastName = (entity.EMS_EQUITYHOLDER).LASTNAME,
                     LinkType = RecipientLinkType.SeedCapitalIssue,
                     MiddleName = (entity.EMS_EQUITYHOLDER).MIDDLENAME,
+                    SmsPhone = locationSelector.Invoke(entity.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                     StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
@@ -4745,70 +4769,6 @@ namespace EM.Entities.Repositories
                 return (entities[0].EquityHolderFirstName, entities[0].EquityHolderLastName, entities[0].LOGINID); //Only one record and no contact info name so return equity holder name
 
             return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
-        }
-
-        [Transaction]
-        public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
-        {
-            switch (recipientLinkType)
-            {
-                case RecipientLinkType.StockOption: return GetStockOptionEquityHolderInfo(entityId);
-                case RecipientLinkType.RsAward: return GetRestrictedAwardEquityHolderInfo(entityId);
-                default: throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
-            }
-        }
-
-        [Trace]
-        private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
-        {
-            string email = null;
-            string phone = null;
-
-            var infos = context.EMS_RS_AWARDS
-                .Where(x => x.RSAWARDID == awardId)
-                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
-                .Select(x => new
-                {
-                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
-                });
-
-            var info = infos.FirstOrDefault();
-
-            if (info != null)
-            {
-                email = info.EmailAddress;
-                phone = info.Location?.CELLPHONE;
-            }
-
-            return (email, phone);
-        }
-
-        [Trace]
-        private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
-        {
-            string email = null;
-            string phone = null;
-
-            var infos = context.BS__EMS_OPTION_GRANTS
-                .Where(x => x.GRANTID == awardId)
-                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
-                .Select(x => new
-                {
-                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
-                });
-
-            var info = infos.FirstOrDefault();
-
-            if (info != null)
-            {
-                email = info.EmailAddress;
-                phone = info.Location?.CELLPHONE;
-            }
-
-            return (email, phone);
         }
 
         #region Merge Tags
