@@ -3,30 +3,36 @@
     font-size: 1.4em;
     font-weight: xbold;
     border-bottom: solid 1px silver;
-    color: #5A5A5A;
+    color: #001737;
 }
 
 .FormInstr{
     padding: .5em 0;
     white-space: normal;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #5A5A5A;
+    font-family: 'Inter', sans-serif;
+    color: #001737;;
     font-size: 14px;
 }
 
 .FormLbl{
-    color: #5A5A5A;
+    color: #001737;
     font-size: 14px;
     font-weight:bold;
     margin-right:1rem;
 }
 
 .FormIpt{
-    color: #4D4D4D;
+    color: #001737;
     padding: .25em;
     font-size: 1em;
 }
 
 .FormSubmitLink{
 
+}
+
+.header-image-container {
+    img {
+        max-height: 115px;
+    }
 }
