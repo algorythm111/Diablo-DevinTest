@@ -36,6 +36,15 @@
             }
         });
 
+        $stateProvider.state('Beneficiary', {
+            url: '/Beneficiary',
+            templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.beneficiary.html',
+            controller: 'adminParticipantBeneficiaryController as ctrl',
+            onEnter: () => {
+                currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
+            }
+        });
+
         $stateProvider.state('Tax', {
             url: '/Tax',
             templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.tax.html',

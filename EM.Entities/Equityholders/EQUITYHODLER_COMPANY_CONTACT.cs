@@ -1,0 +1,33 @@
+﻿using EM.Entities.Companies;
+using EM.Entities.Lookups;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace EM.Entities.Equityholders
+{
+    [Table("EQUITYHODLER_COMPANY_CONTACT")]
+    public partial class EQUITYHODLER_COMPANY_CONTACT
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public decimal ID { get; set; }
+
+        [Required]
+        public decimal EQUITYHOLDERID { get; set; }
+
+        [Required]
+        public decimal COMPANYCONTACTID { get; set; }
+
+        [Required]
+        public decimal LOOKUPID { get; set; }
+
+        [ForeignKey("EQUITYHOLDERID")]
+        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
+
+        [ForeignKey("COMPANYCONTACTID")]
+        public virtual EMS_COMPANY_CONTACT EMS_COMPANY_CONTACT { get; set; }
+
+        [ForeignKey("LOOKUPID")]
+        public virtual BS__LOOKUP_VALUE LOOKUP_VALUE { get; set; }
+    }
+}

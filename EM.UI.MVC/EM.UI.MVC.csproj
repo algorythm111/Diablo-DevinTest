@@ -400,11 +400,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiary.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\index.d.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiary.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />

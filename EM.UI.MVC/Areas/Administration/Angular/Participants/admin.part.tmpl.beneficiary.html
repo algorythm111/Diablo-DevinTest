@@ -1,0 +1,87 @@
+﻿<div class="card card-default">
+    <div class="card-heading">Beneficiary Information</div>
+    <div class="card-body" ng-form="beneficiariesForm">
+        <section ng-repeat="item in ctrl.participantSvc.equityHolder.beneficiaries">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox"
+                               id="isActive-{{$index}}"
+                               ng-model="item.isActive">
+                        <label class="control-label" for="isActive-{{$index}}">{{item.lookupValue}}</label>
+                    </div>
+                </div>
+            </div>
+            <fieldset ng-disabled="!item.isActive">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstName-{{$index}}">FIRST NAME</label>
+                            <input type="text"
+                                   id="firstName-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.firstName"
+                                   ng-required="item.isActive" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group" for="middleName-{{$index}}">
+                            <label class="control-label">MIDDLE NAME</label>
+                            <input type="text"
+                                   id="middleName-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.middleName" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lastName-{{$index}}">LAST NAME</label>
+                            <input type="text"
+                                   id="lastName-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.lastName"
+                                   ng-required="item.isActive" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="emailAddress-{{$index}}">EMAIL ADDRESS</label>
+                            <input type="email"
+                                   id="emailAddress-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.emailAddress" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="cellPhone-{{$index}}">CELL PHONE</label>
+                            <input type="tel"
+                                   id="cellPhone-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.cellPhone"
+                                   ng-disabled="!item.isActive"
+                                   tel-input />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
+                            <date-picker-input input-id="dateOfBirth-{{$index}}"
+                                               input-name="dateOfBirth-{{$index}}"
+                                               date-model="item.dateOfBirth">
+                            </date-picker-input>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <hr ng-if="$index < ctrl.participantSvc.equityHolder.beneficiaries.length - 1" />
+        </section>
+    </div>
+</div>

@@ -402,3 +402,4 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiary.js

@@ -21,6 +21,7 @@ using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
+using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -29,6 +30,7 @@ using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
@@ -538,6 +540,7 @@ namespace EM.Entities.Repositories
                 AddressCountries = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
                 AddressDistricts = RetrieveLookupAsFuture(LookupCategory.DistrictOrRegion, companyId),
                 AddressStates = RetrieveLookupAsFuture(LookupCategory.State, companyId),
+                Beneficiaries = RetrieveLookupAsFuture(LookupCategory.Beneficiary),
                 Branches = RetrieveLookupAsFuture(LookupCategory.Branch, companyId),
                 Citizenship = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
                 CompensationSource = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
@@ -556,6 +559,7 @@ namespace EM.Entities.Repositories
             options.AddressCountries = futures.AddressCountries.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
             options.AddressDistricts = futures.AddressDistricts.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.AddressStates = futures.AddressStates.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
+            options.Beneficiaries = futures.Beneficiaries.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Branches = futures.Branches.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Citizenship = futures.Citizenship.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
             options.CompensationSources = options.Citizenship;
@@ -3166,6 +3170,9 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // update beneficiaries
+                UpdateEquityHolderBeneficiaries(equityHolder, userId, companyId);
+
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3493,6 +3500,54 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
+            context.SaveChanges();
+        }
+
+        [Trace]
+        private void UpdateEquityHolderBeneficiaries(EquityHolder equityHolder, int userId, int companyId)
+        {
+            foreach (var item in equityHolder.Beneficiaries)
+            {
+                var entity = context.COMPANY_CONTACT
+                    .Where(x => x.COMPANYID == companyId && x.ID == item.CompanyContactId)
+                    .Include(x => x.ContactInfo)
+                    .FirstOrDefault();
+
+                if (entity == null)
+                {
+                    if (!item.IsActive) continue;
+
+                    // create new 
+                    entity = context.COMPANY_CONTACT.Add(new COMPANY_CONTACT()
+                    {
+                        ID = context.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                        COMPANYID = companyId,
+                        LASTMODIFIEDDATE = DateTime.Now,
+                        ISACTIVE = item.IsActive ? "Y" : "N",
+                        ContactInfo = new BS__EMS_CONTACT_INFO()
+                        {
+                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                            EMAILADDRESS = item.EmailAddress,
+                            FIRSTNAME = item.FirstName,
+                            LASTNAME = item.LastName,
+                            CELLPHONE = item.CellPhone,
+                        },
+                    });
+
+                    item.CompanyContactId = (int)entity.ID;
+                }
+                else
+                {
+                    // update existing
+                    entity.LASTMODIFIEDDATE = DateTime.Now;
+                    entity.ISACTIVE = item.IsActive ? "Y" : "N";
+                    entity.ContactInfo.FIRSTNAME = item.FirstName;
+                    entity.ContactInfo.LASTNAME = item.LastName;
+                    entity.ContactInfo.CELLPHONE = item.CellPhone;
+                    entity.ContactInfo.EMAILADDRESS = item.EmailAddress;
+                }
+            }
+
             context.SaveChanges();
         }
 

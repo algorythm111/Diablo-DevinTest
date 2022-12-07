@@ -822,6 +822,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromTaxDistributionEntryDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupMemberDTOProfile());
+                config.AddProfile(new FromEquityHolderBeneficiaryDTOProfile());
 
                 // securities
                 config.AddProfile(new FromStockSplitDTOProfile());

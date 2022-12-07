@@ -42,6 +42,7 @@
         me.validationContext.profileForm = true;
         me.validationContext.employmentForm = true;
         me.validationContext.contactForm = true;
+        me.validationContext.beneficiariesForm = true;
         me.validationContext.taxForm = true;
         me.validationContext.compensationForm = true;
         me.validationContext.piuTaxDistributionsForm = true;
@@ -49,6 +50,7 @@
             return me.validationContext.profileForm
                 && me.validationContext.employmentForm
                 && me.validationContext.contactForm
+                && me.validationContext.beneficiariesForm
                 && me.validationContext.taxForm
                 && me.validationContext.compensationForm
                 && me.validationContext.piuTaxDistributionsForm;
@@ -83,12 +85,12 @@
             return getParticipantAdvisorPromise;
         }
 
-        me.bulkUpdate = function(dto) {
+        me.bulkUpdate = function (dto) {
             var bulkUpdatePromise = me.participantGateway.bulkUpdate(dto);
             return bulkUpdatePromise;
         }
 
-        me.getOptions = function() {
+        me.getOptions = function () {
             var getOptionsPromise = me.participantGateway.getOptions();
             return getOptionsPromise;
         }
@@ -118,19 +120,19 @@
             return getCompensationHistoryPromise;
         }
 
-        me.getTaxDistributions = function(equityHolderId) {
+        me.getTaxDistributions = function (equityHolderId) {
             return me.participantGateway.getTaxDistributions(equityHolderId);
         }
 
-        me.createTaxDistribution = function(taxDistribution) {
+        me.createTaxDistribution = function (taxDistribution) {
             return me.participantGateway.createTaxDistribution(me.equityHolderId, taxDistribution);
         }
 
-        me.updateTaxDistribution = function(taxDistribution) {
+        me.updateTaxDistribution = function (taxDistribution) {
             return me.participantGateway.updateTaxDistribution(me.equityHolderId, taxDistribution);
         }
 
-        me.deleteTaxDistributions = function(taxDistributions) {
+        me.deleteTaxDistributions = function (taxDistributions) {
             return me.participantGateway.deleteTaxDistributions(me.equityHolderId, taxDistributions.map(d => d.id));
         }
 
@@ -139,7 +141,7 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function(withholding) {
+        me.saveTaxWithholding = function (withholding) {
             var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding);
             return savePromise;
         }
@@ -149,7 +151,7 @@
             return deletePromise;
         }
 
-        me.saveCompensationEntry = function(compensation) {
+        me.saveCompensationEntry = function (compensation) {
             var savePromise = me.participantGateway.saveCompensationEntry(me.equityHolderId, compensation);
             return savePromise;
         }
@@ -164,12 +166,12 @@
             return savePromise;
         }
 
-        me.getTaxItemList = function() {
+        me.getTaxItemList = function () {
             var getTaxItemListPromise = me.participantGateway.getTaxItemList();
             return getTaxItemListPromise;
         }
 
-        me.getSimpleTaxItemList = function() {
+        me.getSimpleTaxItemList = function () {
             var getPromise = me.participantGateway.getSimpleTaxItemList();
             return getPromise;
         }
@@ -199,7 +201,7 @@
                     me.equityHolder.equityHolderCompanyInfo = {};
                 }
                 if (me.equityHolder.equityHolderCompanyInfo.status) {
-                    me.participantLoadedStatus = me.equityHolder.equityHolderCompanyInfo.status; 
+                    me.participantLoadedStatus = me.equityHolder.equityHolderCompanyInfo.status;
                 }
 
                 resetAsOfDates();
@@ -221,7 +223,7 @@
                         userCodes.push(codeItem);
                     }
                     me.equityHolder.equityHolderBrokerData.userCodes = userCodes;
-                } 
+                }
 
                 if (angular.isDefined(result.dateOfBirth) && result.dateOfBirth !== null) {
                     me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);
@@ -383,15 +385,15 @@
                         me.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = asOf;
                     });
                 });
-               
+
 
             });
             return getEquityHolderPromise;
         }
 
         var tempComp = [];
-        var initializeCompensation = function() {
-            
+        var initializeCompensation = function () {
+
             var compensationPromise = me.getCompensationHistory(me.equityHolderId);
             compensationPromise.then(function (result2) {
                 tempComp = result2.data;
@@ -400,9 +402,9 @@
         }
 
         var tempTaxDistributions = [];
-        var initializeTaxDistributions = function() {
+        var initializeTaxDistributions = function () {
             return me.getTaxDistributions(me.equityHolderId)
-                .then(function(result) {
+                .then(function (result) {
                     tempTaxDistributions = result.data;
                 });
         }
@@ -413,23 +415,23 @@
                 var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
                 ParticipantAdvisorPromise.then(function (result3) {
                     if (result3.id != 0) {
-                            var dateOpenedasOf = result3.hasOwnProperty("dateOpened") ? new Date(result3.dateOpened) : null;
-                            var dateClosedasof = result3.hasOwnProperty("dateClosed") ? new Date(result3.dateClosed) : null;
-                            tempParticipantAdvisor = result3;
-                            tempParticipantAdvisor.dateOpened = dateOpenedasOf;
-                            tempParticipantAdvisor.dateClosed = dateClosedasof;
-                        }
-                        else {
-                            tempParticipantAdvisor = result3;
+                        var dateOpenedasOf = result3.hasOwnProperty("dateOpened") ? new Date(result3.dateOpened) : null;
+                        var dateClosedasof = result3.hasOwnProperty("dateClosed") ? new Date(result3.dateClosed) : null;
+                        tempParticipantAdvisor = result3;
+                        tempParticipantAdvisor.dateOpened = dateOpenedasOf;
+                        tempParticipantAdvisor.dateClosed = dateClosedasof;
                     }
-                    
+                    else {
+                        tempParticipantAdvisor = result3;
+                    }
+
                 });
                 return ParticipantAdvisorPromise;
             }
         }
 
         var tempTaxWithholdings = [];
-        var initializeWithholdings = function() {
+        var initializeWithholdings = function () {
             var taxPromise = me.getTaxWithholdingHistory(me.equityHolderId);
             taxPromise.then(function (result2) {
                 tempTaxWithholdings = result2.data;
@@ -437,15 +439,15 @@
             return taxPromise;
         }
 
-        var initializeTaxItemOptions = function() {
+        var initializeTaxItemOptions = function () {
             var taxPromise = me.getSimpleTaxItemList();
-            taxPromise.then(function(result) {
+            taxPromise.then(function (result) {
                 me.taxItemOptions = result.data;
             });
             return taxPromise;
         }
-        
-        var initializeOptions = function() {
+
+        var initializeOptions = function () {
             var optionsPromise = me.getOptions();
             optionsPromise.then(function (result) {
                 me.options.citizenship = gatewaySvc.propToArray(result.citizenship);
@@ -457,6 +459,7 @@
                 me.options.titles = gatewaySvc.propToArray(result.titles);
                 me.options.terminationTypes = gatewaySvc.propToArray(result.terminationTypes);
                 me.options.departments = gatewaySvc.propToArray(result.departments);
+                me.options.beneficiaries = gatewaySvc.propToArray(result.beneficiaries);
                 me.options.branches = gatewaySvc.propToArray(result.branches);
                 me.options.sections = gatewaySvc.propToArray(result.sections);
                 me.options.subsidiaries = gatewaySvc.propToArray(result.subsidiaries);
@@ -545,7 +548,7 @@
             var compensationpromise = initializeCompensation();
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
-            var taxDistributionsPromise = initializeTaxDistributions();            
+            var taxDistributionsPromise = initializeTaxDistributions();
 
             // everything in here will run after all data loads have finished
             $q.all([
@@ -557,17 +560,22 @@
                 withholdingpromise,
                 contactoptionspromise,
                 taxDistributionsPromise]).then(function () {
-                // done!
+                    // done!
 
-                me.equityHolder.taxWithholdings = tempTaxWithholdings;
-                me.equityHolder.compensationHistory = tempComp;
-                me.equityHolder.taxDistributions = tempTaxDistributions;
-                me.equityHolder.participantAdvisor = tempParticipantAdvisor;
-                me.updateDropdownsBasedOnSelection();
-                me.updateWorkAddressDropdowns();
-                me.isInitialized.initialized = true;
-                deferredValue.resolve();
-            });
+                    me.equityHolder.taxWithholdings = tempTaxWithholdings;
+                    me.equityHolder.compensationHistory = tempComp;
+                    me.equityHolder.taxDistributions = tempTaxDistributions;
+                    me.equityHolder.participantAdvisor = tempParticipantAdvisor;
+                    me.updateDropdownsBasedOnSelection();
+                    me.updateWorkAddressDropdowns();
+
+                    // If there is no benericiaries, then fall back to defaults
+                    if (!me.equityHolder.beneficiaries?.length) {
+                        initializeEmptyEquityHolderBanaficiaries();
+                    }
+                    me.isInitialized.initialized = true;
+                    deferredValue.resolve();
+                });
             return deferredValue.promise;
         }
 
@@ -590,7 +598,7 @@
 
         };
 
-        me.reloadAndReinitializeData = function() {
+        me.reloadAndReinitializeData = function () {
             $state.go($state.current, null, { reload: true });
             initializeData();
         }
@@ -614,6 +622,7 @@
 
             // everything in here will run after all data loads have finished
             $q.all([promise1, promise2, promise3]).then(function () {
+                initializeEmptyEquityHolderBanaficiaries();
                 me.isInitialized.initialized = true;
                 deferredValue.resolve();
             });
@@ -634,30 +643,30 @@
         }
 
         me.updateDropdownsBasedOnSelection = function () {
-		    var currentCountry = me.equityHolder.residentialAddress.country;
-		    var currentState = me.equityHolder.residentialAddress.state;
-		    var possibleStates =[];
-		    var possibleDistricts =[];
-		    if (currentCountry) {
-		        me.options.addressStates.forEach(function (state) {
-		            if (state.parentLookupValue && state.parentLookupValue.description === currentCountry) {
-		                possibleStates.push(state);
-		            }
-		        });
-		    }
-
-		    if (currentState) {
-		        me.options.addressDistricts.forEach(function (district) {
-		            if (district.parentLookupValue && district.parentLookupValue.description === currentState) {
-		                possibleDistricts.push(district);
-		            }
-		        });
-		    }
-		    if (currentCountry) {
-		        me.contactOptions.addressStates = possibleStates;
+            var currentCountry = me.equityHolder.residentialAddress.country;
+            var currentState = me.equityHolder.residentialAddress.state;
+            var possibleStates = [];
+            var possibleDistricts = [];
+            if (currentCountry) {
+                me.options.addressStates.forEach(function (state) {
+                    if (state.parentLookupValue && state.parentLookupValue.description === currentCountry) {
+                        possibleStates.push(state);
+                    }
+                });
             }
-		    me.contactOptions.addressDistricts = possibleDistricts;
-		}
+
+            if (currentState) {
+                me.options.addressDistricts.forEach(function (district) {
+                    if (district.parentLookupValue && district.parentLookupValue.description === currentState) {
+                        possibleDistricts.push(district);
+                    }
+                });
+            }
+            if (currentCountry) {
+                me.contactOptions.addressStates = possibleStates;
+            }
+            me.contactOptions.addressDistricts = possibleDistricts;
+        }
 
         me.updateWorkAddressDropdowns = function () {
 
@@ -686,7 +695,7 @@
             }
 
             me.contactOptions.workAddressDistricts = possibleDistricts;
-	    }
+        }
 
 
         function resetAsOfDates() {
@@ -724,25 +733,26 @@
 
         function clearOptions() {
             me.options = {
-                citizenship : [],
-                expatriateTaxStatuses : [],
-                compensationSources : [],
-                exerciseTaxTreatments : [],
-                homeCountries : [],
-                hostCountries : [],
-                titles : [],
-                terminationTypes : [],
-                departments : [],
-                branches : [],
-                sections : [],
-                subsidiaries : [],
-                taxEntities : [],
+                citizenship: [],
+                expatriateTaxStatuses: [],
+                compensationSources: [],
+                exerciseTaxTreatments: [],
+                homeCountries: [],
+                hostCountries: [],
+                titles: [],
+                terminationTypes: [],
+                departments: [],
+                beneficiaries: [],
+                branches: [],
+                sections: [],
+                subsidiaries: [],
+                taxEntities: [],
                 experienceGroups: [],
-                securityHolderCategories : [],
-                relationships : [],
-                statuses : [],
-                addressStates : [],
-                addressDistricts : [],
+                securityHolderCategories: [],
+                relationships: [],
+                statuses: [],
+                addressStates: [],
+                addressDistricts: [],
                 addressCountries: [],
                 workAddressStates: [],
                 workAddressDistricts: [],
@@ -771,7 +781,7 @@
                 comments: '',
                 userId: '',
                 companyId: '',
-                hasLongShareLot:false,
+                hasLongShareLot: false,
                 accActivationSetting: 'requireOneShare',
                 taxWithholdings: [],
                 compensationHistory: [],
@@ -817,7 +827,7 @@
                     hostCountry: '',
                     is10b51: false
                 },
-                equityHolderCompanyInfo : {
+                equityHolderCompanyInfo: {
                     relationship: 'Employee',
                     status: 'Active',
                     title: '',
@@ -837,7 +847,7 @@
                     isOver10PercentOwner: false,
                     isDirector: false,
                     suspendAwardVestUponTerm: false,
-                    ownershipPercent : 0
+                    ownershipPercent: 0
                 },
                 participantAdvisor: {
                     accountActive: false,
@@ -850,14 +860,23 @@
                     onlineTradingAgreementOnFile: false,
                     sloaOnFile: false,
                     w8OnFile: false,
-                    w9OnFile: false,                    
+                    w9OnFile: false,
                     dateOpened: null,
                     dateClosed: null,
                     wireRoutingNumber: '',
                     defaultFixBroker: '',
-                    accActivationSetting:'requireOneShare'
+                    accActivationSetting: 'requireOneShare'
                 }
             };
+        }
+
+        function initializeEmptyEquityHolderBanaficiaries() {
+            me.equityHolder.beneficiaries = me.options.beneficiaries.map(x => {
+                return {
+                    lookupId: x.id,
+                    lookupValue: x.value,
+                } as EquityHolderBeneficiary;
+            });
         }
     };
 })();

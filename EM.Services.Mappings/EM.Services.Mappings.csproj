@@ -223,6 +223,7 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />
+    <Compile Include="FromDTO\Equityholders\FromEquityHolderBeneficiaryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromParticipantAdvisorDTOProfile.cs" />
