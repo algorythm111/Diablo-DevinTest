@@ -407,7 +407,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiary.html" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />

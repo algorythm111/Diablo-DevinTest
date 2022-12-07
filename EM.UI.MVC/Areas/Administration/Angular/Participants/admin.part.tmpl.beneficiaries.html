@@ -3,13 +3,21 @@
     <div class="card-body" ng-form="beneficiariesForm">
         <section ng-repeat="item in ctrl.participantSvc.equityHolder.beneficiaries">
             <div class="row">
-                <div class="col-sm-12">
+                <div class="col-sm-6">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox"
                                id="isActive-{{$index}}"
                                ng-model="item.isActive">
                         <label class="control-label" for="isActive-{{$index}}">{{item.lookupValue}}</label>
                     </div>
+                </div>
+                <div class="col-sm-6 text-right">
+                    <button ng-if="item.companyContactId"
+                            class="btn btn-destructive btn-sm pull-right"
+                            style="float:right"
+                            ng-click="ctrl.deleteContact(item)">
+                        DELETE
+                    </button>
                 </div>
             </div>
             <fieldset ng-disabled="!item.isActive">
@@ -22,55 +30,62 @@
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
                                    ng-model="item.firstName"
+                                   maxlength="50"
                                    ng-required="item.isActive" />
                         </div>
                     </div>
-                    <div class="col-sm-4">
-                        <div class="form form-group" for="middleName-{{$index}}">
-                            <label class="control-label">MIDDLE NAME</label>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label" for="middleInitial-{{$index}}">MIDDLE INITIAL</label>
                             <input type="text"
-                                   id="middleName-{{$index}}"
+                                   id="middleInitial-{{$index}}"
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
-                                   ng-model="item.middleName" />
+                                   maxlength="1"
+                                   ng-model="item.middleInitial" />
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-6">
                         <div class="form form-group">
                             <label class="control-label" for="lastName-{{$index}}">LAST NAME</label>
                             <input type="text"
                                    id="lastName-{{$index}}"
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
+                                   maxlength="50"
                                    ng-model="item.lastName"
                                    ng-required="item.isActive" />
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-4">
+                    <div class="col-sm-6">
                         <div class="form form-group">
                             <label class="control-label" for="emailAddress-{{$index}}">EMAIL ADDRESS</label>
                             <input type="email"
                                    id="emailAddress-{{$index}}"
                                    class="form-control input-sm"
+                                   maxlength="120"
                                    element-modifier="inputValModifier"
+                                   ng-required="item.isActive && !item.cellPhone"
                                    ng-model="item.emailAddress" />
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <div class="form form-group">
                             <label class="control-label" for="cellPhone-{{$index}}">CELL PHONE</label>
                             <input type="tel"
                                    id="cellPhone-{{$index}}"
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
+                                   maxlength="15"
                                    ng-model="item.cellPhone"
+                                   ng-required="item.isActive && !item.emailAddress"
                                    ng-disabled="!item.isActive"
                                    tel-input />
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <div class="form form-group">
                             <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
                             <date-picker-input input-id="dateOfBirth-{{$index}}"

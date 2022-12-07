@@ -36,10 +36,10 @@
             }
         });
 
-        $stateProvider.state('Beneficiary', {
-            url: '/Beneficiary',
-            templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.beneficiary.html',
-            controller: 'adminParticipantBeneficiaryController as ctrl',
+        $stateProvider.state('Beneficiaries', {
+            url: '/Beneficiaries',
+            templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.beneficiaries.html',
+            controller: 'adminParticipantBeneficiariesController as ctrl',
             onEnter: () => {
                 currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
             }

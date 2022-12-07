@@ -433,6 +433,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTaxDistributionEntryDTOProfile());
                 config.AddProfile(new ToEquityHolderGroupDTOProfile());
                 config.AddProfile(new ToEquityHolderGroupMemberDTOProfile());
+                config.AddProfile(new ToEquityHolderBeneficiaryDTOProfile());
 
                 // securities
                 config.AddProfile(new ToStockSplitDTOProfile());

@@ -26,6 +26,5 @@ namespace EM.Entities.Companies
 
         public virtual BS__EMS_CONTACT_INFO BS__EMS_CONTACT_INFO { get; set; }
 
-        public virtual ICollection<EQUITYHODLER_COMPANY_CONTACT> EQUITYHODLER_COMPANY_CONTACTS { get; set; }
     }
 }

@@ -1,5 +1,5 @@
 ﻿namespace admin.participants {
-    class ParticipantBeneficiaryController implements ng.IController {
+    class ParticipantBeneficiariesController implements ng.IController {
 
         static readonly $inject = [
             "$scope",
@@ -16,7 +16,7 @@
             private readonly validationService: ValidationService,
             private readonly uiAlertsService: uic.UiAlertsService,
         ) {
-            this.participantSvc.validationContext.activeForm = 'Beneficiary';
+            this.participantSvc.validationContext.activeForm = 'Beneficiaries';
 
             // validation
             this.$scope.$watch('beneficiariesForm.$valid', (value) => {
@@ -34,8 +34,29 @@
                 this.validationService.setFormDirty($scope.beneficiariesForm);
             });
         }
+
+        public deleteContact(item: EquityHolderBeneficiary) {
+            this.$confirm({ text: "This cannot be reversed. Continue?" }, { size: "sm" }).then(() => {
+                this.participantSvc.isInitialized.initialized = false;
+                this.participantSvc.deleteContact(item.companyContactId)
+                    .then((result: ISaveResult) => {
+                        if (!result.successful) throw result;
+                        const index = this.participantSvc.equityHolder.beneficiaries
+                            .findIndex((b: EquityHolderBeneficiary) => b.companyContactId == item.companyContactId
+                                && b.lookupId == item.lookupId);
+                        if (index > -1) {
+                            this.participantSvc.equityHolder.beneficiaries.splice(index, 1);
+                            this.participantSvc.initializeEquityHolderBeneficiaries();
+                        }
+                    })
+                    .catch(e => this.uiAlertsService.danger('Error deleting contact.'))
+                    .finally(() => {
+                        this.participantSvc.isInitialized.initialized = true;
+                    });
+            });
+        }
     }
 
     angular.module("admin.participants")
-        .controller("adminParticipantBeneficiaryController", ParticipantBeneficiaryController);
+        .controller("adminParticipantBeneficiariesController", ParticipantBeneficiariesController);
 }

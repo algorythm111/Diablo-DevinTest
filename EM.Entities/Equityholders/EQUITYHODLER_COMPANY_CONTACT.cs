@@ -1,4 +1,5 @@
 ﻿using EM.Entities.Companies;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Lookups;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -25,7 +26,7 @@ namespace EM.Entities.Equityholders
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         [ForeignKey("COMPANYCONTACTID")]
-        public virtual EMS_COMPANY_CONTACT EMS_COMPANY_CONTACT { get; set; }
+        public virtual COMPANY_CONTACT COMPANY_CONTACT { get; set; }
 
         [ForeignKey("LOOKUPID")]
         public virtual BS__LOOKUP_VALUE LOOKUP_VALUE { get; set; }

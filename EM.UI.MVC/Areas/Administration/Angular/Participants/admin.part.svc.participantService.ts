@@ -115,6 +115,11 @@
             return deletePromise;
         }
 
+        me.deleteContact = function (id: number) {
+            var deletePromise = me.participantGateway.deleteContact(id);
+            return deletePromise;
+        }
+
         me.getCompensationHistory = function (equityHolderId) {
             var getCompensationHistoryPromise = me.participantGateway.getCompensationHistory(equityHolderId);
             return getCompensationHistoryPromise;
@@ -568,11 +573,7 @@
                     me.equityHolder.participantAdvisor = tempParticipantAdvisor;
                     me.updateDropdownsBasedOnSelection();
                     me.updateWorkAddressDropdowns();
-
-                    // If there is no benericiaries, then fall back to defaults
-                    if (!me.equityHolder.beneficiaries?.length) {
-                        initializeEmptyEquityHolderBanaficiaries();
-                    }
+                    me.initializeEquityHolderBeneficiaries();
                     me.isInitialized.initialized = true;
                     deferredValue.resolve();
                 });
@@ -622,7 +623,7 @@
 
             // everything in here will run after all data loads have finished
             $q.all([promise1, promise2, promise3]).then(function () {
-                initializeEmptyEquityHolderBanaficiaries();
+                me.initializeEquityHolderBeneficiaries();
                 me.isInitialized.initialized = true;
                 deferredValue.resolve();
             });
@@ -697,6 +698,12 @@
             me.contactOptions.workAddressDistricts = possibleDistricts;
         }
 
+        me.initializeEquityHolderBeneficiaries = function() {
+            me.equityHolder.beneficiaries = me.options.beneficiaries.map(lookup => {
+                const beneficiary = me.equityHolder.beneficiaries?.find(x => x.lookupId === Number(lookup.id));
+                return beneficiary || { lookupId: lookup.id, lookupValue: lookup.value };
+            });
+        }
 
         function resetAsOfDates() {
             me.equityHolder.equityHolderInfo.compensationSourceAsOf = null;
@@ -869,14 +876,5 @@
                 }
             };
         }
-
-        function initializeEmptyEquityHolderBanaficiaries() {
-            me.equityHolder.beneficiaries = me.options.beneficiaries.map(x => {
-                return {
-                    lookupId: x.id,
-                    lookupValue: x.value,
-                } as EquityHolderBeneficiary;
-            });
-        }
-    };
+    }
 })();

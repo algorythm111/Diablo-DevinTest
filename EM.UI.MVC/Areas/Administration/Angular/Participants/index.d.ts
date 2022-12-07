@@ -1,6 +1,6 @@
 ﻿interface EquityHolderBeneficiary {
     firstName: string;
-    middleName: string;
+    middleInitial: string;
     lastName: string;
     DateOfBirth: Date;
     lookupId: number;

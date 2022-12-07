@@ -7,7 +7,18 @@ namespace EM.BusinessLogic.Equityholders.Validation
     {
         public EquityHolderBeneficiaryValidator()
         {
-            When(x => x.IsActive, () =>
+            RuleFor(x => x.FirstName).MaximumLength(50);
+            RuleFor(x => x.LastName).MaximumLength(50);
+            RuleFor(x => x.MiddleInitial).MaximumLength(1);
+            RuleFor(x => x.EmailAddress).MaximumLength(120); // DB: 254, eSign: 120
+            RuleFor(x => x.CellPhone).MaximumLength(15);
+
+            RuleFor(x => x.CellPhone)
+                .Must(x => new PhoneNumberUtilProxy().IsValidNumber(x))
+                .Unless(x => string.IsNullOrEmpty(x.CellPhone))
+                .WithMessage("Please provide valid US or international phone number.");
+
+            When(x => x.IsActive || x.CompanyContactId.HasValue, () =>
             {
                 RuleFor(x => x.LookupId).NotEmpty();
                 RuleFor(x => x.FirstName).NotEmpty();
@@ -15,11 +26,6 @@ namespace EM.BusinessLogic.Equityholders.Validation
                 RuleFor(x => x.EmailAddress).NotEmpty().When(x => string.IsNullOrEmpty(x.CellPhone));
                 RuleFor(x => x.CellPhone).NotEmpty().When(x => string.IsNullOrEmpty(x.EmailAddress));
             });
-
-            RuleFor(x => x.CellPhone)
-                .Must(x => new PhoneNumberUtilProxy().IsValidNumber(x))
-                .Unless(x => string.IsNullOrEmpty(x.CellPhone))
-                .WithMessage("Please provide valid US or international phone number.");
         }
     }
 }

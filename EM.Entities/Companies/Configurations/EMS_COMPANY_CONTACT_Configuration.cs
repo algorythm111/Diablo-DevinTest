@@ -17,11 +17,6 @@ namespace EM.Entities.Companies.Configurations
 
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
-
-            //HasMany(e => e.EQUITYHODLER_COMPANY_CONTACTS)
-            //    .WithRequired(m => m.EMS_COMPANY_CONTACT)
-            //    .HasForeignKey(m => m.COMPANYCONTACTID)
-            //    .WillCascadeOnDelete();
         }
     }
 }
