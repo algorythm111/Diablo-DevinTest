@@ -29,7 +29,10 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
                 .Include("~/Content/node_modules/angular-resource/angular-resource.js")
-                .Include("~/Content/bower_components/jquery-ui/jquery-ui.js")
+
+                //.Include("~/Content/bower_components/jquery-ui/jquery-ui.js")
+                .Include("~/Content/node_modules/jquery-ui/dist/jquery-ui.js")
+
                 .Include("~/Content/node_modules/jquery-ui-sortable-animation/jquery.ui.sortable-animation.js")
                 .Include("~/Content/node_modules/moment/moment.js") // Moment.js is a legacy project, now in maintenance mode. In most cases, you should choose a different library.
                 .Include("~/Content/node_modules/angular-cookies/angular-cookies.js")
@@ -37,9 +40,16 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-sanitize/angular-sanitize.js")
                 .Include("~/Content/node_modules/ngStorage/ngStorage.js")
                 .Include("~/Content/node_modules/angular-animate/angular-animate.js")
-                .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
-                .Include("~/Content/bower_components/angular-bootstrap/ui-bootstrap-tpls.js")
+
+                //.Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
+                .Include("~/Content/node_modules/angular-ui-router/release/angular-ui-router.js")
+
+                //.Include("~/Content/bower_components/angular-bootstrap/ui-bootstrap-tpls.js")
+                .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
+
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
+
+                /*
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.core.js")
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.js")
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.core.js")
@@ -62,7 +72,12 @@ namespace EM.UI.MVC
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.tree-base.js")
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.tree-view.js")
                 .Include("~/Content/bower_components/angular-ui-grid/ui-grid.validate.js")
-                .Include("~/Content/bower_components/angular-auto-validate/dist/jcs-auto-validate.js")
+                */
+                .Include("~/Content/node_modules/angular-ui-grid/ui-grid.js")
+
+                //.Include("~/Content/bower_components/angular-auto-validate/dist/jcs-auto-validate.js")
+                .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
+
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-nvd3/dist/angular-nvd3.js")
@@ -73,7 +88,10 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.js")
                 .Include("~/Content/node_modules/angular-messages/angular-messages.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
-                .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.js")
+                
+                //.Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.js")
+                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
+
                 .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
                 .Include("~/Content/node_modules/underscore/underscore-min.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
