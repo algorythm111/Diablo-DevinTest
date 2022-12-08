@@ -225,6 +225,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.types.js
 
 # Scripts files converted to TypeScript
+/EM.UI.MVC/Scripts/Angular/modules/diablo.module.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
 
@@ -341,12 +342,17 @@ serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
 
+# Settings - company
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.route.js
+
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
 
+# Settings - Plans
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js

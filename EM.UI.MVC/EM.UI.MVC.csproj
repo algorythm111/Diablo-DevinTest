@@ -400,6 +400,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Scripts\Angular\modules\diablo.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
@@ -2089,7 +2090,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.ts" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.route.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.svc.companyGateway.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.configpptportal.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.brokerlist.html" />
@@ -2121,7 +2122,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
