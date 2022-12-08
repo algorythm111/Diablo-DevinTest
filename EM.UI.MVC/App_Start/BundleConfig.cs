@@ -131,7 +131,7 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/currentContext.js")
                 .Include("~/Scripts/csh.js")
                 .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
-                );
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")
                 .Include("~/Scripts/contivio.js")

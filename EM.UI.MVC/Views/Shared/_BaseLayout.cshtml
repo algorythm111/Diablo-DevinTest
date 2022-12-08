@@ -37,7 +37,7 @@
 
     @RenderSection("AddHeadScripts", required: false)
 </head>
-<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower())) @(colorScheme.ToLower())" ng-app="diablo">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower())) @(colorScheme.ToLower())">
     @RenderBody()
     @RenderSection("AddScripts", required: false)
 </body>

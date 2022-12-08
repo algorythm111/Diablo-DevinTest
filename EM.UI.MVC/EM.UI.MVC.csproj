@@ -400,7 +400,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <TypeScriptCompile Include="Scripts\Angular\modules\diablo.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
@@ -3095,7 +3094,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
     <Content Include="Scripts\Angular\modules\account\account.svc.profileGateway.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
-    <Content Include="Scripts\Angular\modules\header\nav.module.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
