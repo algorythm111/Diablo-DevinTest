@@ -1,12 +1,18 @@
 ﻿(function () {
-    angular.module("admin.transactions").config(routeConfig);
+
+    //appModule.config(['$locationProvider', function($locationProvider) {
+    //    $locationProvider.hashPrefix('');
+    //}]);
+    angular.module("admin.transactions")
+        .config(['$locationProvider', ($locationProvider: ng.ILocationProvider) => { $locationProvider.hashPrefix("")}])
+        .config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
-    function routeConfig($stateProvider, $urlRouterProvider) {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         //set default state
-        $urlRouterProvider.when("", "Transactions");
+        $urlRouterProvider.when("!/", "Transactions");
         $urlRouterProvider.when("/Transactions/Dividends", "/Transactions/Dividends/Summary");
 
         $stateProvider.state("Transactions", {
@@ -18,7 +24,7 @@
                     controller: "adminTransactionsHeaderCtrl as headerCtrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST");
             }
         });
@@ -31,7 +37,7 @@
                     controller: "adminTransactionsListController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST");
             }
         });
@@ -44,7 +50,7 @@
                     controller: "adminTransactionsSecurityTransactionsListController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS");
             }
         });
@@ -57,7 +63,7 @@
                     controller: "adminTransactionsNewTransactionsController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.NEWEQUITYTRANSACTION");
             }
         });
@@ -73,9 +79,7 @@
                 }
             },
             resolve: {
-                params: ["$stateParams", function($stateParams) {
-                    return $stateParams;
-                }]
+                params: ["$stateParams", ($stateParams: ng.ui.IStateParamsService) => $stateParams]
             }
         });
 
@@ -87,7 +91,7 @@
                     controller: "adminTransactionsDetailsController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.EXERCISEDETAILS");
                 window.scrollTo(0, 0);
             }
@@ -100,7 +104,7 @@
                     controller: "adminTransactionsOrderController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.ORDERDETAILS");
                 window.scrollTo(0, 0);
             }
@@ -113,7 +117,7 @@
                     controller: "adminTransactionsDocumentsController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.DOCUMENTS");
             }
         });
@@ -125,7 +129,7 @@
                     controller: "adminTransactionsRSEventDetailsController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
             }
         });
@@ -226,7 +230,7 @@
         });
         $stateProvider.state("Transactions.SecurityTransactions.NewTransaction.CompleteDetails",
         {
-            parent: "Transactions.SecurityTransactions.NewTransaction",
+            //parent: "Transactions.SecurityTransactions.NewTransaction",
             url: "/CompleteDetails",
             onEnter: function() {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.NEWTRANSACTION.DETAIL");
@@ -234,7 +238,7 @@
         });
         $stateProvider.state("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner",
         {
-            parent: "Transactions.SecurityTransactions.NewTransaction",
+            //parent: "Transactions.SecurityTransactions.NewTransaction",
             url: "/SelectSecurityOwner",
             onEnter: function() {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.NEWTRANSACTION.OWNER");
@@ -308,7 +312,7 @@
         $stateProvider.state("Transactions.Dividends.Detail",
         {
             url: "/Detail",
-            parent: "Transactions.Dividends",
+            //parent: "Transactions.Dividends",
             views: {
                 "main@Transactions.Dividends": {
                     templateUrl:
@@ -330,7 +334,7 @@
                     controller: "adminTransactionsCreateDividend as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEU.NEW");
             }
         });
@@ -344,7 +348,7 @@
                     controller: "adminTransactionsDividendDetailsController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDDEUDETAILS");
             }
         });
@@ -378,7 +382,7 @@
                     controller: "adminTransactionsWarrantListController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTLIST");
             }
         });
@@ -393,7 +397,7 @@
                     controller: "adminTransactionsWarrantDetailController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTDETAILS");
             }
         });
@@ -413,9 +417,9 @@
 
         $stateProvider.state("Transactions.Warrants.NewWarrant.Details",
         {
-            parent: "Transactions.Warrants.NewWarrant",
+            //parent: "Transactions.Warrants.NewWarrant",
             url: "/CompleteDetails",
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTS.NEW.DETAILS");
             }
         });
@@ -423,7 +427,7 @@
         {
             parent: "Transactions.Warrants.NewWarrant",
             url: "/SelectSecurityOwner",
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTS.NEW.OWNER");
             }
         });
@@ -439,7 +443,7 @@
                     controller: "adminTransactionsBankingCycleMainController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.BANKINGCYCLEEVENTS");
             }
         });
@@ -455,7 +459,7 @@
                     controller: "adminTransactionspnqVestEventMainController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.PNQVESTINGEVENTS");
             }
             });
@@ -471,7 +475,7 @@
                         controller: "adminTransactionsCapControlsMainController as ctrl"
                     }
                 },
-                onEnter: function () {
+                onEnter: () => {
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.CAPCONTROLS");
                 }
             });
@@ -486,7 +490,7 @@
                         controller: "adminTransactionsSeedCapitalListController as seed"
                     }
                 },
-                onEnter: function () {
+                onEnter: () => {
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL");
                 }
             });
@@ -494,7 +498,7 @@
         $stateProvider.state("Transactions.SeedCapital.Details",
             {
                 url: "/:id/Details",
-                parent: "Transactions.SeedCapital",
+                //parent: "Transactions.SeedCapital",
                 views: {
                     "main@Transactions": {
                         templateUrl:
@@ -516,7 +520,7 @@
                     controller: "adminTransactionsLongSharesController as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARES");
             }
         });

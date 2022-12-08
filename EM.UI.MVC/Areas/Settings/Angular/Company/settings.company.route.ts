@@ -1,79 +1,104 @@
-﻿(function () {
-    'use strict';
+﻿module Settings {
+    export module Company {
 
-    angular
-        .module('settings.company')
-        .config(routeConfig);
+        interface INamedRoute {
+            config: ng.ui.IState;
+            name: string;
+        }
 
-    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    function routeConfig($stateProvider, $urlRouterProvider) {
-
-        // default route
-        $urlRouterProvider.when('', 'General');
-
-        $stateProvider
-            .state('General',
-                {
-                    url: '/General',
-                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.general.html',
-                    controller: 'settingsCompanyGeneral as ctrl',
-                    onEnter: function () {
-                        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
-                        if (window.location.pathname.indexOf("CompanyContactDetails") > 0) {
-                            currentContext.set('SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL');
-                        }
-                        else if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf("SETTINGS.COMPANY.GENERAL") >= 0) {
-                            currentContext.set('SETTINGS.COMPANY.GENERAL');
-                        } /// we have to do this for ESPP roles.                        
+        const createRouteDefinitions = (): INamedRoute[] => {
+                return [
+                    {
+                        config: {
+                            controller: "settingsCompanyGeneral as ctrl",
+                            onEnter: () => {
+                                var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                                if (window.location.pathname.indexOf("CompanyContactDetails") > 0) {
+                                    currentContext.set("SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL");
+                                } else if (localStorageProfile &&
+                                    localStorageProfile.accessibleMenus.indexOf("SETTINGS.COMPANY.GENERAL") >= 0) {
+                                    currentContext.set("SETTINGS.COMPANY.GENERAL");
+                                }
+                            },
+                            templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.general.html",
+                            url: "/General"
+                        },
+                        name: "General"
+                    },
+                    {
+                        config: {
+                            url: "/BrokerList",
+                            templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.brokerlist.html",
+                            controller: "settingsCompanyBrokerListController as ctrl",
+                            onEnter: () => {
+                                currentContext.set("SETTINGS.COMPANY.BROKER");
+                            },
+                        },
+                        name: "BrokerList"
+                    },
+                    {
+                        config: {
+                                                url: "/ConfigureParticipantPortal",
+                    templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.configpptportal.html",
+                    controller: "settingsCompanyConfigPPTPortalController as ctrl",
+                    onEnter: () => {
+                        currentContext.set("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL");
                     }
-                })
-            .state('BrokerList',
-                {
-                    url: '/BrokerList',
-                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.brokerlist.html',
-                    controller: 'settingsCompanyBrokerListController as ctrl',
-                    onEnter: function () {
-                        currentContext.set('SETTINGS.COMPANY.BROKER');
+                        },
+                        name: "ConfigureParticipantPortal"
+                    },
+                    {
+                        config: {
+                                                url: "/Contacts",
+                    templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contacts.html",
+                    onEnter: () => {
+                        currentContext.set("SETTINGS.COMPANY.CONTACTS");
                     }
-                })
-            .state('ConfigureParticipantPortal',
-                {
-                    url: '/ConfigureParticipantPortal',
-                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.configpptportal.html',
-                    controller: 'settingsCompanyConfigPPTPortalController as ctrl',
-                    onEnter: function () {
-                        currentContext.set('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL');
-                    }
-                })
-            .state('Contacts',
-                {
-                    url: '/Contacts',
-                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contacts.html',
-                    onEnter: function () {
-                        currentContext.set('SETTINGS.COMPANY.CONTACTS');
-                    }
-                })
-            .state('Contacts.ContactList',
-                {
-                    url: '/ContactList',
+                        },
+                        name: "Contacts"
+                    },
+                    {
+                        config: {
+                            //                    url: "/ContactList",
                     views: {
                         "comapanyContactsView@Contacts": {
-                            templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html',
-                            controller: 'settings.company.contactListController as ctrl'
+                            templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html",
+                            controller: "settings.company.contactListController as ctrl"
                         }
                     },
-                    onEnter: function () {
-                        currentContext.set('SETTINGS.COMPANY.CONTACTS.CONTACTLIST');
+                    onEnter: () => {
+                        currentContext.set("SETTINGS.COMPANY.CONTACTS.CONTACTLIST");
                     }
-                })
-            .state('ESPPGeneral', {
-                url: '/ESPPGeneral',
-                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.esppGeneral.html',
-                controller: 'settingsCompanyGeneralesppGeneral as ctrl',
-                onEnter: function () {
-                    currentContext.set('SETTINGS.COMPANY.ESPPGENERAL');
-                }
-            });
-    }
+                        },
+                        name: "Contacts.ContactList"
+                    },
+                    {
+                        config: {
+                            url: "/ESPPGeneral",
+                    templateUrl: "/EM/Areas/Settings/Angular/Company/settings.company.tmpl.esppGeneral.html",
+                    controller: "settingsCompanyGeneralesppGeneral as ctrl",
+                    onEnter: () => {
+                        currentContext.set("SETTINGS.COMPANY.ESPPGENERAL");
+                    }
+                        },
+                        name: "ESPPGeneral"
+                    }
+                ];
+            };
 
+        export const routeConfig = ($stateProvider: ng.ui.IStateProvider, 
+            $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+            createRouteDefinitions().forEach((route: INamedRoute) => {
+                $stateProvider.state(route.name, route.config);
+            });
+
+            $urlRouterProvider.when("", "General");
+        };
+
+        routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    }
+}
+
+(() => {
+    Settings.settingsModule.config(Settings.Company.routeConfig);
 })();
