@@ -473,10 +473,7 @@
                         this.uiAlertsService.createErrorAlert("Total size of all document templates may not exceed 20 megabytes (MB)");
                     }
                     if (invalidFileAlert) {
-                        this.uiAlertsService.addNewAlert({
-                            type: "warning",
-                            message: "Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files."
-                        });
+                        this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
                     }
                     $scope.$apply();
                 });
@@ -776,12 +773,10 @@
                 this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting select document.." });
+                        this.uiAlertsService.info("Deleting select document..");
                         this.docMgmtSvc.deleteDocument(file.id)
                             .then(result => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
+                                this.uiAlertsService.success("Document deleted successfully");
                                 this.vm.package.documents.splice(index, 1);
                                 this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("documents"), file.id);
                             }).catch(err => {
@@ -992,16 +987,10 @@
                             }
 
                             if (alreadyHasDistGroup) {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "warning",
-                                    message: "Only one distribution group can be in the signature workflow."
-                                });
+                                this.uiAlertsService.addWarning("Only one distribution group can be in the signature workflow.");
                                 return;
                             } else if (alreadyHasDynamic) {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "warning",
-                                    message: "Contact Distribution Group may not be used on a Linked package"
-                                });
+                                this.uiAlertsService.addWarning("Contact Distribution Group may not be used on a Linked package");
                                 return;
                             }
 
@@ -1582,16 +1571,13 @@
                     var confirmResult = this.$confirm({ text: 'Remove all links?' }, { size: 'sm' }).then(() => {
                         changeAccepted = true;
                         var deleteAll = true;
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting all attachments" });
+                        this.uiAlertsService.info("Deleting all attachments");
                         this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
                             .then(result => {
-                                this.uiAlertsService.clearAlerts();
                                 this.clearLinks();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: "Attachments removed successfully" });
+                                this.uiAlertsService.success("Attachments removed successfully");
                             }).catch(err => {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "danger", message: "Error removing attachments" });
+                                this.uiAlertsService.danger("Error removing attachments");
                             });
                     })
                 }
@@ -1656,18 +1642,18 @@
             private updateRecipientsIndex() {
                 let indexValue = 1;
                 let maxSignOrder = 0;
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy && x.dynamicType !== recipients.RecipientDynamicType.LinkedNone)
+                this.vm.package.recipients.filter(x => x.role !== recipients.SignerRole.CarbonCopy && x.dynamicType !== recipients.RecipientDynamicType.LinkedNone)
                     .sort((a, b) => { return a.signOrder - b.signOrder; })
                     .forEach(r => {
                         r.recipientIndex = indexValue++;
                         maxSignOrder = r.signOrder;
                     });
-                this.vm.package.recipients.filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedNone)
+                this.vm.package.recipients.filter(x => x.role === recipients.SignerRole.CarbonCopy)
                     .forEach(r => {
                         r.recipientIndex = indexValue++;
                         r.signOrder = ++maxSignOrder;
                     });
-                this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy)
+                this.vm.package.recipients.filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedNone)
                     .forEach(r => {
                         r.recipientIndex = indexValue++;
                         r.signOrder = ++maxSignOrder;
