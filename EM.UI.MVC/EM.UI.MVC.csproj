@@ -3196,7 +3196,7 @@
     <Content Include="Scripts\Angular\modules\account\account.module.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\forminput.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\uic.module.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uic.module.ts" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.module.js" />
