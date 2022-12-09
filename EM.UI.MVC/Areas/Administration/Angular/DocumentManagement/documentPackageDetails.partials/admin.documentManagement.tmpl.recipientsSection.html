@@ -18,7 +18,7 @@
         </div>
         <div class="col-sm-2">
             <div class="pull-right card-body-element-pad">
-                <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners || ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'ExerciseAgreement')">ADD SIGNERS</button>
+                <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="ctrl.isAddSignerButtonDisabled">ADD SIGNERS</button>
             </div>
         </div>
     </div>
