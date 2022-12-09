@@ -15,5 +15,11 @@
             controller: "devopsSSOTesterToolCtrl as ctrl"
 
         });
+
+        $stateProvider.state("notificationSandbox", {
+            url: "/notificationSandbox",
+            templateUrl: "/EM/Areas/DeveloperOperations/Angular/Tools/devops.tools.email.list.html",
+            controller: "NotificationSandboxController as ctrl"
+        });
     }
 })();

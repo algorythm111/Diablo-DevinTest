@@ -40,7 +40,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                     false,
                     new List<string>()
                     {
-                        "At least one document must be attached",
+                        "At least one document must be attached.",
                         "Must link to one recipient",
                     }
                 );

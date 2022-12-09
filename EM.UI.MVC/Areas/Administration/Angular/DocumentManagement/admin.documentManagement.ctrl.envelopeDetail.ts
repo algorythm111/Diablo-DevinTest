@@ -16,7 +16,7 @@
             timeStamp: string | Date;
         }
 
-        class EnvelopeDetail implements ng.IController {
+        class EnvelopeDetailController implements ng.IController {
             vm: {
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
@@ -136,16 +136,6 @@
                             }
                         });
 
-                        var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
-                            if (k === nameof<IEnvelopeDetailEventVM>('timeStamp') &&
-                                new Date(v[k]).toDateString() !== undefined &&
-                                new Date(v[k]).toDateString() !== null) {
-                                return new Date(v[k]).toDateString();
-                            } else {
-                                return v[k];
-                            }
-                        }).join());
-                        this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
 
@@ -199,6 +189,7 @@
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("category").name,
                                 displayName: "DOCUMENT CATEGORY",
                                 type: "string",
+                                filter: { type: "select" },
                                 visible: true,
                                 width: 250
                             },
@@ -207,8 +198,8 @@
                                 displayName: "ACTIONS",
                                 width: 90,
                                 cellTemplate: "<div class='ui-grid-cell-contents actions-column'>" +
-                                    "<i class='fa fa-download fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
-                                    "<i class='fa fa-eye fa-lg fa-lw' ng-class='{\"fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
+                                    "<i class='ri-search-eye-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
+                                    "<i class='ri-file-download-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
                                     "</div>",
                                 filteringDisabled: true,
                                 visible: true,
@@ -252,7 +243,7 @@
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("timeStamp").name,
                                 displayName: "DATE",
                                 type: "date",
-                                cellFilter: "date:'MM/dd/yyyy hh:mm:ss'",
+                                cellFilter: "companyDateTime",
                                 filterCellFiltered: true,
                                 visible: true,
                                 width: 200
@@ -262,7 +253,8 @@
                                 displayName: "EVENT",
                                 type: "string",
                                 filter: { type: "select" },
-                                visible: true
+                                visible: true,
+                                width: 250
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
@@ -285,6 +277,7 @@
                             {
                                 field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("recipientIndex").name,
                                 displayName: "ORDER",
+                                width: 80,
                                 type: "number",
                                 sort: { direction: uiGridConstants.ASC },
                                 visible: true
@@ -325,7 +318,7 @@
                                 field: nameOfChain(this.vm).prop("envelopeRecipients").prop(0).prop("statusDate").name,
                                 displayName: "STATUS DATE",
                                 type: "date",
-                                cellFilter: "date:'MM/dd/yyyy'",
+                                cellFilter: "companyDate",
                                 filterCellFiltered: true,
                                 cellClass: 'grid-align-center',
                                 headerCellClass: 'grid-align-center',
@@ -340,18 +333,21 @@
                     .finally(() => { this.vm.loading = false; })
             }
 
-            public get linkTypeDetail() {
-                switch (this.vm.envelopeDetails?.linkType) {
-                    case admin.documentManagement.recipients.RecipientLinkType.StockOption:
-                    case admin.documentManagement.recipients.RecipientLinkType.RsAward:
-                        return this.vm.envelopeDetails?.awardType;
+            public get linkTypeLabel() {
+                if (!this.vm?.envelopeDetails) return 'LINKED TO';
+                switch (this.vm.envelopeDetails.linkType) {
+                    case void 0:
+                        return 'LINKED TO - NONE';
+                    case recipients.RecipientLinkType.StockOption:
+                    case recipients.RecipientLinkType.RsAward:
+                        return `LINKED TO - ${this.vm.envelopeDetails.awardType}`;
                     default:
-                        return this.vm.envelopeDetails?.linkTypeDetail.description;
+                        return `LINKED TO - ${this.vm.envelopeDetails.linkTypeDetail?.description}`;
                 }
             }
         }
 
         angular.module("admin.documentManagement")
-            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetail);
+            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetailController);
     })();
 }

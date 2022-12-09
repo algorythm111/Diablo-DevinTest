@@ -719,6 +719,8 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
     <Compile Include="Documents\Queries\PackageDtoQuery.cs" />
+    <Compile Include="DomainServices\ValidationResultExtensions.cs" />
+    <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
@@ -874,6 +876,7 @@
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
     <Compile Include="Notifications\EmailAttachment.cs" />
+    <Compile Include="Notifications\NotificationEmailSandbox.cs" />
     <Compile Include="Notifications\SendgridEvent.cs" />
     <Compile Include="Notifications\SendGridWebhookBodyReader.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />

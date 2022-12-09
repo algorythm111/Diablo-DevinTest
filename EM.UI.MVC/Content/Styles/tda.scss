@@ -173,25 +173,6 @@ $tda-navbar-color: $tda-white;
     @include btn-type($colors, $borders, $backgrounds);
 }
 
-.modal-body.col-chooser li:hover {
-    position: relative;
-    color: #333333;
-    display: block;
-    padding: 10px 15px;
-    margin-bottom: -1px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-}
-
-.modal-body.col-chooser li:active, .modal-body.col-chooser li:focus {
-    position: relative;
-    display: block;
-    padding: 10px 15px;
-    margin-bottom: -1px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    color: #333333;
-}
 
 @mixin input {
     border: 1px solid $tda-gray-100;
@@ -238,7 +219,6 @@ body.tda {
             color: $tda-link-color-hover;
         }
     }
-
     // .btn-primary {
     //     @include btn-primary;
     // }
@@ -283,9 +263,11 @@ body.tda {
         .fa-check {
             color: $tda-primary;
         }
+
         .fa-exclamation-triangle {
             color: #c7532f;
         }
+
         .fa-spinner {
             color: #007ac9;
         }
@@ -422,13 +404,28 @@ body.tda {
         color: #087900;
     }
 
+    .modal-body {
+        &.col-chooser {
+            li {
+                &:active, &:hover, &:focus {
+                    background-color: #fff;
+                    border: 1px solid #ddd;
+                    color: #333;
+                    display: block;
+                    margin-bottom: -1px;
+                    padding: 10px 15px;
+                    position: relative;
+                }
+            }
+        }
+    }
+
     .modal-header {
         background-color: #ffffff;
         color: #333333;
         border-radius: 3px 3px 0 0;
         padding: 15px;
         border-bottom: 1px solid #e5e5e5;
-
     }
 
     .modal-footer {
@@ -460,6 +457,7 @@ body.tda {
     .radio-primary input[type=radio]:hover + label::before {
         border-color: #666666;
     }
+
     .radio-primary input[type=radio] + label::after {
         background-color: $tda-primary;
     }
@@ -690,7 +688,6 @@ body.tda {
             }
         }
     }
-
     //endregion
     //region LoginForm
 
@@ -979,4 +976,9 @@ body.tda {
 
 .dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
     background-color: #f5f5f5;
+}
+
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus:last-of-type {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
 }

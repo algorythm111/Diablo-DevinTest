@@ -23,6 +23,7 @@
 
 button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     top: 35px;
+    margin-top: 12px;
 }
 
 [uib-typeahead-popup].dropdown-menu {

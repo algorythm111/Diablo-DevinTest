@@ -1442,7 +1442,7 @@
                         controllerAs: "modalCtrl",
                         controller: ["$uibModalInstance", ($uibModalInstance) => new ValidationResultController($uibModalInstance, vrs.data)],
                         templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.envelopeValidationResults.html',
-                        size: "xl",
+                        size: "xl-auto",
                         backdrop: "static",
                     })
                 })
