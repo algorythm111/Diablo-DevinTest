@@ -22,7 +22,7 @@
         this.$uibModal.open(
             {
                 templateUrl: '/em/Areas/DeveloperOperations/Angular/Tools/devops.tools.email.modal.html',
-                controller: 'ModalController',
+                controller: 'devopsToolsEmailModalController',
                 controllerAs: 'modalCtrl',
                 size: 'xl-auto',
                 resolve: {
