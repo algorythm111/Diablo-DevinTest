@@ -3759,25 +3759,28 @@ namespace EM.BusinessLogic.Services
                         recipients.Add(linkRecipient);
                     }
 
-                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);
-                    _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
-                    DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
-                    envelope.ExternalId = vendorEnvelopeResult.ExternalId;
-                    envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
-                    envelope.Status = EnvelopeStatus.Released;
+                    if (recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy))
+                    {
+                        var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);
+                        _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
+                        DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
+                        envelope.ExternalId = vendorEnvelopeResult.ExternalId;
+                        envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
+                        envelope.Status = EnvelopeStatus.Released;
 
-                    recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
-                        .ToList().ForEach(r =>
-                        {
-                            r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId;
-                            r.evenlopeRecipient.VendorUrl = r.venderRecipient.VendorUrl;
-                        });
-                    envelopeDocuments.Join(vendorEnvelopeResult.Documents, d => d.DocumentIndex, d => d.Index, (ed, vd) => (envelopeDocument: ed, venderDocument: vd))
-                        .ToList().ForEach(d => d.envelopeDocument.ExternalId = d.venderDocument.ExternalId);
+                        recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
+                            .ToList().ForEach(r =>
+                            {
+                                r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId;
+                                r.evenlopeRecipient.VendorUrl = r.venderRecipient.VendorUrl;
+                            });
+                        envelopeDocuments.Join(vendorEnvelopeResult.Documents, d => d.DocumentIndex, d => d.Index, (ed, vd) => (envelopeDocument: ed, venderDocument: vd))
+                            .ToList().ForEach(d => d.envelopeDocument.ExternalId = d.venderDocument.ExternalId);
 
-                    _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
-                    recipients.ForEach(r => _documentManagementRepository.UpdateEnvelopeRecipient(r.Id, r));
-                    envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d, companyId));
+                        _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
+                        recipients.ForEach(r => _documentManagementRepository.UpdateEnvelopeRecipient(r.Id, r));
+                        envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d, companyId));
+                    }
 
                     this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
                     {
