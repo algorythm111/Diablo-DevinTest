@@ -22,7 +22,7 @@
         <treasure-overlay-spinner active="loading">
             <div class="form form-group">
                 <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
-                        srcdoc="{{model.emailBody | trustHtml}}"
+                        srcdoc="{{model.emailBody | sanitizeHtml | trustHtml}}"
                         iframe-autoheight></iframe>
             </div>
         </treasure-overlay-spinner>
