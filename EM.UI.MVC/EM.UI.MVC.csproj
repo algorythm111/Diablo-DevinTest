@@ -404,6 +404,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\app.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
@@ -504,6 +505,7 @@
     <Content Include="Content\Styles\_ui-grid-variables.min.css">
       <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\data-table.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
