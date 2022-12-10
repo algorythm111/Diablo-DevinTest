@@ -1,10 +1,13 @@
-﻿/* Override for the intl-tel-input lib */
+﻿@import '_bootstrapvariables.scss';
 
 // overriding image path
 $flagsImagePath: "../Content/node_modules/intl-tel-input/build/img/";
+$hoverColor: $isw-state-blue-lighter;
+$greyBorder: $isw-border-gray;
 
 @import "../node_modules/intl-tel-input/src/css/intlTelInput";
 
+/* Override for the intl-tel-input lib */
 .intl-tel-input {
     display: block;
 
@@ -16,6 +19,18 @@ $flagsImagePath: "../Content/node_modules/intl-tel-input/build/img/";
                 background-color: transparent;
                 opacity: 0.5;
             }
+        }
+    }
+
+    .flag-container:has(.country-list:not(.hide)) {
+        .selected-flag {
+            background-color: $hoverColor;
+        }
+    }
+
+    .country-list {
+        .country {
+            padding: 8px;
         }
     }
 
