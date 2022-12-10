@@ -24,14 +24,8 @@ namespace EM.BusinessLogic.Equityholders.Validation
                 RuleFor(x => x.LookupId).NotEmpty();
                 RuleFor(x => x.FirstName).NotEmpty();
                 RuleFor(x => x.LastName).NotEmpty();
-
-                RuleFor(x => x.EmailAddress)
-                    .NotEmpty()
-                    .When(x => string.IsNullOrEmpty(x.CellPhone) || x.AuthType == RecipientAuth.EmailTwoFactor);
-
-                RuleFor(x => x.CellPhone)
-                    .NotEmpty()
-                    .When(x => string.IsNullOrEmpty(x.EmailAddress) || x.AuthType == RecipientAuth.SmsTwoFactor);
+                RuleFor(x => x.EmailAddress).NotEmpty();
+                RuleFor(x => x.CellPhone).NotEmpty().When(x => x.AuthType == RecipientAuth.SmsTwoFactor);
             });
         }
     }
