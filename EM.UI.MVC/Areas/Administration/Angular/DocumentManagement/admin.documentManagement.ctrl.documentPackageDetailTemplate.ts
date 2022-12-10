@@ -795,6 +795,7 @@
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
                         this.uiAlertsService.info("Deleting selected signer...");
+                        this.isLoadingRecipients = true;
                         this.docMgmtSvc.deleteRecipient(signer.id, false)
                             .then((result: ISaveResult) => {
                                 if (!result.successful) throw result;
@@ -804,7 +805,7 @@
                                 this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
                                 this.uiAlertsService.danger("Error deleting signer.");
-                            });
+                            }).finally(() => this.isLoadingRecipients = false);
                     }
                     else {
                         this.vm.package.recipients.splice(index, 1);
@@ -1671,94 +1672,91 @@
                     defer.reject();
                     return defer.promise;
                 }
-                else {
-                    if (this.vm.package.id !== null && this.vm.package.id !== 0) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavingAlert();
-                        this.vm.loading = true;
-                        let updatePromise: ng.IPromise<any> = null;
-                        if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
-                            updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
-                                .then(() => {
-                                    return this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
-                                });
-                        }
-                        else {
-                            updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
-                        }
-                        updatePromise.then((result: ISaveResult) => {
-                            if (result.successful) {
-                                this.uiAlertsService.clearAlerts();
-                                if (angular.isArray(result.warnings) && result.warnings.length) {
-                                    for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
-                                } else {
-                                    this.uiAlertsService.success("Package updated successfully.");
-                                }
 
-                                this.vm.loading = true;
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
+                this.vm.loading = true;
 
-                                let packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
-                                    .then(p => this.vm.package = p.data);
-
-                                let summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
-                                    .then(d => this.existingPackage = d.data);
-
-                                this.$q.all([packagePromise, summaryPromise])
-                                    .finally(() => {
-                                        this.vm.loading = false;
-                                        this.initiateExistingPackage();
-                                    });
-                            } else {
-                                this.uiAlertsService.clearAlerts();
-                                for (var i = 0; i < result.errors.length; i++) {
-                                    this.uiAlertsService.createErrorAlert(result.errors[i]);
-                                }
-                                return updatePromise;
-                            }
-                        });
-                        updatePromise.catch((err) => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(err);
-                        });
-                        updatePromise.finally(() => {
-                            activeForm.$setPristine();
-                            this.vm.loading = false;
-                        });
-                        return updatePromise;
+                if (this.vm.package.id !== null && this.vm.package.id !== 0) {
+                    let updatePromise: ng.IPromise<any> = null;
+                    if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
+                        updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
+                            .then(() => {
+                                return this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
+                            });
                     }
                     else {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavingAlert();
-                        this.vm.loading = true;
-                        var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
-                        savePromise.then((result: ISaveResult) => {
-                            this.uiAlertsService.clearAlerts();
-                            if (result.successful) {
-                                if (angular.isArray(result.warnings) && result.warnings.length) {
-                                    for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
-                                } else {
-                                    let message = this.vm.package.packageType === documentPackages.PackageType.StandAlone
-                                        ? "Stand-alone document created successfully."
-                                        : "Package created successfully.";
-                                    this.uiAlertsService.success(message);
-                                }
-                            } else {
-                                for (var i = 0; i < result.errors.length; i++) {
-                                    this.uiAlertsService.createErrorAlert(result.errors[i]);
-                                }
-                                return savePromise;
-                            }
-                        });
-                        savePromise.catch((err) => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(err);
-                        });
-                        savePromise.finally(() => {
-                            activeForm.$setPristine();
-                            this.vm.loading = false;
-                        });
-                        return savePromise;
+                        updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
                     }
+                    updatePromise.then((result: ISaveResult) => {
+                        if (result.successful) {
+                            this.uiAlertsService.clearAlerts();
+                            if (angular.isArray(result.warnings) && result.warnings.length) {
+                                for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                            } else {
+                                this.uiAlertsService.success("Package updated successfully.");
+                            }
+
+                            this.vm.loading = true;
+
+                            let packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
+                                .then(p => this.vm.package = p.data);
+
+                            let summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
+                                .then(d => this.existingPackage = d.data);
+
+                            this.$q.all([packagePromise, summaryPromise])
+                                .finally(() => {
+                                    this.vm.loading = false;
+                                    this.initiateExistingPackage();
+                                });
+                        } else {
+                            this.uiAlertsService.clearAlerts();
+                            for (var i = 0; i < result.errors.length; i++) {
+                                this.uiAlertsService.createErrorAlert(result.errors[i]);
+                            }
+                            return updatePromise;
+                        }
+                    });
+                    updatePromise.catch((err) => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    updatePromise.finally(() => {
+                        activeForm.$setPristine();
+                        this.vm.loading = false;
+                    });
+                    return updatePromise;
+                }
+                else {
+                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
+                    savePromise.then((result: ISaveResult) => {
+                        this.uiAlertsService.clearAlerts();
+                        if (result.successful) {
+                            if (angular.isArray(result.warnings) && result.warnings.length) {
+                                for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                            } else {
+                                let message = this.vm.package.packageType === documentPackages.PackageType.StandAlone
+                                    ? "Stand-alone document created successfully."
+                                    : "Package created successfully.";
+                                this.uiAlertsService.success(message);
+                            }
+                        } else {
+                            for (var i = 0; i < result.errors.length; i++) {
+                                this.uiAlertsService.createErrorAlert(result.errors[i]);
+                            }
+                            return savePromise;
+                        }
+                    });
+                    savePromise.catch((err) => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    savePromise.finally(() => {
+                        activeForm.$setPristine();
+                        this.vm.loading = false;
+                    });
+                    return savePromise;
                 }
             }
 

@@ -16,7 +16,7 @@
             timeStamp: string | Date;
         }
 
-        class EnvelopeDetail implements ng.IController {
+        class EnvelopeDetailController implements ng.IController {
             vm: {
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
@@ -253,7 +253,8 @@
                                 displayName: "EVENT",
                                 type: "string",
                                 filter: { type: "select" },
-                                visible: true
+                                visible: true,
+                                width: 250
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
@@ -332,18 +333,21 @@
                     .finally(() => { this.vm.loading = false; })
             }
 
-            public get linkTypeDetail() {
-                switch (this.vm.envelopeDetails?.linkType) {
-                    case admin.documentManagement.recipients.RecipientLinkType.StockOption:
-                    case admin.documentManagement.recipients.RecipientLinkType.RsAward:
-                        return this.vm.envelopeDetails?.awardType;
+            public get linkTypeLabel() {
+                if (!this.vm?.envelopeDetails) return 'LINKED TO';
+                switch (this.vm.envelopeDetails.linkType) {
+                    case void 0:
+                        return 'LINKED TO - NONE';
+                    case recipients.RecipientLinkType.StockOption:
+                    case recipients.RecipientLinkType.RsAward:
+                        return `LINKED TO - ${this.vm.envelopeDetails.awardType}`;
                     default:
-                        return this.vm.envelopeDetails?.linkTypeDetail.description;
+                        return `LINKED TO - ${this.vm.envelopeDetails.linkTypeDetail?.description}`;
                 }
             }
         }
 
         angular.module("admin.documentManagement")
-            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetail);
+            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetailController);
     })();
 }
