@@ -1,0 +1,25 @@
+﻿/* Override for the intl-tel-input lib */
+
+// overriding image path
+$flagsImagePath: "../Content/node_modules/intl-tel-input/build/img/";
+
+@import "../node_modules/intl-tel-input/src/css/intlTelInput";
+
+.intl-tel-input {
+    display: block;
+
+    &:has(> input[disabled], > input[readonly]) {
+        .flag-container {
+            cursor: default;
+
+            .selected-flag {
+                background-color: transparent;
+                opacity: 0.5;
+            }
+        }
+    }
+
+    input[disabled]::placeholder, input[readonly]::placeholder {
+        opacity: 0.5;
+    }
+}

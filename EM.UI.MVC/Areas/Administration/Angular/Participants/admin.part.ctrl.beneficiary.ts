@@ -6,7 +6,8 @@
             "$confirm",
             "participantSvc",
             "validationService",
-            "uiAlertsService"
+            "uiAlertsService",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
         ];
 
         constructor(
@@ -15,6 +16,7 @@
             public readonly participantSvc,
             private readonly validationService: ValidationService,
             private readonly uiAlertsService: uic.UiAlertsService,
+            public readonly enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
         ) {
             this.participantSvc.validationContext.activeForm = 'Beneficiaries';
 
@@ -59,4 +61,14 @@
 
     angular.module("admin.participants")
         .controller("adminParticipantBeneficiariesController", ParticipantBeneficiariesController);
+
+    angular.module("admin.participants")
+        .filter("benefitiaryAuthFilter", () => {
+            return (
+                values: { [key: string]: IEnumDetail<admin.documentManagement.recipients.AuthenticationType> },
+                benefitiary: EquityHolderBeneficiary) => {
+                return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.Portal
+                    && v.enum !== admin.documentManagement.recipients.AuthenticationType.None);
+            };
+        });
 }

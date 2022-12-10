@@ -6,4 +6,5 @@
     lookupId: number;
     companyContactId: number;
     lookupValue: string;
+    authType: admin.documentManagement.recipients.AuthenticationType;
 }

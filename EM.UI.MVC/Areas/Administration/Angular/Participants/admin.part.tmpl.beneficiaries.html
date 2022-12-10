@@ -8,7 +8,7 @@
                         <input type="checkbox"
                                id="isActive-{{$index}}"
                                ng-model="item.isActive">
-                        <label class="control-label" for="isActive-{{$index}}">{{item.lookupValue}}</label>
+                        <label class="control-label text-uppercase" for="isActive-{{$index}}">{{item.lookupValue}}</label>
                     </div>
                 </div>
                 <div class="col-sm-6 text-right">
@@ -22,7 +22,7 @@
             </div>
             <fieldset ng-disabled="!item.isActive">
                 <div class="row">
-                    <div class="col-sm-4">
+                    <div class="col-sm-5">
                         <div class="form form-group">
                             <label class="control-label" for="firstName-{{$index}}">FIRST NAME</label>
                             <input type="text"
@@ -34,7 +34,7 @@
                                    ng-required="item.isActive" />
                         </div>
                     </div>
-                    <div class="col-sm-2">
+                    <div ng-if="false" class="col-sm-2">
                         <div class="form form-group">
                             <label class="control-label" for="middleInitial-{{$index}}">MIDDLE INITIAL</label>
                             <input type="text"
@@ -45,7 +45,7 @@
                                    ng-model="item.middleInitial" />
                         </div>
                     </div>
-                    <div class="col-sm-6">
+                    <div class="col-sm-5">
                         <div class="form form-group">
                             <label class="control-label" for="lastName-{{$index}}">LAST NAME</label>
                             <input type="text"
@@ -57,9 +57,18 @@
                                    ng-required="item.isActive" />
                         </div>
                     </div>
+                    <div ng-if="false" class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
+                            <date-picker-input input-id="dateOfBirth-{{$index}}"
+                                               input-name="dateOfBirth-{{$index}}"
+                                               date-model="item.dateOfBirth">
+                            </date-picker-input>
+                        </div>
+                    </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-6">
+                    <div class="col-sm-5">
                         <div class="form form-group">
                             <label class="control-label" for="emailAddress-{{$index}}">EMAIL ADDRESS</label>
                             <input type="email"
@@ -67,7 +76,7 @@
                                    class="form-control input-sm"
                                    maxlength="120"
                                    element-modifier="inputValModifier"
-                                   ng-required="item.isActive && !item.cellPhone"
+                                   ng-required="item.authType === 'EmailTwoFactor'"
                                    ng-model="item.emailAddress" />
                         </div>
                     </div>
@@ -79,19 +88,22 @@
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
                                    maxlength="15"
+                                   title="{{item.cellPhone}}"
                                    ng-model="item.cellPhone"
-                                   ng-required="item.isActive && !item.emailAddress"
+                                   ng-required="item.authType === 'SmsTwoFactor'"
                                    ng-disabled="!item.isActive"
                                    tel-input />
                         </div>
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-2">
                         <div class="form form-group">
-                            <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
-                            <date-picker-input input-id="dateOfBirth-{{$index}}"
-                                               input-name="dateOfBirth-{{$index}}"
-                                               date-model="item.dateOfBirth">
-                            </date-picker-input>
+                            <label class="control-label" for="authType-{{$index}}">AUTHENTIFICATION</label>
+                            <select id="authType-{{$index}}"
+                                    class="form-control input-sm"
+                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | benefitiaryAuthFilter:item"
+                                    ng-model="item.authType"
+                                    element-modifier="inputValModifier"
+                                    ng-required="item.isActive"></select>
                         </div>
                     </div>
                 </div>

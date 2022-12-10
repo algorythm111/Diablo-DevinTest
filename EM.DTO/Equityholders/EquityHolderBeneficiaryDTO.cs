@@ -14,5 +14,6 @@ namespace EM.DTO.Equityholders
         public DateTime? DateOfBirth { get; set; }
         public string EmailAddress { get; set; }
         public string CellPhone { get; set; }
+        public string AuthType { get; set; }
     }
 }

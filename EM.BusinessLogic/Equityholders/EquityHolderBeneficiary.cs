@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.DTO.Documents.Enums;
+using System;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -14,5 +15,6 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime? DateOfBirth { get; set; }
         public string EmailAddress { get; set; }
         public string CellPhone { get; set; }
+        public RecipientAuth AuthType { get; set; }
     }
 }

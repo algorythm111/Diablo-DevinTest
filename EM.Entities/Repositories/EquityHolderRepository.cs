@@ -3527,10 +3527,7 @@ namespace EM.Entities.Repositories
                         LASTMODIFIEDDATE = DateTime.Now,
                         LASTMODIFIEDUSERID = userId,
                         ISACTIVE = beneficiary.IsActive ? "Y" : "N",
-                        RecipientAuthType = string.IsNullOrWhiteSpace(beneficiary.EmailAddress)
-                            ? RecipientAuth.SmsTwoFactor
-                            : RecipientAuth.EmailTwoFactor,
-
+                        RecipientAuthType = beneficiary.AuthType,
                         ContactInfo = new BS__EMS_CONTACT_INFO()
                         {
                             CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
@@ -3566,6 +3563,7 @@ namespace EM.Entities.Repositories
                     COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.LastName;
                     COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.CellPhone;
                     COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.EmailAddress;
+                    COMPANY_CONTACT.RecipientAuthType = beneficiary.AuthType;
                     //COMPANY_CONTACT.ContactInfo.DATEOFBIRTH = beneficiary.DateOfBirth;
                 }
             }
@@ -5696,6 +5694,7 @@ namespace EM.Entities.Repositories
                                     IsActive = x1.COMPANY_CONTACT.ISACTIVE == "Y",
                                     EmailAddress = x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
                                     CellPhone = x1.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                                    AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
                                 }),
                             }).Sort(sortColumn, sortDescending);
 
