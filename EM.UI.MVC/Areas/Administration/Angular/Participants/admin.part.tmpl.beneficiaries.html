@@ -99,7 +99,7 @@
                             <label class="control-label" for="authType-{{$index}}">AUTHENTIFICATION</label>
                             <select id="authType-{{$index}}"
                                     class="form-control input-sm"
-                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | benefitiaryAuthFilter:item"
+                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | beneficiaryAuthFilter:item"
                                     ng-model="item.authType"
                                     element-modifier="inputValModifier"
                                     ng-required="item.isActive"></select>

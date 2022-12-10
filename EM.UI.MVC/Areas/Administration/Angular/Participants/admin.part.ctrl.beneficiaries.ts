@@ -63,7 +63,7 @@
         .controller("adminParticipantBeneficiariesController", ParticipantBeneficiariesController);
 
     angular.module("admin.participants")
-        .filter("benefitiaryAuthFilter", () => {
+        .filter("beneficiaryAuthFilter", () => {
             return (
                 values: { [key: string]: IEnumDetail<admin.documentManagement.recipients.AuthenticationType> },
                 benefitiary: EquityHolderBeneficiary) => {
