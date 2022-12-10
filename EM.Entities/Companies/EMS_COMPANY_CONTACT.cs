@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using EM.Entities.Users;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Equityholders;
-using EM.Entities.Users;
 
 namespace EM.Entities.Companies
 {
@@ -25,6 +23,5 @@ namespace EM.Entities.Companies
         public decimal? LASTMODUSERID { get; set; }
 
         public virtual BS__EMS_CONTACT_INFO BS__EMS_CONTACT_INFO { get; set; }
-
     }
 }

@@ -215,7 +215,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiary.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 
 # Communication files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js

@@ -22,13 +22,13 @@ namespace EM.Entities.Equityholders
         [Required]
         public decimal LOOKUPID { get; set; }
 
-        [ForeignKey("EQUITYHOLDERID")]
+        [ForeignKey(nameof(EQUITYHOLDERID)]
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
-        [ForeignKey("COMPANYCONTACTID")]
+        [ForeignKey(nameof(COMPANYCONTACTID))]
         public virtual COMPANY_CONTACT COMPANY_CONTACT { get; set; }
 
-        [ForeignKey("LOOKUPID")]
+        [ForeignKey(nameof(LOOKUPID))]
         public virtual BS__LOOKUP_VALUE LOOKUP_VALUE { get; set; }
     }
 }
