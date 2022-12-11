@@ -40,12 +40,12 @@
         public deleteContact(item: EquityHolderBeneficiary) {
             this.$confirm({ text: "This cannot be reversed. Continue?" }, { size: "sm" }).then(() => {
                 this.participantSvc.isInitialized.initialized = false;
-                this.participantSvc.deleteContact(item.companyContactId)
+                this.participantSvc.deleteContact(item.contact.id)
                     .then((result: ISaveResult) => {
                         if (!result.successful) throw result;
                         const index = this.participantSvc.equityHolder.beneficiaries
-                            .findIndex((b: EquityHolderBeneficiary) => b.companyContactId == item.companyContactId
-                                && b.lookupId == item.lookupId);
+                            .findIndex((b: EquityHolderBeneficiary) => b.contact.id == item.contact.id
+                                && b.lookup.id == item.lookup.id);
                         if (index > -1) {
                             this.participantSvc.equityHolder.beneficiaries.splice(index, 1);
                             this.participantSvc.initializeEquityHolderBeneficiaries();

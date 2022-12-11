@@ -227,6 +227,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+                config.AddProfile(new ToCompanyContactDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
@@ -922,6 +923,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromLookupCategoryValueDTOProfile());
                 config.AddProfile(new FromLookupExchangeRateChangesChangesetDTOProfile());
                 config.AddProfile(new FromLookupExchangeRateChangesDTOProfile());
+                config.AddProfile(new FromLookupValueDTOProfile());
 
 
                 //home 

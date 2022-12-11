@@ -7,20 +7,28 @@
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox"
                                id="isActive-{{$index}}"
-                               ng-model="item.isActive">
-                        <label class="control-label text-uppercase" for="isActive-{{$index}}">{{item.lookupValue}}</label>
+                               ng-model="item.contact.active">
+                        <label class="control-label text-uppercase" for="isActive-{{$index}}">{{item.lookup.value}}</label>
                     </div>
                 </div>
                 <div class="col-sm-6 text-right">
-                    <button ng-if="item.companyContactId"
-                            class="btn btn-destructive btn-sm pull-right"
-                            style="float:right"
-                            ng-click="ctrl.deleteContact(item)">
-                        DELETE
-                    </button>
+                    <div ng-if="item.contact.id" class="dropdown" style="float: right; cursor: pointer;">
+                        <button class="btn btn-ghost dropdown-toggle"
+                                type="button"
+                                id="beneficiary-menu-{{$index}}"
+                                data-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="true">
+                            <i class="ri-more-2-fill h4"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="beneficiary-menu-{{$index}}">
+                            <li><a href="/em/Settings/Company/CompanyContactDetails/{{item.contact.id}}">View Contact</a></li>
+                            <li><a role="button" ng-click="ctrl.deleteContact(item)">Delete</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-            <fieldset ng-disabled="!item.isActive">
+            <fieldset ng-disabled="!item.contact.active">
                 <div class="row">
                     <div class="col-sm-5">
                         <div class="form form-group">
@@ -29,20 +37,9 @@
                                    id="firstName-{{$index}}"
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
-                                   ng-model="item.firstName"
+                                   ng-model="item.contact.firstName"
                                    maxlength="50"
-                                   ng-required="item.isActive" />
-                        </div>
-                    </div>
-                    <div ng-if="false" class="col-sm-2">
-                        <div class="form form-group">
-                            <label class="control-label" for="middleInitial-{{$index}}">MIDDLE INITIAL</label>
-                            <input type="text"
-                                   id="middleInitial-{{$index}}"
-                                   class="form-control input-sm"
-                                   element-modifier="inputValModifier"
-                                   maxlength="1"
-                                   ng-model="item.middleInitial" />
+                                   ng-required="item.contact.active" />
                         </div>
                     </div>
                     <div class="col-sm-5">
@@ -53,8 +50,8 @@
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
                                    maxlength="50"
-                                   ng-model="item.lastName"
-                                   ng-required="item.isActive" />
+                                   ng-model="item.contact.lastName"
+                                   ng-required="item.contact.active" />
                         </div>
                     </div>
                     <div ng-if="false" class="col-sm-2">
@@ -62,7 +59,7 @@
                             <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
                             <date-picker-input input-id="dateOfBirth-{{$index}}"
                                                input-name="dateOfBirth-{{$index}}"
-                                               date-model="item.dateOfBirth">
+                                               date-model="item.contact.dateOfBirth">
                             </date-picker-input>
                         </div>
                     </div>
@@ -76,8 +73,8 @@
                                    class="form-control input-sm"
                                    maxlength="120"
                                    element-modifier="inputValModifier"
-                                   ng-required="item.isActive"
-                                   ng-model="item.emailAddress" />
+                                   ng-required="item.contact.active"
+                                   ng-model="item.contact.email" />
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -87,10 +84,10 @@
                                    id="cellPhone-{{$index}}"
                                    class="form-control input-sm"
                                    element-modifier="inputValModifier"
-                                   title="{{item.cellPhone}}"
-                                   ng-model="item.cellPhone"
-                                   ng-required="item.authType === 'SmsTwoFactor'"
-                                   ng-disabled="!item.isActive"
+                                   title="{{item.contact.phone}}"
+                                   ng-model="item.contact.phone"
+                                   ng-required="item.contact.authType === 'SmsTwoFactor'"
+                                   ng-disabled="!item.contact.active"
                                    tel-input />
                         </div>
                     </div>
@@ -100,9 +97,9 @@
                             <select id="authType-{{$index}}"
                                     class="form-control input-sm"
                                     ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | beneficiaryAuthFilter:item"
-                                    ng-model="item.authType"
+                                    ng-model="item.contact.authType"
                                     element-modifier="inputValModifier"
-                                    ng-required="item.isActive"></select>
+                                    ng-required="item.contact.active"></select>
                         </div>
                     </div>
                 </div>

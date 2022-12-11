@@ -916,7 +916,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.closingStatementReportCtrl.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.compensation.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.tax.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.dir.list.js" />

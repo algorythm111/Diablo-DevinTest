@@ -698,10 +698,10 @@
             me.contactOptions.workAddressDistricts = possibleDistricts;
         }
 
-        me.initializeEquityHolderBeneficiaries = function() {
+        me.initializeEquityHolderBeneficiaries = function () {
             me.equityHolder.beneficiaries = me.options.beneficiaries.map(lookup => {
-                const beneficiary = me.equityHolder.beneficiaries?.find(x => x.lookupId === Number(lookup.id));
-                return beneficiary || { lookupId: lookup.id, lookupValue: lookup.value };
+                const beneficiary = me.equityHolder.beneficiaries?.find(x => x.lookup?.id === Number(lookup.id));
+                return beneficiary || { lookup: { id: Number(lookup.id), value: lookup.value } };
             });
         }
 

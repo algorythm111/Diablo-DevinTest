@@ -135,6 +135,9 @@
   background-color: transparent;
   color: #546176;
 }
+.btn-ghost:focus {
+  color: #007ac9;
+}
 
 .btn-ghost:hover {
   border: 1px solid #007ac9;

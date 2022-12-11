@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
@@ -8,6 +9,7 @@ using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -3171,7 +3173,7 @@ namespace EM.Entities.Repositories
                 }
 
                 // update beneficiaries
-                UpdateEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
+                PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
 
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
@@ -3246,6 +3248,10 @@ namespace EM.Entities.Repositories
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
                     result.CreatedIds.Add(result.CreatedEquityHolderId);
+                    result.Beneficiaries = equityHolder.Beneficiaries
+                        .Where(x => x.Contact?.Id != default)
+                        .Select(x => new Tuple<int, int>(x.Lookup.Id, x.Contact.Id))
+                        .ToList();
                 }
                 catch (Exception ex)
                 {
@@ -3504,20 +3510,22 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private int UpdateEquityHolderBeneficiaries(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId, int companyId)
+        private int PersistEquityHolderBeneficiaries(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId, int companyId)
         {
+            // CompanyContactService implements similar functionality, but does not provide a capability to run inside
+            // a transaction. Have to recreate the same logic here... :(
             var result = 0;
             foreach (var beneficiary in equityHolder.Beneficiaries)
             {
                 var COMPANY_CONTACT = context.COMPANY_CONTACT
-                    .Where(x => x.COMPANYID == companyId && x.ID == beneficiary.CompanyContactId)
+                    .Where(x => x.COMPANYID == companyId && x.ID == beneficiary.Contact.Id)
                     .Include(x => x.ContactInfo)
                     .FirstOrDefault();
 
                 if (COMPANY_CONTACT == null)
                 {
-                    // ignore inactive beneficiary when saving new
-                    if (!beneficiary.IsActive) continue;
+                    // ignore inactive beneficiary when creating a new
+                    if (!beneficiary.Contact.IsActive) continue;
 
                     // create new 
                     COMPANY_CONTACT = context.COMPANY_CONTACT.Add(new COMPANY_CONTACT()
@@ -3526,30 +3534,28 @@ namespace EM.Entities.Repositories
                         COMPANYID = companyId,
                         LASTMODIFIEDDATE = DateTime.Now,
                         LASTMODIFIEDUSERID = userId,
-                        ISACTIVE = beneficiary.IsActive ? "Y" : "N",
-                        RecipientAuthType = beneficiary.AuthType,
+                        ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N",
+                        RecipientAuthType = beneficiary.Contact.AuthType,
                         ContactInfo = new BS__EMS_CONTACT_INFO()
                         {
                             CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
-                            EMAILADDRESS = beneficiary.EmailAddress,
-                            FIRSTNAME = beneficiary.FirstName,
-                            MIDDLEINITIAL = beneficiary.MiddleInitial,
-                            LASTNAME = beneficiary.LastName,
-                            CELLPHONE = beneficiary.CellPhone,
-                            //DATEOFBIRTH = beneficiary.DateOfBirth,
+                            EMAILADDRESS = beneficiary.Contact.Email,
+                            FIRSTNAME = beneficiary.Contact.FirstName,
+                            LASTNAME = beneficiary.Contact.LastName,
+                            CELLPHONE = beneficiary.Contact.Phone,
                             LASTMODUSERID = userId,
                             COMPANYID = companyId,
                         },
                     });
 
                     result += context.SaveChanges();
-                    beneficiary.CompanyContactId = (int)COMPANY_CONTACT.ID;
+                    beneficiary.Contact.Id = (int)COMPANY_CONTACT.ID;
 
                     EQUITYHOLDER.EQUITYHODLER_COMPANY_CONTACTS.Add(new EQUITYHODLER_COMPANY_CONTACT()
                     {
                         EQUITYHOLDERID = equityHolder.Id,
                         COMPANYCONTACTID = COMPANY_CONTACT.ID,
-                        LOOKUPID = beneficiary.LookupId,
+                        LOOKUPID = beneficiary.Lookup.Id,
                     });
                 }
                 else
@@ -3557,14 +3563,12 @@ namespace EM.Entities.Repositories
                     // update existing
                     COMPANY_CONTACT.LASTMODIFIEDDATE = DateTime.Now;
                     COMPANY_CONTACT.LASTMODIFIEDUSERID = userId;
-                    COMPANY_CONTACT.ISACTIVE = beneficiary.IsActive ? "Y" : "N";
-                    COMPANY_CONTACT.ContactInfo.FIRSTNAME = beneficiary.FirstName;
-                    COMPANY_CONTACT.ContactInfo.MIDDLEINITIAL = beneficiary.MiddleInitial;
-                    COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.LastName;
-                    COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.CellPhone;
-                    COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.EmailAddress;
-                    COMPANY_CONTACT.RecipientAuthType = beneficiary.AuthType;
-                    //COMPANY_CONTACT.ContactInfo.DATEOFBIRTH = beneficiary.DateOfBirth;
+                    COMPANY_CONTACT.ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N";
+                    COMPANY_CONTACT.ContactInfo.FIRSTNAME = beneficiary.Contact.FirstName;
+                    COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.Contact.LastName;
+                    COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.Contact.Phone;
+                    COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.Contact.Email;
+                    COMPANY_CONTACT.RecipientAuthType = beneficiary.Contact.AuthType;
                 }
             }
 
@@ -5685,16 +5689,22 @@ namespace EM.Entities.Repositories
 
                                 Benefitiaries = e.EQUITYHODLER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
                                 {
-                                    FirstName = x1.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
-                                    MiddleInitial = x1.COMPANY_CONTACT.ContactInfo.MIDDLEINITIAL,
-                                    LastName = x1.COMPANY_CONTACT.ContactInfo.LASTNAME,
-                                    CompanyContactId = (int?)x1.COMPANY_CONTACT.ID,
-                                    LookupId = (int)x1.LOOKUPID,
-                                    LookupValue = x1.LOOKUP_VALUE.VALUE,
-                                    IsActive = x1.COMPANY_CONTACT.ISACTIVE == "Y",
-                                    EmailAddress = x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
-                                    CellPhone = x1.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                                    AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
+                                    Contact = new ContactInfoCompanyContact()
+                                    {
+                                        AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
+                                        ContactInfoId = (int)x1.COMPANY_CONTACT.CONTACTINFOID,
+                                        Email = x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                                        FirstName = x1.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                                        Id = (int)x1.COMPANY_CONTACT.ID,
+                                        IsActive = x1.COMPANY_CONTACT.ISACTIVE == "Y",
+                                        LastName = x1.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                                        Phone = x1.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                                    },
+                                    Lookup = new LookupValueDomain()
+                                    {
+                                        Id = (int)x1.LOOKUPID,
+                                        Value = x1.LOOKUP_VALUE.VALUE,
+                                    }
                                 }),
                             }).Sort(sortColumn, sortDescending);
 

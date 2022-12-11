@@ -1,10 +1,9 @@
 ﻿interface EquityHolderBeneficiary {
-    authType: admin.documentManagement.recipients.AuthenticationType;
-    companyContactId: number;
-    dateOfBirth: Date;
-    firstName: string;
-    lastName: string;
-    lookupId: number;
-    lookupValue: string;
-    middleInitial: string;
+    lookup: settings.utilities.lookups.services.ILookupValueDto;
+    contact: settings.company.contacts.IContact;
+}
+
+interface SaveEquityHolderResult extends ISaveResult {
+    createdEquityHolderId: number;
+    beneficiaries: Array<{ item1: number, item2: number }>;
 }

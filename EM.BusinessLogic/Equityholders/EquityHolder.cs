@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
+using EM.Utilities;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
 
@@ -90,6 +91,15 @@ namespace EM.BusinessLogic.Equityholders
         [Transaction]
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
+            var phoneNumberUtil = new PhoneNumberUtilProxy();
+            foreach (var beneficiary in Beneficiaries)
+            {
+                if (phoneNumberUtil.TryFormatNumber(beneficiary?.Contact?.Phone, out string e164PhoneNumber))
+                {
+                    beneficiary.Contact.Phone = e164PhoneNumber;
+                }
+            }
+
             // date fixup (any change here should apply to bulk edit as well!)
             if (EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
             {
