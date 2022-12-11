@@ -38,7 +38,7 @@
         }
 
         public deleteContact(item: EquityHolderBeneficiary) {
-            this.$confirm({ text: "This cannot be reversed. Continue?" }, { size: "sm" }).then(() => {
+            this.$confirm({ text: "Related company contact record will be deleted. This action cannot be reversed. Continue?" }, { size: "sm" }).then(() => {
                 this.participantSvc.isInitialized.initialized = false;
                 this.participantSvc.deleteContact(item.contact.id)
                     .then((result: ISaveResult) => {

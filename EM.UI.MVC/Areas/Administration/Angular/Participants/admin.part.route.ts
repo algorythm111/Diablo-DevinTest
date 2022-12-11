@@ -41,7 +41,7 @@
             templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.beneficiaries.html',
             controller: 'adminParticipantBeneficiariesController as ctrl',
             onEnter: () => {
-                currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
+                currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.BENEFICIARIES');
             }
         });
 
