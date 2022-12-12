@@ -197,10 +197,10 @@
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
                                 displayName: "ACTIONS",
                                 width: 90,
-                                cellTemplate: "<div class='ui-grid-cell-contents actions-column'>" +
-                                    "<i class='ri-search-eye-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
-                                    "<i class='ri-file-download-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
-                                    "</div>",
+                                cellTemplate: `<div class='ui-grid-cell-contents actions-column'>` +
+                                    `<i class='icon-btn ri-lg' ng-disabled='row.entity.isDownloading' ng-class='{"ri-loader-4-line ri-spin":row.entity.isDownloading, "ri-file-download-line": !row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>` +
+                                    `<i class='icon-btn ri-lg' ng-disabled='row.entity.isViewing' ng-class='{"ri-loader-4-line ri-spin":row.entity.isViewing, "ri-search-eye-line": !row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>` +
+                                    `</div>`,
                                 filteringDisabled: true,
                                 visible: true,
                                 enableSorting: false,

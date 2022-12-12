@@ -163,7 +163,7 @@
                         width: 94,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
-                            <i class='ri-lg' ng-class='{ "ri-loader-4-line ri-spin": row.entity.isDownloading, "ri-file-download-line": !row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
+                            <i class='icon-btn ri-lg' ng-disabled='row.entity.isDownloading' ng-class='{ "ri-loader-4-line ri-spin": row.entity.isDownloading, "ri-file-download-line": !row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -176,7 +176,7 @@
                         width: 64,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
-                            <i class='ri-lg' ng-class='{"ri-loader-4-line ri-spin":row.entity.isViewing, "ri-search-eye-line": !row.entity.isViewing}' aria-hidden='true' title='Open document'/>
+                            <i class='icon-btn ri-lg' ng-disabled='row.entity.isViewing' ng-class='{"ri-loader-4-line ri-spin":row.entity.isViewing, "ri-search-eye-line": !row.entity.isViewing}' aria-hidden='true' title='Open document'/>
                             </div>
                         `,
                         filteringDisabled: true,
