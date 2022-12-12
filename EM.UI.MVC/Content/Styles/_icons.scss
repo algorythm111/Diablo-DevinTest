@@ -168,7 +168,13 @@ $icon-sm-height:24px;
 }
 
 .icon-btn {
-    color: $certent-btn-secondary-hover;
+    opacity: 0.8;
+
+    &:not([disabled]) {
+        &:hover {
+            opacity: 1;
+        }
+    }
 }
 
 .card-heading.widget-heading {
