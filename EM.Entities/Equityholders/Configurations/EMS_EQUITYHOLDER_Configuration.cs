@@ -146,7 +146,7 @@ namespace EM.Entities.Equityholders.Configurations
                 .HasForeignKey(m => m.EQUITYHOLDERID)
                 .WillCascadeOnDelete();
 
-            HasMany(e => e.EQUITYHODLER_COMPANY_CONTACTS)
+            HasMany(e => e.EQUITYHOLDER_COMPANY_CONTACTS)
                 .WithRequired(m => m.EMS_EQUITYHOLDER)
                 .HasForeignKey(m => m.EQUITYHOLDERID)
                 .WillCascadeOnDelete();

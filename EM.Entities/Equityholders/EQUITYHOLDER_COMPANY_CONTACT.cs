@@ -1,13 +1,12 @@
-﻿using EM.Entities.Companies;
-using EM.Entities.CompanyContacts;
+﻿using EM.Entities.CompanyContacts;
 using EM.Entities.Lookups;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Equityholders
 {
-    [Table("EQUITYHODLER_COMPANY_CONTACT")]
-    public partial class EQUITYHODLER_COMPANY_CONTACT
+    [Table("EQUITYHOLDER_COMPANY_CONTACT")]
+    public partial class EQUITYHOLDER_COMPANY_CONTACT
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

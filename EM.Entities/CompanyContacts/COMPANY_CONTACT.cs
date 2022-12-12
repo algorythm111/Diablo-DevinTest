@@ -34,6 +34,6 @@ namespace EM.Entities.CompanyContacts
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
         public RecipientAuth RecipientAuthType { get; internal set; }
         public virtual ICollection<DocumentPackageRecipientCompanyContact> DocumentPackageRecipentCompanyContacts { get; set; }
-        public virtual ICollection<EQUITYHODLER_COMPANY_CONTACT> EQUITYHODLER_COMPANY_CONTACTS { get; set; }
+        public virtual ICollection<EQUITYHOLDER_COMPANY_CONTACT> EQUITYHOLDER_COMPANY_CONTACTS { get; set; }
     }
 }

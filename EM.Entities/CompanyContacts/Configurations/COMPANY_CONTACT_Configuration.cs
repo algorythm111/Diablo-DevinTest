@@ -43,7 +43,7 @@ namespace EM.Entities.CompanyContacts.Configurations
                 .WithMany()
                 .HasForeignKey(c => c.CONTACTINFOID);
 
-            HasMany(e => e.EQUITYHODLER_COMPANY_CONTACTS)
+            HasMany(e => e.EQUITYHOLDER_COMPANY_CONTACTS)
                 .WithRequired(m => m.COMPANY_CONTACT)
                 .HasForeignKey(m => m.COMPANYCONTACTID)
                 .WillCascadeOnDelete();

@@ -3551,7 +3551,7 @@ namespace EM.Entities.Repositories
                     result += context.SaveChanges();
                     beneficiary.Contact.Id = (int)COMPANY_CONTACT.ID;
 
-                    EQUITYHOLDER.EQUITYHODLER_COMPANY_CONTACTS.Add(new EQUITYHODLER_COMPANY_CONTACT()
+                    EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Add(new EQUITYHOLDER_COMPANY_CONTACT()
                     {
                         EQUITYHOLDERID = equityHolder.Id,
                         COMPANYCONTACTID = COMPANY_CONTACT.ID,
@@ -5687,7 +5687,7 @@ namespace EM.Entities.Repositories
                                             && x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 DepartmentAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-                                Benefitiaries = e.EQUITYHODLER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
+                                Benefitiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
                                 {
                                     Contact = new ContactInfoCompanyContact()
                                     {
