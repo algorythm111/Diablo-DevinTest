@@ -5687,7 +5687,7 @@ namespace EM.Entities.Repositories
                                             && x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 DepartmentAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-                                Benefitiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
+                                Beneficiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
                                 {
                                     Contact = new ContactInfoCompanyContact()
                                     {
@@ -5743,7 +5743,7 @@ namespace EM.Entities.Repositories
                 eqh.ProhibitRsLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitRsLongShares) &&
                     entity.ProhibitRsLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
 
-                eqh.Beneficiaries = entity.Benefitiaries.ToList();
+                eqh.Beneficiaries = entity.Beneficiaries.ToList();
 
                 //NOTE: no ideas why some dates are assigned with comparisonDate. I know, but since it does cause problems 'so far', we are not changing to those for safety.
                 eqh.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
