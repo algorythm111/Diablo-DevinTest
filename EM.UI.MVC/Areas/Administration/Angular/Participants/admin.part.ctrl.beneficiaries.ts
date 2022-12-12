@@ -39,17 +39,19 @@
 
         public deleteContact(item: EquityHolderBeneficiary) {
             this.$confirm({ text: "Related company contact record will be deleted. This action cannot be reversed. Continue?" }, { size: "sm" }).then(() => {
+                this.uiAlertsService.clearAlerts();
                 this.participantSvc.isInitialized.initialized = false;
                 this.participantSvc.deleteContact(item.contact.id)
                     .then((result: ISaveResult) => {
                         if (!result.successful) throw result;
                         const index = this.participantSvc.equityHolder.beneficiaries
-                            .findIndex((b: EquityHolderBeneficiary) => b.contact.id == item.contact.id
+                            .findIndex((b: EquityHolderBeneficiary) => b.contact?.id == item.contact.id
                                 && b.lookup.id == item.lookup.id);
                         if (index > -1) {
                             this.participantSvc.equityHolder.beneficiaries.splice(index, 1);
                             this.participantSvc.initializeEquityHolderBeneficiaries();
                         }
+                        this.uiAlertsService.success("Company contact deleted successfully.");
                     })
                     .catch(e => this.uiAlertsService.danger('Error deleting contact.'))
                     .finally(() => {
