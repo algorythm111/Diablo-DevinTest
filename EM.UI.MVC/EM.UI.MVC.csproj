@@ -407,6 +407,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
+    <Content Include="Content\Styles\intl-tel-input.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
@@ -591,8 +592,6 @@
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Areas\Administration\Angular\Analytics\WaterfallAnalysis\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
-    <Content Include="Content\assets\images\flags%402x.png" />
-    <Content Include="Content\assets\images\flags.png" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\ReportGatewayService\admin.analytics.svc.reportGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\ReportService\admin.analytics.svc.reportService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\AdminAnalyticsValidationService\admin.analytics.svc.validationService.ts" />
