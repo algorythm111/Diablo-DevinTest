@@ -82,6 +82,7 @@
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
+            private isDirty = false;
             private savedPackageJson: string;
             private viewingIds: number[] = [];
             private downloadingIds: number[] = [];
@@ -198,6 +199,7 @@
                             if (this.vm.isPackageReleased) {
                                 ui.item.sortable.cancel();
                             }
+                            this.isDirty = true;
                         },
                     },
                     dropindex: 0,
@@ -212,6 +214,7 @@
                             if (this.vm.package.recipients[dropindex].role === admin.documentManagement.recipients.SignerRole.CarbonCopy) {
                                 ui.item.sortable.cancel();
                             }
+                            this.isDirty = true;
                         },
                         stop: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
@@ -242,8 +245,8 @@
                                     }
                                 }
                                 this.updateRecipientsIndex();
+                                this.isDirty = true;
                             }
-
                         }
                     },
                     newSigner: null,
@@ -460,6 +463,7 @@
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
                                 this.vm.package.documents.push(document);
+                                this.isDirty = true;
                             } else {
                                 exceededLimitAlert = true;
                                 documentsAggregateSize = documentsAggregateSize - document.contentLength;
@@ -470,7 +474,7 @@
                         }
                     }
                     if (exceededLimitAlert) {
-                        this.uiAlertsService.createErrorAlert("Total size of all document templates may not exceed 20 megabytes (MB)");
+                        this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
@@ -568,39 +572,7 @@
             }
 
             private get hasUnsavedChanges() {
-                return this.savedPackageJson
-                    && !this.jsonEquivalent(this.vm.package, this.savedPackageJson);
-            }
-
-            private jsonEquivalent(obj: any, json: string) {
-                //console.log("obj", obj);
-                //console.log("json-object", angular.fromJson(json));
-
-                //console.log("obj-json", angular.toJson(obj));
-                //console.log("json", json);
-
-                return json === angular.toJson(obj);
-            }
-
-            private resetSavedPackageState() {
-                this.savedPackageJson = angular.toJson(this.vm.package);
-            }
-
-            private deleteFromSavedLinks(ids: number[]) {
-                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
-
-                saved.recipients.forEach(x => {
-                    x.links = x.links.filter(l => ids.indexOf(l.id) < 0);
-                })
-
-                this.savedPackageJson = angular.toJson(saved);
-            }
-
-            private deleteFromSavedPackage(propertyName: string, entityId: number) {
-                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
-                var array = saved[propertyName] as { id?: number }[];
-                saved[propertyName] = array.filter(x => x.id !== entityId);
-                this.savedPackageJson = angular.toJson(saved);
+                return this.vm.newPackageForm.$dirty || this.isDirty;
             }
 
             private watchStateChange() {
@@ -759,7 +731,7 @@
 
                 this.isLoadingLinks = true;
                 promise.then(() => {
-                    this.resetSavedPackageState();
+                    this.isDirty = false;
                 }).finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
@@ -778,7 +750,6 @@
                             .then(result => {
                                 this.uiAlertsService.success("Document deleted successfully");
                                 this.vm.package.documents.splice(index, 1);
-                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("documents"), file.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.createErrorAlert(err);
@@ -802,7 +773,6 @@
                                 this.uiAlertsService.success("Signer deleted successfully.");
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
-                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
                                 this.uiAlertsService.danger("Error deleting signer.");
                             }).finally(() => this.isLoadingRecipients = false);
@@ -943,6 +913,7 @@
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
+                                    this.isDirty = true;
                                     this.updateRecipientsIndex();
                                 });
                             });
@@ -973,6 +944,7 @@
                                 };
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
+                                this.isDirty = true;
                             });
 
                         }
@@ -1021,6 +993,7 @@
                             };
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
+                            this.isDirty = true;
                         }
                         else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
                             this.vm.newSigner = {
@@ -1044,6 +1017,7 @@
                             };
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
+                            this.isDirty = true;
                         }
                         this.updateRecipientsIndex();
                     }
@@ -1139,6 +1113,7 @@
                                     type: recipients.RecipientLinkType.EquityHolder
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1185,6 +1160,7 @@
                                     type: this.getGrantTypeLinkType(value.awardType)
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1231,6 +1207,7 @@
                                     type: recipients.RecipientLinkType.Plan
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1271,6 +1248,7 @@
                                     type: recipients.RecipientLinkType.GrantPackageCode
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1316,6 +1294,7 @@
                                     type: recipients.RecipientLinkType.Security
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1368,6 +1347,7 @@
                                     type: recipients.RecipientLinkType.SecurityIssue
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1406,6 +1386,7 @@
                                                 : admin.documentManagement.recipients.RecipientLinkType.Exercise,
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
+                                this.isDirty = true;
                             }
                         });
                         this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links;
@@ -1521,7 +1502,6 @@
                         this.docMgmtSvc.deleteLinks(deleteIds, false)
                             .then(result => {
                                 this.uiAlertsService.success(alertStr);
-                                this.deleteFromSavedLinks(deleteIds);
                                 for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
                                     if (deleteIds.indexOf(this.vm.newPlaceHolderSigner.links[i].id) >= 0) {
                                         this.vm.newPlaceHolderSigner.links.splice(i, 1);

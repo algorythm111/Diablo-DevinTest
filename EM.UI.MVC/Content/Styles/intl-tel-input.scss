@@ -1,6 +1,8 @@
-﻿@import '_bootstrapvariables.scss';
+﻿/* Override for the intl-tel-input lib */
 
-// overriding image path
+@import '_bootstrapvariables.scss';
+
+// Override lib variables
 $flagsImagePath: "../Content/node_modules/intl-tel-input/build/img/";
 $hoverColor: $isw-state-blue-lighter;
 $greyBorder: $isw-border-gray;

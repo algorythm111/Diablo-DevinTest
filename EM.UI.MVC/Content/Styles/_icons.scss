@@ -168,11 +168,16 @@ $icon-sm-height:24px;
 }
 
 .icon-btn {
-    opacity: 0.8;
+    opacity: 0.75;
+
+    &[disabled]{
+        cursor: default;
+    }
 
     &:not([disabled]) {
         &:hover {
             opacity: 1;
+            color: $isw-primary-blue;
         }
     }
 }
