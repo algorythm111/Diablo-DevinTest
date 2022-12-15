@@ -76,11 +76,22 @@
                         </div>
                         <div class="col-sm-4 form-group">
                             <label class="control-label text-uppercase" for="linkType">{{ctrl.linkTypeLabel}}</label>
-                            <input type="text" class="form-control input-sm"
-                                   id="linkType"
-                                   name="linkType"
-                                   readonly
-                                   ng-model="ctrl.vm.envelopeDetails.linkToCode" />
+                            <div class="input-group">
+                                <input type="text"
+                                       class="form-control input-sm"
+                                       id="linkType"
+                                       name="linkType"
+                                       readonly
+                                       ng-model="ctrl.vm.envelopeDetails.linkToCode" />
+                                <span class="input-group-btn">
+                                    <a role="button"
+                                       class="btn btn-default"
+                                       ng-if="ctrl.entityUrl"
+                                       ng-href="{{ctrl.entityUrl}}">
+                                        <i class="ri-external-link-line"></i>
+                                    </a>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
