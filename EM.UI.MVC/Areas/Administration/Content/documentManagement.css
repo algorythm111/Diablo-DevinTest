@@ -1,4 +1,17 @@
-﻿.envelopeDetail .ui-grid-container {
+﻿address {
+    line-height: 24px;
+}
+
+dt, dd {
+    line-height: normal;
+}
+
+.dd-user-select-all dd {
+    user-select: all;
+    cursor: pointer;
+}
+
+.envelopeDetail .ui-grid-container {
     padding-bottom: 3rem;
     background-color: white;
 }
@@ -36,13 +49,17 @@
     height: 20px;
     width: 20px;
     vertical-align: middle;
-    cursor: move;
+    cursor: grab;
     align-self: center;
     padding-left: 5px;
     padding-right: 5px;
     padding-top: 30px;
     font-size: 2rem;
 }
+
+    .documentManagement-myHandle:active {
+        cursor: grabbing;
+    }
 
 .documentPackageList .treasure-overlay-spinner-container {
     height: 100%;
@@ -134,23 +151,19 @@
     line-height: normal;
 }
 
-.collapse-toggle {
-    user-select: none;
+.collapse-toggle:hover {
+    cursor: pointer;
 }
 
-    .collapse-toggle:hover {
-        cursor: pointer;
-    }
+.collapse-toggle:not(.collapsed) > .glyphicon {
+    transform: rotate(90deg);
+    transition: transform 0.25s ease;
+}
 
-    .collapse-toggle:not(.collapsed) > .glyphicon {
-        transform: rotate(90deg);
-        transition: transform 0.25s ease;
-    }
-
-    .collapse-toggle.collapsed > .glyphicon {
-        transform: rotate(0deg);
-        transition: transform 0.25s ease;
-    }
+.collapse-toggle.collapsed > .glyphicon {
+    transform: rotate(0deg);
+    transition: transform 0.25s ease;
+}
 
 @media only screen and (max-width: 700px) and (min-width: 500px) {
     .documentManagement-myHandle {
