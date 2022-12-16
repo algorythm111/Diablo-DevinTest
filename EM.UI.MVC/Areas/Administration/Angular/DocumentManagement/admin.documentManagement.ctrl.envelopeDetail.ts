@@ -165,7 +165,7 @@
                     action: () => {
                         this.$window.open(this.vm.envelopeDetails.vendorAccessURL, '_blank');
                     },
-                    disabled: () => !!this.vm.envelopeDetails?.vendorAccessURL,
+                    disabled: () => !this.vm.envelopeDetails?.vendorAccessURL,
                     displayName: "VIEW ENVELOPE",
                 }
 
