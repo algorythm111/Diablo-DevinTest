@@ -1,4 +1,6 @@
-﻿.jqx-widget-light {
+﻿
+
+.jqx-widget-light {
     font-family: 'Inter', sans-serif;
     font-size:14px;
     color: #000;
@@ -138,8 +140,8 @@
     border-color: #0077BE;
 }
 .jqx-fill-state-pressed-light.jqx-fill-state-hover-light, .jqx-dropdownlist-state-selected-light{
-  color: #fff ;
 }
+
 .jqx-datetimeinput-light .jqx-action-button-light.jqx-fill-state-hover{
     border-color: #ddd;
 }
@@ -597,7 +599,7 @@ border-color: #0e5817;
 
 .jqx-radiobutton-check-checked-light {
     filter: none;
-    background: #ff7130;
+    background: #007ac9;
     background-repeat: no-repeat;
     -moz-border-radius: 100%;
     -webkit-border-radius: 100%;
@@ -762,7 +764,7 @@ border-color: #0e5817;
     background-position: center; 
 }
 
-.jqx-widget-light .jqx-grid-group-collapse-light, .jqx-grid-group-collapse-light, .jqx-tabs-arrow-right-light, .jqx-menu-item-arrow-right-selected-light, .jqx-menu-item-arrow-top-right-light, .jqx-icon-arrow-right-light, .jqx-icon-arrow-right-hover-light, .jqx-icon-arrow-right-selected-light {
+.jqx-widget-light .jqx-tabs-arrow-right-light, .jqx-menu-item-arrow-right-selected-light, .jqx-menu-item-arrow-top-right-light, .jqx-icon-arrow-right-light, .jqx-icon-arrow-right-hover-light, .jqx-icon-arrow-right-selected-light {
     background-image:url('images/metro-icon-right-white.png');
     background-repeat: no-repeat;
     background-position: center;
@@ -849,7 +851,7 @@ input[type="text"].jqx-input-light:-ms-input-placeholder, input[type="text"].jqx
 .jqx-combobox-content-focus-light, .jqx-combobox-state-focus-light, .jqx-fill-state-focus-light,
 .jqx-numberinput-focus-light {
     outline: none;
-    border-color: #ff7130;
+    border-color: #007ac9;
 }
 .jqx-popup-light.jqx-fill-state-focus-light
 {
@@ -1297,4 +1299,55 @@ input[type="text"].jqx-input-light:-ms-input-placeholder, input[type="text"].jqx
 }
 .jqx-editor-toolbar-button-light{
     border-color: #ddd;
+}
+
+
+
+.btn-secondary {
+    border-color: #b8c5d5;
+    background-color: #ffffff;
+    color: #546176;
+}
+
+.btn-secondary:hover {
+    border-color: #007ac9;
+    background-color: #e8f4fc;
+    color: #007ac9 !important;
+}
+
+.btn-secondary:active { 
+    border-color: #007ac9;
+    background-color: #a1d1ef;
+    color: #007ac9 !important;
+}
+
+.btn-secondary:disabled {
+    background-color:  #f4f6f8;
+    border-color:  #f4f6f8;
+    color: #546176;
+}
+
+.btn-secondary:focus {
+    color: #546176;
+}
+
+.side-modal-buttons {
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.ok-cancel {
+    display: flex;
+    flex-direction: column;
+}
+
+#dc_btnOk {
+    margin-bottom: 8px !important;
+}
+
+.window-content.jqx-window-content.jqx-window-content-light.jqx-widget-content.jqx-widget-content-light.jqx-rc-b.jqx-rc-b-light {
+    display: block;
 }
