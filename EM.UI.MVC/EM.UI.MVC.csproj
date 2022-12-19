@@ -404,6 +404,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />

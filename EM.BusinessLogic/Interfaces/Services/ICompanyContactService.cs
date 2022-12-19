@@ -1,9 +1,12 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
 {
@@ -23,5 +26,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact equityHolderCompanyContact, LookupCategoryDomain companyTitles);
         CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact contactInfoCompanyContact);
         CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact contactInfoCompanyContact, LookupCategoryDomain companyTitles);
+        Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default);
     }
 }

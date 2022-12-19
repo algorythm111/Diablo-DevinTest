@@ -6,16 +6,16 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
-using EM.DTO.Equityholders;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
-using System.Net;
 
 namespace EM.Services.Controllers
 {
@@ -111,19 +111,19 @@ namespace EM.Services.Controllers
         /// <summary>
         /// List of participants filtered by username or participant id
         /// </summary>
-        /// <param name="filters"></param>
+        /// <param name="term"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("participants")]
-        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [ResponseType(typeof(MetaData<List<EquityHolderSliceDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetParticipants(int pageSize, string filters)
+        public async Task<HttpResponseMessage> GetParticipants(string term = null, int pageSize = 10, CancellationToken cancellationToken = default)
         {
-            Dictionary<string, List<string>> filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
-            Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, pageSize, 1, DateTime.Now, filters: filterDictionary);
-            List<EquityHolderDTO> dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
-
-            return Request.CreateResponseMessage(dtos, parts.Item1);
+            var equityHolders = await _companyContactService.GetEquityHolders(SessionVars.CompanyID, term, pageSize, cancellationToken);
+            var dtos = Mapper.Map<List<EquityHolderSliceDTO>>(equityHolders);
+            return Request.CreateResponse(dtos);
         }
     }
 }

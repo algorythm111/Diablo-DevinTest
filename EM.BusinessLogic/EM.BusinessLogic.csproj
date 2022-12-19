@@ -568,6 +568,7 @@
     <Compile Include="CompanyContacts\CompanyContact.cs" />
     <Compile Include="CompanyContacts\ContactInfoCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateCompanyContact.cs" />
+    <Compile Include="CompanyContacts\EquityHolderSlice.cs" />
     <Compile Include="CompanyContacts\CreateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\CreateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />

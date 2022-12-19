@@ -227,6 +227,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+                config.AddProfile(new ToEquityHolderSliceDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());

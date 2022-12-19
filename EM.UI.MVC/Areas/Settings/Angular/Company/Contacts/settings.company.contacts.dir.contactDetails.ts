@@ -14,16 +14,7 @@
                         contact: "=",
                         contactFormCallback: "=",
                     },
-                    controller: [
-                        "$scope",
-                        "settings.company.contacts.contactService",
-                        "$q",
-                        "$timeout",
-                        "$window",
-                        "admin.documentmanagement.contactinfo.enumDetailLookup",
-                        ($scope, companyContactService, $q, $timeout, $window, enumDetailProvider) =>
-                            new CompanyContactDetailsController($scope, companyContactService, $q, $timeout, $window, enumDetailProvider)
-                    ],
+                    controller: CompanyContactDetailsController,
                     controllerAs: "contactDetailControl"
                 }
             });
@@ -33,9 +24,9 @@
             allowParticipant: uic.types.IBindable<boolean>;
             forceActive: uic.types.IBindable<boolean>;
             saving: uic.types.IBindable<boolean>;
-            contactFormCallback: (form: ng.IFormController) => void = null;
-            contact: IContact = null;
-
+            contactFormCallback: (form: ng.IFormController) => void;
+            contact: IContact;
+            equityHolderSearch;
             // Form
             contactForm: ng.IFormController;
 
@@ -59,19 +50,32 @@
                 contactFormFn: (form: ng.IFormController) => void;
                 save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
                 exit: () => void;
-                filterParticipants: () => void;
-                selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
                 openParticipant: () => void;
                 onTitleChange: () => void;
             };
-            $onInit: () => void;
 
-            constructor($scope: ng.IScope,
-                private companyContactService: settings.company.contacts.ICompanyContactService,
+            private isExistingContact: boolean;
+            private equityHoldersResource: ng.resource.IResourceArray<ng.resource.IResource<any>>;
+
+            static readonly $inject = [
+                "$scope",
+                "settings.company.contacts.contactService",
+                "$q",
+                "$timeout",
+                "$window",
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
+                "profileState",
+            ];
+
+            constructor(
+                private $scope: ng.IScope,
+                private companyContactService: settings.company.contacts.CompanyContactService,
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService,
                 private $window: ng.IWindowService,
-                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) {
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private profileState: ProfileState
+            ) {
 
                 this.vm = {
                     actionList: [],
@@ -89,79 +93,46 @@
                 this.actions = {
                     contactFormFn: null,
                     exit: null,
-                    filterParticipants: this.filterParticipants.bind(this),
                     save: null,
-                    selectParticipant: this.selectParticipant.bind(this),
                     openParticipant: this.openParticipant.bind(this),
                     onTitleChange: this.onTitleChange.bind(this)
                 };
 
+
+                ($scope as any).getEquityHolders = this.getEquityHolders.bind(this);
+                ($scope as any).onSelectEquityHolder = this.onSelectEquityHolder.bind(this);
+                ($scope as any).clearEquityHolder = this.clearEquityHolder.bind(this);
+            }
+
+            public get isEquityHolderContact() {
+                return this.contact?.participant !== null
+            }
+
+            public $onInit() {
+                this.isExistingContact = !!this.contact;
+
                 // Perform Data Fetches
-                let jobTitlePromise = companyContactService.getJobTitles()
+                const jobTitlePromise = this.companyContactService.getJobTitles()
                     .then(results => this.vm.titles = results.data.lookupValues);
-                let distributionGroupsPromise = companyContactService.getDistributionGroups()
+                const distributionGroupsPromise = this.companyContactService.getDistributionGroups()
                     .then(results => this.vm.distributionGroups = results.data.lookupValues);
+                const profileStatePromise = this.profileState.reload(false);
 
-                this.$onInit = () => {
-                    let listener: () => void;
-                    listener = $scope.$watch(() => this.contactForm, () => {
+                const listener = this.$scope.$watch(() => this.contactForm, () => {
+                    if (angular.isFunction(this.contactFormCallback)) {
                         this.contactFormCallback(this.contactForm);
-                        listener();
-                    });
-                    $q.all([jobTitlePromise, distributionGroupsPromise])
-                        .finally(() => {
-                            this.vm.loading = false;
-                            this.vm.titles.unshift({ id: 0, value: "" });
-                        });
-                };
-            }
+                    }
+                    listener();
+                });
 
-            filterParticipants = (): void => {
-                if (this.vm.participantFilterPromise) {
-                    this.$timeout.cancel(this.vm.participantFilterPromise);
-                }
-
-                this.vm.participantFilterPromise = this.$timeout(() => {
-                    this.vm.fetchingParticipants = true;
-                    this.companyContactService.getEquityHolders(this.vm.participantFilter)
-                        .then(eqhs => {
-                            this.vm.participantFilterPromise = null;
-                            this.vm.participants = eqhs;
-                        })
-                        .finally(() => {
-                            this.vm.fetchingParticipants = false;
-                        });
-                }, 1000);
-            }
-
-            selectParticipant = (part: settings.company.dtos.IEquityHolderDto): void => {
-                this.contact = this.createBlankContact();
-                this.vm.isopen = false;
-                this.vm.loading = true;
-                this.contact.participant = part;
-                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
-
-                let company = this.companyContactService.getCompany(part.companyId)
-                    .then((results => this.contact.company = results.companyName));
-                let equityHolderInfo = this.companyContactService.getEquityHolder(part.id)
-                    .then(results => {
-                        this.contact.firstName = results.firstName;
-                        this.contact.lastName = results.lastName;
-                        this.contact.email = results.emailAddress;
-                        if (results.residentialAddress !== null) {
-                            this.contact.phone = results.residentialAddress.cellPhone;
-                        }
-                        this.contact.title = this.vm.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
-                    });
-
-                this.$q.all([company, equityHolderInfo])
+                this.$q.all([jobTitlePromise, distributionGroupsPromise, profileStatePromise])
                     .finally(() => {
                         this.vm.loading = false;
-                        this.vm.isopen = false;
+                        this.vm.titles.unshift({ id: 0, value: "" });
                     });
             }
 
-            createBlankContact = (): IContact => {
+            private createBlankContact() {
                 return {
                     firstName: null,
                     lastName: null,
@@ -176,10 +147,10 @@
                     id: null,
                     authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
                     isLinkedToPackageEnvelope: false
-                };
+                } as IContact;
             }
 
-            openParticipant(): void {
+            public openParticipant(): void {
                 if (this.contact.participant?.id > 0) {
                     this.$window.open("/em/Administration/Participants/Detail/" + this.contact.participant.id, "_blank");
                 }
@@ -189,6 +160,31 @@
                 if (this.contact.title.id === 0) {
                     this.contact.title = null;
                 }
+            }
+
+            private getEquityHolders(searchTerm: string) {
+                this.equityHoldersResource?.$cancelRequest();
+                this.equityHoldersResource = this.companyContactService.getEquityHolders(searchTerm, 10).query();
+                return this.equityHoldersResource.$promise;
+            }
+
+            private onSelectEquityHolder($item: EquityHolderSlice, $model, $label, $event: Event) {
+                this.contact = this.createBlankContact();
+
+                this.contact.firstName = $item.firstName;
+                this.contact.lastName = $item.lastName;
+                this.contact.email = $item.emailAddress;
+                this.contact.phone = $item.phone;
+                this.contact.title = this.vm.titles.find(t => t.value == $item.title);
+                this.contact.participant = { id: $item.id } as dtos.IEquityHolderDto;
+                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
+                this.contact.company = this.profileState.storage.companyName;
+            }
+
+            private clearEquityHolder() {
+                this.contact = this.createBlankContact();
+                this.contact.authType = null;
+                this.equityHolderSearch = null;
             }
         }
     })();

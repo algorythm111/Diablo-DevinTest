@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -19,5 +21,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool ContactExists(int companyId, int equityHolderId);
         ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact);
         EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact);
+        Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default);
     }
 }

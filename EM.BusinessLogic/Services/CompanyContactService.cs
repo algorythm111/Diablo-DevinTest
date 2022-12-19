@@ -14,6 +14,8 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Services.Services
 {
@@ -111,6 +113,11 @@ namespace EM.Services.Services
                 Warnings = null,
                 Successful = true
             };
+        }
+
+        public async Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default)
+        {
+            return await _companyContactRepository.GetEquityHolders(companyId, searchTerm, count, cancellationToken);
         }
 
         [Transaction]

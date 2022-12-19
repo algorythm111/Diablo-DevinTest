@@ -165,6 +165,7 @@
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />
     <Compile Include="Companies\DecimalizationSettingsDTO.cs" />
+    <Compile Include="Companies\EquityHolderSliceDTO.cs" />
     <Compile Include="Companies\EsppColumnsSettingsDTO.cs" />
     <Compile Include="Companies\LabelInfoDTO.cs" />
     <Compile Include="Companies\ParticipantPortalSettingsDTO.cs" />

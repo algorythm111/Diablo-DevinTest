@@ -5,6 +5,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
@@ -13,22 +14,30 @@ using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using LinqKit;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class CompanyContactRepository : ICompanyContactRepository
     {
         private readonly IOracleContext _oracleContext;
+        private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private static readonly LazyEnumLookup<RecipientAuth> _documentAuthLookup = new LazyEnumLookup<RecipientAuth>();
 
-        public CompanyContactRepository(IOracleContext oracleContext)
+        public CompanyContactRepository(
+            IOracleContext oracleContext,
+            IEquityHolderQueryFactory equityHolderQueryFactory)
         {
             _oracleContext = oracleContext;
+            _equityHolderQueryFactory = equityHolderQueryFactory;
         }
 
         [Transaction]
@@ -143,6 +152,50 @@ namespace EM.Entities.Repositories
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
                 AuthType = contact.RecipientAuthType
             };
+        }
+
+        public async Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default)
+        {
+            if (searchTerm == null) searchTerm = string.Empty;
+
+            var searchPredicate = PredicateBuilder.False<EMS_EQUITYHOLDER>();
+            foreach (var term in searchTerm.Split(' ', ',').Select(x => x.Trim().ToUpper()))
+            {
+                searchPredicate = searchPredicate
+                    .Or(x => x.FIRSTNAME.ToUpper().Contains(term))
+                    .Or(x => x.LASTNAME.ToUpper().Contains(term))
+                    .Or(x => x.EQUITYHOLDERCODE.ToUpper().Contains(term));
+                if (int.TryParse(term, out int id))
+                {
+                    searchPredicate = searchPredicate.Or(x => x.EQUITYHOLDERID == id);
+                }
+            }
+
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>()
+                .And(x => x.COMPANYID == companyId)
+                .And(x => x.FIRSTNAME != null)
+                .And(x => x.LASTNAME != null)
+                .And(x => x.EMAILADDRESS != null)
+                .And(searchPredicate);
+
+            var lookupSelector = _equityHolderQueryFactory.LookupCategoryValueSelector();
+
+            var query = _oracleContext.EMS_EQUITYHOLDERS
+                .AsExpandable()
+                .Where(predicate)
+                .Select(x => new EquityHolderSlice()
+                {
+                    Id = (int)x.EQUITYHOLDERID,
+                    FirstName = x.FIRSTNAME,
+                    LastName = x.LASTNAME,
+                    MiddleName = x.MIDDLENAME,
+                    EquityHolderCode = x.EQUITYHOLDERCODE,
+                    EmailAddress = x.EMAILADDRESS,
+                    Title = lookupSelector.Invoke(x, LookupCategory.JobTitle, DateTime.Now)
+                })
+                .Take(count);
+
+            return await query.ToListAsync(cancellationToken);
         }
 
         [Transaction]
@@ -364,21 +417,21 @@ namespace EM.Entities.Repositories
                                                               join l in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS on cc.EQUITYHOLDERID equals l.EQUITYHOLDERID into lGroup
                                                               from l in lGroup.DefaultIfEmpty()
                                                               join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
-                                                              where cc.COMPANYID == companyId && 
+                                                              where cc.COMPANYID == companyId &&
                                                               cc.EQUITYHOLDERID != null && // Safety as equityholderid gets nulled out when equity holder is deleted
                                                               l.LOCATIONTYPECODE == "R" &&
                                                               (l.ASOFDATE == null || l.ASOFDATE == (from l2
                                                                                                     in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
-                                                                                                       where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
-                                                                                                           l2.LOCATIONTYPECODE == "R" &&
-                                                                                                           l2.ASOFDATE < DateTime.Now
-                                                                                                       select l2.ASOFDATE)
+                                                                                                    where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
+                                                                                                        l2.LOCATIONTYPECODE == "R" &&
+                                                                                                        l2.ASOFDATE < DateTime.Now
+                                                                                                    select l2.ASOFDATE)
                                                                                                     .Max()) &&
                                                                (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2
                                                                                                       in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                                                                                         where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
-                                                                                                           lc2.ASOFDATE < DateTime.Now
-                                                                                                         select lc2.ASOFDATE)
+                                                                                                       where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
+                                                                                                         lc2.ASOFDATE < DateTime.Now
+                                                                                                       select lc2.ASOFDATE)
                                                                                                       .Max())
                                                               select new CompanyContactQueryEntity()
                                                               {
