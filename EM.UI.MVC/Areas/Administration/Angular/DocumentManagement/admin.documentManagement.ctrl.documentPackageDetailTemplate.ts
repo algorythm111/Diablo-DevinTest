@@ -1903,7 +1903,7 @@
                         && this.vm.package.packageType !== documentPackages.PackageType.Distribution
                         && this.vm.package.packageType !== documentPackages.PackageType.StandAlone
                         && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation)
-                    || this.vm.isPackageReleased;
+                    || this.existingPackage.totalEnvelopeCount > 0;
             }
 
             private shouldShowLinkDescription(): boolean {
