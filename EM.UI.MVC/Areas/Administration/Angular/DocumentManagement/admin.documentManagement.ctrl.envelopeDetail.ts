@@ -32,6 +32,7 @@
                 loading: boolean;
             }
 
+            public entityUrl: string;
             private isViewing: boolean;
 
             // Injection notation needed for proper minification
@@ -59,6 +60,7 @@
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
                     this.vm.envelopeDetails = r.data;
+                    this.entityUrl = this.getEntityUrl();
                 });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
@@ -343,6 +345,34 @@
                         return `LINKED TO - ${this.vm.envelopeDetails.awardType}`;
                     default:
                         return `LINKED TO - ${this.vm.envelopeDetails.linkTypeDetail?.description}`;
+                }
+            }
+
+            private getEntityUrl() {
+                const recipientLinkType = this.vm.envelopeDetails?.linkTypeDetail?.enum;
+                const entityId = this.vm.envelopeDetails?.entityId;
+                const awardType = this.vm.envelopeDetails?.awardType;
+                switch (recipientLinkType) {
+                    case recipients.RecipientLinkType.CompanyContact:
+                        return `/em/Settings/Company/CompanyContactDetails/${entityId}`;
+                    case recipients.RecipientLinkType.EquityHolder:
+                        return `/em/Administration/Participants/Detail/${entityId}`;
+                    case recipients.RecipientLinkType.Exercise:
+                        return `/EM/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/Detail`;
+                    case recipients.RecipientLinkType.RsAward:
+                    case recipients.RecipientLinkType.StockOption:
+                        return `/em/Administration/Grants/Detail/${awardType}/${entityId}`;
+                    case recipients.RecipientLinkType.SecurityIssue:
+                        return `/em/Administration/Transactions/Index#/Transactions/SecurityTransactions/${entityId}/Details`;
+                    case recipients.RecipientLinkType.RsEvent:
+                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
+                    case recipients.RecipientLinkType.PIURepurchase:
+                    case recipients.RecipientLinkType.Plan:
+                    case recipients.RecipientLinkType.Security:
+                    case recipients.RecipientLinkType.SeedCapitalIssue:
+                    case recipients.RecipientLinkType.DistributionGroup:
+                    case recipients.RecipientLinkType.GrantPackageCode:
+                        return null;
                 }
             }
         }
