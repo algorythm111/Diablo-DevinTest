@@ -362,6 +362,8 @@
                 "PackageDescription",
                 "EnvelopeCode",
                 "RecipientRole",
+                "SigningSessionLink",
+                "ViewEnvelopeLink",
             ],
         };
     }
