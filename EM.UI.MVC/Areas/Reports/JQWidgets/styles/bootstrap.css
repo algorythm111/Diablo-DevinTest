@@ -2587,11 +2587,10 @@ output {
 .form-control[disabled],
 .form-control[readonly],
 fieldset[disabled] .form-control {
-  background-color:  #f4f6f8;
-  border-color:  #f4f6f8;
-  color: #546176;
+  background-color: #eee;
   opacity: 1;
 }
+
 .form-control[disabled],
 fieldset[disabled] .form-control {
   cursor: not-allowed;
