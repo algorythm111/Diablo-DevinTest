@@ -47,7 +47,6 @@
     border-color: #1e682a;
 }
 
-
 .btn-secondary {
     border-color: $isw-border-gray;
     background-color: #ffffff;
@@ -73,7 +72,10 @@
 }
 
 .btn-secondary:focus {
-    color: #546176;
+    color: $isw-primary-blue !important;
+    background-color: darken($isw-state-blue-lighter, 10%) !important;
+    border-color: darken($isw-primary-blue, 25%) !important;
+    
 }
 
 
