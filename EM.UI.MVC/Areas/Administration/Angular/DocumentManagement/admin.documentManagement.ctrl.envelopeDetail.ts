@@ -50,7 +50,7 @@
             constructor(
                 params: IEnvelopeStateParams,
                 documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                uiGridConstants: IUIGridConstants,
+                uiGridConstants: uiGrid.IUiGridConstants,
                 $q: ng.IQService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
@@ -143,17 +143,17 @@
 
                         // some events duplicate because they come from both vendor and EM
                         // do not show events if they are the same within 10 minutes
-                        const filteredEvents = events.filter(
-                            (event, index, self) => self.findIndex(
+                        const filtered = events.filter(
+                            (event, index, self) => index === self.findIndex(
                                 x => event.eventType === x.eventType
                                     && event.message === x.message
                                     && event.performedBy === x.performedBy
                                     && angular.isDate(event.timeStamp)
                                     && angular.isDate(x.timeStamp)
                                     && Math.abs(event.timeStamp.getTime() - x.timeStamp.getTime()) < 10 * 60 * 1000
-                            ) === index);
+                            ));
 
-                        return filteredEvents;
+                        return filtered;
                     });
 
                 const docDownloadAction: uic.types.ICallbackAction = {
