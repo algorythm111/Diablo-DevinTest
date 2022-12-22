@@ -760,6 +760,7 @@
     <Compile Include="Merge\Tags\ImageTag.cs" />
     <Compile Include="Merge\Abstractions\DateTag.cs" />
     <Compile Include="Merge\Abstractions\StringTag.cs" />
+    <Compile Include="Merge\Tags\ViewEnvelopeLinkTag.cs" />
     <Compile Include="Merge\TagValue.cs" />
     <Compile Include="Merge\MergeTagInfo.cs" />
     <Compile Include="Merge\TagGroup.cs" />

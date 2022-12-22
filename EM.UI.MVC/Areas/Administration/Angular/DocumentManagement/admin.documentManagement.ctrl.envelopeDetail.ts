@@ -44,6 +44,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "uiAlertsService",
+                "$window",
             ];
 
             constructor(
@@ -54,6 +55,7 @@
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
+                private $window: ng.IWindowService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
@@ -141,7 +143,7 @@
                         return this.vm.envelopeEvents;
                     });
 
-                let docDownloadAction: uic.types.ICallbackAction = {
+                const docDownloadAction: uic.types.ICallbackAction = {
                     action: () => {
                         const ids = this.vm.documentsListView.selectedrows.map(r => {
                             r.isDownloading = true;
@@ -159,6 +161,14 @@
                     disabled: () => !this.vm.documentsListView.selectedrows?.length
                         || this.vm.documentsListView.selectedrows.some(x => x.isDownloading),
                     displayName: "DOWNLOAD SELECTED"
+                };
+
+                const viewEnvelopeAction: uic.types.ICallbackAction = {
+                    action: () => {
+                        this.$window.open(this.vm.envelopeDetails.vendorAccessURL, '_blank');
+                    },
+                    disabled: () => !this.vm.envelopeDetails?.vendorAccessURL,
+                    displayName: "VIEW ENVELOPE",
                 }
 
                 this.vm = {
@@ -171,7 +181,7 @@
                     recipientListIsOpen: true,
                     loading: true,
                     documentsListView: {
-                        actionlist: [docDownloadAction],
+                        actionlist: [docDownloadAction, viewEnvelopeAction],
                         selectedrows: [],
                         columndefs: [
                             {

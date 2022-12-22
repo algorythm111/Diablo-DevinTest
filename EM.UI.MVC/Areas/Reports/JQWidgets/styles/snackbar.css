@@ -20,21 +20,46 @@
 }
 
 .snackbar-success {
-    color: #155724;
-    background-color: #d4edda;
+    color: #278838;
+    background-color: #e8f8eb;
+    border-left: 5px solid #278838;
+    border-right: #a0deab;
+    padding: 5px;
+    border-bottom: #a0deab;
+    border-top: #a0deab;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 .snackbar-danger {
-    color: #721c24;
-    background-color: #f8d7da;
+    color: #c7532f;
+    vertical-align: middle;
+    background-color: #fcf3f3;
+    border-left: 5px solid #c7532f;
+    padding: 5px;
+    border-right: #e7a3a3;
+    border-bottom: #e7a3a3;
+    border-top: #e7a3a3;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 .snackbar-warning {
-    color: #856404;
-    background-color: #fff3cd;
+    color: #f2994a;
+    background-color: #feefe2;
+    border-left: 5px solid #f2994a;
+    padding: 5px;
+    border-right: #efc6a2;
+    border-bottom: #efc6a2;
+    border-top: #efc6a2;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 .snackbar-info {
-    color: #0c5460;
-    background-color: #d1ecf1;
+    color: #007ac9;
+    background-color: #e8f4fc;
+    border-left: 5px solid #007ac9;
+    padding: 5px;
+    border-right: #a1d1ef;
+    border-bottom: #a1d1ef;
+    border-top: #a1d1ef;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
