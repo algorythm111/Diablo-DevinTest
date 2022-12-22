@@ -168,6 +168,7 @@
         releaseDate: string | Date;
         linkToCode: string;
         awardType: string;
+        vendorAccessURL: string;
     }
 
     export interface IEnvelopeDocumentDto {

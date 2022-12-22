@@ -65,7 +65,7 @@
 }
 
 .certent-color {
-    color: $certent-primary;
+    color: $brand-danger;
 }
 
 .highlight {
@@ -923,4 +923,8 @@ div[id="reports.audit"] {
     padding-left: 0;
     padding-bottom: 4px;
     margin-bottom: 20px;
+}
+
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+    background-color: #e8f4fc;
 }

@@ -1895,15 +1895,16 @@
             };
 
             private linkToDisabled(): boolean {
-                return this.vm.loading
-                    || this.isLoadingLinks
-                    || this.vm?.newPlaceHolderSigner?.links?.length > 0
+                return this.isLoadingLinks
+                    || this.vm.loading
+                    || this.vm.newPlaceHolderSigner?.links?.length > 0
+                    || this.vm.isPackageReleased
+                    || this.existingPackage?.totalEnvelopeCount > 0
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone
-                    || (this.vm.package.packageType !== documentPackages.PackageType.Signature
-                        && this.vm.package.packageType !== documentPackages.PackageType.Distribution
-                        && this.vm.package.packageType !== documentPackages.PackageType.StandAlone
-                        && this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation)
-                    || this.vm.isPackageReleased;
+                    || (this.vm.package?.packageType !== documentPackages.PackageType.Signature
+                        && this.vm.package?.packageType !== documentPackages.PackageType.Distribution
+                        && this.vm.package?.packageType !== documentPackages.PackageType.StandAlone
+                        && this.vm.package?.packageType !== documentPackages.PackageType.CertificateRepresentation);
             }
 
             private shouldShowLinkDescription(): boolean {
