@@ -134,7 +134,7 @@
                 this.vm.linkedEquityHolder = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedEquityHolder),
+                            action: e => this.releaseEnvelopes(this.vm.linkedEquityHolder, e),
                             disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -328,7 +328,7 @@
                 this.vm.linkedGrants = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedGrants),
+                            action: e => this.releaseEnvelopes(this.vm.linkedGrants, e),
                             disabled: () => !this.vm.linkedGrants.selectedrows.length
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -533,7 +533,7 @@
                 this.vm.linkedPlans = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedPlans),
+                            action: e => this.releaseEnvelopes(this.vm.linkedPlans, e),
                             disabled: () => !this.vm.linkedPlans.selectedrows.length
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -708,7 +708,7 @@
                 this.vm.linkedGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes),
+                            action: e => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes, e),
                             disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -904,7 +904,7 @@
                 this.vm.linkedDistributionGroups = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedDistributionGroups),
+                            action: e => this.releaseEnvelopes(this.vm.linkedDistributionGroups, e),
                             disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1072,7 +1072,7 @@
                 this.vm.linkedTransactions = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedTransactions),
+                            action: e => this.releaseEnvelopes(this.vm.linkedTransactions, e),
                             disabled: () => !this.vm.linkedTransactions.selectedrows.length
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1239,7 +1239,7 @@
                 this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
+                            action: e => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, e),
                             disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1380,7 +1380,7 @@
                 this.vm.linkedNones = {
                     actionlist: [
                         {
-                            action: () => this.releaseEnvelopes(this.vm.linkedNones),
+                            action: e => this.releaseEnvelopes(this.vm.linkedNones, e),
                             disabled: () => !this.vm.linkedNones.selectedrows.length
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
@@ -1467,7 +1467,82 @@
                 }
             }
 
-            private async releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private async releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
+                this.alertService.clearAlerts();
+                return event.ctrlKey
+                    ? this.releaseEnvelopesNow(model)
+                    : this.releaseEnvelopesLater(model);
+            }
+
+            private getReleaseEnvelopePromise(id: number, rows: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
+                switch (this.vm.package.linkedTypeDetails.enum) {
+                    case recipients.RecipientDynamicType.LinkedCompanyContacts:
+                        return this.documentEnvelopeService.releaseDistributionGroupEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedDistributionGroupSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedEquityHolders:
+                        return this.documentEnvelopeService.releaseEquityHolderEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedEquityHolderSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedGrants:
+                        return this.documentEnvelopeService.releaseGrantEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedGrantSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedGrantPackageCodes:
+                        return this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedTransactions:
+                        return this.documentEnvelopeService.releaseTransactionEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedTransactionSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedPlans:
+                        return this.documentEnvelopeService.releasePlanEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedPlanSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedSeedCapitalIssues:
+                        return this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedNone:
+                        return this.documentEnvelopeService.releaseLinkedNoneEnvelopes(id);
+                    default:
+                        throw 'Not supported';
+                }
+            }
+
+            private async releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const rowNum = model.selectedrows?.length;
+
+                if (rowNum > 200) {
+                    this.alertService.warning(`You have selected ${rowNum} items. Only 200 can be released at a time.`);
+                    return;
+                }
+
+                const message = rowNum === 1
+                    ? `Releasing ${rowNum} envelope...`
+                    : `Releasing ${rowNum} envelopes...`;
+                this.alertService.info(message);
+                model.spinnerstatus.active = true;
+
+                try {
+                    const result = await this.getReleaseEnvelopePromise(this.vm.package.id, model.selectedrows);
+
+                    if (!result?.successful || !angular.isArray(result.createdIds)) {
+                        throw result;
+                    }
+
+                    this.alertService.clearAlerts();
+                    result.messages.forEach(m => this.alertService.addSuccess(m));
+                    result.warnings.forEach(m => this.alertService.addWarning(m));
+
+                    this.documentPackageService.getPackageSummary(this.vm.package.id)
+                        .then(p => this.vm.package = p.data);
+
+                    model.callingDataPagerFn(); // this func hides the spinner
+                } catch (result) {
+                    model.spinnerstatus.active = false;
+                    const message = angular.isArray(result?.data?.errors) && result.data.errors[0]
+                        ? result.data.errors[0]
+                        : "Error releasing envelopes";
+                    this.alertService.danger(message);
+                }
+            }
+
+            private async releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
                 const rowNum = model.selectedrows?.length;
                 const message = rowNum === 1
                     ? `Queueing ${rowNum} envelope release...`
@@ -1519,9 +1594,10 @@
                             throw result;
                         }
 
-                        const message = result.data.createdIds.length == 1
-                            ? 'Envelope voided'
-                            : `${result.data.createdIds.length} envelopes voided`
+                        const num = result.data.createdIds.length;
+                        const message = num == 1
+                            ? `Voided ${num} envelope`
+                            : `Voided ${num} envelopes`
                         this.alertService.success(message);
 
                         model.callingDataPagerFn(); // this func hides the spinner

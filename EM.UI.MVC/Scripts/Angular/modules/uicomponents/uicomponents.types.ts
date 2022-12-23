@@ -5,7 +5,7 @@
     }
 
     export interface ICallbackAction {
-        action: (() => void);
+        action: ((event: MouseEvent) => void);
         disabled?: (() => boolean) | boolean;
         displayName: string;
         hide?: (() => boolean) | boolean;
