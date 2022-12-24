@@ -3652,7 +3652,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        internal virtual Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
+        internal virtual async Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
             Func<T1, RecipientLinkType?> linkTypeSelector,
             Func<T1, int> entityIdSelector,
@@ -3662,7 +3662,7 @@ namespace EM.BusinessLogic.Services
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector,
             bool includeLinkedRecipient = true)
         {
-            return ReleaseEnvelopes(companyId, userId, roleId, packageId, selectedEnvelopes, linkTypeSelector, entityIdSelector, linkSelector, statusSelector, validSelector,
+            return await ReleaseEnvelopes(companyId, userId, roleId, packageId, selectedEnvelopes, linkTypeSelector, entityIdSelector, linkSelector, statusSelector, validSelector,
                 (x, _) => envelopeRecipientSelector(x),
                 includeLinkedRecipient);
         }
