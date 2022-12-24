@@ -42,14 +42,6 @@
                     description: "Uploaded",
                     enum: EnvelopeStatus.Uploaded
                 },
-                [EnvelopeStatus.Releasing]: {
-                    description: "Releasing",
-                    enum: EnvelopeStatus.Releasing
-                },
-                [EnvelopeStatus.Queued]: {
-                    description: "Queued",
-                    enum: EnvelopeStatus.Queued
-                },
             },
             envelopeRecipientStatus: {
                 [EnvelopeRecipientStatus.Completed]: {

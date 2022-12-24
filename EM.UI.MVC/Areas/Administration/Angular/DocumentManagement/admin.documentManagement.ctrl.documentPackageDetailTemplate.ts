@@ -132,7 +132,7 @@
                 private documentPackageService: documentPackages.IDocumentPackageService,
                 uiGridConstants: IUIGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService
             ) {

@@ -1110,14 +1110,6 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>())
                     .WithMockData(x => x.EMS_RS_TAXABLE_EVENTS, new List<EMS_RS_TAXABLE_EVENT>())
                     .WithMockData(x => x.EMS_STOCK_REPURCHASES, new List<EMS_STOCK_REPURCHASE>())
-                    .WithMockData(x => x.DOCUMENT_ENVELOPE_RELEASE_QUEUE, new List<DOCUMENT_ENVELOPE_RELEASE_QUEUE>() {
-                        new DOCUMENT_ENVELOPE_RELEASE_QUEUE()
-                        {
-                            PACKAGEID = packageId,
-                            //LINKTYPE = prl.RecipientLinkType,
-                            ENTITYID = 0,
-                        }
-                    })
                     ;
 
                 documentManagementDal.GetQueueStatusTransaction(packageId).Returns((x, y, z) => (QueueStatus?)null);

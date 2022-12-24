@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement.documentEnvelopes {
-    export class DocumentEnvelopeService implements IDocumentEnvelopeService {
+    export class DocumentEnvelopeService {
 
         static readonly $inject = [
             "admin.documentManagement.documentEnvelopes.documentEnvelopeGateway",
