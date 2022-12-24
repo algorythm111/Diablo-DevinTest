@@ -6579,38 +6579,15 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Returnes the release item from the queue and returns that item, or null if queue is empty.
+        /// Returnes the first release item from the queue based on its rank, or null if the queue is empty.
         /// </summary>
         /// <param name="packageId"></param>
         /// <param name="companyId"></param>
-        /// <returns></returns>
-        public ReleaseSubmission GetEnvelopeReleaseFromQueue()
+        /// <returns>Next ReleaseQueueItem or null</returns>
+        public ReleaseQueueItem GetFirstEnvelopeReleaseItem()
         {
-            var query = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE
-                .Where(x => x.STATUS == QueueStatus.Queued)
-                .GroupBy(x => x.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID, (groupdId, v) => new { groupdId, v })
-                .Select(x => new { QueueItemsWithRank = x.v.Select(v2 => new { Rank = x.v.Count(v3 => v3.ID < v2.ID), QueueItem = v2 }), x.groupdId })
-                .SelectMany(x => x.QueueItemsWithRank)
-                .OrderBy(x => x.Rank)
-                .ThenBy(x => x.QueueItem.ID)
-                .Select(x => x.QueueItem)
-                .Select(x => new ReleaseSubmission
-                {
-                    Id = x.ID,
-                    CompanyId = (int)x.DOCUMENT_PACKAGE.COMPANYID,
-                    PackageId = (int)x.PACKAGEID,
-                    RoleId = x.ROLEID,
-                    UserId = x.USERID,
-                    RecipientDynamicType = x.RECIPIENTDYNAMICTYPE,
-                    Items = new List<ReleaseSubmissionItem>()
-                    {
-                        new ReleaseSubmissionItem()
-                        {
-                             EntityId = x.ENTITYID,
-                             LinkType = x.LINKTYPE
-                        }
-                    }
-                });
+            var query = GetEnvelopeReleaseQueueQuery()
+                .Where(x => x.Status == QueueStatus.Queued);
 
             var entities = query.FirstOrDefault();
             return entities;

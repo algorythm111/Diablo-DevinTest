@@ -241,7 +241,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
         Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission model, CancellationToken cancellationToken = default);
         ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
-        ReleaseSubmission GetEnvelopeReleaseFromQueue();
+        ReleaseQueueItem GetFirstEnvelopeReleaseItem();
         ISaveResult DeleteEnvelopeReleaseQueue(int id);
         Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(int? companyId, CancellationToken cancellationToken = default);
     }

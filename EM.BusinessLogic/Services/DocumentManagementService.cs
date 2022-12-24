@@ -2145,58 +2145,63 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<ISaveResult> ReleaseEnvelopes(ReleaseSubmission releaseSubmission)
+        public async Task<ISaveResult> ReleaseEnvelopes(ReleaseQueueItem model)
         {
-            var companyId = releaseSubmission.CompanyId;
-            var userId = releaseSubmission.UserId;
-            var roleId = releaseSubmission.RoleId;
-            var packageId = releaseSubmission.PackageId;
-            var recipientDynamicType = releaseSubmission.RecipientDynamicType;
-            var url = releaseSubmission.Url;
+            var companyId = model.CompanyId;
+            var userId = model.UserId;
+            var roleId = model.RoleId;
+            var packageId = model.PackageId;
+            var recipientDynamicType = model.RecipientDynamicType;
 
             switch (recipientDynamicType)
             {
                 case RecipientDynamicType.LinkedDistributionGroups:
-                    var groups = releaseSubmission.Items
-                        .Select(x => new LinkedDistributionGroupEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var groups = new List<LinkedDistributionGroupEnvelopeDTO>()
+                    {
+                        new LinkedDistributionGroupEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId, groups);
 
                 case RecipientDynamicType.LinkedEquityHolders:
-                    var equityHoldes = releaseSubmission.Items
-                        .Select(x => new LinkedEquityHolderEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var equityHoldes = new List<LinkedEquityHolderEnvelopeDTO>()
+                    {
+                        new LinkedEquityHolderEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, equityHoldes);
 
                 case RecipientDynamicType.LinkedGrantPackageCodes:
-                    var grantPackageCodes = releaseSubmission.Items
-                        .Select(x => new LinkedGrantPackageCodeEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var grantPackageCodes = new List<LinkedGrantPackageCodeEnvelopeDTO>()
+                    {
+                        new LinkedGrantPackageCodeEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, grantPackageCodes);
-                    throw new NotImplementedException();
 
                 case RecipientDynamicType.LinkedGrants:
-                    var grants = releaseSubmission.Items
-                        .Select(x => new LinkedGrantEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var grants = new List<LinkedGrantEnvelopeDTO>()
+                    {
+                        new LinkedGrantEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseAwardEnvelopes(companyId, userId, roleId, packageId, grants);
 
                 case RecipientDynamicType.LinkedPlans:
-                    var plans = releaseSubmission.Items
-                        .Select(x => new LinkedPlanEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var plans = new List<LinkedPlanEnvelopeDTO>()
+                    {
+                        new LinkedPlanEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleasePlanEnvelopes(companyId, userId, roleId, packageId, plans);
 
                 case RecipientDynamicType.LinkedSeedCapitalIssues:
-                    var seeds = releaseSubmission.Items
-                        .Select(x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var seeds = new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
+                    {
+                        new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, seeds);
 
                 case RecipientDynamicType.LinkedTransactions:
-                    var transactions = releaseSubmission.Items
-                        .Select(x => new LinkedTransactionEnvelopeDTO() { EntityId = x.EntityId, LinkType = x.LinkType })
-                        .ToList();
+                    var transactions = new List<LinkedTransactionEnvelopeDTO>()
+                    {
+                        new LinkedTransactionEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                    };
                     return await ReleaseTransactionEnvelopes(companyId, userId, roleId, packageId, transactions);
 
                 case RecipientDynamicType.LinkedNone:
@@ -6164,24 +6169,24 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public void ProcessEnvelopeReleaseQueue()
         {
-            while (_documentManagementRepository.GetEnvelopeReleaseFromQueue() is var submission && submission != null)
+            while (_documentManagementRepository.GetFirstEnvelopeReleaseItem() is var model && model != null)
             {
                 try
                 {
-                    _documentManagementRepository.SetEnvelopeReleaseQueueStatus(submission.Id, QueueStatus.InProgress);
-                    var result = ReleaseEnvelopes(submission).Result;
+                    _documentManagementRepository.SetEnvelopeReleaseQueueStatus(model.Id, QueueStatus.InProgress);
+                    var result = ReleaseEnvelopes(model).Result;
 
                     // Remove queue item regardless of release result.
                     // It's user responsibility to requeue the item if it failed.
                     // Business logic preserved.
-                    _documentManagementRepository.DeleteEnvelopeReleaseQueue(submission.Id);
+                    _documentManagementRepository.DeleteEnvelopeReleaseQueue(model.Id);
                 }
                 catch (Exception e)
                 {
-                    _logger.LogError(e, "Fatal error processing envelope release {id}", submission.Id);
+                    _logger.LogError(e, "Fatal error processing envelope release {id}", model.Id);
 
                     // User is responsible to requeue the item after fatal error
-                    _documentManagementRepository.SetEnvelopeReleaseQueueStatus(submission.Id, QueueStatus.Error);
+                    _documentManagementRepository.SetEnvelopeReleaseQueueStatus(model.Id, QueueStatus.Error);
                 }
             }
         }
