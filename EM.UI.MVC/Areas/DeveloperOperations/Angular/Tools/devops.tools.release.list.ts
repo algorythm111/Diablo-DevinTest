@@ -1,81 +1,68 @@
-﻿@Inject(
-    "DevOpsService",
-    "$scope",
-    "DevOpsService",
-)
+﻿@Inject("DevOpsService")
 class EnvelopeReleasesController implements ng.IController {
-    constructor(
-        private readonly devOpsService: DevOpsService,
-        private readonly $scope: any,
-    ) {
-        this.$scope.datatransformer = this.datatransformer.bind(this);
+    constructor(private readonly devOpsService: DevOpsService) {
     }
-
-    columnDefs: uiGrid.IColumnDef[] = [
-        {
-            field: 'rank',
-            displayName: 'Rank',
-            visible: true,
-            width: 80,
-        }, {
-            field: 'companyName',
-            displayName: 'Company Name',
-            visible: true,
-        }, {
-            field: 'packageName',
-            displayName: 'Package Name',
-            visible: true,
-        }, {
-            field: 'packageType',
-            displayName: 'Package Type',
-            visible: true,
-            width: 230,
-            filter: { type: "select" },
-            cellFilter: 'packageType'
-        }, {
-            field: 'status',
-            displayName: 'Status',
-            visible: true,
-            width: 130,
-            cellFilter: 'queueStatus'
-        }, {
-            field: 'createDateTime',
-            displayName: 'Created',
-            visible: true,
-            cellFilter: "companyDateTime",
-            type: "date",
-            filter: { type: 'date' },
-            width: 190
-        }, {
-            field: 'linkType',
-            displayName: 'Link Type',
-            visible: true,
-            cellFilter: 'recipientLinkType'
-        }, {
-            field: 'recipientDynamicType',
-            displayName: 'Recipient Type',
-            visible: true,
-            cellFilter: 'recipientDynamicType'
-        }, {
-            field: 'statusDateTime',
-            displayName: 'Status Date',
-            visible: true,
-            cellFilter: "companyDateTime",
-            type: "date",
-            filter: { type: 'date' },
-            width: 190
-        },
-    ];
 
     dataSourcePromise = this.devOpsService.getActiveReleases();
 
-    private datatransformer(array: IReleaseQueueItem[]) {
-        angular.forEach(array, value => {
-            value.createDateTime = new Date(value.createDateTime);
-            value.statusDateTime = new Date(value.statusDateTime);
-        });
-        return array;
-    }
+    columnDefs: uiGrid.IColumnDef[] = [
+        {
+            displayName: 'Rank',
+            field: 'rank',
+            visible: true,
+            width: 80,
+        }, {
+            displayName: 'Company Name',
+            field: 'companyName',
+            visible: true,
+        }, {
+            displayName: 'Package Name',
+            field: 'packageName',
+            visible: true,
+        }, {
+            cellFilter: 'packageType',
+            displayName: 'Package Type',
+            field: 'packageType',
+            filter: { type: "select" },
+            visible: true,
+            width: 230,
+        }, {
+            cellFilter: 'recipientLinkType',
+            displayName: 'Link Type',
+            field: 'linkType',
+            filter: { type: "select" },
+            visible: true,
+        }, {
+            cellFilter: 'recipientDynamicType',
+            displayName: 'Recipient Type',
+            field: 'recipientDynamicType',
+            filter: { type: "select" },
+            visible: true,
+        }, {
+            cellFilter: 'queueStatus',
+            displayName: 'Status',
+            field: 'status',
+            filter: { type: "select" },
+            visible: true,
+            width: 140,
+        }, {
+            cellFilter: "companyDateTime",
+            displayName: 'Status Date',
+            field: 'statusDateTime',
+            filter: { type: 'date' },
+            type: "date",
+            visible: true,
+            width: 190,
+        }, {
+            cellFilter: "companyDateTime",
+            displayName: 'Created',
+            field: 'createDateTime',
+            filter: { type: 'date' },
+            type: "date",
+            visible: true,
+            width: 190,
+        },
+    ];
 }
 
 (function () {

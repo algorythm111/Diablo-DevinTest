@@ -7,8 +7,12 @@ namespace EM.DTO.Documents
 {
     public class ReleaseQueueItemDTO
     {
+        [JsonConverter(typeof(IsoDateTimeConverter))]
         public DateTime CreateDateTime { get; set; }
+
+        [JsonConverter(typeof(IsoDateTimeConverter))]
         public DateTime StatusDateTime { get; set; }
+
         public int CompanyId { get; set; }
         public int EntityId { get; set; }
         public int PackageId { get; set; }
