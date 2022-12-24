@@ -2221,8 +2221,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -2273,13 +2272,12 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedEquityHolderEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ sel.EntityId.ToString()} }
                     }, null).envelopes;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
                 x => x?.EnvelopeId == null ? (EnvelopeStatus?)null : x.Status,
-                eqhLink => eqhLink.Status == EnvelopeStatus.Pending || eqhLink.Status == EnvelopeStatus.Releasing,
+                eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 eqhLink =>
                 {
                     var rec = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
@@ -2326,8 +2324,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ sel.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -2379,8 +2376,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -2432,8 +2428,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ contact.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -2555,8 +2550,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -2608,8 +2602,7 @@ namespace EM.BusinessLogic.Services
                         {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
                     }, null).pageData;
 
-                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Releasing)
-                        ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
+                    return envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending)
                         ?? envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid)
                         ?? envelopes.FirstOrDefault();
                 },
@@ -6161,7 +6154,8 @@ namespace EM.BusinessLogic.Services
 
             if (result.Successful)
             {
-                Hangfire.RecurringJob.Trigger("release-envelopes");
+                var jobId = $"{nameof(IDocumentManagementService)}.{nameof(ProcessEnvelopeReleaseQueue)}";
+                Hangfire.RecurringJob.Trigger(jobId);
             }
 
             return result;

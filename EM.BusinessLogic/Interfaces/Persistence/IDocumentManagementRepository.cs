@@ -243,6 +243,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
         ReleaseSubmission GetEnvelopeReleaseFromQueue();
         ISaveResult DeleteEnvelopeReleaseQueue(int id);
-
+        Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(int? companyId, CancellationToken cancellationToken = default);
     }
 }
