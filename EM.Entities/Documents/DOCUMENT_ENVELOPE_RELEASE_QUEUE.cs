@@ -26,9 +26,9 @@ namespace EM.Entities.Documents
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime CREATEDATETIME { get; set; }
 
-        public int USERID { get; set; }
+        public int? USERID { get; set; }
 
-        public int ROLEID { get; set; }
+        public int? ROLEID { get; set; }
 
         public QueueStatus STATUS { get; set; }
 
