@@ -29,7 +29,7 @@ namespace admin.documentManagement {
                 private docMgmtSvc: IDocumentManagementService,
                 private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
-                uiGridConstants: IUIGridConstants,
+                uiGridConstants: uiGrid.IUiGridConstants,
                 private packageId: number,
                 private packageType: string) {
 
