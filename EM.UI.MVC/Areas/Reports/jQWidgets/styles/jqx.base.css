@@ -767,7 +767,7 @@ button.jqx-button, input[type=button].jqx-button,  input[type=submit].jqx-button
  }
   /*applied to a grid cell. Represents the alternating cell background.*/
 .jqx-grid-cell-alt {
-    background: #f1f1f1;  
+    background: #f8f9fa;  
  }
 /*applied to a sorted and alternating grid cell*/
 .jqx-grid-cell-sort-alt {
@@ -3005,8 +3005,8 @@ of the horizontal scrollbar.*/
     padding-right: 5px;
     font-family: Verdana;
     font-size: 13px;
-    border: 1px solid #6E0000;
-    background-color: #942724;
+    border: 1px solid #c7532f;
+    background-color: #c7532f;
     color: #fff;
     z-index: 99999;
     white-space: nowrap;

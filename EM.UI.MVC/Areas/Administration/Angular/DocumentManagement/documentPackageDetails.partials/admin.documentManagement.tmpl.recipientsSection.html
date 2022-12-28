@@ -43,21 +43,17 @@
                 <div class="col-sm-11">
                     <div class="row">
                         <div class="col-sm-8">
-                            <div class="form form-group">
-                                <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label>
-                                <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
-                            </div>
-
-                            <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                <label class="control-label">EMAIL:&nbsp; &nbsp;</label>
-                                <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
-                            </div>
-
-                            <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                <label class="control-label">PHONE:&nbsp;&nbsp;</label>
-                                <span>{{signer.phone | telephone}}</span>
-                            </div>
-
+                            <address>
+                                <strong>
+                                    {{signer.firstName.trim() + ' ' + signer.lastName.trim()}}
+                                </strong><br>
+                                <span ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
+                                    Email: {{signer.email}}<br>
+                                </span>
+                                <span ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
+                                    Phone: {{signer.phone | telephone}}
+                                </span>
+                            </address>
                             <div class="row">
                                 <div class="col-xs-3 col-sm-3">
                                     <div class="form form-group">
@@ -88,7 +84,7 @@
                                 </div>
                             </div>
                             <div ng-if="signer.role !== 'CarbonCopy'">
-                                <label class="control-label collapse-toggle collapsed"
+                                <label class="control-label collapse-toggle collapsed noselect"
                                        type="button"
                                        data-toggle="collapse"
                                        data-target="#mergeTagsCollapse-{{$index}}"
@@ -98,24 +94,24 @@
                                     <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
                                 </label>
                                 <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
-                                    <dl class="dl-horizontal">
-                                        <dt>SIGNATURE:</dt>
-                                        <dd>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                    <dl class="dl-horizontal dd-user-select-all">
+                                        <dt>Signature:</dt>
+                                        <dd style="user-select: all">{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
-                                        <dt>SIGNATURE DATE:</dt>
-                                        <dd>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dt>Signature Date:</dt>
+                                        <dd style="user-select: all">{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
-                                        <dt>SIGNER INITIALS:</dt>
-                                        <dd>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dt>Signer Initials:</dt>
+                                        <dd style="user-select: all">{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
-                                        <dt>SIGNER NAME:</dt>
-                                        <dd>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dt>Signer Name:</dt>
+                                        <dd style="user-select: all">{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
-                                        <dt>ACCEPT BUTTON:</dt>
-                                        <dd>{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dt>Accept Button:</dt>
+                                        <dd style="user-select: all">{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
-                                        <dt>DECLINE BUTTON:</dt>
-                                        <dd>{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dt>Decline Button:</dt>
+                                        <dd style="user-select: all">{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
                                     </dl>
                                 </div>
                             </div>
@@ -124,14 +120,13 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right"
+                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="signerDelete-{{::$index}}"
                                   id="signerDelete-{{::$index}}"
                                   ng-click="ctrl.actions.deleteSigner(signer)"
                                   ng-if="!ctrl.vm.isPackageReleased && !signer.isPlaceHolderSigner"></span>
                         </div>
                     </div>
-
                 </div>
             </div>
         </li>

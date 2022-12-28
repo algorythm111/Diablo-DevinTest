@@ -325,6 +325,9 @@ EM.Services/EM.Services.XML
 
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
 
 
 # Multiselect area
@@ -406,6 +409,3 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
 
 **/uicomponents/validation.js
-
-/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js

@@ -16,7 +16,7 @@
             timeStamp: string | Date;
         }
 
-        class EnvelopeDetail implements ng.IController {
+        class EnvelopeDetailController implements ng.IController {
             vm: {
                 envelopeDetails: documentEnvelopes.IEnvelopeDetailDto;
                 documents: documentEnvelopes.IEnvelopeDocumentDto[];
@@ -32,6 +32,7 @@
                 loading: boolean;
             }
 
+            public entityUrl: string;
             private isViewing: boolean;
 
             // Injection notation needed for proper minification
@@ -43,6 +44,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "uiAlertsService",
+                "$window",
             ];
 
             constructor(
@@ -53,12 +55,14 @@
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
+                private $window: ng.IWindowService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
                     this.vm.envelopeDetails = r.data;
+                    this.entityUrl = this.getEntityUrl();
                 });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
@@ -139,7 +143,7 @@
                         return this.vm.envelopeEvents;
                     });
 
-                let docDownloadAction: uic.types.ICallbackAction = {
+                const docDownloadAction: uic.types.ICallbackAction = {
                     action: () => {
                         const ids = this.vm.documentsListView.selectedrows.map(r => {
                             r.isDownloading = true;
@@ -157,6 +161,14 @@
                     disabled: () => !this.vm.documentsListView.selectedrows?.length
                         || this.vm.documentsListView.selectedrows.some(x => x.isDownloading),
                     displayName: "DOWNLOAD SELECTED"
+                };
+
+                const viewEnvelopeAction: uic.types.ICallbackAction = {
+                    action: () => {
+                        this.$window.open(this.vm.envelopeDetails.vendorAccessURL, '_blank');
+                    },
+                    disabled: () => !this.vm.envelopeDetails?.vendorAccessURL,
+                    displayName: "VIEW ENVELOPE",
                 }
 
                 this.vm = {
@@ -169,7 +181,7 @@
                     recipientListIsOpen: true,
                     loading: true,
                     documentsListView: {
-                        actionlist: [docDownloadAction],
+                        actionlist: [docDownloadAction, viewEnvelopeAction],
                         selectedrows: [],
                         columndefs: [
                             {
@@ -197,10 +209,10 @@
                                 field: nameOfChain(this.vm).prop("documents").prop(0).prop("name").name,
                                 displayName: "ACTIONS",
                                 width: 90,
-                                cellTemplate: "<div class='ui-grid-cell-contents actions-column'>" +
-                                    "<i class='ri-search-eye-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>" +
-                                    "<i class='ri-file-download-line ri-lg' ng-class='{\"fa fa-circle-o-notch fa-spin\":row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>" +
-                                    "</div>",
+                                cellTemplate: `<div class='ui-grid-cell-contents actions-column'>` +
+                                    `<i class='icon-btn ri-lg' ng-disabled='row.entity.isDownloading' ng-class='{"ri-loader-4-line ri-spin":row.entity.isDownloading, "ri-file-download-line": !row.entity.isDownloading}' aria-hidden='true' ng-click='grid.appScope.download(row.entity)'></i>` +
+                                    `<i class='icon-btn ri-lg' ng-disabled='row.entity.isViewing' ng-class='{"ri-loader-4-line ri-spin":row.entity.isViewing, "ri-search-eye-line": !row.entity.isViewing}' aria-hidden='true' ng-click='grid.appScope.quickView(row.entity)'></i>` +
+                                    `</div>`,
                                 filteringDisabled: true,
                                 visible: true,
                                 enableSorting: false,
@@ -253,7 +265,8 @@
                                 displayName: "EVENT",
                                 type: "string",
                                 filter: { type: "select" },
-                                visible: true
+                                visible: true,
+                                width: 250
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
@@ -332,18 +345,49 @@
                     .finally(() => { this.vm.loading = false; })
             }
 
-            public get linkTypeDetail() {
-                switch (this.vm.envelopeDetails?.linkType) {
-                    case admin.documentManagement.recipients.RecipientLinkType.StockOption:
-                    case admin.documentManagement.recipients.RecipientLinkType.RsAward:
-                        return this.vm.envelopeDetails?.awardType;
+            public get linkTypeLabel() {
+                if (!this.vm?.envelopeDetails) return 'LINKED TO';
+                switch (this.vm.envelopeDetails.linkType) {
+                    case void 0:
+                        return 'LINKED TO - NONE';
+                    case recipients.RecipientLinkType.StockOption:
+                    case recipients.RecipientLinkType.RsAward:
+                        return `LINKED TO - ${this.vm.envelopeDetails.awardType}`;
                     default:
-                        return this.vm.envelopeDetails?.linkTypeDetail.description;
+                        return `LINKED TO - ${this.vm.envelopeDetails.linkTypeDetail?.description}`;
+                }
+            }
+
+            private getEntityUrl() {
+                const recipientLinkType = this.vm.envelopeDetails?.linkTypeDetail?.enum;
+                const entityId = this.vm.envelopeDetails?.entityId;
+                const awardType = this.vm.envelopeDetails?.awardType;
+                switch (recipientLinkType) {
+                    case recipients.RecipientLinkType.CompanyContact:
+                        return `/em/Settings/Company/CompanyContactDetails/${entityId}`;
+                    case recipients.RecipientLinkType.EquityHolder:
+                        return `/em/Administration/Participants/Detail/${entityId}`;
+                    case recipients.RecipientLinkType.Exercise:
+                        return `/EM/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/Detail`;
+                    case recipients.RecipientLinkType.RsAward:
+                    case recipients.RecipientLinkType.StockOption:
+                        return `/em/Administration/Grants/Detail/${awardType}/${entityId}`;
+                    case recipients.RecipientLinkType.SecurityIssue:
+                        return `/em/Administration/Transactions/Index#/Transactions/SecurityTransactions/${entityId}/Details`;
+                    case recipients.RecipientLinkType.RsEvent:
+                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
+                    case recipients.RecipientLinkType.PIURepurchase:
+                    case recipients.RecipientLinkType.Plan:
+                    case recipients.RecipientLinkType.Security:
+                    case recipients.RecipientLinkType.SeedCapitalIssue:
+                    case recipients.RecipientLinkType.DistributionGroup:
+                    case recipients.RecipientLinkType.GrantPackageCode:
+                        return null;
                 }
             }
         }
 
         angular.module("admin.documentManagement")
-            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetail);
+            .controller("admin.documentManagement.envelopeDetailController", EnvelopeDetailController);
     })();
 }
