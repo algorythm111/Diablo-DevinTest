@@ -1820,7 +1820,7 @@ select.ui-grid-filter-select.ng-not-empty {
   height: 73vh !important;
 }
 .ui-grid-render-container-body .ui-grid-viewport {
-  width: 100% !important;
+  width: 101% !important;
 }
 /* custom height for several list pages */
 /* Administration > Transactions > Dividends & DEUs grids */

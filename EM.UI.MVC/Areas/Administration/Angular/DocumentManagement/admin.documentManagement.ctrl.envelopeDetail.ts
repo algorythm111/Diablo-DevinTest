@@ -32,6 +32,7 @@
                 loading: boolean;
             }
 
+            public entityUrl: string;
             private isViewing: boolean;
 
             // Injection notation needed for proper minification
@@ -43,6 +44,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "uiAlertsService",
+                "$window",
             ];
 
             constructor(
@@ -53,12 +55,14 @@
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
+                private $window: ng.IWindowService,
             ) {
                 let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
                     this.vm.envelopeDetails = r.data;
+                    this.entityUrl = this.getEntityUrl();
                 });
 
                 let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
@@ -139,7 +143,7 @@
                         return this.vm.envelopeEvents;
                     });
 
-                let docDownloadAction: uic.types.ICallbackAction = {
+                const docDownloadAction: uic.types.ICallbackAction = {
                     action: () => {
                         const ids = this.vm.documentsListView.selectedrows.map(r => {
                             r.isDownloading = true;
@@ -157,6 +161,14 @@
                     disabled: () => !this.vm.documentsListView.selectedrows?.length
                         || this.vm.documentsListView.selectedrows.some(x => x.isDownloading),
                     displayName: "DOWNLOAD SELECTED"
+                };
+
+                const viewEnvelopeAction: uic.types.ICallbackAction = {
+                    action: () => {
+                        this.$window.open(this.vm.envelopeDetails.vendorAccessURL, '_blank');
+                    },
+                    disabled: () => !this.vm.envelopeDetails?.vendorAccessURL,
+                    displayName: "VIEW ENVELOPE",
                 }
 
                 this.vm = {
@@ -169,7 +181,7 @@
                     recipientListIsOpen: true,
                     loading: true,
                     documentsListView: {
-                        actionlist: [docDownloadAction],
+                        actionlist: [docDownloadAction, viewEnvelopeAction],
                         selectedrows: [],
                         columndefs: [
                             {
@@ -343,6 +355,34 @@
                         return `LINKED TO - ${this.vm.envelopeDetails.awardType}`;
                     default:
                         return `LINKED TO - ${this.vm.envelopeDetails.linkTypeDetail?.description}`;
+                }
+            }
+
+            private getEntityUrl() {
+                const recipientLinkType = this.vm.envelopeDetails?.linkTypeDetail?.enum;
+                const entityId = this.vm.envelopeDetails?.entityId;
+                const awardType = this.vm.envelopeDetails?.awardType;
+                switch (recipientLinkType) {
+                    case recipients.RecipientLinkType.CompanyContact:
+                        return `/em/Settings/Company/CompanyContactDetails/${entityId}`;
+                    case recipients.RecipientLinkType.EquityHolder:
+                        return `/em/Administration/Participants/Detail/${entityId}`;
+                    case recipients.RecipientLinkType.Exercise:
+                        return `/EM/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/Detail`;
+                    case recipients.RecipientLinkType.RsAward:
+                    case recipients.RecipientLinkType.StockOption:
+                        return `/em/Administration/Grants/Detail/${awardType}/${entityId}`;
+                    case recipients.RecipientLinkType.SecurityIssue:
+                        return `/em/Administration/Transactions/Index#/Transactions/SecurityTransactions/${entityId}/Details`;
+                    case recipients.RecipientLinkType.RsEvent:
+                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
+                    case recipients.RecipientLinkType.PIURepurchase:
+                    case recipients.RecipientLinkType.Plan:
+                    case recipients.RecipientLinkType.Security:
+                    case recipients.RecipientLinkType.SeedCapitalIssue:
+                    case recipients.RecipientLinkType.DistributionGroup:
+                    case recipients.RecipientLinkType.GrantPackageCode:
+                        return null;
                 }
             }
         }

@@ -2795,7 +2795,10 @@ namespace EM.BusinessLogic.Services
                     ReleaseDate = events.Where(ee => ee.EnvelopeEventType == EnvelopeEventType.Released).Max(ee => (DateTimeOffset?)ee.TimeStamp),
                     LinkToCode = linkToCode,
                     AwardType = awardType,
+                    VendorAccessURL = e.VendorUrl,
                 });
+
+            Uri.TryCreate(data.VendorAccessURL, UriKind.Absolute, out Uri vendorAccessURL);
 
             return new EnvelopeDetailDTO()
             {
@@ -2810,6 +2813,7 @@ namespace EM.BusinessLogic.Services
                 ReleaseDate = data.ReleaseDate,
                 LinkToCode = data.LinkToCode,
                 AwardType = data.AwardType,
+                VendorAccessURL = vendorAccessURL,
             };
         }
 
@@ -6254,6 +6258,7 @@ namespace EM.BusinessLogic.Services
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
             public string AwardType { get; set; }
+            public string VendorAccessURL { get; set; }
         }
 
         private class Validator<T>
