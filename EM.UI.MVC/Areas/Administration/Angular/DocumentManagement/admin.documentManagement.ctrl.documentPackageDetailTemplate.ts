@@ -130,7 +130,7 @@
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.IDocumentPackageService,
-                uiGridConstants: IUIGridConstants,
+                uiGridConstants: uiGrid.IUiGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
