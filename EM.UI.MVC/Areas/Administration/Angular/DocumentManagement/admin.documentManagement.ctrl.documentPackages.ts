@@ -58,6 +58,7 @@
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     },
+                    { displayName: "DOCUMENTS", field: "documentCount", visible: true, width: 116, filter: { type: "number" } },
                     { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, width: 155, filter: { type: "select" } },
                     { displayName: "RELEASED", field: "totalReleased", visible: true, width: 110, type: "number" },
                     { displayName: "COMPLETED", field: "totalCompleted", visible: true, width: 115, type: "number" },
@@ -67,6 +68,7 @@
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
                         visible: true,
+                        width: 180,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     }

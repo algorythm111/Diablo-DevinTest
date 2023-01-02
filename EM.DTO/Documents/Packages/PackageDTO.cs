@@ -12,5 +12,6 @@ namespace EM.DTO.Documents
         public RecipientDynamicType? LinkedType { get; set; }
         public int TotalErrors { get; set; }
         public int TotalEnvelopeCount { get; set; }
+        public int DocumentCount { get; set; }
     }
 }

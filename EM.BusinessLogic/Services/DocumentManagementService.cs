@@ -474,11 +474,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var createdIds = new List<decimal>();
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
@@ -494,16 +494,18 @@ namespace EM.BusinessLogic.Services
 
                     return createdIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementCreateValidator.Validate, CreatePackage, () =>
             {
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, exercisePackageCodeId, userId);
                     return new List<decimal>() { packageId }
@@ -511,16 +513,18 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
                 var grantPackageCodeId = _documentManagementRepository.GetGrantPackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, grantPackageCodeId, userId);
                     return new List<decimal>() { packageId }
@@ -528,15 +532,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -544,15 +550,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -560,15 +568,17 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -576,16 +586,18 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             package.EffectiveDate = DateTimeOffset.Now;
             return ValidateWrapper(package, userId, companyId, _standAloneCreateValidator.Validate, CreatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
                     return new List<decimal>() { packageId }
@@ -593,6 +605,8 @@ namespace EM.BusinessLogic.Services
                         .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
                         .ToList();
                 });
+
+                return saveResult.Add(result);
             });
         }
 
@@ -1063,11 +1077,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionUpgradeValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1097,18 +1111,20 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementUpdateValidator.Validate, UpdatePackage, () =>
             {
-                var UpdatedIds = new List<decimal>();
                 var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
+                    var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, exercisePackageCodeId, userId));
                     foreach (Document doc in package.Documents ?? new Document[0])
                     {
@@ -1136,16 +1152,18 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceUpdateValidator.Validate, UpdatePackage, () =>
             {
                 var grantPackageCodeId = _documentManagementRepository.GetGrantPackageCodeId(companyId, package.Name);
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, grantPackageCodeId, userId));
@@ -1175,15 +1193,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1213,15 +1233,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1251,15 +1273,17 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
         [Transaction]
-        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptancePackageUpdateValidator.Validate, UpdatePackage, () =>
             {
-                return _documentManagementRepository.SaveTransaction(() =>
+                var result = _documentManagementRepository.SaveTransaction(() =>
                 {
                     var UpdatedIds = new List<decimal>();
                     UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
@@ -1289,6 +1313,8 @@ namespace EM.BusinessLogic.Services
 
                     return UpdatedIds;
                 });
+
+                return saveResult.Add(result);
             });
         }
 
@@ -2147,11 +2173,9 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    var (email, phone) = _documentManagementRepository.GetEquityHolderInfoForLinkType(al.EntityId, al.LinkType.Value);
-
                     return new EnvelopeRecipient()
                     {
-                        Email = email,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
@@ -2166,7 +2190,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = phone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2199,14 +2223,14 @@ namespace EM.BusinessLogic.Services
                         x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
-                    EquityHolder equityHolder = _equityHolderRepository.FindById(eqhLink.EntityId, companyId, DateTime.Now);
+
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = eqhLink.Email,
                         EntityId = eqhLink.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = eqhLink.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
                         LastName = eqhLink.LastName,
@@ -2217,7 +2241,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = eqhLink.SmsPhone,
                     };
                 });
         }
@@ -2252,25 +2276,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.StockOption)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.EntityId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.EntityId).EquityHolder;
-                    }
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2278,7 +2293,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2313,25 +2328,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.StockOption)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.EntityId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.EntityId).EquityHolder;
-                    }
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2339,7 +2345,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2374,17 +2380,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    var entity = _companyContactService.GetContact(companyId, al.EntityId);
                     return new EnvelopeRecipient()
                     {
-                        Email = entity.Email,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = entity.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = entity.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2392,7 +2397,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = entity.Phone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2437,7 +2442,6 @@ namespace EM.BusinessLogic.Services
                 l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 (al, envelope) =>
                 {
-                    var equityHolder = _awardRepository.GetStockOption(companyId, al.GrantId).EquityHolder;
                     var rec = _documentManagementRepository.GetPackageRecipients(companyId, al.PackageId, int.MaxValue, 1,
                         x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
                         x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
@@ -2448,7 +2452,7 @@ namespace EM.BusinessLogic.Services
 
                     return new EnvelopeRecipient()
                     {
-                        Email = !string.IsNullOrWhiteSpace(equityHolder.EmailAddress) ? equityHolder.EmailAddress : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
+                        Email = !string.IsNullOrWhiteSpace(al.Email) ? al.Email : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
                         EntityId = al.TransactionId,
                         EnvelopeId = 0,
                         ExternalId = null,
@@ -2463,7 +2467,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2498,26 +2502,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.Exercise)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.GrantId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.GrantId).EquityHolder;
-                    }
-
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2525,7 +2519,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2560,18 +2554,16 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder = _seedCapitalTransactionRepository.Get(al.EntityId, companyId, new System.Threading.CancellationToken()).Result.EquityHolder;
-
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = al.Email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
-                        LastName = equityHolder.LastName,
+                        LastName = al.LastName,
                         PackageRecipientId = rec.PackageRecipientId,
                         RecipientIndex = rec.RecipientIndex,
                         RecipientLinkType = al.LinkType,
@@ -2579,7 +2571,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = al.SmsPhone
                     };
                 });
         }
@@ -2803,7 +2795,10 @@ namespace EM.BusinessLogic.Services
                     ReleaseDate = events.Where(ee => ee.EnvelopeEventType == EnvelopeEventType.Released).Max(ee => (DateTimeOffset?)ee.TimeStamp),
                     LinkToCode = linkToCode,
                     AwardType = awardType,
+                    VendorAccessURL = e.VendorUrl,
                 });
+
+            Uri.TryCreate(data.VendorAccessURL, UriKind.Absolute, out Uri vendorAccessURL);
 
             return new EnvelopeDetailDTO()
             {
@@ -2818,6 +2813,7 @@ namespace EM.BusinessLogic.Services
                 ReleaseDate = data.ReleaseDate,
                 LinkToCode = data.LinkToCode,
                 AwardType = data.AwardType,
+                VendorAccessURL = vendorAccessURL,
             };
         }
 
@@ -3767,25 +3763,28 @@ namespace EM.BusinessLogic.Services
                         recipients.Add(linkRecipient);
                     }
 
-                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);
-                    _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
-                    DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
-                    envelope.ExternalId = vendorEnvelopeResult.ExternalId;
-                    envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
-                    envelope.Status = EnvelopeStatus.Released;
+                    if (recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy))
+                    {
+                        var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);
+                        _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
+                        DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
+                        envelope.ExternalId = vendorEnvelopeResult.ExternalId;
+                        envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
+                        envelope.Status = EnvelopeStatus.Released;
 
-                    recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
-                        .ToList().ForEach(r =>
-                        {
-                            r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId;
-                            r.evenlopeRecipient.VendorUrl = r.venderRecipient.VendorUrl;
-                        });
-                    envelopeDocuments.Join(vendorEnvelopeResult.Documents, d => d.DocumentIndex, d => d.Index, (ed, vd) => (envelopeDocument: ed, venderDocument: vd))
-                        .ToList().ForEach(d => d.envelopeDocument.ExternalId = d.venderDocument.ExternalId);
+                        recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
+                            .ToList().ForEach(r =>
+                            {
+                                r.evenlopeRecipient.ExternalId = r.venderRecipient.ExternalId;
+                                r.evenlopeRecipient.VendorUrl = r.venderRecipient.VendorUrl;
+                            });
+                        envelopeDocuments.Join(vendorEnvelopeResult.Documents, d => d.DocumentIndex, d => d.Index, (ed, vd) => (envelopeDocument: ed, venderDocument: vd))
+                            .ToList().ForEach(d => d.envelopeDocument.ExternalId = d.venderDocument.ExternalId);
 
-                    _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
-                    recipients.ForEach(r => _documentManagementRepository.UpdateEnvelopeRecipient(r.Id, r));
-                    envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d, companyId));
+                        _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
+                        recipients.ForEach(r => _documentManagementRepository.UpdateEnvelopeRecipient(r.Id, r));
+                        envelopeDocuments.ForEach(d => _documentManagementRepository.UpdateEnvelopeDocument(d.Id, d, companyId));
+                    }
 
                     this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
                     {
@@ -4024,9 +4023,12 @@ namespace EM.BusinessLogic.Services
 
         #region private
         [Trace]
-        private ISaveResult ValidateWrapper<T>(T package, decimal userId, decimal companyId,
+        private ISaveResult ValidateWrapper<T>(
+            T package,
+            decimal userId,
+            decimal companyId,
             Func<T, ValidationResult> validate,
-            Func<T, decimal, decimal, ISaveResult> createPackage,
+            Func<T, decimal, decimal, ISaveResult, ISaveResult> createPackage,
             Func<ISaveResult> func) where T : PackageBase
         {
             if (package.IsValid)
@@ -4034,9 +4036,11 @@ namespace EM.BusinessLogic.Services
                 return func();
             }
             package.CompanyId = companyId;
-            var result = validate(package);
-            package.IsValid = result.IsValid;
-            return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
+            var saveResult = validate(package).ToSaveResult();
+            package.IsValid = saveResult.Successful;
+            return saveResult.Successful
+                ? createPackage(package, userId, companyId, saveResult)
+                : saveResult;
         }
 
         [Trace]
@@ -6254,6 +6258,7 @@ namespace EM.BusinessLogic.Services
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
             public string AwardType { get; set; }
+            public string VendorAccessURL { get; set; }
         }
 
         private class Validator<T>

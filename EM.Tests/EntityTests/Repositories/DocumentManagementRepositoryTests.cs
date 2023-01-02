@@ -228,6 +228,7 @@ namespace EM.Tests.EntityTests.Repositories
                     DESCRIPTION = "desc",
                     DOCUMENTPACKAGEID = 22,
                     DOCUMENT_ENVELOPES = new    List<DOCUMENT_ENVELOPE>(),
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                     DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                     {
                         new DocumentPackageRecipientDynamic()
@@ -335,7 +336,7 @@ namespace EM.Tests.EntityTests.Repositories
                 equityHolderQueryFactory.GetEquityHolderDataContainers(companyId).Returns(eqhDataContainers);
                 equityHolderQueryFactory.F_EMS_EQH_MOST_RECENT_STAT_CHG().Returns((x1, x2, x3) => expected.HireDate);
                 equityHolderQueryFactory.F_WRAP_PKG_EQH_TERM_DATE().Returns((x1, x2) => expected.TerminationDate);
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -434,7 +435,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -503,7 +504,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -604,7 +605,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -675,7 +676,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -780,7 +781,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -851,7 +852,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -950,7 +951,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
                 equityHolderQueryFactory.GetEquityHolderDataContainers(companyId).Returns(eqhDataContainers.AsQueryable());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1073,7 +1074,7 @@ namespace EM.Tests.EntityTests.Repositories
                 ITransactionDal transactionDal = Substitute.For<ITransactionDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1241,6 +1242,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));

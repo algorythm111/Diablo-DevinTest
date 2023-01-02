@@ -92,7 +92,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId);
-        (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
         Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
