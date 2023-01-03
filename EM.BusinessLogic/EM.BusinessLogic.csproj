@@ -723,10 +723,12 @@
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />
+    <Compile Include="Equityholders\EquityHolderBeneficiary.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
     <Compile Include="Equityholders\ParticipantLongSharesData.cs" />
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderBeneficiaryValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\InvestorLinkingFeature.cs" />

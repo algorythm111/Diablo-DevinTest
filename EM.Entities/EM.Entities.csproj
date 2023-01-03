@@ -549,6 +549,7 @@
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />

@@ -1,7 +1,7 @@
-﻿using System;
+﻿using EM.Entities.Users;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Users;
 
 namespace EM.Entities.Companies
 {

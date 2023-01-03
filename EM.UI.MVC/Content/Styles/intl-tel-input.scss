@@ -9,6 +9,7 @@ $greyBorder: $isw-border-gray;
 
 @import "../node_modules/intl-tel-input/src/css/intlTelInput";
 
+/* Override for the intl-tel-input lib */
 .intl-tel-input {
     display: block;
 
