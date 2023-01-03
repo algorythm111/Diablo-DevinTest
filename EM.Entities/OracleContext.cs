@@ -800,6 +800,8 @@ namespace EM.Entities
         public DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
         public DbSet<DOCUMENT_PKG_RCPT_LINK> DOCUMENT_PKG_RCPT_LINKS { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
+
         #endregion
 
         // Company Contact 2

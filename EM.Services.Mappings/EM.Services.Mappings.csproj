@@ -600,6 +600,7 @@
     <Compile Include="ToDTO\Dividend\ToDividendTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeMessageTypeEnumProfile.cs" />
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeEventTypeEnumProfile.cs" />
+    <Compile Include="ToDTO\Documents\ToReleaseQueueItemDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToEnvelopeEventDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />

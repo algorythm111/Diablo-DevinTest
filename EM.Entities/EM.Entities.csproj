@@ -533,6 +533,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_EVENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
+    <Compile Include="Documents\DOCUMENT_ENVELOPE_RELEASE_QUEUE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />

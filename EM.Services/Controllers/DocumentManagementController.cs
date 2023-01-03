@@ -24,6 +24,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Encodings.Web;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
@@ -172,6 +173,35 @@ namespace EM.Services.Controllers
                 JsonConvert.DeserializeObject<SortDTO>(sort));
 
             return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Adds envelope release to the release queue.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="links"></param>
+        /// <param name="recipientDynamicType"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("package/{id:int}/release")]
+        [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> ReleaseEnvelopes(int id, List<ReleaseSubmissionItem> links, [FromUri] RecipientDynamicType recipientDynamicType, CancellationToken cancellationToken)
+        {
+            var model = new ReleaseSubmission()
+            {
+                CompanyId = SessionVars.CompanyID,
+                RoleId = SessionVars.RoleID,
+                UserId = SessionVars.UserID,
+                PackageId = id,
+                RecipientDynamicType = recipientDynamicType,
+                Items = links,
+            };
+
+            var saveResult = await _documentManagementService.QueueEnvelopeRelease(model, cancellationToken);
+            var code = saveResult.Successful ? HttpStatusCode.Accepted : HttpStatusCode.InternalServerError;
+            return Request.CreateResponse(code, saveResult);
         }
 
         /// <summary>

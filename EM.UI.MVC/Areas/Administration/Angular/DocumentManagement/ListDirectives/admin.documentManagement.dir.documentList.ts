@@ -46,7 +46,7 @@
                 private $scope: any,
                 private $window: ng.IWindowService,
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private documentPackageService: documentPackages.IDocumentPackageService,
                 private envelopeEnumDetailLookup: documentEnvelopes.IEnumProvider,
                 private packageEnumDetailLookup: documentPackages.IEnumDetailsProvider,

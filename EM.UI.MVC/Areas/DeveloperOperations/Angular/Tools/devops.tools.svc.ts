@@ -21,6 +21,12 @@
         var resource = this.gatewaySvc.createResourceWithParams(url, params);
         return resource.query().$promise;;
     }
+
+    public getActiveReleases(): Promise<IReleaseQueueItem[]> {
+        const url = "/em/api/devops/envelopereleases"
+        var resourse = this.gatewaySvc.createResource(url);
+        return resourse.query().$promise;
+    }
 }
 
 angular.module('devops.tools').service('DevOpsService', DevOpsService);
