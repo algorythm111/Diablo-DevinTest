@@ -49,15 +49,15 @@
 
             constructor(
                 params: IEnvelopeStateParams,
-                documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                uiGridConstants: IUIGridConstants,
+                documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
+                uiGridConstants: uiGrid.IUiGridConstants,
                 $q: ng.IQService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
                 private $window: ng.IWindowService,
             ) {
-                let envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
+                const envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
                     r.data.createdDate = new Date(r.data.createdDate);
                     r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
                     r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
@@ -65,7 +65,7 @@
                     this.entityUrl = this.getEntityUrl();
                 });
 
-                let docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
+                const docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
                     .then(r => {
                         r.data.forEach(d => {
                             (<any>d).isCheckboxRemoved = true;
@@ -75,7 +75,7 @@
                     });
 
 
-                let recPromise = documentEnvelopeService.getEnvelopeRecipients(params.envelopeId)
+                const recPromise = documentEnvelopeService.getEnvelopeRecipients(params.envelopeId)
                     .then(r => {
                         r.data.forEach(d => { (<any>d).isCheckboxRemoved = true; });
                         this.vm.envelopeRecipients = r.data.map(d => {
@@ -127,20 +127,33 @@
                         return this.vm.envelopeRecipients;
                     });
 
-                let eventPromise = documentEnvelopeService.getEnvelopeEvents(params.envelopeId)
+                const eventPromise = documentEnvelopeService.getEnvelopeEvents(params.envelopeId)
                     .then(r => {
-                        this.vm.envelopeEvents = r.data.map(d => {
+                        const events = r.data.map(d => {
                             return {
-                                eventType: (d.eventTypeDetail.enum == documentManagement.documentEnvelopes.EnvelopeEventType.Released &&
-                                    d.envelopeRecipientId !== undefined && d.envelopeRecipientId !== null && d.envelopeRecipientId > 0) ? "Released to Recipient" :
-                                    d.eventTypeDetail.description,
+                                eventType: (d.eventTypeDetail.enum == documentEnvelopes.EnvelopeEventType.Released
+                                    && d.envelopeRecipientId > 0)
+                                    ? "Released to Recipient"
+                                    : d.eventTypeDetail.description,
                                 message: d.message,
                                 performedBy: d.performedBy,
                                 timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
-                            }
+                            } as IEnvelopeDetailEventVM;
                         });
 
-                        return this.vm.envelopeEvents;
+                        // some events duplicate because they come from both vendor and EM
+                        // do not show events if they are the same within 10 minutes
+                        const filtered = events.filter(
+                            (event, index, self) => index === self.findIndex(
+                                x => event.eventType === x.eventType
+                                    && event.message === x.message
+                                    && event.performedBy === x.performedBy
+                                    && angular.isDate(event.timeStamp)
+                                    && angular.isDate(x.timeStamp)
+                                    && Math.abs(event.timeStamp.getTime() - x.timeStamp.getTime()) < 10 * 60 * 1000
+                            ));
+
+                        return filtered;
                     });
 
                 const docDownloadAction: uic.types.ICallbackAction = {

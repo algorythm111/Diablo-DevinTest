@@ -1055,6 +1055,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeEventTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToReleaseQueueItemDTOProfile());
 
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());

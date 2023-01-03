@@ -202,6 +202,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeReleaseQueue(), Cron.Hourly());
                     //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
                     //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
 

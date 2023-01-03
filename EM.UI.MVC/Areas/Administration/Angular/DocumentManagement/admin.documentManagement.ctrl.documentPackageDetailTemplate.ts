@@ -83,7 +83,6 @@
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
             private isDirty = false;
-            private savedPackageJson: string;
             private viewingIds: number[] = [];
             private downloadingIds: number[] = [];
 
@@ -130,9 +129,9 @@
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.IDocumentPackageService,
-                uiGridConstants: IUIGridConstants,
+                uiGridConstants: uiGrid.IUiGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService
             ) {
@@ -587,19 +586,32 @@
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.saveConfirmation.html",
                 } as angular.ui.bootstrap.IModalSettings;
 
-                var removeListener = this.$scope.$on("$stateChangeStart", (event, next: ng.ui.IState) => {
+                const removeStateChangeListener = () => {
+                    if (angular.isFunction(removeListener)) {
+                        removeListener();
+                        removeListener = null;
+                    }
+                }
+
+                this.$scope.$on("$destroy", (event: ng.IAngularEvent) => {
+                    removeStateChangeListener();
+                });
+
+                var removeListener = this.$scope.$on("$stateChangeStart", (event: ng.IAngularEvent, next: ng.ui.IState) => {
                     if (this.hasUnsavedChanges && !this.vm.loading) {
                         event.preventDefault();
                         this.$confirm(confirmData, confirmSettings)
                             .then(() => {
                                 this.vm.loading = true;
                                 this.saveChanges().then(() => {
-                                    removeListener();
-                                    this.$state.go(next);
+                                    if (removeListener) {
+                                        removeStateChangeListener();
+                                        this.$state.go(next);
+                                    }
                                 }).finally(() => this.vm.loading = false);
                             }, (reason: string) => {
-                                if (reason === "cancel") {
-                                    removeListener();
+                                if (reason === "cancel" && removeListener) {
+                                    removeStateChangeListener();
                                     this.$state.go(next);
                                 }
                             });
