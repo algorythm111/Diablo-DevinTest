@@ -47,60 +47,54 @@
     border-color: #1e682a;
 }
 
-
 .btn-secondary {
     border-color: $isw-border-gray;
     background-color: #ffffff;
     color: $isw-secondary;
-}
 
-.btn-secondary:hover {
-    border-color: $isw-primary-blue;
-    background-color: $isw-state-blue-lighter;
-    color: $isw-primary-blue !important;
+    &:focus {
+        color: $isw-primary-blue;
+        border: 1px solid #007ac9;
+    }
+    &:hover {
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-lighter;
+        color: $isw-primary-blue !important;
+    }
+    &:active { 
+        border-color: $isw-primary-blue;
+        background-color: $isw-state-blue-light;
+        color: $isw-primary-blue !important;
+    }
+    &:disabled {
+        background-color:  #f4f6f8;
+        border-color:  #f4f6f8;
+        color: #546176;
+    }
 }
-
-.btn-secondary:active { 
-    border-color: $isw-primary-blue;
-    background-color: $isw-state-blue-light;
-    color: $isw-primary-blue !important;
-}
-
-.btn-secondary:disabled {
-    background-color:  #f4f6f8;
-    border-color:  #f4f6f8;
-    color: #546176;
-}
-
-.btn-secondary:focus {
-    color: #546176;
-}
-
 
 .btn-destructive {
     border-color: #c31818;
     background-color:#c31818;
     color: #fff;
-}
 
-.btn-destructive:hover {
-    color: #fff;
-    background-color: #9c1313;
-    border-color: #9c1313;
+    &:hover {
+        color: #fff;
+        background-color: #9c1313;
+        border-color: #9c1313;
+    }
+    &:active {
+        color: #fff;
+        background-color: #750e0e;
+        border-color: #750e0e;
+    }
+    &:disabled {
+        border-color: #edbaba;
+        background-color:#edbaba;
+        color: #fff;
+    }
+    
 }
-
-.btn-destructive:active {
-    color: #fff;
-    background-color: #750e0e;
-    border-color: #750e0e;
-}
-
-.btn-destructive:disabled {
-    border-color: #edbaba;
-    background-color:#edbaba;
-    color: #fff;
-}
-
 
 .btn-ghost {
     background-color: transparent;
@@ -109,23 +103,21 @@
     &:focus {
         color: $isw-primary-blue;
     }
-}
-
-.btn-ghost:hover {
-    border: 1px solid $isw-primary-blue;
-    background-color: $isw-state-blue-lighter;
-    color: $isw-primary-blue;
-}
-
-.btn-ghost:active {
-    border: 1px solid $isw-primary-blue;
-    background-color: $isw-state-blue-light;
-    color: $isw-primary-blue;
-}
-.btn-ghost:disabled {
-    background-color: transparent;
-    border: none;
-    color: #546176;
+    &:hover {
+        border: 1px solid $isw-primary-blue;
+        background-color: $isw-state-blue-lighter;
+        color: $isw-primary-blue;
+    }
+    &:active {
+        border: 1px solid $isw-primary-blue;
+        background-color: $isw-state-blue-light;
+        color: $isw-primary-blue;
+    }
+    &:disabled {
+        background-color: transparent;
+        border: none;
+        color: #546176;
+    }
 }
 
 .btn-default:active:hover, .btn-default:active:focus, .btn-default:active.focus, .btn-default.active:hover, .btn-default.active:focus, .btn-default.active.focus, .open > .btn-default.dropdown-toggle:hover, .open > .btn-default.dropdown-toggle:focus, .open > .btn-default.dropdown-toggle.focus {
