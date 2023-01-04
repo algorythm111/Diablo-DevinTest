@@ -227,6 +227,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+                config.AddProfile(new ToCompanyContactDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
@@ -433,6 +434,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTaxDistributionEntryDTOProfile());
                 config.AddProfile(new ToEquityHolderGroupDTOProfile());
                 config.AddProfile(new ToEquityHolderGroupMemberDTOProfile());
+                config.AddProfile(new ToEquityHolderBeneficiaryDTOProfile());
 
                 // securities
                 config.AddProfile(new ToStockSplitDTOProfile());
@@ -822,6 +824,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromTaxDistributionEntryDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupMemberDTOProfile());
+                config.AddProfile(new FromEquityHolderBeneficiaryDTOProfile());
 
                 // securities
                 config.AddProfile(new FromStockSplitDTOProfile());
@@ -920,6 +923,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromLookupCategoryValueDTOProfile());
                 config.AddProfile(new FromLookupExchangeRateChangesChangesetDTOProfile());
                 config.AddProfile(new FromLookupExchangeRateChangesDTOProfile());
+                config.AddProfile(new FromLookupValueDTOProfile());
 
 
                 //home 
@@ -1051,6 +1055,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeEventTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToReleaseQueueItemDTOProfile());
 
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());

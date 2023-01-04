@@ -37,6 +37,7 @@
         ReportAudience = 33,
         ReportFrequency = 34,
         CertificateLocation = 35,
-        DistributionGroup = 36
+        DistributionGroup = 36,
+        Beneficiary = 37
     }
 }

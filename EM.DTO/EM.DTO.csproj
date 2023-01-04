@@ -190,6 +190,7 @@
     <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\QueueStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeStatus.cs" />
     <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
@@ -231,6 +232,8 @@
     <Compile Include="Documents\PackageLinkDetail\LinkedGrantDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\PlanDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\RecipientDTO.cs" />
+    <Compile Include="Documents\Packages\ReleaseQueueItemDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderBeneficiaryDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\EquityHolderGroupDTO.cs" />
