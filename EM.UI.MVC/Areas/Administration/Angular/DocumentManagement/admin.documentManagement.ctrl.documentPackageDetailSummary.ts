@@ -135,7 +135,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedEquityHolder, e),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -330,7 +330,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedGrants, e),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -536,7 +536,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedPlans, e),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -713,7 +713,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes, e),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -911,7 +911,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedDistributionGroups, e),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -1080,7 +1080,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedTransactions, e),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -1248,7 +1248,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, e),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -1390,7 +1390,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedNones, e),
-                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
@@ -1479,7 +1479,7 @@
 
             private async releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
                 this.alertService.clearAlerts();
-                return event.ctrlKey
+                return !event.ctrlKey
                     ? this.releaseEnvelopesNow(model)
                     : this.releaseEnvelopesLater(model);
             }
@@ -1515,7 +1515,8 @@
             }
 
             private async releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
-                const rowNum = model.selectedrows?.length;
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
 
                 if (rowNum > 200) {
                     this.alertService.warning(`You have selected ${rowNum} items. Only 200 can be released at a time.`);
@@ -1529,7 +1530,7 @@
                 model.spinnerstatus.active = true;
 
                 try {
-                    const result = await this.getReleaseEnvelopePromise(this.vm.package.id, model.selectedrows);
+                    const result = await this.getReleaseEnvelopePromise(this.vm.package.id, rowsToRelease);
 
                     if (!result?.successful || !angular.isArray(result.createdIds)) {
                         throw result;
@@ -1553,7 +1554,8 @@
             }
 
             private async releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
-                const rowNum = model.selectedrows?.length;
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
                 const message = rowNum === 1
                     ? `Queueing ${rowNum} envelope release...`
                     : `Queueing ${rowNum} envelope releases...`;
@@ -1562,7 +1564,7 @@
 
                 try {
                     const result = await this.documentEnvelopeService
-                        .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, model.selectedrows);
+                        .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, rowsToRelease);
 
                     if (!result?.successful || !angular.isArray(result.createdIds)) {
                         throw result;
