@@ -26,7 +26,7 @@
                             <div class="col-sm-2" ng-if="!vm.disableColumnChooser">&nbsp;</div>
                             <button class="btn btn-ghost icon-custom-cols-background"
                                     ng-if="vm.enableReloadButton && !vm.staticData"
-                                    ng-click="vm.callingDataPagerToFresh()"
+                                    ng-click="!vm.gridSpinner.active && vm.callingDataPagerToFresh()"
                                     title="Reload"
                                     alt="Reload">
                                 <i class="ri-refresh-line"></i>

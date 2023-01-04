@@ -170,7 +170,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>('statusDate'),
@@ -354,7 +355,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -567,7 +569,8 @@
                             {
                                 displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                     nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                visible: true, filter: { type: "select" }
+                                visible: true, filter: { type: "select" },
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                             },
                             {
                                 displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -588,7 +591,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('statusDate'),
@@ -739,7 +743,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -759,7 +764,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -924,7 +930,8 @@
                         { displayName: "TITLE", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('title').name, visible: true, type: 'string', filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1100,7 +1107,8 @@
                         { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1268,7 +1276,8 @@
                         { displayName: "COVNERSION SECURITY", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('conversionSecurityName').name, visible: false },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1397,7 +1406,8 @@
                         { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1699,7 +1709,17 @@
         }
 
         angular.module("admin.documentManagement")
-            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController);
+            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController)
+            .filter("queueStatusFilter", () => {
+                return (input) => {
+                    switch (input) {
+                        case 'Queued': return '(Queued)';
+                        case 'InProgress': return '(Releasing)';
+                        case 'Error': return '(Error)';
+                        default: input;
+                    }
+                };
+            });
     })();
 }
 
