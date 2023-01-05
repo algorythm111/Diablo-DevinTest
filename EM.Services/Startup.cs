@@ -13,7 +13,6 @@ using Certent.EM.Hangfire.Abstractions;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -160,8 +159,7 @@ namespace EM.Services
             try
             {
                 _logger.Information("Setting up hangfire");
-                // TODO integrate with Standard Logging Library (Serilog-based)
-                Hangfire.GlobalConfiguration.Configuration.UseLogProvider(new HangfireNoopLogProvider());
+                Hangfire.GlobalConfiguration.Configuration.UseSerilogLogProvider();
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
@@ -706,25 +704,6 @@ namespace EM.Services
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);
-        }
-    }
-
-    internal class HangfireNoopLogProvider : Hangfire.Logging.ILogProvider
-    {
-        public Hangfire.Logging.ILog GetLogger(string name)
-        {
-            return new HangfireNoopLog { Name = name };
-        }
-    }
-
-    internal class HangfireNoopLog : Hangfire.Logging.ILog
-    {
-        public string Name { get; set; }
-
-        [Transaction]
-        public bool Log(Hangfire.Logging.LogLevel logLevel, Func<string> messageFunc, Exception exception = null)
-        {
-            return true;
         }
     }
 }
