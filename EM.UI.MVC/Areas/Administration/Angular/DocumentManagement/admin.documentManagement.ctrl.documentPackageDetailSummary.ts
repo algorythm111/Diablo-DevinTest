@@ -1477,16 +1477,18 @@
                 }
             }
 
-            private async releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
+            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
                 this.alertService.clearAlerts();
-                return !event.ctrlKey
-                    ? this.releaseEnvelopesNow(model)
-                    : this.releaseEnvelopesLater(model);
+
+                if (!event.ctrlKey) this.releaseEnvelopesNow(model)
+                else this.releaseEnvelopesLater(model);
+
+                return true;
             }
 
             private getReleaseEnvelopePromise(id: number, rows: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
                 switch (this.vm.package.linkedTypeDetails.enum) {
-                    case recipients.RecipientDynamicType.LinkedCompanyContacts:
+                    case recipients.RecipientDynamicType.LinkedDistributionGroups:
                         return this.documentEnvelopeService.releaseDistributionGroupEnvelopes(
                             id, rows as documentEnvelopes.ILinkedDistributionGroupSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedEquityHolders:
@@ -1496,25 +1498,25 @@
                         return this.documentEnvelopeService.releaseGrantEnvelopes(
                             id, rows as documentEnvelopes.ILinkedGrantSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedGrantPackageCodes:
-                        return this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
-                            id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
+                        return this.existingPackage.packageType === documentPackages.PackageType.SeedCapitalAcceptance
+                            ? this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[])
+                            : this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedTransactions:
                         return this.documentEnvelopeService.releaseTransactionEnvelopes(
                             id, rows as documentEnvelopes.ILinkedTransactionSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedPlans:
                         return this.documentEnvelopeService.releasePlanEnvelopes(
                             id, rows as documentEnvelopes.ILinkedPlanSummaryDto[]);
-                    case recipients.RecipientDynamicType.LinkedSeedCapitalIssues:
-                        return this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
-                            id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedNone:
                         return this.documentEnvelopeService.releaseLinkedNoneEnvelopes(id);
                     default:
-                        throw 'Not supported';
+                        throw new Error('Not supported');
                 }
             }
 
-            private async releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
 
@@ -1529,9 +1531,7 @@
                 this.alertService.info(message);
                 model.spinnerstatus.active = true;
 
-                try {
-                    const result = await this.getReleaseEnvelopePromise(this.vm.package.id, rowsToRelease);
-
+                this.getReleaseEnvelopePromise(this.vm.package.id, rowsToRelease).then(result => {
                     if (!result?.successful || !angular.isArray(result.createdIds)) {
                         throw result;
                     }
@@ -1544,16 +1544,16 @@
                         .then(p => this.vm.package = p.data);
 
                     model.callingDataPagerFn(); // this func hides the spinner
-                } catch (result) {
+                }).catch(result => {
                     model.spinnerstatus.active = false;
                     const message = angular.isArray(result?.data?.errors) && result.data.errors[0]
                         ? result.data.errors[0]
                         : "Error releasing envelopes";
                     this.alertService.danger(message);
-                }
+                });
             }
 
-            private async releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
                 const message = rowNum === 1
@@ -1562,25 +1562,24 @@
                 this.alertService.info(message);
                 model.spinnerstatus.active = true;
 
-                try {
-                    const result = await this.documentEnvelopeService
-                        .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, rowsToRelease);
+                this.documentEnvelopeService
+                    .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, rowsToRelease)
+                    .then(result => {
+                        if (!result?.successful || !angular.isArray(result.createdIds)) {
+                            throw result;
+                        }
+                        const num = result.createdIds.length;
+                        const message = num === 1
+                            ? `Queued ${num} envelope release`
+                            : `Queued ${num} envelope releases`;
+                        this.alertService.success(message);
 
-                    if (!result?.successful || !angular.isArray(result.createdIds)) {
-                        throw result;
-                    }
-                    const num = result.createdIds.length;
-                    const message = num === 1
-                        ? `Queued ${num} envelope release`
-                        : `Queued ${num} envelope releases`;
-                    this.alertService.success(message);
-
-                    model.callingDataPagerFn(); // this func hides the spinner
-                } catch (result) {
-                    const message = result?.data?.errors[0] ?? "Error releasing envelopes"
-                    this.alertService.danger(message);
-                    model.spinnerstatus.active = false;
-                }
+                        model.callingDataPagerFn(); // this func hides the spinner
+                    }).catch(result => {
+                        const message = result?.data?.errors[0] ?? "Error releasing envelopes"
+                        this.alertService.danger(message);
+                        model.spinnerstatus.active = false;
+                    });
             }
 
             private voidEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
@@ -1598,26 +1597,25 @@
                         : `Voiding ${rowNum} envelopes...`;
                     this.alertService.info(message);
                     model.spinnerstatus.active = true;
-                    try {
-                        const result = await this.documentEnvelopeService
-                            .voidEnvelopes(this.existingPackage.id, reason, envelopeIds);
 
-                        if (!result?.data?.successful || !angular.isArray(result.data.createdIds)) {
-                            throw result;
-                        }
+                    this.documentEnvelopeService
+                        .voidEnvelopes(this.existingPackage.id, reason, envelopeIds).then(result => {
+                            if (!result?.data?.successful || !angular.isArray(result.data.createdIds)) {
+                                throw result;
+                            }
 
-                        const num = result.data.createdIds.length;
-                        const message = num == 1
-                            ? `Voided ${num} envelope`
-                            : `Voided ${num} envelopes`
-                        this.alertService.success(message);
+                            const num = result.data.createdIds.length;
+                            const message = num == 1
+                                ? `Voided ${num} envelope`
+                                : `Voided ${num} envelopes`
+                            this.alertService.success(message);
 
-                        model.callingDataPagerFn(); // this func hides the spinner
-                    } catch (result) {
-                        const message = result?.data?.errors[0] ?? "Error voiding envelopes"
-                        this.alertService.danger(message);
-                        model.spinnerstatus.active = false;
-                    }
+                            model.callingDataPagerFn(); // this func hides the spinner
+                        }).catch(result => {
+                            const message = result?.data?.errors[0] ?? "Error voiding envelopes"
+                            this.alertService.danger(message);
+                            model.spinnerstatus.active = false;
+                        });
                 });
             }
 
