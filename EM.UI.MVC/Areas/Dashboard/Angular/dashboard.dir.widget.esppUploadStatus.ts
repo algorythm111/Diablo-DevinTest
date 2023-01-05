@@ -6,11 +6,15 @@
         var detailUrl = "/EM/Administration/Status/Index#/UploadStatus";
 
         function controller() {
+            
+            this.$onInit = () : void => {
+                this.dataPromise = this.datasourcepromise;
+            };
+            
             var vm = this;
             vm.isLoading = true;
             vm.data = [];
 
-            vm.dataPromise = this.datasourcepromise;
             vm.dataPromise.then(function(result) {
 
                 result.data.forEach(function(item) {

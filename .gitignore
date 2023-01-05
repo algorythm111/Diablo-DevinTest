@@ -400,3 +400,4 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 **/uicomponents/validation.js
 
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/wizard.js
