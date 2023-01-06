@@ -1,18 +1,9 @@
 ﻿(function() {
 
-    angular
-   .module("admin.comms")
-   .config(routeConfig);
-
-    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    function routeConfig($stateProvider, $urlRouterProvider) {
-
-        if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0)
-        {
+    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+        if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0) {
             $urlRouterProvider.when("", "DocumentLibrary");
-        }
-        else
-        {
+        } else {
             // default route
             $urlRouterProvider.when("", "NotificationCenter/Profile");
         }
@@ -24,7 +15,7 @@
             url: "/OGC",
             templateUrl: "/EM/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.tmpl.ogcMain.html",
             controller: "ogcMainController as ctrl",
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS');
             }
         });
@@ -52,7 +43,7 @@
             url: "/NotificationCenter",
             templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationMain.html",
             controller: "notificationMainController as ctrl",
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
             }
         });
@@ -65,7 +56,7 @@
                     controller: "historyController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.HISTORY');
             }
         });
@@ -78,7 +69,7 @@
                     controller: "notificationProfileController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.PROFILE');
             }
         });
@@ -91,7 +82,7 @@
                     controller: "notificationAdministrationController as ctrl"
                 }
             },
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.ADMINISTRATION');
             }
         });
@@ -104,7 +95,7 @@
                     controller: "activationNotificationsController as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS');
             }
         });
@@ -117,7 +108,7 @@
                     controller: "notificationStatusController as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS');
             }
         });
@@ -130,7 +121,7 @@
                     controller: "automatedNotificationsController as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
             }
         });
@@ -144,10 +135,10 @@
                     controller: "notificationTemplateSetupController as ctrl"
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
             },
-            onExit: function () {
+            onExit: () => {
                 //if tinymce editor is loaded, remove it on exit
                 tinymce.remove("#tinymcetextarea");;
             }
@@ -158,7 +149,7 @@
             url: "/DocumentLibrary",
             templateUrl: "/EM/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docList.html",
             controller: "docLibraryCtrl as ctrl",
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY');
             }
         });
@@ -170,13 +161,14 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.html",
                     controller: "docDetailCtrl as ctrl",
                     resolve: {
-                        documentId: ["$stateParams", function ($stateParams) {
-                            return $stateParams.id;
-                        }]
+                        documentId: [
+                            "$stateParams",
+                            ($stateParams: ng.ui.IStateParamsService) => $stateParams.id
+                        ]
                     }
                 }
             },
-            onEnter: function() {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY.DETAILS');
             }
         });
@@ -186,10 +178,13 @@
             url: "/PreclearanceAttestation",
             templateUrl: "/EM/Areas/Administration/Angular/Communications/PreclearanceAttestation/admin.comms.tmpl.preclearanceAttestation.main.html",
             controller: "PreclearanceAttestationCtrl as ctrl",
-            onEnter: function () {
+            onEnter: () => {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION');
             }
         });
-    }
+    };
 
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+
+    angular.module("admin.comms").config(routeConfig);
 })();
