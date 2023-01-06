@@ -644,8 +644,8 @@
         }
 
         me.updateDropdownsBasedOnSelection = function () {
-            var currentCountry = me.equityHolder.residentialAddress.country;
-            var currentState = me.equityHolder.residentialAddress.state;
+            var currentCountry = me.equityHolder?.residentialAddress?.country;
+            var currentState = me.equityHolder?.residentialAddress?.state;
             var possibleStates = [];
             var possibleDistricts = [];
             if (currentCountry) {

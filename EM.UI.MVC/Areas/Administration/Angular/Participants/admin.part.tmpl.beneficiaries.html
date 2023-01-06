@@ -86,7 +86,7 @@
                                    element-modifier="inputValModifier"
                                    title="{{item.contact.phone}}"
                                    ng-model="item.contact.phone"
-                                   ng-required="item.contact.authType === 'SmsTwoFactor'"
+                                   ng-required="item.contact.active && item.contact.authType === 'SmsTwoFactor'"
                                    ng-disabled="!item.contact.active"
                                    tel-input />
                         </div>

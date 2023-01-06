@@ -135,7 +135,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedEquityHolder, e),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -170,7 +170,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>('statusDate'),
@@ -329,7 +330,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedGrants, e),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -354,7 +355,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -534,7 +536,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedPlans, e),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -567,7 +569,8 @@
                             {
                                 displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                     nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                visible: true, filter: { type: "select" }
+                                visible: true, filter: { type: "select" },
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                             },
                             {
                                 displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -588,7 +591,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('statusDate'),
@@ -709,7 +713,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes, e),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -739,7 +743,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -759,7 +764,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -905,7 +911,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedDistributionGroups, e),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -924,7 +930,8 @@
                         { displayName: "TITLE", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('title').name, visible: true, type: 'string', filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1073,7 +1080,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedTransactions, e),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -1100,7 +1107,8 @@
                         { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1240,7 +1248,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, e),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
                         },
@@ -1268,7 +1276,8 @@
                         { displayName: "COVNERSION SECURITY", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('conversionSecurityName').name, visible: false },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1381,7 +1390,7 @@
                     actionlist: [
                         {
                             action: e => this.releaseEnvelopes(this.vm.linkedNones, e),
-                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
@@ -1397,7 +1406,8 @@
                         { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1467,16 +1477,18 @@
                 }
             }
 
-            private async releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
+            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
                 this.alertService.clearAlerts();
-                return event.ctrlKey
-                    ? this.releaseEnvelopesNow(model)
-                    : this.releaseEnvelopesLater(model);
+
+                if (!event.ctrlKey) this.releaseEnvelopesNow(model)
+                else this.releaseEnvelopesLater(model);
+
+                return true;
             }
 
             private getReleaseEnvelopePromise(id: number, rows: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
                 switch (this.vm.package.linkedTypeDetails.enum) {
-                    case recipients.RecipientDynamicType.LinkedCompanyContacts:
+                    case recipients.RecipientDynamicType.LinkedDistributionGroups:
                         return this.documentEnvelopeService.releaseDistributionGroupEnvelopes(
                             id, rows as documentEnvelopes.ILinkedDistributionGroupSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedEquityHolders:
@@ -1486,26 +1498,27 @@
                         return this.documentEnvelopeService.releaseGrantEnvelopes(
                             id, rows as documentEnvelopes.ILinkedGrantSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedGrantPackageCodes:
-                        return this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
-                            id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
+                        return this.existingPackage.packageType === documentPackages.PackageType.SeedCapitalAcceptance
+                            ? this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[])
+                            : this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedTransactions:
                         return this.documentEnvelopeService.releaseTransactionEnvelopes(
                             id, rows as documentEnvelopes.ILinkedTransactionSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedPlans:
                         return this.documentEnvelopeService.releasePlanEnvelopes(
                             id, rows as documentEnvelopes.ILinkedPlanSummaryDto[]);
-                    case recipients.RecipientDynamicType.LinkedSeedCapitalIssues:
-                        return this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
-                            id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]);
                     case recipients.RecipientDynamicType.LinkedNone:
                         return this.documentEnvelopeService.releaseLinkedNoneEnvelopes(id);
                     default:
-                        throw 'Not supported';
+                        throw new Error('Not supported');
                 }
             }
 
-            private async releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
-                const rowNum = model.selectedrows?.length;
+            private releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
 
                 if (rowNum > 200) {
                     this.alertService.warning(`You have selected ${rowNum} items. Only 200 can be released at a time.`);
@@ -1518,9 +1531,7 @@
                 this.alertService.info(message);
                 model.spinnerstatus.active = true;
 
-                try {
-                    const result = await this.getReleaseEnvelopePromise(this.vm.package.id, model.selectedrows);
-
+                this.getReleaseEnvelopePromise(this.vm.package.id, rowsToRelease).then(result => {
                     if (!result?.successful || !angular.isArray(result.createdIds)) {
                         throw result;
                     }
@@ -1533,42 +1544,42 @@
                         .then(p => this.vm.package = p.data);
 
                     model.callingDataPagerFn(); // this func hides the spinner
-                } catch (result) {
+                }).catch(result => {
                     model.spinnerstatus.active = false;
                     const message = angular.isArray(result?.data?.errors) && result.data.errors[0]
                         ? result.data.errors[0]
                         : "Error releasing envelopes";
                     this.alertService.danger(message);
-                }
+                });
             }
 
-            private async releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
-                const rowNum = model.selectedrows?.length;
+            private releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
                 const message = rowNum === 1
                     ? `Queueing ${rowNum} envelope release...`
                     : `Queueing ${rowNum} envelope releases...`;
                 this.alertService.info(message);
                 model.spinnerstatus.active = true;
 
-                try {
-                    const result = await this.documentEnvelopeService
-                        .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, model.selectedrows);
+                this.documentEnvelopeService
+                    .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, rowsToRelease)
+                    .then(result => {
+                        if (!result?.successful || !angular.isArray(result.createdIds)) {
+                            throw result;
+                        }
+                        const num = result.createdIds.length;
+                        const message = num === 1
+                            ? `Queued ${num} envelope release`
+                            : `Queued ${num} envelope releases`;
+                        this.alertService.success(message);
 
-                    if (!result?.successful || !angular.isArray(result.createdIds)) {
-                        throw result;
-                    }
-                    const num = result.createdIds.length;
-                    const message = num === 1
-                        ? `Queued ${num} envelope release`
-                        : `Queued ${num} envelope releases`;
-                    this.alertService.success(message);
-
-                    model.callingDataPagerFn(); // this func hides the spinner
-                } catch (result) {
-                    const message = result?.data?.errors[0] ?? "Error releasing envelopes"
-                    this.alertService.danger(message);
-                    model.spinnerstatus.active = false;
-                }
+                        model.callingDataPagerFn(); // this func hides the spinner
+                    }).catch(result => {
+                        const message = result?.data?.errors[0] ?? "Error releasing envelopes"
+                        this.alertService.danger(message);
+                        model.spinnerstatus.active = false;
+                    });
             }
 
             private voidEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
@@ -1586,26 +1597,25 @@
                         : `Voiding ${rowNum} envelopes...`;
                     this.alertService.info(message);
                     model.spinnerstatus.active = true;
-                    try {
-                        const result = await this.documentEnvelopeService
-                            .voidEnvelopes(this.existingPackage.id, reason, envelopeIds);
 
-                        if (!result?.data?.successful || !angular.isArray(result.data.createdIds)) {
-                            throw result;
-                        }
+                    this.documentEnvelopeService
+                        .voidEnvelopes(this.existingPackage.id, reason, envelopeIds).then(result => {
+                            if (!result?.data?.successful || !angular.isArray(result.data.createdIds)) {
+                                throw result;
+                            }
 
-                        const num = result.data.createdIds.length;
-                        const message = num == 1
-                            ? `Voided ${num} envelope`
-                            : `Voided ${num} envelopes`
-                        this.alertService.success(message);
+                            const num = result.data.createdIds.length;
+                            const message = num == 1
+                                ? `Voided ${num} envelope`
+                                : `Voided ${num} envelopes`
+                            this.alertService.success(message);
 
-                        model.callingDataPagerFn(); // this func hides the spinner
-                    } catch (result) {
-                        const message = result?.data?.errors[0] ?? "Error voiding envelopes"
-                        this.alertService.danger(message);
-                        model.spinnerstatus.active = false;
-                    }
+                            model.callingDataPagerFn(); // this func hides the spinner
+                        }).catch(result => {
+                            const message = result?.data?.errors[0] ?? "Error voiding envelopes"
+                            this.alertService.danger(message);
+                            model.spinnerstatus.active = false;
+                        });
                 });
             }
 
@@ -1699,7 +1709,17 @@
         }
 
         angular.module("admin.documentManagement")
-            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController);
+            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController)
+            .filter("queueStatusFilter", () => {
+                return (input) => {
+                    switch (input) {
+                        case 'Queued': return '(Queued)';
+                        case 'InProgress': return '(Releasing)';
+                        case 'Error': return '(Error)';
+                        default: input;
+                    }
+                };
+            });
     })();
 }
 
