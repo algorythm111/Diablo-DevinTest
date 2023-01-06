@@ -1,69 +1,30 @@
 ﻿(function () {
     'use strict';
 
-    interface IListPageScope extends ng.IScope {
-        [key: string]: any;
-    }
+    angular.module("uic").directive("listPage", directiveFunction);
 
-    const directiveFunction = ($localStorage: any,
+    directiveFunction.$inject = [
+        "$localStorage",
+        "$location",
+        "$q",
+        "$sessionStorage",
+        "$timeout",
+        "$uibModal",
+        "uiGridConstants",
+    ];
+
+    function directiveFunction(
+        $localStorage,
         $location: ng.ILocationService,
         $q: IQService,
         $sessionStorage,
         $timeout: ng.ITimeoutService,
         $uibModal: ng.ui.bootstrap.IModalService,
-        uiGridConstants: uiGrid.IUiGridConstants) => {
+        uiGridConstants: uiGrid.IUiGridConstants,
+    ) {
 
         // although this directive controller uses $scope (for watch/emit/etc), the caller doesn't need this
-        const controller = ($scope: IListPageScope, $element: ng.IRootElementService) => {
-            
-            this.$onInit = (): void => {
-               
-                this.actions = completeActionList(this.actionlist); // external parameter - what actions to display in the upper right
-                this.appScopeProvider = this.appscopeprovider;  // external parameter - link to an external scope
-                
-                this.columnDefs = this.columndefs;  // external parameter - default columns to show
-                this.dataPager = this.datapager
-                this.detailRelativeUrl = this.detailrelativeurl;    // external parameter - base URL for detail pages
-                //this.disableColumnChooser = this.disableColumnChooser ? true : false; // hides column chooser
-                //this.enableCheckboxRemoved = this.enableCheckboxRemoved;  // is using checkbox removal 
-                this.enableDatePicker = angular.isDefined(this.enabledatepicker) ? this.enabledatepicker: false; // show or hide the previous date picker
-
-
-                this.enableServerFiltering = this.enableserverfiltering; // must be explicitly allowed to play the server side game
-                this.excludeExport = angular.isDefined(this.excludeexport) ? this.excludeexport : false;
-
-                //this.forceserverfilter = this.forceserverfilter;
-                this.gridSpinner = this.spinnerstatus;
-                this.hideActionButtons = angular.isUndefined(vm.hideActionButtons) ? false : this.hideActionButtons;
-
-
-                //this.hideHeader = this.hideHeader;
-                this.onClickColFunc = this.onclickcolfunc;
-                //this.onclickfunc = this.onclickfunc;
-                this.pagename = this.name;  // external parameter - list page name to display in the upper left
-                //this.pagesource = this.pagesource;
-                //this.preventRowClick = this.preventRowClick; // external parameter - uses the row onclick method for detail pages
-                //this.preventRowSelection = this.preventRowSelection; // external parameter - disables the row selection boxes
-                this.selectedrows = angular.isUndefined(vm.selectedrows) ? [] : this.selectedrows;
-
-
-                this.serverfilterpromise = this.serverSideFilterOptions; // data for the select filters in a server side scenario
-                this.totalAvailableRows =angular.isUndefined(vm.totalAvailableRows) ? 0 : this.totalAvailableRows;
-
-                this.transformer = this.datatransformer; // external parameter - optional data transformer to fire after the data promise resolves
-            
-                
-            
-                this.useInfiniteScroll = angular.isDefined(this.datapager); // external parameter - data pager as an alternate way of getting data. should not be used with datasourcepromise
-
-
-                
-                // set up column onClicks if defined
-                this.onClickColumns = this.columndefs
-                    .filter(function (x) { return x.onClick; })
-                    .map(function (x) { return x.field; });
-            };
-
+        var controller = function ($scope, $element: ng.IRootElementService) {
             var vm = this;
             var storagePrefix = "ui-grid-" + $location.absUrl();
             var pageSetting = 'listPageSettings';
@@ -72,11 +33,9 @@
             if ($sessionStorage[storagePrefix] == null) {
                 $sessionStorage[storagePrefix] = {};
             }
-
             if ($localStorage[pageSetting] == null) {
                 $localStorage[pageSetting] = {};
             }
-
             if ($localStorage[pageSetting][storagePrefix] == null) {
                 $localStorage[pageSetting][storagePrefix] = {};
             }
@@ -84,30 +43,84 @@
             vm.sessionStorage = $sessionStorage[storagePrefix];
             vm.localStorage = $localStorage[pageSetting][storagePrefix];
 
+            vm.gridSpinner = this.spinnerstatus;
             if (angular.isUndefined(vm.gridSpinner)) {
                 vm.gridSpinner = { active: true };
-            }
 
-            $scope.data = []; // empty initial array for data
-            vm.filteredRows = 0; // shown filtered rows
-            vm.filterObj = null; // server filters
-            vm.filterStatus = { filtered: false };
-            vm.nothingIsFilteredWhenRender = true; // global set to true if there is no item to be filtered and server side filtering is on       
-            vm.serverIsFiltered = false; // global set to true if filters and server side filtering are both true
+            };
+            vm.enableServerFiltering = this.enableserverfiltering; // must be explicitly allowed to play the server side game 
+            vm.forceserverfilter = this.forceserverfilter;
+            vm.serverfilterpromise = this.serverSideFilterOptions; // data for the select filters in a server side scenario
             vm.serverSideControl = false; // if we have more than the magic number of total records, server side filtering/sorting will be enabled
             vm.serverSideCutoff = 100; // magic number of how many records needed before server side filtering kicks in
             vm.serverSidePageSize = 100; // page size for server side data delivery
+            vm.serverIsFiltered = false; // global set to true if filters and server side filtering are both true
+            vm.nothingIsFilteredWhenRender = true; // global set to true if there is no item to be filtered and server side filtering is on
+            vm.filterObj = null; // server filters
             vm.sortObj = null; // server sortspart
+            vm.useExternalFiltering = false; // use client side filtering by default
+            vm.filterStatus = { filtered: false };
+            vm.filteredRows = 0; // shown filtered rows
             vm.totalRecords = 0; // what to display for returned results returned
             vm.totalUnfilteredRecords = 0;
-            vm.useExternalFiltering = false; // use client side filtering by default
+            vm.totalAvailableRows = this.totalAvailableRows;
+            vm.hideHeader = this.hideHeader;
+            if (angular.isUndefined(vm.totalAvailableRows)) {
+                vm.totalAvailableRows = 0;
+            };
+            $scope.data = []; // empty initial array for data
             vm.pageSize = 100; // constant for data loading if infinite scroll is being used
             vm.pagesLoaded = 0; // tracks how many data pages have been loaded already for infinite scroll
             vm.nextPage = 0; // global value to keep track of the next page number
             vm.currentSelectedDate = new Date(); // most recent date after a date search click
+            vm.hideActionButtons = this.hideActionButtons;
+            if (angular.isUndefined(vm.hideActionButtons)) {
+                vm.hideActionButtons = false;
+            };
+            vm.selectedrows = this.selectedrows;
+            if (angular.isUndefined(vm.selectedrows)) {
+                vm.selectedrows = [];
+            };
 
+            // show or hide the previous date picker
+            vm.enableDatePicker = false;
+            if (angular.isDefined(this.enabledatepicker)) {
+                vm.enableDatePicker = this.enabledatepicker;
+            };
+            vm.excludeExport = false;
+            if (angular.isDefined(this.excludeexport)) {
+                vm.excludeExport = this.excludeexport;
+            }
 
+            // is using checkbox removal 
+            vm.enableCheckboxRemoved = this.enableCheckboxRemoved;
 
+            // external parameter - uses the row onclick method for detail pages
+            vm.preventRowClick = this.preventRowClick;
+
+            // external parameter - disables the row selection boxes
+            vm.preventRowSelection = this.preventRowSelection;
+
+            // hides column chooser
+            vm.disableColumnChooser = this.disableColumnChooser == true ? true : false;
+
+            // external parameter - list page name to display in the upper left
+            vm.pagename = this.name;
+
+            // external parameter - link to an external scope
+            vm.appScopeProvider = this.appscopeprovider;
+
+            // external parameter - optional data transformer to fire after the data promise resolves
+            if (angular.isDefined(this.datatransformer)) {
+                vm.transformer = this.datatransformer;
+            }
+
+            // external parameter - data pager as an alternate way of getting data. should not be used with datasourcepromise
+            vm.useInfiniteScroll = false;
+            if (angular.isDefined(this.datapager)) {
+                vm.dataPager = this.datapager;
+                vm.useInfiniteScroll = true;
+            }
 
             // external parameter - limit how many rows can be selected
             vm.rowSelectionLimit = this.rowSelectionLimit;
@@ -121,10 +134,10 @@
                 vm.totalRecords = vm.totalAvailableRows || vm.staticData.length;
             }
 
+
             // force loading all pages. needed for filtering and exports
             vm.allDataLoaded = false;
             var batchLoad = false;
-
             vm.loadAllGridData = function () {
                 var deferredPromise = $q.defer();
 
@@ -215,7 +228,19 @@
                         : cellTemplate;
             }
 
+            // external parameter - default columns to show
+            vm.columnDefs = this.columndefs;
 
+            // set up column onClicks if defined
+            vm.onClickColumns = this.columndefs
+                .filter(function (x) { return x.onClick; })
+                .map(function (x) { return x.field; });
+
+            // external parameter - base URL for detail pages
+            vm.detailRelativeUrl = this.detailrelativeurl;
+            vm.onclickfunc = this.onclickfunc;
+            vm.onClickColFunc = this.onclickcolfunc;
+            vm.pagesource = this.pagesource;
 
             // this will be used for doing advanced things with the grid. Not available until after grid initialization.
             vm.gridApi = {};
@@ -261,7 +286,12 @@
 
             if (vm.rowSelectionLimit === 1) {
                 vm.gridOptions.enableSelectAll = false;
-                vm.gridOptions.multiSelect = this.pagename === "Contributions";
+                if (vm.pagename === "Contributions") {
+                    vm.gridOptions.multiSelect = true;
+                }
+                else {
+                    vm.gridOptions.multiSelect = false;
+                }
             }
 
             // enables the column menu
@@ -1277,6 +1307,7 @@
                 };
             }
 
+
             function applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
                 if (col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC) {
                     return 'certent-underline';
@@ -1562,61 +1593,51 @@
                         });
                     }
                 });
-        };
+        }
 
         return {
-            scope: {
-                actionlist: '=actionlist', // array of actions that can be done on this page. Key = display name, Value = function to fire
-                appscopeprovider: '=?appscopeprovider', // optional link to an external scope
-                callingDataPager: "&?callingdatapager", // optional, use it to call data pager as if refreshing the data without page reload
-                columndefs: '=columndefs', // list of columns to initially be displayed in the grid
-                datapager: '&?datapager', // function to get a page of data. IF USED WITH STATICDATA, MUST BE VERY CAREFUL.
-                datasourcepromise: '=?datasourcepromise', // array of data that will be displayed in the grid. for static display. DO NOT USE WITH DATA PAGER.
-                datatransformer: '&?datatransformer', // once grid resolves the data promise, this can optionally transform the data
-                detailrelativeurl: '=detailrelativeurl', // grid will use this as a base url for detail pages
-                disableColumnChooser: '@disablecolumnchooser', // object containing things that should be local to the ui-grid scope
-                disableFilterPicker: '=?disablefilterpicker', // Optional. When true, hides the Filter Picker dropdown
-                enableCheckboxRemoved: '=?enablecheckboxremoved', // optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually
-                enabledatepicker: '=?enabledatepicker', // optional date picker enabled
-                enableReloadButton: '=?enablereloadbutton', // optional reload button enabled
-                enableServerFiltering: '@?enableserverfiltering', // if true, allow server side filtering/sorting if over a certain record level
-                excludeexport: '@?excludeexport', // optional for excluding the export button
-                forceserverfilter: '@?forceserverfilter',  // force grid to use data from data pager and use filters from server.
-                hideActionButtons: '@?hideactionbuttons', // optional boolean value showing the action drop down
-                hideHeader: '@?hideheader', // hide header row
+            restrict: 'EA',
+            scope:
+            {
                 name: '@name',// name of the list page that appears in the upper left
-                onclickcolfunc: '&?onclickcolfunc', // cell specific function on click. the row and column field will be passed in as a parameter.
+                datasourcepromise: '=?datasourcepromise', // array of data that will be displayed in the grid. for static display. DO NOT USE WITH DATA PAGER.
+                datapager: '&?datapager', // function to get a page of data. IF USED WITH STATICDATA, MUST BE VERY CAREFUL. 
+                staticData: '=?staticdata', // optional static data. IF USED WITH DATAPAGER, MUST BE VERY CAREFUL. No recommend to use static data if data source promise can be used!! 
+                actionlist: '=actionlist', // array of actions that can be done on this page. Key = display name, Value = function to fire
+                columndefs: '=columndefs', // list of columns to initially be displayed in the grid
+                detailrelativeurl: '=detailrelativeurl', // grid will use this as a base url for detail pages
                 onclickfunc: '&?onclickfunc', // function to call on row click. the row will be passed in as a parameter. disabled detailrelativeurl if used
-                onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
+                onclickcolfunc: '&?onclickcolfunc', // cell specific function on click. the row and column field will be passed in as a parameter.
                 pagesource: '=pagesource', // used to know where this directive is hosted off. TODO - don't do this and find a better way
+                datatransformer: '&?datatransformer', // once grid resolves the data promise, this can optionally transform the data
                 preventRowClick: '@?preventrowclick', // prevents the onclick on the entire row
                 preventRowSelection: '@preventrowselection', // hides the selection boxes
-                refreshAfterDelFn: "&?refreshafterdelfn", //optional, use it to call the refresh grid function after a delete action, or use $state.reload()
-                rowSelectionLimit: "=?rowselectionlimit", // limit the number of rows that can be selected at a time to 1... it could be expanded later if we want to limit it to more than 1
+                disableFilterPicker: '=?disablefilterpicker', // Optional. When true, hides the Filter Picker dropdown
+                disableColumnChooser: '@disablecolumnchooser', // object containing things that should be local to the ui-grid scope
+                appscopeprovider: '=?appscopeprovider', // optional link to an external scope
+                enabledatepicker: '=?enabledatepicker', // optional date picker enabled
+                enableReloadButton: '=?enablereloadbutton', // optional reload button enabled
                 selectedrows: '=?selectedrows', // optional selected rows
-                serverSideFilterOptions: '=?serverfilterpromise', // mapping of column defs to fixed values to appear in a select filter type
                 spinnerstatus: '=?spinnerstatus', // optional spinner status boolean value
-                staticData: '=?staticdata', // optional static data. IF USED WITH DATAPAGER, MUST BE VERY CAREFUL. No recommend to use static data if data source promise can be used!!
-                totalAvailableRows: "=?totalavailablerows", // optional, number of available rows from the server, particularly used with dataPager + staticData or staticData alone
+                hideActionButtons: '@?hideactionbuttons', // optional boolean value showing the action drop down
+                totalAvailableRows: "=?totalavailablerows", // optional, number of available rows from the server, particularly used with dataPager + staticData or staticData alone 
                 useGridAlert: "@?usegridalert", //optional, use it to prevent two alerts when two
+                refreshAfterDelFn: "&?refreshafterdelfn", //optional, use it to call the refresh grid function after a delete action, or use $state.reload()
+                callingDataPager: "&?callingdatapager", // optional, use it to call data pager as if refreshing the data without page reload
+                rowSelectionLimit: "=?rowselectionlimit", // limit the number of rows that can be selected at a time to 1... it could be expanded later if we want to limit it to more than 1
+                enableServerFiltering: '@?enableserverfiltering', // if true, allow server side filtering/sorting if over a certain record level
+                serverSideFilterOptions: '=?serverfilterpromise', // mapping of column defs to fixed values to appear in a select filter type
+                excludeexport: '@?excludeexport', // optional for excluding the export button
+                enableCheckboxRemoved: '=?enablecheckboxremoved', // optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually
+                onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
+                forceserverfilter: '@?forceserverfilter',  // force grid to use data from data pager and use filters from server.
+                hideHeader: '@?hideheader', // hide header row
             },
-            bindToController: true,
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',
-            restrict: 'EA',
+            bindToController: true,
             templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.template.html'
-        };
+        }
     }
 
-    directiveFunction.$inject = [
-        "$localStorage",
-        "$location",
-        "$q",
-        "$sessionStorage",
-        "$timeout",
-        "$uibModal",
-        "uiGridConstants",
-    ];
-    
-    angular.module("uic").directive("listPage", directiveFunction);
 })();
