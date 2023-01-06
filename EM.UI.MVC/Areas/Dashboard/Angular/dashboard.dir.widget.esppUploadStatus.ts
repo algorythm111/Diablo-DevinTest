@@ -6,26 +6,29 @@
         var detailUrl = "/EM/Administration/Status/Index#/UploadStatus";
 
         function controller() {
-            var vm = this;
-            vm.isLoading = true;
-            vm.data = [];
+            this.$onInit = () => {
+                var vm = this;
+                vm.isLoading = true;
+                vm.data = [];
 
-            vm.dataPromise = this.datasourcepromise;
-            vm.dataPromise.then(function(result) {
+                vm.dataPromise = this.datasourcepromise;
+                vm.dataPromise.then(function (result) {
 
-                result.data.forEach(function(item) {
-                    item.url = detailUrl;
+                    result.data.forEach(function (item) {
+                        item.url = detailUrl;
+                    });
+
+                    vm.data = result.data;
                 });
-
-                vm.data = result.data;
-            });
-            vm.dataPromise.catch(function(err) {
-                vm.isLoading = false;
-                console.log("Encountered a problem getting data:" + JSON.stringify(err));
-            });
-            vm.dataPromise.finally(function() {
-                vm.isLoading = false;
-            });
+                vm.dataPromise.catch(function (err) {
+                    vm.isLoading = false;
+                    console.log("Encountered a problem getting data:" + JSON.stringify(err));
+                });
+                vm.dataPromise.finally(function () {
+                    vm.isLoading = false;
+                });
+            };
+            
         }
 
         return {

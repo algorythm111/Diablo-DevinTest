@@ -5,16 +5,18 @@
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.text.html";
         
         function controller() {
-            // bindings
-            var vm = this;
-            vm.headerText = this.header;
-            vm.templateName = this.templateName;
-            vm.iconClass = this.iconClass;
-            vm.messages = this.messages;
-            vm.getTemplate = function() {
-                var templateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl." + vm.templateName + ".html";
-                return templateLoc;
-            }
+            this.$onInit = () => {
+                // bindings
+                var vm = this;
+                vm.headerText = this.header;
+                vm.templateName = this.templateName;
+                vm.iconClass = this.iconClass;
+                vm.messages = this.messages;
+                vm.getTemplate = function () {
+                    var templateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl." + vm.templateName + ".html";
+                    return templateLoc;
+                }
+            };
         }
 
         return {
