@@ -400,6 +400,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\index.d.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.ts" />
@@ -2119,7 +2120,6 @@
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.ogc.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.route.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsMainService.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />

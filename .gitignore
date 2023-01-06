@@ -226,6 +226,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.notificationStatus.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.templateSetup.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.route.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
 
 # Scripts files converted to TypeScript
 /EM.UI.MVC/Scripts/Angular/modules/*.js
@@ -407,7 +410,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
-/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
-/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
 
 **/uicomponents/validation.js
