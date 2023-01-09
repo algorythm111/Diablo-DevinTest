@@ -5,6 +5,12 @@
     function dirFn($timeout, uiGridConstants) {
         
         var controller = function ($scope) {
+
+            this.$onInit = () : void => {
+
+                this.gridOptions = this.options;
+            }
+ 
             var vm = this;
             if (!this.gridClass) {
                 vm.gridClass = 'accounting-grid';
@@ -20,7 +26,6 @@
             vm.enableCheckboxRemoved = this.enableCheckboxRemoved;
             vm.noRowClick = this.noRowClick;
             vm.saveChangesFn = this.saveChangesFn;
-            vm.gridOptions = this.options;
             vm.gridOptions.selectionRowHeaderWidth = 80;
             vm.gridOptions.rowHeight = 40;
             vm.gridOptions.enableRowSelection = true;

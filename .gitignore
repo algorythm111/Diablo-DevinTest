@@ -407,3 +407,4 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 EM.UI.MVC/Areas/Reports/Angular/reports.dir.searchAndAdd.js
 EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.multi.js
 EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.dropdown.js
+EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
