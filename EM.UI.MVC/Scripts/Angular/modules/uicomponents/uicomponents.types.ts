@@ -51,6 +51,7 @@
     }
 
     export interface IListPageColumnDefinition extends uiGrid.IColumnDef {
+        child?: any;
         /** When true header filter will be hidden */
         filteringDisabled?: boolean;
 
