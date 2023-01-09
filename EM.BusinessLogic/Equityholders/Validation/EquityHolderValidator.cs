@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x)
                 .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
                 .WithMessage("Participant ID must be unique per participant.");
-            RuleFor(x => x).Must(x => IsUniqueTaxId(repo, x.TaxID,x.CompanyId,x.Id)).WithMessage("Tax ID's must be unique per participant");
+            RuleFor(x => x).Must(x => IsUniqueTaxId(repo, x.TaxID, x.CompanyId, x.Id)).WithMessage("Tax ID's must be unique per participant");
 
             RuleFor(x => x.EquityHolderCompanyInfo).SetValidator(new EquityHolderCompanyInfoValidator(neverBeenTerminated));
             RuleFor(x => x.EquityHolderInfo).SetValidator(new EquityHolderInfoValidator());
@@ -32,6 +32,8 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x).Must(x => ValidateTermination(repo, x)).WithMessage("Termination date cannot be prior to any cancellation as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithRepurchase(repo, x)).WithMessage("Termination date cannot be prior to any repurchase as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
+
+            RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator());
         }
 
 

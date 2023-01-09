@@ -42,6 +42,11 @@ namespace EM.Entities.CompanyContacts.Configurations
             HasOptional(c => c.ContactInfo)
                 .WithMany()
                 .HasForeignKey(c => c.CONTACTINFOID);
+
+            HasMany(e => e.EQUITYHOLDER_COMPANY_CONTACTS)
+                .WithRequired(m => m.COMPANY_CONTACT)
+                .HasForeignKey(m => m.COMPANYCONTACTID)
+                .WillCascadeOnDelete();
         }
     }
 }

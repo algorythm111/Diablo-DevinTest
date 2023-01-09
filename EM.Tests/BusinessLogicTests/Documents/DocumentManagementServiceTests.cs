@@ -1529,7 +1529,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetEnvelopeForExerciseRelease(companyId, exerciseId)
                     .Returns(new List<LinkedTransactionEnvelopeDTO>()
                     {
-                        new LinkedTransactionEnvelopeDTO(){PackageId = packageId, Status = EnvelopeStatus.Invalid, GrantId = grantId },
+                        new LinkedTransactionEnvelopeDTO(){PackageId = packageId, Status = EnvelopeStatus.Invalid, GrantId = grantId, Email = email },
                     });
 
                 awardRepository.GetStockOption(companyId, grantId)

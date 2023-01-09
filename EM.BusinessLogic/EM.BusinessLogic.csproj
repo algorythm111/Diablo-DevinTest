@@ -609,6 +609,9 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
+    <Compile Include="Documents\DocPackages\ReleaseQueueItem.cs" />
+    <Compile Include="Documents\DocPackages\ReleaseSubmissionItem.cs" />
+    <Compile Include="Documents\DocPackages\ReleaseSubmission.cs" />
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
@@ -720,10 +723,12 @@
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />
+    <Compile Include="Equityholders\EquityHolderBeneficiary.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
     <Compile Include="Equityholders\ParticipantLongSharesData.cs" />
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderBeneficiaryValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\InvestorLinkingFeature.cs" />
@@ -758,6 +763,7 @@
     <Compile Include="Merge\Tags\ImageTag.cs" />
     <Compile Include="Merge\Abstractions\DateTag.cs" />
     <Compile Include="Merge\Abstractions\StringTag.cs" />
+    <Compile Include="Merge\Tags\ViewEnvelopeLinkTag.cs" />
     <Compile Include="Merge\TagValue.cs" />
     <Compile Include="Merge\MergeTagInfo.cs" />
     <Compile Include="Merge\TagGroup.cs" />
@@ -874,6 +880,7 @@
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
     <Compile Include="Notifications\EmailAttachment.cs" />
+    <Compile Include="Notifications\NotificationEmailSandbox.cs" />
     <Compile Include="Notifications\SendgridEvent.cs" />
     <Compile Include="Notifications\SendGridWebhookBodyReader.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
