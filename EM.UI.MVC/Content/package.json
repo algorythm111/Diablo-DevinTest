@@ -68,7 +68,7 @@
     "@types/moment": "^2.11.29",
     "@types/ngstorage": "^0.3.36",
     "@types/node": "^13.7.4",
-    "@types/ui-grid": "0.0.43",
+    "@types/ui-grid": "0.0.47",
     "@types/underscore": "^1.8.20",
     "angular-mocks": "1.8.3",
     "jasmine-core": "2.4.1",
