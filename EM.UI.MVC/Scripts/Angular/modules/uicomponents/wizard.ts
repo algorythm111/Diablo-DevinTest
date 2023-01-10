@@ -7,6 +7,9 @@
         var templateUrl = "/em/Scripts/Angular/modules/uicomponents/wizard.template.html";
 
         var Controller = function($scope) {
+            
+            this.$onInit = () : void => {};
+
             var vm = this;
 
             //region Conditions

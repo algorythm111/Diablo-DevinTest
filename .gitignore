@@ -412,3 +412,12 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
 
 **/uicomponents/validation.js
+
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/wizard.js
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/formselect.js
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/formatNumbers.ts
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
+EM.UI.MVC/Areas/Reports/Angular/reports.dir.searchAndAdd.js
+EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.multi.js
+EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.dropdown.js
+EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
