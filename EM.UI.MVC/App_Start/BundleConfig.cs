@@ -41,11 +41,11 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/ngStorage/ngStorage.js")
                 .Include("~/Content/node_modules/angular-animate/angular-animate.js")
 
-                //.Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
-                .Include("~/Content/node_modules/angular-ui-router/release/angular-ui-router.js")
+                .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
+                //.Include("~/Content/node_modules/angular-ui-router/release/angular-ui-router.js")
 
-                //.Include("~/Content/bower_components/angular-bootstrap/ui-bootstrap-tpls.js")
-                .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
+                .Include("~/Content/bower_components/angular-bootstrap/ui-bootstrap-tpls.js")
+                //.Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
 
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
 
@@ -131,7 +131,7 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/currentContext.js")
                 .Include("~/Scripts/csh.js")
                 .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
-                );
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")
                 .Include("~/Scripts/contivio.js")
@@ -201,7 +201,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
-                .Include("~/Content/node_modules/intl-tel-input/build/css/intlTelInput.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

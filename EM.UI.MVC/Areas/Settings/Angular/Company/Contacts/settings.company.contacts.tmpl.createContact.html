@@ -1,8 +1,7 @@
-﻿
-<div id="contactDetailsCard" class="card card-default">
-    <div class="card-heading">Contact Information</div>
-    <div class="card-body" ng-form="contactDetailControl.contactForm">
-        <treasure-overlay-spinner active="!contactDetailControl.contact || contactDetailControl.vm.loading || contactDetailControl.saving.value">
+﻿<treasure-overlay-spinner active="!contactDetailControl.contact || contactDetailControl.vm.loading || contactDetailControl.saving.value">
+    <div id="contactDetailsCard" class="card card-default">
+        <div class="card-heading">Contact Information</div>
+        <div class="card-body" ng-form="contactDetailControl.contactForm">
             <!--Row 1-->
             <div class="row" ng-if="contactDetailControl.allowParticipant.value && (!(contactDetailControl.contact.id > 0) || (contactDetailControl.contact.id > 0 && contactDetailControl.contact.participant))">
                 <div class="col-sm-6">
@@ -220,7 +219,6 @@
                     </div>
                 </div>
             </div>
-        </treasure-overlay-spinner>
+        </div>
     </div>
-
-</div>
+</treasure-overlay-spinner>

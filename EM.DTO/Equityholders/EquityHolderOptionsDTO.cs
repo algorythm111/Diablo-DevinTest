@@ -16,6 +16,7 @@ namespace EM.DTO.Equityholders
             Titles = new Dictionary<int, string>();
             TerminationTypes = new Dictionary<int, string>();
             Departments = new Dictionary<int, string>();
+            Beneficiaries = new Dictionary<int, string>();
             Branches = new Dictionary<int, string>();
             Sections = new Dictionary<int, string>();
             Subsidiaries = new Dictionary<int, string>();
@@ -40,6 +41,7 @@ namespace EM.DTO.Equityholders
         public Dictionary<int, string> Titles { get; set; }
         public Dictionary<int, string> TerminationTypes { get; set; }
         public Dictionary<int, string> Departments { get; set; }
+        public Dictionary<int, string> Beneficiaries { get; set; }
         public Dictionary<int, string> Branches { get; set; }
         public Dictionary<int, string> Sections { get; set; }
         public Dictionary<int, string> Subsidiaries { get; set; }

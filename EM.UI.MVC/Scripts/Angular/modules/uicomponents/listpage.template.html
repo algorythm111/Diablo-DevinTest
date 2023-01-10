@@ -24,6 +24,13 @@
                                 <button class="btn btn-secondary" ng-click="vm.showCustomColumns()" title="Customize Columns" alt="Customize Columns"><i class="ri-layout-column-line"></i></button>
                             </div>
                             <div class="col-sm-2" ng-if="!vm.disableColumnChooser">&nbsp;</div>
+                            <button class="btn btn-ghost icon-custom-cols-background"
+                                    ng-if="vm.enableReloadButton && !vm.staticData"
+                                    ng-click="!vm.gridSpinner.active && vm.callingDataPagerToFresh()"
+                                    title="Reload"
+                                    alt="Reload">
+                                <i class="ri-refresh-line"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -33,7 +40,7 @@
                             <div class="col-sm-8">
                                 <date-picker-input date-model="vm.currentSelectedDate" focus-out="vm.searchPreviousDate(vm.currentSelectedDate)" is-disabled="vm.gridSpinner.active"></date-picker-input>
                             </div>
-                        </div>                        
+                        </div>
                     </div>
                 </div>
 

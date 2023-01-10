@@ -13,6 +13,7 @@ using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -129,5 +130,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int v1, int v2);
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
+        Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default);
+        void ProcessEnvelopeReleaseQueue();
     }
 }

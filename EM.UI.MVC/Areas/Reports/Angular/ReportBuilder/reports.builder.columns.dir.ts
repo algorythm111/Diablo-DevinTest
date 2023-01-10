@@ -7,6 +7,9 @@
         var templateUrl = "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.tmpl.html";
 
         var Controller = function ($scope, $timeout) {
+            
+            this.$onInit = () : void => {};
+            
             var me = this;
             me.sortableOptions = {
               update: function(e, ui) {

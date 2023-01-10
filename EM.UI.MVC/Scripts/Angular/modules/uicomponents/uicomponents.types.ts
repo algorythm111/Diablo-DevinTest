@@ -5,7 +5,7 @@
     }
 
     export interface ICallbackAction {
-        action: (() => void);
+        action: ((event: MouseEvent) => void);
         disabled?: (() => boolean) | boolean;
         displayName: string;
         hide?: (() => boolean) | boolean;
@@ -37,6 +37,7 @@
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
+        callingDataPagerFn: () => void;
         onclickfunc: (entity: TVM) => void;
         onclickcolfunc: (row: TVM, column: string) => void;
         datasourcepromise: ng.IPromise<TDATA[]>;

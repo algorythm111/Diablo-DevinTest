@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
+using EM.Utilities;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
 
@@ -35,7 +36,7 @@ namespace EM.BusinessLogic.Equityholders
             }
         }
         public int EquityHolderId { get; set; }
-        public string EquityHolderCode { get; set; }        
+        public string EquityHolderCode { get; set; }
         public string OwnerName { get; set; }
         public string NickName { get; set; }
         public string TaxID { get; set; }
@@ -53,9 +54,9 @@ namespace EM.BusinessLogic.Equityholders
 
         #region Participant-level Long Shares restrictions
 
-        public bool ProhibitEsppLongShares   { get; set; }
+        public bool ProhibitEsppLongShares { get; set; }
         public bool ProhibitOptionLongShares { get; set; }
-        public bool ProhibitRsLongShares     { get; set; }
+        public bool ProhibitRsLongShares { get; set; }
 
         #endregion
 
@@ -65,6 +66,7 @@ namespace EM.BusinessLogic.Equityholders
         public Address BusinessAddress { get; set; }
         public List<TaxWithholding> TaxWithholdings { get; set; }
         public List<CompensationEntry> CompensationHistory { get; set; }
+        public List<EquityHolderBeneficiary> Beneficiaries { get; set; }
 
         public ParticipantAdvisor ParticipantAdvisor { get; set; }
         public DateTime AsOfDate { get; set; }
@@ -81,13 +83,23 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderInfo = new EquityHolderInfo();
             TaxWithholdings = new List<TaxWithholding>();
             CompensationHistory = new List<CompensationEntry>();
+            Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
         }
 
 
         [Transaction]
-        public ISaveResult Save(IEquityHolderRepository equityHolderRepo,IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
+        public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
+            var phoneNumberUtil = new PhoneNumberUtilProxy();
+            foreach (var beneficiary in Beneficiaries)
+            {
+                if (phoneNumberUtil.TryFormatNumber(beneficiary?.Contact?.Phone, out string e164PhoneNumber))
+                {
+                    beneficiary.Contact.Phone = e164PhoneNumber;
+                }
+            }
+
             // date fixup (any change here should apply to bulk edit as well!)
             if (EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
             {
@@ -136,9 +148,9 @@ namespace EM.BusinessLogic.Equityholders
                 }
                 //else
                 //{
-                    // this all lives in Oracle today. uncomment this when we move the logic out of the database
-                    // fire proc to do potential un-term stuff
-                    //Unterminate();
+                // this all lives in Oracle today. uncomment this when we move the logic out of the database
+                // fire proc to do potential un-term stuff
+                //Unterminate();
                 //}
 
                 return updateResult;
@@ -180,7 +192,7 @@ namespace EM.BusinessLogic.Equityholders
         [Transaction]
         public List<DateTime> GetUniqueAsOfDates()
         {
-            List<DateTime> asOfDates = new []
+            List<DateTime> asOfDates = new[]
             {
                 EquityHolderInfo.AnnualSalaryAsOf.Date,
                 EquityHolderInfo.CompensationSourceAsOf.Date,
@@ -256,7 +268,7 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderCompanyInfo.TaxEntityIDAsOf = hireDate;
             EquityHolderCompanyInfo.SectionAsOf = hireDate;
             EquityHolderCompanyInfo.SubsidiaryAsOf = hireDate;
-            EquityHolderInfo.AnnualSalaryAsOf = hireDate; 
+            EquityHolderInfo.AnnualSalaryAsOf = hireDate;
             EquityHolderInfo.CitizenshipAsOf = hireDate;
             EquityHolderInfo.CompensationSourceAsOf = hireDate;
             EquityHolderInfo.ExerciseTaxTreatmentAsOf = hireDate;
@@ -290,7 +302,7 @@ namespace EM.BusinessLogic.Equityholders
             }
 
             // void pending grants
-            awardRepo.VoidPendingGrants(CompanyId,Id,userId);
+            awardRepo.VoidPendingGrants(CompanyId, Id, userId);
 
             // forfeit grants and awards as per line 645 in equityholder_detail.aspx.vb
             // seems like dead code?

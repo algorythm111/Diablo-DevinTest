@@ -18,6 +18,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -92,7 +93,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId);
-        (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
         Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
@@ -239,5 +239,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
         bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType);
         List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
+        Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission model, CancellationToken cancellationToken = default);
+        ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
+        ReleaseQueueItem GetFirstEnvelopeReleaseItem();
+        ISaveResult DeleteEnvelopeReleaseQueue(int id);
+        Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(int? companyId, CancellationToken cancellationToken = default);
     }
 }

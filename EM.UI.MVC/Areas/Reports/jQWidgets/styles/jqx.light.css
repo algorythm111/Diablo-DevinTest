@@ -1,15 +1,17 @@
-﻿.jqx-widget-light {
-    font-family: "Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif;
+﻿
+
+.jqx-widget-light {
+    font-family: 'Inter', sans-serif;
     font-size:14px;
     color: #000;
 }
 .jqx-widget-content-light {
-    font-family: "Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size:14px;
     color: #000;
 }
 .jqx-widget-header-light {
-    font-family: "Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size:14px;
     background: #fff;
     color: #000;
@@ -85,7 +87,7 @@
 
 .jqx-widget-light, .jqx-widget-header-light, .jqx-fill-state-normal-light,
 .jqx-widget-content-light, .jqx-fill-state-hover-light, .jqx-fill-state-pressed-light {
-    font-family: "Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size:12px;
 }
 
@@ -96,7 +98,7 @@
 .jqx-widget-header-light {
     color: #000;
    	/*background-color:#f8f8f8;*/
-       background-color:rgb(237, 238, 243); 
+       background-color:#edf0f3; 
     border-color:#dddddd;
     *zoom: 1;
    /* -webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -138,8 +140,8 @@
     border-color: #0077BE;
 }
 .jqx-fill-state-pressed-light.jqx-fill-state-hover-light, .jqx-dropdownlist-state-selected-light{
-  color: #fff ;
 }
+
 .jqx-datetimeinput-light .jqx-action-button-light.jqx-fill-state-hover{
     border-color: #ddd;
 }
@@ -152,7 +154,8 @@
 
 .jqx-button-light  {
     color: #fff;
-    border-color: #238032;
+    border-color: #278838;
+    border-radius: 3px !important;
     background-color:#278838;
     padding:6px 15px;
     cursor:pointer;
@@ -596,7 +599,7 @@ border-color: #0e5817;
 
 .jqx-radiobutton-check-checked-light {
     filter: none;
-    background: #ff7130;
+    background: #007ac9;
     background-repeat: no-repeat;
     -moz-border-radius: 100%;
     -webkit-border-radius: 100%;
@@ -690,20 +693,21 @@ border-color: #0e5817;
 .jqx-menu-vertical-light .jqx-menu-item-top-hover-light, .jqx-input-popup-light .jqx-fill-state-hover-light,
 .jqx-input-popup-light .jqx-fill-state-pressed-light {
     color: #000 !important;
-    border-color: #ffab84;
+    border-color: #a1d1ef;
     text-decoration: none;
-    background-color: #ffccaf;
+    background-color: #e8f4fc;
     background-repeat: repeat-x;
     outline: 0;
-    background: #ffccaf; /* Old browsers */
+    background: #e8f4fc; /* Old browsers */
     -webkit-box-shadow: none;
     -moz-box-shadow: none;
     box-shadow: none;
     background-position: 0 0;
+    border-radius: 3px;
 }
 .jqx-scheduler-cell-hover-light {
-    border-color: #ffab84 !important;
-    background: #ffccaf !important;
+    border-color: #a1d1ef !important;
+    background: #e8f4fc !important;
 }
 .jqx-grid-table-dark {
     font-size: 14px;
@@ -713,17 +717,17 @@ border-color: #0e5817;
 .jqx-listitem-state-selected-light, .jqx-menu-item-selected-light, .jqx-tree-item-selected-light, .jqx-calendar-cell-selected-light,
 .jqx-menu-vertical-light .jqx-menu-item-top-selected-light, .jqx-grid-selectionarea-light, .jqx-input-button-header-light, .jqx-input-button-innerHeader-light {
     color: #000 !important;
-    background-color: #ffccaf !important;
+    background-color: #e8f4fc !important;
     background-repeat: repeat-x;
     /*border-color: #ffab84 !important;*/
-    background: #ffccaf; /* Old browsers */
+    background: #e8f4fc; /* Old browsers */
     -webkit-box-shadow: none;
     -moz-box-shadow: none;
     box-shadow: none;
 }
 .jqx-scheduler-cell-selected-light {
-    border-color: #ffab84 !important;
-    background: #ffccaf !important;
+    border-color: #a1d1ef !important;
+    background: #e8f4fc !important;
 }
 .jqx-grid-cell-light .jqx-button-light, .jqx-grid-cell-light .jqx-button-light.jqx-fill-state-hover-light, .jqx-grid-cell-light .jqx-button-light.jqx-fill-state-pressed-light {
     -webkit-box-shadow: none;
@@ -755,13 +759,13 @@ border-color: #0e5817;
 }
 
 .jqx-tabs-arrow-left-light, .jqx-menu-item-arrow-left-selected-light, .jqx-menu-item-arrow-top-left, .jqx-icon-arrow-left-light, .jqx-icon-arrow-down-left-light, .jqx-icon-arrow-left-selected-light {
-    background-image: url('images/metro-icon-left.png');
+    background-image: url('images/metro-icon-left-white.png');
     background-repeat: no-repeat;
     background-position: center; 
 }
 
-.jqx-widget-light .jqx-grid-group-collapse-light, .jqx-grid-group-collapse-light, .jqx-tabs-arrow-right-light, .jqx-menu-item-arrow-right-selected-light, .jqx-menu-item-arrow-top-right-light, .jqx-icon-arrow-right-light, .jqx-icon-arrow-right-hover-light, .jqx-icon-arrow-right-selected-light {
-    background-image: url('images/metro-icon-right.png');
+.jqx-widget-light .jqx-tabs-arrow-right-light, .jqx-menu-item-arrow-right-selected-light, .jqx-menu-item-arrow-top-right-light, .jqx-icon-arrow-right-light, .jqx-icon-arrow-right-hover-light, .jqx-icon-arrow-right-selected-light {
+    background-image:url('images/metro-icon-right-white.png');
     background-repeat: no-repeat;
     background-position: center;
 }
@@ -847,7 +851,7 @@ input[type="text"].jqx-input-light:-ms-input-placeholder, input[type="text"].jqx
 .jqx-combobox-content-focus-light, .jqx-combobox-state-focus-light, .jqx-fill-state-focus-light,
 .jqx-numberinput-focus-light {
     outline: none;
-    border-color: #ff7130;
+    border-color: #007ac9;
 }
 .jqx-popup-light.jqx-fill-state-focus-light
 {
@@ -1295,4 +1299,55 @@ input[type="text"].jqx-input-light:-ms-input-placeholder, input[type="text"].jqx
 }
 .jqx-editor-toolbar-button-light{
     border-color: #ddd;
+}
+
+
+
+.btn-secondary {
+    border-color: #b8c5d5;
+    background-color: #ffffff;
+    color: #546176;
+}
+
+.btn-secondary:hover {
+    border-color: #007ac9;
+    background-color: #e8f4fc;
+    color: #007ac9 !important;
+}
+
+.btn-secondary:active { 
+    border-color: #007ac9;
+    background-color: #a1d1ef;
+    color: #007ac9 !important;
+}
+
+.btn-secondary:disabled {
+    background-color:  #f4f6f8;
+    border-color:  #f4f6f8;
+    color: #546176;
+}
+
+.btn-secondary:focus {
+    color: #546176;
+}
+
+.side-modal-buttons {
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.ok-cancel {
+    display: flex;
+    flex-direction: column;
+}
+
+#dc_btnOk {
+    margin-bottom: 8px !important;
+}
+
+.window-content.jqx-window-content.jqx-window-content-light.jqx-widget-content.jqx-widget-content-light.jqx-rc-b.jqx-rc-b-light {
+    display: block;
 }

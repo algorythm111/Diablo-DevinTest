@@ -34,7 +34,7 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right"
+                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="documentDelete-{{::$index}}"
                                   id="documentDelete-{{::$index}}"
                                   ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
@@ -79,16 +79,18 @@
                         </div>
                         <div class="col-sm-1">
                             <div class="top-buffer25 left-buffer-lg">
-                                <span class="ri-file-download-line ri-2x"
-                                      ng-class="{'fa-circle-o-notch fa-spin':ctrl.isDownloading(document)}"
+                                <span class="icon-btn ri-2x"
+                                      ng-class="{'ri-loader-4-line ri-spin':ctrl.isDownloading(document), 'ri-file-download-line':!ctrl.isDownloading(document)}"
+                                      ng-disabled="ctrl.isDownloading(document)"
                                       aria-hidden="true"
                                       ng-click="ctrl.actions.download(document)"></span>
                             </div>
                         </div>
                         <div class="col-sm-1">
                             <div class="top-buffer25 right-buffer">
-                                <span class="ri-search-eye-line ri-2x"
-                                      ng-class="{'fa-circle-o-notch fa-spin':ctrl.isViewing(document)}"
+                                <span class="icon-btn ri-2x"
+                                      ng-class="{'ri-loader-4-line ri-spin':ctrl.isViewing(document), 'ri-search-eye-line':!ctrl.isViewing(document)}"
+                                      ng-disabled="ctrl.isViewing(document)"
                                       aria-hidden="true"
                                       ng-click="ctrl.actions.quickView(document)"></span>
                             </div>

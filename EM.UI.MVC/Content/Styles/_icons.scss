@@ -168,7 +168,18 @@ $icon-sm-height:24px;
 }
 
 .icon-btn {
-    color: $certent-btn-secondary-hover;
+    opacity: 0.75;
+
+    &[disabled]{
+        cursor: default;
+    }
+
+    &:not([disabled]) {
+        &:hover {
+            opacity: 1;
+            color: $isw-primary-blue;
+        }
+    }
 }
 
 .card-heading.widget-heading {
@@ -255,4 +266,8 @@ $icon-sm-height:24px;
         -webkit-transform: rotate(359deg);
         transform: rotate(359deg);
     }
+}
+
+.glyphicon.glyphicon-eye-open.glyp {
+  font-size: 15px;
 }

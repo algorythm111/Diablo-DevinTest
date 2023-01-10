@@ -1,0 +1,14 @@
+﻿(() => {
+    angular.module("nav",
+        [
+            "tokenmgmt", "gateway", "ngResource", "ngAnimate", "treasure-overlay-spinner",
+            "ui.router", "ui.bootstrap", "ngStorage", "account", "ngAria", "util",
+            "checklist-model", "jcs-autoValidate", "ui.grid", "uic", "nvd3", "tour", "userprofile"
+        ]
+    );
+
+    angular.element(document)
+        .ready(() => {
+            angular.bootstrap(document.getElementById("nav"), ["nav"]);
+        });
+})();
