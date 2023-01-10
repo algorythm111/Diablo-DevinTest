@@ -10,19 +10,22 @@
 
         var Controller = function () {
 
-            var vm = this;
+            this.$onInit = () => {
 
-            vm.userDateFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toLowerCase().replace("mm", "MM") : 'MM/dd/yyyy';
+                var vm = this;
 
-            vm.isOpened = false;
-            vm.dateOptions = {
-                showWeeks: false
-            };
+                vm.userDateFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toLowerCase().replace("mm", "MM") : 'MM/dd/yyyy';
 
-            vm.toggleOpen = function() {
-                if (!vm.isDisabled && !vm.isReadonly) {
-                    vm.isOpened = !vm.isOpened;
-                }
+                vm.isOpened = false;
+                vm.dateOptions = {
+                    showWeeks: false
+                };
+
+                vm.toggleOpen = function () {
+                    if (!vm.isDisabled && !vm.isReadonly) {
+                        vm.isOpened = !vm.isOpened;
+                    }
+                };
             };
 
         }
