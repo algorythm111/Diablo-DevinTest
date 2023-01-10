@@ -1,9 +1,9 @@
-﻿(function () {
-    angular.module("admin.transactions").config(routeConfig);
+﻿﻿(() => {  
 
-    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    class routeConfig {
+        public static $inject = ["$stateProvider", "$urlRouterProvider"];
 
-    function routeConfig($stateProvider, $urlRouterProvider) {
+        constructor (private $stateProvider : ng.ui.IStateProvider, private $urlRouterProvider : ng.ui.IUrlRouterProvider) {
 
         //set default state
         $urlRouterProvider.when("", "Transactions");
@@ -457,7 +457,7 @@
             },
             onEnter: function () {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.PNQVESTINGEVENTS");
-            }
+                }
             });
 
         // CapControls event routing
@@ -564,5 +564,12 @@
                 }
             });
 
-    }
-})();
+    }}
+
+        //appModule.config(['$locationProvider', function($locationProvider) {
+    //    $locationProvider.hashPrefix('');
+    //}]);
+    angular.module("admin.transactions")
+        .config(['$locationProvider', ($locationProvider: ng.ILocationProvider) => { $locationProvider.hashPrefix("")}])
+        .config(routeConfig);
+}) ();
