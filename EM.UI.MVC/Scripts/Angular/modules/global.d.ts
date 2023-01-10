@@ -12,6 +12,11 @@ declare function ContivioStartChat(...args: any[]);
 
 declare function GetAvailableAgents(...args: any[]);
 
+interface KeyValuePair<TKey = string, TValue = any> {
+    key: TKey;
+    value: TValue;
+} 
+
 interface Document {
     [key: string]: any;
 }

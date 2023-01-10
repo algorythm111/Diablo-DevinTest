@@ -4,7 +4,7 @@ declare module uic {
         theDirFn: (value?: number[]) => void;
     }
 
-    export interface IListPageDirectiveController extends ng.IController {
+    interface IListPageDirectiveController extends ng.IController {
         actions: UiGridAction[];
         allDataLoaded: boolean;
         /** external parameter - link to an external scope */
@@ -14,6 +14,7 @@ declare module uic {
         columnDefs: UiGridColumnDef[];
         /** most recent date after a date search click */
         currentSelectedDate: Date;
+        dataPager: () => <TResult = any>(pageSize: number, nextPage: number, currentSelectedDate: Date, filterInfo?: Object, sortInfo?: Object, something?: boolean) => ng.IPromise<TResult>;
         dataPromise: ng.IPromise<any>;
         detailRelativeUrl: string;
         /** hides column chooser */
@@ -26,17 +27,22 @@ declare module uic {
         enableServerFiltering: boolean;
         errorMsg: string;
         excludeExport: boolean;
+        exportFlagOnRender: boolean;
+        exportFormat: "csv" | "pdf";
         /** shown filtered rows */
         filteredRows: number;
         /** server filters */
         filterObj: { [key: string]: any };
         filterPicker: "all" | "filtered" | "participants";
         filterStatus: { filtered: boolean };
+        fixedFilters: UiGridFixedFilter[];
         forceserverfilter: boolean;
+        getCellTemplateValue: (cellTemplate: string, field: any) => string;
         gridApi: {} | UiGridApi;
         gridOptions: UiGridOptions;
         gridSpinner: { active: boolean };
         hideHeader: boolean;
+        loadAllGridData: () => ng.IPromise<any>;
         loadServerData: (columns: UiGridColumn[], sortColumns?: UiGridColumn[], initialMode?: any) => void;
         localStorage: UserProfileLocalStorage;
         /** global value to keep track of the next page number */
@@ -64,6 +70,7 @@ declare module uic {
         refreshAfterDelFn: (fn: TheDirFnType) => void;
         /** external parameter - limit how many rows can be selected */
         rowSelectionLimit: number;
+        searchPreviousDate: (date: Date) => void;
         selectedrows: UiGridRow[];
         /** data for the select filters in a server side scenario */
         serverfilterpromise: any;
@@ -101,13 +108,29 @@ declare module uic {
         useInfiniteScroll: boolean;
     }
 
-    export interface IListPageScope extends ng.IScope {
+    interface IListPageScope extends ng.IScope {
         [key: string]: any;
+        gridApi: UiGridApi;
     }
 
     type LocalStorageService = ng.local.storage.ILocalStorageService & UserProfileLocalStorage;
 
+    interface UiFilterOptions extends uiGrid.IFilterOptions {
+        /**
+         * condition defines how rows are chosen as matching the filter term.
+         * This can be set to one of the constants in uiGridConstants.filter,
+         * or you can supply a custom filter function that gets passed the
+         * following arguments: [searchTerm, cellValue, row, column].
+         */
+        condition?: number |
+        ((searchTerm: string | KeyValuePair[], cellValue: any, row: UiGridRow, column: UiGridColumn) => boolean) |
+        undefined;
+    }
+
+    // type UiFilterOptions = uiGrid.IGridOptions & UiFilterOptionsTemp;
+
     interface UiGrid extends uiGrid.IGridInstance {
+        columns: UiGridColumn[];
         gridCols: UiGridColumn[];
         rows: UiGridRow[];
     }
@@ -122,7 +145,12 @@ declare module uic {
     }
 
     interface UiGridApi extends uiGrid.IGridApi {
+        core: UiGridCoreApi;
         grid: uiGrid.IGridInstance & UiGrid;
+    }
+
+    interface UiGridCoreApi<TEntity = any> extends uiGrid.IGridCoreApi<TEntity> {
+        getVisibleRows: () => UiGridRow[];
     }
 
     interface UiGridColumn extends uiGrid.IGridColumn {
@@ -134,12 +162,19 @@ declare module uic {
 
     interface UiGridColumnDef extends uiGrid.IColumnDef {
         child?: UiGridColumnDef;
+        filter?: UiFilterOptions;
         onClick?: (column: UiGridColumn) => void;
+    }
+
+    interface UiGridFixedFilter {
+        id: any;
+        value: any[];
     }
 
     interface UiGridOptions extends uiGrid.IGridOptions {
         allRowsSelected?: boolean;
         appScopeProvider?: ng.IScope | Object;
+        columnDefs?: UiGridColumnDef[];
         defaultColumns?: string[];
         scrollbarWidth?: number;
     }
