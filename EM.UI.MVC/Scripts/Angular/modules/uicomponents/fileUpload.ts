@@ -11,7 +11,7 @@
 
         var Controller = function ($scope) {
 
-            this.$onInit = () : void => {};
+            this.$onInit = () => {};
 
             var currentFileExtension;
             var mostRecentValidFile;
@@ -90,7 +90,7 @@
             restrict: 'A',
             link: function ($scope, el, attrs, ngModel) {
                 el.bind('change', function (event) {
-                    var file = (event.target as HTMLInputElement).files[0];
+                    var file = (event.target as unknown as HTMLInputElement).files[0];
                     var reader = new FileReader();
                     reader.onload = function () {
 
@@ -102,7 +102,7 @@
                         $scope.$emit('fileLoaded', { file: array, extension: extension, elementFile: event.target });
 
                     }
-                    reader.readAsArrayBuffer((this as HTMLInputElement).files[0]);
+                    reader.readAsArrayBuffer((this as unknown as HTMLInputElement).files[0]);
 
                     ngModel.$setViewValue(file);
                     $scope.$apply();

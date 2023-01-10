@@ -16,15 +16,11 @@ interface Document {
     [key: string]: any;
 }
 
-declare const document: Document;
-
 interface Window {
     [key: string]: any;
     pendo: any;
     totango: TotangoContext;
 }
-
-declare const window: Window;
 
 declare namespace ngStorage {
     interface StorageService {
