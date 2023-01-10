@@ -337,6 +337,7 @@ module uic {
 
             // provide column click navigation if configured
             var colOnClickEnabled = vm.onClickColumns.length > 0 && angular.isDefined(vm.onClickColFunc);
+
             if (colOnClickEnabled) {
                 vm.columnDefs
                     .filter(function (def) { return def.onClick; })
@@ -464,7 +465,7 @@ module uic {
             });
         };
 
-        vm.sortChanged = function (grid, sortColumns) {
+        vm.sortChanged = (grid: UiGrid, sortColumns: UiGridColumn[]): void => {
             if (!vm.serverSideControl) {
                 // only load all data for sorting if the server isn't doing the sorting
                 vm.loadAllGridData();
@@ -480,8 +481,7 @@ module uic {
         };
 
         //TODO: we will remove this function later since we always show filters
-        vm.toggleFilterDisplay = function () {
-
+        vm.toggleFilterDisplay = (): void => {
             if (vm.serverSideControl) {
                 if (angular.isDefined(vm.dataPager)) {
                     vm.gridOptions.useExternalFiltering = true;
@@ -490,18 +490,22 @@ module uic {
             }
 
             vm.gridOptions.enableFiltering = !vm.gridOptions.enableFiltering;
+            
             if (vm.gridOptions.enableFiltering) {
                 $scope.gridApi.selection.clearSelectedRows();
                 vm.selectedrows = [];
             }
+
             $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
+            
             if (vm.useInfiniteScroll && !vm.serverSideControl) {
                 // if using infinite scroll, load all data so filters work as expected
                 vm.loadAllGridData();
             }
+
             if (!vm.gridOptions.enableFiltering) {
                 $scope.updateFilters();
-                clearSessionFilters($scope.gridApi.grid);
+                clearSessionFilters();
             }
         };
 
@@ -520,13 +524,16 @@ module uic {
                 if (columnDef.displayName.length > 15) {
                     columnDef.minWidth = columnDef.displayName.length * 9.5;
                 }
+
                 if (!vm.sortObj && columnDef.sort) {
                     vm.sortObj = {
                         sortColumn: columnDef.field,
                         sortDescending: columnDef.sort.direction == "desc"
                     }
                 }
+
                 columnDef.sortDirectionCycle = [null, uiGridConstants.DESC, uiGridConstants.ASC];
+
                 // If the column width isn't set, set it to 150px.
                 // This is to prevent shrinking of columns with shorter titles
                 if (!columnDef.minWidth) {
@@ -582,19 +589,13 @@ module uic {
             vm.dataPromise = this.datasourcepromise;
             vm.gridSpinner.active = true;
             vm.serverSideControl = false;
-            vm.dataPromise.then(function (result) {
-                if (angular.isDefined(vm.transformer)) {
-                    var origData;
-                    if (angular.isDefined(result.data)) { // support presence of metadata which is the parent of .data
-                        origData = result.data;
-                        vm.totalRecords = result.totalResults;
-                    } else {
-                        origData = result;
-                        vm.totalRecords = result.length;
-                    }
 
-                    var newData = vm.transformer()(origData);
-                    $scope.data = newData;
+            vm.dataPromise.then((result: any) => {
+                if (angular.isDefined(vm.transformer)) {
+                    var origData = angular.isDefined(result.data) ? result.data : result;
+                    vm.totalRecords = angular.isDefined(result.data) ? result.totalResults : result.length;
+
+                    $scope.data = vm.transformer()(origData);
                 } else {
                     if (angular.isDefined(result.data)) { // support presence of metadata which is the parent of .data
                         $scope.data = result.data;
@@ -611,26 +612,23 @@ module uic {
                 if (!vm.gridOptions.enableFiltering) {
                     vm.toggleFilterDisplay();
                 }
-
-            });
-            vm.dataPromise.catch(function (err) {
-                vm.errorMsg = JSON.stringify(err);
+            }).catch((error: any) => {
+                vm.errorMsg = JSON.stringify(error);
                 vm.showErrorMsg = true;
-                console.log("Encountered a problem getting data:" + JSON.stringify(err));
-            });
-            vm.dataPromise.finally(function () {
+                console.log(`Encountered a problem getting data:${JSON.stringify(error)}`);
+            }).finally(() => {
                 vm.gridSpinner.active = false;
             });
         }
 
         // refresh the grid after delete on list page
-        vm.refreshAfterDelDirFn = function (idsShouldNotBeDeleted: number[]) {
+        vm.refreshAfterDelDirFn = (idsShouldNotBeDeleted: number[]): void => {
 
             var lookUpTable = {};
             var updatedData = [];
 
-            if (idsShouldNotBeDeleted && idsShouldNotBeDeleted.length > 0) {
-                vm.selectedrows.forEach(function (row) {
+            if (angular.isDefined(idsShouldNotBeDeleted) && idsShouldNotBeDeleted.length > 0) {
+                vm.selectedrows.forEach((row: UiGridRow) => {
                     if (idsShouldNotBeDeleted.indexOf(row.id) === -1) {
                         lookUpTable[row.id] = true;
                     }
@@ -667,8 +665,7 @@ module uic {
         }
 
         // server side data load. 
-        vm.loadServerData = function (gridCols, sortCols, initialMode) {
-
+        vm.loadServerData = (gridCols: UiGridColumn[], sortCols: UiGridColumn[], initialMode: any): void => {
             initFilterObj(gridCols);
             initSortObj(sortCols);
 
@@ -743,15 +740,14 @@ module uic {
 
         // infinite scroll data retrieval
         $scope.getMoreData = function () {
-
-            if (angular.isDefined(vm.dataPager) &&
-                (angular.isUndefined(vm.staticData) ||
-                    (vm.staticData.length < vm.totalAvailableRows || vm.staticData.length === 0))) {
+            if (angular.isDefined(vm.dataPager) && (angular.isUndefined(vm.staticData) ||
+                (vm.staticData.length < vm.totalAvailableRows || vm.staticData.length === 0))) {
                 vm.gridSpinner.active = true;
 
                 //TODO: fix calculation issue when making multiple promise calls
                 var deferredPromise = $q.defer();
                 vm.nextPage = vm.pagesLoaded + 1;
+
                 if (angular.isDefined(vm.staticData) && vm.staticData.length > 0) {
                     vm.pageLoaded = Math.floor(vm.staticData.length / 100);
                     vm.nextPage = vm.pageLoaded + 1;
@@ -760,11 +756,9 @@ module uic {
                 // for the first call of getMoreData, serverSideControl must be false, which will be set to true/false after getting the first 100 data
                 if (vm.serverSideControl) {
                     vm.loadServerData($scope.gridApi.grid.columns);
-
                 } else {
-
                     var promise = vm.dataPager()(vm.pageSize, vm.nextPage, vm.currentSelectedDate);
-                    promise.then(function (result) {
+                    promise.then((result: any) => {
                         $scope.gridApi.infiniteScroll.saveScrollPercentage();
 
                         vm.totalRecords = result.totalResults;
@@ -783,9 +777,7 @@ module uic {
                         // If server side filter is used && there is something to filter, we call loadServerData() to apply the server side filtering.  
                         if (vm.serverSideControl && !vm.nothingIsFilteredWhenRender) {
                             vm.loadServerData($scope.gridApi.grid.columns);
-
                         } else {
-
                             // transform the data before set it to $scope.data
                             if (angular.isDefined(vm.transformer)) {
                                 result.data = vm.transformer()(result.data);
@@ -820,14 +812,13 @@ module uic {
                                     deferredPromise.resolve();
                                 });
                         }
-
-                    });
-                    promise.finally(function () {
+                    }).finally(() => {
                         // default the filter to on
                         if (!vm.gridOptions.enableFiltering) {
                             vm.toggleFilterDisplay();
                         }
                     });
+
                     return deferredPromise.promise;
                 }
             } else {
@@ -839,7 +830,7 @@ module uic {
             }
         };
 
-        vm.callingDataPagerToFresh = function () {
+        vm.callingDataPagerToFresh = (): void => {
             vm.pagesLoaded = 0;
             $scope.getMoreData();
             vm.selectedrows = [];
@@ -854,7 +845,7 @@ module uic {
         }
 
         // wire up the link to the detail page
-        $scope.onRowClick = function (row: uiGrid.IGridRow, $event) {
+        $scope.onRowClick = (row: uiGrid.IGridRow) => {
             if (angular.isDefined(vm.onclickfunc)) {
                 vm.onclickfunc()(row.entity);
             } else {
@@ -882,8 +873,9 @@ module uic {
             }
         };
 
-        $scope.onColClick = function (row, col, $event) {
+        $scope.onColClick = (row: UiGridRow, col: UiGridColumn, $event: any) => {
             var field = vm.onClickColumns.filter(function (x) { return x === col.field; });
+
             if (field.length) {
                 vm.onClickColFunc()(row.entity, field[0]);
                 return;
@@ -895,12 +887,12 @@ module uic {
             }
         };
 
-        $scope.toggleRowSelection = function (row, $event) {
+        $scope.toggleRowSelection = (row: UiGridRow) => {
             $scope.gridApi.grid.modifyRows($scope.data);
             $scope.gridApi.selection.toggleRowSelection(row.entity);
         };
 
-        $scope.updateFilters = function () {
+        $scope.updateFilters = () => {
             filterReset = true;
             vm.filterStatus.filtered = false;
             vm.filteredRows = 0;
@@ -916,7 +908,7 @@ module uic {
         // done intializing to do any post wire-up
         vm.gridOptions.onRegisterApi = (gridApi: uiGrid.IGridApi): void => {
             $scope.gridApi = gridApi;
-            $scope.gridApi.core.on.sortChanged($scope, function (grid, sort) {
+            $scope.gridApi.core.on.sortChanged($scope, function (grid: UiGrid, sort: UiGridColumn[]) {
                 vm.sortChanged(grid, sort);
                 $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
             });
@@ -924,12 +916,8 @@ module uic {
             // if enableCheckboxRemoved is true, make sure to logically
             // add isCheckboxRemoved propertiy to the data object.
             if (vm.enableCheckboxRemoved) {
-                vm.gridOptions.isRowSelectable = function (row) {
-                    if (row.entity.isCheckboxRemoved) {
-                        return false;
-                    } else {
-                        return true;
-                    }
+                vm.gridOptions.isRowSelectable = function (row: UiGridRow) {
+                    return !row.entity.isCheckboxRemoved;
                 };
                 $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
             }
@@ -957,9 +945,11 @@ module uic {
                         }
 
                         vm.actions = completeActionList(vm.actions);
+
                         var grid = this.grid;
                         var gridCols = grid.columns;
                         var nothingToBeFilteredFlag = true;
+
                         // we don't care about the first column because it the selection field.
                         for (var i = 1; i < gridCols.length; i++) {
                             var column = gridCols[i];
@@ -1007,7 +997,7 @@ module uic {
                         var selectOptions = [];
                         if (!vm.serverSideControl) {
 
-                            if ((column.colDef as uic.types.IListPageColumnDefinition).child) {
+                            if ((column.colDef as UiGridColumnDef).child) {
                                 // if (column.colDef.child) {
                                 rows = $scope.gridApi.core.getVisibleRows();
                                 // rows = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid);
@@ -1280,17 +1270,28 @@ module uic {
         }
 
         // returns a deep copy of elements that are set to visible by default.
-        function defaultColumns() {
-            var cols = [];
-            if (angular.isDefined(vm.columnDefs)) {
-                for (var i = 0; i < vm.columnDefs.length; i++) {
-                    if (vm.columnDefs[i].visible) {
-                        cols.push(vm.columnDefs[i].displayName);
-                    }
-                }
-                cols = angular.copy(cols); // ?? why
+        function defaultColumns(): string[] {
+            if (angular.isUndefined(vm.columnDefs)) {
+                return [];
             }
-            return cols;
+
+            // const cols: string[] = [];
+
+            const result = vm.columnDefs
+                .filter((column: UiGridColumnDef) => column.visible)
+                .map((column: UiGridColumnDef) => column.displayName);
+
+            return result;
+                // for (var i = 0; i < vm.columnDefs.length; i++) {
+                //     if (vm.columnDefs[i].visible) {
+                //         cols.push(vm.columnDefs[i].displayName);
+                //     }
+                // }
+
+                // cols = angular.copy(cols); // ?? why
+            
+
+            // return cols;
         }
 
         function exportAllFunction() {
@@ -1316,7 +1317,7 @@ module uic {
         }
 
         //add more action to the actionlist
-        function completeActionList(actionList: any[]) {
+        function completeActionList(actionList: UiGridAction[]) {
             if (!vm.hideActionButtons && angular.isDefined(actionList)) {
                 if (!vm.excludeExport && !actionList.some(x => x.displayName === 'EXPORT ALL')) {
                     actionList.push({
@@ -1361,11 +1362,12 @@ module uic {
             };
         }
 
-        function applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
+        function applySortStyles(grid: UiGrid, row: UiGridRow, col, rowRenderIndex: number, colRenderIndex: number): string {
             if (col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC) {
-                return 'certent-underline';
+                return "certent-underline";
             }
-            return '';
+
+            return "";
         }
 
         function saveToSessionStorage<TValue>(key: string, value: TValue): void {
@@ -1392,11 +1394,12 @@ module uic {
         //     vm.localStorage[key] = null;
         // }
 
-        function getColumnDefs(): uiGrid.IColumnDef[] {
-            var columnDefs = [] as uiGrid.IColumnDef[];
-            var originalCols = vm.columnDefs as uiGrid.IColumnDef[];
-            var sessionCols = getFromLocalStorage("columnDefs") as uiGrid.IColumnDef[];
+        function getColumnDefs(): UiGridColumnDef[] {
+            var columnDefs = [] as UiGridColumnDef[];
+            var originalCols = [...vm.columnDefs];
+            var sessionCols = getFromLocalStorage<UiGridColumnDef[]>("columnDefs");
             var isColsUnchanged = true;
+            
             if (sessionCols && sessionCols.length > 0 && sessionCols.length === originalCols.length) {
                 for (var i = 0; i < sessionCols.length; i++) {
                     var foundCol = false;
@@ -1426,6 +1429,7 @@ module uic {
                             break;
                         }
                     }
+
                     if (!foundCol) {
                         isColsUnchanged = false;
                         break;
@@ -1442,120 +1446,146 @@ module uic {
             return columnDefs;
         }
 
-        function findWithAttr(array: any[], attr: string, value) {
-            for (var i = 0; i < array.length; i += 1) {
-                if (array[i][attr] === value) {
-                    return i;
+        function findWithAttr(array: any[], attribute: string, value: any) {
+            for (var index = 0; index < array.length; index += 1) {
+                if (array[index][attribute] === value) {
+                    return index;
                 }
             }
             return null;
         }
 
-        function applyColumnSelection(selectedColumns, availableColumns) {
-            var sortedDefs = [];
-            var colLocations = [];
+        function applyColumnSelection(selectedColumns: UiGridColumn[], availableColumns: UiGridColumn[]): void {
+            const sortedDefinitions: UiGridColumnDef[] = [];
+            const columnLocations: number[] = [];
+            
             selectedColumns.forEach(function (col) {
-                var defIndex = findWithAttr(vm.columnDefs, 'displayName', col);
-                var def = vm.columnDefs[defIndex];
-                def.visible = true;
-                sortedDefs.push(def);
-                colLocations.push(defIndex);
+                const definitionIndex = findWithAttr(vm.columnDefs, 'displayName', col);
+                const definition = vm.columnDefs[definitionIndex];
+                definition.visible = true;
+                sortedDefinitions.push(definition);
+                columnLocations.push(definitionIndex);
             });
 
             availableColumns.forEach(function (col) {
-                var defIndex = findWithAttr(vm.columnDefs, 'displayName', col);
-                var def = vm.columnDefs[defIndex];
-                def.visible = false;
-                sortedDefs.push(def);
+                const definitionIndex = findWithAttr(vm.columnDefs, 'displayName', col);
+                const definition = vm.columnDefs[definitionIndex];
+                definition.visible = false;
+                sortedDefinitions.push(definition);
             });
-            vm.columnDefs = sortedDefs;
-            vm.gridOptions.columnDefs = sortedDefs;
+
+            vm.columnDefs = sortedDefinitions;
+            vm.gridOptions.columnDefs = sortedDefinitions;
             //save columns changes to session.
-            saveToLocalStorage("columnDefs", sortedDefs);
+            saveToLocalStorage("columnDefs", sortedDefinitions);
             saveToLocalStorage("selectedCols", selectedColumns);
             saveToLocalStorage("availableCols", availableColumns);
             $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
             $scope.clearFiltersForInvisibleColumns();
         }
 
-        $scope.clearFiltersForInvisibleColumns = function () {
-            var columns = $scope.gridApi.grid.columns;
+        $scope.clearFiltersForInvisibleColumns = (): void => {
+            // var columns = $scope.gridApi.grid.columns;
 
-            for (var index = 0; index < columns.length; index++) {
-
-                const currentColumn = columns[index] as UiGridColumn;
-
-                if (currentColumn.enableFiltering && (!currentColumn.visible)) {
-                    // if (columns[index].enableFiltering && (!columns[index].visible)) {
-                    if (currentColumn.filters.length > 0) {
-                        for (var j = 0; j < columns[index].filters.length; j++) {
-                            if (angular.isDefined(columns[index].filters[j].term)) {
-                                columns[index].filters[j].term = "";
-                            }
+            $scope.gridApi.grid.columns.forEach((column: UiGridColumn) => {
+                if (column.enableFiltering && !column.visible && column.filters.length > 0) {
+                    column.filters.forEach((filter: uiGrid.IFilterOptions) => {
+                        if (angular.isDefined(filter.term)) {
+                            filter.term = "";
                         }
-                    }
+                    });
                 }
-            }
+             });
+
+            // for (var index = 0; index < columns.length; index++) {
+            //     const currentColumn = columns[index] as UiGridColumn;
+
+            //     if (currentColumn.enableFiltering && (!currentColumn.visible)) {
+            //         if (currentColumn.filters.length > 0) {
+            //             for (var j = 0; j < currentColumn.filters.length; j++) {
+            //                 const currentFilters = currentColumn.filters[j];
+            //                 if (angular.isDefined(currentFilters.term)) {
+            //                     currentFilters.term = "";
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }
         };
 
         // date filter functions
-        function checkStart(term, value, row, column) {
+        function checkStart(term: string, value: any, row: UiGridRow, column: UiGridColumn) {
             term = term.replace(/\\/g, "");
             var now: any = moment(value);
+
             if (column.cellFilter === "datetimeformat") {
-                term = convertDatetoProperFormat(term);
-                now = convertDatetoProperFormat(value);
+                term = convertDateToProperFormat(term);
+                now = convertDateToProperFormat(value);
             }
+
             if (!value) {
                 return false;
             }
+
             if (term) {
-                if (moment(term).isAfter(now, 'day')) return false;
+                if (moment(term).isAfter(now, 'day')) {
+                    return false;
+                }
             }
+
             return true;
         }
 
-        function checkEnd(term, value, row, column) {
+        function checkEnd(term: string, value: any, row: UiGridRow, column: UiGridColumn): boolean {
             term = term.replace(/\\/g, "");
-            var now: any = moment(value);
+            var now: Date | moment.Moment = moment(value);
+
             if (column.cellFilter === "datetimeformat") {
-                term = convertDatetoProperFormat(term);
-                now = convertDatetoProperFormat(value);
+                term = convertDateToProperFormat(term);
+                now = convertDateToProperFormat(value);
             }
+            
             if (!value) {
                 return false;
             }
+
             if (term) {
-                if (moment(term).isBefore(now, 'day')) return false;;
+                if (moment(term).isBefore(now, 'day')) {
+                    return false;
+                }
             }
+
             return true;
         }
 
-        function convertDatetoProperFormat(value) {
+        function convertDateToProperFormat(value: string): Date {
+            const dateFormat = angular.isDefined($localStorage.companyDateFormat) 
+                ? $localStorage.companyDateFormat.toUpperCase() 
+                : "MM/DD/YYYY";
 
-            var dateFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
-            var formatLowerCase = dateFormat.toLowerCase();
-            var formatItems = formatLowerCase.split("/");
-            var dateItems = value.split("/");
-            var monthIndex = formatItems.indexOf("mm");
-            var dayIndex = formatItems.indexOf("dd");
-            var yearIndex = formatItems.indexOf("yyyy");
-            var month = parseInt(dateItems[monthIndex]);
-            month--;
-            var mydate = new Date(dateItems[yearIndex], month, dateItems[dayIndex]);
-            return mydate;
+            const formatItems = dateFormat.toLowerCase().split("/");
+            const dateItems = value.split("/");
+            const monthIndex = formatItems.indexOf("mm");
+            const dayIndex = formatItems.indexOf("dd");
+            const yearIndex = formatItems.indexOf("yyyy");
+            const month = parseInt(dateItems[monthIndex]) - 1;
+
+            return new Date(+dateItems[yearIndex], month, +dateItems[dayIndex]);
         };
 
-        function filterSelected(term, value, row, column) {
-            var flag = false;
-            if (term.length == 0) {
+        function filterSelected(term: string, value: any): boolean {
+            let flag = false;
+            
+            if (term.length === 0) {
                 flag = true;
             }
-            term.forEach(function (term) {
-                if (term && term.value && value && term.value.toLowerCase() == value.toLowerCase()) {
+
+            term.forEach((t: any) => {
+                if (angular.isDefined(t) && angular.isDefined(t.value) && angular.isDefined(value) && t.value.toLowerCase() == value.toLowerCase()) {
                     flag = true;
                 }
             });
+
             return flag;
         }
 
@@ -1592,8 +1622,7 @@ module uic {
             }
         }
 
-        function clearSessionFilters(grid: uiGrid.IGridInstance) {
-            var gridColumns = grid.columns;
+        function clearSessionFilters(): void {
             for (var key in vm.sessionStorage) {
                 if (vm.sessionStorage.hasOwnProperty(key)) {
                     if (key.endsWith("_filter")) {
