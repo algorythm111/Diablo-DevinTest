@@ -14,6 +14,9 @@ declare module uic {
         columnDefs: UiGridColumnDef[];
         /** most recent date after a date search click */
         currentSelectedDate: Date;
+        dataExportColumns: string;
+        dataExportFormat: "csv" | "pdf";
+        dataExportRows: string;
         dataPager: () => <TResult = any>(pageSize: number, nextPage: number, currentSelectedDate: Date, filterInfo?: Object, sortInfo?: Object, something?: boolean) => ng.IPromise<TResult>;
         dataPromise: ng.IPromise<any>;
         detailRelativeUrl: string;
@@ -157,6 +160,7 @@ declare module uic {
         cellFilter?: string;
         colDef: UiGridColumnDef;
         enableFiltering?: boolean;
+        onClick?: (column: UiGridColumn) => void;
         visible?: boolean;
     }
 
@@ -164,7 +168,7 @@ declare module uic {
         child?: UiGridColumnDef;
         filter?: UiFilterOptions;
         headerCellClass?: string | ((grid: UiGrid, row: UiGridRow, column: UiGridColumn, rowRenderIndex: number, colRenderIndex: number) => string);
-        onClick?: (column: UiGridColumn) => void;
+        onClick?: boolean;
     }
 
     interface UiGridFixedFilter {

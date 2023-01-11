@@ -16,10 +16,34 @@ module uic {
 
         const vm = this as IListPageDirectiveController;
 
+        const storagePrefix = `ui-grid-${$location.absUrl()}`;
+        const pageSetting = "listPageSettings";
+
+        // Session storage will maintain filters and Local Storage will keep 
+        // custom column data so they persist when browser is closed. 
+        if (angular.isUndefined($sessionStorage[storagePrefix]) || $sessionStorage[storagePrefix] == null) {
+            $sessionStorage[storagePrefix] = {};
+        }
+
+        if (angular.isUndefined($localStorage[pageSetting]) || $localStorage[pageSetting] == null) {
+            $localStorage[pageSetting] = {};
+        }
+
+        if (angular.isUndefined($localStorage[pageSetting][storagePrefix]) || $localStorage[pageSetting][storagePrefix] == null) {
+            $localStorage[pageSetting][storagePrefix] = {};
+        }
+
+        vm.sessionStorage = $sessionStorage[storagePrefix] as ngStorage.StorageService;
+        vm.localStorage = $localStorage[pageSetting][storagePrefix] as UserProfileLocalStorage;
+
+        $scope.data = []; // empty initial array for data
+
+        let batchLoad = false;
+        let filterReset = false;
+
         // control the all/filter drop down
         vm.filterPicker = "all";
-        var filterReset = false;
-
+        
         // force loading all pages. needed for filtering and exports
         vm.allDataLoaded = false;
 
@@ -128,17 +152,11 @@ module uic {
 
             // external parameter - default columns to show
             vm.columnDefs = $scope.columndefs;
-            //vm.columnDefs = this.columndefs;
 
             // set up column onClicks if defined
             vm.onClickColumns = vm.columnDefs
-                //vm.onClickColumns = this.columndefs
-                .filter((column: UiGridColumnDef) => {
-                    return !!column.onClick;
-                })
-                .map((column: UiGridColumnDef) => {
-                    return column.field;
-                });
+                .filter((column: UiGridColumnDef) => column.onClick)
+                .map((column: UiGridColumnDef) => column.field);
 
             // external parameter - base URL for detail pages
             vm.detailRelativeUrl = $scope.detailrelativeurl;
@@ -380,7 +398,7 @@ module uic {
             // done intializing to do any post wire-up
             vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
                 $scope.gridApi = gridApi;
-                $scope.gridApi.core.on.sortChanged($scope, function (grid: UiGrid, sort: UiGridColumn[]) {
+                $scope.gridApi.core.on.sortChanged($scope, (grid: UiGrid, sort: UiGridColumn[]) => {
                     vm.sortChanged(grid, sort);
                     $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
                 });
@@ -388,12 +406,9 @@ module uic {
                 // if enableCheckboxRemoved is true, make sure to logically
                 // add isCheckboxRemoved propertiy to the data object.
                 if (vm.enableCheckboxRemoved) {
-                    vm.gridOptions.isRowSelectable = (row: UiGridRow): boolean => {
-                        return !row.entity.isCheckboxRemoved;
-                    };
+                    vm.gridOptions.isRowSelectable = (row: UiGridRow): boolean => !row.entity.isCheckboxRemoved;
                     $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
                 }
-
 
                 // when data pager is used, useInfiniteScroll will be set to true
                 // needLoadMoreData($scope, dataPagerFunction) is to register the
@@ -970,26 +985,49 @@ module uic {
             });
 
             $scope.$watch(() => vm.gridSpinner.active,
-                (newVal: any, oldVal: any) => {
-                    if (angular.isDefined(newVal) && newVal !== oldVal) {
-                        var filterContainers = $element[0].getElementsByClassName("ui-grid-filter-container");
-                        Array.prototype.forEach.call(filterContainers, function (filterContainer) {
-                            var inputElms = filterContainer.getElementsByTagName("input");
-                            var btnElm = filterContainer.getElementsByTagName("button")[0];
-                            Array.prototype.forEach.call(inputElms,
-                                function (inputElm) {
-                                    inputElm.disabled = newVal;
-                                });
-                            if (btnElm) {
-                                btnElm.disabled = newVal;
-                                btnElm.style.backgroundColor = newVal ? "#EBEBE4" : "";
-                            }
-                        });
+                (newValue: boolean, oldValue: boolean): void => {
+                    if (angular.isUndefined(newValue) || newValue === oldValue) {
+                        return;
                     }
-                });
+
+                    const filterContainers = Array.from($element[0].getElementsByClassName("ui-grid-filter-container"));
+                    // const filterContainers: HTMLCollectionOf<Element> = $element[0].getElementsByClassName("ui-grid-filter-container");
+
+                    filterContainers.forEach((filterContainer: Element) => {
+                        const inputElements = Array.from(filterContainer.getElementsByTagName("input"));
+                        const buttonElements = Array.from(filterContainer.getElementsByTagName("button"));
+                        const buttonElement = buttonElements.length > 0 ? buttonElements[0] : null;
+
+                        inputElements.forEach((inputElement: HTMLInputElement) => {
+                            inputElement.disabled = newValue;
+                        });
+
+                        if (buttonElement !== null) {
+                            buttonElement.disabled = newValue;
+                            buttonElement.style.backgroundColor = newValue ? "#EBEBE4" : "";
+                        }
+                    });
+
+                    // Array.prototype.forEach.call(filterContainers, (filterContainer) => {
+                    //     var inputElms = filterContainer.getElementsByTagName("input");
+                    //     var btnElm = filterContainer.getElementsByTagName("button")[0];
+                        
+                    //     Array.prototype.forEach.call(inputElms,
+                    //         function (inputElm) {
+                    //             inputElm.disabled = newValue;
+                    //         });
+
+                    //     if (btnElm) {
+                    //         btnElm.disabled = newValue;
+                    //         btnElm.style.backgroundColor = newValue ? "#EBEBE4" : "";
+                    //     }
+                    // });
+                
+                }
+            );
 
             // calling the refresh-after-delete function from the directive to the caller's controller
-            if (angular.isDefined(this.refreshAfterDelFn)) {
+            if (angular.isDefined($scope.refreshAfterDelFn)) {
                 vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
             }
 
@@ -1001,29 +1039,29 @@ module uic {
             }
         };
 
-        const storagePrefix = `ui-grid-${$location.absUrl()}`;
-        const pageSetting = "listPageSettings";
+        // const storagePrefix = `ui-grid-${$location.absUrl()}`;
+        // const pageSetting = "listPageSettings";
 
-        // Session storage will maintain filters and Local Storage will keep 
-        // custom column data so they persist when browser is closed. 
-        if (angular.isUndefined($sessionStorage[storagePrefix]) || $sessionStorage[storagePrefix] == null) {
-            $sessionStorage[storagePrefix] = {};
-        }
+        // // Session storage will maintain filters and Local Storage will keep 
+        // // custom column data so they persist when browser is closed. 
+        // if (angular.isUndefined($sessionStorage[storagePrefix]) || $sessionStorage[storagePrefix] == null) {
+        //     $sessionStorage[storagePrefix] = {};
+        // }
 
-        if (angular.isUndefined($localStorage[pageSetting]) || $localStorage[pageSetting] == null) {
-            $localStorage[pageSetting] = {};
-        }
+        // if (angular.isUndefined($localStorage[pageSetting]) || $localStorage[pageSetting] == null) {
+        //     $localStorage[pageSetting] = {};
+        // }
 
-        if (angular.isUndefined($localStorage[pageSetting][storagePrefix]) || $localStorage[pageSetting][storagePrefix] == null) {
-            $localStorage[pageSetting][storagePrefix] = {};
-        }
+        // if (angular.isUndefined($localStorage[pageSetting][storagePrefix]) || $localStorage[pageSetting][storagePrefix] == null) {
+        //     $localStorage[pageSetting][storagePrefix] = {};
+        // }
 
-        vm.sessionStorage = $sessionStorage[storagePrefix] as ngStorage.StorageService;
-        vm.localStorage = $localStorage[pageSetting][storagePrefix] as UserProfileLocalStorage;
+        // vm.sessionStorage = $sessionStorage[storagePrefix] as ngStorage.StorageService;
+        // vm.localStorage = $localStorage[pageSetting][storagePrefix] as UserProfileLocalStorage;
 
-        $scope.data = []; // empty initial array for data
+        // $scope.data = []; // empty initial array for data
 
-        var batchLoad = false;
+        // var batchLoad = false;
 
         vm.loadAllGridData = (): ng.IPromise<any> => {
             var deferredPromise = $q.defer();
@@ -1188,12 +1226,13 @@ module uic {
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/customcolumns.template.html"
             });
 
-            modalInstance.result.then((result: any) => {
+            modalInstance.result.then((result: { availableColumns: UiGridColumn[], selectedColumns: UiGridColumn[]}) => {
                 applyColumnSelection(result.selectedColumns, result.availableColumns);
             });
         };
 
         vm.sortChanged = (grid: UiGrid, sortColumns: UiGridColumn[]): void => {
+            debugger;    
             if (!vm.serverSideControl) {
                 // only load all data for sorting if the server isn't doing the sorting
                 vm.loadAllGridData();
@@ -1208,33 +1247,33 @@ module uic {
             });
         };
 
-        //TODO: we will remove this function later since we always show filters
-        vm.toggleFilterDisplay = (): void => {
-            if (vm.serverSideControl) {
-                if (angular.isDefined(vm.dataPager)) {
-                    vm.gridOptions.useExternalFiltering = true;
-                }
-            }
+        // //TODO: we will remove this function later since we always show filters
+        // vm.toggleFilterDisplay = (): void => {
+        //     if (vm.serverSideControl) {
+        //         if (angular.isDefined(vm.dataPager)) {
+        //             vm.gridOptions.useExternalFiltering = true;
+        //         }
+        //     }
 
-            vm.gridOptions.enableFiltering = !vm.gridOptions.enableFiltering;
+        //     vm.gridOptions.enableFiltering = !vm.gridOptions.enableFiltering;
             
-            if (vm.gridOptions.enableFiltering) {
-                $scope.gridApi.selection.clearSelectedRows();
-                vm.selectedrows = [];
-            }
+        //     if (vm.gridOptions.enableFiltering) {
+        //         $scope.gridApi.selection.clearSelectedRows();
+        //         vm.selectedrows = [];
+        //     }
 
-            $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
+        //     $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
             
-            if (vm.useInfiniteScroll && !vm.serverSideControl) {
-                // if using infinite scroll, load all data so filters work as expected
-                vm.loadAllGridData();
-            }
+        //     if (vm.useInfiniteScroll && !vm.serverSideControl) {
+        //         // if using infinite scroll, load all data so filters work as expected
+        //         vm.loadAllGridData();
+        //     }
 
-            if (!vm.gridOptions.enableFiltering) {
-                $scope.updateFilters();
-                clearSessionFilters();
-            }
-        };
+        //     if (!vm.gridOptions.enableFiltering) {
+        //         $scope.updateFilters();
+        //         clearSessionFilters();
+        //     }
+        // };
 
         // refresh the grid after delete on list page
         vm.refreshAfterDelDirFn = (idsShouldNotBeDeleted: number[]): void => {
@@ -1626,11 +1665,11 @@ module uic {
         }
 
         function exportFunction(): void {
-            if (this.dataExportFormat === "csv") {
-                $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
+            if (vm.dataExportFormat === "csv") {
+                $scope.gridApi.exporter.csvExport(vm.dataExportRows, vm.dataExportColumns);
                 // $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
-            } else if (this.dataExportFormat === "pdf") {
-                $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
+            } else if (vm.dataExportFormat === "pdf") {
+                $scope.gridApi.exporter.pdfExport(vm.dataExportRows, vm.dataExportColumns);
                 // $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
             }
         }
@@ -1683,12 +1722,10 @@ module uic {
             return actionList;
         }
 
-        function applySortStyles(grid: UiGrid, row: UiGridRow, col, rowRenderIndex: number, colRenderIndex: number): string {
-            if (col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC) {
-                return "certent-underline";
-            }
-
-            return "";
+        function applySortStyles(_grid: UiGrid, _row: UiGridRow, col: UiGridColumn): string {            
+            return col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC
+                ? "certent-underline"
+                : "";
         }
 
         function saveToSessionStorage<TValue>(key: string, value: TValue): void {
@@ -1831,7 +1868,7 @@ module uic {
         };
 
         // date filter functions
-        function checkStart(term: string, value: any, row: UiGridRow, column: UiGridColumn): boolean {
+        function checkStart(term: string, value: any, _row: UiGridRow, column: UiGridColumn): boolean {
             const termAsString = term.replace(/\\/g, "");
             let termAsDate: Date | moment.Moment;
 
@@ -1857,7 +1894,7 @@ module uic {
             return true;
         }
 
-        function checkEnd(term: string, value: any, row: UiGridRow, column: UiGridColumn): boolean {
+        function checkEnd(term: string, value: any, _row: UiGridRow, column: UiGridColumn): boolean {
             const termAsString = term.replace(/\\/g, "");
             let termAsDate: Date | moment.Moment;
             // term = term.replace(/\\/g, "");
