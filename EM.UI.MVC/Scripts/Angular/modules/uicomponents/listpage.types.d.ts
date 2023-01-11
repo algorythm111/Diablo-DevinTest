@@ -32,6 +32,8 @@ declare module uic {
         excludeExport: boolean;
         exportFlagOnRender: boolean;
         exportFormat: "csv" | "pdf";
+        filterCountFromSessionStorage: number;
+        filteredFromSessionFilters: boolean;
         /** shown filtered rows */
         filteredRows: number;
         /** server filters */
@@ -71,6 +73,7 @@ declare module uic {
         preventRowSelection: boolean;
         refreshAfterDelDirFn: (idsShouldNotBeDeleted: number[]) => void;
         refreshAfterDelFn: (fn: TheDirFnType) => void;
+        restoredFiltersFromSession: boolean;
         /** external parameter - limit how many rows can be selected */
         rowSelectionLimit: number;
         searchPreviousDate: (date: Date) => void;
@@ -113,6 +116,7 @@ declare module uic {
 
     interface IListPageScope extends ng.IScope {
         [key: string]: any;
+        data: any[];
         gridApi: UiGridApi;
     }
 
@@ -186,5 +190,11 @@ declare module uic {
 
     interface UiGridRow extends uiGrid.IGridRow {
         id: number;
+    }
+
+    interface UiGridSelectOption extends uiGrid.ISelectOption {
+        id?: any;
+        label: string | undefined;
+        value: number | string;
     }
 }
