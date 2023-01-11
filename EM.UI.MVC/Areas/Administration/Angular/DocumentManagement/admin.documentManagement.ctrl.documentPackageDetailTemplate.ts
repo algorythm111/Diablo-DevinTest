@@ -114,7 +114,7 @@
             constructor(
                 private $scope: IScope,
                 private $state: ng.ui.IStateService,
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private $confirm: IConfirmFactory,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
@@ -128,7 +128,7 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 uiGridConstants: uiGrid.IUiGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
