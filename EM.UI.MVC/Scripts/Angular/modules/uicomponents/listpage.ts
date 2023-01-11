@@ -37,7 +37,6 @@ module uic {
         vm.localStorage = $localStorage[pageSetting][storagePrefix] as UserProfileLocalStorage;
 
         $scope.data = []; // empty initial array for data
-
         let batchLoad = false;
         let filterReset = false;
 
@@ -574,7 +573,6 @@ module uic {
                 }
 
                 $scope.gridApi.core.on.rowsRendered($scope, () => {
-
                     if (!filterReset) {
                         if (!vm.serverIsFiltered) {
                             if (vm.nothingIsFilteredWhenRender) {
@@ -649,7 +647,7 @@ module uic {
                 });
 
                 $scope.gridApi.selection.on.rowSelectionChangedBatch($scope, () => {
-                    const gridApi = $scope.gridApi as UiGridApi;
+                    // const gridApi = $scope.gridApi as UiGridApi;
                     const selectedCount = gridApi.selection.getSelectedRows().length;
                     // var selectedCount = gridApi.selection.getSelectedCount();
 
@@ -733,7 +731,8 @@ module uic {
 
                     vm.actions = completeActionList(vm.actions);
 
-                    const grid = this.grid;
+                    const grid = $scope.gridApi.grid;
+                    // const grid = this.grid;
                     let nothingToBeFilteredFlag = true;
 
                     // we don't care about the first column because it the selection field.
@@ -999,13 +998,6 @@ module uic {
                     }
                 });
 
-            // kick off any last minute initialization
-            if (vm.useInfiniteScroll) {
-                if (angular.isUndefined(vm.staticData) || vm.staticData.length === 0) {
-                    $scope.getMoreData();
-                }
-            }
-
             $scope.$watch(() => vm.totalUnfilteredRecords,
                 (newValue: any, oldValue: any) => {
                     // Disable EXPORT ALL when there are no records
@@ -1044,7 +1036,7 @@ module uic {
                     // Array.prototype.forEach.call(filterContainers, (filterContainer) => {
                     //     var inputElms = filterContainer.getElementsByTagName("input");
                     //     var btnElm = filterContainer.getElementsByTagName("button")[0];
-                        
+
                     //     Array.prototype.forEach.call(inputElms,
                     //         function (inputElm) {
                     //             inputElm.disabled = newValue;
@@ -1055,12 +1047,22 @@ module uic {
                     //         btnElm.style.backgroundColor = newValue ? "#EBEBE4" : "";
                     //     }
                     // });
-                
                 }
             );
 
+            // kick off any last minute initialization
+            if (vm.useInfiniteScroll) {
+                if (angular.isUndefined(vm.staticData) || vm.staticData.length === 0) {
+                    $scope.getMoreData();
+                }
+            }
+
+            // TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
             // calling the refresh-after-delete function from the directive to the caller's controller
             if (angular.isDefined($scope.refreshAfterDelFn)) {
+                if (angular.isUndefined(vm.refreshAfterDelFn)) {
+                    vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
+                }
                 vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
             }
 
@@ -1155,20 +1157,17 @@ module uic {
                     }
 
                     $q.all(promises).then((values: any[]) => {
-                        const newData = values.map((completedPromise: any) => completedPromise.data);
-                        let oldNewData = [];
+                        let newData = []
 
-                        values.forEach((completePromise: any) => {
-                            oldNewData = newData.concat(completePromise.data);
+                        values.forEach((completedPromise: any) => {
+                            newData = newData.concat(completedPromise.data);
                         });
 
-                        $scope.data = batchLoad ? newData : $scope.data.concat(newData);
-
-                        // if (batchLoad) {
-                        //     $scope.data = newData;
-                        // } else {
-                        //     $scope.data = $scope.data.concat(newData);
-                        // }
+                        if (batchLoad) {
+                            $scope.data = newData;
+                        } else {
+                            $scope.data = $scope.data.concat(newData);
+                        }
 
                         $scope.gridApi.infiniteScroll.dataLoaded(false, false);
                         $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.ALL);
@@ -1206,13 +1205,10 @@ module uic {
             if (angular.isUndefined(vm.dataPager)) {
                 return;
             }
+
             if (angular.isDefined(vm.dataPager)) {
                 vm.gridSpinner.active = true;
-                if (newDate) {
-                    vm.currentSelectedDate = newDate;
-                } else {
-                    vm.currentSelectedDate = new Date();
-                }
+                vm.currentSelectedDate = angular.isDefined(newDate) ? newDate : new Date();
                 $scope.data.length = 0;
                 vm.pagesLoaded = 0;
 
@@ -1275,16 +1271,25 @@ module uic {
         };
 
         vm.sortChanged = (grid: UiGrid, sortColumns: UiGridColumn[]): void => {
-            debugger;    
-            if (!vm.serverSideControl) {
-                // only load all data for sorting if the server isn't doing the sorting
-                vm.loadAllGridData();
-            } else {
+            if (vm.serverSideControl) {
                 // reset pages before calling sorting
                 vm.pagesLoaded = 0;
                 vm.nextPage = 1;
                 vm.loadServerData(grid.gridCols, sortColumns);
+            } else {
+                // only load all data for sorting if the server isn't doing the sorting
+                vm.loadAllGridData();
             }
+            // if (!vm.serverSideControl) {
+            //     // only load all data for sorting if the server isn't doing the sorting
+            //     vm.loadAllGridData();
+            // } else {
+            //     // reset pages before calling sorting
+            //     vm.pagesLoaded = 0;
+            //     vm.nextPage = 1;
+            //     vm.loadServerData(grid.gridCols, sortColumns);
+            // }
+
             vm.columnDefs.forEach((col: UiGridColumnDef) => {
                 col.headerCellClass = applySortStyles;
             });
@@ -2007,44 +2012,36 @@ module uic {
 
             for (const key in vm.sessionStorage) {
                 if (vm.sessionStorage.hasOwnProperty(key)) {
-                    if (key.endsWith("_filter")) {
-                        const columnName = key.substring(0, key.length - "_filter".length);
-
-                        // TODO: better not to use forEach() since we can't break it. The
-                        // loop should break once displayName === columnName, use for
-                        // loop instead (Charlie 2/23/17)
-                        // TODO: Also, unnecessary number of checks when there is
-                        // actually no filter item, should improve this
-                        gridColumns.forEach((col: UiGridColumn) => {
-                            const sessionFilters = getFromSessionStorage<uiGrid.IFilterOptions[]>(key);
-
-                            if (col.displayName === columnName && angular.isDefined(sessionFilters)) {
-                                if (!vm.gridOptions.enableFiltering) {
-                                    vm.gridOptions.enableFiltering = true;
-                                }
-
-                                vm.nothingIsFilteredWhenRender = false;
-                                col.filters = sessionFilters;
-
-                                if (col.filter.type === "select") {
-                                    col.filters[0].condition = filterSelected;
-                                }
-                            }
-                        });
+                    if (!key.endsWith("_filter")) {
+                        continue;
                     }
+
+                    const columnName = key.substring(0, key.length - "_filter".length);
+
+                    // TODO: better not to use forEach() since we can't break it. The
+                    // loop should break once displayName === columnName, use for
+                    // loop instead (Charlie 2/23/17)
+                    // TODO: Also, unnecessary number of checks when there is
+                    // actually no filter item, should improve this
+                    gridColumns.forEach((col: UiGridColumn) => {
+                        const sessionFilters = getFromSessionStorage<uiGrid.IFilterOptions[]>(key);
+
+                        if (col.displayName === columnName && sessionFilters !== null) {
+                            if (!vm.gridOptions.enableFiltering) {
+                                vm.gridOptions.enableFiltering = true;
+                            }
+
+                            vm.nothingIsFilteredWhenRender = false;
+                            col.filters = sessionFilters;
+
+                            if (col.filter.type === "select") {
+                                col.filters[0].condition = filterSelected;
+                            }
+                        }
+                    });
                 }
             }
         }
-
-        // function clearSessionFilters(): void {
-        //     for (const key in vm.sessionStorage) {
-        //         if (vm.sessionStorage.hasOwnProperty(key)) {
-        //             if (key.endsWith("_filter")) {
-        //                 removeFromSessionStorage(key);
-        //             }
-        //         }
-        //     }
-        // }
     };
 
     uicModule.directive("listPage",
