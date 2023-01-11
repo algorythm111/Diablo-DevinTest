@@ -163,6 +163,7 @@ declare module uic {
     interface UiGridColumnDef extends uiGrid.IColumnDef {
         child?: UiGridColumnDef;
         filter?: UiFilterOptions;
+        headerCellClass?: string | ((grid: UiGrid, row: UiGridRow, column: UiGridColumn, rowRenderIndex: number, colRenderIndex: number) => string);
         onClick?: (column: UiGridColumn) => void;
     }
 
