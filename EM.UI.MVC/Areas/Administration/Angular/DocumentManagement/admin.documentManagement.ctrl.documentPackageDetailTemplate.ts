@@ -742,9 +742,7 @@
                 }
 
                 this.isLoadingLinks = true;
-                promise.then(() => {
-                    this.isDirty = false;
-                }).finally(() => this.isLoadingLinks = false);
+                promise.finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
@@ -757,7 +755,7 @@
                 this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
-                        this.uiAlertsService.info("Deleting select document..");
+                        this.uiAlertsService.info("Deleting selected document...");
                         this.docMgmtSvc.deleteDocument(file.id)
                             .then(result => {
                                 this.uiAlertsService.success("Document deleted successfully");
@@ -1682,6 +1680,8 @@
                     }
                     updatePromise.then((result: ISaveResult) => {
                         if (result.successful) {
+                            this.isDirty = false;
+                            activeForm.$setPristine();
                             this.uiAlertsService.clearAlerts();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
                                 for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
@@ -1715,7 +1715,6 @@
                         this.uiAlertsService.createErrorAlert(err);
                     });
                     updatePromise.finally(() => {
-                        activeForm.$setPristine();
                         this.vm.loading = false;
                     });
                     return updatePromise;
@@ -1725,6 +1724,8 @@
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
+                            this.isDirty = false;
+                            activeForm.$setPristine();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
                                 for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
                             } else {
@@ -1745,7 +1746,6 @@
                         this.uiAlertsService.createErrorAlert(err);
                     });
                     savePromise.finally(() => {
-                        activeForm.$setPristine();
                         this.vm.loading = false;
                     });
                     return savePromise;

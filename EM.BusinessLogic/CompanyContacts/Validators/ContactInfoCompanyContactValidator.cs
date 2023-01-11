@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
+                .EmailAddress()
                 .MaximumLength(120); // DB and RFC: 254, eSign: 120
 
             RuleFor(x => x.FirstName)
