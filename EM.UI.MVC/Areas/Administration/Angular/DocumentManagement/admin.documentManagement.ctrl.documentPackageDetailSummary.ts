@@ -46,7 +46,7 @@
 
             constructor(
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
                 private lookupSvc: settings.utilities.lookups.services.ILookupService,
                 private $q: ng.IQService,

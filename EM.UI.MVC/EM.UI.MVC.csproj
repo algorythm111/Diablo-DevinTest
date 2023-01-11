@@ -826,7 +826,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.values.enumDetailsLookup.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveService.ts" />

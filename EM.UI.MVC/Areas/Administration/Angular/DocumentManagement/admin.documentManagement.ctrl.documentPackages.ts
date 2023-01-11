@@ -30,7 +30,7 @@
         ];
 
         constructor(
-            private documentPackageService: documentPackages.IDocumentPackageService,
+            private documentPackageService: documentPackages.DocumentPackageService,
             private enumDetailLookup: documentPackages.IEnumDetailsProvider,
             private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
             private $q: ng.IQService,

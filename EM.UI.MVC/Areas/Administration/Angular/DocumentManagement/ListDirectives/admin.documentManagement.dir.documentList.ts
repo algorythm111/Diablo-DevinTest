@@ -47,7 +47,7 @@
                 private $window: ng.IWindowService,
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
                 private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 private envelopeEnumDetailLookup: documentEnvelopes.IEnumProvider,
                 private packageEnumDetailLookup: documentPackages.IEnumDetailsProvider,
                 private downloadFileSvc: util.interfaces.IDownloadService,

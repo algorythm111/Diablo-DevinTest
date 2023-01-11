@@ -26,12 +26,13 @@ namespace admin.documentManagement {
             constructor(
                 private $uibModalInstance: any,
                 private $q: ng.IQService,
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
                 uiGridConstants: uiGrid.IUiGridConstants,
                 private packageId: number,
-                private packageType: string) {
+                private packageType: string
+            ) {
 
                 this.actions = {
                     addSelectedSecurities: this.addSelectedSecurities.bind(this),
