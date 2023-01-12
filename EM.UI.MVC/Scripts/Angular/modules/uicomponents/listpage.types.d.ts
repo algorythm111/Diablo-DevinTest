@@ -1,5 +1,17 @@
+/**
+ * Type definitions for out custom list page directive that wraps the
+ * 3rd party ui-grid directive. 
+ * These types essentially extend the uiGrid types to account for custom 
+ * properties, functions, etc. used by our custom list page directive.
+ */
+
+/**
+ * UI Components module
+ */
 declare module uic {
-    /** I have no idea what this is as the original code is NOT self-documenting */
+    /**
+     * I have no idea what 'theDirFn' function is or what it does.
+     */
     type TheDirFnType = {
         theDirFn: (value?: number[]) => void;
     }
@@ -48,7 +60,7 @@ declare module uic {
         gridSpinner: { active: boolean };
         hideHeader: boolean;
         loadAllGridData: () => ng.IPromise<any>;
-        loadServerData: (columns: UiGridColumn[], sortColumns?: UiGridColumn[], initialMode?: any) => void;
+        loadServerData: (columns: UiGridColumn[], sortColumns?: UiGridColumn[], initialMode?: boolean) => void;
         localStorage: UserProfileLocalStorage;
         /** global value to keep track of the next page number */
         nextPage: number;
@@ -104,7 +116,7 @@ declare module uic {
         /** 
          * optional data transformer to fire after the data promise resolves 
          */
-        transformer?: () => (data: any) => any;
+        transformer?: <TInput = any, TOutput = any>() => (data: TInput) => TOutput;
         /** use client side filtering by default */
         useExternalFiltering: boolean;
         /**
@@ -115,9 +127,82 @@ declare module uic {
     }
 
     interface IListPageScope extends ng.IScope {
-        [key: string]: any;
+        /** Array of actions that can be done on this page. Key = display name, Value = function to fire */
+        actionlist?: UiGridAction[];
+        /** Optional link to an external scope */
+        appscopeprovider?: ng.IScope;
+        /** Optional; use it to call data pager as if refreshing the data without page reload */
+        callingDataPager?: any;
+        clearFiltersForInvisibleColumns?: () => void;
+        /** List of columns to initially be displayed in the grid */
+        columndefs: uiGrid.IColumnDef[];
+        configFilterOptions?: () => void;
         data: any[];
-        gridApi: UiGridApi;
+        /** function to get a page of data. IF USED WITH STATICDATA, MUST BE VERY CAREFUL.  */
+        datapager?: any;
+        datasourcepromise?: Promise<any>;
+        /**  once grid resolves the data promise, this can optionally transform the data */
+        datatransformer?: <TInput = any, TOutput = any>() => (data: TInput) => TOutput;
+        /** grid will use this as a base url for detail pages */
+        detailrelativeurl?: string;
+        disableColumnChooser?: boolean;
+        /** Optional. When true, hides the Filter Picker dropdown */
+        disableFilterPicker?: boolean;
+        /** Optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually */
+        enableCheckboxRemoved?: boolean;
+        /** optional date picker enabled */
+        enabledatepicker?: boolean;
+        /** optional reload button enabled */
+        enableReloadButton?: boolean;
+        /** if true, allow server side filtering/sorting if over a certain record level */
+        enableServerFiltering?: boolean;
+        /** optional for excluding the export button  */
+        excludeexport?: boolean;
+        filterTimeout?: ng.IPromise<void>;
+        /** force grid to use data from data pager and use filters from server */
+        forceserverfilter?: boolean;
+        getMoreData: () => void;
+        gridApi: uiGrid.IGridApi;
+        /** optional boolean value showing the action drop down */
+        hideActionButtons?: boolean;
+        /** hide header row */
+        hideHeader?: boolean;
+        /** Name of the list page that appears in the upper left */
+        name: string;
+        /** Cell specific onclick function. */
+        onclickcolfunc?: () => <TEntity>(entity: TEntity, field: string) => void;
+        /** 
+         * Function to call on row click. Disable {@link IListPageScope.detailrelativeurl} if used.
+         */
+        onclickfunc: () => <TEntity>(entity: TEntity) => void;
+        onColClick?: (row: uiGrid.IGridRow, col: uiGrid.IColumnDef, $event?: any) => void;
+        /** function to call on grid filter changed */
+        onfilterchangedfunc: () => void;
+        onRowClick?: (row: uiGrid.IGridRow, $event?: any) => void;
+        /** used to know where this directive is hosted off. TODO - don't do this and find a better way */
+        pagesource?: any;
+        /** prevents the onclick on the entire row */
+        preventRowClick?: boolean;
+        /** hides the selection boxes */
+        preventRowSelection?: boolean;
+        /** optional, use it to call the refresh grid function after a delete action, or use $state.reload() */
+        refreshAfterDelFn: () => void;
+        /** limit the number of rows that can be selected at a time to 1... it could be expanded later if we want to limit it to more than 1 */
+        rowSelectionLimit?: number;
+        /** optional selected rows */
+        selectedrows: uiGrid.IGridRow[];
+        /** mapping of column defs to fixed values to appear in a select filter type */
+        serverSideFilterOptions?: uiGrid.IFilterOptions;
+        /** optional spinner status boolean value */
+        spinnerstatus?: { active: boolean };
+        /** optional static data. IF USED WITH DATAPAGER, MUST BE VERY CAREFUL. No recommend to use static data if data source promise can be used!! */
+        staticData?: any[];
+        toggleRowSelection?: (row: uiGrid.IGridRow) => void;
+        /** optional, number of available rows from the server, particularly used with dataPager + staticData or staticData alone  */
+        totalAvailableRows?: number;
+        updateFilters?: () => void;
+        /** optional, use it to prevent two alerts when two */
+        useGridAlert?: boolean;
     }
 
     type LocalStorageService = ng.local.storage.ILocalStorageService & UserProfileLocalStorage;
@@ -133,8 +218,6 @@ declare module uic {
         ((searchTerm: string | KeyValuePair[], cellValue: any, row: UiGridRow, column: UiGridColumn) => boolean) |
         undefined;
     }
-
-    // type UiFilterOptions = uiGrid.IGridOptions & UiFilterOptionsTemp;
 
     interface UiGrid extends uiGrid.IGridInstance {
         columns: UiGridColumn[];
@@ -189,7 +272,7 @@ declare module uic {
     }
 
     interface UiGridRow extends uiGrid.IGridRow {
-        id: number;
+        id?: number;
     }
 
     interface UiGridSelectOption extends uiGrid.ISelectOption {
