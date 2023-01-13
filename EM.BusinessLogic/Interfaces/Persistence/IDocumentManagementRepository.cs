@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementRepository
     {
+        decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);

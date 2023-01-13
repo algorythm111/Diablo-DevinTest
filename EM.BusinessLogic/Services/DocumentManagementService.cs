@@ -194,6 +194,12 @@ namespace EM.BusinessLogic.Services
 
         #region link
         [Transaction]
+        public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        [Transaction]
         public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);

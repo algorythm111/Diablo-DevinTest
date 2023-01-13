@@ -115,7 +115,7 @@
                     const value = result.data.beneficiaries[key];
                     beneficiaries.push({ id: Number(key), value: value });
                 }
-                result.data = beneficiaries;
+                result.data.beneficiaries = beneficiaries;
                 return result;
             });
             return promise;

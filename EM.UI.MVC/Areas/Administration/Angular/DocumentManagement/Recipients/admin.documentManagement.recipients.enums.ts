@@ -13,7 +13,6 @@
     }
 
     const enum SignerSource {
-        Beneficiary = "Beneficiary",
         EquityHolder = "EquityHolder",
         CompanyContact = "CompanyContact",
         DistributionGroup = "DistributionGroup",

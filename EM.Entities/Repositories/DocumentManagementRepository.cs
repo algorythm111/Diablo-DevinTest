@@ -117,6 +117,22 @@ namespace EM.Entities.Repositories
 
         #region link
         [Transaction]
+        public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkBeneficiary()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                LOOKUPID = link.LookupValueId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            });
+            return link.Id.Value;
+        }
+
+        [Transaction]
         public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));

@@ -791,7 +791,7 @@
                 if (this.vm.package.recipients.some(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)) {
                     this.isLoadingRecipients = true;
                     this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
-                        this.selectedBeneficiaries = x;
+                        this.selectedBeneficiaries = x.data;
                     }).finally(() => this.isLoadingRecipients = false);
                 }
 

@@ -1551,7 +1551,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());
-           // modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkBeneficiary_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkBeneficiary_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkDistributionGroup_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkEquityHolder_Configuration());
