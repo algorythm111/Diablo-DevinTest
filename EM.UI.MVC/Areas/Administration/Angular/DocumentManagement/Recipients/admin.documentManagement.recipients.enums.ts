@@ -13,6 +13,7 @@
     }
 
     const enum SignerSource {
+        Beneficiary = "Beneficiary",
         EquityHolder = "EquityHolder",
         CompanyContact = "CompanyContact",
         DistributionGroup = "DistributionGroup",
@@ -47,6 +48,7 @@
         SecurityIssue = "SecurityIssue",
         SeedCapitalIssue = "SeedCapitalIssue",
         StockOption = "StockOption",
+        Beneficiary = "Beneficiary",
     }
 
     const enum RecipientDynamicType {
@@ -61,5 +63,6 @@
         LinkedSecurityIssues = "LinkedSecurityIssues",
         LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues",
         LinkedTransactions = "LinkedTransactions",
+        LinkedBeneficiary = "LinkedBeneficiary",
     }
 }

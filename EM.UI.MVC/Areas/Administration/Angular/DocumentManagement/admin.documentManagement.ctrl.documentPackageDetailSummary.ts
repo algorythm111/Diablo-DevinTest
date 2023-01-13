@@ -48,7 +48,7 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private documentPackageService: documentPackages.DocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
-                private lookupSvc: settings.utilities.lookups.services.ILookupService,
+                private lookupSvc: settings.utilities.lookups.services.LookupService,
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,

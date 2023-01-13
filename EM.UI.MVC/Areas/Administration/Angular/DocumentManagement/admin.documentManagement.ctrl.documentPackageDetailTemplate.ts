@@ -18,7 +18,7 @@
                 documentsSortableOptions: any,
                 dropindex: number,
                 signersSortableOptions: any,
-                newSigner: recipients.ISigner,
+                newSigner: recipients.ISigner, // why is it here? shouldn't it be a local variable?!
                 newPlaceHolderSigner: recipients.ISigner,
                 newPackageForm: ng.IFormController,
                 actionList: uic.types.ICallbackAction[],
@@ -77,6 +77,8 @@
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
             public isModalOpening = false;
+            public beneficiaries: any;
+            public selectedBeneficiaries: any;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
@@ -117,7 +119,7 @@
                 private docMgmtSvc: DocumentManagementService,
                 private $confirm: IConfirmFactory,
                 private uiAlertsService: uic.UiAlertsService,
-                private validationService: any,
+                private validationService: ValidationService,
                 private $filter: ng.IFilterService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private recipientsEnumDetailProvider: recipients.IEnumDetailsProvider,
@@ -481,9 +483,50 @@
                     $scope.$apply();
                 });
 
-                let optionsPromise = this.docMgmtSvc.getDocumentOptionDefaults();
-                optionsPromise.then((result) => {
+                this.docMgmtSvc.getPackageOptions().then((result) => {
                     this.vm.categoryOptions = result.data.categories;
+                    this.beneficiaries = result.data.beneficiaries;
+                });
+
+                this.$scope.$watch(() => this.selectedBeneficiaries, (newValue: Array<any>, oldValue: Array<any>, scope: ng.IScope) => {
+                    if (!this.vm.package?.recipients?.length) return;
+
+                    // remove deselected beneficiaries from recipients array
+                    for (let i = this.vm.package.recipients.length - 1; i >= 0; i--) {
+                        const recipient = this.vm.package.recipients[i];
+                        if (recipient.isBeneficiary && !newValue.some(x => x.id === recipient.entityId)) {
+                            this.vm.package.recipients.splice(i, 1);
+                        }
+                    }
+
+                    // add new selected beneficiaries into recipients array, that aren't there yet
+                    for (let i = 0, len = newValue.length; i < len; i++) {
+                        const beneficiary = newValue[i];
+
+                        // skip already added beneficiary
+                        if (this.vm.package.recipients.some(x => x.isBeneficiary && x.entityId === beneficiary.id)) {
+                            continue;
+                        }
+
+                        const name = this.getDynamicSignerFirstName(
+                            this.vm.package.packageType, this.vm.newPlaceHolderSigner.dynamicType);
+                        this.vm.package.recipients.push({
+                            firstName: `${beneficiary.value} of ${name}`,
+                            isPlaceHolderSigner: true,
+                            role: recipients.SignerRole.Signer,
+                            allowDynamicCarbonCopy: true,
+                            isBeneficiary: true,
+                            authentication: recipients.AuthenticationType.None,
+                            type: recipients.SignerSource.Dynamic,
+                            dynamicType: recipients.RecipientDynamicType.LinkedBeneficiary,
+                            links: [{
+                                entityId: beneficiary.id,
+                                type: recipients.RecipientLinkType.Beneficiary
+                            }]
+                        } as recipients.ISigner);
+                    }
+
+                    this.updateRecipientsIndex();
                 });
 
                 if (existingPackage === null) {
@@ -677,8 +720,12 @@
                     });
                 }
 
-                this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                this.existingPlaceholderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic)[0];
+                this.vm.newPlaceHolderSigner = this.vm.package.recipients.find(
+                    r => r.type === recipients.SignerSource.Dynamic
+                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedDistributionGroups
+                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
+                this.existingPlaceholderSigner = this.vm.package.recipients.find(
+                    r => r.type === recipients.SignerSource.Dynamic);
                 let promise = this.$q.resolve(null);
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
@@ -739,6 +786,13 @@
                                 this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
+                }
+
+                if (this.vm.package.recipients.some(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)) {
+                    this.isLoadingRecipients = true;
+                    this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
+                        this.selectedBeneficiaries = x;
+                    }).finally(() => this.isLoadingRecipients = false);
                 }
 
                 this.isLoadingLinks = true;
@@ -920,7 +974,7 @@
                                         dynamicType: null,
                                         links: null,
                                         recipientIndex: 0
-                                    };
+                                    } as recipients.ISigner;
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
                                     this.isDirty = true;
@@ -951,7 +1005,7 @@
                                     dynamicType: null,
                                     links: null,
                                     recipientIndex: 0
-                                };
+                                } as recipients.ISigner;
                                 this.actions.assignNewSignerSigningOrder();
                                 this.vm.package.recipients.push(this.vm.newSigner);
                                 this.isDirty = true;
@@ -1000,7 +1054,7 @@
                                     }
                                 ],
                                 recipientIndex: 0
-                            };
+                            } as recipients.ISigner;
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
                             this.isDirty = true;
@@ -1024,7 +1078,7 @@
                                 dynamicType: null,
                                 links: null,
                                 recipientIndex: 0
-                            };
+                            } as recipients.ISigner;
                             this.actions.assignNewSignerSigningOrder();
                             this.vm.package.recipients.push(this.vm.newSigner);
                             this.isDirty = true;
@@ -1552,7 +1606,7 @@
                     dynamicType: recipientLinkType,
                     links: [],
                     recipientIndex: 0
-                };
+                } as recipients.ISigner;
             }
 
             private onHasAttachmentsChanged() {

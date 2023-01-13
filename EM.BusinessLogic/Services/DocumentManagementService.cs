@@ -760,6 +760,12 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
+        public PackageOptions GetPackageOptions(int companyId)
+        {
+            return _documentManagementRepository.GetPackageOptions(companyId);
+        }
+
+        [Transaction]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
             return _documentManagementRepository.GetPackages(companyId, pageSize, page, filter, sortDto);
@@ -1058,6 +1064,16 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
 
             return dtos;
+        }
+
+        [Transaction]
+        public async Task<IList<LookupValueDTO>> GetPackageLinkedBeneficiaries
+            (int companyId, int packageId, CancellationToken cancellationToken = default)
+        {
+            var beneficiaryLinks = await _documentManagementRepository
+                .GetPackageLinkedBeneficiaries(companyId, packageId, cancellationToken);
+            var dto = AutoMapper.Mapper.Map<IList<LookupValueDTO>>(beneficiaryLinks);
+            return dto;
         }
 
         [Transaction]

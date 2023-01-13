@@ -594,6 +594,26 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public async Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries
+            (int companyId, int packageId, CancellationToken cancellationToken = default)
+        {
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkBeneficiary>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Select(x => new LookupRecipientLinkQuery()
+                {
+                    Id = (int)x.LOOKUPID,
+                    LinkId = (int)x.DOCUMENTPKGRCPTLINKID,
+                    Value = x.LOOKUP_VALUE.VALUE,
+                    Description = x.LOOKUP_VALUE.DESCRIPTION,
+                });
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        [Transaction]
         public bool PlanLinkExists(int companyId)
         {
             var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
@@ -960,6 +980,38 @@ namespace EM.Entities.Repositories
         public PackageDTO GetPackage(int companyId, int packageId)
         {
             return this.GetPackagesQuery(companyId, false).AsExpandable().FirstOrDefault(x => x.Id == packageId);
+        }
+
+        [Transaction]
+        public PackageOptions GetPackageOptions(int companyId)
+        {
+            var beneficiariesQuery = context.BS__LOOKUP_VALUES
+                .Where(a => a.LOOKUPCATEGORYID == (decimal)LookupCategory.Beneficiary)
+                .Select(x => new { Id = (int)x.LOOKUPID, Value = x.VALUE })
+                .Future();
+
+            var jobTitlesQuery = context.BS__LOOKUP_VALUES
+                .Where(a => a.LOOKUPCATEGORYID == (decimal)LookupCategory.JobTitle && a.COMPANYID == companyId)
+                .Select(x => new { Id = (int)x.LOOKUPID, Value = x.VALUE })
+                .Future();
+
+            var distributionGroupsQuery = context.BS__LOOKUP_VALUES
+                .Where(a => a.LOOKUPCATEGORYID == (decimal)LookupCategory.DistributionGroup && a.COMPANYID == companyId)
+                .Select(x => new { Id = (int)x.LOOKUPID, Value = x.VALUE })
+                .Future();
+
+            var categoriesQuery = context.EMS_PARTICIPANT_DOCUMENT_CAT
+                .Where(x => x.CATEGORY != null)
+                .Select(x => new { Id = (int)x.CATEGORYID, Value = x.CATEGORY })
+                .Future();
+
+            return new PackageOptions()
+            {
+                Beneficiaries = beneficiariesQuery.ToDictionary(x => x.Id, x => x.Value),
+                Categories = categoriesQuery.ToDictionary(x => x.Id, x => x.Value),
+                DistributionGroups = distributionGroupsQuery.ToDictionary(x => x.Id, x => x.Value),
+                JobTitles = jobTitlesQuery.ToDictionary(x => x.Id, x => x.Value),
+            };
         }
 
         [Transaction]
