@@ -616,6 +616,7 @@
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />

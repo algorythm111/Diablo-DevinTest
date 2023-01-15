@@ -82,22 +82,20 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-xs-4 col-sm-4" ng-if="signer.isPlaceHolderSigner && !signer.isBeneficiary">
+                                <div class="col-xs-4 col-sm-4" ng-if="ctrl.isBeneficiariesSelectVisible && signer.isPlaceHolderSigner && !signer.isBeneficiary">
                                     <div class="form form-group">
                                         <multiselect name="beneficiaryTypes"
                                                      id="beneficiaryTypes"
                                                      class="multiselect"
                                                      options="item.key as item.value for item in ctrl.beneficiaries"
-                                                     header="-- Select Beneficiary --"
+                                                     header="-- Select Beneficiaries --"
                                                      selected-header="beneficiaries selected"
                                                      multiple="true"
                                                      enable-filter="false"
                                                      show-all="true"
                                                      complex-models="true"
-                                                     change="console.log"
                                                      ng-model="ctrl.selectedBeneficiaries"
                                                      ng-disabled="ctrl.vm.isPackageReleased"
-                                                     ng-change1="ctrl.checkSignerAuth(signer)"
                                                      element-modifier="inputValModifier"></multiselect>
                                     </div>
                                 </div>
@@ -133,9 +131,6 @@
                                         <dd style="user-select: all">{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
                                     </dl>
                                 </div>
-                            </div>
-                            <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
-                                <br /><br />
                             </div>
                         </div>
                         <div class="col-sm-4">

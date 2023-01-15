@@ -2,10 +2,10 @@
     (function () {
         class DocumentPackageDetailTemplateController implements ng.IController {
             existingPlaceholderSigner: recipients.ISigner = null;
-            participantSignerFirstName = "PARTICIPANT SIGNER";
-            grantParticipantSignerFirstName = "GRANT PARTICIPANT SIGNER";
-            exerciseParticipantSignerFirstName = "EXERCISE PARTICIPANT SIGNER";
-            transactionParticipantSignerFirstName = "TRANSACTION PARTICIPANT SIGNER";
+            readonly participantSignerFirstName = "PARTICIPANT SIGNER";
+            readonly grantParticipantSignerFirstName = "GRANT PARTICIPANT SIGNER";
+            readonly exerciseParticipantSignerFirstName = "EXERCISE PARTICIPANT SIGNER";
+            readonly transactionParticipantSignerFirstName = "TRANSACTION PARTICIPANT SIGNER";
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
@@ -77,8 +77,8 @@
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
             public isModalOpening = false;
-            public beneficiaries: any;
-            public selectedBeneficiaries: any;
+            public beneficiaries: { [id: number]: string };
+            public selectedBeneficiaries: Array<{ id: number, value: string }>;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
@@ -508,22 +508,25 @@
                             continue;
                         }
 
-                        const name = this.getDynamicSignerFirstName(
-                            this.vm.package.packageType, this.vm.newPlaceHolderSigner.dynamicType);
-                        this.vm.package.recipients.push({
-                            firstName: `${beneficiary.value} of ${name}`,
+                        this.vm.newSigner = {
+                            firstName: this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, beneficiary),
                             isPlaceHolderSigner: true,
                             role: recipients.SignerRole.Signer,
-                            allowDynamicCarbonCopy: true,
+                            allowDynamicCarbonCopy: this.vm.package.packageType === documentPackages.PackageType.Signature,
                             isBeneficiary: true,
                             authentication: recipients.AuthenticationType.None,
                             type: recipients.SignerSource.Dynamic,
                             dynamicType: recipients.RecipientDynamicType.LinkedBeneficiary,
+                            entityId: beneficiary.id,
                             links: [{
                                 entityId: beneficiary.id,
                                 type: recipients.RecipientLinkType.Beneficiary
                             }]
-                        } as recipients.ISigner);
+                        } as recipients.ISigner;
+
+                        this.actions.assignNewSignerSigningOrder();
+                        this.vm.package.recipients.push(this.vm.newSigner);
+                        this.updateRecipientsIndex();
                     }
 
                     this.updateRecipientsIndex();
@@ -607,6 +610,10 @@
                 return !this.vm.hasSigners
                     || this.vm.isPackageReleased
                     || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
+            }
+
+            public get isBeneficiariesSelectVisible() {
+                return this.vm.package.packageType !== documentPackages.PackageType.ExerciseAgreement;
             }
 
             private get isExistingStandAlonePackage() {
@@ -788,10 +795,27 @@
                     }
                 }
 
-                if (this.vm.package.recipients.some(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)) {
+                let hasBeneficiaries = false;
+                this.vm.package.recipients
+                    .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
+                    .forEach(x => {
+                        hasBeneficiaries = true;
+                        x.isBeneficiary = true;
+                        x.isPlaceHolderSigner = true;
+                    });
+
+                if (hasBeneficiaries) {
                     this.isLoadingRecipients = true;
                     this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
-                        this.selectedBeneficiaries = x.data;
+                        this.selectedBeneficiaries = x.data.map(r => r.lookupValue);
+                        x.data.forEach(r => {
+                            this.vm.package.recipients.forEach(p => {
+                                if (p.id === r.recipientId) {
+                                    p.firstName = this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, r.lookupValue);
+                                    p.entityId = r.lookupValue.id;
+                                }
+                            });
+                        });
                     }).finally(() => this.isLoadingRecipients = false);
                 }
 
@@ -827,7 +851,10 @@
 
             private deleteSigner(signer: recipients.ISigner) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
-                    var index = this.vm.package.recipients.indexOf(signer);
+                    const index = this.vm.package.recipients.indexOf(signer);
+                    const idx = signer.isBeneficiary
+                        ? this.selectedBeneficiaries.findIndex(x => x.id === signer.entityId)
+                        : -1;
                     if (signer.id > 0) {
                         this.uiAlertsService.info("Deleting selected signer...");
                         this.isLoadingRecipients = true;
@@ -836,6 +863,7 @@
                                 if (!result.successful) throw result;
                                 this.uiAlertsService.success("Signer deleted successfully.");
                                 this.vm.package.recipients.splice(index, 1);
+                                if (idx > -1) this.selectedBeneficiaries.splice(idx, 1);
                                 this.updateRecipientsIndex();
                             }).catch(err => {
                                 this.uiAlertsService.danger("Error deleting signer.");
@@ -843,6 +871,7 @@
                     }
                     else {
                         this.vm.package.recipients.splice(index, 1);
+                        if (idx > -1) this.selectedBeneficiaries.splice(idx, 1);
                         this.updateRecipientsIndex();
                     }
                 });
@@ -1462,7 +1491,9 @@
             }
 
             private changeLinkType(linkType: admin.documentManagement.recipients.AttachmentType) {
-                let existingPlaceHolderSigner = this.vm.package.recipients.filter(x => x.type === recipients.SignerSource.Dynamic)[0];
+                let existingPlaceHolderSigner = this.vm.package.recipients.filter(
+                    x => x.type === recipients.SignerSource.Dynamic
+                        && x.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
                 if (index < 0) index = 0;
                 this.vm.package.publicToParticipantPortal = linkType === recipients.AttachmentType.PublicToPortalUsers;
@@ -1644,10 +1675,12 @@
                     var index = this.vm.package.recipients.indexOf(placeHolderSigner);
                     this.vm.package.recipients.splice(index, 1);
                 }
+                this.selectedBeneficiaries = [];
             }
 
             private packageHasChange(): boolean {
                 if (
+                    !this.selectedBeneficiaries?.length &&
                     this.vm.package.name === "" &&
                     this.vm.package.description === "" &&
                     this.vm.package.effectiveDate === null &&
@@ -2022,6 +2055,11 @@
                         dynamicType === recipients.RecipientDynamicType.LinkedPlans) return this.grantParticipantSignerFirstName;
                 }
                 return null;
+            }
+
+            private getBeneficiaryFirstName(dynamicType: recipients.RecipientDynamicType, lookupValue) {
+                const name = this.getDynamicSignerFirstName(this.vm.package.packageType, dynamicType);
+                return `${lookupValue.value} of ${name}`;
             }
         }
 

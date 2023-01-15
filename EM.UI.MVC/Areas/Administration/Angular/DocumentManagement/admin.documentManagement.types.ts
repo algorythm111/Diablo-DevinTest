@@ -37,4 +37,11 @@
         isDownloading?: boolean;
         isViewing?: boolean;
     }
+
+    interface LinkedBeneficiary {
+        id: number;
+        recipientId: number;
+        type: 'Beneficiary';
+        lookupValue: settings.utilities.lookups.services.ILookupValueDto;
+    }
 }

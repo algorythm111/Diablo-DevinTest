@@ -1073,13 +1073,26 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<IList<LookupValueDTO>> GetPackageLinkedBeneficiaries
+        public async Task<IList<LinkedBeneficiaryDTO>> GetPackageLinkedBeneficiaries
             (int companyId, int packageId, CancellationToken cancellationToken = default)
         {
             var beneficiaryLinks = await _documentManagementRepository
                 .GetPackageLinkedBeneficiaries(companyId, packageId, cancellationToken);
-            var dto = AutoMapper.Mapper.Map<IList<LookupValueDTO>>(beneficiaryLinks);
-            return dto;
+
+            var dtos = beneficiaryLinks.Select(x => new LinkedBeneficiaryDTO
+            {
+                RecipientId = x.RecipientId,
+                Id = x.LinkId,
+                Type = RecipientLinkType.Beneficiary.ToString(),
+                LookupValue = new LookupValueDTO()
+                {
+                    Description = x.Description,
+                    Id = x.Id,
+                    Value = x.Value
+                }
+            }).ToList();
+
+            return dtos;
         }
 
         [Transaction]
@@ -5523,7 +5536,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
                     Id = dyn.PackageRecipientId,
-                    EntityId = null
+                    EntityId = dyn.PackageRecipientId
                 },
                eqh => new RecipientQuery()
                {

@@ -623,6 +623,7 @@ namespace EM.Entities.Repositories
                     LinkId = (int)x.DOCUMENTPKGRCPTLINKID,
                     Value = x.LOOKUP_VALUE.VALUE,
                     Description = x.LOOKUP_VALUE.DESCRIPTION,
+                    RecipientId = (int)x.DOCUMENTPACKAGERECIPIENTID,
                 });
 
             var result = await query.ToListAsync(cancellationToken);
@@ -632,8 +633,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool PlanLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
-                OfType<DocumentPackageRecipientLinkPlan>()).FirstOrDefault();
+            var links = context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
+                .OfType<DocumentPackageExerciseAgreement>()
+                .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
+                                    .OfType<DocumentPackageRecipientDynamic>()
+                                    .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS)
+                                    .OfType<DocumentPackageRecipientLinkPlan>())
+                .FirstOrDefault();
 
             return links != null;
         }
@@ -641,8 +648,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool GrantPackageLinkExists(int companyId)
         {
-            var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
-                OfType<DocumentPackageRecipientLinkGrantPackageCode>()).FirstOrDefault();
+            var links = context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
+                .OfType<DocumentPackageExerciseAgreement>()
+                .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
+                                    .OfType<DocumentPackageRecipientDynamic>()
+                                    .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS)
+                                    .OfType<DocumentPackageRecipientLinkGrantPackageCode>())
+                .FirstOrDefault();
 
             return links != null;
         }
@@ -650,52 +663,76 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool EquityholderLinkExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkEquityHolder>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         [Transaction]
         public bool GrantLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkStockOption>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any()
-                || context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsAward>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return
+                context.DOCUMENT_PKG_RCPT_LINKS
+                    .OfType<DocumentPackageRecipientLinkStockOption>()
+                    .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                             && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                    .Any() ||
+                context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsAward>()
+                    .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                             && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                    .Any();
         }
 
         [Transaction]
         public bool PlanLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkPlan>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         [Transaction]
         public bool SeedCapitialLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSeedCapitalIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkSeedCapitalIssue>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         [Transaction]
         public bool GrantPackageCodeLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         [Transaction]
         public bool SecurityLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkSecurity>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         [Transaction]
         public bool SecurityIssueLinksExists(int companyId, int packageId)
         {
-            return context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>().Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId &&
-                                                                                                                 x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId).Any();
+            return context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Any();
         }
 
         #endregion
@@ -727,7 +764,10 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageDistribution>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES
+                .OfType<DocumentPackageDistribution>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -767,7 +807,10 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageExerciseAgreement>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES
+                .OfType<DocumentPackageExerciseAgreement>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -776,6 +819,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
+
+                var removedRecipients = entity.DOCUMENT_PACKAGE_RECIPIENTS
+                    .Where(x => !package.Recipients.Any(r => r.Id == x.DOCUMENTPACKAGERECIPIENTID));
+                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(removedRecipients);
             }
 
             return package.Id.Value;
@@ -806,7 +853,10 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageGrantAcceptance>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES
+                .OfType<DocumentPackageGrantAcceptance>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -815,6 +865,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
+
+                var removedRecipients = entity.DOCUMENT_PACKAGE_RECIPIENTS
+                    .Where(x => !package.Recipients.Any(r => r.Id == x.DOCUMENTPACKAGERECIPIENTID));
+                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(removedRecipients);
             }
 
             return package.Id.Value;
@@ -845,7 +899,10 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageCertificateRepresentation>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES
+                .OfType<DocumentPackageCertificateRepresentation>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -902,7 +959,10 @@ namespace EM.Entities.Repositories
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>().FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            var entity = context.DOCUMENT_PACKAGES
+                .OfType<DocumentPackageSignature>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+
             if (entity != null)
             {
                 entity.COMPANYID = package.CompanyId;
@@ -910,6 +970,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
+
+                var removedRecipients = entity.DOCUMENT_PACKAGE_RECIPIENTS
+                    .Where(x => !package.Recipients.Any(r => r.Id == x.DOCUMENTPACKAGERECIPIENTID));
+                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(removedRecipients);
             }
 
             return package.Id.Value;
@@ -969,6 +1033,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
+
+                var removedRecipients = entity.DOCUMENT_PACKAGE_RECIPIENTS
+                    .Where(x => !package.Recipients.Any(r => r.Id == x.DOCUMENTPACKAGERECIPIENTID));
+                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(removedRecipients);
             }
 
             return package.Id.Value;
@@ -1638,13 +1706,15 @@ namespace EM.Entities.Repositories
         public int DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
-                .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+                .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId
+                          && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
 
             context.DOCUMENT_PACKAGE_RECIPIENTS.Remove(entity);
 
             // update recipient index
             var query = context.DOCUMENT_PACKAGE_RECIPIENTS
-                .Where(x => x.DOCUMENTPACKAGEID == entity.DOCUMENTPACKAGEID && x.DOCUMENTPACKAGERECIPIENTID != documentPackageRecipientId)
+                .Where(x => x.DOCUMENTPACKAGEID == entity.DOCUMENTPACKAGEID
+                         && x.DOCUMENTPACKAGERECIPIENTID != documentPackageRecipientId)
                 .OrderBy(x => x.RECIPIENTINDEX);
             var recipients = query.ToList();
             for (int i = 0; i < recipients.Count; i++)
@@ -1682,9 +1752,11 @@ namespace EM.Entities.Repositories
             var eqhDataSelector = this.GetEquityHolderQuerySelector();
 
             IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = this.context.DOCUMENT_PACKAGE_RECIPIENTS
-                .Where(eqh => eqh.DOCUMENT_PACKAGE.COMPANYID == companyId && eqh.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId);
+                .Where(eqh => eqh.DOCUMENT_PACKAGE.COMPANYID == companyId
+                           && eqh.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId);
 
-            IQueryable<T> equityHolderRecipientQuery = recipients.OfType<DocumentPackageRecipientEquityHolder>()
+            IQueryable<T> equityHolderRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientEquityHolder>()
                     .Join(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
                         r => r.EQUITYHOLDERID,
                         eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -1701,7 +1773,8 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Select(eqhSelector);
 
-            IQueryable<T> equityHolderContactRecipientQuery = recipients.OfType<DocumentPackageRecipientCompanyContact>()
+            IQueryable<T> equityHolderContactRecipientQuery = recipients
+                .OfType<DocumentPackageRecipientCompanyContact>()
                 .LeftJoin(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
                         r => r.COMPANY_CONTACT.EQUITYHOLDERID,
                         eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -1716,7 +1789,9 @@ namespace EM.Entities.Repositories
                             PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
                         })
                 .AsExpandable()
-                .Select(cc => cc.CompanyContactQuery.EquityHolderQuery == null ? ciSelector.Invoke(cc) : companyContactEquityHolderSelector.Invoke(cc));
+                .Select(cc => cc.CompanyContactQuery.EquityHolderQuery == null
+                                  ? ciSelector.Invoke(cc)
+                                  : companyContactEquityHolderSelector.Invoke(cc));
 
             IQueryable<T> dynamicRecipientQuery = recipients
                 .OfType<DocumentPackageRecipientDynamic>()

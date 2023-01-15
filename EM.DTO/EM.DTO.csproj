@@ -211,6 +211,7 @@
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\LinkedBeneficiaryDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedTransactionDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityIssueDetailLinkDTO.cs" />

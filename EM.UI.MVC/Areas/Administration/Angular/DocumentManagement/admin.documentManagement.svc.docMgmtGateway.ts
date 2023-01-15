@@ -4,127 +4,156 @@
     export class DocumentManagementGateway {
         constructor(private gatewaySvc: GatewayService, private $q: ng.IQService) { }
 
-        public createPackage(packageId: number, docPackage) {
-            var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/packages');
-            var postPromise = apiResource.set(docPackage).$promise;
-            return postPromise;
+        public createPackage(packageId: number, docPackage): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages';
+            const resource = this.gatewaySvc.createPostWithMultipleFiles(url);
+            return resource.set(docPackage).$promise;
         }
 
-        public updatePackage(packageId: number, docPackage) {
-            var apiResource = this.gatewaySvc.createPutWithMultipleFiles('/em/api/documentmanagement/packages');
-            var postPromise = apiResource.set(docPackage).$promise;
-            return postPromise;
+        public updatePackage(packageId: number, docPackage): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages';
+            const resource = this.gatewaySvc.createPutWithMultipleFiles(url);
+            return resource.set(docPackage).$promise;
         }
 
-        public getPackageTemplate(packageId: number) {
-            var getPackageTemplateResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/template");
-            return getPackageTemplateResource.query().$promise;
+        public getPackageTemplate(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/template";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedEquityHolders(packageId: number) {
-            var getLinkedEquityHoldersResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedEquityHolders");
-            return getLinkedEquityHoldersResource.query().$promise;
+        public getLinkedEquityHolders(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedEquityHolders";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedPlans(packageId) {
-            var getLinkedPlansResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedPlans");
-            return getLinkedPlansResource.query().$promise;
+        public getLinkedPlans(packageId): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedPlans";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedGrants(packageId) {
-            var getLinkedGrantsResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrants");
-            return getLinkedGrantsResource.query().$promise;
+        public getLinkedGrants(packageId): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrants";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedSecurities(packageId: number) {
-            var getLinkedSecuritiesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurities");
-            return getLinkedSecuritiesResource.query().$promise;
+        public getLinkedSecurities(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurities";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedSecurityIssues(packageId: number) {
-            var getLinkedSecuritiesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurityIssues");
-            return getLinkedSecuritiesResource.query().$promise;
+        public getLinkedSecurityIssues(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurityIssues";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedGrantPackageCodes(packageId: number) {
-            var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrantPackageCodes");
-            return getLinkedGrantPackageCodesResource.query().$promise;
+        public getLinkedGrantPackageCodes(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedGrantPackageCodes";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getLinkedBeneficiaries(packageId: number) {
+        public getLinkedBeneficiaries(packageId: number): ng.IPromise<PaginatedDataResponse<LinkedBeneficiary>> {
             const url = "/em/api/documentmanagement/packages/:packageId/beneficiaries";
             const resourse = this.gatewaySvc.createResourceWithParams(url, { packageId });
             return resourse.query().$promise;
         }
 
-        public getLinkedDistributionGroup(packageId: number) {
-            var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup");
-            return getLinkedGrantPackageCodesResource.query().$promise;
+        public getLinkedDistributionGroup(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
         }
 
-        public getParticipantListPromise(pageSize: number, pageNum: number, asOfDate, filters) {
-            var parsedDate = asOfDate.toJSON().slice(0, 10);
-            var participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
-            var deferredValue = this.$q.defer();
-            var actualPromise = participantListResource.query().$promise;
-            actualPromise.then(function (result) {
+        public getParticipantListPromise(pageSize: number, pageNum: number, asOfDate, filters): ng.IPromise<any> {
+            const parsedDate = asOfDate.toJSON().slice(0, 10);
+            const url = '/em/api/equityholders';
+            const params = { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
+            const deferredValue = this.$q.defer();
+            const promise = resource.query().$promise;
+            promise.then(function (result) {
                 deferredValue.resolve(result); // not using .data as we want the metadata
             });
             return deferredValue.promise;
         }
 
-        public getLinkedTransactions(packageId: number) {
-            var getLinkedGrantPackageCodesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedTransactions");
-            return getLinkedGrantPackageCodesResource.query().$promise;
-        }
-
-        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedGrantPackageCodes/Validate', { id: packageId, type: packageType }).set(grantCodes).$promise;
-        }
-
-        public validateLinkedPlans(packageId: number, packageType, plans) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedPlans/Validate', { id: packageId, type: packageType }).set(plans).$promise;
-        }
-
-        public validateLinkedSecurities(packageId: number, packageType, securities) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedSecurities/Validate', { id: packageId, type: packageType }).set(securities).$promise;
-        }
-
-        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate', { id: packageId, type: packageType }).set(securityIssues).$promise;
-        }
-
-        public getPptOptions() {
-            var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
-            return getOptionsResource.query().$promise;
-        }
-
-        public getPackageOptions() {
-            var resource = this.gatewaySvc.createResourceWithParams("/EM/api/documentmanagement/package/options", null, false);
+        public getLinkedTransactions(packageId: number): ng.IPromise<any> {
+            const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedTransactions";
+            const resource = this.gatewaySvc.createResource(url);
             return resource.query().$promise;
         }
 
-        public getParticipantAddress(equityHolderId: number, asOfDate, addressType) {
-            var parsedDate = asOfDate.toJSON().slice(0, 10);
-            var getParticipantAddressPromise = this.gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/address', { id: equityHolderId, asOfDate: parsedDate, addressType: addressType });
-            return getParticipantAddressPromise.query().$promise;
+        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/:id/linkedGrantPackageCodes/Validate';
+            const params = { id: packageId, type: packageType };
+            return this.gatewaySvc.createResourceWithParams(url, params).set(grantCodes).$promise;
         }
 
-        public getSecurityList() {
-            var securityListResource = this.gatewaySvc.createResource('/EM/api/securities');
-            return securityListResource.query().$promise;
-        };
-
-        public deleteDocument(id: number) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/document/' + id).delete().$promise;
+        public validateLinkedPlans(packageId: number, packageType, plans): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/:id/linkedPlans/Validate';
+            const params = { id: packageId, type: packageType };
+            return this.gatewaySvc.createResourceWithParams(url, params).set(plans).$promise;
         }
 
-        public deleteRecipient(id: number, deleteAll: boolean) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/recipient/' + id, { removeAll: deleteAll }).delete().$promise;
+        public validateLinkedSecurities(packageId: number, packageType, securities): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/:id/linkedSecurities/Validate';
+            const params = { id: packageId, type: packageType };
+            return this.gatewaySvc.createResourceWithParams(url, params).set(securities).$promise;
         }
 
-        public deleteLinks(ids: number[], deleteAll: boolean) {
-            return this.gatewaySvc.createResourceWithParams('/em/api/documentmanagement/packages/link', { removeAll: deleteAll }).set(ids).$promise;
+        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate';
+            const params = { id: packageId, type: packageType };
+            return this.gatewaySvc.createResourceWithParams(url, params).set(securityIssues).$promise;
+        }
+
+        public getPptOptions(): ng.IPromise<any> {
+            const url = '/EM/api/equityholder/options';
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
+        }
+
+        public getPackageOptions(): ng.IPromise<DataResponse<any>> {
+            const url = "/EM/api/documentmanagement/package/options";
+            const resource = this.gatewaySvc.createResourceWithParams(url, null, false);
+            return resource.query().$promise;
+        }
+
+        public getParticipantAddress(equityHolderId: number, asOfDate, addressType): ng.IPromise<any> {
+            const parsedDate = asOfDate.toJSON().slice(0, 10);
+            const url = '/EM/api/equityholder/:id/address';
+            const params = { id: equityHolderId, asOfDate: parsedDate, addressType: addressType };
+            const promise = this.gatewaySvc.createResourceWithParams(url, params);
+            return promise.query().$promise;
+        }
+
+        public getSecurityList(): ng.IPromise<any> {
+            const url = '/EM/api/securities';
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
+        }
+
+        public deleteDocument(id: number): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/document/' + id;
+            return this.gatewaySvc.createResourceWithParams(url).delete().$promise;
+        }
+
+        public deleteRecipient(id: number, deleteAll: boolean): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/recipient/' + id;
+            const params = { removeAll: deleteAll };
+            return this.gatewaySvc.createResourceWithParams(url, params).delete().$promise;
+        }
+
+        public deleteLinks(ids: number[], deleteAll: boolean): ng.IPromise<any> {
+            const url = '/em/api/documentmanagement/packages/link';
+            const params = { removeAll: deleteAll };
+            return this.gatewaySvc.createResourceWithParams(url, params).set(ids).$promise;
         }
     }
 
