@@ -1808,8 +1808,12 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Select(dynSelector);
 
+            var query = equityHolderRecipientQuery
+                .Union(equityHolderContactRecipientQuery)
+                .Union(dynamicRecipientQuery);
 
-            return filterAndSort(equityHolderRecipientQuery.Union(equityHolderContactRecipientQuery).Union(dynamicRecipientQuery)).ToList();
+            var list = filterAndSort(query).ToList();
+            return list;
         }
         #endregion
 
@@ -5295,6 +5299,7 @@ namespace EM.Entities.Repositories
 
             // General query to get shared properties
             Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> generalSelector = this.GetDocumentPackageQuerySelector();
+            Expression<Func<DOCUMENT_PACKAGE, RecipientDynamicType?>> linkedTypeSelector = GetLinkedTypeSelector();
 
             // Query to get distribution packages
             IQueryable<T> query = companyPackages
@@ -5309,7 +5314,7 @@ namespace EM.Entities.Repositories
                         LastModDateTime = p.LASTMODDATETIME,
                         LastModUserId = (int)p.LASTMODUSERID,
                         Name = p.NAME,
-                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        LinkedType = linkedTypeSelector.Invoke(p),
                         TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                         TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -5329,7 +5334,7 @@ namespace EM.Entities.Repositories
                         LastModDateTime = p.LASTMODDATETIME,
                         LastModUserId = (int)p.LASTMODUSERID,
                         Name = p.NAME,
-                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        LinkedType = linkedTypeSelector.Invoke(p),
                         TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                         TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -5348,7 +5353,7 @@ namespace EM.Entities.Repositories
                         LastModDateTime = p.LASTMODDATETIME,
                         LastModUserId = (int)p.LASTMODUSERID,
                         Name = p.NAME,
-                        LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                        LinkedType = linkedTypeSelector.Invoke(p),
                         TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                         TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                         TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -5388,6 +5393,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> GetDocumentPackageQuerySelector()
         {
+            Expression<Func<DOCUMENT_PACKAGE, RecipientDynamicType?>> linkedTypeSelector = GetLinkedTypeSelector();
+
             return (p, pt) => new DocumentPackageQuery()
             {
                 CompanyId = (int)p.COMPANYID,
@@ -5396,7 +5403,7 @@ namespace EM.Entities.Repositories
                 LastModDateTime = p.LASTMODDATETIME,
                 LastModUserId = (int)p.LASTMODUSERID,
                 Name = p.NAME,
-                LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(r => (RecipientDynamicType?)r.RecipientDynamicType).FirstOrDefault(),
+                LinkedType = linkedTypeSelector.Invoke(p),
                 TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                 TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                 TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -5405,6 +5412,16 @@ namespace EM.Entities.Repositories
                 PackageType = pt,
                 EffectiveDate = p is DocumentPackageStandAlone ? (p as DocumentPackageStandAlone).EFFECTIVEDATE : null
             };
+        }
+
+        [Trace]
+        private Expression<Func<DOCUMENT_PACKAGE, RecipientDynamicType?>> GetLinkedTypeSelector()
+        {
+            return p => p.DOCUMENT_PACKAGE_RECIPIENTS
+                     .OfType<DocumentPackageRecipientDynamic>()
+                     .Select(r => (RecipientDynamicType?)r.RecipientDynamicType)
+                     .OrderBy(x => x) // HACK lower type wins
+                     .FirstOrDefault();
         }
 
         [Trace]
