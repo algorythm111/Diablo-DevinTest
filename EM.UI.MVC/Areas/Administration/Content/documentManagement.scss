@@ -18,70 +18,6 @@ dt, dd {
     }
 }
 
-multiselect {
-    button.dropdown-toggle {
-        cursor: initial !important;
-
-        &:not(:disabled) {
-            &:hover {
-                background-color: $input-bg;
-
-                .multiselect-filter {
-                    color: $isw-secondary
-                }
-            }
-
-            &:active {
-                box-shadow: none;
-            }
-        }
-
-        &:disabled {
-            border-color: $isw-border-gray;
-            opacity: initial;
-            cursor: not-allowed;
-        }
-
-        .caret {
-            right: 1px !important;
-            color: $input-color;
-
-            &:before {
-                font-weight: normal;
-            }
-        }
-
-        .multiselect-filter {
-            color: $input-color;
-        }
-
-        transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
-    }
-
-    .btn-group.open .dropdown-toggle {
-        box-shadow: none;
-    }
-
-    .dropdown-menu {
-        padding-left: 0px !important;
-        padding-right: 0px !important;
-
-        & > li > a {
-            line-height: normal;
-            padding-top: 6px !important;
-            padding-bottom: 6px !important;
-
-            &:hover {
-                border-radius: 0px;
-            }
-        }
-
-        .filter-container {
-            padding-left: 2px;
-        }
-    }
-}
-
 .documentManagement-myHandle {
     display: inline-block;
     height: 20px;
@@ -149,6 +85,71 @@ multiselect {
     }
 }
 
+// Multiselet to look like a regular select. Consider moving to _ct-multiselect.scss
+multiselect {
+    button.dropdown-toggle {
+        cursor: initial !important;
+
+        &:not(:disabled) {
+            &:hover {
+                background-color: $input-bg;
+
+                .multiselect-filter {
+                    color: $isw-secondary
+                }
+            }
+
+            &:active {
+                box-shadow: none;
+            }
+        }
+
+        &:disabled {
+            border-color: $isw-border-gray;
+            opacity: initial;
+            cursor: not-allowed !important;
+        }
+
+        .caret {
+            right: 1px !important;
+            color: $input-color;
+
+            &:before {
+                font-weight: normal;
+            }
+        }
+
+        .multiselect-filter {
+            color: $input-color;
+        }
+
+        transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+    }
+
+    .btn-group.open .dropdown-toggle {
+        box-shadow: none;
+    }
+
+    .dropdown-menu {
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+
+        & > li > a {
+            line-height: normal;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+
+            &:hover {
+                border-radius: 0px;
+            }
+        }
+
+        .filter-container {
+            padding-left: 2px;
+        }
+    }
+}
+
 .envelopeDetail {
     actions-dropdown {
         button {
@@ -172,7 +173,7 @@ multiselect {
             border-top-left-radius: 0px;
             border-top-right-radius: 0px;
             border: none;
-            border-top: 1px solid #dee1ea;
+            border-top: 1px solid $isw-line-gray;
         }
     }
 
@@ -183,7 +184,7 @@ multiselect {
 
     list-page > div {
         background-color: white;
-        border: 1px solid #dee1ea;
+        border: 1px solid $isw-line-gray;
         margin-bottom: 3rem;
         box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
     }
@@ -236,13 +237,21 @@ multiselect {
 
         .signer-icon {
             position: relative;
-            top: 1px;
+            top: 2px;
             padding-right: 2px;
         }
     }
 
     .list-group {
         margin-bottom: 0px;
+    }
+
+    simple-list-page {
+        .ui-grid {
+            border-left: none;
+            border-right: none;
+            border-bottom: none;
+        }
     }
 }
 

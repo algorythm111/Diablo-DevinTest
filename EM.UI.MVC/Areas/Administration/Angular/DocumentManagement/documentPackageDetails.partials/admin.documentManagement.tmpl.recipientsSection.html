@@ -44,8 +44,8 @@
                     <div class="row">
                         <div class="col-sm-8">
                             <address>
+                                <i class="signer-icon" ng-if="signer.isPlaceHolderSigner" ng-class="{'ri-group-fill': !signer.isBeneficiary,'ri-contacts-fill': signer.isBeneficiary}"></i>
                                 <strong>
-                                    <i class="signer-icon" ng-if="signer.isPlaceHolderSigner" ng-class="{'ri-group-fill': !signer.isBeneficiary,'ri-contacts-fill': signer.isBeneficiary}"></i>
                                     {{signer.firstName.trim() + ' ' + signer.lastName.trim()}}
                                 </strong><br>
                                 <span ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
@@ -145,9 +145,9 @@
             </div>
         </li>
     </ul>
-    <div class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
+    <div ng-if="!ctrl.isAddSignerButtonDisabled" class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
         <span class="row text-centerblock documentManagement-addMessage">
-            <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
+            <i class="ri-user-add-fill ri-3x" aria-hidden="true"></i>
         </span>
     </div>
 </uib-accordion-group>
