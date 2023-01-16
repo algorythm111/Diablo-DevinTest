@@ -3517,59 +3517,70 @@ namespace EM.Entities.Repositories
             var result = 0;
             foreach (var beneficiary in equityHolder.Beneficiaries)
             {
-                var COMPANY_CONTACT = context.COMPANY_CONTACT
-                    .Where(x => x.COMPANYID == companyId && x.ID == beneficiary.Contact.Id)
-                    .Include(x => x.ContactInfo)
-                    .FirstOrDefault();
+                result += PersistEquityHolderBeneficiary(beneficiary, equityHolder.Id, userId, companyId);
+            }
+            return result;
+        }
 
-                if (COMPANY_CONTACT == null)
+        [Transaction]
+        public int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId)
+        {
+            // CompanyContactService implements similar functionality, but does not provide a capability to run inside
+            // a transaction. Have to recreate the same logic here... :(
+            var result = 0;
+            var COMPANY_CONTACT = context.COMPANY_CONTACT
+                .Where(x => x.COMPANYID == companyId && x.ID == beneficiary.Contact.Id)
+                .Include(x => x.ContactInfo)
+                .FirstOrDefault();
+
+            if (COMPANY_CONTACT == null)
+            {
+                // ignore inactive beneficiary when creating a new
+                if (!beneficiary.Contact.IsActive) return result;
+
+                // create new 
+                COMPANY_CONTACT = context.COMPANY_CONTACT.Add(new COMPANY_CONTACT()
                 {
-                    // ignore inactive beneficiary when creating a new
-                    if (!beneficiary.Contact.IsActive) continue;
-
-                    // create new 
-                    COMPANY_CONTACT = context.COMPANY_CONTACT.Add(new COMPANY_CONTACT()
+                    ID = context.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                    COMPANYID = companyId,
+                    LASTMODIFIEDDATE = DateTime.Now,
+                    LASTMODIFIEDUSERID = userId,
+                    ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N",
+                    RecipientAuthType = beneficiary.Contact.AuthType,
+                    ContactInfo = new BS__EMS_CONTACT_INFO()
                     {
-                        ID = context.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                        CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                        EMAILADDRESS = beneficiary.Contact.Email,
+                        FIRSTNAME = beneficiary.Contact.FirstName,
+                        LASTNAME = beneficiary.Contact.LastName,
+                        CELLPHONE = beneficiary.Contact.Phone,
+                        LASTMODUSERID = userId,
                         COMPANYID = companyId,
-                        LASTMODIFIEDDATE = DateTime.Now,
-                        LASTMODIFIEDUSERID = userId,
-                        ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N",
-                        RecipientAuthType = beneficiary.Contact.AuthType,
-                        ContactInfo = new BS__EMS_CONTACT_INFO()
-                        {
-                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
-                            EMAILADDRESS = beneficiary.Contact.Email,
-                            FIRSTNAME = beneficiary.Contact.FirstName,
-                            LASTNAME = beneficiary.Contact.LastName,
-                            CELLPHONE = beneficiary.Contact.Phone,
-                            LASTMODUSERID = userId,
-                            COMPANYID = companyId,
-                        },
-                    });
+                    },
+                });
 
-                    result += context.SaveChanges();
-                    beneficiary.Contact.Id = (int)COMPANY_CONTACT.ID;
+                result += context.SaveChanges();
+                beneficiary.Contact.Id = (int)COMPANY_CONTACT.ID;
 
-                    EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Add(new EQUITYHOLDER_COMPANY_CONTACT()
-                    {
-                        EQUITYHOLDERID = equityHolder.Id,
-                        COMPANYCONTACTID = COMPANY_CONTACT.ID,
-                        LOOKUPID = beneficiary.Lookup.Id,
-                    });
-                }
-                else
+                var EQUITYHOLDER = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityholderid && x.COMPANYID == companyId);
+                EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Add(new EQUITYHOLDER_COMPANY_CONTACT()
                 {
-                    // update existing
-                    COMPANY_CONTACT.LASTMODIFIEDDATE = DateTime.Now;
-                    COMPANY_CONTACT.LASTMODIFIEDUSERID = userId;
-                    COMPANY_CONTACT.ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N";
-                    COMPANY_CONTACT.ContactInfo.FIRSTNAME = beneficiary.Contact.FirstName;
-                    COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.Contact.LastName;
-                    COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.Contact.Phone;
-                    COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.Contact.Email;
-                    COMPANY_CONTACT.RecipientAuthType = beneficiary.Contact.AuthType;
-                }
+                    EQUITYHOLDERID = equityholderid,
+                    COMPANYCONTACTID = COMPANY_CONTACT.ID,
+                    LOOKUPID = beneficiary.Lookup.Id,
+                });
+            }
+            else
+            {
+                // update existing
+                COMPANY_CONTACT.LASTMODIFIEDDATE = DateTime.Now;
+                COMPANY_CONTACT.LASTMODIFIEDUSERID = userId;
+                COMPANY_CONTACT.ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N";
+                COMPANY_CONTACT.ContactInfo.FIRSTNAME = beneficiary.Contact.FirstName;
+                COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.Contact.LastName;
+                COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.Contact.Phone;
+                COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.Contact.Email;
+                COMPANY_CONTACT.RecipientAuthType = beneficiary.Contact.AuthType;
             }
 
             result += context.SaveChanges();
