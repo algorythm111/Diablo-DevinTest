@@ -45,6 +45,7 @@
                         <div class="col-sm-8">
                             <address>
                                 <strong>
+                                    <i class="signer-icon" ng-if="signer.isPlaceHolderSigner" ng-class="{'ri-group-fill': !signer.isBeneficiary,'ri-contacts-fill': signer.isBeneficiary}"></i>
                                     {{signer.firstName.trim() + ' ' + signer.lastName.trim()}}
                                 </strong><br>
                                 <span ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
@@ -112,22 +113,22 @@
                                 <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
                                     <dl class="dl-horizontal dd-user-select-all">
                                         <dt>Signature:</dt>
-                                        <dd style="user-select: all">{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
                                         <dt>Signature Date:</dt>
-                                        <dd style="user-select: all">{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
                                         <dt>Signer Initials:</dt>
-                                        <dd style="user-select: all">{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
                                         <dt>Signer Name:</dt>
-                                        <dd style="user-select: all">{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
                                         <dt>Accept Button:</dt>
-                                        <dd style="user-select: all">{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
 
                                         <dt>Decline Button:</dt>
-                                        <dd style="user-select: all">{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
                                     </dl>
                                 </div>
                             </div>

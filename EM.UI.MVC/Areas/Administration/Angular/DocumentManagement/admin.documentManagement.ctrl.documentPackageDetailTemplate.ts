@@ -483,11 +483,6 @@
                     $scope.$apply();
                 });
 
-                this.docMgmtSvc.getPackageOptions().then((result) => {
-                    this.vm.categoryOptions = result.data.categories;
-                    this.beneficiaries = result.data.beneficiaries;
-                });
-
                 this.$scope.$watch(() => this.selectedBeneficiaries, (newValue: Array<any>, oldValue: Array<any>, scope: ng.IScope) => {
                     if (!this.vm.package?.recipients?.length) return;
 
@@ -532,6 +527,11 @@
                     this.updateRecipientsIndex();
                 });
 
+                this.docMgmtSvc.getPackageOptions().then((result) => {
+                    this.vm.categoryOptions = result.data.categories;
+                    this.beneficiaries = result.data.beneficiaries;
+                });
+
                 if (existingPackage === null) {
                     if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
@@ -539,14 +539,16 @@
                     this.vm.loading = false;
                 }
                 else {
-                    let packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
+                    const packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
                         .then(p => this.vm.package = p.data);
 
-                    let packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                    const packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
                         .then(r => this.existingPackage = r.data);
 
+                    this.vm.loading = true;
                     $q.all([packagePromise, packageSummaryPromise])
                         .finally(() => {
+                            this.vm.loading = false;
                             this.initiateExistingPackage();
                             this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution;
                             if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
@@ -795,7 +797,16 @@
                     }
                 }
 
+                this.isLoadingLinks = true;
+                promise.finally(() => this.isLoadingLinks = false);
+
+                if (this.vm.package.effectiveDate) {
+                    this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
+                }
+
+                // init beneficiaries
                 let hasBeneficiaries = false;
+                let beneficiariesPromise;
                 this.vm.package.recipients
                     .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
                     .forEach(x => {
@@ -806,7 +817,7 @@
 
                 if (hasBeneficiaries) {
                     this.isLoadingRecipients = true;
-                    this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
+                    beneficiariesPromise = this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
                         this.selectedBeneficiaries = x.data.map(r => r.lookupValue);
                         x.data.forEach(r => {
                             this.vm.package.recipients.forEach(p => {
@@ -819,14 +830,7 @@
                     }).finally(() => this.isLoadingRecipients = false);
                 }
 
-                this.isLoadingLinks = true;
-                promise.finally(() => this.isLoadingLinks = false);
-
-                if (this.vm.package.effectiveDate) {
-                    this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
-                }
-
-                this.vm.loading = false;
+                return this.$q.all([promise, beneficiariesPromise]);
             }
 
             private deleteDocument(file: IDocument) {
@@ -1785,18 +1789,19 @@
                                 this.uiAlertsService.success("Package updated successfully.");
                             }
 
-                            this.vm.loading = true;
-
-                            let packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
+                            const packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
                                 .then(p => this.vm.package = p.data);
 
-                            let summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
+                            const summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
                                 .then(d => this.existingPackage = d.data);
 
+                            this.vm.loading = true;
+                            this.isLoadingRecipients = true;
                             this.$q.all([packagePromise, summaryPromise])
                                 .finally(() => {
                                     this.vm.loading = false;
-                                    this.initiateExistingPackage();
+                                    this.initiateExistingPackage()
+                                        .finally(() => this.isLoadingRecipients = false);
                                 });
                         } else {
                             this.uiAlertsService.clearAlerts();
