@@ -62,7 +62,7 @@
                 },
                 [AttachmentType.Securities]: {
                     description: "Securities",
-                    enum: admin.documentManagement.recipients.AttachmentType.Securities
+                    enum: AttachmentType.Securities
                 },
                 [AttachmentType.SecurityIssues]: {
                     description: "Security Transactions",
