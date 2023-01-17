@@ -131,7 +131,7 @@ namespace EM.Imports.PPTContacts.DataAccess
 
         public int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId)
         {
-            return (int)_context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId).EQUITYHOLDER_COMPANY_CONTACTS.FirstOrDefault(x=>x.LOOKUPID == lookUpId).COMPANYCONTACTID;
+            return (int)(_context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId).EQUITYHOLDER_COMPANY_CONTACTS.FirstOrDefault(x=>x.LOOKUPID == lookUpId)?.COMPANYCONTACTID??-1);
         }
     }
 }
