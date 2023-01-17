@@ -1803,7 +1803,10 @@ namespace EM.Entities.Repositories
                     RecipientType = RecipientType.Dynamic,
                     SignOrder = (int)r.SIGNORDER,
                     PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
-                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType
+                    LinkedType = (RecipientDynamicType?)r.RecipientDynamicType,
+                    BeneficiaryLookupId = (int)r.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkBeneficiary>()
+                        .Select(x => x.LOOKUPID).FirstOrDefault()
                 })
                 .AsExpandable()
                 .Select(dynSelector);
@@ -1815,6 +1818,43 @@ namespace EM.Entities.Repositories
             var list = filterAndSort(query).ToList();
             return list;
         }
+
+        public IList<EnvelopeRecipient> GetBeneficiaryEnvelopeRecipient(
+            int companyId,
+            int equityHolderId,
+            int? PackageRecipientId,
+            int RecipientIndex,
+            RecipientRole RecipientRole,
+            int SignOrder,
+            RecipientType RecipientType,
+            RecipientAuth AuthType,
+            RecipientLinkType LinkType,
+            int BeneficiaryLookupId)
+        {
+            var query = context.EMS_EQUITYHOLDERS
+                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId)
+                .SelectMany(x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(y => y.LOOKUPID == BeneficiaryLookupId))
+                .Select(x => new EnvelopeRecipient()
+                {
+                    FirstName = x.COMPANY_CONTACT.ContactInfo.FIRMNAME,
+                    LastName = x.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                    Email = x.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                    SmsPhone = x.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+
+                    // PackageRecipientId = PackageRecipientId,
+                    EntityId = (int)x.COMPANY_CONTACT.ID,
+                    RecipientAuth = AuthType,
+                    RecipientIndex = RecipientIndex,
+                    RecipientLinkType = LinkType,
+                    RecipientRole = RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = RecipientType,
+                    SignOrder = SignOrder,
+                });
+
+            return query.ToList();
+        }
+
         #endregion
 
         #region envelopes
@@ -2485,6 +2525,7 @@ namespace EM.Entities.Repositories
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                 EquityHolderCode = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                EquityHolderId = (int)(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EQUITYHOLDERID,
                 FirstName = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).FIRSTNAME,
                 GrantDate = (so != null ? so.GRANTDATE : rs.AWARDDATE),
                 GrantNumber = (so != null ? so.GRANTNUMBER : rs.AWARDNUMBER),
@@ -2597,6 +2638,7 @@ namespace EM.Entities.Repositories
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                 EquityHolderCode = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                EquityHolderId = (int)(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).EQUITYHOLDERID,
                 FirstName = (so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER).FIRSTNAME,
                 GrantDate = (so != null ? so.GRANTDATE : rs.AWARDDATE),
                 GrantNumber = (so != null ? so.GRANTNUMBER : rs.AWARDNUMBER),
@@ -2663,6 +2705,7 @@ namespace EM.Entities.Repositories
                     EnvelopeCode = erl != null ? envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE) : null,
                     EnvelopeId = erl != null ? (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : null,
                     EquityHolderCode = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.EQUITYHOLDERCODE : null,
+                    EquityHolderId = entity.CompanyContact.EquityHolder != null ? (int)entity.CompanyContact.EquityHolder.EQUITYHOLDERID : default,
                     FirstName = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.FIRSTNAME : entity.CompanyContact.ContactInfo.FIRSTNAME,
                     LastName = entity.CompanyContact.EquityHolder != null ? entity.CompanyContact.EquityHolder.LASTNAME : entity.CompanyContact.ContactInfo.LASTNAME,
                     LinkType = RecipientLinkType.CompanyContact,
@@ -2796,6 +2839,7 @@ namespace EM.Entities.Repositories
                 EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                 EquityHolderCode = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                EquityHolderId = (int)(exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER).EQUITYHOLDERID,
                 FirstName = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER).FIRSTNAME,
                 GrantDate = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.GRANTDATE : rstax != null ? rstax.EMS_RS_AWARD.AWARDDATE : piu.EMS_RS_AWARD.AWARDDATE),
                 GrantNumber = (exercise != null ? exercise.BS__EMS_OPTION_GRANT.GRANTNUMBER : rstax != null ? rstax.EMS_RS_AWARD.AWARDNUMBER : piu.EMS_RS_AWARD.AWARDNUMBER),
@@ -3062,6 +3106,7 @@ namespace EM.Entities.Repositories
                 EnvelopeCode = envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                 EnvelopeId = (int)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                 EquityHolderCode = (exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                EquityHolderId = (int)exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                 FirstName = (exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER).FIRSTNAME,
                 GrantDate = (exercise.BS__EMS_OPTION_GRANT.GRANTDATE),
                 GrantNumber = (exercise.BS__EMS_OPTION_GRANT.GRANTNUMBER),
@@ -3129,6 +3174,7 @@ namespace EM.Entities.Repositories
                     EnvelopeCode = erl == null ? null : envelopeCode.Invoke(erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
                     EnvelopeId = erl == null ? null : (int?)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                     EquityHolderCode = (entity.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                    EquityHolderId = (int)entity.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                     FirstName = (entity.EMS_EQUITYHOLDER).FIRSTNAME,
                     GrantPackageCode = this.context.BS__LOOKUP_VALUES
                        .Where(x1 => x1.COMPANYID == companyId)

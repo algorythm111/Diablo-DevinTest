@@ -2266,15 +2266,13 @@ namespace EM.BusinessLogic.Services
                 al => al.Status == EnvelopeStatus.Pending,
                 al =>
                 {
-                    var rec = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                    var q = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, x.BeneficiaryLookupId },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
-                    .First();
-
-                    return new EnvelopeRecipient()
+                    .Select(rec => new EnvelopeRecipient()
                     {
                         Email = al.Email,
                         EntityId = al.EntityId,
@@ -2292,7 +2290,9 @@ namespace EM.BusinessLogic.Services
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
                         SmsPhone = al.SmsPhone
-                    };
+                    });
+
+                    return q.First();
                 });
         }
 
@@ -2318,10 +2318,10 @@ namespace EM.BusinessLogic.Services
                 eqhLink =>
                 {
                     var rec = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, x.BeneficiaryLookupId },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
@@ -3864,6 +3864,13 @@ namespace EM.BusinessLogic.Services
                     if (includeLinkedRecipient)
                     {
                         recipients.Add(linkRecipient);
+                    }
+
+                    // patch recipient index
+                    recipients = recipients.OrderBy(x => x.RecipientIndex).ToList();
+                    for (int i = 0; i < recipients.Count; i++)
+                    {
+                        recipients[i].RecipientIndex = i + 1;
                     }
 
                     if (recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy))

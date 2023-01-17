@@ -11,6 +11,7 @@ namespace EM.DTO.Documents
         public virtual int EntityId { get; set; }
         public virtual string EnvelopeCode { get; set; }
         public virtual string EquityHolderCode { get; set; }
+        public virtual int? EquityHolderId { get; set; }
         public virtual string DisplayName { get; set; }
         public virtual string FirstName { get; set; }
         public virtual string MiddleName { get; set; }

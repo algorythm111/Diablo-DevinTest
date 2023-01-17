@@ -734,7 +734,8 @@
                         && r.dynamicType !== recipients.RecipientDynamicType.LinkedDistributionGroups
                         && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
                 this.existingPlaceholderSigner = this.vm.package.recipients.find(
-                    r => r.type === recipients.SignerSource.Dynamic);
+                    r => r.type === recipients.SignerSource.Dynamic
+                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
                 let promise = this.$q.resolve(null);
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
