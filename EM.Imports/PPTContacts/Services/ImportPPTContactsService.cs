@@ -66,8 +66,7 @@ namespace EM.Imports.PPTContacts.Services
 
         public void Import(decimal runLogId, string clientCompanyId)
         {
-            var a = _importPPTContactsDal.GetStagingInfo(runLogId);
-            var stagingInfo = a.FirstOrDefault();
+            var stagingInfo = _importPPTContactsDal.GetStagingInfo(runLogId).FirstOrDefault();
             int counter = 1;
             while (stagingInfo != null && stagingInfo.FirstUnprocessedFileRecordNumber.HasValue)
             {
