@@ -10,8 +10,8 @@
         this.state.clear(); // nuke the stored state of the profile when we get here, as we're changing stuff
 
         this.uiPrefs = {};
-        
 
+        
         this.roleList = [];
         this.companyList = [];
         this.proxyCompanyList = [];
@@ -40,8 +40,8 @@
             const roleId = this.selectedRole.id;
             this.state.roleId = roleId;
             this.errMessage = '';
-            this.selectedCompany = {};
-            this.selectedProxyCompany = {};
+            this.selectedCompany = null;
+            this.selectedProxyCompany = null;
             const promise = this.gateway.setRole(roleId);
             promise.then(() => {
                 if (this.selectedRole.companyRequired) {
@@ -70,7 +70,7 @@
                 return defer.promise;
             }
             this.errMessage = '';
-            this.selectedProxyCompany = {};
+            this.selectedProxyCompany = null;
             this.isValid = false;
             this.proxyCompanySpinner.active = true;
             const companyId = this.selectedCompany.id;
@@ -264,7 +264,7 @@
             this.state.companyId = 0;
             const promise = this.getCompanyList();
             promise.then(result => {
-                this.companyList = gatewaySvc.propToArray(result.data);
+                this.companyList = gatewaySvc.propToArray(result.data);              
                 this.companySpinner.active = false;
                 // Removing this because selecting a default company causes a duplicate request 
                 // In the case we come from legacy from the report builder role one of those requests were failing.
