@@ -5877,9 +5877,9 @@ namespace EM.Entities.Repositories
             }
 
             // STRIP HTML
-            str = str.Replace("&nbsp;", string.Empty)
-                     .Replace("&emsp;", string.Empty)
-                     .Replace("&bull;", string.Empty);
+            str = str.Replace("&nbsp;", " ")
+                     .Replace("&emsp;", " ")
+                     .Replace("&bull;", " ");
 
             str = Regex.Replace(str, "<(.|\n)*?>", "");
 
