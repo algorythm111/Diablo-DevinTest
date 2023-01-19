@@ -16,6 +16,8 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
 using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {
@@ -46,7 +48,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("contacts")]
+        [Route("contacts0")]
         [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
@@ -55,6 +57,22 @@ namespace EM.Services.Controllers
             SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
             (List<CompanyContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
 
+            return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
+        }
+
+        /// <summary>
+        /// Get list of company contacts
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("contacts")]
+        [ResponseType(typeof(MetaData<List<CompanyContactListDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
+        {
+            var filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            var sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
+            var (pageData, filterCount) = await _companyContactService.GetContactsAsync(SessionVars.CompanyID, pageSize, page, filterDict, sortDto, cancellationToken);
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 

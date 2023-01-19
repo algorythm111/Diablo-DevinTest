@@ -456,6 +456,7 @@
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\FeatureDal.cs" />
+    <Compile Include="DataAccess\Interfaces\ILookupDal.cs" />
     <Compile Include="DataAccess\Interfaces\IContactInfoDal.cs" />
     <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
@@ -467,6 +468,7 @@
     <Compile Include="DataAccess\Interfaces\IGrantDal.cs" />
     <Compile Include="DataAccess\Interfaces\ITransactionDal.cs" />
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
+    <Compile Include="DataAccess\LookupDal.cs" />
     <Compile Include="DataAccess\MigrationScheduleDal.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />

@@ -4,6 +4,8 @@ using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
 {
@@ -16,6 +18,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact contactInfoCompanyContact);
         CompanyContactDTO GetContact(int companyId, int id);
         (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
+        Task<(IList<CompanyContactListDTO> pageData, int filterCount)> GetContactsAsync(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact equityHolderCompanyContact);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact contactInfoCompanyContact);
         ISaveResult DeleteContact(int companyId, int companyContactId);

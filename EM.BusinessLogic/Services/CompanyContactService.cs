@@ -14,6 +14,8 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Services.Services
 {
@@ -126,6 +128,14 @@ namespace EM.Services.Services
             (int totalData, List<ICompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (pageData.Select(c => c.ToDto(this, companyTitles)).ToList(), totalData);
+        }
+
+        [Transaction]
+        public async Task<(IList<CompanyContactListDTO> pageData, int filterCount)> GetContactsAsync(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
+        {
+            (int totalData, List<CompanyContactList> pageData) = await _companyContactRepository.GetContactsAsync(companyID, pageSize, page, filters, sort, cancellationToken);
+            var dto = AutoMapper.Mapper.Map<IList<CompanyContactListDTO>>(pageData);
+            return (dto, totalData);
         }
 
         [Transaction]

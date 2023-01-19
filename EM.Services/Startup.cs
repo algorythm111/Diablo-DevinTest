@@ -558,6 +558,7 @@ namespace EM.Services
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+            collection.AddScoped<ILookupDal, LookupDal>();
 
             #region Imports
             collection.AddScoped<IHangfireJobs, HangfireJobManager>();

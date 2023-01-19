@@ -1,7 +1,9 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
+using EM.DTO.Companies;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
@@ -9,6 +11,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
+using EM.Entities.Extensions;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
@@ -18,8 +21,11 @@ using LinqKit;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -27,14 +33,20 @@ namespace EM.Entities.Repositories
     {
         private readonly IOracleContext _oracleContext;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
+        private readonly IContactInfoDal _contactInfoDal;
+        private readonly ILookupDal _lookupDal;
         private static readonly LazyEnumLookup<RecipientAuth> _documentAuthLookup = new LazyEnumLookup<RecipientAuth>();
 
         public CompanyContactRepository(
             IOracleContext oracleContext,
+            IContactInfoDal contactInfoDal,
+            ILookupDal lookupDal,
             IEquityHolderQueryFactory equityHolderQueryFactory)
         {
             _oracleContext = oracleContext;
             _equityHolderQueryFactory = equityHolderQueryFactory;
+            _contactInfoDal = contactInfoDal;
+            _lookupDal = lookupDal;
         }
 
         [Transaction]
@@ -217,7 +229,9 @@ namespace EM.Entities.Repositories
                     query = sort.SortDescending ? query.OrderByDescending(c => c.JobTitle.VALUE) : query.OrderBy(c => c.JobTitle.VALUE);
                     break;
                 case "distributionGroups":
-                    query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE)) : query.OrderBy(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE));
+                    query = sort.SortDescending
+                        ? query.OrderByDescending(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE))
+                        : query.OrderBy(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE));
                     break;
                 case "email":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Email) : query.OrderBy(c => c.Email);
@@ -250,15 +264,132 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public async Task<(int totalCount, List<CompanyContactList> pageData)> GetContactsAsync
+            (int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
+        {
+            var dprContactIds = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientCompanyContact>()
+                .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId)
+                .Select(p => p.COMPANYCONTACTID)
+                .Distinct();
+
+            var dprlContactIds = _oracleContext.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkCompanyContact>()
+                .Select(l => l.COMPANYCONTACTID)
+                .Distinct();
+
+            var derContactIds = _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
+                .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact)
+                .Select(e => e.ENTITYLINKID)
+                .Distinct();
+
+            var linkedContactIds = dprContactIds.Union(dprlContactIds).Union(derContactIds).ToList();
+            var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
+            var contactInfoDisplayNameSelector = _contactInfoDal.DisplayNameSelector();
+            var equityHolderDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
+            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
+
+            var baseQuery = _oracleContext.COMPANY_CONTACT
+                .Where(x => x.COMPANYID == companyId)
+                .Where(x => x.EQUITYHOLDERID != null || x.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
+                .AsExpandable()
+                .Select(x => new CompanyContactList()
+                {
+                    Id = (int)x.ID,
+                    CompanyId = (int)x.COMPANYID,
+                    ContactInfoId = (int?)x.CONTACTINFOID,
+                    EquityHolderId = (int?)x.EQUITYHOLDERID,
+                    EquityHolderCode = x.EquityHolder.EQUITYHOLDERCODE,
+                    AuthType = x.RecipientAuthType,
+                    CompanyName = x.EQUITYHOLDERID == null
+                        ? x.COMPANYNAME
+                        : x.EquityHolder.BS__EMS_COMPANY.COMPANYNAME,
+                    IsActive = x.ISACTIVE == "Y",
+                    IsLinkedToPackageEnvelope = linkedContactIds.Contains(x.ID),
+                    FirstName = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.FIRSTNAME
+                        : x.EquityHolder.FIRSTNAME,
+                    LastName = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.LASTNAME
+                        : x.EquityHolder.LASTNAME,
+                    DisplayName = x.EQUITYHOLDERID == null
+                        ? contactInfoDisplayNameSelector.Invoke(x.ContactInfo)
+                        : equityHolderDisplayNameSelector.Invoke(x.EquityHolder),
+                    Email = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.EMAILADDRESS
+                        : x.EquityHolder.EMAILADDRESS,
+                    Phone = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.CELLPHONE
+                        : locationSelector.Invoke(x.EquityHolder, "R", DateTime.Now).CELLPHONE,
+                    DistributionGroups = x.DistributionGroups
+                        .Select(y => lookupValueSelector.Invoke(y.DistGroupLookupValue))
+                        .OrderBy(y => y.Value)
+                        .ToList(),
+                    JobTitle = x.EQUITYHOLDERID == null
+                        ? lookupValueSelector.Invoke(x.JobTitleLookupValue)
+                        : x.EquityHolder.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                             .Where(y => y.ASOFDATE <= DateTime.Now && y.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
+                             .OrderByDescending(y => y.ASOFDATE)
+                             .Select(y => lookupValueSelector.Invoke(y.BS__LOOKUP_VALUE))
+                             .FirstOrDefault(),
+                });
+
+            var filterQuery = baseQuery
+                .Where(x => x.CompanyId, x => x.CompanyId, filters)
+                .Where(x => x.Id, x => x.Id, filters)
+                .Where(x => x.DisplayName, x => x.DisplayName, filters)
+                .Where(x => x.FirstName, x => x.FirstName, filters)
+                .Where(x => x.LastName, x => x.LastName, filters)
+                .Where(x => x.EquityHolderCode, x => x.EquityHolderCode, filters)
+                .Where(x => x.Phone, x => x.Phone, filters)
+                .Where(x => x.Email, x => x.Email, filters)
+                .Where(x => x.CompanyName, x => x.CompanyName, filters)
+                .WhereEnum(x => x.AuthType, x => x.AuthType, (RecipientAuth x) => x, filters, (x1, x2) => x1 == x2);
+
+            if (filters != null && filters.ContainsKey("distributionGroups") && filters["distributionGroups"].Any())
+            {
+                var filterValues = filters["distributionGroups"];
+                filterQuery = filterQuery
+                    .Where(x => x.DistributionGroups.Select(d => d.Value).Intersect(filterValues).Any());
+            }
+
+            if (filters != null && filters.ContainsKey("isActive") && filters["isActive"].Any())
+            {
+                var filterValues = filters["isActive"].Select(x => x == "Yes");
+                filterQuery = filterQuery.Where(x => filterValues.Any(d => x.IsActive == d));
+            }
+
+            if (filters != null && filters.ContainsKey("jobTitle") && filters["jobTitle"].Any())
+            {
+                var filterValues = filters["jobTitle"];
+                filterQuery = filterQuery.Where(x => filterValues.Any(d => x.JobTitle.Value == d));
+            }
+
+            var query = filterQuery
+                .OrderByDescending(x => 0)
+                .Sort(x => x.DisplayName, sort)
+                .Sort(x => x.FirstName, sort)
+                .Sort(x => x.LastName, sort)
+                .Sort(x => x.EquityHolderCode, sort)
+                .Sort(x => x.Phone, sort)
+                .Sort(x => x.Email, sort)
+                .Sort(x => x.CompanyName, sort)
+                .Sort(x => x.IsActive, sort)
+                .Sort(x => x.AuthType, sort)
+                .Sort(x => x.JobTitle, x => x.JobTitle.Value, sort)
+                .Sort(x => x.DistributionGroups, x => x.DistributionGroups.Min(d => d.Value), sort)
+                .AsExpandable();
+
+            var totalCount = await filterQuery.CountAsync(cancellationToken);
+            var pageData = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+            return (totalCount, pageData);
+        }
+
+        [Transaction]
         public bool ContactExists(int companyId, int equityHolderId)
         {
-            var filters = new Dictionary<string, List<string>>()
-            {
-                {"equityHolderId", new List<string>(){ equityHolderId.ToString() } }
-            };
-            var (totalCount, _) = GetContacts(companyId, 1, 1, filters, new SortDTO());
-
-            return totalCount > 0;
+            return _oracleContext.COMPANY_CONTACT
+                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
         }
 
         [Transaction]
@@ -339,22 +470,30 @@ namespace EM.Entities.Repositories
             var linkedContactIds = dprContactIds.Union(dprlContactIds).Union(derContactIds).ToList();
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
-            var query = _oracleContext.COMPANY_CONTACT.AsExpandable()
+            var query = _oracleContext.COMPANY_CONTACT
                 .Where(x => x.COMPANYID == companyId)
                 .Where(x => x.EQUITYHOLDERID != null || x.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
+                .AsExpandable()
                 .Select(x => new CompanyContactQueryEntity()
                 {
                     Contact = x,
                     EquityHolder = x.EquityHolder,
                     ContactInfo = x.ContactInfo,
-                    CompanyName = x.COMPANYNAME,
                     IsActive = x.ISACTIVE,
                     IsLinkedToPackageEnvelope = linkedContactIds.Contains(x.ID),
                     RecipientAuth = x.RecipientAuthType,
-
-                    FirstName = x.EQUITYHOLDERID == null ? x.ContactInfo.FIRSTNAME : x.EquityHolder.FIRSTNAME,
-                    LastName = x.EQUITYHOLDERID == null ? x.ContactInfo.LASTNAME : x.EquityHolder.LASTNAME,
-                    Email = x.EQUITYHOLDERID == null ? x.ContactInfo.EMAILADDRESS : x.EquityHolder.EMAILADDRESS,
+                    CompanyName = x.EQUITYHOLDERID == null
+                        ? x.COMPANYNAME
+                        : x.EquityHolder.BS__EMS_COMPANY.COMPANYNAME,
+                    FirstName = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.FIRSTNAME
+                        : x.EquityHolder.FIRSTNAME,
+                    LastName = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.LASTNAME
+                        : x.EquityHolder.LASTNAME,
+                    Email = x.EQUITYHOLDERID == null
+                        ? x.ContactInfo.EMAILADDRESS
+                        : x.EquityHolder.EMAILADDRESS,
                     CellPhone = x.EQUITYHOLDERID == null
                         ? x.ContactInfo.CELLPHONE
                         : locationSelector.Invoke(x.EquityHolder, "R", DateTime.Now).CELLPHONE,

@@ -10,7 +10,7 @@
                 .$promise;
         }
 
-        public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort) {
+        public getContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
             return this.gatewaySvc
                 .createResourceWithParams("/em/api/companycontacts/contacts", {
                     pageSize: pageSize,

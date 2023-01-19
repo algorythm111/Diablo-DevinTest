@@ -228,6 +228,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
                 config.AddProfile(new ToCompanyContactDTOProfile());
+                config.AddProfile(new ToCompanyContactListDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
