@@ -522,6 +522,7 @@ namespace EM.Entities
         DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
+        DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
 
@@ -570,6 +571,7 @@ namespace EM.Entities
         DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
         DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
         DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
+        DbSet<IMP_PPT_CONTACTS_STAGING> IMP_PPT_CONTACTS_STAGINGS { get; set; }
         #endregion
 
         // brought over from IdentityDbContext

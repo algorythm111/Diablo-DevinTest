@@ -83,7 +83,6 @@
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
             private isDirty = false;
-            private savedPackageJson: string;
             private viewingIds: number[] = [];
             private downloadingIds: number[] = [];
 
@@ -115,7 +114,7 @@
             constructor(
                 private $scope: IScope,
                 private $state: ng.ui.IStateService,
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private $confirm: IConfirmFactory,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
@@ -129,10 +128,10 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 uiGridConstants: uiGrid.IUiGridConstants,
                 private $stateParams: { packageType: documentPackages.PackageType },
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService
             ) {
@@ -587,19 +586,32 @@
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.saveConfirmation.html",
                 } as angular.ui.bootstrap.IModalSettings;
 
-                var removeListener = this.$scope.$on("$stateChangeStart", (event, next: ng.ui.IState) => {
+                const removeStateChangeListener = () => {
+                    if (angular.isFunction(removeListener)) {
+                        removeListener();
+                        removeListener = null;
+                    }
+                }
+
+                this.$scope.$on("$destroy", (event: ng.IAngularEvent) => {
+                    removeStateChangeListener();
+                });
+
+                var removeListener = this.$scope.$on("$stateChangeStart", (event: ng.IAngularEvent, next: ng.ui.IState) => {
                     if (this.hasUnsavedChanges && !this.vm.loading) {
                         event.preventDefault();
                         this.$confirm(confirmData, confirmSettings)
                             .then(() => {
                                 this.vm.loading = true;
                                 this.saveChanges().then(() => {
-                                    removeListener();
-                                    this.$state.go(next);
+                                    if (removeListener) {
+                                        removeStateChangeListener();
+                                        this.$state.go(next);
+                                    }
                                 }).finally(() => this.vm.loading = false);
                             }, (reason: string) => {
-                                if (reason === "cancel") {
-                                    removeListener();
+                                if (reason === "cancel" && removeListener) {
+                                    removeStateChangeListener();
                                     this.$state.go(next);
                                 }
                             });
@@ -730,9 +742,7 @@
                 }
 
                 this.isLoadingLinks = true;
-                promise.then(() => {
-                    this.isDirty = false;
-                }).finally(() => this.isLoadingLinks = false);
+                promise.finally(() => this.isLoadingLinks = false);
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
@@ -745,7 +755,7 @@
                 this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
-                        this.uiAlertsService.info("Deleting select document..");
+                        this.uiAlertsService.info("Deleting selected document...");
                         this.docMgmtSvc.deleteDocument(file.id)
                             .then(result => {
                                 this.uiAlertsService.success("Document deleted successfully");
@@ -1670,6 +1680,8 @@
                     }
                     updatePromise.then((result: ISaveResult) => {
                         if (result.successful) {
+                            this.isDirty = false;
+                            activeForm.$setPristine();
                             this.uiAlertsService.clearAlerts();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
                                 for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
@@ -1703,7 +1715,6 @@
                         this.uiAlertsService.createErrorAlert(err);
                     });
                     updatePromise.finally(() => {
-                        activeForm.$setPristine();
                         this.vm.loading = false;
                     });
                     return updatePromise;
@@ -1713,6 +1724,8 @@
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
+                            this.isDirty = false;
+                            activeForm.$setPristine();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
                                 for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
                             } else {
@@ -1733,7 +1746,6 @@
                         this.uiAlertsService.createErrorAlert(err);
                     });
                     savePromise.finally(() => {
-                        activeForm.$setPristine();
                         this.vm.loading = false;
                     });
                     return savePromise;

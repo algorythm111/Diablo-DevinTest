@@ -23,6 +23,12 @@ namespace EM.Entities.Results
             CreatedIds = new List<int>();
         }
 
+        public SaveResult(int recordsChanged, params int[] createdIds)
+        {
+            RecordsChanged = recordsChanged;
+            createdIds.AddRange(createdIds);
+        }
+
         public void Add(ISaveResult saveResult, bool includeCreatedIds = true)
         {
             Errors.AddRange(saveResult.Errors);

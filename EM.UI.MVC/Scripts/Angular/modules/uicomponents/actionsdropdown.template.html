@@ -8,8 +8,8 @@
             {{vm.actionList[0].displayName}}
         </button>
         <div class="dropdown" ng-show="vm.actionList.length != 1">
-            <button type="button" ng-disabled="vm.isActionsButtonDisabled" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" >
-                {{vm.actionMenuName || 'Actions'}}               
+            <button type="button" ng-disabled="vm.isActionsButtonDisabled" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
+                {{vm.actionMenuName || 'Actions'}}
                 <span class="caret"></span>
             </button>
             <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">

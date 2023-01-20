@@ -38,9 +38,9 @@
 
             constructor(
                 private $uibModalInstance: any,
-                private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
-                private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
-                private contactService: settings.company.contacts.ICompanyContactService,
+                private contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
+                private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
+                private contactService: settings.company.contacts.CompanyContactService,
                 private $q: ng.IQService,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,

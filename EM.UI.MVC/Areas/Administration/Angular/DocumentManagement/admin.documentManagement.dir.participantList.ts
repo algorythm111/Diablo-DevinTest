@@ -37,12 +37,14 @@
 
         class ParticipantSelectorListDirective implements ng.IController {
 
-            constructor(private $scope: IParticipantSelectorListDirectiveScope,
+            constructor(
+                private $scope: IParticipantSelectorListDirectiveScope,
                 $state: any,
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private uiGridConstants: any,
                 private $q: ng.IQService,
-                private gatewaySvc: any) {
+                private gatewaySvc: any
+            ) {
 
                 this.$scope.participantColumnDefs = [
                     { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },

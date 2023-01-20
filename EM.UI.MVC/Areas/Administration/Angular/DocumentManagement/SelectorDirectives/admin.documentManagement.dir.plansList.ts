@@ -42,7 +42,8 @@
                 private $q: ng.IQService,
                 private $sessionStorage: any,
                 private $localStorage: any,
-                private directiveService: IDirectiveService) {
+                private directiveService: DirectiveService
+            ) {
 
                 this.actions = {
                     addSelectedPlans: this.addSelectedGrants.bind(this)
@@ -83,13 +84,11 @@
                     ],
                     dataPromise: directiveService.getPlanList(),
                 };
-
-
             }
 
             private addSelectedGrants() {
                 this.$scope.onAddSelected();
-            };
+            }
         }
     })();
 }

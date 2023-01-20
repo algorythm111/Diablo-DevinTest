@@ -533,6 +533,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_EVENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
+    <Compile Include="Documents\DOCUMENT_ENVELOPE_RELEASE_QUEUE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />
@@ -548,6 +549,7 @@
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
@@ -696,6 +698,7 @@
     <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\Configurations\IMP_PPT_CONTACTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Enums\RecordStatus.cs" />
     <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
@@ -963,6 +966,7 @@
     <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
     <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
     <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
+    <Compile Include="Importer\IMP_PPT_CONTACTS_STAGING.cs" />
     <Compile Include="Importer\IMP_UPLOAD_DOCUMENTS_STAGING.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />

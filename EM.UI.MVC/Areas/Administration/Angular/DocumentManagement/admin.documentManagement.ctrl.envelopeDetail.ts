@@ -49,7 +49,7 @@
 
             constructor(
                 params: IEnvelopeStateParams,
-                documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 uiGridConstants: uiGrid.IUiGridConstants,
                 $q: ng.IQService,
                 private downloadFileSvc: util.interfaces.IDownloadService,

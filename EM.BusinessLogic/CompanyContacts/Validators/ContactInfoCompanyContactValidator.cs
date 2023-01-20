@@ -10,7 +10,8 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
-                .MaximumLength(120);
+                .EmailAddress()
+                .MaximumLength(120); // DB and RFC: 254, eSign: 120
 
             RuleFor(x => x.FirstName)
                 .NotEmpty()
@@ -24,6 +25,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
                 .MaximumLength(255);
 
             RuleFor(x => x.Phone)
+                .MaximumLength(15) // BS__EMS_CONTACT_INFO.CELLPHONE VARCHAR2(15)
                 .NotEmpty()
                 .When(x => x.AuthType == RecipientAuth.SmsTwoFactor)
                 .WithMessage("A valid phone number is required when SMS Two-Factor is selected.");

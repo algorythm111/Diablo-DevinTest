@@ -16,6 +16,7 @@ using LinqKit;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
@@ -356,6 +357,53 @@ namespace EM.Entities.DataAccess
             return _context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => x.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId);
         }
 
+        public Expression<Func<EMS_EQUITYHOLDER, QueueStatus?>> GetQueueStatusEquityHolder(int packageId)
+        {
+            return (e) => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                q => q.LINKTYPE == RecipientLinkType.EquityHolder
+                  && q.PACKAGEID == packageId
+                  && q.ENTITYID == e.EQUITYHOLDERID).STATUS;
+        }
+
+        public Expression<Func<BS__EMS_OPTION_GRANT, EMS_RS_AWARD, QueueStatus?>> GetQueueStatusGrant(int packageId)
+        {
+            return (so, rs) => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                    q => q.PACKAGEID == packageId && (so != null
+                            ? q.LINKTYPE == RecipientLinkType.StockOption && q.ENTITYID == so.GRANTID
+                            : q.LINKTYPE == RecipientLinkType.RsAward && q.ENTITYID == rs.RSAWARDID)).STATUS;
+        }
+
+        public Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, QueueStatus?>> GetQueueStatusTransaction(int packageId)
+        {
+            return (exercise, rstax, piu) => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                     q => q.PACKAGEID == packageId
+                         && (exercise != null ? q.LINKTYPE == RecipientLinkType.Exercise && q.ENTITYID == exercise.EXERCISEID
+                              : rstax != null ? q.LINKTYPE == RecipientLinkType.RsEvent && q.ENTITYID == rstax.RSTAXABLEEVENTID
+                                              : q.LINKTYPE == RecipientLinkType.PIURepurchase && q.ENTITYID == piu.ID)).STATUS;
+        }
+
+        public Expression<Func<COMPANY_CONTACT, QueueStatus?>> GetQueueStatusContact(int packageId)
+        {
+            return (cc) => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                        q => q.PACKAGEID == packageId
+                            && q.LINKTYPE == RecipientLinkType.CompanyContact
+                            && q.ENTITYID == cc.ID).STATUS;
+        }
+
+        public Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, QueueStatus?>> GetQueueStatusSeedCapital(int packageId)
+        {
+            return (entity) => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                       q => q.PACKAGEID == packageId
+                           && q.LINKTYPE == RecipientLinkType.SeedCapitalIssue
+                           && q.ENTITYID == entity.ID).STATUS;
+        }
+
+        public Expression<Func<QueueStatus?>> GetQueueStatusNone(int packageId)
+        {
+            return () => _context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.FirstOrDefault(
+                        q => q.PACKAGEID == packageId && q.LINKTYPE == null && q.ENTITYID == packageId).STATUS;
+        }
+
         [Trace]
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
         {
@@ -437,6 +485,5 @@ namespace EM.Entities.DataAccess
 
             return translator;
         }
-
     }
 }

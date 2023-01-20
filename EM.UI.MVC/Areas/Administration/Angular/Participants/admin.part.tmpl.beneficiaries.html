@@ -1,0 +1,110 @@
+﻿<div class="card card-default">
+    <div class="card-heading">Beneficiary Information</div>
+    <div class="card-body" ng-form="beneficiariesForm">
+        <section ng-repeat="item in ctrl.participantSvc.equityHolder.beneficiaries">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox"
+                               id="isActive-{{$index}}"
+                               ng-model="item.contact.active">
+                        <label class="control-label text-uppercase" for="isActive-{{$index}}">{{item.lookup.value}}</label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div ng-if="item.contact.id" class="dropdown  pull-right">
+                        <button class="btn btn-ghost dropdown-toggle"
+                                type="button"
+                                id="beneficiary-menu-{{$index}}"
+                                data-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="true">
+                            <i class="ri-more-2-fill h4"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="beneficiary-menu-{{$index}}">
+                            <li><a href="/em/Settings/Company/CompanyContactDetails/{{item.contact.id}}">View Contact</a></li>
+                            <li><a role="button" ng-click="ctrl.deleteContact(item)">Delete</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <fieldset ng-disabled="!item.contact.active">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="firstName-{{$index}}">FIRST NAME</label>
+                            <input type="text"
+                                   id="firstName-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   ng-model="item.contact.firstName"
+                                   maxlength="50"
+                                   ng-required="item.contact.active" />
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="lastName-{{$index}}">LAST NAME</label>
+                            <input type="text"
+                                   id="lastName-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   maxlength="50"
+                                   ng-model="item.contact.lastName"
+                                   ng-required="item.contact.active" />
+                        </div>
+                    </div>
+                    <div ng-if="false" class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label" for="dateOfBirth-{{$index}}">DATE OF BIRTH</label>
+                            <date-picker-input input-id="dateOfBirth-{{$index}}"
+                                               input-name="dateOfBirth-{{$index}}"
+                                               date-model="item.contact.dateOfBirth">
+                            </date-picker-input>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="emailAddress-{{$index}}">EMAIL ADDRESS</label>
+                            <input type="email"
+                                   id="emailAddress-{{$index}}"
+                                   class="form-control input-sm"
+                                   maxlength="120"
+                                   element-modifier="inputValModifier"
+                                   ng-required="item.contact.active"
+                                   ng-model="item.contact.email" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="cellPhone-{{$index}}">CELL PHONE</label>
+                            <input type="tel"
+                                   id="cellPhone-{{$index}}"
+                                   class="form-control input-sm"
+                                   element-modifier="inputValModifier"
+                                   title="{{item.contact.phone}}"
+                                   ng-model="item.contact.phone"
+                                   ng-required="item.contact.active && item.contact.authType === 'SmsTwoFactor'"
+                                   ng-disabled="!item.contact.active"
+                                   tel-input />
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label" for="authType-{{$index}}">AUTHENTICATION</label>
+                            <select id="authType-{{$index}}"
+                                    class="form-control input-sm"
+                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | beneficiaryAuthFilter:item"
+                                    ng-model="item.contact.authType"
+                                    element-modifier="inputValModifier"
+                                    ng-required="item.contact.active"></select>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <hr ng-if="$index < ctrl.participantSvc.equityHolder.beneficiaries.length - 1" />
+        </section>
+    </div>
+</div>

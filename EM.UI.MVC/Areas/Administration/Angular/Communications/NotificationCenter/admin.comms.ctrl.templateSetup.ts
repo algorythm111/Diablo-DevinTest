@@ -302,6 +302,7 @@
                 "MiddleName",
                 "NickName",
                 "OwnerName",
+                "DisplayName",
                 "HireDate",
                 "RetirementEligibilityDate",
                 "ReferenceField",
