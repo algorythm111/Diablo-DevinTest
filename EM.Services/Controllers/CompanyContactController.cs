@@ -89,13 +89,23 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("contacts/{id:int}")]
+        [Route("contacts0/{id:int}")]
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyContact(int id)
         {
             CompanyContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(contactDTO);
+        }
+
+        [HttpGet]
+        [Route("contacts/{id:int}")]
+        [ResponseType(typeof(MetaData<CompanyContactListDTO>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetCompanyContact(int id, CancellationToken cancellationToken)
+        {
+            var result = await _companyContactService.GetCompanyContactAsync(SessionVars.CompanyID, id, cancellationToken);
+            return Request.CreateResponseMessage(result);
         }
 
         [HttpPut]

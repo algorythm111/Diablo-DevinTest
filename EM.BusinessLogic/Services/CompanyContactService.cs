@@ -123,6 +123,20 @@ namespace EM.Services.Services
         }
 
         [Transaction]
+        public async Task<CompanyContactListDTO> GetCompanyContactAsync(int companyId, int id, CancellationToken cancellationToken = default)
+        {
+            var filters = new Dictionary<string, List<string>>
+            {
+                { "id", new List<string>() { id.ToString() } }
+            };
+            var result = await GetContactsAsync
+                (companyId, 1, 1, filters, new SortDTO(), cancellationToken);
+
+            var contact = result.pageData?.FirstOrDefault();
+            return contact;
+        }
+
+        [Transaction]
         public (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             (int totalData, List<ICompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);

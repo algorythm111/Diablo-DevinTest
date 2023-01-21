@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact equityHolderCompanyContact);
         ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact contactInfoCompanyContact);
         CompanyContactDTO GetContact(int companyId, int id);
+        Task<CompanyContactListDTO> GetCompanyContactAsync(int companyId, int id, CancellationToken cancellationToken = default); 
         (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
         Task<(IList<CompanyContactListDTO> pageData, int filterCount)> GetContactsAsync(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact equityHolderCompanyContact);

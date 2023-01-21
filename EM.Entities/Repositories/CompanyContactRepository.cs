@@ -283,7 +283,11 @@ namespace EM.Entities.Repositories
                 .Select(e => e.ENTITYLINKID)
                 .Distinct();
 
-            var linkedContactIds = dprContactIds.Union(dprlContactIds).Union(derContactIds).ToList();
+            var linkedContactIds = await dprContactIds
+                .Union(dprlContactIds)
+                .Union(derContactIds)
+                .ToListAsync(cancellationToken);
+
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
             var contactInfoDisplayNameSelector = _contactInfoDal.DisplayNameSelector();
             var equityHolderDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
@@ -335,7 +339,6 @@ namespace EM.Entities.Repositories
                 });
 
             var filterQuery = baseQuery
-                .Where(x => x.CompanyId, x => x.CompanyId, filters)
                 .Where(x => x.Id, x => x.Id, filters)
                 .Where(x => x.DisplayName, x => x.DisplayName, filters)
                 .Where(x => x.FirstName, x => x.FirstName, filters)
