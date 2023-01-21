@@ -5877,7 +5877,10 @@ namespace EM.Entities.Repositories
             }
 
             // STRIP HTML
-            str = str.Replace("&nbsp;", "");
+            str = str.Replace("&nbsp;", " ")
+                     .Replace("&emsp;", " ")
+                     .Replace("&bull;", " ");
+
             str = Regex.Replace(str, "<(.|\n)*?>", "");
 
             // separator == "," ==> is CSV, escape double quotes and remove separator if found.

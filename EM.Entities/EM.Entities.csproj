@@ -700,6 +700,7 @@
     <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\Configurations\IMP_PPT_CONTACTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Enums\RecordStatus.cs" />
     <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
@@ -967,6 +968,7 @@
     <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
     <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
     <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
+    <Compile Include="Importer\IMP_PPT_CONTACTS_STAGING.cs" />
     <Compile Include="Importer\IMP_UPLOAD_DOCUMENTS_STAGING.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />
