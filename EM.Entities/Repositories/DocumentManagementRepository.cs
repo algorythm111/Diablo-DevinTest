@@ -21,9 +21,12 @@ using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
+using EM.DTO.Companies;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Equityholders;
+using EM.DTO.Lookup;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -1804,7 +1807,7 @@ namespace EM.Entities.Repositories
                     SignOrder = (int)r.SIGNORDER,
                     PackageRecipientId = (int)r.DOCUMENTPACKAGERECIPIENTID,
                     LinkedType = (RecipientDynamicType?)r.RecipientDynamicType,
-                    BeneficiaryLookupId = (int)r.DOCUMENT_PKG_RCPT_LINKS
+                    BeneficiaryLookupId = (int?)r.DOCUMENT_PKG_RCPT_LINKS
                         .OfType<DocumentPackageRecipientLinkBeneficiary>()
                         .Select(x => x.LOOKUPID).FirstOrDefault()
                 })
@@ -2361,6 +2364,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
             var queueStatusSelector = _documentManagementDal.GetQueueStatusGrant(packageId);
+            var beneficiarySelector = GetBeneficiarySelector();
 
             return (prl, erl, so, rs, linkType, _) => new LinkedGrantEnvelopeDTO()
             {
@@ -2395,7 +2399,8 @@ namespace EM.Entities.Repositories
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
                         erl,
                         0),
-                QueueStatus = queueStatusSelector.Invoke(so, rs)
+                QueueStatus = queueStatusSelector.Invoke(so, rs),
+                Beneficiaries = beneficiarySelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
             };
         }
 
@@ -4422,7 +4427,7 @@ namespace EM.Entities.Repositories
                             join te in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals te.RSTAXABLEEVENTID into rseGroup
                             from te in rseGroup.DefaultIfEmpty()
 
-                            where er.RecipientType == RecipientType.Dynamic
+                            where er.RecipientType == RecipientType.Dynamic && erl.RecipientLinkType != RecipientLinkType.Beneficiary
                             select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.EquityHolder ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(eqh.FIRSTNAME, " "), eqh.LASTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.StockOption ? so.GRANTNUMBER :
@@ -4442,7 +4447,7 @@ namespace EM.Entities.Repositories
                                      join rsa in this.context.EMS_RS_AWARDS on erl.ENTITYLINKID equals rsa.RSAWARDID into rsaGroup
                                      from rsa in rsaGroup.DefaultIfEmpty()
 
-                                     where er.RecipientType == RecipientType.Dynamic
+                                     where er.RecipientType == RecipientType.Dynamic && erl.RecipientLinkType != RecipientLinkType.Beneficiary
                                      select
                                       erl.RecipientLinkType == RecipientLinkType.StockOption ? soAwardTypeSelector.Invoke(so) :
                                       erl.RecipientLinkType == RecipientLinkType.RsAward ? rsAwardTypeSelector.Invoke(rsa) : null
@@ -6854,6 +6859,28 @@ namespace EM.Entities.Repositories
                 });
 
             return query;
+        }
+
+        private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
+        {
+            //TODO must select into business object, not DTO object!!!
+            return x => x.EQUITYHOLDER_COMPANY_CONTACTS
+                    .Select(c => new EquityHolderBeneficiaryDTO()
+                    {
+                        Lookup = new LookupValueDTO()
+                        {
+                            Id = (int)c.LOOKUPID,
+                            Value = c.LOOKUP_VALUE.VALUE,
+                            Description = c.LOOKUP_VALUE.DESCRIPTION,
+                        },
+                        Contact = new CompanyContactDTO()
+                        {
+                            FirstName = c.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                            LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                            Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                            Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                        }
+                    }).ToList();
         }
 
         private class EnvelopeRecipientDataContainer

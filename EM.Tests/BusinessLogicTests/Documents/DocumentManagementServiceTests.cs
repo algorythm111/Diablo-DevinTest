@@ -5047,10 +5047,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         (p, x) => new { },
                         x => EnvelopeStatus.Invalid, // Envelope statuses now include all static recipient validation
                         x => false,
-                        x => new EnvelopeRecipient()
+                        x => new List<EnvelopeRecipient>(){
+                            new EnvelopeRecipient()
                         {
 
-                        });
+                        } });
 
                 // Assert
                 result.Successful.Should().BeFalse();
@@ -5170,7 +5171,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         (p, x) => new { },
                         x => EnvelopeStatus.Pending,
                         x => true,
-                        x => envelopeRecipient);
+                        x => new List<EnvelopeRecipient>() { envelopeRecipient });
 
                 // Assert
                 result.Successful.Should().BeTrue();

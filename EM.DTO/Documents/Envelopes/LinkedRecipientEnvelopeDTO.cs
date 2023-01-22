@@ -1,7 +1,9 @@
 ﻿using EM.DTO.Documents.Enums;
+using EM.DTO.Equityholders;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Documents
 {
@@ -29,5 +31,7 @@ namespace EM.DTO.Documents
         
         [JsonConverter(typeof(StringEnumConverter))]
         public virtual RecipientLinkType? LinkType { get; set; }
+
+        public IList<EquityHolderBeneficiaryDTO> Beneficiaries { get; set; }
     }
 }
