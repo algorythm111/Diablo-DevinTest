@@ -177,16 +177,18 @@ multiselect {
         }
     }
 
-    list-page .custom-grid {
-        box-shadow: none;
-        height: calc(50vh - 170px);
-    }
+    list-page {
+        .custom-grid {
+            box-shadow: none;
+            height: calc(50vh - 170px);
+        }
 
-    list-page > div {
-        background-color: white;
-        border: 1px solid $isw-line-gray;
-        margin-bottom: 3rem;
-        box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+        & > div {
+            background-color: white;
+            border: 1px solid $isw-line-gray;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+        }
     }
 
     uib-accordion .panel-body { /*This selector is so that lists appear nicely in accordion groups*/
@@ -195,6 +197,15 @@ multiselect {
 
     .actions-column i {
         margin-right: 2rem;
+    }
+
+    .input-group-btn {
+        // fine tune the input group button, not sure why it's off
+        // TODO revisit this solution
+        a.btn {
+            font-size: 14px;
+            height: 40px;
+        }
     }
 }
 

@@ -2466,7 +2466,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private IList<EnvelopeRecipient> GetPackageRecipients(int companyId, int packageId, LinkedRecipientEnvelopeDTO al)
         {
-            var recipents = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
+            var recipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
                         x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, x.BeneficiaryLookupId },
                         x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
                         x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
@@ -2474,7 +2474,22 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .ToList();
 
-            var rec = recipents.First(x => !(x.BeneficiaryLookupId > 0));
+            var packageBeneficiaryIds = recipients
+                .Where(x => x.BeneficiaryLookupId > 0)
+                .Select(x => x.BeneficiaryLookupId.Value)
+                .OrderBy(x => x);
+
+            var envelopeBeneficiaryIds = al.Beneficiaries
+                .Select(x => x.Lookup.Id)
+                .OrderBy(x => x);
+
+            if (!envelopeBeneficiaryIds.SequenceEqual(packageBeneficiaryIds))
+            {
+                _logger.LogError("Missing beneficiary", packageId);
+                throw new InvalidOperationException("Missing beneficiary");
+            }
+
+            var rec = recipients.First(x => !(x.BeneficiaryLookupId > 0));
             var envelopeRecipient = new EnvelopeRecipient()
             {
                 Email = al.Email,
@@ -2495,7 +2510,7 @@ namespace EM.BusinessLogic.Services
                 SmsPhone = al.SmsPhone
             };
 
-            var ben = recipents
+            var ben = recipients
                 .Where(x => x.BeneficiaryLookupId > 0)
                 .Join(al.Beneficiaries, x => x.BeneficiaryLookupId, x => x.Lookup.Id, (a, b) => new EnvelopeRecipient
                 {
