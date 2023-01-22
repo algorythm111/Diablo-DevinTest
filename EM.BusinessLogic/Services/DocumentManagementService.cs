@@ -3717,13 +3717,6 @@ namespace EM.BusinessLogic.Services
                         recipients.AddRange(linkRecipients);
                     }
 
-                    // patch recipient index
-                    recipients = recipients.OrderBy(x => x.RecipientIndex).ToList();
-                    for (int i = 0; i < recipients.Count; i++)
-                    {
-                        recipients[i].RecipientIndex = i + 1;
-                    }
-
                     if (recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy))
                     {
                         var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);

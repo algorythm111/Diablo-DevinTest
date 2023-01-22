@@ -13,6 +13,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
     public class ExerciseAgreementPackageValidator : AbstractValidator<ExerciseAgreementPackage>
     {
+        // The below code moved in here from ExerciseAgreementPackageCreateValidator
+        // and ExerciseAgreementPackageUpdateValidator to eliminate code duplication.
+        // All credits to original committers...
         public ExerciseAgreementPackageValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Recipients)
