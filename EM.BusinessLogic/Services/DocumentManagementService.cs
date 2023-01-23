@@ -2399,7 +2399,13 @@ namespace EM.BusinessLogic.Services
                 (p, i) => links.First(),
                 l => l.EnvelopeId == null ? (EnvelopeStatus?)null : l.Status,
                 l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
-                (al, envelope) => GetPackageRecipients(companyId, packageId, al));
+                (al, envelope) =>
+                {
+                    al.Email = !string.IsNullOrWhiteSpace(al.Email)
+                        ? al.Email
+                        : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}";
+                    return GetPackageRecipients(companyId, packageId, al);
+                });
         }
 
         [Transaction]
