@@ -211,6 +211,7 @@
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\LinkedBeneficiaryDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedTransactionDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityIssueDetailLinkDTO.cs" />
@@ -225,6 +226,7 @@
     <Compile Include="Documents\Envelopes\LinkedEquityHolderEnvelopeDTO.cs" />
     <Compile Include="Documents\Packages\PackageBaseDTO.cs" />
     <Compile Include="Documents\Packages\PackageDetailDTO.cs" />
+    <Compile Include="Documents\Packages\PackageOptionsDTO.cs" />
     <Compile Include="Documents\Packages\PackageDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEventDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantPackageCodeLinkDTO.cs" />
