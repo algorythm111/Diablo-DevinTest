@@ -2466,13 +2466,13 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private IList<EnvelopeRecipient> GetPackageRecipients(int companyId, int packageId, LinkedRecipientEnvelopeDTO al)
         {
-            var recipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, x.BeneficiaryLookupId },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType, BeneficiaryLookupId = (int?)null },
-                        x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
-                    .ToList();
+            var recipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true, BeneficiaryLookupId = x.BeneficiaryLookupId },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
+                x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId)
+                ).ToList();
 
             var packageBeneficiaryIds = recipients
                 .Where(x => x.BeneficiaryLookupId > 0)
