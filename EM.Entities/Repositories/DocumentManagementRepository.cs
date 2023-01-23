@@ -1822,42 +1822,6 @@ namespace EM.Entities.Repositories
             return list;
         }
 
-        public IList<EnvelopeRecipient> GetBeneficiaryEnvelopeRecipient(
-            int companyId,
-            int equityHolderId,
-            int? PackageRecipientId,
-            int RecipientIndex,
-            RecipientRole RecipientRole,
-            int SignOrder,
-            RecipientType RecipientType,
-            RecipientAuth AuthType,
-            RecipientLinkType LinkType,
-            int BeneficiaryLookupId)
-        {
-            var query = context.EMS_EQUITYHOLDERS
-                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId)
-                .SelectMany(x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(y => y.LOOKUPID == BeneficiaryLookupId))
-                .Select(x => new EnvelopeRecipient()
-                {
-                    FirstName = x.COMPANY_CONTACT.ContactInfo.FIRMNAME,
-                    LastName = x.COMPANY_CONTACT.ContactInfo.LASTNAME,
-                    Email = x.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
-                    SmsPhone = x.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-
-                    // PackageRecipientId = PackageRecipientId,
-                    EntityId = (int)x.COMPANY_CONTACT.ID,
-                    RecipientAuth = AuthType,
-                    RecipientIndex = RecipientIndex,
-                    RecipientLinkType = LinkType,
-                    RecipientRole = RecipientRole,
-                    RecipientStatus = RecipientStatus.Pending,
-                    RecipientType = RecipientType,
-                    SignOrder = SignOrder,
-                });
-
-            return query.ToList();
-        }
-
         #endregion
 
         #region envelopes
