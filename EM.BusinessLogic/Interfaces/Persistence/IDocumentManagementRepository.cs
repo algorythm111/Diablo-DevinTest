@@ -178,7 +178,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     int packageId,
                     int pageSize,
                     int pageNumber,
-                    Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+                    Expression<Func<DynamicPackageRecipientQuery, T>> dynSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
                     Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,

@@ -1745,7 +1745,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
-            Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+            Expression<Func<DynamicPackageRecipientQuery, T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
             Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolderSelector,
             Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
@@ -1798,7 +1798,7 @@ namespace EM.Entities.Repositories
 
             IQueryable<T> dynamicRecipientQuery = recipients
                 .OfType<DocumentPackageRecipientDynamic>()
-                .Select(r => new DyanamicPackageRecipientQuery()
+                .Select(r => new DynamicPackageRecipientQuery()
                 {
                     AuthType = (RecipientAuth)r.RecipientAuth,
                     RecipientIndex = (int)r.RECIPIENTINDEX,

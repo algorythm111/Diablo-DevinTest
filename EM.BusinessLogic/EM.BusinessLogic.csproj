@@ -698,7 +698,7 @@
     <Compile Include="Documents\Queries\StandAlonePackageQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />
-    <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\DynamicPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderAwardQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\LinkedAwardRecipientEnvelopeQuery.cs" />
