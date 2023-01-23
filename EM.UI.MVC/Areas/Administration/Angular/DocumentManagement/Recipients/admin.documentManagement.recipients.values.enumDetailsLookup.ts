@@ -176,6 +176,10 @@
                     description: "Stock Option",
                     enum: RecipientLinkType.StockOption
                 },
+                [RecipientLinkType.Beneficiary]: {
+                    description: "Beneficiary",
+                    enum: RecipientLinkType.Beneficiary
+                },
             },
             RecipientLinkTypeNumericValue: {
                 [RecipientLinkType.CompanyContact]: 1,

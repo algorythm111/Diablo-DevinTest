@@ -2474,9 +2474,9 @@ namespace EM.BusinessLogic.Services
         {
             var recipients = _documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
                 x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true, BeneficiaryLookupId = x.BeneficiaryLookupId },
-                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
-                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
-                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true, BeneficiaryLookupId = null },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true, BeneficiaryLookupId = null },
+                x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, IsValid = true, BeneficiaryLookupId = null },
                 x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId)
                 ).ToList();
 
@@ -2489,7 +2489,7 @@ namespace EM.BusinessLogic.Services
                 .Select(x => x.Lookup.Id)
                 .OrderBy(x => x);
 
-            if (!envelopeBeneficiaryIds.SequenceEqual(packageBeneficiaryIds))
+            if (packageBeneficiaryIds.Except(envelopeBeneficiaryIds).Any())
             {
                 _logger.LogError("Missing beneficiary", packageId);
                 throw new InvalidOperationException("Missing beneficiary");
