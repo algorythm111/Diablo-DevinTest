@@ -6833,25 +6833,32 @@ namespace EM.Entities.Repositories
 
         private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
+            Expression<Func<RecipientAuth, string>> authTypeTranslator = x =>
+                x == RecipientAuth.Portal ? "Portal" :
+                x == RecipientAuth.None ? "None" :
+                x == RecipientAuth.EmailTwoFactor ? "EmailTwoFactor" :
+                x == RecipientAuth.SmsTwoFactor ? "SmsTwoFactor" : null;
+
             //TODO must select into business object, not DTO object!!!
             return x => x.EQUITYHOLDER_COMPANY_CONTACTS
-                    .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
-                    .Select(c => new EquityHolderBeneficiaryDTO()
+                .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
+                .Select(c => new EquityHolderBeneficiaryDTO()
+                {
+                    Lookup = new LookupValueDTO()
                     {
-                        Lookup = new LookupValueDTO()
-                        {
-                            Id = (int)c.LOOKUPID,
-                            Value = c.LOOKUP_VALUE.VALUE,
-                            Description = c.LOOKUP_VALUE.DESCRIPTION,
-                        },
-                        Contact = new CompanyContactDTO()
-                        {
-                            FirstName = c.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
-                            LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
-                            Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
-                            Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                        }
-                    }).ToList();
+                        Id = (int)c.LOOKUPID,
+                        Value = c.LOOKUP_VALUE.VALUE,
+                        Description = c.LOOKUP_VALUE.DESCRIPTION,
+                    },
+                    Contact = new CompanyContactDTO()
+                    {
+                        FirstName = c.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                        LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                        Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                        Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                        AuthType = authTypeTranslator.Invoke(c.COMPANY_CONTACT.RecipientAuthType),
+                    }
+                }).ToList();
         }
 
         private class EnvelopeRecipientDataContainer
