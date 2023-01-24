@@ -2193,6 +2193,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE = _equityHolderQueryFactory.F_WRAP_PKG_EQH_TERM_DATE();
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
             var queueStatusSelector = _documentManagementDal.GetQueueStatusEquityHolder(packageId);
+            var beneficiarySelector = GetBeneficiarySelector();
 
             var q1 = this._documentManagementDal.QueryEnvelopeDatas(
                 packageId,
@@ -2231,7 +2232,8 @@ namespace EM.Entities.Repositories
                         0),
                     Subsidiary = entity.SubsidiaryCode != null ? entity.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE : null,
                     TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(entity.EMS_EQUITYHOLDER, DateTime.Now),
-                    QueueStatus = queueStatusSelector.Invoke(entity.EMS_EQUITYHOLDER)
+                    QueueStatus = queueStatusSelector.Invoke(entity.EMS_EQUITYHOLDER),
+                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER)
                 });
             var query = this.FilterAndSort(q1, filters, sortDTO);
             return this.Materialize(query, page, pageSize);
