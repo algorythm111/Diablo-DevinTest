@@ -54,11 +54,13 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
             RuleFor(x => x.Documents)
                 .Transform(x => x.Sum(d => d.ContentLength))
-                .LessThanOrEqualTo(20 * 1000 * 1000);
+                .LessThanOrEqualTo(20 * 1000 * 1000)
+                .Unless(x => x.Documents == null);
 
             RuleFor(x => x.Documents)
                 .Transform(x => x.Count)
                 .LessThanOrEqualTo(10)
+                .Unless(x => x.Documents == null)
                 .WithMessage("Cannot attach more than 10 documents.");
 
             When(x => x.Type == PackageType.ExerciseAgreement || x.Type == PackageType.StandAlone, () =>
@@ -75,11 +77,13 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x.Recipients)
                 .Transform(x => x.Count(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
                 .LessThanOrEqualTo(10)
+                .Unless(x => x.Recipients == null)
                 .WithMessage("Cannot add more than 10 recipients.");
 
             RuleFor(x => x.Recipients)
                 .Must(x => x.Any(r => r.Role == RecipientRole.Signer && !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
                 .When(x => x.Recipients.Any(r => r.Authentication != RecipientAuth.Portal))
+                .Unless(x => x.Recipients == null)
                 .WithMessage("There is no recipient with a signing role added to the package. Add a signer or make sure all recipients are Participant Portal users.");
 
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
