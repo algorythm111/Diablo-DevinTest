@@ -1,4 +1,4 @@
-﻿(function () {
+﻿(() => {
     angular.module("admin.documentManagement",
         [
             "gateway",
@@ -26,7 +26,7 @@
             "admin.documentManagement.listDirectives"
         ]);
 
-    angular.element(document).ready(function () {
+    $(() => {
         angular.bootstrap(document.getElementById("admin.documentManagement"), ["admin.documentManagement"]);
     });
 })();

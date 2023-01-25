@@ -10,7 +10,8 @@
         ) {
             //set default state
 
-            this.$urlRouterProvider.when('', 'OutcomeScenarios');
+            this.$urlRouterProvider.otherwise('OutcomeScenarios');
+            //this.$urlRouterProvider.when('', 'OutcomeScenarios');
 
             // default route
             this.setOutcomeScenarioRoutes();

@@ -408,7 +408,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\app.module.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
@@ -634,7 +634,7 @@
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.module.ts" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibService.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.html" />
@@ -741,12 +741,12 @@
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsService.js" />
     <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.detail.js" />
     <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.js" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.ts" />
     <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsService.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationService.js" />
@@ -777,14 +777,14 @@
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.svc.offeringPeriodsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.routes.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.routes.ts" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.svc.offeringPeriodsService.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.tmpl.electionSettings.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.tmpl.eligibilityList.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.tmpl.enrollmentList.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.tmpl.enrollmentPeriodsList.html" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.tmpl.list.html" />
-    <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.module.ts" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\PurchasePeriods\admin.esppOfferingPeriods.ctrl.purchasePeriods.profile.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\PurchasePeriods\admin.esppOfferingPeriods.ctrl.purchasePeriods.purchases.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\PurchasePeriods\admin.esppOfferingPeriods.modal.contributionDetails.html" />
@@ -797,17 +797,17 @@
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\PurchasePeriods\admin.esppOfferingPeriods.tmpl.purchasePeriods.list.html" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.ctrl.transferList.js" />
-    <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.route.ts" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.ctrl.configuration.js" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.ctrl.providerList.js" />
-    <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.module.ts" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.svc.providerGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.svc.providerService.js" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.tmpl.configuration.html" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.tmpl.transferList.html" />
     <Content Include="Areas\Administration\Angular\ESPPProviders\admin.esppProviders.tmpl.providerList.html" />
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.ctrl.list.js" />
-    <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.module.ts" />
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.svc.transactionsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.svc.transactionsService.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.cancellations.ts" />
@@ -873,8 +873,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.rsEventmarketPriceConfirm.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedules.new.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
@@ -899,8 +899,8 @@
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.history.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.administration.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.module.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.route.ts" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.profile.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.history.html" />
@@ -979,8 +979,8 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.orderdetail.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.s16filing.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.uploadStatusNoDataReport.html" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.module.js" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.route.ts" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.svc.gateway.js" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.brokerinterface.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.esppintegrations.html" />
@@ -1007,7 +1007,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.equitytransactions.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.header.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.piuTaxDistribution.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.svc.participantGateway.ts" />
@@ -1077,9 +1077,9 @@
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecordDetails.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecords.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.ts" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditFilters.html" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.module.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.module.ts" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditRecords.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditService.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditGateway.js" />
@@ -1523,7 +1523,7 @@
     <Content Include="Content\assets\certent\help-find-answer.png" />
     <Content Include="Content\assets\certent\help-open-case.png" />
     <Content Include="Content\Styles\Areas\Reports\Audit\d3-mitch-tree-theme-default.min.css" />
-    <Content Include="Scripts\Angular\modules\account\account.factory.accountConstants.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.factory.accountConstants.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.js" />
@@ -1537,7 +1537,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.SeedCapSecurityTransactionsDetail.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapSecurityTransactionDetails.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapitalGateway.js" />
@@ -1562,7 +1562,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.details.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newIssuance.participants.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapital.routes.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedCapital.routes.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\Warrants\admin.transactions.warrant.ctrl.detail.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Warrants\admin.transactions.warrants.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Warrants\admin.transactions.warrants.ctrl.newWarrant.js" />
@@ -1644,8 +1644,8 @@
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchQueue.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchSchedule.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchSubmit.js" />
-    <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.module.js" />
-    <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.routes.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.module.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.routes.ts" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.svc.batchReportGateway.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.svc.batchReports.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.tmpl.batchAdmin.html" />
@@ -1670,7 +1670,7 @@
     <Content Include="Areas\Reports\Angular\reports.modal.standardReportView.html" />
     <Content Include="Areas\Reports\Angular\reports.modal.runHandsFree.html" />
     <Content Include="Areas\Reports\Angular\reports.tmpl.searchAndAdd.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.module.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\ReportBuilder\reports.builder.module.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.countryrule.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.exercisemarketvalues.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.countryrule.html" />
@@ -2016,7 +2016,7 @@
     <Content Include="Content\Styles\datepicker.min.css">
       <DependentUpon>datepicker.css</DependentUpon>
     </Content>
-    <Content Include="Scripts\Angular\modules\account\account.ctrl.changePassword.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.changePassword.ts" />
     <Content Include="Scripts\Angular\modules\header\nav.changePassword.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.changePassword.html" />
     <Content Include="Scripts\Angular\modules\tour\tour.ctrl.main.js" />
@@ -2071,7 +2071,7 @@
     <Content Include="Areas\Reports\Angular\reports.dir.filter.dropdown.js" />
     <Content Include="Areas\Reports\Angular\reports.modal.quickLook.html" />
     <Content Include="Areas\Reports\Angular\reports.modal.searchAndAdd.html" />
-    <Content Include="Areas\Reports\Angular\reports.module.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.module.ts" />
     <Content Include="Areas\Reports\Angular\reports.svc.reportGateway.js" />
     <Content Include="Areas\Reports\Angular\reports.svc.reportService.js" />
     <Content Include="Areas\Reports\Content\quicklook-summit.png" />
@@ -2097,7 +2097,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.volatilityrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.dividendrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.expectedlife.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
@@ -2135,7 +2135,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
@@ -3107,7 +3107,7 @@
     <Content Include="Content\bower_components\angular-auto-validate\src\lang\jcs-auto-validate_zh-cn.json" />
     <Content Include="Content\bower_components\angular-auto-validate\src\lang\jcs-auto-validate_zh-tw.json" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
-    <Content Include="Scripts\Angular\modules\account\account.svc.profileGateway.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileGateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
@@ -3200,7 +3200,7 @@
     <Content Include="Content\Fonts\fontawesome-webfont.svg" />
     <Content Include="Content\validation.css" />
     <Content Include="Global.asax" />
-    <Content Include="Scripts\Angular\modules\account\account.module.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\forminput.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uic.module.ts" />
@@ -3691,7 +3691,7 @@
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Areas\Reports\Angular\reports.routes.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.routes.ts" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

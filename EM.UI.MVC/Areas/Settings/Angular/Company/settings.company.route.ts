@@ -93,7 +93,8 @@
                 $stateProvider.state(route.name, route.config);
             });
 
-            $urlRouterProvider.when("", "General");
+            //$urlRouterProvider.when("", "General");
+            $urlRouterProvider.otherwise('General');
         };
 
         routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];

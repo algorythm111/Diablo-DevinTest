@@ -9,7 +9,8 @@
     function routeConfig($stateProvider, $urlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when('', 'StyleGuideMain');
+        //$urlRouterProvider.when('', 'StyleGuideMain');
+        $urlRouterProvider.otherwise('StyleGuideMain');
 
         $stateProvider.state('StyleGuideMain', {
             url: '/StyleGuideMain',

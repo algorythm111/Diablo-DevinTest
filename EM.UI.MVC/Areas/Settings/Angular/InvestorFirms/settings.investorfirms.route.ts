@@ -13,10 +13,11 @@
 
     const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
         $urlRouterProvider.when("", routeNames.linksList);
+        //$urlRouterProvider.otherwise(routeNames.linksList);
         $stateProvider.state(routeNames.linksList, linksListState);
     };
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
-    InvestorFirms.Module.config(routeConfig);
+    investorFirmsModule.config(routeConfig);
 }

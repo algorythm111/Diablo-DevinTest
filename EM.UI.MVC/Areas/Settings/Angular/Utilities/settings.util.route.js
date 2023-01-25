@@ -14,10 +14,12 @@
             //NOTE: You can only pass providers into .config() functions.  The roleEnum is a service, so it can't be used here.
             //      Once a new way to define roleEnum is found that will allow it to be used in .config(), then the code below can replace the hardcoded role numbers above.
             //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/
-            $urlRouterProvider.when('', 'LookupTables');
+            //$urlRouterProvider.when('', 'LookupTables');
+            $urlRouterProvider.otherwise('LookupTables');
         }
         else {
-            $urlRouterProvider.when('', 'UserAccounts');
+            //$urlRouterProvider.when('', 'UserAccounts');
+            $urlRouterProvider.otherwise('UserAccounts');
         }
 
         $urlRouterProvider.when('UserGroups', 'UserGroups.List');

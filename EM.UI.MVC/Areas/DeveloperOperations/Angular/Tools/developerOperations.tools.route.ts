@@ -7,7 +7,8 @@
         //set default state
 
         // default route
-        $urlRouterProvider.when("", "SSOTesterTool");
+        //$urlRouterProvider.when("", "SSOTesterTool");
+        $urlRouterProvider.otherwise('SSOTesterTool');
 
         $stateProvider.state("SSOTesterTool", {
             url: "/SSOTesterTool",

@@ -15,17 +15,22 @@ declare function GetAvailableAgents(...args: any[]);
 interface KeyValuePair<TKey = string, TValue = any> {
     key: TKey;
     value: TValue;
-} 
+}
 
 interface Document {
     [key: string]: any;
+    getElementById: (elementId: string) => HTMLElement;
 }
+
+declare const document: Document;
 
 interface Window {
     [key: string]: any;
     pendo: any;
     totango: TotangoContext;
 }
+
+declare const window: Window;
 
 declare namespace ngStorage {
     interface StorageService {

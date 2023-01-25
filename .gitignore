@@ -175,6 +175,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/rights/settings.plans.ctrl.rights.js
 
 # Grant area files converted to be ignored until area is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.module.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.grantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
@@ -193,6 +195,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.list.js
 
 # Transactions area files converted to be ignored until area is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.module.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsGateway.js
@@ -201,6 +204,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longshares.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.securityTransactionsList.js
+# Seed Capital Transactions
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedcapital.module.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.routes.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.list.js
 
 # Participant files converted to TypeScript
@@ -220,6 +226,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 
 # Communication files converted to TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.module.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.notificationMain.js
@@ -236,8 +243,24 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
 
-# Espp offer period area files converted to be ignored until area is fully converted
+# ESPP
+# Dispositions
+/EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/admin.ESPPDispositions.module.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/admin.ESPPDispositions.routes.js
+# Enrollments
+/EM.UI.MVC/Areas/Administration/Angular/ESPPEnrollments/admin.esppEnrollments.module.js
+# Notifications
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/admin.esppNotifications.module.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/admin.esppNotifications.route.js
+# Offering Periods
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.module.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.routes.js
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
+# Providers
+/EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.route.js
+# Transactions
+/EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/admin.esppTransactions.module.js
 
 *.js.map
 
@@ -302,6 +325,8 @@ EM.Services/EM.Services.XML
 
 
 # Administration Status
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.module.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.preclearancerequests.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
@@ -352,6 +377,10 @@ serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
 
+# Settings - Accounting
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.module.js
+
 # Settings - company
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.route.js
@@ -361,14 +390,13 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
 # Settings - Plans
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
-
-/EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
@@ -379,13 +407,16 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
-
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+/EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # Login - Account Settings
+/EM.UI.MVC/Scripts/Angular/modules/account/account.module.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.profileCtrl.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.accountSvc.js
+/EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.changePassword.js
+/EM.UI.MVC/Scripts/Angular/modules/account/account.factory.accountConstants.js
+/EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileGateway.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
@@ -406,12 +437,26 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.rsDocuments.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
-/EM.Tests/Files/MergeTags-merged.docx
+
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
 
 **/uicomponents/validation.js
+
+# Reports
+/EM.UI.MVC/Areas/Reports/Angular/reports.module.js
+/EM.UI.MVC/Areas/Reports/Angular/reports.routes.js
+/EM.UI.MVC/Areas/Reports/Angular/reports.dir.searchAndAdd.js
+/EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.multi.js
+/EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.dropdown.js
+/EM.UI.MVC/Areas/Reports/Angular/AuditLogs/reports.audit.module.js
+/EM.UI.MVC/Areas/Reports/Angular/AuditLogs/reports.audit.routes.js
+/EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.routes.js
+/EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.module.js
+/EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
+/EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js
+
 
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
@@ -422,7 +467,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/wizard.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/formselect.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/formatNumbers.ts
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
-EM.UI.MVC/Areas/Reports/Angular/reports.dir.searchAndAdd.js
-EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.multi.js
-EM.UI.MVC/Areas/Reports/Angular/reports.dir.filter.dropdown.js
-EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
+/EM.Tests/Files/MergeTags-merged.docx
+
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js

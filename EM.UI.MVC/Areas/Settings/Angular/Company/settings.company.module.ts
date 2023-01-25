@@ -20,11 +20,8 @@
             "settings.company.contacts"
         ]
     );
-}
 
-(() => {
-    angular.element(document)
-        .ready(() => {
-            angular.bootstrap(document.getElementById("settings.company"), ["settings.company"]);
-        });
-})();
+    $(() => {
+        angular.bootstrap(document.getElementById("settings.company"), ["settings.company"]);
+    });
+}

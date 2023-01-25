@@ -9,7 +9,8 @@
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when('', 'Profile');
+        //$urlRouterProvider.when('', 'Profile');
+        $urlRouterProvider.otherwise('Profile');
 
         $stateProvider.state('Profile', {
             url: '/Profile',

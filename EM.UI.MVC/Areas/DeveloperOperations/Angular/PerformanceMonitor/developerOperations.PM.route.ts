@@ -8,7 +8,8 @@
         // window.currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PROFILE');
 
         // default route
-       $urlRouterProvider.when('', 'CacheLoads');
+       //$urlRouterProvider.when('', 'CacheLoads');
+        $urlRouterProvider.otherwise('CacheLoads');
 
         $stateProvider.state('CacheLoads', {
             url: '/CacheLoads',

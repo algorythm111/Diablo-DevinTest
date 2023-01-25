@@ -5,7 +5,9 @@
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when('', 'DocumentLibrary');
+        $urlRouterProvider.otherwise('DocumentLibrary');
+        //$urlRouterProvider.when('', 'DocumentLibrary');
+
         let detailActions: uic.types.ICallbackAction[] = [];
         $stateProvider
             .state('DocumentLibrary',

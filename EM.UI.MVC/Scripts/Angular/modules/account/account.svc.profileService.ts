@@ -1,8 +1,4 @@
-﻿(() => {
-
-    angular.module('account').service('acctProfileSvc', serviceFn);
-    serviceFn.$inject = ["acctProfileGatewaySvc", "gatewaySvc", "accountSvc", "$q", "$window", "profileState", "roleEnum"];
-
+﻿module account {
     function serviceFn(acctProfileGatewaySvc, gatewaySvc, accountSvc, $q, $window, profileState, roleEnum) {
         this.gateway = acctProfileGatewaySvc;
         this.state = profileState;
@@ -61,7 +57,7 @@
                 this.redirectToLogin();
             });
             return defer.promise;
-        }
+        };
 
         this.selectCompany = () => {
             const defer = $q.defer();
@@ -118,7 +114,7 @@
                 
             });
             return defer.promise;
-        }
+        };
 
         this.selectProxyCompany = () => {
             const defer = $q.defer();
@@ -155,7 +151,7 @@
                 }
             });
             return defer.promise;
-        }
+        };
 
         this.selectProxyEquityholder = () => {
             const defer = $q.defer();
@@ -185,7 +181,7 @@
                 this.selectedProxyEquityholder = null;
             });
             return defer.promise;
-        }
+        };
 
 
         this.initialize = () => {
@@ -239,7 +235,7 @@
                 }
             });
 
-        }
+        };
 
         this.initializeRoles = () => {
             this.roleSpinner.active = true;
@@ -257,7 +253,7 @@
                 this.redirectToLogin();
             });
             return promise;
-        }
+        };
 
         this.initializeCompanies = () => {
             this.companySpinner.active = true;
@@ -279,7 +275,7 @@
                 this.redirectToLogin();
             });
             return promise;
-        }
+        };
 
         this.initializeProxyCompanies = () => {
             this.proxyCompanySpinner.active = true;
@@ -298,7 +294,7 @@
                 this.redirectToLogin();
             });
             return promise;
-        }
+        };
 
         this.initializeUIPrefs = () => {
             const promise = this.getUIPrefs();
@@ -309,23 +305,23 @@
                 console.log(err);
                 this.redirectToLogin();
             });
-        }
+        };
 
         // API calls
         this.getRoleList = () => {
             const roleListPromise = this.gateway.getRolesPromise();
             return roleListPromise;
-        }
+        };
 
         this.getCompanyList = () => {
             const companyListPromise = this.gateway.getCompaniesPromise();
             return companyListPromise;
-        }
+        };
 
         this.getProxyCompanyList = () => {
             const proxyCompanyListPromise = this.gateway.getProxyCompaniesPromise();
             return proxyCompanyListPromise;
-        }
+        };
 
         this.getProxyEquityholderList = searchTerm => {
             if (searchTerm === undefined) {
@@ -338,12 +334,12 @@
                 return data;
             });
             return proxyEquityHolderListPromise;
-        }
+        };
 
         this.getUIPrefs = () => {
             const prefsPromise = this.gateway.getAccountUiPromise();
             return prefsPromise;
-        }
+        };
 
         this.equityholderTypeAheadFormat = model => {
             if (this.proxyEquityholder && this.proxyEquityholder.constructor === Array) {
@@ -378,11 +374,11 @@
                 this.redirectToHome();
             }
             
-        }
+        };
 
         this.redirectToLogin = () => {
             $window.location.href = '/EM/Account/Login';
-        }
+        };
 
         this.redirectToHome = () => {
             $window.location.href = '/EM/home/index';
@@ -409,7 +405,7 @@
                 let url = `${acctUi.investorViewUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
                 $window.location.href = url;
             });
-        }
+        };
 
         this.redirectToPortal = () => {
             const promise = this.getUIPrefs();
@@ -427,4 +423,7 @@
 
     }
 
-})();
+    serviceFn.$inject = ["acctProfileGatewaySvc", "gatewaySvc", "accountSvc", "$q", "$window", "profileState", "roleEnum"];
+    accountModule.service('acctProfileSvc', serviceFn);
+    //angular.module('account').service('acctProfileSvc', serviceFn);
+}

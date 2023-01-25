@@ -784,7 +784,7 @@
                         const column = grid.columns[index];
 
                         if (column.filters[0].type === "select") {
-                            const columnData = [];
+                            const columnData: string[] = [];
                             let rows = grid.rows;
                             let selectOptions: UiGridSelectOption[];
 

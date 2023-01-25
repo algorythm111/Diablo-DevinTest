@@ -140,7 +140,7 @@ declare module uic {
         data: any[];
         /** function to get a page of data. IF USED WITH STATICDATA, MUST BE VERY CAREFUL.  */
         datapager?: any;
-        datasourcepromise?: Promise<any>;
+        datasourcepromise?: ng.IPromise<any>;
         /**  once grid resolves the data promise, this can optionally transform the data */
         datatransformer?: <TInput = any, TOutput = any>() => (data: TInput) => TOutput;
         /** grid will use this as a base url for detail pages */
