@@ -20,10 +20,11 @@
 
             constructor(
                 private $uibModalInstance: any, 
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private uiAlertsService: uic.UiAlertsService,
                 private packageId: number,
-                private packageType: string) {
+                private packageType: string
+            ) {
 
                 this.actions = {
                     addSelectedPlans: this.addSelectedPlans.bind(this),

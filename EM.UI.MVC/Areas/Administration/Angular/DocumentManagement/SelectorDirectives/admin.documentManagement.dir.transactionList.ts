@@ -31,9 +31,11 @@
                 listVm: Pick<uic.types.IListPageViewModel<admin.Transactions.ITransactionEvent>, 'actionlist' | 'columndefs' | 'datapager'>
             };
 
-            constructor($scope: TransactionSelectorListDirectiveScope,
+            constructor(
+                $scope: TransactionSelectorListDirectiveScope,
                 $localStorage: LocalStorageService,
-                directiveService: IDirectiveService) {
+                directiveService: DirectiveService
+            ) {
                 let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 this.vm = {
                     listVm: {

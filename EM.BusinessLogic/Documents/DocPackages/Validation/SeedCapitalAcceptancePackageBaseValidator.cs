@@ -8,16 +8,25 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
-    public class SeedCapitalAcceptancePackageBaseValidator : PackageBaseValidator<SeedCapitalAcceptancePackage>, ISeedCapitalAcceptancePackageCreateValidator
+    public class SeedCapitalAcceptancePackageBaseValidator
+        : PackageBaseValidator<SeedCapitalAcceptancePackage>, ISeedCapitalAcceptancePackageCreateValidator
     {
-        public SeedCapitalAcceptancePackageBaseValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
+        public SeedCapitalAcceptancePackageBaseValidator(IDocumentManagementRepository documentManagementRepository)
+            : base(documentManagementRepository)
         {
-            RuleFor(x => x.Recipients).Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes) == 1)
-                .WithMessage($"Package must have a dynamic recipient that links to grant package codes.");
-         
             RuleFor(x => x.Recipients)
-                .Must(x => x.OfType<DynamicRecipient>().SelectMany(r => r.Links).All(l => l.RecipientLinkType == RecipientLinkType.GrantPackageCode))
+                .Must(x => x.OfType<DynamicRecipient>()
+                            .Count(y => y.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes) == 1)
+                .WithMessage($"Package must have a dynamic recipient that links to grant package codes.");
+
+
+            RuleFor(x => x.Recipients)
+                .Must(x => x.OfType<DynamicRecipient>()
+                            .Where(r => r.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes)
+                            .SelectMany(r => r.Links)
+                            .All(l => l.RecipientLinkType == RecipientLinkType.GrantPackageCode))
                 .WithMessage("Package must be linked to Grant Package Codes.");
+
             RuleFor(x => x)
                 .Must(x =>
                 {

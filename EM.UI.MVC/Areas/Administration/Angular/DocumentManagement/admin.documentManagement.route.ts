@@ -84,7 +84,7 @@
             })
             ;
 
-        function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
+        function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.DocumentPackageService):
             ng.IPromise<admin.documentManagement.documentPackages.IPackageDto> {
             let sections = $window.location.href.split('/');
             let index = sections.lastIndexOf("DocumentPackageDetails");

@@ -47,6 +47,10 @@ using EM.Imports.LSSales.DataAccess;
 using EM.Imports.LSSales.DataAccess.Interfaces;
 using EM.Imports.LSSales.Services;
 using EM.Imports.LSSales.Services.Interfaces;
+using EM.Imports.PPTContacts.DataAccess;
+using EM.Imports.PPTContacts.DataAccess.Interfaces;
+using EM.Imports.PPTContacts.Services;
+using EM.Imports.PPTContacts.Services.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
@@ -564,6 +568,8 @@ namespace EM.Services
             collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
             collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
             collection.AddScoped<IImportLsSalesService, ImportLsSalesService>();
+            collection.AddScoped<IImportPPTContactsDal, ImportPPTContactsDal>();
+            collection.AddScoped<IImportPPTContactsService, ImportPPTContactsService>();
             collection.AddScoped<IValidateService, ValidateService>();
             #endregion
 
