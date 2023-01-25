@@ -1716,7 +1716,7 @@
 
             private adjustOrdersAndIndexBeforeSave() {
                 //If set signing order false - then signOrder as 1 for all
-                if (this.vm.package.setSigningOrder === false) {
+                if (!this.vm.package.setSigningOrder) {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
                         value.signOrder = 1;
                     });
