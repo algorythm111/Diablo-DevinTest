@@ -1,6 +1,4 @@
 ﻿declare module account {
-    export const accountModule: ng.IModule;
-
     export interface AccountConstants {
         changePassword: {
             errorMessage: {
