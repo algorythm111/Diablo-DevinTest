@@ -11,5 +11,5 @@
         }
     }
 
-    InvestorFirms.Module.service("investorFirmsGateway", InvestorFirmsGateway);
+    investorFirmsModule.service("investorFirmsGateway", InvestorFirmsGateway);
 }
