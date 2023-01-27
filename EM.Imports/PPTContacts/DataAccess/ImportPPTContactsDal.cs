@@ -52,7 +52,7 @@ namespace EM.Imports.PPTContacts.DataAccess
                   LastName = r.LASTNAME,
                   Phone = r.PHONE,
                   Email = r.EMAIL,
-                  AuthType = r.AUTHTYPE.Trim().ToUpper().Equals("SMS") ? RecipientAuth.SmsTwoFactor : r.AUTHTYPE.Trim().ToUpper().Equals("EMAIL") ? RecipientAuth.EmailTwoFactor : RecipientAuth.None,
+                  AuthType = r.AUTHTYPE,
                   RunLogid = r.RUNLOGID,
                   FileRecNum = r.FILERECNUM
               });

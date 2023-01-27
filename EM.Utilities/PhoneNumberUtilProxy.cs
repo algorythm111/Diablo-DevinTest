@@ -10,6 +10,7 @@ namespace EM.Utilities
         private readonly PhoneNumberUtil _phoneNumberUtil;
 
         public const string DEFAULT_COUNTRY_CODE = "1";
+        public const string DEFAULT_COUNTRY = "US";
 
         public PhoneNumberUtilProxy()
         {
@@ -54,7 +55,7 @@ namespace EM.Utilities
         {
             try
             {
-                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, null);
+                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, DEFAULT_COUNTRY);
                 return true;
             }
             catch (NumberParseException)
