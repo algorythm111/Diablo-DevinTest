@@ -129,6 +129,12 @@ namespace EM.Imports.PPTContacts.DataAccess
                         .Select(y => y.LOOKUPID).FirstOrDefault();
         }
 
+        public List<string> GetLookUpNames()
+        {
+            return _context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Beneficiary)
+                        .Select(y => y.VALUE.ToLower()).ToList();
+        }
+
         public int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId)
         {
             return (int)(_context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId).EQUITYHOLDER_COMPANY_CONTACTS.FirstOrDefault(x=>x.LOOKUPID == lookUpId)?.COMPANYCONTACTID??-1);

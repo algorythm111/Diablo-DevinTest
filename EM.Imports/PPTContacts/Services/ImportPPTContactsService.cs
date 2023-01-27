@@ -27,7 +27,6 @@ namespace EM.Imports.PPTContacts.Services
         private readonly IFeatureRepository _featureRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
 
-        private readonly string[] ContactTypeValues = { "spouse", "beneficiary", "witness" };
         private readonly string[] AuthTypeValues = { "sms", "email"};
         private readonly string SMSAuthType = "sms";
         private const string DateFormatOracle = "MM/DD/YYYY";
@@ -119,7 +118,7 @@ namespace EM.Imports.PPTContacts.Services
                     LastName = record.LastName,
                     Email = record.Email,
                     Phone = record.Phone,
-                    AuthType = record.AuthType.ToLower().Equals("sms") ? RecipientAuth.SmsTwoFactor : RecipientAuth.EmailTwoFactor,
+                    AuthType = record.AuthType.ToLower().Equals(SMSAuthType) ? RecipientAuth.SmsTwoFactor : RecipientAuth.EmailTwoFactor,
                     IsActive = true,
                     Id = companyContactId
                 }
@@ -166,7 +165,7 @@ namespace EM.Imports.PPTContacts.Services
 
         private bool IsValidContactType(PPTContactsRecord record, string keyValue)
         {
-            if (ContactTypeValues.Any(x => x.Equals(record.ContactType.Trim().ToLower())))
+            if (_importPPTContactsDal.GetLookUpNames().Any(x => x.Equals(record.ContactType.Trim().ToLower())))
             {
                 return true;
             }

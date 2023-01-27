@@ -4,6 +4,7 @@ using EM.Entities.Importer.Enums;
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.PPTContacts.DataAccess.Models;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace EM.Imports.PPTContacts.DataAccess.Interfaces
@@ -16,6 +17,7 @@ namespace EM.Imports.PPTContacts.DataAccess.Interfaces
         IQueryable<PPTContactsRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat);
         int GetEquityHolderId(string equityholderCode, int companyId);
         int GetLookUpId(string contactType);
+        List<string> GetLookUpNames();
         bool IsEquityHolderByCode(string equityholderCode, int companyId);
         int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId);
     }
