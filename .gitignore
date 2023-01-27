@@ -175,11 +175,12 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/rights/settings.plans.ctrl.rights.js
 
 # Grant area files converted to be ignored until area is fully converted
-/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.module.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.module.js 
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.grantService.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.validation.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.rsEventConfirm.js
@@ -193,6 +194,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.performance.cashAccrued.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.list.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grtants.ctrl.warningForBanking.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grtants.ctrl.warningForIso422Cancellation.js
 
 # Transactions area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.module.js
