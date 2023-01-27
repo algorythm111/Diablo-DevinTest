@@ -5776,9 +5776,6 @@ namespace EM.BusinessLogic.Services
         {
             if (recipients == null) throw new ArgumentNullException(nameof(recipients));
             var toNotify = new List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)>();
-            bool portal;
-            NotificationTypeCode typeCode;
-            bool viewer;
             foreach (EnvelopeRecipient recipient in recipients)
             {
                 if (recipient.EnvelopeId != envelopeId) throw new InvalidOperationException($"The document envelope ID ({recipient.EnvelopeId}) associated to the recipient ({recipient.Id}) does not match given envelope ID ({envelopeId}).");
@@ -5799,22 +5796,29 @@ namespace EM.BusinessLogic.Services
 
                 if (packageType != PackageType.ExerciseAgreement)
                 {
+                    var portal = recipient.RecipientAuth == RecipientAuth.Portal;
+                    var viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
+                    NotificationTypeCode typeCode;
+
                     if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
                     {
-                        toNotify.Add((NotificationTypeCode.DocMgmtGrantAcceptSignerPortal, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                        typeCode = portal
+                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtGrantAcceptSignerPortal
+                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
                     }
                     else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
                     {
-                        toNotify.Add((NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                        typeCode = portal
+                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal
+                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
                     }
                     else
                     {
-                        portal = recipient.RecipientAuth == RecipientAuth.Portal;
-                        viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
-                        typeCode = portal ? (viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal)
-                            : (viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal);
-                        toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                        typeCode = portal
+                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal
+                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
                     }
+                    toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
                 }
 
                 if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
