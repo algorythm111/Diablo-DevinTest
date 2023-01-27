@@ -22,7 +22,6 @@ interface Document {
     getElementById: (elementId: string) => HTMLElement;
 }
 
-declare const document: Document;
 
 interface Window {
     [key: string]: any;
@@ -30,7 +29,6 @@ interface Window {
     totango: TotangoContext;
 }
 
-declare const window: Window;
 
 declare namespace ngStorage {
     interface StorageService {
