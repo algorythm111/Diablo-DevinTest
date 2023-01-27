@@ -2315,7 +2315,8 @@ namespace EM.Tests.EntityTests.Repositories
             }
         }
 
-        private static DocumentManagementRepository CreateUUT(IOracleContext oracleContext = null,
+        private static DocumentManagementRepository CreateUUT(
+            IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -2324,32 +2325,27 @@ namespace EM.Tests.EntityTests.Repositories
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
             return new DocumentManagementRepository(
                 oracleContext,
-                lookUpCategoryTranslator,
+                appMonitoringEventService,
                 communicationRepository,
-                equityHolderQueryFactory,
-                logger,
-                notificationEnumTranslator,
-                securityEnumTranslator,
                 documentManagementDal,
-                oracleFunctions,
-                equityHolderEnumTranslator,
-                contactInfoDal,
+                equityHolderQueryFactory,
                 grantDal,
+                logger,
+                oracleFunctions,
                 transactionDal,
-                awardEnumTranslator,
-                appMonitoringEventService);
+                lookUpCategoryTranslator,
+                notificationEnumTranslator,
+                securityEnumTranslator);
         }
 
-        private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
+        private static DocumentManagementRepository CreateUUTForParts(
+            IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -2358,29 +2354,23 @@ namespace EM.Tests.EntityTests.Repositories
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
             return Substitute.ForPartsOf<DocumentManagementRepository>(
                 oracleContext,
-                lookUpCategoryTranslator,
+                appMonitoringEventService,
                 communicationRepository,
-                equityHolderQueryFactory,
-                logger,
-                notificationEnumTranslator,
-                securityEnumTranslator,
                 documentManagementDal,
-                oracleFunctions,
-                equityHolderEnumTranslator,
-                contactInfoDal,
+                equityHolderQueryFactory,
                 grantDal,
+                logger,
+                oracleFunctions,
                 transactionDal,
-                awardEnumTranslator,
-                appMonitoringEventService);
+                lookUpCategoryTranslator,
+                notificationEnumTranslator,
+                securityEnumTranslator);
         }
     }
 }
