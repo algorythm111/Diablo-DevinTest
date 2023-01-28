@@ -27,7 +27,7 @@ namespace uic {
             element.intlTelInput({
                 autoFormat: true,
                 preferredCountries: ['us'],
-            } as IntlTelInput.Options);
+            });
 
             // prevent autocomplete as there's no safe, cross-browser event we can react to, so it can
             // easily put the plugin in an inconsistent state e.g. the wrong flag selected for the
