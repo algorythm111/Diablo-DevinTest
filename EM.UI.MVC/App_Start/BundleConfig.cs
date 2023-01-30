@@ -40,16 +40,10 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/ngStorage/ngStorage.js")
                 .Include("~/Content/node_modules/angular-animate/angular-animate.js")
                 .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
-                
-                //.Include("~/Content/bower_components/angular-bootstrap/ui-bootstrap-tpls.js")
                 .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
-
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
                 .Include("~/Content/node_modules/angular-ui-grid/ui-grid.js")
-
-                //.Include("~/Content/bower_components/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
-
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-nvd3/dist/angular-nvd3.js")
@@ -66,7 +60,6 @@ namespace EM.UI.MVC
 
                 .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
                 .Include("~/Content/node_modules/underscore/underscore.js")
-                //.Include("~/Content/node_modules/underscore/underscore-min.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
@@ -173,8 +166,8 @@ namespace EM.UI.MVC
                 .Include("~/Content/primary.css")
                 .Include("~/Content/Styles/treasure-overlay-spinner.css")
                 .Include("~/Content/Styles/stickyfooter.css")
-                .Include("~/Content/node_modules/nvd3/build/nv.d3.min.css")
-                .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
+                .Include("~/Content/node_modules/nvd3/build/nv.d3.css")
+                .Include("~/Content/node_modules/angularjs-datepicker/src/css/angular-datepicker.css")
                 .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
             );
