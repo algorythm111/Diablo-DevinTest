@@ -118,7 +118,7 @@ namespace EM.Imports.PPTContacts.Services
                     LastName = record.LastName,
                     Email = record.Email,
                     Phone = record.Phone,
-                    AuthType = record.AuthType.ToLower().Equals(SMSAuthType) ? RecipientAuth.SmsTwoFactor : RecipientAuth.EmailTwoFactor,
+                    AuthType = record.AuthType.Equals(SMSAuthType, StringComparison.OrdinalIgnoreCase) ? RecipientAuth.SmsTwoFactor : RecipientAuth.EmailTwoFactor,
                     IsActive = true,
                     Id = companyContactId
                 }
@@ -145,7 +145,7 @@ namespace EM.Imports.PPTContacts.Services
 
         private bool IsValidAuthType(PPTContactsRecord record, string keyValue)
         {
-            if (AuthTypeValues.Any(x => x.Equals(record.AuthType.Trim().ToLower())))
+            if (AuthTypeValues.Any(x => x.Equals(record.AuthType.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
@@ -165,7 +165,7 @@ namespace EM.Imports.PPTContacts.Services
 
         private bool IsValidContactType(PPTContactsRecord record, string keyValue)
         {
-            if (_importPPTContactsDal.GetLookUpNames().Any(x => x.Equals(record.ContactType.Trim().ToLower())))
+            if (_importPPTContactsDal.GetLookUpNames().Any(x => x.Equals(record.ContactType.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
@@ -210,11 +210,11 @@ namespace EM.Imports.PPTContacts.Services
         {
             e164PhoneNumber = String.Empty;
             var phoneNumberUtil = new PhoneNumberUtilProxy();
-            if (record.AuthType.Trim().ToLower() == SMSAuthType || !string.IsNullOrWhiteSpace(record.Phone))
+            if (record.AuthType.Trim().Equals(SMSAuthType, StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(record.Phone))
             {
                 if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Phone), record.Phone, keyValue))
                 {
-                    if (!(phoneNumberUtil.TryFormatNumber(record.Phone, out e164PhoneNumber) && phoneNumberUtil.IsValidNumber(e164PhoneNumber)))
+                    if (!(phoneNumberUtil.TryFormatNumber(record.Phone, out e164PhoneNumber, "US") && phoneNumberUtil.IsValidNumber(e164PhoneNumber)))
                     {
                         _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.DatatypeInvalid, (int)PPTContactsErrorCode.InvalidPhone, errorMessage: "Phone Code is invalid", keyValue: keyValue, fieldName: nameof(record.Phone));
                         return false;

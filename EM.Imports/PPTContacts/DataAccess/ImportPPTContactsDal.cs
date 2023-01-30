@@ -129,10 +129,10 @@ namespace EM.Imports.PPTContacts.DataAccess
                         .Select(y => y.LOOKUPID).FirstOrDefault();
         }
 
-        public List<string> GetLookUpNames()
+        public IEnumerable<string> GetLookUpNames()
         {
             return _context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Beneficiary)
-                        .Select(y => y.VALUE.ToLower()).ToList();
+                        .Select(y => y.VALUE.ToLower());
         }
 
         public int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId)

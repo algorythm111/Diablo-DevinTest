@@ -10,7 +10,6 @@ namespace EM.Utilities
         private readonly PhoneNumberUtil _phoneNumberUtil;
 
         public const string DEFAULT_COUNTRY_CODE = "1";
-        public const string DEFAULT_COUNTRY = "US";
 
         public PhoneNumberUtilProxy()
         {
@@ -27,9 +26,9 @@ namespace EM.Utilities
         }
 
         [Transaction]
-        public bool TryFormatNumber(string number, out string formattedNumber)
+        public bool TryFormatNumber(string number, out string formattedNumber, string defaultRegion = null)
         {
-            if (TryParse(number, out PhoneNumber phoneNumber))
+            if (TryParse(number, out PhoneNumber phoneNumber, defaultRegion))
             {
                 formattedNumber = PhoneNumberUtil.GetInstance().Format(phoneNumber, PhoneNumberFormat.E164);
                 return true;
@@ -51,11 +50,11 @@ namespace EM.Utilities
         }
 
         [Trace]
-        private bool TryParse(string number, out PhoneNumber phoneNumber)
+        private bool TryParse(string number, out PhoneNumber phoneNumber, string defaultRegion = null)
         {
             try
             {
-                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, DEFAULT_COUNTRY);
+                phoneNumber = PhoneNumberUtil.GetInstance().Parse(number, defaultRegion);
                 return true;
             }
             catch (NumberParseException)

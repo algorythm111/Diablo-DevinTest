@@ -17,7 +17,7 @@ namespace EM.Imports.PPTContacts.DataAccess.Interfaces
         IQueryable<PPTContactsRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat);
         int GetEquityHolderId(string equityholderCode, int companyId);
         int GetLookUpId(string contactType);
-        List<string> GetLookUpNames();
+        IEnumerable<string> GetLookUpNames();
         bool IsEquityHolderByCode(string equityholderCode, int companyId);
         int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId);
     }
