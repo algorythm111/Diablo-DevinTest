@@ -12,7 +12,6 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -70,52 +69,44 @@ namespace EM.Entities.Repositories
 {
     public class DocumentManagementRepository : SessionInfoRepository, IDocumentManagementRepository
     {
-        private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
+        private readonly IAppMonitoringEventService _appMonitoringEventService;
         private readonly ICommunicationRepository _communicationRepository;
+        private readonly IDocumentManagementDal _documentManagementDal;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
+        private readonly IGrantDal _grantDal;
         private readonly ILogger<DocumentManagementRepository> _logger;
+        private readonly IOracleFunctions _oracleFunctions;
+        private readonly ITransactionDal _transactionDal;
+        private readonly LookUpCategoryTranslator _lookUpCategoryTranslator;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
-        private readonly IDocumentManagementDal _documentManagementDal;
-        private readonly IOracleFunctions _oracleFunctions;
-        private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
-        private readonly IContactInfoDal _contactInfoDal;
-        private readonly IGrantDal _grantDal;
-        private readonly ITransactionDal _transactionDal;
-        private readonly IAwardEnumTranslator _awardEnumTranslator;
-        private readonly IAppMonitoringEventService _appMonitoringEventService;
 
-        public DocumentManagementRepository(IOracleContext databaseContext,
-            LookUpCategoryTranslator lookUpCategoryTranslator,
+        public DocumentManagementRepository(
+            IOracleContext databaseContext,
+            IAppMonitoringEventService appMonitoringEventService,
             ICommunicationRepository communicationRepository,
-            IEquityHolderQueryFactory equityHolderQueryFactory,
-            ILogger<DocumentManagementRepository> logger,
-            NotificationEnumTranslator notificationEnumTranslator,
-            SecurityEnumTranslator securityEnumTranslator,
             IDocumentManagementDal documentManagementDal,
-            IOracleFunctions oracleFunctions,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator,
-            IContactInfoDal contactInfoDal,
+            IEquityHolderQueryFactory equityHolderQueryFactory,
             IGrantDal grantDal,
+            ILogger<DocumentManagementRepository> logger,
+            IOracleFunctions oracleFunctions,
             ITransactionDal transactionDal,
-            IAwardEnumTranslator awardEnumTranslator,
-            IAppMonitoringEventService appMonitoringEventService
+            LookUpCategoryTranslator lookUpCategoryTranslator,
+            NotificationEnumTranslator notificationEnumTranslator,
+            SecurityEnumTranslator securityEnumTranslator
             ) : base(databaseContext)
         {
-            _lookUpCategoryTranslator = lookUpCategoryTranslator;
-            _communicationRepository = communicationRepository;
-            _equityHolderQueryFactory = equityHolderQueryFactory;
-            _logger = logger;
-            _notificationEnumTranslator = notificationEnumTranslator;
-            _securityEnumTranslator = securityEnumTranslator;
-            _documentManagementDal = documentManagementDal;
-            _oracleFunctions = oracleFunctions;
-            _equityHolderEnumTranslator = equityHolderEnumTranslator;
-            _contactInfoDal = contactInfoDal;
-            _grantDal = grantDal;
-            _transactionDal = transactionDal;
-            _awardEnumTranslator = awardEnumTranslator;
             _appMonitoringEventService = appMonitoringEventService;
+            _communicationRepository = communicationRepository;
+            _documentManagementDal = documentManagementDal;
+            _equityHolderQueryFactory = equityHolderQueryFactory;
+            _grantDal = grantDal;
+            _logger = logger;
+            _lookUpCategoryTranslator = lookUpCategoryTranslator;
+            _notificationEnumTranslator = notificationEnumTranslator;
+            _oracleFunctions = oracleFunctions;
+            _securityEnumTranslator = securityEnumTranslator;
+            _transactionDal = transactionDal;
         }
 
         #region link
@@ -396,7 +387,7 @@ namespace EM.Entities.Repositories
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
-            var planLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS
                  .OfType<DocumentPackageRecipientLinkPlan>()
                  .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
                  .Where(p => p.plan != null)
@@ -409,14 +400,14 @@ namespace EM.Entities.Repositories
                      LinkedItemQuery = planQuerySelector.Invoke(p.plan)
                  });
 
-            var planLinks = planLinksQuery.ToList();
-            return planLinks;
+            var links = query.ToList();
+            return links;
         }
 
         [Transaction]
         public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId)
         {
-            var planLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS
                  .OfType<DocumentPackageRecipientLinkSecurity>()
                  .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
                  .Where(p => p.security != null)
@@ -436,8 +427,8 @@ namespace EM.Entities.Repositories
                      }
                  });
 
-            var planLinks = planLinksQuery.ToList();
-            return planLinks;
+            var links = query.ToList();
+            return links;
         }
 
         [Transaction]
@@ -2224,7 +2215,10 @@ namespace EM.Entities.Repositories
                     RelationshipToCompany = relationshipToCompanySelector.Invoke(entity.EMS_EQUITYHOLDER),
                     SmsPhone = locationSelector.Invoke(entity.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity.EMS_EQUITYHOLDER, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
-                    StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
+                    StatusDate = statusDateSelector.Invoke(
+                        prl != null 
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                            : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
@@ -2356,10 +2350,14 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
-                SmsPhone = locationSelector.Invoke((so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
-                Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
-                    rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
-                StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
+                SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
+                Status = so != null 
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                    : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
+                StatusDate = statusDateSelector.Invoke(
+                        prl != null 
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                            : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
@@ -2513,10 +2511,14 @@ namespace EM.Entities.Repositories
                 PlanId = (int)(so != null ? so.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID : rs.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID),
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
-                SmsPhone = locationSelector.Invoke((so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER), "R", DateTime.Now).CELLPHONE,
-                Status = so != null ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value :
-                    rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
-                StatusDate = statusDateSelector.Invoke(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
+                SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
+                Status = so != null 
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                    : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
+                StatusDate = statusDateSelector.Invoke(
+                        prl != null 
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                            : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT,
@@ -6374,11 +6376,13 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> GetStaticRecipientEmailSelector()
         {
-            return x => x is DocumentPackageRecipientCompanyContact ?
-                        (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS :
-                        (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS :
-                        x is DocumentPackageRecipientEquityHolder ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS :
-                        null;
+            return x => x is DocumentPackageRecipientCompanyContact 
+                        ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null
+                            ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS 
+                            : (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS
+                        : x is DocumentPackageRecipientEquityHolder 
+                            ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS 
+                            : null;
         }
 
         [Transaction]
@@ -6831,13 +6835,10 @@ namespace EM.Entities.Repositories
             return query;
         }
 
+        [Trace]
         private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
-            Expression<Func<RecipientAuth, string>> authTypeTranslator = x =>
-                x == RecipientAuth.Portal ? "Portal" :
-                x == RecipientAuth.None ? "None" :
-                x == RecipientAuth.EmailTwoFactor ? "EmailTwoFactor" :
-                x == RecipientAuth.SmsTwoFactor ? "SmsTwoFactor" : null;
+            var authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
 
             //TODO must select into business object, not DTO object!!!
             return x => x.EQUITYHOLDER_COMPANY_CONTACTS
