@@ -1,5 +1,4 @@
 ﻿module uic {
-    export const moduleName = "uic";
     export const modulePath = "/em/Scripts/Angular/modules/uicomponents";
 
     const modules = [
@@ -24,15 +23,9 @@
         "pendo"
     ];
 
-    export const uicModule = angular.module(moduleName, modules);
+    export const uicModule = angular.module("uic", modules);
 
     $(() => {
-        angular.bootstrap(document.getElementById("uic"), [moduleName]);
+        angular.bootstrap(document.getElementById("uic"), ["uic"]);
     });
 }
-
-// (() => {
-//     angular.element(document).ready(() => {
-//         angular.bootstrap(document.getElementById("uic"), ["uic"]);
-//     });
-// })();
