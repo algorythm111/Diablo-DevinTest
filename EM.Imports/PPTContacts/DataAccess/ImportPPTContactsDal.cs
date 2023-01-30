@@ -129,7 +129,7 @@ namespace EM.Imports.PPTContacts.DataAccess
                         .Select(y => y.LOOKUPID).FirstOrDefault();
         }
 
-        public IEnumerable<string> GetLookUpNames()
+        public IQueryable<string> GetBeneficiaryNames()
         {
             return _context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Beneficiary)
                         .Select(y => y.VALUE);

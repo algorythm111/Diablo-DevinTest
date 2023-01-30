@@ -165,7 +165,7 @@ namespace EM.Imports.PPTContacts.Services
 
         private bool IsValidContactType(PPTContactsRecord record, string keyValue)
         {
-            if (_importPPTContactsDal.GetLookUpNames().Any(x => x.Equals(record.ContactType.Trim(), StringComparison.OrdinalIgnoreCase)))
+            if (_importPPTContactsDal.GetBeneficiaryNames().ToList().Any(x => x.Equals(record.ContactType.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
