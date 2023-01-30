@@ -1961,7 +1961,7 @@
     <Content Include="Areas\Settings\Angular\Company\general.partials\settings.company.tmpl.generalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\general.partials\settings.company.tmpl.primaryContactSection.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.taxentityrates.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.dir.listpage.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.dir.listpage.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.taxentityrates.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.blackoutperiodgroups.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.blackoutperiodgroups.html" />
