@@ -3748,7 +3748,8 @@ namespace EM.BusinessLogic.Services
                     }
                     else
                     {
-                        toSendDocs.Add(doc);
+                        Document mergedDoc = _documentManagementRepository.GetConvertedDocumentToPdf(doc);
+                        toSendDocs.Add(mergedDoc);
                     }
                 }
 

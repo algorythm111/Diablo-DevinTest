@@ -188,6 +188,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
+        Document GetConvertedDocumentToPdf(Document sourceDocument);
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);
