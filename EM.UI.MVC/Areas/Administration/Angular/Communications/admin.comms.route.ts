@@ -1,15 +1,13 @@
 ﻿namespace Admin.Comms {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
+        // default route
         if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0) {
-            $urlRouterProvider.otherwise("DocumentLibrary");
-            //$urlRouterProvider.when("", "DocumentLibrary");
+            $urlRouterProvider.when("", "DocumentLibrary");
         } else {
-            // default route
-            $urlRouterProvider.otherwise("NotificationCenter.Profile");
-            //$urlRouterProvider.when("", "NotificationCenter/Profile");
+            $urlRouterProvider.when("", "NotificationCenter/Profile");
         }
 
-        $urlRouterProvider.when("/NotificationCenter", "/NotificationCenter/Profile");
+        $urlRouterProvider.when("/NotificationCenter", "NotificationCenter/Profile");
 
         // OGC routing
         $stateProvider.state("OnlineGrantCommunications",
@@ -210,9 +208,8 @@
                     currentContext.set('ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION');
                 }
             });
-    };
+    }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-
     commsModule.config(routeConfig);
 }

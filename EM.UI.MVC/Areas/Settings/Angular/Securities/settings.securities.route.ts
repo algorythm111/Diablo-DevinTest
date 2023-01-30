@@ -7,11 +7,9 @@
         // default route
         //ESPP role only has prices tab
         if (userProfile.roleId === 23 || userProfile.roleId === 550794) {
-            //$urlRouterProvider.when("", "Prices");
-            $urlRouterProvider.otherwise('Prices');
+            $urlRouterProvider.when("", "Prices");
         } else {
-            //$urlRouterProvider.when("", "General");
-            $urlRouterProvider.otherwise('General');
+            $urlRouterProvider.when("", "General");
         }
 
         $stateProvider.state("SeedCapital", {

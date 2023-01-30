@@ -1,14 +1,13 @@
-﻿module Settings {
-    export module Company {
+﻿module Settings.Company {
 
-        interface INamedRoute {
-            config: ng.ui.IState;
-            name: string;
-        }
+    interface INamedRoute {
+        config: ng.ui.IState;
+        name: string;
+    }
 
-        const templateBaseUrl = "/EM/Areas/Settings/Angular/Company";
+    const templateBaseUrl = "/EM/Areas/Settings/Angular/Company";
 
-        const createRouteDefinitions = (): INamedRoute[] => {
+    const createRouteDefinitions = (): INamedRoute[] => {
             return [
                 {
                     config: {
@@ -87,20 +86,15 @@
             ];
         };
 
-        export const routeConfig = ($stateProvider: ng.ui.IStateProvider, 
-            $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
-            createRouteDefinitions().forEach((route: INamedRoute) => {
-                $stateProvider.state(route.name, route.config);
-            });
+    const routeConfig = ($stateProvider: ng.ui.IStateProvider, 
+        $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+        createRouteDefinitions().forEach((route: INamedRoute) => {
+            $stateProvider.state(route.name, route.config);
+        });
 
-            //$urlRouterProvider.when("", "General");
-            $urlRouterProvider.otherwise('General');
-        };
+        $urlRouterProvider.when("", "General");
+    };
 
-        routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    }
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    settingsModule.config(routeConfig);
 }
-
-(() => {
-    Settings.settingsModule.config(Settings.Company.routeConfig);
-})();

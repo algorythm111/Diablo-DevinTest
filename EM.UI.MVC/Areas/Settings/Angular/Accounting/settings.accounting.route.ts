@@ -1,12 +1,10 @@
 ﻿module Settings.Accounting {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
         if (userProfile.roleId === 250) {
-            //$urlRouterProvider.when('', 'Modeling');
-            $urlRouterProvider.otherwise("Modeling");
+            $urlRouterProvider.when("", "Modeling");
         } else {
-            //$urlRouterProvider.when('', 'AccountingSetup');
-            $urlRouterProvider.otherwise("AccountingSetup");
+            $urlRouterProvider.when("", "AccountingSetup");
         }
 
         $stateProvider.state("AccountingSetup", {

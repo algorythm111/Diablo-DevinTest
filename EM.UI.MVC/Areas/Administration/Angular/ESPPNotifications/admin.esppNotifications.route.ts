@@ -1,8 +1,7 @@
 ﻿module admin.espp {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        $urlRouterProvider.otherwise("Profile");
-        //$urlRouterProvider.when('', 'Profile');
+        $urlRouterProvider.when("", "Profile");
 
         $stateProvider.state("Profile",
             {
@@ -36,9 +35,8 @@
                     currentContext.set("ADMINISTRATION.ESPPNOTIFICATIONS.HISTORY");
                 }
             });
-    };
+    }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-
     esppNotificationsModule.config(routeConfig);
 }

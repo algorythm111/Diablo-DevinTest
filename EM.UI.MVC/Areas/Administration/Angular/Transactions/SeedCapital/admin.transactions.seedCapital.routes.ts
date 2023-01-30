@@ -1,12 +1,12 @@
 ﻿module admin.transactions {
-    const routerConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider, seedCapitalConstants: any): void => {
+    function routerConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider, seedCapitalConstants: any): void {
         const routeNames = seedCapitalConstants.routeNames;
 
-        //$urlRouterProvider.when("", routeNames.issuanceParticipants);
-        $urlRouterProvider.when(routeNames.detailsRoot, routeNames.detailsProfile)
-            .when(routeNames.issuanceRoot, routeNames.issuanceParticipants)
-            .when(routeNames.conversionRoot, routeNames.conversionIssuances)
-            .otherwise(routeNames.issuanceParticipants);
+        $urlRouterProvider
+            .when("", "Issuance/Participants")
+            .when("/Details", "Details/Profile")
+            .when("/Issuance", "Issuance/Participants")
+            .when("/Conversion", "Convert/Issuance");
 
         $stateProvider
             .state(routeNames.detailsRoot, {

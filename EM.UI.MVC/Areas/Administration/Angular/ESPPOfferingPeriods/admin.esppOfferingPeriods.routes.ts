@@ -1,7 +1,6 @@
 ﻿module admin.espp {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
-        $urlRouterProvider.otherwise("periods");
-        //$urlRouterProvider.when("", "periods");
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
+        $urlRouterProvider.when("", "periods");
 
         $stateProvider.state("periods", {
             url: "/periods",

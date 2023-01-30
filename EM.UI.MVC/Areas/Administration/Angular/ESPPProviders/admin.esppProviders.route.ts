@@ -1,8 +1,7 @@
 ﻿module admin.espp {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        $urlRouterProvider.otherwise("ProviderList");
-        //$urlRouterProvider.when('', 'ProviderList');
+        $urlRouterProvider.when("", "ProviderList");
 
         $stateProvider.state("ProviderList", {
                 url: "/ProviderList",
@@ -36,7 +35,7 @@
                     currentContext.set("ADMINISTRATION.ESPPPROVIDERS.TRANSFERLIST");
                 }
             });
-    };
+    }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     esppProvidersModule.config(routeConfig);

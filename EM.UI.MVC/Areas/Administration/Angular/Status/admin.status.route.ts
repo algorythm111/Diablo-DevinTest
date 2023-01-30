@@ -1,13 +1,11 @@
 ﻿module admin.status {
-    const routeConfig = ($stateProvider, $urlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
         //ESPP role only has upload Status tab. Adding the below condition so the pages can be re-used.
         if (userProfile.roleId === 23 || userProfile.roleId === 550794) {
-            $urlRouterProvider.otherwise("UploadStatus");
-            //$urlRouterProvider.when('', 'UploadStatus');
+            $urlRouterProvider.when("", "UploadStatus");
         } else {
-             $urlRouterProvider.otherwise("ExerciseApprovals");
-             //$urlRouterProvider.when('', 'ExerciseApprovals');
+            $urlRouterProvider.when("", "ExerciseApprovals");
         }
 
         $stateProvider.state("ExerciseApprovals", {
@@ -99,7 +97,7 @@
                 currentContext.set("ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
             }
         });
-    };
+    }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     statusModule.config(routeConfig);

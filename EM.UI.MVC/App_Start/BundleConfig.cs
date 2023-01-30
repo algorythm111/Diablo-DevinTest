@@ -85,7 +85,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/ng-csv/build/ng-csv.js")
                 .Include("~/Content/node_modules/d3/d3.js")
                 .Include("~/Content/node_modules/nvd3/build/nv.d3.js")
-                .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.js")
+                .Include("~/Content/node_modules/angularjs-datepicker/src/js/angular-datepicker.js")
                 .Include("~/Content/node_modules/angular-messages/angular-messages.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
                 

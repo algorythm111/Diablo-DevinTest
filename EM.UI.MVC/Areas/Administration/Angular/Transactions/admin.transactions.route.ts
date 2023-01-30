@@ -1,11 +1,8 @@
 ﻿module admin.transactions {
     class TransactionsRouteConfig {
-        public static $inject = ["$stateProvider", "$urlRouterProvider"];
-
         constructor($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-            $urlRouterProvider
-                .when("/Transactions/Dividends", "/Transactions/Dividends/Summary")
-                .otherwise("Transactions");
+            $urlRouterProvider.when("", "Transactions");
+            $urlRouterProvider.when("/Transactions/Dividends", "/Transactions/Dividends/Summary");
 
             $stateProvider.state("Transactions", {
                 url: "/Transactions",
@@ -524,5 +521,6 @@
         }
     }
 
-    transactionsModule.config(TransactionsRouteConfig);
+    transactionsModule.config(($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) => 
+        new TransactionsRouteConfig($stateProvider, $urlRouterProvider));
 }

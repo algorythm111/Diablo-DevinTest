@@ -9,8 +9,7 @@
     function routeConfig($stateProvider, $urlRouterProvider) {
 
         // default route
-        //$urlRouterProvider.when('', 'startProfileSetup');
-        $urlRouterProvider.otherwise('startProfileSetup');
+        $urlRouterProvider.when('', 'startProfileSetup');
 
         $stateProvider.state('startProfileSetup', {
             url: '/startProfileSetup',

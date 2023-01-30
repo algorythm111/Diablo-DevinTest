@@ -8,8 +8,7 @@
 
     function routeConfig($stateProvider, $urlRouterProvider) {
         //default route
-        //$urlRouterProvider.when("", "plans");
-        $urlRouterProvider.otherwise('plans');
+        $urlRouterProvider.when("", "plans");
 
         $stateProvider.state("plans",
             {

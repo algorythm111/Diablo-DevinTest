@@ -9,9 +9,8 @@
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
-        //$urlRouterProvider.when('', 'Profile');
-        $urlRouterProvider.otherwise('Profile');
-
+        $urlRouterProvider.when('', 'Profile');
+        
         $stateProvider.state('Profile', {
             url: '/Profile',
             templateUrl: '/EM/Areas/Settings/Angular/Plans/settings.plans.tmpl.profile.html',

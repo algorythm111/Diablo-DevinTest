@@ -1,8 +1,7 @@
 ﻿module admin.grants {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void => {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        //$urlRouterProvider.when("", "Profile");
-        $urlRouterProvider.otherwise("Profile");
+        $urlRouterProvider.when("", "Profile");
 
         $stateProvider.state("Profile",
             {
@@ -156,7 +155,7 @@
                     currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS");
                 }
             });
-    };
+    }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     grantsModule.config(routeConfig);

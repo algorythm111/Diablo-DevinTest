@@ -1,10 +1,7 @@
 ﻿module admin.participants {
-    const routeConfig = ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) => {
-        //set default state
-
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
         $urlRouterProvider.when("", "Profile");
-        //$urlRouterProvider.otherwise("Profile");
 
         $stateProvider.state("Profile", {
             url: "/Profile",
