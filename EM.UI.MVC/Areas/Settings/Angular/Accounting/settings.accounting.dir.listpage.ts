@@ -55,6 +55,7 @@
         dirFunctionExporter: {
             exportSelected: () => any;
         }
+        gridApi: uic.UiGridApi;
         gridHeightStyle: string | undefined;
         gridOptions: AccountingListPageGridOptions;
         onclickfunc: () => (entity: any) => void;
@@ -70,14 +71,6 @@
         uiGridConstants: uiGrid.IUiGridConstants, $localStorage: ngStorage.StorageService) {
 
         const vm = this as AccountingListPageController;
-
-        this.onCellMouseEnter = (event: MouseEvent): void => {
-            console.log("onCellMouseEnter", event);
-        };
-
-        this.onCellMouseLeave = (event: MouseEvent): void => {
-            console.log("onCellMouseLeave", event);
-        };
 
         this.$onInit = () => {
             vm.gridHeightStyle = !!$scope.gridHeightStyle ? $scope.gridHeightStyle : undefined;
@@ -174,7 +167,7 @@
                 }
             });
 
-            vm.gridOptions.onRegisterApi = (gridApi: any) => {
+            vm.gridOptions.onRegisterApi = (gridApi: uiGrid.IGridApi) => {
                 $scope.gridApi = gridApi;
 
                 if (vm.gridOptions.allowCheckboxRemoval) {
@@ -208,7 +201,7 @@
                 // load values for select type filters
                 $scope.gridApi.core.on.rowsRendered($scope,
                     () => {
-                        const grid = this.grid;
+                        const grid = $scope.gridApi.grid;
                         const gridCols = grid.columns;
 
                         for (let index = 1; index < gridCols.length; index++) {
@@ -218,7 +211,7 @@
                                 const columnData = [];
 
                                 grid.rows.forEach((row: any) => {
-                                    var cellValue = grid.getCellDisplayValue(row, column);
+                                    const cellValue = grid.getCellDisplayValue(row, column);
                                     if (columnData.indexOf(cellValue) < 0 && cellValue != null) {
                                         columnData.push(grid.getCellDisplayValue(row, column));
                                     }
@@ -233,7 +226,7 @@
                                     });
                                 });
 
-                                column.filter.selectOptions = selectOptions.sort((a, b): number => {
+                                column.filter.selectOptions = selectOptions.sort((a: any, b: any): number => {
                                     if (a.label > b.label) {
                                         return 1;
                                     } else if (a.label < b.label) {
