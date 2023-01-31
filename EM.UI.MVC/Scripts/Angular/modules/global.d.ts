@@ -17,6 +17,11 @@ interface KeyValuePair<TKey = string, TValue = any> {
     value: TValue;
 }
 
+interface Date {
+    /** Given a {@link Date} object, reutrns a string in the date format of 'MMDDYYYY' */
+    formatMMDDYYYY: () => string;
+}
+
 interface Document {
     [key: string]: any;
     getElementById: (elementId: string) => HTMLElement;
