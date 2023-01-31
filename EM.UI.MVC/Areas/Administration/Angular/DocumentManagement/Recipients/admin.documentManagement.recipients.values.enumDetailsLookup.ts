@@ -62,7 +62,7 @@
                 },
                 [AttachmentType.Securities]: {
                     description: "Securities",
-                    enum: admin.documentManagement.recipients.AttachmentType.Securities
+                    enum: AttachmentType.Securities
                 },
                 [AttachmentType.SecurityIssues]: {
                     description: "Security Transactions",
@@ -175,6 +175,10 @@
                 [RecipientLinkType.StockOption]: {
                     description: "Stock Option",
                     enum: RecipientLinkType.StockOption
+                },
+                [RecipientLinkType.Beneficiary]: {
+                    description: "Beneficiary",
+                    enum: RecipientLinkType.Beneficiary
                 },
             },
             RecipientLinkTypeNumericValue: {

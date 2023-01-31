@@ -160,3 +160,18 @@
     margin-top: -10px;
     margin-left: -15px;
 }
+
+.radio.radio-primary.form-inline.form-group {
+    display: flex;
+}
+
+.radio.radio-primary.input-group.transactions-date-picker-group {
+    display: flex;
+    width: 20%;
+    flex-direction: column;
+}
+
+.release-term-selection {
+    position: inherit;
+}
+

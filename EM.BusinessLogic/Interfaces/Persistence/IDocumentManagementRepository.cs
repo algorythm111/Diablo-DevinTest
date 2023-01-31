@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementRepository
     {
+        decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
@@ -49,6 +50,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
+        Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries(int companyId, int packageId, CancellationToken cancellationToken);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
@@ -176,7 +178,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     int packageId,
                     int pageSize,
                     int pageNumber,
-                    Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+                    Expression<Func<DynamicPackageRecipientQuery, T>> dynSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
                     Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
@@ -214,6 +216,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool SecurityIssueLinksExists(int companyId, int packageId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         PackageDTO GetPackage(int companyId, int packageId);
+        PackageOptions GetPackageOptions(int companyId);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto);
         (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetEquityHolderEnvelopesByEquityHolder(int companyId,
             int packageId,

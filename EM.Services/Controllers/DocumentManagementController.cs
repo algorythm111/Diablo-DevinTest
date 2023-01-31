@@ -63,6 +63,20 @@ namespace EM.Services.Controllers
         /// <summary>
         /// 
         /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("package/options")]
+        [ResponseType(typeof(PackageOptions))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPackageOptions()
+        {
+            var options = _documentManagementService.GetPackageOptions(this.SessionVars.CompanyID);
+            return Request.CreateResponseMessage(options);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
         /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPost]
@@ -716,6 +730,22 @@ namespace EM.Services.Controllers
         {
             List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of beneficiaries linked to a package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/beneficiaries")]
+        [ResponseType(typeof(IList<LookupValueDTO>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetPackageLinkedBeneficiaries(int id, CancellationToken cancellationToken)
+        {
+            var dto = await _documentManagementService.GetPackageLinkedBeneficiaries(this.SessionVars.CompanyID, id, cancellationToken);
+            return Request.CreateResponseMessage(dto);
         }
 
         /// <summary>
