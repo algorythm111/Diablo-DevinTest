@@ -2216,8 +2216,8 @@ namespace EM.Entities.Repositories
                     SmsPhone = locationSelector.Invoke(entity.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity.EMS_EQUITYHOLDER, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                     StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -2351,12 +2351,12 @@ namespace EM.Entities.Repositories
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
                 SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
-                Status = so != null 
-                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
                     : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -2512,12 +2512,12 @@ namespace EM.Entities.Repositories
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
                 SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
-                Status = so != null 
-                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
                     : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -4991,8 +4991,8 @@ namespace EM.Entities.Repositories
         [Transaction]        public Document GetConvertedDocumentToPdf(Document sourceDocument)        {            var newDocument = new Document()            {                CategoryId = sourceDocument.CategoryId,                ContentLength = sourceDocument.ContentLength,                ContentType = sourceDocument.ContentType,                Data = sourceDocument.Data,                Description = sourceDocument.Description,                DocId = sourceDocument.DocId,                DocumentIndex = sourceDocument.DocumentIndex,                FileName = System.IO.Path.GetFileNameWithoutExtension(sourceDocument.FileName) + ".pdf",                Id = sourceDocument.Id,                Name = sourceDocument.Name,
                 UseMergeTags = sourceDocument.UseMergeTags            };
 
-            string extension = Path.GetExtension(sourceDocument.FileName).TrimStart('.').ToLower();
-            if (extension.ToUpper() == "PDF")            {                return sourceDocument;            }            if (extension == "doc" || extension == "docx" || extension == "msword")            {                using (var memStream = new MemoryStream(sourceDocument.Data))                {                    var wordDocument = new WordDocument(memStream, FormatType.Docx);                    newDocument.Data = this.ConvertWordToPdf(wordDocument);                    wordDocument.Close();                    newDocument.ContentType = "application/pdf";                    return newDocument;                }            }            else if (extension == "html" || extension == "htm")            {
+            string extension = Path.GetExtension(sourceDocument.FileName).TrimStart('.');
+            if (extension.Equals("pdf", StringComparison.OrdinalIgnoreCase))            {                return sourceDocument;            }            if (extension.Equals("doc", StringComparison.OrdinalIgnoreCase) || extension.Equals("docx", StringComparison.OrdinalIgnoreCase) || extension.Equals("msword", StringComparison.OrdinalIgnoreCase))            {                using (var memStream = new MemoryStream(sourceDocument.Data))                {                    var wordDocument = new WordDocument(memStream, FormatType.Docx);                    newDocument.Data = this.ConvertWordToPdf(wordDocument);                    wordDocument.Close();                    newDocument.ContentType = "application/pdf";                    return newDocument;                }            }            else if (extension.Equals("html", StringComparison.OrdinalIgnoreCase) || extension.Equals("doc", StringComparison.OrdinalIgnoreCase))            {
                 string MergeDoc = "";                foreach (byte x in sourceDocument.Data)                {                    MergeDoc += (char)x;                }                newDocument.Data = ConvertHtmlToPdf(MergeDoc);                newDocument.ContentType = "application/pdf";            }            return newDocument;        }        [Trace]
         private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
@@ -6381,12 +6381,12 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> GetStaticRecipientEmailSelector()
         {
-            return x => x is DocumentPackageRecipientCompanyContact 
+            return x => x is DocumentPackageRecipientCompanyContact
                         ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null
-                            ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS 
+                            ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS
                             : (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS
-                        : x is DocumentPackageRecipientEquityHolder 
-                            ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS 
+                        : x is DocumentPackageRecipientEquityHolder
+                            ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS
                             : null;
         }
 
