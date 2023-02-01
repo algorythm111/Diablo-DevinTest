@@ -28,7 +28,7 @@
         </div>
     </div>
     <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
-        <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" class="list-group-item" ng-class="{'place-holder': signer.isDistributionGroupSigner || signer.isPlaceHolderSigner}">
+        <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" class="list-group-item" ng-class="{'place-holder': signer.isDistributionGroupSigner || signer.isPlaceHolderSigner, 'sortable-item': ctrl.isSortableRecipient(signer)}">
             <div class="row">
                 <div class="col-sm-1">
                     <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
@@ -36,7 +36,7 @@
                     </div>
                     <div class="documentManagement-myHandle"
                          ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}"
-                         ng-if="!ctrl.vm.isPackageReleased && ctrl.vm.package.recipients.length > 1 && signer.role !== 'CarbonCopy'">
+                         ng-if="ctrl.isSortableRecipient(signer)">
                         <i class="ri-more-2-fill"></i>
                     </div>
                 </div>
@@ -113,22 +113,22 @@
                                 <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
                                     <dl class="dl-horizontal dd-user-select-all">
                                         <dt>Signature:</dt>
-                                        <dd>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_' + signer.recipientIndex + ']]'}}</dd>
 
                                         <dt>Signature Date:</dt>
-                                        <dd>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_DATE_' + signer.recipientIndex + ']]'}}</dd>
 
                                         <dt>Signer Initials:</dt>
-                                        <dd>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_INITIAL_' + signer.recipientIndex + ']]'}}</dd>
 
                                         <dt>Signer Name:</dt>
-                                        <dd>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[SIGNATURE_NAME_' + signer.recipientIndex + ']]'}}</dd>
 
                                         <dt>Accept Button:</dt>
-                                        <dd>{{'[[ACCEPT_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[ACCEPT_' + signer.recipientIndex + ']]'}}</dd>
 
                                         <dt>Decline Button:</dt>
-                                        <dd>{{'[[DECLINE_' + ctrl.getRecipientIndex($index) + ']]'}}</dd>
+                                        <dd>{{'[[DECLINE_' + signer.recipientIndex + ']]'}}</dd>
                                     </dl>
                                 </div>
                             </div>
