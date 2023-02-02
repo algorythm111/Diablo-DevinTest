@@ -518,6 +518,10 @@
       <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\datePickerInput.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.factory.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.formater.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.parser.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.dir.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
@@ -1889,7 +1893,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.svc.search.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.ts" />
