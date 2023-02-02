@@ -148,6 +148,23 @@
                 vm.totalRecords = vm.totalAvailableRows || vm.staticData.length;
             }
 
+            // TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
+            // calling the refresh-after-delete function from the directive to the caller's controller
+            if (angular.isDefined($scope.refreshAfterDelFn)) {
+                if (angular.isUndefined(vm.refreshAfterDelFn)) {
+                    vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
+                }
+                vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
+            }
+
+            // passing back the getMoreData function from the directive to the caller's controller, resetting the list page
+            if (angular.isDefined($scope.callingDataPager)) {
+                if (angular.isUndefined(vm.callingDataPager)) {
+                    vm.callingDataPager = $scope.callingDataPager;
+                }
+                vm.callingDataPager({ theDirFn: vm.callingDataPagerToFresh });
+            }
+
             // external parameter - default columns to show
             vm.columnDefs = $scope.columndefs;
 
@@ -838,7 +855,7 @@
                                             } as UiGridSelectOption;
                                         });
 
-                                        // selectOptions = [];
+
                                         // filter.value.forEach((item: any) => {
                                         //     selectOptions.push({
                                         //         id: item,
@@ -848,6 +865,10 @@
                                         // });
                                     }
                                 });
+                            }
+
+                            if (selectOptions === undefined) {
+                                selectOptions = [];   
                             }
 
                             column.filter.selectOptions = selectOptions.sort((a: any, b: any): number => {
@@ -1061,21 +1082,21 @@
                 }
             }
 
-            // TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
-            // calling the refresh-after-delete function from the directive to the caller's controller
-            if (angular.isDefined($scope.refreshAfterDelFn)) {
-                if (angular.isUndefined(vm.refreshAfterDelFn)) {
-                    vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
-                }
-                vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
-            }
+            //// TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
+            //// calling the refresh-after-delete function from the directive to the caller's controller
+            //if (angular.isDefined($scope.refreshAfterDelFn)) {
+            //    if (angular.isUndefined(vm.refreshAfterDelFn)) {
+            //        vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
+            //    }
+            //    vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
+            //}
 
-            // passing back the getMoreData function from the directive to the caller's controller, resetting the list page
-            if (angular.isDefined($scope.callingDataPager)) {
-                vm.callingDataPager({
-                    theDirFn: vm.callingDataPagerToFresh
-                });
-            }
+            //// passing back the getMoreData function from the directive to the caller's controller, resetting the list page
+            //if (angular.isDefined($scope.callingDataPager)) {
+            //    vm.callingDataPager({
+            //        theDirFn: vm.callingDataPagerToFresh
+            //    });
+            //}
         };
 
         //#endregion
