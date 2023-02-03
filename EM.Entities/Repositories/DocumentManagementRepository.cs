@@ -4967,7 +4967,7 @@ namespace EM.Entities.Repositories
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         [Transaction]
-        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType entityType,
+        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType? entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             var newDocument = new Document()
@@ -4986,15 +4986,8 @@ namespace EM.Entities.Repositories
             };
 
             return this.UpdateDocumentWithMergeTags(returnFormat, newDocument, entityType, entityId, companyId, signatureReplacementTags);
-        }
-
-        [Transaction]        public Document GetConvertedDocumentToPdf(Document sourceDocument)        {            var newDocument = new Document()            {                CategoryId = sourceDocument.CategoryId,                ContentLength = sourceDocument.ContentLength,                ContentType = sourceDocument.ContentType,                Data = sourceDocument.Data,                Description = sourceDocument.Description,                DocId = sourceDocument.DocId,                DocumentIndex = sourceDocument.DocumentIndex,                FileName = System.IO.Path.GetFileNameWithoutExtension(sourceDocument.FileName) + ".pdf",                Id = sourceDocument.Id,                Name = sourceDocument.Name,
-                UseMergeTags = sourceDocument.UseMergeTags            };
-
-            string extension = Path.GetExtension(sourceDocument.FileName).TrimStart('.');
-            if (extension.Equals("pdf", StringComparison.OrdinalIgnoreCase))            {                return sourceDocument;            }            if (extension.Equals("doc", StringComparison.OrdinalIgnoreCase) || extension.Equals("docx", StringComparison.OrdinalIgnoreCase) || extension.Equals("msword", StringComparison.OrdinalIgnoreCase))            {                using (var memStream = new MemoryStream(sourceDocument.Data))                {                    var wordDocument = new WordDocument(memStream, FormatType.Docx);                    newDocument.Data = this.ConvertWordToPdf(wordDocument);                    wordDocument.Close();                    newDocument.ContentType = "application/pdf";                    return newDocument;                }            }            else if (extension.Equals("html", StringComparison.OrdinalIgnoreCase) || extension.Equals("doc", StringComparison.OrdinalIgnoreCase))            {
-                string MergeDoc = "";                foreach (byte x in sourceDocument.Data)                {                    MergeDoc += (char)x;                }                newDocument.Data = ConvertHtmlToPdf(MergeDoc);                newDocument.ContentType = "application/pdf";            }            return newDocument;        }        [Trace]
-        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+        }        [Trace]
+        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType? entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
@@ -5104,7 +5097,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private Dictionary<string, string> GetDatabaseMergeTags(int? entityId,
-            RecipientLinkType recipientLinkType,
+            RecipientLinkType? recipientLinkType,
             DocumentFormat returnFormat,
             int companyId,
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
@@ -5171,7 +5164,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string GetEntityTypeString(RecipientLinkType entityType)
+        private string GetEntityTypeString(RecipientLinkType? entityType)
         {
             if (entityType == RecipientLinkType.EquityHolder)
             {

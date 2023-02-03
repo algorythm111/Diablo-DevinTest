@@ -3643,17 +3643,9 @@ namespace EM.BusinessLogic.Services
                 var toSendDocs = new List<Document>();
                 foreach (Document doc in packageDocuments)
                 {
-                    if (doc.UseMergeTags && includeLinkedRecipient)
-                    {
-                        Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkTypeSelector(selectedEnvelope).Value, entityIdSelector(selectedEnvelope), companyId, tagReplacements);
-                        mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
-                        toSendDocs.Add(mergedDoc);
-                    }
-                    else
-                    {
-                        Document mergedDoc = _documentManagementRepository.GetConvertedDocumentToPdf(doc);
-                        toSendDocs.Add(mergedDoc);
-                    }
+                    Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkTypeSelector(selectedEnvelope).HasValue? linkTypeSelector(selectedEnvelope).Value: null, entityIdSelector(selectedEnvelope), companyId, tagReplacements);
+                    mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
+                    toSendDocs.Add(mergedDoc);
                 }
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>

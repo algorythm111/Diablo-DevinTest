@@ -1498,7 +1498,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 string environment = "test";
                 string emailDomain = "testinc.com";
                 EquityHolder equityHolder = new EquityHolder() { EmailAddress = email };
-                var document = new BusinessLogic.Documents.Document() { DocId = docId };
                 DocumentManagementService.ReleasePackageRecipientQuery packageRecipient = new DocumentManagementService.ReleasePackageRecipientQuery
                 {
                     PackageRecipientId = packageRecipientId,
@@ -1553,9 +1552,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.GetDocuments(companyId, packageId)
                     .Returns(new List<BusinessLogic.Documents.Document>() { new BusinessLogic.Documents.Document() { DocId = docId } });
-
-                documentManagementRepository.GetConvertedDocumentToPdf(document)
-                    .ReturnsForAnyArgs(document);
 
                 documentManagementRepository.CreateRelease(companyId).Returns(new PackageRelease());
 
