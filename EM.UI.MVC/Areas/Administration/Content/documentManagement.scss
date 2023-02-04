@@ -235,6 +235,7 @@
 
             .multiselect-filter {
                 color: $input-color;
+                text-transform: initial;
             }
 
             transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
