@@ -1747,20 +1747,20 @@
                                 this.uiAlertsService.success("Package updated successfully.");
                             }
 
-                            const packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
-                                .then(p => this.vm.package = p.data);
-
-                            const summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
-                                .then(d => this.existingPackage = d.data);
-
+                            const packageId = result.createdIds[0];
                             this.vm.loading = true;
                             this.isLoadingRecipients = true;
-                            this.$q.all([packagePromise, summaryPromise])
-                                .finally(() => {
-                                    this.vm.loading = false;
-                                    this.initiateExistingPackage()
-                                        .finally(() => this.isLoadingRecipients = false);
-                                });
+                            this.$q.all([
+                                this.docMgmtSvc.getPackageTemplate(packageId),
+                                this.documentPackageService.getPackageSummary(packageId)
+                            ]).then(x => {
+                                this.vm.package = x[0].data;
+                                this.existingPackage = x[1].data;
+                            }).finally(() => {
+                                this.vm.loading = false;
+                                this.initiateExistingPackage()
+                                    .finally(() => this.isLoadingRecipients = false);
+                            });
                         } else {
                             this.uiAlertsService.clearAlerts();
                             for (var i = 0; i < result.errors.length; i++) {
@@ -1779,7 +1779,7 @@
                     return updatePromise;
                 }
                 else {
-                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
+                    var savePromise = this.docMgmtSvc.createPackage(this.vm.package);
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
