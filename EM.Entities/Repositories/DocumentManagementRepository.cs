@@ -36,6 +36,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -1172,11 +1173,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void DeletePackage(decimal id, decimal companyId)
+        public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
-            DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
-            package.ISDELETED = "Y";
-            context.SaveChanges();
+            DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES
+                .FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
+            if (package != null)
+            {
+                package.ISDELETED = "Y";
+            }
+            int recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
         }
         #endregion
 
@@ -1622,7 +1628,8 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 SIGNORDER = recipient.SignOrder,
-                RECIPIENTINDEX = recipient.RecipientIndex
+                RECIPIENTINDEX = recipient.RecipientIndex,
+                OPTIONAL = recipient.IsOptional ? "Y" : "N",
             });
             return recipient.Id.Value;
         }
@@ -1644,6 +1651,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
                 entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                entity.OPTIONAL = recipient.IsOptional ? "Y" : "N";
             }
 
             return recipient.Id.Value;
@@ -1800,7 +1808,8 @@ namespace EM.Entities.Repositories
                     LinkedType = (RecipientDynamicType?)r.RecipientDynamicType,
                     BeneficiaryLookupId = (int?)r.DOCUMENT_PKG_RCPT_LINKS
                         .OfType<DocumentPackageRecipientLinkBeneficiary>()
-                        .Select(x => x.LOOKUPID).FirstOrDefault()
+                        .Select(x => x.LOOKUPID).FirstOrDefault(),
+                    IsOptional = r.OPTIONAL == "Y",
                 })
                 .AsExpandable()
                 .Select(dynSelector);
@@ -5045,6 +5054,7 @@ namespace EM.Entities.Repositories
                             wordDocument.Save(stream, FormatType.Docx);
                             document.Data = stream.ToArray();
                             document.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                            document.FileName = Path.ChangeExtension(document.FileName, "docx");
                             return document;
                         }
                     }
@@ -5053,6 +5063,7 @@ namespace EM.Entities.Repositories
                         document.Data = this.ConvertWordToPdf(wordDocument);
                         wordDocument.Close();
                         document.ContentType = "application/pdf";
+                        document.FileName = Path.ChangeExtension(document.FileName, "pdf");
                         return document;
                     }
                 }
@@ -5084,11 +5095,13 @@ namespace EM.Entities.Repositories
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                     document.ContentType = "text/html";
+                    document.FileName = Path.ChangeExtension(document.FileName, "html");
                 }
                 else if (returnFormat == DocumentFormat.PDF)
                 {
                     document.Data = ConvertHtmlToPdf(MergeDoc);
                     document.ContentType = "application/pdf";
+                    document.FileName = Path.ChangeExtension(document.FileName, "pdf");
                 }
             }
 
@@ -6055,7 +6068,9 @@ namespace EM.Entities.Repositories
                 x => x.FIRSTNAME,
                 x => x.LASTNAME,
                 x => x.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(x)))
+                x => eqhDisplayName.Invoke(x),
+                x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y").Select(c => c.LOOKUP_VALUE)
+                ))
             .ToList();
         }
 
@@ -6068,7 +6083,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x,dpr) => dpr.RecipientAuth == RecipientAuth.Portal,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6079,8 +6094,10 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance ? (GrantActionSetup)grantSelector.Invoke(x).GRANTACTIONSETUPCODE != GrantActionSetup.None : true,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                        ? (GrantActionSetup)grantSelector.Invoke(x).GRANTACTIONSETUPCODE != GrantActionSetup.None
+                        : true,
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6091,10 +6108,10 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance  ?
-                        dpr.DOCUMENT_PACKAGE.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE.ToUpper() == "Y":
-                        true,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                        ? dpr.DOCUMENT_PACKAGE.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE.ToUpper() == "Y"
+                        : true,
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6172,7 +6189,6 @@ namespace EM.Entities.Repositories
         [Trace]
         internal virtual List<DynamicValidationContainer<T>> GetCompanyContactDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, COMPANY_CONTACT>> ccSelector)
         {
-            var F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
             return this.GetGeneralDynamicRecipientValidations<T>(
@@ -6270,7 +6286,9 @@ namespace EM.Entities.Repositories
             Expression<Func<T, string>> firstNameSelector,
             Expression<Func<T, string>> lastNameSelector,
             Expression<Func<T, string>> emailSelector,
-            Expression<Func<T, string>> displayNameSelector)
+            Expression<Func<T, string>> displayNameSelector,
+            Expression<Func<T, IEnumerable<BS__LOOKUP_VALUE>>> beneficiariesSelector = null
+            )
         {
             Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
             Expression<Func<string, bool>> emailValidator = x => x != null && F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
@@ -6278,13 +6296,22 @@ namespace EM.Entities.Repositories
             Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> staticEmailSelector = this.GetStaticRecipientEmailSelector();
 
-            var packageRecipientEmails = _documentManagementDal.GetPackages(companyId, true)
+            var packageRecipientsQuery = _documentManagementDal.GetPackages(companyId, true)
                  .AsNoTracking()
                  .AsExpandable()
                  .Where(x => x.DOCUMENTPACKAGEID == packageId)
-                 .Where(x => x.COMPANYID == companyId)
-                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS)
+                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
+
+            var packageRecipientEmails = packageRecipientsQuery
                  .Select(staticEmailSelector)
+                 .ToList();
+
+            var requiredBeneficiaries = packageRecipientsQuery
+                 .OfType<DocumentPackageRecipientDynamic>()
+                 .Where(e => e.OPTIONAL != "Y")
+                 .SelectMany(e => e.DOCUMENT_PKG_RCPT_LINKS)
+                 .OfType<DocumentPackageRecipientLinkBeneficiary>()
+                 .Select(x => x.LOOKUPID)
                  .ToList();
 
             Expression<Func<T, bool>> dupeEmailValidator = x => true;
@@ -6323,7 +6350,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => emailValidator.Invoke(emailSelector.Invoke(x)),
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6335,7 +6362,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => emailSelector.Invoke(x).Length <= 120,
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6346,8 +6373,8 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid=  (x, dpr) => emailSelector.Invoke(x) != null ? dupeEmailValidator.Invoke(x) : true,
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    IsValid = (x, dpr) => emailSelector.Invoke(x) != null ? dupeEmailValidator.Invoke(x) : true,
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6359,13 +6386,33 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => dpr.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Any(),
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = null,
                         RecipientIndex = 0,
                         RecipientRole = 0,
                         SignOrder = 0,
                         ValidationMessage = "Package requires at least one document."
+                    }
+                },
+                new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => !requiredBeneficiaries
+                        .Except(beneficiariesSelector.Invoke(x).Select(l => l.LOOKUPID))
+                        .Any(),
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke(
+                            "Missing required contact: ",
+                            requiredBeneficiaries
+                                .Except(beneficiariesSelector.Invoke(x).Select(l => l.LOOKUPID))
+                                .Select(i => context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == i).VALUE)
+                                .FirstOrDefault() // TODO find out how to list all missing contacts, not just the first one.
+                        ),
                     }
                 },
             };

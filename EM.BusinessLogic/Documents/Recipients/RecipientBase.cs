@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Documents.Recipients
         public ushort SignOrder { get; set; }
         public string Phone { get; set; }
         public RecipientRole Role { get; set; }
+        public bool IsOptional { get; set; }
 
         public abstract decimal AddNew(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
         public abstract decimal Update(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);

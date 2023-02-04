@@ -663,24 +663,9 @@ namespace EM.BusinessLogic.Services
             ValidationResult validationResult = _packageDeleteValidator.Validate(this.CreateDto(query));
             if (!validationResult.IsValid)
             {
-                return new DocumentManagementSaveResult()
-                {
-                    CreatedIds = new List<int>(),
-                    Errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList(),
-                    Messages = new List<string>(),
-                    RecordsChanged = 0,
-                    Warnings = new List<string>()
-                };
+                return validationResult.ToSaveResult();
             }
-            _documentManagementRepository.DeletePackage(id, companyId);
-            return new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = 1,
-                Warnings = new List<string>()
-            };
+            return _documentManagementRepository.DeletePackage(id, companyId);
         }
 
         [Transaction]
@@ -706,7 +691,7 @@ namespace EM.BusinessLogic.Services
         {
             Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
             Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
-            return (mergedDoc.Data, "application/pdf");
+            return (mergedDoc.Data, mergedDoc.ContentType);
         }
 
         [Transaction]
@@ -3579,16 +3564,8 @@ namespace EM.BusinessLogic.Services
             bool includeLinkedRecipient = true)
         {
             _logger.LogInformation("Releasing envelopes for package {packageId}.", packageId);
-            var result = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = 0,
-                Warnings = new List<string>(),
-                Successful = false
-            };
 
+            var result = new DocumentManagementSaveResult();
             int alreadyReleasedCount = 0;
             int released = 0;
             int failedRelease = 0;
@@ -3606,7 +3583,7 @@ namespace EM.BusinessLogic.Services
 
             if (packageRecipients.Any(pr => pr.RecipientType != RecipientType.Dynamic && !pr.IsValid))
             {
-                result.Warnings.Add("At least one package recipient is invalid. Fix them before releasing.");
+                result.Errors.Add("At least one package recipient is invalid. Fix them before releasing.");
                 return result;
             }
 
@@ -3620,37 +3597,39 @@ namespace EM.BusinessLogic.Services
 
                 if (includeLinkedRecipient && t2 == null)
                 {
-                    _logger.LogInformation("Could not release envelope for entity because entity was not found");
+                    _logger.LogError("Could not release envelope for entity because entity was not found");
                     ++failedRelease;
                     continue;
                 }
 
                 if (includeLinkedRecipient && (statusSelector(t2) != null && statusSelector(t2) != EnvelopeStatus.Pending))
                 {
-                    _logger.LogInformation("Could not release envelope for entity because envelope was already released");
+                    _logger.LogError("Could not release envelope for entity because envelope was already released");
                     ++alreadyReleasedCount;
                     continue;
                 }
 
                 if (includeLinkedRecipient && !validSelector(t2))
                 {
-                    _logger.LogInformation("Could not release envelope for entity because envelope was invalid");
+                    _logger.LogError("Could not release envelope for entity because envelope was invalid");
                     ++failedRelease;
                     continue;
                 }
 
                 PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
                 var toSendDocs = new List<Document>();
-                foreach (Document doc in packageDocuments)
+                foreach (Document document in packageDocuments)
                 {
-                    Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkTypeSelector(selectedEnvelope).HasValue ? linkTypeSelector(selectedEnvelope).Value : (RecipientLinkType?) null, entityIdSelector(selectedEnvelope), companyId, tagReplacements);
-                    mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
-                    toSendDocs.Add(mergedDoc);
+                    RecipientLinkType? linkType = linkTypeSelector(selectedEnvelope);
+                    int id = entityIdSelector(selectedEnvelope);
+                    Document mergedDocument = _documentManagementRepository.GetMergedDocument(
+                        DocumentFormat.PDF, document, linkType, id, companyId, tagReplacements);
+                    toSendDocs.Add(mergedDocument);
                 }
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
                 {
-                    Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Documents.Envelopes.Envelope()
+                    Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Envelope()
                     {
                         ExternalId = null,
                         Id = 0,
@@ -3803,20 +3782,20 @@ namespace EM.BusinessLogic.Services
                 }
                 else
                 {
-                    _logger.LogInformation("Failed to release envelope");
+                    _logger.LogError("Failed to release envelope");
                     ++failedRelease;
                 }
 
-                result.CreatedIds.AddRange(envResult.CreatedIds);
-                result.Errors.AddRange(envResult.Errors);
-                result.Messages.AddRange(envResult.Messages);
-                result.RecordsChanged += envResult.RecordsChanged;
-                result.Warnings.AddRange(envResult.Warnings);
+                result.Add(envResult);
             }
 
-            //  Call doc mngmt library to submit envelope
-            result.Messages.Add($"{released} envelope(s) released, {failedRelease} envelopes unable to be released, {alreadyReleasedCount} envelopes were already released");
-            result.Successful = released > 0 && !result.Errors.Any();
+            var messages = new List<string>();
+            if (released > 0 || (failedRelease == 0 && alreadyReleasedCount == 0)) messages.Add($"{released} envelope(s) released");
+            if (failedRelease > 0) messages.Add($"{failedRelease} envelopes unable to be released");
+            if (alreadyReleasedCount > 0) messages.Add($"{alreadyReleasedCount} envelopes were already released");
+
+            result.Messages.Add(string.Join(", ", messages) + ".");
+            result.Successful = !result.Errors.Any();
 
             return result;
         }
@@ -4287,7 +4266,8 @@ namespace EM.BusinessLogic.Services
                 Role = r.RecipientRole.ToString(),
                 SignOrder = (ushort)r.SignOrder,
                 Type = r.RecipientType.ToString(),
-                IsEquityHolder = r.IsEquityHolder
+                IsEquityHolder = r.IsEquityHolder,
+                IsOptional = r.IsOptional,
             }).OrderBy(r => r.RecipientIndex).ToList();
 
             return packageDetailDto;
@@ -5403,7 +5383,8 @@ namespace EM.BusinessLogic.Services
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
                     Id = dyn.PackageRecipientId,
-                    EntityId = dyn.PackageRecipientId
+                    EntityId = dyn.PackageRecipientId,
+                    IsOptional = dyn.IsOptional,
                 },
                eqh => new RecipientQuery()
                {
@@ -5419,7 +5400,8 @@ namespace EM.BusinessLogic.Services
                    SignOrder = eqh.SignOrder,
                    LinkedType = null,
                    Id = eqh.PackageRecipientId,
-                   EntityId = eqh.EquityHolder.Id
+                   EntityId = eqh.EquityHolder.Id,
+                   IsOptional = false,
                },
                ccEqh => new RecipientQuery()
                {
@@ -5435,8 +5417,8 @@ namespace EM.BusinessLogic.Services
                    SignOrder = ccEqh.SignOrder,
                    LinkedType = null,
                    Id = ccEqh.PackageRecipientId,
-                   EntityId = ccEqh.CompanyContactQuery.Id
-
+                   EntityId = ccEqh.CompanyContactQuery.Id,
+                   IsOptional = false,
                },
                ccCi => new RecipientQuery()
                {
@@ -5452,7 +5434,8 @@ namespace EM.BusinessLogic.Services
                    SignOrder = ccCi.SignOrder,
                    LinkedType = null,
                    Id = ccCi.PackageRecipientId,
-                   EntityId = ccCi.CompanyContactQuery.Id
+                   EntityId = ccCi.CompanyContactQuery.Id,
+                   IsOptional = false,
                },
                q => q.OrderBy(d => d.RecipientIndex));
         }
@@ -6097,11 +6080,11 @@ namespace EM.BusinessLogic.Services
         private class DocumentManagementSaveResult : ISaveResult
         {
             public bool Successful { get; set; }
-            public IList<string> Errors { get; set; }
-            public IList<string> Messages { get; set; }
-            public IList<string> Warnings { get; set; }
+            public IList<string> Errors { get; set; } = new List<string>();
+            public IList<string> Messages { get; set; } = new List<string>();
+            public IList<string> Warnings { get; set; } = new List<string>();
             public int RecordsChanged { get; set; }
-            public List<int> CreatedIds { get; set; }
+            public List<int> CreatedIds { get; set; } = new List<int>();
         }
 
         internal class RecipientQuery
@@ -6119,6 +6102,7 @@ namespace EM.BusinessLogic.Services
             public RecipientDynamicType? LinkedType { get; set; }
             public decimal? EntityId { get; set; }
             public decimal Id { get; set; }
+            public bool IsOptional { get; set; }
         }
 
         internal class LinkedRecipientQueryBase

@@ -18,6 +18,7 @@ namespace EM.DTO.Documents
         public string Phone { get; set; }
         public string Type { get; set; }
         public bool IsEquityHolder { get; set; }
+        public bool IsOptional { get; set; }
 
         public RecipientDTO()
         {

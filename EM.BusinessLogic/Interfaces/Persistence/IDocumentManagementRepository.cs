@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetPackageNames(decimal companyId);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
-        void DeletePackage(decimal id, decimal companyId);
+        ISaveResult DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);
         bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);

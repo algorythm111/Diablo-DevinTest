@@ -476,6 +476,7 @@
                             role: recipients.SignerRole.Signer,
                             allowDynamicCarbonCopy: this.vm.package.packageType === documentPackages.PackageType.Signature,
                             isBeneficiary: true,
+                            isOptional: beneficiary.value === 'Spouse',
                             authentication: recipients.AuthenticationType.None,
                             type: recipients.SignerSource.Dynamic,
                             dynamicType: recipients.RecipientDynamicType.LinkedBeneficiary,
@@ -1954,17 +1955,13 @@
             };
 
             public checkSignerAuth(r: admin.documentManagement.recipients.ISigner) {
-                let missingPhone = false;
-                this.uiAlertsService.clearAlerts();
-                if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
-                    r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
-                    missingPhone = true;
-                }
-
-                if (missingPhone) {
+                if (r.role !== recipients.SignerRole.CarbonCopy
+                    && r.authentication === recipients.AuthenticationType.SmsTwoFactor
+                    && !r.phone
+                ) {
                     this.uiAlertsService.warning("SMS Two-Factor requires valid cell phone number.");
                 }
-            };
+            }
 
             private linkToDisabled(): boolean {
                 return this.isLoadingLinks

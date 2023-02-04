@@ -1,5 +1,6 @@
 ﻿using EM.DTO.Documents.Enums;
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Documents
 {
@@ -14,6 +15,7 @@ namespace EM.Entities.Documents
         public RecipientAuth RecipientAuth { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
+        public string OPTIONAL { get; set; }
 
         public virtual DOCUMENT_PACKAGE DOCUMENT_PACKAGE { get; set; }
     }
