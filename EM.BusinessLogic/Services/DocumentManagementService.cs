@@ -2516,6 +2516,7 @@ namespace EM.BusinessLogic.Services
                     Email = b?.Contact.Email,
                     RecipientStatus = RecipientStatus.Pending,
                     RecipientLinkType = RecipientLinkType.Beneficiary,
+                    IsMissing = b == null,
                 })
                 .ToList();
 

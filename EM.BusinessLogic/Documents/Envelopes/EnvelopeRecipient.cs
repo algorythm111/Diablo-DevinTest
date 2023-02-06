@@ -32,6 +32,6 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public RecipientLinkType? RecipientLinkType { get; set; }
         public int? EntityId { get; set; }
 
-        public bool IsMissing => string.IsNullOrEmpty(FirstName) || string.IsNullOrEmpty(LastName) || string.IsNullOrEmpty(Email);
+        public bool IsMissing { get; set; }
     }
 }
