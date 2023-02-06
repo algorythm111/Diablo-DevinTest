@@ -3574,7 +3574,7 @@ namespace EM.BusinessLogic.Services
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             if (package == null)
             {
-                _logger.LogError("Error releasing envelope for package {packageId}: package was not found. Already deleted?", packageId);
+                _logger.LogError("Error releasing envelope of package {packageId}: package was not found. Is this a deleted package?", packageId);
                 result.Errors.Add("Package was not found.");
                 return result;
             }
@@ -3589,7 +3589,7 @@ namespace EM.BusinessLogic.Services
 
             if (packageRecipients.Any(pr => pr.RecipientType != RecipientType.Dynamic && !pr.IsValid))
             {
-                _logger.LogError("Error releasing envelope for package {packageId}: invalid recipient.", packageId);
+                _logger.LogError("Error releasing envelope of package {packageId}: invalid recipient.", packageId);
                 result.Errors.Add("At least one package recipient is invalid. Fix them before releasing.");
                 return result;
             }
@@ -3621,7 +3621,7 @@ namespace EM.BusinessLogic.Services
 
                 if (includeLinkedRecipient && t2 == null)
                 {
-                    _logger.LogError("Error releasing envelope for package {packageId}: entity was not found.", packageId);
+                    _logger.LogError("Error releasing envelope of package {packageId}: entity was not found.", packageId);
                     ++failedRelease;
                     continue;
                 }
@@ -3630,7 +3630,7 @@ namespace EM.BusinessLogic.Services
 
                 if (includeLinkedRecipient && envelopeStatus != null && envelopeStatus != EnvelopeStatus.Pending)
                 {
-                    _logger.LogError("Error releasing envelope for package {packageId}: envelope status is not Pending.", packageId);
+                    _logger.LogError("Error releasing envelope of package {packageId}: envelope status is not Pending.", packageId);
                     ++alreadyReleasedCount;
                     continue;
                 }
@@ -3639,7 +3639,7 @@ namespace EM.BusinessLogic.Services
 
                 if (includeLinkedRecipient && !isValidEnvelope)
                 {
-                    _logger.LogError("Error releasing envelope for package {packageId}: envelope is not valid.", packageId);
+                    _logger.LogError("Error releasing envelope of package {packageId}: envelope is not valid.", packageId);
                     ++failedRelease;
                     continue;
                 }

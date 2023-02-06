@@ -5091,7 +5091,7 @@ namespace EM.Entities.Repositories
                     string searchText = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
 
                     //Giving the tag a white span so it becomes transparent
-                    //TODO what is background is not white? Change to transparent?
+                    //TODO Why 'color: white'? What if background is not white? Change to transparent?
                     string replaceValue = "<span style=\"color: white\">" + tag.Value ?? searchText + "</span>";
                     MergeDoc = MergeDoc.Replace(searchText, replaceValue);
                 }
