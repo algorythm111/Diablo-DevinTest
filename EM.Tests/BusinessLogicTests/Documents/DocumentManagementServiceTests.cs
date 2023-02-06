@@ -5126,7 +5126,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 8, Id = 9 });
                 documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, RecipientLinkType.EquityHolder, 1, companyId, Arg.Any<Dictionary<string, string>>())
                     .Returns(doc);
-                Func<Task<List<decimal>>> work = null;
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(x => x().Wait()))
                     .Returns(saveResult);
                 documentManagementRepository.CreateEnvelope(packageId,
@@ -5163,7 +5162,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 saveResult.Successful.Returns(true);
 
                 // Act
-                var uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                var uut = CreateUUT(
+                    documentManagementRepository: documentManagementRepository,
                     persistenceHelper: persistenceHelper,
                     docMgmtEnvelopeService: envelopeService,
                     environmentService: environmentService,
@@ -5179,9 +5179,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Assert
                 result.Successful.Should().BeTrue();
-                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<BusinessLogic.Documents.Envelopes.EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Created), userId, roleId);
-                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<BusinessLogic.Documents.Envelopes.EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Released && x.EnvelopeRecipientId == null), userId, roleId);
-                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<BusinessLogic.Documents.Envelopes.EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Released && x.EnvelopeRecipientId == envelopeRecipient.Id), null, null);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Created), userId, roleId);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Released && x.EnvelopeRecipientId == null), userId, roleId);
+                documentManagementRepository.Received(1).AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(x => x.EventType == EnvelopeEventType.Released && x.EnvelopeRecipientId == envelopeRecipient.Id), null, null);
             }
         }
 

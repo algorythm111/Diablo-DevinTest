@@ -5023,27 +5023,30 @@ namespace EM.Entities.Repositories
 
                     foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
                     {
-                        wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
+                        wordDocument.Replace(dbTag.Key, dbTag.Value, caseSensitive: false, wholeWord: false);
                     }
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
-                        string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                        wordDocument.Replace(searchTag, tag.Value, false, false);
+                        string searchText = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
 
-                        //Make all signature tag types blend with background
-                        TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                        if (textSelections == null)
+                        if (tag.Value != null)
                         {
-                            continue;
+                            wordDocument.Replace(searchText, tag.Value, caseSensitive: false, wholeWord: false);
+                            searchText = tag.Value;
                         }
 
-                        foreach (TextSelection textSelection in textSelections)
+                        //Make all signature tag types blend with background
+                        TextSelection[] textSelections = wordDocument.FindAll(searchText, caseSensitive: false, wholeWord: true);
+                        if (textSelections != null)
                         {
-                            //Gets the found text as single text range and sets highlight color
-                            WTextRange textRange = textSelection.GetAsOneRange();
-                            textRange.CharacterFormat.TextColor = Color.Transparent;
+                            foreach (TextSelection textSelection in textSelections)
+                            {
+                                //Gets the found text as single text range and sets highlight color
+                                WTextRange textRange = textSelection.GetAsOneRange();
+                                textRange.CharacterFormat.TextColor = Color.Transparent;
+                            }
                         }
                     }
 
@@ -5085,10 +5088,12 @@ namespace EM.Entities.Repositories
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                 {
+                    string searchText = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+
                     //Giving the tag a white span so it becomes transparent
-                    string replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
-                    string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
+                    //TODO what is background is not white? Change to transparent?
+                    string replaceValue = "<span style=\"color: white\">" + tag.Value ?? searchText + "</span>";
+                    MergeDoc = MergeDoc.Replace(searchText, replaceValue);
                 }
 
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
@@ -5127,31 +5132,29 @@ namespace EM.Entities.Repositories
                 return new Dictionary<string, string>();
             }
 
-            using (context.Database.BeginTransaction())
+
+            var dt1 = new DataTable();
+
+            string returnFormatString = this.GetReturnFormatString(returnFormat);
+            _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+
+            //Reading dictionary from database
+            using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
             {
-                var dt1 = new DataTable();
-
-                string returnFormatString = this.GetReturnFormatString(returnFormat);
-                _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
-
-                //Reading dictionary from database
-                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                using (OracleDataReader reader = cmd.ExecuteReader())
                 {
-                    using (OracleDataReader reader = cmd.ExecuteReader())
+                    if (reader.HasRows)
                     {
-                        if (reader.HasRows)
-                        {
-                            dt1.Load(reader);
-                        }
-                        reader.Close();
+                        dt1.Load(reader);
                     }
+                    reader.Close();
                 }
-
-                return dt1.Rows.OfType<DataRow>()
-                    .Where(r => documentMergeFields.ContainsKey(r.ItemArray[0].ToString().ToLower()))
-                    .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
-                        v => v[1].ToString().Trim());
             }
+
+            return dt1.Rows.OfType<DataRow>()
+                .Where(r => documentMergeFields.ContainsKey(r.ItemArray[0].ToString().ToLower()))
+                .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
+                    v => v[1].ToString().Trim());
         }
 
         [Trace]
@@ -5231,6 +5234,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private byte[] ConvertHtmlToPdf(string html)
         {
+            //TODO this method hangs on large HTML files!
             HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
 
             BlinkConverterSettings settings = new BlinkConverterSettings();
@@ -6047,6 +6051,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_EQUITYHOLDER>> GetEquityHolderDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
             return new List<DynamicValidationContainer<EMS_EQUITYHOLDER>>()
             {
                 new DynamicValidationContainer<EMS_EQUITYHOLDER>()
@@ -6069,7 +6074,7 @@ namespace EM.Entities.Repositories
                 x => x.LASTNAME,
                 x => x.EMAILADDRESS,
                 x => eqhDisplayName.Invoke(x),
-                x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y").Select(c => c.LOOKUP_VALUE)
+                x => beneficiarySelector.Invoke(x)
                 ))
             .ToList();
         }
@@ -6078,6 +6083,8 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetStockOptionDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, BS__EMS_OPTION_GRANT>> grantSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
@@ -6127,7 +6134,9 @@ namespace EM.Entities.Repositories
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
@@ -6135,6 +6144,8 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetRsAwardDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, EMS_RS_AWARD>> awardSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
@@ -6182,7 +6193,9 @@ namespace EM.Entities.Repositories
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
@@ -6191,13 +6204,17 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return this.GetGeneralDynamicRecipientValidations<T>(
                 companyId,
                 packageId,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.FIRSTNAME : ccSelector.Invoke(x).ContactInfo.FIRSTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.LASTNAME : ccSelector.Invoke(x).ContactInfo.LASTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.EMAILADDRESS : ccSelector.Invoke(x).ContactInfo.EMAILADDRESS,
-                x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo));
+                x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo),
+                x => Enumerable.Empty<BS__LOOKUP_VALUE>()
+                );
         }
 
         [Trace]
@@ -6228,6 +6245,8 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>> GetSeedCapitalSecurityIssueDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>>()
             {
                 new DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>()
@@ -6275,7 +6294,9 @@ namespace EM.Entities.Repositories
                 x => x.EMS_EQUITYHOLDER.FIRSTNAME,
                 x => x.EMS_EQUITYHOLDER.LASTNAME,
                 x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(x.EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
@@ -6287,7 +6308,7 @@ namespace EM.Entities.Repositories
             Expression<Func<T, string>> lastNameSelector,
             Expression<Func<T, string>> emailSelector,
             Expression<Func<T, string>> displayNameSelector,
-            Expression<Func<T, IEnumerable<BS__LOOKUP_VALUE>>> beneficiariesSelector = null
+            Expression<Func<T, IEnumerable<BS__LOOKUP_VALUE>>> beneficiariesSelector
             )
         {
             Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
@@ -6705,6 +6726,12 @@ namespace EM.Entities.Repositories
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }));
             }
+        }
+
+        [Trace]
+        private Expression<Func<EMS_EQUITYHOLDER, IEnumerable<BS__LOOKUP_VALUE>>> GetBaneficiaryIdsSelector()
+        {
+            return x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y").Select(c => c.LOOKUP_VALUE);
         }
 
         [Trace]
