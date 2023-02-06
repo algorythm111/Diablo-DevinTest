@@ -3971,23 +3971,8 @@ namespace EM.BusinessLogic.Services
             var fieldDictionary = new Dictionary<string, string>();
             foreach (DocLib.ITag tag in vendorMergeTags)
             {
-                fieldDictionary.Add(TAG_SIGNATURE + "_" + tag.RecipientIndex, tag.TagSignature);
-                fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
-                fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitials);
-                fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
-                fieldDictionary.Add(TAG_ACCEPT + "_" + tag.RecipientIndex, tag.TagAccept);
-                fieldDictionary.Add(TAG_DECLINE + "_" + tag.RecipientIndex, tag.TagDecline);
-
-                //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
-                if (tag.RecipientIndex == 1)
-                {
-                    fieldDictionary.Add(TAG_SIGNATURE, tag.TagSignature);
-                    fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
-                    fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag.TagSignerInitials);
-                    fieldDictionary.Add(TAG_SIGNERNAME, tag.TagSignerName);
-                    fieldDictionary.Add(TAG_ACCEPT, tag.TagAccept);
-                    fieldDictionary.Add(TAG_DECLINE, tag.TagDecline);
-                }
+                var dic = GetVendorReplacementTag(tag.RecipientIndex, tag);
+                fieldDictionary.AddRange(dic);
             }
 
             return fieldDictionary;
@@ -3996,7 +3981,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private Dictionary<string, string> GetVendorReplacementTag(int index, DocLib.ITag tag)
         {
-            Dictionary<string, string> fieldDictionary = new()
+            var fieldDictionary = new Dictionary<string, string>()
             {
                 { TAG_SIGNATURE + "_" + index, tag?.TagSignature },
                 { TAG_SIGNDATE + "_" + index, tag?.TagDateSigned },

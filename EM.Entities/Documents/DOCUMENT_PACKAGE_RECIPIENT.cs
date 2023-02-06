@@ -1,6 +1,5 @@
 ﻿using EM.DTO.Documents.Enums;
 using System;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Documents
 {

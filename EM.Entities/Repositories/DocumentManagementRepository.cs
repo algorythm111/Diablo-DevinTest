@@ -5234,7 +5234,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private byte[] ConvertHtmlToPdf(string html)
         {
-            //TODO this method hangs on large HTML files!
+            //TODO this method hangs on large HTMLs!
             HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
 
             BlinkConverterSettings settings = new BlinkConverterSettings();
