@@ -1027,6 +1027,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromEnvelopeEventDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToBeneficiaryLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToDistributionGroupLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderLinkProfile());

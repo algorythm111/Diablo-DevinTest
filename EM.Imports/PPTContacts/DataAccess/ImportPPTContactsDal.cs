@@ -52,7 +52,7 @@ namespace EM.Imports.PPTContacts.DataAccess
                   LastName = r.LASTNAME,
                   Phone = r.PHONE,
                   Email = r.EMAIL,
-                  AuthType = r.AUTHTYPE.Trim().ToUpper().Equals("SMS") ? RecipientAuth.SmsTwoFactor : r.AUTHTYPE.Trim().ToUpper().Equals("EMAIL") ? RecipientAuth.EmailTwoFactor : RecipientAuth.None,
+                  AuthType = r.AUTHTYPE,
                   RunLogid = r.RUNLOGID,
                   FileRecNum = r.FILERECNUM
               });
@@ -127,6 +127,12 @@ namespace EM.Imports.PPTContacts.DataAccess
         {
             return (int)_context.BS__LOOKUP_VALUES.Where(x => x.VALUE == contactType && x.LOOKUPCATEGORYID == (int)LookupCategory.Beneficiary)
                         .Select(y => y.LOOKUPID).FirstOrDefault();
+        }
+
+        public IQueryable<string> GetBeneficiaryNames()
+        {
+            return _context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Beneficiary)
+                        .Select(y => y.VALUE);
         }
 
         public int GetCompanyContactId(string equityholderCode, int companyId, int lookUpId)

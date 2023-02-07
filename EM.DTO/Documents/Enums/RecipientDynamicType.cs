@@ -13,5 +13,6 @@
         LinkedSeedCapitalIssues,
         LinkedTransactions,
         LinkedNone, // Indicates no dynamic recipient linking
+        LinkedBeneficiary,
     }
 }

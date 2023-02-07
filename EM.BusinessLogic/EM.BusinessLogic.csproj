@@ -610,12 +610,14 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
+    <Compile Include="Documents\DocPackages\PackageOptions.cs" />
     <Compile Include="Documents\DocPackages\ReleaseQueueItem.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmissionItem.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmission.cs" />
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IDistributionPackageUpdateValidator.cs" />
@@ -654,6 +656,7 @@
     <Compile Include="Documents\Envelopes\Validation\EnvelopeEventValidator.cs" />
     <Compile Include="Documents\Envelopes\Validation\Interfaces\IEnvelopeEventValidator.cs" />
     <Compile Include="Documents\Envelopes\PackageRelease.cs" />
+    <Compile Include="Documents\Links\BeneficiaryLink.cs" />
     <Compile Include="Documents\Links\CompanyContactLink.cs" />
     <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
@@ -696,7 +699,7 @@
     <Compile Include="Documents\Queries\StandAlonePackageQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />
-    <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
+    <Compile Include="Documents\Queries\DynamicPackageRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderAwardQuery.cs" />
     <Compile Include="Documents\Queries\LinkedEquityHolderRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\LinkedAwardRecipientEnvelopeQuery.cs" />

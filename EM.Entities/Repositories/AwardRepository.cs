@@ -4198,7 +4198,7 @@ namespace EM.Entities.Repositories
                     }
                 }
                 entity.SPECIALINSTRUCTIONSCODE = awardTranslator.TranslateSpecialInstructions(model.SpecialInstructions);
-                entity.ORIGINALSHARESGRANTED = model.SharesGranted;
+                entity.ORIGINALSHARESGRANTED = entity.ISO422ID == null ? model.SharesGranted : model.OriginalSharesGranted;
                 entity.ORIGINALGRANTPRICE = model.GrantPrice;
                 entity.RETURNEXERCISESTOBROKERFLAG = model.ShowReturnExerciseToBroker ? (model.ReturnExerciseToBroker ? "Y" : "N") : "N";
                 entity.EXPENSINGSTARTDATEFLAG = planTranslator.TranslateExpenseStartType(model.ExpenseStartType);

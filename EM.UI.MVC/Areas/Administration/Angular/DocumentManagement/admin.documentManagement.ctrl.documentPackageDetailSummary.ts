@@ -48,7 +48,7 @@
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private documentPackageService: documentPackages.DocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
-                private lookupSvc: settings.utilities.lookups.services.ILookupService,
+                private lookupSvc: settings.utilities.lookups.services.LookupService,
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
@@ -134,7 +134,7 @@
                 this.vm.linkedEquityHolder = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedEquityHolder, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedEquityHolder),
                             disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -329,7 +329,7 @@
                 this.vm.linkedGrants = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedGrants, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedGrants),
                             disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -535,7 +535,7 @@
                 this.vm.linkedPlans = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedPlans, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedPlans),
                             disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -712,7 +712,7 @@
                 this.vm.linkedGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes),
                             disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -910,7 +910,7 @@
                 this.vm.linkedDistributionGroups = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedDistributionGroups, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedDistributionGroups),
                             disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1079,7 +1079,7 @@
                 this.vm.linkedTransactions = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedTransactions, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedTransactions),
                             disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1247,7 +1247,7 @@
                 this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
                             disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
@@ -1389,7 +1389,7 @@
                 this.vm.linkedNones = {
                     actionlist: [
                         {
-                            action: e => this.releaseEnvelopes(this.vm.linkedNones, e),
+                            action: () => this.releaseEnvelopes(this.vm.linkedNones),
                             disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
@@ -1477,11 +1477,17 @@
                 }
             }
 
-            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>, event: MouseEvent) {
+            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
                 this.alertService.clearAlerts();
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
 
-                if (!event.ctrlKey) this.releaseEnvelopesNow(model)
-                else this.releaseEnvelopesLater(model);
+                if (rowNum > 1) {
+                    this.releaseEnvelopesLater(model);
+                }
+                else {
+                    this.releaseEnvelopesNow(model);
+                }
 
                 return true;
             }
