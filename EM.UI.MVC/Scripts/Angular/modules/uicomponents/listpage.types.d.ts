@@ -237,6 +237,9 @@ declare module uic {
     interface UiGridApi extends uiGrid.IGridApi {
         core: UiGridCoreApi;
         grid: uiGrid.IGridInstance & UiGrid;
+        validate: {
+            isInvalid: <TEntity = any>(rowEntity: TEntity, columnDef: UiGridColumnDef) => boolean;
+        }
     }
 
     interface UiGridCoreApi<TEntity = any> extends uiGrid.IGridCoreApi<TEntity> {

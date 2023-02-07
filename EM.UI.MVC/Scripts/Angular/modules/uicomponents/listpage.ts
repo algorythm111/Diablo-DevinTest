@@ -1072,6 +1072,10 @@
 
             // passing back the getMoreData function from the directive to the caller's controller, resetting the list page
             if (angular.isDefined($scope.callingDataPager)) {
+                if (angular.isUndefined(vm.callingDataPager)) {
+                    vm.callingDataPager = $scope.callingDataPager;
+                }
+
                 vm.callingDataPager({
                     theDirFn: vm.callingDataPagerToFresh
                 });
@@ -1668,10 +1672,11 @@
         }
 
         function exportFunction(): void {
-            if (vm.dataExportFormat === "csv") {
+            debugger;
+            if (this.dataExportFormat === "csv") {
                 $scope.gridApi.exporter.csvExport(vm.dataExportRows, vm.dataExportColumns);
                 // $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
-            } else if (vm.dataExportFormat === "pdf") {
+            } else if (this.dataExportFormat === "pdf") {
                 $scope.gridApi.exporter.pdfExport(vm.dataExportRows, vm.dataExportColumns);
                 // $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
             }
