@@ -3643,7 +3643,7 @@ namespace EM.BusinessLogic.Services
                 var toSendDocs = new List<Document>();
                 foreach (Document doc in packageDocuments)
                 {
-                    Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkTypeSelector(selectedEnvelope).HasValue ? linkTypeSelector(selectedEnvelope).Value : (RecipientLinkType?) null, entityIdSelector(selectedEnvelope), companyId, tagReplacements);
+                    Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, linkTypeSelector(selectedEnvelope), entityIdSelector(selectedEnvelope), companyId, tagReplacements);
                     mergedDoc.FileName = System.IO.Path.GetFileNameWithoutExtension(mergedDoc.FileName) + ".pdf";
                     toSendDocs.Add(mergedDoc);
                 }
