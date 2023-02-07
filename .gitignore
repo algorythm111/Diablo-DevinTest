@@ -383,6 +383,7 @@ serilog.local.json
 # Settings - Accounting
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.dir.listpage.js
 
 # Settings - company
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
@@ -406,6 +407,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/listpage.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/trustHtmlFilter.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uiAlerts.svc.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/datePickerInput.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
@@ -473,4 +475,3 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.Tests/Files/MergeTags-merged.docx
 
 /EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
-/EM.UI.MVC/Scripts/Angular/modules/uicomponents/datePickerInput.js

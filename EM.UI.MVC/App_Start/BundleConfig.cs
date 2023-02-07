@@ -42,7 +42,42 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
                 .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
-                .Include("~/Content/node_modules/angular-ui-grid/ui-grid.js")
+
+                /* 
+                 * ui-grid - Loose modules by feature
+                 */
+                .Include(
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.auto-resize.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
+
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
+                    
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.empty-base-layer.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
+
+                    /* 
+                     * original ui-grid exporter module with customized logic in the 
+                     * defaultExporterFieldCallback function in the uiGridExporterService
+                     */
+                    //"~/Content/node_modules/angular-ui-grid/ui-grid.exporter.js",
+                    "~/Scripts/Angular/modules/uicomponents/ui-grid.exporter.custom.js",
+
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.grouping.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.importer.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.infinite-scroll.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.move-columns.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.pagination.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.pinning.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.resize-columns.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.row-edit.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.saveState.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.selection.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.tree-base.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.tree-view.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.validate.js"
+                )
+
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
@@ -64,7 +99,8 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
-                .IncludeDirectory("~/Areas/Globals", "*.js")
+                .IncludeDirectory("~/Areas/Globals", "*.js"),
+                
             );
 
             // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.

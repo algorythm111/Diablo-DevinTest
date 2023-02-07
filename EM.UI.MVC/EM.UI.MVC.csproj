@@ -518,7 +518,12 @@
       <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\datePickerInput.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.factory.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.formater.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.parser.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.dir.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
@@ -1889,7 +1894,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\header\nav.svc.search.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\tel-input.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.ts" />
@@ -1961,7 +1965,7 @@
     <Content Include="Areas\Settings\Angular\Company\general.partials\settings.company.tmpl.generalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\general.partials\settings.company.tmpl.primaryContactSection.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.taxentityrates.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.dir.listpage.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.dir.listpage.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.taxentityrates.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.blackoutperiodgroups.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.blackoutperiodgroups.html" />
