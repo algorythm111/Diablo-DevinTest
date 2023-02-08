@@ -1,13 +1,17 @@
 /*!
+ * Customized ui.grid.exporter module; 
+ * see defaultExporterFieldCallback function (~line 1696) for 
+ * customized and (commented-out) original.
+ * 
  * ui-grid - v4.12.2 - 2023-01-23
  * http://ui-grid.info/
  * Copyright (c) 2023 ; License: MIT 
  */
 
-/* global ExcelBuilder */
-/* global console */
+declare const ExcelBuilder: any;
+declare const pdfMake: any;
 
-(function () {
+(() => {
     /**
      * @ngdoc overview
      * @name ui.grid.exporter
@@ -1088,7 +1092,7 @@
                                     gridCol.colDef.exporterSuppressExport !== true && gridCol.field !== '$$hashKey' &&
                                     grid.options.exporterSuppressColumns.indexOf(gridCol.name) === -1) {
                                     var cellValue = applyCellFilters ? grid.getCellDisplayValue(row, gridCol) : grid.getCellValue(row, gridCol),
-                                        extractedField = { value: grid.options.exporterFieldCallback(grid, row, gridCol, cellValue, service.type) },
+                                        extractedField:any = { value: grid.options.exporterFieldCallback(grid, row, gridCol, cellValue, service.type) },
                                         extension = grid.options.exporterFieldFormatCallback(grid, row, gridCol, cellValue, service.type);
 
                                     if (extension) {
@@ -1212,7 +1216,7 @@
                  */
                 downloadFile: function (fileName, csvContent, columnSeparator, exporterOlderExcelCompatibility, exporterIsExcelCompatible) {
                     var D = document,
-                        a = D.createElement('a'),
+                        a:any = D.createElement('a'),
                         strMimeType = 'application/octet-stream;charset=utf-8',
                         rawFile,
                         ieVersion = this.isIE();
@@ -1387,7 +1391,7 @@
 
                     var allData = [headerColumns].concat(stringData);
 
-                    var docDefinition = {
+                    var docDefinition:any = {
                         pageOrientation: grid.options.exporterPdfOrientation,
                         pageSize: grid.options.exporterPdfPageSize,
                         content: [{
@@ -1693,22 +1697,25 @@
             }
 
             function defaultExporterFieldCallback(grid, row, col, value) {
-                 //fix to handle cases with 'number : 1' or 'date:"MM-dd-YYYY HH:mm"', etc.. We needed to split the string
-                 if (col.cellFilter) {
-                     var args, filter, arg1, arg2;
-                     // Split on ':' except when in double quotes.
-                     args = col.cellFilter.match(/(?:[^:"]+|"[^"]*")+/g);
-                     // remove space, single/double to maintain retro-compatibility, but keep spaces in second argument (arg[1])
-                     filter = args[0] ? args[0].replace(/[\'\"\s]/g, "") : null;
-                     arg1 = args[1] ? args[1].replace(/[\'\"]/g, "").trim() : null;
-                     arg2 = args[2] ? args[2].replace(/[\'\"\s]/g, "") : null;
-                     return $filter(filter)(value, arg1, arg2);
-                 } else {
-                     return value;
-                 }
-                
-                //return value;
+                return value;
             }
+
+            /* The ORIGINAL defaultExporterFieldCallback function */
+            //function defaultExporterFieldCallback(grid, row, col, value) {
+            //     //fix to handle cases with 'number : 1' or 'date:"MM-dd-YYYY HH:mm"', etc.. We needed to split the string
+            //     if (col.cellFilter) {
+            //         var args, filter, arg1, arg2;
+            //         // Split on ':' except when in double quotes.
+            //         args = col.cellFilter.match(/(?:[^:"]+|"[^"]*")+/g);
+            //         // remove space, single/double to maintain retro-compatibility, but keep spaces in second argument (arg[1])
+            //         filter = args[0] ? args[0].replace(/[\'\"\s]/g, "") : null;
+            //         arg1 = args[1] ? args[1].replace(/[\'\"]/g, "").trim() : null;
+            //         arg2 = args[2] ? args[2].replace(/[\'\"\s]/g, "") : null;
+            //         //return $filter(filter)(value, arg1, arg2);
+            //     } else {
+            //         return value;
+            //     }
+            //}
 
             return service;
         }
