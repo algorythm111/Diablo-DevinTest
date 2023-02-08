@@ -18,15 +18,17 @@ namespace uic {
         public get hasActions(): boolean {
             return this.actionList.length > 0;
         }
+        
+        public get isActionsButtonDisabled(): boolean {
+            return !this.actionList || !this.actionList.some((a: types.ICallbackAction) => !this.isHide(a));
+        }
 
         public get isSingleAction(): boolean {
             return this.actionList.length === 1;
         }
 
         public $onInit(): void {
-            this.actionList = angular.isDefined(this.$scope.actionList) && Array.isArray(this.$scope.actionList)
-                ? this.$scope.actionList
-                : [];
+            this.actionList = this.$scope.actionList;
             this.actionMenuName = this.$scope.actionMenuName;
             this.btnSzClass = this.$scope.btnSzClass;
             this.disabledBtnClass = this.$scope.disabledBtnClass;
@@ -48,8 +50,7 @@ namespace uic {
 
                 if (angular.isDefined(action.safeForReadOnly)) {
                     action.hide = isReadonlyForARole && !action.safeForReadOnly ||
-                        !action.safeForReadOnly && storage.securityLevel < 2 ||
-                        action.hide;
+                        !action.safeForReadOnly && storage.securityLevel < 2 || action.hide;
                 }
 
                 if (!!action.title) {
@@ -58,16 +59,12 @@ namespace uic {
             });
         }
 
-        public isDisabled(action: types.ICallbackAction) {
-            return action && typeof (action.disabled) === "function" ? action.disabled() : action.disabled;
+        public isDisabled(action: types.ICallbackAction): boolean {
+            return typeof action?.disabled === "function" ? action.disabled() : action.disabled;
         }
 
-        public isHide(action: types.ICallbackAction) {
-            return action && typeof (action.hide) === "function" ? action.hide() : action.hide;
-        }
-
-        public get isActionsButtonDisabled() {
-            return !this.actionList || !this.actionList.some(x => !this.isHide(x));
+        public isHide(action: types.ICallbackAction): boolean {
+            return typeof action?.hide === "function" ? action.hide() : action.hide;
         }
     }
 
