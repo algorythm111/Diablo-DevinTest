@@ -3683,13 +3683,17 @@ namespace EM.BusinessLogic.Services
                         IList<EnvelopeRecipient> dynamicRecipients = envelopeRecipientSelector(t2, envelope);
                         allRecipients.AddRange(dynamicRecipients);
                     }
-                    allRecipients = allRecipients.Concat(staticRecipients).OrderBy(x => x.RecipientIndex).ToList();
+                    allRecipients = allRecipients.Concat(staticRecipients)
+                        .OrderBy(x => x.SignOrder)
+                        .ThenBy(x => x.RecipientIndex)
+                        .ToList();
 
                     int skipped = 0;
                     List<EnvelopeRecipient> recipients = new List<EnvelopeRecipient>();
                     Dictionary<string, string> tagReplacements = new Dictionary<string, string>();
-                    foreach (var recipient in allRecipients)
+                    for (var i = 0; i < allRecipients.Count; i++)
                     {
+                        var recipient = allRecipients[i];
                         DocLib.ITag tag = null;
                         int ourIndex = recipient.RecipientIndex;
 
@@ -3701,7 +3705,7 @@ namespace EM.BusinessLogic.Services
                         else
                         {
                             recipient.EnvelopeId = envelope.Id;
-                            recipient.RecipientIndex -= skipped;
+                            recipient.RecipientIndex = i + 1 - skipped;
                             var vendorRecipient = _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, recipient);
                             recipients.Add(vendorRecipient);
 
