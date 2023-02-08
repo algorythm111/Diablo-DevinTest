@@ -205,7 +205,7 @@ declare module uic {
         useGridAlert?: boolean;
     }
 
-    type LocalStorageService = ng.local.storage.ILocalStorageService & UserProfileLocalStorage;
+    type LocalStorageService = ngStorage.StorageService & UserProfileLocalStorage;
 
     interface UiFilterOptions extends uiGrid.IFilterOptions {
         /**
