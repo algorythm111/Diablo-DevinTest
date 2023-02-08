@@ -1496,7 +1496,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 int envelopeId = 10;
                 int docId = 11;
                 string environment = "test";
+                string docName = "test-doc";
                 string emailDomain = "testinc.com";
+                BusinessLogic.Documents.Document document = new BusinessLogic.Documents.Document() { DocId = docId, FileName = docName };
                 EquityHolder equityHolder = new EquityHolder() { EmailAddress = email };
                 DocumentManagementService.ReleasePackageRecipientQuery packageRecipient = new DocumentManagementService.ReleasePackageRecipientQuery
                 {
@@ -1551,9 +1553,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 persistenceHelper.CreateRegexSelector(ConstantProvider.SimpleEmailRegexPattern).Returns(x => Regex.IsMatch(x, ConstantProvider.SimpleEmailRegexPattern));
 
                 documentManagementRepository.GetDocuments(companyId, packageId)
-                    .Returns(new List<BusinessLogic.Documents.Document>() { new BusinessLogic.Documents.Document() { DocId = docId } });
+                    .Returns(new List<BusinessLogic.Documents.Document>() { document });
 
                 documentManagementRepository.CreateRelease(companyId).Returns(new PackageRelease());
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, null, null, companyId, new Dictionary<string, string>())
+                    .ReturnsForAnyArgs(document);
 
                 documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>()).Returns(ci =>
                 {

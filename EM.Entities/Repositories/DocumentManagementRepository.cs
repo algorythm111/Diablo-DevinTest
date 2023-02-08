@@ -2216,8 +2216,8 @@ namespace EM.Entities.Repositories
                     SmsPhone = locationSelector.Invoke(entity.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
                     Status = envelopeStatusSelector.Invoke(entity.EMS_EQUITYHOLDER, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                     StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -2351,12 +2351,12 @@ namespace EM.Entities.Repositories
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
                 SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
-                Status = so != null 
-                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
                     : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -2512,12 +2512,12 @@ namespace EM.Entities.Repositories
                 PlanName = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
                 PlanSequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
                 SmsPhone = locationSelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER, "R", DateTime.Now).CELLPHONE,
-                Status = so != null 
-                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value 
+                Status = so != null
+                    ? stockOptionEnvelopeStatusSelector.Invoke(so, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value
                     : rsAwardEnvelopeStatusSelector.Invoke(rs, prl == null ? null : prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(
-                        prl != null 
-                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE 
+                        prl != null
+                            ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE
                             : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
                         prl == null ? null : prl.DocumentPackageRecipentDynamic,
                         erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE,
@@ -4967,7 +4967,7 @@ namespace EM.Entities.Repositories
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         [Transaction]
-        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType entityType,
+        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType? entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             var newDocument = new Document()
@@ -4986,10 +4986,8 @@ namespace EM.Entities.Repositories
             };
 
             return this.UpdateDocumentWithMergeTags(returnFormat, newDocument, entityType, entityId, companyId, signatureReplacementTags);
-        }
-
-        [Trace]
-        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType entityType,
+        }        [Trace]
+        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType? entityType,
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
@@ -5099,7 +5097,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private Dictionary<string, string> GetDatabaseMergeTags(int? entityId,
-            RecipientLinkType recipientLinkType,
+            RecipientLinkType? recipientLinkType,
             DocumentFormat returnFormat,
             int companyId,
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
@@ -5166,7 +5164,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string GetEntityTypeString(RecipientLinkType entityType)
+        private string GetEntityTypeString(RecipientLinkType? entityType)
         {
             if (entityType == RecipientLinkType.EquityHolder)
             {
@@ -6376,12 +6374,12 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> GetStaticRecipientEmailSelector()
         {
-            return x => x is DocumentPackageRecipientCompanyContact 
+            return x => x is DocumentPackageRecipientCompanyContact
                         ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null
-                            ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS 
+                            ? (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS
                             : (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS
-                        : x is DocumentPackageRecipientEquityHolder 
-                            ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS 
+                        : x is DocumentPackageRecipientEquityHolder
+                            ? (x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS
                             : null;
         }
 
