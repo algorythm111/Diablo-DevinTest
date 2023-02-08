@@ -663,24 +663,20 @@
                         if (selectedCount === gridApi.core.getVisibleRows().length - 1) {
                             vm.gridOptions.allRowsSelected = true;
                         }
-                        // if (selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length - 1) {
-                        //     vm.gridOptions.allRowsSelected = true;
-                        // }
                     } else {
                         vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows().length;
-                        // vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length;
                     }
 
                     if (vm.gridOptions.allRowsSelected && $scope.data.length < vm.totalAvailableRows) {
-                        vm.loadAllGridData().then(() => {
-                            vm.gridSpinner.active = true;
-                            $timeout(() => {
-                                gridApi.selection.selectAllVisibleRows();
-                            }, 100);
-                            $timeout(() => {
-                                vm.gridSpinner.active = false;
-                            }, 200);
-                        });
+                        vm.loadAllGridData()
+                            .then(() => {
+                                $timeout(() => { 
+                                    gridApi.selection.selectAllVisibleRows(); 
+                                }, 100)
+                            })
+                            .finally(() => {
+                                 vm.gridSpinner.active = false;
+                            });
                     }
 
                     vm.selectedrows = gridApi.selection.getSelectedRows();
@@ -690,23 +686,21 @@
 
             // doing this to make sure filter is configured at the end of the render
             // a better way to do is to modify the setVisibleRows function in ui-grid.js, but it maye be risky for now
-            $scope.$watch(() => {
-                const result = $scope.gridApi.core.getVisibleRows().length;
-                return result;
-                // return $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
-            }, (newValue: any, oldValue: any) => {
-                const visibleRowsCount = $scope.gridApi.core.getVisibleRows().length;
-                    // var visibleRowsCount = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
+            $scope.$watch(() => $scope.gridApi.core.getVisibleRows().length,
+                (newValue: number, oldValue: number) => {
+                    const visibleRowsCount = $scope.gridApi.core.getVisibleRows().length;
 
-                if (newValue !== oldValue && visibleRowsCount > 0) {
-                    $timeout(() => {
-                            $scope.configFilterOptions();
-                        });
+                    if (newValue === oldValue && visibleRowsCount === 0) {
+                        return;
                     }
+
+                    $timeout(() => {
+                        $scope.configFilterOptions();
+                    });
                 });
 
             $scope.$watch(() => vm.totalUnfilteredRecords,
-                (newValue: any, oldValue: any) => {
+                (newValue: number, oldValue: number) => {
                     // Disable EXPORT ALL when there are no records
                     if ((angular.isDefined(vm.dataPromise) && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
                         const exportAllItem: types.ICallbackAction = _.find(vm.actionlist, { displayName: "EXPORT ALL" });
@@ -714,7 +708,7 @@
                             exportAllItem.disabled = !newValue;
                         }
                     }
-            });
+                });
 
             $scope.$watch(() => vm.gridSpinner.active,
                 (newValue: boolean, oldValue: boolean): void => {
@@ -723,7 +717,6 @@
                     }
 
                     const filterContainers = Array.from($element[0].getElementsByClassName("ui-grid-filter-container"));
-                    // const filterContainers: HTMLCollectionOf<Element> = $element[0].getElementsByClassName("ui-grid-filter-container");
 
                     filterContainers.forEach((filterContainer: Element) => {
                         const inputElements: HTMLInputElement[] = Array.from(filterContainer.getElementsByTagName("input"));
@@ -739,21 +732,6 @@
                             buttonElement.style.backgroundColor = newValue ? "#EBEBE4" : "";
                         }
                     });
-
-                    // Array.prototype.forEach.call(filterContainers, (filterContainer) => {
-                    //     var inputElms = filterContainer.getElementsByTagName("input");
-                    //     var btnElm = filterContainer.getElementsByTagName("button")[0];
-
-                    //     Array.prototype.forEach.call(inputElms,
-                    //         function (inputElm) {
-                    //             inputElm.disabled = newValue;
-                    //         });
-
-                    //     if (btnElm) {
-                    //         btnElm.disabled = newValue;
-                    //         btnElm.style.backgroundColor = newValue ? "#EBEBE4" : "";
-                    //     }
-                    // });
                 }
             );
 
