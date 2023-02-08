@@ -369,15 +369,13 @@
                     }
 
                     // if the column def is a date, add the specific date style filters
-                    if (angular.isDefined(columnDef.type)) {
-                        if (columnDef.type === "date") {
-                            columnDef.filterHeaderTemplate = 
-                               `<div class="ui-grid-filter-container">
-                                    <input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> 
-                                    <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input" type="text" ng-model="col.filters[1].term"/>
-                                </div>`;
-                            columnDef.filters = [{ condition: checkStart }, { condition: checkEnd }];
-                        }
+                    if (!!columnDef.type && columnDef.type === "date") {
+                        columnDef.filterHeaderTemplate =
+                            `<div class="ui-grid-filter-container">
+                                <input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> 
+                                <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input" type="text" ng-model="col.filters[1].term"/>
+                            </div>`;
+                        columnDef.filters = [{ condition: checkStart }, { condition: checkEnd }];
                     }
                 });
             }
@@ -418,305 +416,6 @@
                     vm.gridSpinner.active = false;
                 });
             }
-
-            
-            // essentially the constructor for ui-grid that fires onces its 
-            // done intializing to do any post wire-up
-            vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
-                $scope.gridApi = gridApi;
-                $scope.gridApi.core.on.sortChanged($scope, (grid: UiGrid, sort: UiGridColumn[]) => {
-                    vm.sortChanged(grid, sort);
-                    $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
-                });
-
-                // if enableCheckboxRemoved is true, make sure to logically
-                // add isCheckboxRemoved propertiy to the data object.
-                if (vm.enableCheckboxRemoved) {
-                    vm.gridOptions.isRowSelectable = (row: UiGridRow): boolean => !row.entity.isCheckboxRemoved;
-                    $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
-                }
-
-                // when data pager is used, useInfiniteScroll will be set to true
-                // needLoadMoreData($scope, dataPagerFunction) is to register the
-                // call triggered by dataLoaded(scrollTop, scrollDown)
-                if (vm.useInfiniteScroll) {
-                    gridApi.infiniteScroll.on.needLoadMoreData($scope, $scope.getMoreData);
-                }
-
-                $scope.gridApi.core.on.filterChanged($scope,
-                    () => {
-                        if (!vm.gridSpinner.active) {
-                            if (angular.isDefined(vm.onfilterchangedfunc)) {
-                                vm.onfilterchangedfunc();
-                            }
-                            // if server filtering is used, we will reset the pageLoaded and nextPage.
-                            if (vm.serverSideControl) {
-                                vm.pagesLoaded = 0;
-                                vm.nextPage = 1;
-                                $scope.gridApi.selection.clearSelectedRows();
-                                $scope.gridApi.infiniteScroll.resetScroll(false, false);
-                            }
-
-                            vm.actions = completeActionList(vm.actions);
-
-                            // TODO: 'this' is undefined at this point; assuming '$scope.gridApi.grid' is the same
-                            const grid = $scope.gridApi.grid;
-                            // const grid = this.grid;
-                            const gridColumns = grid.columns;
-                            let nothingToBeFilteredFlag = true;
-
-                            // we don't care about the first column because it the selection field.
-                            for (let index = 1; index < gridColumns.length; index++) {
-                                const column = gridColumns[index];
-
-                                if (column.filters[0].term > "") {
-                                    nothingToBeFilteredFlag = false;
-                                    saveToSessionStorage(`${column.displayName}_filter`, column.filters);
-                                } else {
-                                    removeFromSessionStorage(`${column.displayName}_filter`);
-                                }
-                            }
-
-                            vm.nothingIsFilteredWhenRender = nothingToBeFilteredFlag;
-
-                            if (angular.isDefined($scope.filterTimeout)) {
-                                $timeout.cancel($scope.filterTimeout);
-                            }
-
-                            $scope.filterTimeout = $timeout(() => {
-                                if (vm.serverSideControl) {
-                                    if (angular.isDefined(vm.dataPager)) {
-                                        // grab data from the server with filters
-                                        vm.loadServerData(gridColumns, null, true);
-                                    }
-                                }
-                            }, 1000);
-                        }
-                    });
-
-                $scope.configFilterOptions = () => {
-                    // load the possible values for select filters
-                    // var grid = $scope.gridApi.grid;
-                    let grid = $scope.gridApi.grid as UiGrid;
-                    const gridColumns = grid.columns;
-
-                    for (let index = 1; index < gridColumns.length; index++) {
-                        const column = gridColumns[index];
-
-                        if (column.filters[0].type === "select") {
-                            // TODO: columnData is not assigned to anything anywhere other than the following line
-                            const columnData: any[] = [];
-
-                            let rows = grid.rows;
-                            let selectOptions: UiGridSelectOption[] = [];
-
-                            if (!vm.serverSideControl) {
-                                if (angular.isDefined(column.colDef.child)) {
-                                // if (column.colDef.child) {
-                                    rows = $scope.gridApi.core.getVisibleRows();
-                                    // rows = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid);
-                                }
-
-                                rows.forEach((row: UiGridRow) => {
-                                    const cellValue = grid.getCellDisplayValue(row, column);
-                                    if (columnData.indexOf(cellValue) < 0) {
-                                        columnData.push(grid.getCellDisplayValue(row, column));
-                                    }
-                                });
-
-                                selectOptions = columnData.map((value: any) => {
-                                    return {
-                                        id: value,
-                                        label: value,
-                                        value: value
-                                    } as UiGridSelectOption;
-                                });
-
-                                // columnData.forEach((value: any) => {
-                                //     selectOptions.push({
-                                //         id: value,
-                                //         label: value,
-                                //         value: value
-                                //     });
-                                // });
-
-                                if (angular.isDefined(column.colDef.child)) {
-                                    column.filter.selectOptions = null;
-                                }
-
-                                if (angular.isDefined(column.filter.selectOptions)) {
-                                    if (column.filter.selectOptions.length > 0 &&
-                                        column.filter.selectOptions.length > selectOptions.length) {
-                                        selectOptions = column.filter.selectOptions;
-                                    }
-                                }
-                            } else {
-                                // check for the presence of fixed value overrides
-                                vm.fixedFilters.forEach((filter: UiGridFixedFilter) => {
-                                    if (filter.id === column.field) {
-                                        selectOptions = filter.value.map((item: any) => {
-                                            return {
-                                                id: item,
-                                                label: item,
-                                                value: item
-                                            } as UiGridSelectOption;
-                                        });
-
-                                        // selectOptions = [];
-                                        // filter.value.forEach((item: any) => {
-                                        //     selectOptions.push({
-                                        //         id: item,
-                                        //         label: item,
-                                        //         value: item
-                                        //     });
-                                        // });
-                                    }
-                                });
-                            }
-
-                            column.filter.selectOptions = selectOptions.sort((a: UiGridSelectOption, b: UiGridSelectOption) => {
-                                if (a.id > b.id) {
-                                    return 1;
-                                } else if (a.id < b.id) {
-                                    return -1;
-                                }
-                                return 0;
-                            });
-                        }
-                    }
-                };
-
-                // complete the server side filter promise, if applicable
-                vm.fixedFilters = [];
-
-                if (angular.isDefined(vm.serverfilterpromise)) {
-                    vm.serverfilterpromise.then((result: UiGridFixedFilter[]) => {
-                        vm.fixedFilters.push(...result);
-
-                        // result.forEach((item: UiGridFixedFilter) => {
-                        //     vm.fixedFilters.push(item);
-                        // });
-
-                        $scope.configFilterOptions();
-                    });
-                }
-
-                $scope.gridApi.core.on.rowsRendered($scope, () => {
-                    if (!filterReset) {
-                        if (!vm.serverIsFiltered) {
-                            if (vm.nothingIsFilteredWhenRender) {
-                                vm.filteredRows = 0;
-                            } else {
-                                vm.filteredRows = $scope.gridApi.core.getVisibleRows().length;
-                                // vm.filteredRows = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
-
-                                if (vm.filteredRows !== $scope.data.length) {
-                                    vm.filterPicker = "filtered";
-                                    vm.filterStatus.filtered = true;
-                                } else {
-                                    vm.filterPicker = "all";
-                                    vm.filterStatus.filtered = false;
-                                }
-                            }
-
-                            if ($sessionStorage["participant_ids"]) {
-                                vm.filteredFromSessionFilters = true;
-                                vm.filterPicker = "participants";
-                                vm.filterCountFromSessionStorage = $sessionStorage["participant_ids"].length;
-                            }
-                        }
-                    } else {
-                        filterReset = false;
-                    }
-
-                    $timeout(() => {
-                        // preselect rows
-                        if (Array.isArray(vm.selectedrows) && vm.selectedrows.length > 0) {
-                            $scope.gridApi.grid.modifyRows($scope.data);
-                            vm.selectedrows.forEach((entity: any) => {
-                                $scope.gridApi.selection.selectRow(entity);
-                            });
-                        }
-                    });
-
-                    //if we haven't already restored filters from session and filtering toggle is set to true, then apply session filters
-                    if (!vm.restoredFiltersFromSession) {
-                        applySessionFilters($scope.gridApi.grid);
-                        vm.restoredFiltersFromSession = true;
-                    }
-
-                    //var visibleRowsCount = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
-                    //if (visibleRowsCount > 0 && visibleRowsCount === $scope.data.length) {
-                    //    $timeout(function() {
-                    //        $scope.configFilterOptions();
-                    //    });
-                    //}
-
-                    if (vm.exportFlagOnRender) {
-                        if (vm.exportFormat === "csv") {
-                            $scope.gridApi.exporter.csvExport(vm.exportRows, vm.exportColumns);
-                            // $scope.gridApi.exporter.csvExport(vm.exportRows, vm.exportColumns, vm.exportFormat);
-                        } else if (vm.exportFormat === "pdf") {
-                            $scope.gridApi.exporter.pdfExport(vm.exportRows, vm.exportColumns);
-                            // $scope.gridApi.exporter.pdfExport(vm.exportRows, vm.exportColumns, vm.exportFormat);
-                        };
-                        vm.exportFlagOnRender = false;
-                    }
-                });
-
-                // using rowSelectionChanged and rowSelectionChangedBatch event to track if all rows are selected. 
-                // This is used to select all rows on infinite scroll if necessary.
-                $scope.gridApi.selection.on.rowSelectionChanged($scope, () => {
-                    if (vm.gridOptions.allRowsSelected) {
-                        vm.gridOptions.allRowsSelected = false;
-                    }
-
-                    vm.selectedrows = $scope.gridApi.selection.getSelectedRows();
-                    vm.actions = completeActionList(vm.actions);
-                });
-
-                $scope.gridApi.selection.on.rowSelectionChangedBatch($scope, () => {
-                    // const gridApi = $scope.gridApi as UiGridApi;
-                    const selectedCount = gridApi.selection.getSelectedRows().length;
-                    // var selectedCount = gridApi.selection.getSelectedCount();
-
-                    //in purchases page, when we do preview purchase, the Total row does not have row selection enabled
-                    //When user click select all checkbox in the grid, the total row is not selected and hence
-                    // selection row is not always equal to grid visible rows length it is one minus the value.  
-                    //The below check validates it and makes sure when select all is clicked all data is getting loaded
-                    if (vm.pagename === "Purchases" && gridApi.grid.rows[0].entity.approved === "Total") {
-                        if (selectedCount === gridApi.core.getVisibleRows().length - 1) {
-                            vm.gridOptions.allRowsSelected = true;
-                        }
-                        // if (selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length - 1) {
-                        //     vm.gridOptions.allRowsSelected = true;
-                        // }
-                    } else {
-                        vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows().length;
-                        // vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length;
-                    }
-
-                    if (vm.gridOptions.allRowsSelected && $scope.data.length < vm.totalAvailableRows) {
-                        vm.loadAllGridData().then(() => {
-                            vm.gridSpinner.active = true;
-                            $timeout(() => {
-                                gridApi.selection.selectAllVisibleRows();
-                            }, 100)
-                                .finally(() => {
-                                    vm.gridSpinner.active = false;
-                                });
-
-                            // TODO: Why are we doing this?! As opposed to a .finally
-                            // $timeout(() => {
-                            //     vm.gridSpinner.active = false;
-                            // }, 200);
-                        });
-                    }
-
-                    vm.selectedrows = gridApi.selection.getSelectedRows();
-                    vm.actions = completeActionList(vm.actions);
-                });
-            };
 
             // essentially the constructor for ui-grid that fires onces its 
             // done intializing to do any post wire-up
@@ -825,14 +524,6 @@
                                     } as UiGridSelectOption;
                                 });
 
-                                // columnData.forEach((value: any) => {
-                                //     selectOptions.push({
-                                //         id: value,
-                                //         label: value,
-                                //         value: value
-                                //     });
-                                // });
-
                                 if (angular.isDefined(column.colDef.child)) {
                                     column.filter.selectOptions = null;
                                 }
@@ -854,15 +545,6 @@
                                                 value: item
                                             } as UiGridSelectOption;
                                         });
-
-
-                                        // filter.value.forEach((item: any) => {
-                                        //     selectOptions.push({
-                                        //         id: item,
-                                        //         label: item,
-                                        //         value: item
-                                        //     });
-                                        // });
                                     }
                                 });
                             }
@@ -1693,13 +1375,11 @@
         }
 
         function exportFunction(): void {
-            debugger;
+            // 'this'' contextually references the action menu object (see UiGridAction TS interface)
             if (this.dataExportFormat === "csv") {
-                $scope.gridApi.exporter.csvExport(vm.dataExportRows, vm.dataExportColumns);
-                // $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
+                $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
             } else if (this.dataExportFormat === "pdf") {
-                $scope.gridApi.exporter.pdfExport(vm.dataExportRows, vm.dataExportColumns);
-                // $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns, this.dataExportFormat);
+                $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
             }
         }
 
