@@ -1518,6 +1518,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICommunicationRepository communicationRepository = Substitute.For<ICommunicationRepository>();
                 IAwardRepository awardRepository = Substitute.For<IAwardRepository>();
                 ILogger<DocumentManagementService> logger = new TestLogger<DocumentManagementService>();
                 IStockOption stockOption = Substitute.For<IStockOption>();
@@ -1556,7 +1557,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<BusinessLogic.Documents.Document>() { document });
 
                 documentManagementRepository.CreateRelease(companyId).Returns(new PackageRelease());
-                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, null, null, companyId, new Dictionary<string, string>(), new Dictionary<string, string>(), "", "")
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, null, null, companyId, new Dictionary<string, string>(), new Dictionary<string, string>(), "[[", "]]")
                     .ReturnsForAnyArgs(document);
 
                 documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>()).Returns(ci =>
@@ -1623,6 +1624,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
                     .Returns(new PackageDtoQuery() { PackageType = PackageType.ExerciseAgreement, Id = packageId });
 
+                communicationRepository.GetDocumentMergeInfo(Arg.Any<int>()).Returns(new BusinessLogic.Communications.DocumentMergeInfo()
+                {
+                    BeginMarker = "[[",
+                    EndMarker = "]]"
+                });
+
+                communicationRepository.GetDocumentMergeFields(Arg.Any<int>()).Returns(new Dictionary<string, string>());
+
                 companyRepository.GetCompanyExtendedById(companyId)
                     .Returns(new CompanyExtendedShallow());
 
@@ -1630,7 +1639,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 emConfiguration.EmailDomain.Returns(emailDomain);
 
                 // Act
-                DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                DocumentManagementService uut = CreateUUT(
+                    documentManagementRepository: documentManagementRepository,
+                    communicationRepository: communicationRepository,
                     awardRepository: awardRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
@@ -5085,6 +5096,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+                ICommunicationRepository communicationRepository = Substitute.For<ICommunicationRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IDocMgmtEnvelopeService envelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
@@ -5124,7 +5136,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetDocuments(companyId, packageId).Returns(new List<BusinessLogic.Documents.Document>() { doc });
                 documentManagementRepository.CreateRelease(companyId)
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 8, Id = 9 });
-                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, RecipientLinkType.EquityHolder, 1, companyId, Arg.Any<Dictionary<string, string>>(), Arg.Any<Dictionary<string, string>>(), Arg.Any<string>(), Arg.Any<string>())
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, RecipientLinkType.EquityHolder, 1, companyId, Arg.Any<IDictionary<string, string>>(), Arg.Any<IDictionary<string, string>>(), Arg.Any<string>(), Arg.Any<string>())
                     .Returns(doc);
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(x => x().Wait()))
                     .Returns(saveResult);
@@ -5137,6 +5149,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(envelopeRecipient);
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope.Id, Arg.Is<EnvelopeDocument>(x => x.DocId == doc.DocId), doc)
                     .Returns(new EnvelopeDocument());
+                
+                communicationRepository.GetDocumentMergeInfo(Arg.Any<int>()).Returns(new BusinessLogic.Communications.DocumentMergeInfo()
+                {
+                    BeginMarker = "[[",
+                    EndMarker = "]]"
+                });
+
+                communicationRepository.GetDocumentMergeFields(Arg.Any<int>()).Returns(new Dictionary<string, string>());
 
                 envelopeService.SendEnvelopeAsync(Arg.Any<IEnvelope>()).Returns(Task.FromResult(new SendEnvelopeResult()
                 {
@@ -5164,6 +5184,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 var uut = CreateUUT(
                     documentManagementRepository: documentManagementRepository,
+                    communicationRepository: communicationRepository,
                     persistenceHelper: persistenceHelper,
                     docMgmtEnvelopeService: envelopeService,
                     environmentService: environmentService,
