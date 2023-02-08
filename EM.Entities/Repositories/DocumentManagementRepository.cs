@@ -1271,7 +1271,20 @@ namespace EM.Entities.Repositories
             Document document = null;
             if (packageType == PackageType.Distribution || packageType == PackageType.StandAlone)
             {
-                document = GetDocuments(companyId, (int)entity.DOCUMENTPACKAGEID).FirstOrDefault(x => x.DocId == entity.DOCID);
+                document = new Document()
+                {
+                    CategoryId = entity.EMS_PARTICIPANT_DOCUMENT.CATEGORYID,
+                    ContentLength = (int?)entity.EMS_PARTICIPANT_DOCUMENT.FILESIZE,
+                    ContentType = entity.EMS_PARTICIPANT_DOCUMENT.CONTENTTYPE,
+                    Data = entity.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE?.DOCUMENT,
+                    Description = entity.EMS_PARTICIPANT_DOCUMENT.DESCR,
+                    FileName = entity.EMS_PARTICIPANT_DOCUMENT.FILENAME,
+                    Id = entity.EMS_PARTICIPANT_DOCUMENT.DOCID,
+                    Name = entity.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
+                    UseMergeTags = entity.EMS_PARTICIPANT_DOCUMENT.MERGETYPEDOCUMENT == "Y",
+                    DocId = entity.DOCID,
+                    DocumentIndex = (ushort)entity.DOCUMENTINDEX
+                };
             }
 
             return document;
@@ -4974,12 +4987,20 @@ namespace EM.Entities.Repositories
 
         #region Merge Tags
 
-        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         [Transaction]
-        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType? entityType,
-         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
+        public Document GetMergedDocument(
+            DocumentFormat returnFormat,
+            Document sourceDocument,
+            RecipientLinkType? entityType,
+            int? entityId,
+            int companyId,
+            IDictionary<string, string> signatureReplacementTags,
+            IDictionary<string, string> dbReplacementTags,
+            string BeginMarker,
+            string EndMarker
+            )
         {
-            var newDocument = new Document()
+            var document = new Document()
             {
                 CategoryId = sourceDocument.CategoryId,
                 ContentLength = sourceDocument.ContentLength,
@@ -4994,11 +5015,6 @@ namespace EM.Entities.Repositories
                 UseMergeTags = sourceDocument.UseMergeTags
             };
 
-            return this.UpdateDocumentWithMergeTags(returnFormat, newDocument, entityType, entityId, companyId, signatureReplacementTags);
-        }        [Trace]
-        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType? entityType,
-         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
-        {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
             // Check if extension and returnFormat is PDF then do not proceed as merges are not supported in pdfs
             if (extension.ToUpper() == "PDF" && returnFormat == DocumentFormat.PDF)
@@ -5010,10 +5026,6 @@ namespace EM.Entities.Repositories
             {
                 throw new InvalidOperationException();
             }
-
-            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-            Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
-            Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
 
             if (extension == "doc" || extension == "docx" || extension == "msword")
             {
@@ -5029,7 +5041,7 @@ namespace EM.Entities.Repositories
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
-                        string searchText = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                        string searchText = BeginMarker + tag.Key + EndMarker;
 
                         if (tag.Value != null)
                         {
@@ -5088,7 +5100,7 @@ namespace EM.Entities.Repositories
                 //replacement tags from library 
                 foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                 {
-                    string searchText = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
+                    string searchText = BeginMarker + tag.Key + EndMarker;
 
                     //Giving the tag a white span so it becomes transparent
                     //TODO Why 'color: white'? What if background is not white? Change to transparent?
@@ -5114,12 +5126,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Dictionary<string, string> GetDatabaseMergeTags(int? entityId,
+        public IDictionary<string, string> GetDatabaseMergeTags(
+            int? entityId,
             RecipientLinkType? recipientLinkType,
             DocumentFormat returnFormat,
             int companyId,
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
-            Dictionary<string, string> documentMergeFields)
+            IDictionary<string, string> documentMergeFields)
         {
             string type = this.GetEntityTypeString(recipientLinkType);
             if (string.IsNullOrEmpty(type))
@@ -5132,29 +5145,31 @@ namespace EM.Entities.Repositories
                 return new Dictionary<string, string>();
             }
 
-
-            var dt1 = new DataTable();
-
-            string returnFormatString = this.GetReturnFormatString(returnFormat);
-            _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
-
-            //Reading dictionary from database
-            using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+            using (context.Database.BeginTransaction())
             {
-                using (OracleDataReader reader = cmd.ExecuteReader())
-                {
-                    if (reader.HasRows)
-                    {
-                        dt1.Load(reader);
-                    }
-                    reader.Close();
-                }
-            }
+                var dt1 = new DataTable();
 
-            return dt1.Rows.OfType<DataRow>()
-                .Where(r => documentMergeFields.ContainsKey(r.ItemArray[0].ToString().ToLower()))
-                .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
-                    v => v[1].ToString().Trim());
+                string returnFormatString = this.GetReturnFormatString(returnFormat);
+                _communicationRepository.GenerateGrantMergeTable(returnFormatString, type, entityId.ToInt(), companyId);
+
+                //Reading dictionary from database
+                using (var cmd = new OracleCommand(documentMergeInfo.MergeSQL, context.Database.Connection as OracleConnection))
+                {
+                    using (OracleDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.HasRows)
+                        {
+                            dt1.Load(reader);
+                        }
+                        reader.Close();
+                    }
+                }
+
+                return dt1.Rows.OfType<DataRow>()
+                    .Where(r => documentMergeFields.ContainsKey(r.ItemArray[0].ToString().ToLower()))
+                    .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
+                        v => v[1].ToString().Trim());
+            }
         }
 
         [Trace]

@@ -1556,7 +1556,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<BusinessLogic.Documents.Document>() { document });
 
                 documentManagementRepository.CreateRelease(companyId).Returns(new PackageRelease());
-                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, null, null, companyId, new Dictionary<string, string>())
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, null, null, companyId, new Dictionary<string, string>(), new Dictionary<string, string>(), "", "")
                     .ReturnsForAnyArgs(document);
 
                 documentManagementRepository.SaveTransaction(Arg.Any<Func<Task<List<decimal>>>>()).Returns(ci =>
@@ -5124,7 +5124,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.GetDocuments(companyId, packageId).Returns(new List<BusinessLogic.Documents.Document>() { doc });
                 documentManagementRepository.CreateRelease(companyId)
                     .Returns(new PackageRelease() { CompanyId = companyId, Counter = 8, Id = 9 });
-                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, RecipientLinkType.EquityHolder, 1, companyId, Arg.Any<Dictionary<string, string>>())
+                documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, doc, RecipientLinkType.EquityHolder, 1, companyId, Arg.Any<Dictionary<string, string>>(), Arg.Any<Dictionary<string, string>>(), Arg.Any<string>(), Arg.Any<string>())
                     .Returns(doc);
                 documentManagementRepository.SaveTransaction(Arg.Do<Func<Task<List<decimal>>>>(x => x().Wait()))
                     .Returns(saveResult);

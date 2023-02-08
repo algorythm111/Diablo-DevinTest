@@ -687,11 +687,38 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
+        public Document GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
         {
-            Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
-            Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
-            return (mergedDoc.Data, mergedDoc.ContentType);
+            Document mergedDoc = null;
+            var returnFormat = DocumentFormat.PDF;
+            var signatureReplacementTags = new Dictionary<string, string>();
+
+            var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+            var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+            var dbReplacementTags = _documentManagementRepository.GetDatabaseMergeTags(
+                entityId,
+                recipientLinkType,
+                returnFormat,
+                companyId,
+                documentMergeInfo,
+                documentMergeFields);
+
+            var document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
+            if (document != null)
+            {
+                mergedDoc = _documentManagementRepository.GetMergedDocument(
+                    returnFormat,
+                    document,
+                    recipientLinkType,
+                    entityId,
+                    companyId,
+                    signatureReplacementTags,
+                    dbReplacementTags,
+                    documentMergeInfo.BeginMarker,
+                    documentMergeInfo.EndMarker);
+            }
+
+            return mergedDoc;
         }
 
         [Transaction]
@@ -3644,6 +3671,14 @@ namespace EM.BusinessLogic.Services
                     continue;
                 }
 
+                RecipientLinkType? linkType = linkTypeSelector(selectedEnvelope);
+                int id = entityIdSelector(selectedEnvelope);
+
+                // get Database merge tags (to be replaced with Merger)
+                var documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
+                var documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
+                var dbReplacementTags = _documentManagementRepository.GetDatabaseMergeTags(id, linkType, DocumentFormat.PDF, companyId, documentMergeInfo, documentMergeFields);
+
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
                 {
                     // Create release and envelope in Database
@@ -3723,10 +3758,16 @@ namespace EM.BusinessLogic.Services
                     var toSendDocs = new List<Document>();
                     foreach (Document document in packageDocumentTemplates)
                     {
-                        RecipientLinkType? linkType = linkTypeSelector(selectedEnvelope);
-                        int id = entityIdSelector(selectedEnvelope);
                         Document mergedDocument = _documentManagementRepository.GetMergedDocument(
-                            DocumentFormat.PDF, document, linkType, id, companyId, tagReplacements);
+                            DocumentFormat.PDF,
+                            document,
+                            linkType,
+                            id,
+                            companyId,
+                            tagReplacements,
+                            dbReplacementTags,
+                            documentMergeInfo.BeginMarker,
+                            documentMergeInfo.EndMarker);
                         toSendDocs.Add(mergedDocument);
                     }
 
