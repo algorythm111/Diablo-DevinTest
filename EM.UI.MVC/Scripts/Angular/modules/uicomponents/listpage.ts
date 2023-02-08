@@ -865,9 +865,9 @@
             // TODO: Verify the logic here
             // removed several layers of nested if statements
             const result = angular.isUndefined(cellTemplate)
-                ? `<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, \$event)">{{row.entity.${field}}}</div>`
+                ? `<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, $event)">{{ row.entity.${field} }}</div>`
                 : cellTemplate.toLowerCase().indexOf("<div ") === 0
-                    ? `<div ng-click="grid.appScope.onColClick(row, col, \$event)" ${cellTemplate.substring(5)}`
+                    ? `<div ng-click="grid.appScope.onColClick(row, col, $event)" ${cellTemplate.substring(5)}`
                     : cellTemplate;
 
             return result;
@@ -1268,7 +1268,7 @@
                                 });
 
                                 vm.filterObj[fieldName] = subItems;
-                            }                        
+                            }
                         }
                     } else {
                         // date filter
@@ -1353,7 +1353,7 @@
         }
 
         function exportFunction(): void {
-            // 'this'' contextually references the action menu object (see UiGridAction TS interface)
+            // 'this' contextually references the action menu object (see UiGridAction TS interface)
             if (this.dataExportFormat === "csv") {
                 $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
             } else if (this.dataExportFormat === "pdf") {
