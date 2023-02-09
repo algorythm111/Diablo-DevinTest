@@ -50,8 +50,13 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.auto-resize.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
 
-                    "~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
-                    
+                    /* 
+                     * original ui-grid exporter module with customized logic in the 
+                     * defaultExporterFieldCallback function in the uiGridExporterService
+                     */
+                    //"~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
+                    "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
+
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.empty-base-layer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
@@ -61,7 +66,7 @@ namespace EM.UI.MVC
                      * defaultExporterFieldCallback function in the uiGridExporterService
                      */
                     //"~/Content/node_modules/angular-ui-grid/ui-grid.exporter.js",
-                    "~/Scripts/Angular/modules/uicomponents/ui-grid.exporter.custom.js",
+                    "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.js",
 
                     "~/Content/node_modules/angular-ui-grid/ui-grid.grouping.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.importer.js",
@@ -116,7 +121,8 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/Angular/modules/tour/tour.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tour", "*.js")
                 .Include("~/Scripts/Angular/modules/uicomponents/uic.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js", true)
+                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents/formatted-numbers", "*.js")
                 .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
                 .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")
