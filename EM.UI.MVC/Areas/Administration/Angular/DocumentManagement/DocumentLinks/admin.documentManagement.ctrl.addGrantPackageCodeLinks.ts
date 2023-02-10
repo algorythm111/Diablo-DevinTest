@@ -33,7 +33,7 @@
 
             constructor(
                 private $uibModalInstance: any,
-                private lookupSvc: settings.utilities.lookups.services.ILookupService,
+                private lookupSvc: settings.utilities.lookups.services.LookupService,
                 private docMgmtSvc: DocumentManagementService,
                 private uiAlertsService: uic.UiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,

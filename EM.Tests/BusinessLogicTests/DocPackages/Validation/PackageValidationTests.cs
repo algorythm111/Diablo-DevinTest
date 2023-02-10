@@ -320,6 +320,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                     new EquityHolderRecipient { EquityHolderId = -1 },
                     new DynamicRecipient
                     {
+                        Authentication = RecipientAuth.Portal,
                         Links = new List<ILink>
                         {
                             new CompanyContactLink { CompanyContactId = -1 },
@@ -386,6 +387,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 {
                     new EquityHolderRecipient
                     {
+                        Authentication = RecipientAuth.Portal,
                         SignOrder = 1,
                         EquityHolderId = 1,
                     }

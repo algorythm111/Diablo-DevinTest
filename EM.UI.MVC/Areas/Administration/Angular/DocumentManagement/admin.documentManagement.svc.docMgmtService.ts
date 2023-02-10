@@ -4,50 +4,55 @@
     export class DocumentManagementService {
         constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
 
-        public createPackage(packageId, docPackage) {
+        public createPackage(packageId: number, docPackage) {
             return this.docMgmtGatewaySvc.createPackage(packageId, docPackage);
         }
 
-        public updatePackage(packageId, docPackage) {
+        public updatePackage(packageId: number, docPackage) {
             return this.docMgmtGatewaySvc.updatePackage(packageId, docPackage);
         }
 
-        public getPackageTemplate(packageId) {
+        public getPackageTemplate(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getPackageTemplate(packageId);
             return promise;
         }
 
-        public getLinkedEquityHolders(packageId) {
+        public getLinkedEquityHolders(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedEquityHolders(packageId);
             return promise;
         }
 
-        public getLinkedPlans(packageId) {
+        public getLinkedPlans(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedPlans(packageId);
             return promise;
         }
 
-        public getLinkedGrants(packageId) {
+        public getLinkedGrants(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedGrants(packageId);
             return promise;
         }
 
-        public getLinkedGrantPackageCodes(packageId) {
+        public getLinkedGrantPackageCodes(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
             return promise;
         }
 
-        public getLinkedDistributionGroup(packageId) {
+        public getLinkedBeneficiaries(packageId: number) {
+            var promise = this.docMgmtGatewaySvc.getLinkedBeneficiaries(packageId);
+            return promise;
+        }
+
+        public getLinkedDistributionGroup(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
             return promise;
         }
 
-        public getLinkedSecurities(packageId) {
+        public getLinkedSecurities(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedSecurities(packageId);
             return promise;
         }
 
-        public getLinkedSecurityIssues(packageId) {
+        public getLinkedSecurityIssues(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedSecurityIssues(packageId);
             return promise;
         }
@@ -73,27 +78,27 @@
             return promise;
         }
 
-        public validateLinkedGrantPackageCodes(packageId, packageType, grantCodes) {
+        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes) {
             var promise = this.docMgmtGatewaySvc.validateLinkedGrantPackageCodes(packageId, packageType, grantCodes);
             return promise;
         }
 
-        public validateLinkedPlans(packageId, packageType, plans) {
+        public validateLinkedPlans(packageId: number, packageType, plans) {
             var promise = this.docMgmtGatewaySvc.validateLinkedPlans(packageId, packageType, plans);
             return promise;
         }
 
-        public validateLinkedSecurities(packageId, packageType, securities) {
+        public validateLinkedSecurities(packageId: number, packageType, securities) {
             var promise = this.docMgmtGatewaySvc.validateLinkedSecurities(packageId, packageType, securities);
             return promise;
         }
 
-        public validateLinkedSecurityIssues(packageId, packageType, securityIssues) {
+        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
             var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
             return promise;
         }
 
-        public searchParticipants(pageSize, pageNum, asOfDate, filters) {
+        public searchParticipants(pageSize: number, pageNum: number, asOfDate, filters) {
             var promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
@@ -103,9 +108,17 @@
             return promise;
         }
 
-        public getDocumentOptionDefaults() {
-            var optionsPromise = this.docMgmtGatewaySvc.getDocumentOptionDefaults();
-            return optionsPromise;
+        public getPackageOptions() {
+            var promise = this.docMgmtGatewaySvc.getPackageOptions().then((result) => {
+                const beneficiaries = [];
+                for (const key in result.data.beneficiaries) {
+                    const value = result.data.beneficiaries[key];
+                    beneficiaries.push({ id: Number(key), value: value });
+                }
+                result.data.beneficiaries = beneficiaries;
+                return result;
+            });
+            return promise;
         }
 
         public getParticipantAddress(equityHolderId, asOfDate, addressType) {

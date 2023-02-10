@@ -196,6 +196,7 @@
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\Profile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToCompanyContactLinkProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromLinkDTO\ToBeneficiaryLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToDistributionGroupLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToEquityHolderLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToPiuRepurchaseLinkProfile.cs" />

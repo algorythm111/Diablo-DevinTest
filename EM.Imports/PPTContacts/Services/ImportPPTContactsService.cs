@@ -27,9 +27,9 @@ namespace EM.Imports.PPTContacts.Services
         private readonly IFeatureRepository _featureRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
 
-        private readonly string[] ContactTypeValues = { "spouse", "beneficiary", "witness" };
+        private readonly string[] AuthTypeValues = { "sms", "email"};
+        private readonly string SMSAuthType = "sms";
         private const string DateFormatOracle = "MM/DD/YYYY";
-
         private enum PPTContactsErrorCode
         {
             RowError,
@@ -74,6 +74,7 @@ namespace EM.Imports.PPTContacts.Services
                 if (result.Successful && result.RecordsChanged > 0) //Only process the record if the status was actually updated
                 {
                     var record = _importPPTContactsDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
+                    var keyValue = (record.FileRecNum - 2).ToString();
                     if (record == null)
                     {
                         _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
@@ -83,11 +84,11 @@ namespace EM.Imports.PPTContacts.Services
                     var company = _companyRepository.GetCompanyByClientCompanyID(clientCompanyId);
                     if (company.Id == 0)
                     {
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.", keyValue: clientCompanyId);
+                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
                         continue;
                     }
 
-                    if (IsValid(record, clientCompanyId, company.Id))
+                    if (IsValid(record, company.Id, keyValue))
                     {
                         CreatePPTContact(record, company.Id);
                     }
@@ -117,7 +118,7 @@ namespace EM.Imports.PPTContacts.Services
                     LastName = record.LastName,
                     Email = record.Email,
                     Phone = record.Phone,
-                    AuthType = record.AuthType,
+                    AuthType = record.AuthType.Equals(SMSAuthType, StringComparison.OrdinalIgnoreCase) ? RecipientAuth.SmsTwoFactor : RecipientAuth.EmailTwoFactor,
                     IsActive = true,
                     Id = companyContactId
                 }
@@ -126,15 +127,15 @@ namespace EM.Imports.PPTContacts.Services
 
         }
 
-        private bool IsValid(PPTContactsRecord record, string clientCompanyId, int companyId)
+        private bool IsValid(PPTContactsRecord record, int companyId, string keyValue)
         {
-            if (IsDocumentManagementFeatureEnabledForCompany(record, companyId, clientCompanyId)
-                && AllRequiredFieldsArePresentAndInCorrectFormat(record, clientCompanyId)
-                && IsValidEquityHolderCode(record, companyId)
-                && IsValidContactType(record)
-                && IsValidPhone(record, out string e164PhoneNumber)
-                && IsValidEmail(record)
-                && IsValidAuthType(record))
+            if (IsDocumentManagementFeatureEnabledForCompany(record, companyId)
+                && AllRequiredFieldsArePresentAndInCorrectFormat(record, keyValue)
+                && IsValidEquityHolderCode(record, companyId, keyValue)
+                & IsValidContactType(record, keyValue)
+                & IsValidEmail(record, keyValue)
+                & IsValidAuthType(record, keyValue)
+                & IsValidPhone(record, keyValue, out string e164PhoneNumber))
             {
                 record.Phone = e164PhoneNumber;
                 return true;
@@ -142,84 +143,85 @@ namespace EM.Imports.PPTContacts.Services
             return false;
         }
 
-        private bool IsValidAuthType(PPTContactsRecord record)
+        private bool IsValidAuthType(PPTContactsRecord record, string keyValue)
         {
-            if (record.AuthType == RecipientAuth.EmailTwoFactor || record.AuthType == RecipientAuth.SmsTwoFactor)
+            if (AuthTypeValues.Any(x => x.Equals(record.AuthType.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.FieldContainsUnallowedValues, (int)PPTContactsErrorCode.InvalidAuthType, errorMessage: "AuthType should be SMS/Email", keyValue: record.ContactType);
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.FieldContainsUnallowedValues, (int)PPTContactsErrorCode.InvalidAuthType, errorMessage: "AuthType should be SMS/Email", keyValue: keyValue, fieldName: nameof(record.AuthType));
             return false;
         }
 
-        private bool IsValidEmail(PPTContactsRecord record)
+        private bool IsValidEmail(PPTContactsRecord record, string keyValue)
         {
             if (new EmailAddressAttribute().IsValid(record.Email))
             {
                 return true;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.DatatypeInvalid, (int)PPTContactsErrorCode.InvalidEmail, errorMessage: "Email format is invalid", keyValue: record.Email);
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.DatatypeInvalid, (int)PPTContactsErrorCode.InvalidEmail, errorMessage: "Email format is invalid", keyValue: keyValue, fieldName: nameof(record.Email));
             return false;
         }
 
-        private bool IsValidContactType(PPTContactsRecord record)
+        private bool IsValidContactType(PPTContactsRecord record, string keyValue)
         {
-            if (ContactTypeValues.Any(x => x.Equals(record.ContactType.Trim().ToLower())))
+            if (_importPPTContactsDal.GetBeneficiaryNames().ToList().Any(x => x.Equals(record.ContactType.Trim(), StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.FieldContainsUnallowedValues, (int)PPTContactsErrorCode.InvalidContactType, errorMessage: "ContactType should be Spouse/Beneficiary/Witness", keyValue: record.ContactType);
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.FieldContainsUnallowedValues, (int)PPTContactsErrorCode.InvalidContactType, errorMessage: "ContactType should be Spouse/Beneficiary/Witness", keyValue: keyValue, fieldName: nameof(record.ContactType));
             return false;
         }
 
-        private bool IsDocumentManagementFeatureEnabledForCompany(PPTContactsRecord record, int companyId, string clientCompanyId)
+        private bool IsDocumentManagementFeatureEnabledForCompany(PPTContactsRecord record, int companyId)
         {
             var featureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
             if (featureEnabled.Enabled)
                 return true;
             else
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.DocumentManagementNotEnabled, errorMessage: "Document Management feature not enabled for company", keyValue: clientCompanyId);
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.DocumentManagementNotEnabled, errorMessage: "Document Management feature not enabled for company");
             return false;
         }
 
-        private bool AllRequiredFieldsArePresentAndInCorrectFormat(PPTContactsRecord record, string clientCompanyId)
+        private bool AllRequiredFieldsArePresentAndInCorrectFormat(PPTContactsRecord record, string keyValue)
         {
-            if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.EquityholderCode), record.EquityholderCode, clientCompanyId)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.ContactType), record.ContactType, record.EquityholderCode)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.FirstName), record.FirstName, record.EquityholderCode)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.LastName), record.LastName, record.EquityholderCode)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Email), record.Email, record.EquityholderCode)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.AuthType), record.AuthType.ToString(), record.EquityholderCode))
+            if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.EquityholderCode), record.EquityholderCode, keyValue)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.ContactType), record.ContactType, keyValue)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.FirstName), record.FirstName, keyValue)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.LastName), record.LastName, keyValue)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Email), record.Email, keyValue)
+                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.AuthType), record.AuthType, keyValue))
             {
                 return true;
             }
 
             return false;
         }
-        private bool IsValidEquityHolderCode(PPTContactsRecord record, int companyId)
+        private bool IsValidEquityHolderCode(PPTContactsRecord record, int companyId, string keyValue)
         {
             if (_importPPTContactsDal.IsEquityHolderByCode(record.EquityholderCode, companyId))
                 return true;
             else
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.RecordNotFound, (int)PPTContactsErrorCode.InvalidEquityHolderCode, errorMessage: "Equityholder Code is not valid", keyValue: record.EquityholderCode);
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.RecordNotFound, (int)PPTContactsErrorCode.InvalidEquityHolderCode, errorMessage: "Equityholder Code is not valid", keyValue: keyValue, fieldName: nameof(record.EquityholderCode));
             return false;
         }
 
-        private bool IsValidPhone(PPTContactsRecord record, out string e164PhoneNumber)
+        private bool IsValidPhone(PPTContactsRecord record, string keyValue, out string e164PhoneNumber)
         {
             e164PhoneNumber = String.Empty;
             var phoneNumberUtil = new PhoneNumberUtilProxy();
-            if (record.AuthType == RecipientAuth.SmsTwoFactor || !string.IsNullOrWhiteSpace(record.Phone))
+            if (record.AuthType.Trim().Equals(SMSAuthType, StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(record.Phone))
             {
-                if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Phone), record.Phone, record.EquityholderCode))
+                if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Phone), record.Phone, keyValue))
                 {
-                    if (!(phoneNumberUtil.TryFormatNumber(record.Phone, out e164PhoneNumber) && phoneNumberUtil.IsValidNumber(e164PhoneNumber)))
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.DatatypeInvalid, (int)PPTContactsErrorCode.InvalidPhone, errorMessage: "Phone Code is invalid", keyValue: record.Phone);
-                    else
-                        return true;
+                    if (!(phoneNumberUtil.TryFormatNumber(record.Phone, out e164PhoneNumber, "US") && phoneNumberUtil.IsValidNumber(e164PhoneNumber)))
+                    {
+                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.DatatypeInvalid, (int)PPTContactsErrorCode.InvalidPhone, errorMessage: "Phone Code is invalid", keyValue: keyValue, fieldName: nameof(record.Phone));
+                        return false;
+                    }
                 }
             }
-            return false;
+            return true;
         }
     }
 }
