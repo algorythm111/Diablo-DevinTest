@@ -31,6 +31,7 @@ using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using FluentValidation.Results;
+using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -2916,6 +2917,8 @@ namespace EM.BusinessLogic.Services
                     return new List<decimal>() { envelope.Id };
                 });
 
+                BackgroundJob.Enqueue(() => VoidEnvelopeJob(envelopeId, userMessage));
+
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
                 saveResult.Errors.AddRange(voidResult.Errors);
@@ -2925,6 +2928,14 @@ namespace EM.BusinessLogic.Services
             }
 
             return saveResult;
+        }
+
+        [Transaction]
+        public void VoidEnvelopeJob(int envelopeId, string userMessage)
+        {
+            var voidTask = _envelopeSerivce.VoidEnvelopeAsync(envelopeId, userMessage);
+            voidTask.ConfigureAwait(false);
+            voidTask.GetAwaiter().GetResult();
         }
 
         [Transaction]
