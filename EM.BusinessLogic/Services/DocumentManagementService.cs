@@ -2917,7 +2917,7 @@ namespace EM.BusinessLogic.Services
                     return new List<decimal>() { envelope.Id };
                 });
 
-                BackgroundJob.Enqueue(() => VoidEnvelopeJob(envelopeId, userMessage));
+                BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(envelopeId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
