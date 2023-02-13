@@ -2873,6 +2873,14 @@ namespace EM.BusinessLogic.Services
 
             foreach (int envelopeId in envelopeIds)
             {
+                PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                      (p, pe, events, recipients, _s, _i, _) => pe);
+
+                if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
+                {
+                    continue;
+                }
+
                 ISaveResult voidResult = _documentManagementRepository.SaveTransaction(() =>
                 {
                     ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
@@ -2896,14 +2904,6 @@ namespace EM.BusinessLogic.Services
                         return null;
                     }
 
-                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                          (p, pe, events, recipients, _s, _i, _) => pe);
-
-                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
-                    {
-                        return null;
-                    }
-
                     _documentManagementRepository.UpdateEnvelope(envelopeId, new Envelope()
                     {
                         ExternalId = envelope.ExternalId,
@@ -2913,11 +2913,13 @@ namespace EM.BusinessLogic.Services
                         Status = EnvelopeStatus.Voided,
                         VendorUrl = envelope.VendorUrl
                     });
-
+                   
                     return new List<decimal>() { envelope.Id };
                 });
 
-                BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(envelopeId, userMessage));
+                int externalId;
+                if (voidResult.Successful && int.TryParse(envelope.ExternalId, out externalId))
+                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
