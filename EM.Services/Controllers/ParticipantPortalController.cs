@@ -5,22 +5,22 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Preclearance;
+using EM.BusinessLogic.Preclearance.Enums;
+using EM.DTO;
+using EM.DTO.Documents.Enums;
+using EM.DTO.Documents.Envelopes;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
+using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.Preclearance.Enums;
-using EM.DTO.Documents.Envelopes;
-using System.Net;
-using System.Net.Http.Headers;
-using EM.DTO.Documents.Enums;
-using EM.Services.Helpers;
-using EM.DTO;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -77,7 +77,8 @@ namespace EM.Services.Controllers
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares.LongShareLots);
-            HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
+            HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse
+            {
                 LongShares = dtos,
                 CompanyTicker = equityHolderlongshares.TickerSymbol,
                 CurrentMarketPrice = equityHolderlongshares.ClosePrice.HasValue ?
@@ -623,7 +624,7 @@ namespace EM.Services.Controllers
             {
                 result = new SaveResult
                 {
-                    Errors = new List<string> {PreclearanceFeatureNotAvailable}
+                    Errors = new List<string> { PreclearanceFeatureNotAvailable }
                 };
             }
 
@@ -663,9 +664,9 @@ namespace EM.Services.Controllers
                 (dto.SigningResult == SigningResult.success ? DTO.Documents.Enums.RecipientStatus.Completed :
                 (dto.SigningResult == SigningResult.viewed ? DTO.Documents.Enums.RecipientStatus.Viewed :
                 (DTO.Documents.Enums.RecipientStatus?)null)));
-            ISaveResult saveResult = status.HasValue ? 
-                _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
-                new SaveResult();
+            ISaveResult saveResult = status.HasValue
+                ? _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID)
+                : new SaveResult();
             return Request.CreateResponse(saveResult);
         }
 
@@ -681,11 +682,20 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetMergedPackageDocument(int documentPackageDocumentId, RecipientLinkType recipientLinkType, int entityId)
         {
-            (byte[] data, string contentType) = _documentManagementService.GetDocumentPackageDocumentContent(documentPackageDocumentId, SessionVars.CompanyID, recipientLinkType, entityId);
+            var document = _documentManagementService.GetDocumentPackageDocumentContent(documentPackageDocumentId, SessionVars.CompanyID, recipientLinkType, entityId);
+
+            if (document == null)
+            {
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            }
+
             var response = new HttpResponseMessage(HttpStatusCode.OK);
-            response.Content = new ByteArrayContent(data);
-            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content = new ByteArrayContent(document.Data);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(document.ContentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+            {
+                FileNameStar = document.FileName,
+            };
             return response;
         }
 
