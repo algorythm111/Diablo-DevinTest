@@ -16,8 +16,8 @@
             "ui.router"
         ])
         .config([
-            "$locationProvider",
-            ($locationProvider: ng.ILocationProvider): void => {
+            "$locationProvider", "$qProvider",
+            ($locationProvider: ng.ILocationProvider, $qProvider: ng.IQProvider): void => {
                 // Starting with AngularJS version 1.6, the default client-side hash prefix
                 // changed from an empty string to a "!" which means everything to the right
                 // of the # in URLs will begin with a bang ("!") character.
@@ -26,6 +26,7 @@
                 // empty string and affects all other modules and route configurations as a 
                 // result.
                 $locationProvider.hashPrefix("");
+                $qProvider.errorOnUnhandledRejections(false);
             }]
         );
 }
