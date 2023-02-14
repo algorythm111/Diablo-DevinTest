@@ -212,11 +212,12 @@
 }
 
 .grants-new-confirm-checkbox {
-    padding-left: 48px;
+    padding-left: 32px;
 }
 
 .grants-new-select-title {
     width: 5.3333%;
+    margin-bottom: 0px;
 }
 
 .grants-new-longer-input .form-control{
