@@ -38,6 +38,9 @@ namespace EM.UI.MVC
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 
+            //to hide mvc response header.  Hides x-aspnetmvc-version
+            MvcHandler.DisableMvcResponseHeader = true;
+
             // SSL configuration to ignore cert errors. CHANGE THIS if we ever move to AWS/Azure
             ServicePointManager.ServerCertificateValidationCallback +=
                 (sender, certificate, chain, sslPolicyErrors) =>
