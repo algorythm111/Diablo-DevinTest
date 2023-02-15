@@ -2873,16 +2873,15 @@ namespace EM.BusinessLogic.Services
 
             foreach (int envelopeId in envelopeIds)
             {
-                PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                      (p, pe, events, recipients, _s, _i, _) => pe);
-
-                if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
-                {
-                    continue;
-                }
-
                 ISaveResult voidResult = _documentManagementRepository.SaveTransaction(() =>
                 {
+                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                      (p, pe, events, recipients, _s, _i, _) => pe);
+
+                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
+                    {
+                        return null;
+                    }
                     ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                     {
                         CompanyId = companyId,
@@ -2913,13 +2912,20 @@ namespace EM.BusinessLogic.Services
                         Status = EnvelopeStatus.Voided,
                         VendorUrl = envelope.VendorUrl
                     });
-                   
-                    return new List<decimal>() { envelope.Id };
+                    int externalId;
+                    if (!string.IsNullOrEmpty(envelope.ExternalId) && int.TryParse(envelope.ExternalId, out externalId)){
+                        return new List<decimal>() { externalId };
+                    }
+                    else{
+                        _logger.LogError(String.Format("ExternalId :{0} is incorrect.", envelope.ExternalId));
+                        return null;
+                    }
                 });
-
-                int externalId;
-                if (voidResult.Successful && int.TryParse(envelope.ExternalId, out externalId))
+                if (voidResult.Successful)
+                {
+                    var externalId = voidResult.CreatedIds.FirstOrDefault();
                     BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
+                }
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
