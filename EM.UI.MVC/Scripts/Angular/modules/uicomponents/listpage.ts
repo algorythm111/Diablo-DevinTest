@@ -529,7 +529,7 @@
                                 }
 
                                 if (angular.isDefined(column.filter.selectOptions)) {
-                                    if (column.filter.selectOptions.length > 0 &&
+                                    if (column.filter.selectOptions?.length > 0 &&
                                         column.filter.selectOptions.length > selectOptions.length) {
                                         selectOptions = column.filter.selectOptions;
                                     }
