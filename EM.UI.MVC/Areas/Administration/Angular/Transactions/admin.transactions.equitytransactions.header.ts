@@ -55,6 +55,15 @@
                 || $state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments'
         }
 
+        vm.isExercise = function () {
+            return $state.current.name !== 'Transactions.EquityTransactions.Details.RSEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PIUEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.RSDocuments';
+        }
+
         vm.save = function () {
             vm.prePersistExercise(false);
         };
