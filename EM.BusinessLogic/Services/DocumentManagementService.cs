@@ -2913,12 +2913,12 @@ namespace EM.BusinessLogic.Services
                         VendorUrl = envelope.VendorUrl
                     });
 
-                    if (!int.TryParse(envelope.ExternalId, out int externalId))
+                    if (!int.TryParse(envelope.ExternalId, out int extId))
                     {
                         _logger.LogError("Error voiding envelope {envelopeId}: Invalid ExternalId: {ExternalId}", envelopeId, envelope.ExternalId);
                         return null;
                     }
-                    return new List<decimal>() { externalId };
+                    return new List<decimal>() { extId };
                 });
 
                 int? externalId = voidResult.CreatedIds.FirstOrDefault();
