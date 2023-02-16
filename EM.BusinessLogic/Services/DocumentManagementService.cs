@@ -2912,20 +2912,18 @@ namespace EM.BusinessLogic.Services
                         Status = EnvelopeStatus.Voided,
                         VendorUrl = envelope.VendorUrl
                     });
-                    int externalId;
-                    if (!string.IsNullOrEmpty(envelope.ExternalId) && int.TryParse(envelope.ExternalId, out externalId)){
-                        return new List<decimal>() { externalId };
-                    }
-                    else{
-                        _logger.LogError(String.Format("ExternalId :{0} is incorrect.", envelope.ExternalId));
+
+                    if (!int.TryParse(envelope.ExternalId, out int externalId))
+                    {
+                        _logger.LogError("Error voiding envelope {envelopeId}: Invalid ExternalId: {ExternalId}", envelopeId, envelope.ExternalId);
                         return null;
                     }
+                    return new List<decimal>() { externalId };
                 });
-                if (voidResult.Successful)
-                {
-                    var externalId = voidResult.CreatedIds.FirstOrDefault();
-                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
-                }
+
+                int? externalId = voidResult.CreatedIds.FirstOrDefault();
+                if(externalId.HasValue)
+                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId.Value, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
