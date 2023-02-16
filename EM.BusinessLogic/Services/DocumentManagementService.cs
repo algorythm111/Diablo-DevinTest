@@ -31,6 +31,7 @@ using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using FluentValidation.Results;
+using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -2886,6 +2887,13 @@ namespace EM.BusinessLogic.Services
             {
                 ISaveResult voidResult = _documentManagementRepository.SaveTransaction(() =>
                 {
+                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
+                      (p, pe, events, recipients, _s, _i, _) => pe);
+
+                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
+                    {
+                        return null;
+                    }
                     ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                     {
                         CompanyId = companyId,
@@ -2907,14 +2915,6 @@ namespace EM.BusinessLogic.Services
                         return null;
                     }
 
-                    PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                          (p, pe, events, recipients, _s, _i, _) => pe);
-
-                    if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
-                    {
-                        return null;
-                    }
-
                     _documentManagementRepository.UpdateEnvelope(envelopeId, new Envelope()
                     {
                         ExternalId = envelope.ExternalId,
@@ -2925,8 +2925,17 @@ namespace EM.BusinessLogic.Services
                         VendorUrl = envelope.VendorUrl
                     });
 
-                    return new List<decimal>() { envelope.Id };
+                    if (!int.TryParse(envelope.ExternalId, out int extId))
+                    {
+                        _logger.LogError("Error voiding envelope {envelopeId}: Invalid ExternalId: {ExternalId}", envelopeId, envelope.ExternalId);
+                        return null;
+                    }
+                    return new List<decimal>() { extId };
                 });
+
+                var externalId = voidResult.CreatedIds.FirstOrDefault();
+                if(externalId != default)
+                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
@@ -2937,6 +2946,14 @@ namespace EM.BusinessLogic.Services
             }
 
             return saveResult;
+        }
+
+        [Transaction]
+        public void VoidEnvelopeJob(int envelopeId, string userMessage)
+        {
+            var voidTask = _envelopeSerivce.VoidEnvelopeAsync(envelopeId, userMessage);
+            voidTask.ConfigureAwait(false);
+            voidTask.GetAwaiter().GetResult();
         }
 
         [Transaction]
