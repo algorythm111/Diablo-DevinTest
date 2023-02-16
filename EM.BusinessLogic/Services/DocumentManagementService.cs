@@ -2921,9 +2921,9 @@ namespace EM.BusinessLogic.Services
                     return new List<decimal>() { extId };
                 });
 
-                int? externalId = voidResult.CreatedIds.FirstOrDefault();
-                if(externalId.HasValue)
-                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId.Value, userMessage));
+                var externalId = voidResult.CreatedIds.FirstOrDefault();
+                if(externalId != default)
+                    BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
                 saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
