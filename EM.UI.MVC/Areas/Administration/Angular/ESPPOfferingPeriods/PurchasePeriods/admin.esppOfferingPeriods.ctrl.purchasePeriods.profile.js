@@ -98,6 +98,11 @@
                     vm.purchasePeriod.planId,
                     'EGRANTPRICE');
                 marketPricePromise.then(function(result) {
+                    if (result.value === 0) {
+                        alert.type = "warning";
+                        alert.message = "The price on '" + vm.purchasePeriod.beginDate.toLocaleDateString() + "' is not available.";
+                        uiAlertsService.addNewAlert(alert);
+                    }
                     vm.purchasePeriod.fairMarketValueAtGrant = result.value;
                 });
                 marketPricePromise.finally(function() {
@@ -122,6 +127,11 @@
                     vm.purchasePeriod.planId,
                     'PURCHASEDATE');
                 PricePromise.then(function(result) {
+                    if (result.value === 0) {
+                        alert.type = "warning";
+                        alert.message = "The price on '" + vm.purchasePeriod.purchaseDate.toLocaleDateString() + "' is not available.";
+                        uiAlertsService.addNewAlert(alert);
+                    }
                     vm.purchasePeriod.purchaseDateFMV = result.value;
                 });
                 PricePromise.finally(function() {

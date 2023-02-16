@@ -56,6 +56,12 @@
                     var marketPricePromise = vm.offeringPeriodsSvc
                         .getMarketPrice(beginDateField.$viewValue, plan.planId, 'BEGINOFPERIODS');
                     marketPricePromise.then(function (result) {
+                        if (result.value === 0) {
+                            const alert: IAlert = {} as IAlert;
+                            alert.type = "warning";
+                            alert.message = "The price on '" + beginDateField.$viewValue + "' is not available.";
+                            uiAlertsService.addNewAlert(alert);
+                        }
                         vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
                     });
                     marketPricePromise.finally(function () {
