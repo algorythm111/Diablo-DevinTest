@@ -5106,7 +5106,7 @@ namespace EM.Entities.Repositories
                     // Current approach may break the layout!
 
                     // Giving the tag a semi-transparent white span so it becomes invisible.
-                    // Note that fully transparent text color 'rgba(0,0,0,0)' and opaque element 'opacity: 0'
+                    // Note that fully transparent text 'rgba(0,0,0,0)' or opaque element 'opacity: 0'
                     // did not work: eSignGenie unable to recognize the tags.
                     string replaceValue = $@"<span style=""color: rgba(255, 255, 255, 0.01)"">{tag.Value ?? searchText}</span>";
                     MergeDoc = MergeDoc.Replace(searchText, replaceValue);
