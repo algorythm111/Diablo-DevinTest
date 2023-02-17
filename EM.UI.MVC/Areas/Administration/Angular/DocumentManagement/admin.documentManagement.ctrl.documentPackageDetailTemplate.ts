@@ -1503,6 +1503,8 @@
                         return recipients.RecipientDynamicType.LinkedPlans;
                     case recipients.AttachmentType.Securities:
                         return recipients.RecipientDynamicType.LinkedSecurities;
+                    case recipients.AttachmentType.SecurityIssues:
+                        return recipients.RecipientDynamicType.LinkedSecurityIssues;
                     case recipients.AttachmentType.Transactions:
                         return recipients.RecipientDynamicType.LinkedTransactions;
                     case recipients.AttachmentType.None:
