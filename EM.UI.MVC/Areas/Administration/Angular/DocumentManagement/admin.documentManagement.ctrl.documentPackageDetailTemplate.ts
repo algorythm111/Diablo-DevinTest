@@ -1280,10 +1280,9 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageLinks: () => this.vm.grantPackageCodeGridOptions.data,
+                        packageType: () => this.vm.package.packageType,
+                        packageName: () => this.vm.package.name,
                     }
                 });
 
@@ -1321,10 +1320,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageLinks: () => this.vm.securityListGridOptions.data,
+                        packageName: () => this.vm.package.name,
                     }
                 });
 

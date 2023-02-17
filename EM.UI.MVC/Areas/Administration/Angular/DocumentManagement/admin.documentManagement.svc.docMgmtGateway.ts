@@ -4,6 +4,18 @@
     export class DocumentManagementGateway {
         constructor(private gatewaySvc: GatewayService, private $q: ng.IQService) { }
 
+        public getSecurities(): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/securities';
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
+        }
+
+        public getGrantPackageCodes(packageType: documentPackages.PackageType): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/gpc';
+            const resource = this.gatewaySvc.createResourceWithParams(url, { packageType });
+            return resource.query().$promise;
+        }
+
         public createPackage(docPackage): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages';
             const resource = this.gatewaySvc.createPostWithMultipleFiles(url);
@@ -89,22 +101,10 @@
             return resource.query().$promise;
         }
 
-        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedGrantPackageCodes/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(grantCodes).$promise;
-        }
-
         public validateLinkedPlans(packageId: number, packageType, plans): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/:id/linkedPlans/Validate';
             const params = { id: packageId, type: packageType };
             return this.gatewaySvc.createResourceWithParams(url, params).set(plans).$promise;
-        }
-
-        public validateLinkedSecurities(packageId: number, packageType, securities): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedSecurities/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(securities).$promise;
         }
 
         public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {

@@ -25,6 +25,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementRepository
     {
+        Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default);
+        Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default);
         decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
@@ -189,7 +191,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient envelopeRecipient);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
-        
+
         IDictionary<string, string> GetDatabaseMergeTags(
             int? entityId,
             RecipientLinkType? recipientLinkType,
@@ -197,7 +199,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int companyId,
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
             IDictionary<string, string> documentMergeFields);
-        
+
         Document GetMergedDocument(
             DocumentFormat returnFormat,
             Document sourceDocument,
@@ -208,7 +210,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             IDictionary<string, string> dbReplacementTags,
             string BeginMarker,
             string EndMarker);
-        
+
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);

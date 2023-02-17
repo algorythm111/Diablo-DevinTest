@@ -723,6 +723,8 @@
     <Compile Include="Documents\Queries\PackageLinkRecipientQuery.cs" />
     <Compile Include="Documents\Queries\CertificateRepresentationPackageQuery.cs" />
     <Compile Include="Documents\Queries\PackageDtoQuery.cs" />
+    <Compile Include="Documents\GrantPackageCode.cs" />
+    <Compile Include="Documents\SecuritySlice.cs" />
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />

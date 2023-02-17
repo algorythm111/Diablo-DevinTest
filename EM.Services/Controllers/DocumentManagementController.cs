@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Certent.EM.Correlation.Abstractions;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
@@ -623,22 +624,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Validates the list of grant package codes to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="grantCodes"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedGrantPackageCodes/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateGrantPackageCodes(int id, [FromUri] string type, List<LookupValueDTO> grantCodes)
-        {
-            List<string> dtos = _documentManagementService.ValidateGrantPackageCodeLinks(SessionVars.CompanyID, id, type, grantCodes);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
         /// Validates the list of plans to verify they are not attached to another package
         /// </summary>
         /// <param name="id"></param>
@@ -651,22 +636,6 @@ namespace EM.Services.Controllers
         public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> plans)
         {
             List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, plans);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Validates the list of securities to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="securities"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedSecurities/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateSecurities(int id, [FromUri] string type, List<SecurityDTO> securities)
-        {
-            List<string> dtos = _documentManagementService.ValidateSecurityLinks(SessionVars.CompanyID, id, type, securities);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -1082,6 +1051,39 @@ namespace EM.Services.Controllers
                 page, pageSize);
 
             return Request.CreateResponseMessage(data, count);
+        }
+
+        /// <summary>
+        /// Returns the list of Securities for Certificate Representation package.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("securities")]
+        [ResponseType(typeof(MetaData<List<SecuritySliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetSecurities(CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetSecurities(SessionVars.CompanyID, cancellationToken);
+            var dto = Mapper.Map<IList<SecuritySliceDTO>>(result);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Returns the list of grant package codes for given PackageType.
+        /// </summary>
+        /// <param name="packageType"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("gpc")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GrantPackageCodes([FromUri] PackageType packageType, CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetGrantPackageCodes(SessionVars.CompanyID, packageType, cancellationToken);
+            var dto = Mapper.Map<IList<GrantPackageCodeDTO>>(result);
+            return Request.CreateResponseMessage(dto);
         }
     }
 }

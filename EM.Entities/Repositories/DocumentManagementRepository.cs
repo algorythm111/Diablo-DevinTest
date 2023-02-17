@@ -12,6 +12,7 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -108,6 +109,84 @@ namespace EM.Entities.Repositories
             _oracleFunctions = oracleFunctions;
             _securityEnumTranslator = securityEnumTranslator;
             _transactionDal = transactionDal;
+        }
+
+        [Transaction]
+        public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
+        {
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
+                .Where(p => p.BS__EMS_SECURITIES != null
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__EMS_SECURITIES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId)
+                .LeftJoin(linksQuery, x => x.SECURITYID, x => x.SECURITYID, (x, l) => new SecuritySlice()
+                {
+                    Id = (int)x.SECURITYID,
+                    CompanyId = (int)x.COMPANYID,
+                    SequenceNumber = (int)x.SEQUENCENUM,
+                    SecurityName = x.SECURITYNAME,
+                    TickerSymbol = x.TICKERSYMBOL,
+                    DateCreated = x.DATECREATED,
+                    Series = x.SERIES,
+                    GeneratedStockCert = x.ISDISPGENCERT == "Y",
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID
+                }).OrderBy(x => x.SequenceNumber);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        [Transaction]
+        public async Task<IList<GrantPackageCode>> GetGrantPackageCodes(
+            int companyId, PackageType packageType, CancellationToken cancellationToken = default)
+        {
+            switch (packageType)
+            {
+                case PackageType.ExerciseAgreement:
+                    return await GetGrantPackageCodes<DocumentPackageExerciseAgreement>(companyId, cancellationToken);
+                case PackageType.GrantAcceptance:
+                    return await GetGrantPackageCodes<DocumentPackageGrantAcceptance>(companyId, cancellationToken);
+                case PackageType.SeedCapitalAcceptance:
+                    return await GetGrantPackageCodes<DocumentPackageSeedCapitalAcceptance>(companyId, cancellationToken);
+                case PackageType.Signature:
+                case PackageType.Distribution:
+                case PackageType.CertificateRepresentation:
+                case PackageType.StandAlone:
+                default:
+                    throw new ArgumentException("Invalid package type", nameof(packageType));
+            }
+        }
+
+        [Trace]
+        private async Task<IList<GrantPackageCode>> GetGrantPackageCodes<T>(
+            int companyId, CancellationToken cancellationToken) where T : DOCUMENT_PACKAGE
+        {
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                .Where(x => x.BS__LOOKUP_VALUE_GrantPackageCode != null
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is T
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__LOOKUP_VALUES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (decimal)LookupCategory.GrantPackageCode)
+                .LeftJoin(linksQuery, x => x.LOOKUPID, x => x.GRANTPACKAGECODEID, (x, l) => new GrantPackageCode()
+                {
+                    Id = (int)x.LOOKUPID,
+                    Value = x.VALUE,
+                    Description = x.DESCRIPTION,
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                })
+                .OrderBy(x => x.PackageId != default)
+                .ThenBy(x => x.Value);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
         }
 
         #region link

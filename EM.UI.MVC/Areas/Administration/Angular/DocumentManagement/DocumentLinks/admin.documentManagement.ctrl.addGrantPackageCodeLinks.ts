@@ -1,188 +1,161 @@
 ﻿namespace admin.documentManagement {
-    (function () {
-        angular.module('admin.documentManagement').controller('adminDocMgmtAddGrantPackageCodeLinkController', [
-            "$uibModalInstance",
-            "settings.utilities.lookups.services.lookupService",
-            "docMgmtSvc",
-            "uiAlertsService",
-            "admin.documentmanagement.documentPackages.enumDetailLookup",
-            "packageId",
-            "packageType",
-            "validationService",
-            ($uibModalInstance, lookupSvc, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType, validationService) =>
-                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, lookupSvc, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType, validationService)]);
 
-        class DocumentManagementAddGrantPackageCodeController implements ng.IController {
-            listVm: settings.company.contacts.ICompanyContactListVM = null;
-            vm: {
-                newCodeActionList: uic.types.ICallbackAction[],
-                selectedRows: settings.utilities.lookups.services.ILookupValueDto[],
-                gridOptions: uiGrid.IGridOptionsOf<any>,
-                spinner: boolean,
-                newLookupCategoryValue: settings.utilities.lookups.services.ILookupCategoryValueDto,
-                isNewGrantPackageCode: boolean,
-                lookupDetailForm: ng.IFormController;
-            };
-            actions: {
-                closeModal: () => void,
-                addSelectedGrantPacakgeCodes: () => void,
-                selectRowsCallback: (callback: { fn: (data: any[]) => void; }) => void,
-                selectRows: (data: any[]) => void,
-                onIsNewGrantPackageCodeChange: () => void
-            };
+    @Inject(
+        "$uibModalInstance",
+        "settings.utilities.lookups.services.lookupService",
+        "docMgmtSvc",
+        "uiAlertsService",
+        "validationService",
+        "packageType",
+        "packageLinks",
+        "packageName",
+    )
+    class DocumentManagementAddGrantPackageCodeController implements ng.IController {
 
-            constructor(
-                private $uibModalInstance: any,
-                private lookupSvc: settings.utilities.lookups.services.LookupService,
-                private docMgmtSvc: DocumentManagementService,
-                private uiAlertsService: uic.UiAlertsService,
-                private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
-                private packageId: number,
-                private packageType: string,
-                private validationService: any
-            ) {
+        newCodeActionList: uic.types.ICallbackAction[];
+        selectedRows: settings.utilities.lookups.services.ILookupValueDto[] = [];
+        gridOptions: uiGrid.IGridOptionsOf<any>;
+        spinner: boolean;
+        newLookupCategoryValue: settings.utilities.lookups.services.ILookupCategoryValueDto;
+        isNewGrantPackageCode: boolean = false;
+        lookupDetailForm: ng.IFormController = null;
 
-                this.actions = {
-                    closeModal: this.closeModal.bind(this),
-                    addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this),
-                    selectRowsCallback: this.selectRowsCallback.bind(this),
-                    selectRows: null,
-                    onIsNewGrantPackageCodeChange: this.onIsNewGrantPackageCodeChange.bind(this)
+        selectRows: (data: any[]) => void;
+
+        constructor(
+            private readonly $uibModalInstance: any,
+            private readonly lookupSvc: settings.utilities.lookups.services.LookupService,
+            private readonly docMgmtSvc: DocumentManagementService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly validationService: ValidationService,
+            private readonly packageType: documentPackages.PackageType,
+            private readonly packageLinks: Array<any>,
+            public readonly packageName: string
+        ) {
+            this.newCodeActionList = [
+                {
+                    displayName: "SAVE",
+                    action: this.saveNewCode.bind(this),
+                    disabled: false
                 }
+            ];
 
-                this.vm = {
-                    newCodeActionList: [
-                        {
-                            displayName: "SAVE",
-                            action: this.saveNewCode.bind(this),
-                            disabled: false
-                        }
-                    ],
-                    selectedRows: [],
-                    gridOptions: {
-                        columnDefs: [
-                            { field: 'value', displayName: 'GRANT PACKAGE CODE', enableColumnMenu: false },
-                            { field: 'description', displayName: 'GRANT PACKAGE CODE DESCRIPTION', enableColumnMenu: false }
-                        ],
-                        data: null
+            this.gridOptions = {
+                columnDefs: [
+                    {
+                        field: 'value',
+                        displayName: 'Grant Package Code'
                     },
-                    spinner: true,
-                    newLookupCategoryValue: this.newLookupCategoryValueDto(),
-                    isNewGrantPackageCode: false,
-                    lookupDetailForm: null
-                };
-
-                if (this.packageId == null) {
-                    this.packageId = 0;
-                }
-
-                this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
-                    .then(results => this.vm.gridOptions.data = results.data.lookupValues)
-                    .finally(() => this.vm.spinner = false);
-            }
-
-            public get isAddSelectedDisabled() {
-                return !this.vm.selectedRows?.length;
-            }
-
-            private closeModal() {
-                this.uiAlertsService.clearAlerts();
-                this.$uibModalInstance.close();
-            }
-
-            private addSelectedGrantPacakgeCodes() {
-                this.uiAlertsService.clearAlerts();
-                if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ||
-                    this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance ||
-                    this.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
-                    this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
-                        .then(result => {
-                            if (result.data.length === 0) {
-                                this.$uibModalInstance.close(this.vm.selectedRows);
-                            } else {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "danger",
-                                    message: "The following Grant Package Code(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
-                                });
-                            }
-                        })
-                        .catch(error => {
-                            this.uiAlertsService.createErrorAlert("Error validating grant package codes link(s)");
-                        });
-                } else {
-                    this.$uibModalInstance.close(this.vm.selectedRows);
-                }
+                    {
+                        field: 'description',
+                        displayName: 'Grant Package Code Description'
+                    },
+                    {
+                        field: 'packageName',
+                        displayName: 'Linked To Package',
+                        cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>'
+                    },
+                ],
+                enableCellEdit: false,
+                enableColumnMenus: false,
             };
 
-            private saveNewCode() {
-                this.uiAlertsService.clearAlerts();
-                this.validationService.setFormDirty(this.vm.lookupDetailForm);
-                if (this.vm.lookupDetailForm.$valid) {
-                    this.uiAlertsService.addNewAlert({
-                        type: "info",
-                        message: "Saving..."
+            this.newLookupCategoryValue = this.newLookupCategoryValueDto();
+
+            this.spinner = true;
+            this.docMgmtSvc.getGrantPackageCodes(packageType)
+                .finally(() => this.spinner = false)
+                .then(results => {
+                    this.gridOptions.data = results.data?.map(x => {
+                        x.isLinkedToThisPackage = !!packageLinks?.some(y => y.entityId === x.id);
+                        x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
+                        if (x.isLinkedToThisPackage) {
+                            x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
+                        }
+                        return x;
                     });
-                    this.vm.spinner = true;
-                    return this.lookupSvc.saveLookupChanges(this.vm.newLookupCategoryValue)
-                        .then(saveResult => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: "Created grant package code"
+                });
+        }
+
+        public get isAddSelectedDisabled() {
+            return !this.selectedRows?.length;
+        }
+
+        public closeModal() {
+            this.$uibModalInstance.close();
+        }
+
+        public addSelectedGrantPacakgeCodes() {
+            this.$uibModalInstance.close(this.selectedRows);
+        }
+
+        private saveNewCode() {
+            this.uiAlertsService.clearAlerts();
+            this.validationService.setFormDirty(this.lookupDetailForm);
+            if (!this.lookupDetailForm.$valid) {
+                return;
+            }
+            this.uiAlertsService.info("Saving...");
+            this.spinner = true;
+            return this.lookupSvc.saveLookupChanges(this.newLookupCategoryValue)
+                .then(saveResult => {
+                    this.uiAlertsService.success("Created grant package code");
+                    this.docMgmtSvc.getGrantPackageCodes(this.packageType)
+                        .finally(() => this.spinner = false)
+                        .then(results => {
+                            this.gridOptions.data = results.data?.map(x => {
+                                x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
+                                x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
+                                if (x.isLinkedToThisPackage) {
+                                    x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
+                                }
+                                return x;
                             });
-                            this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
-                                .then(results => {
-                                    this.vm.gridOptions.data = results.data.lookupValues;
-                                    let idsToSelect = !saveResult || !saveResult.createdIds || saveResult.createdIds.length <= 0 ?
-                                        this.vm.selectedRows.map(sr => sr.id) :
-                                        this.vm.selectedRows.map(sr => sr.id).concat(saveResult.createdIds);
-                                    if (idsToSelect.length > 0) {
-                                        this.actions.selectRows(results.data.lookupValues.filter(lv => idsToSelect.indexOf(lv.id) > -1));
-                                    }
-                                }).finally(() => this.vm.spinner = false);
-                            this.vm.isNewGrantPackageCode = false;
-                            this.vm.newLookupCategoryValue = this.newLookupCategoryValueDto();
-                        }).catch((invalid: { data: ISaveResult }) => { // invalid here represents the response from server
-                            this.uiAlertsService.clearAlerts();
-                            if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "danger",
-                                    message: "Failed to create grant package code"
-                                });
-                            } else {
-                                invalid.data.errors.forEach(errorMessage => {
-                                    this.uiAlertsService.addNewAlert({
-                                        type: "danger",
-                                        message: errorMessage
-                                    });
-                                });
+                            const idsToSelect = !saveResult?.createdIds?.length
+                                ? this.selectedRows.map(sr => sr.id)
+                                : this.selectedRows.map(sr => sr.id).concat(saveResult.createdIds);
+                            if (idsToSelect.length) {
+                                this.selectRows(results.data.filter(lv => idsToSelect.indexOf(lv.id) > -1));
                             }
-                            this.vm.spinner = false;
                         });
-                } else {
+                    this.isNewGrantPackageCode = false;
+                    this.newLookupCategoryValue = this.newLookupCategoryValueDto();
+                }).catch((invalid: { data: ISaveResult }) => { // invalid here represents the response from server
+                    this.spinner = false;
+                    this.uiAlertsService.clearAlerts();
+                    if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
+                        this.uiAlertsService.danger("Failed to create grant package code");
+                    } else {
+                        invalid.data.errors.forEach(errorMessage => {
+                            this.uiAlertsService.addDanger(errorMessage);
+                        });
+                    }
+                });
+        }
 
-                }
-            }
+        public selectRowsCallback(callback: (data: any[]) => void) {
+            this.selectRows = callback;
+        }
 
-            private selectRowsCallback(callback: (data: any[]) => void) {
-                this.actions.selectRows = callback;
-            }
+        public onIsNewGrantPackageCodeChange() {
+            this.uiAlertsService.clearAlerts();
+        }
 
-            private onIsNewGrantPackageCodeChange() {
-                this.uiAlertsService.clearAlerts();
-            }
-
-            private newLookupCategoryValueDto(): settings.utilities.lookups.services.ILookupCategoryValueDto {
-                return {
-                    category: null,
-                    description: null,
-                    id: settings.utilities.lookups.services.LookupCategories.GrantPackageCode,
-                    lookupValueId: null,
-                    parentLookupValue: null,
-                    parentLookupValueId: null,
-                    value: null
-                }
+        private newLookupCategoryValueDto(): settings.utilities.lookups.services.ILookupCategoryValueDto {
+            return {
+                category: null,
+                description: null,
+                id: settings.utilities.lookups.services.LookupCategories.GrantPackageCode,
+                lookupValueId: null,
+                parentLookupValue: null,
+                parentLookupValueId: null,
+                value: null
             }
         }
+    }
+
+    (function () {
+        angular.module('admin.documentManagement').controller(
+            'adminDocMgmtAddGrantPackageCodeLinkController', DocumentManagementAddGrantPackageCodeController);
     })();
 }
