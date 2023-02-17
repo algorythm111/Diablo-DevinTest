@@ -30,7 +30,7 @@
             private readonly validationService: ValidationService,
             private readonly packageType: documentPackages.PackageType,
             private readonly packageLinks: Array<any>,
-            public readonly packageName: string
+            private readonly packageName: string
         ) {
             this.newCodeActionList = [
                 {
