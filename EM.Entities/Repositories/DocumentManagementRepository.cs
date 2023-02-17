@@ -157,8 +157,26 @@ namespace EM.Entities.Repositories
                 case PackageType.CertificateRepresentation:
                 case PackageType.StandAlone:
                 default:
-                    throw new ArgumentException("Invalid package type", nameof(packageType));
+                    return await GetGrantPackageCodes(companyId, cancellationToken);
             }
+        }
+
+        [Trace]
+        private async Task<IList<GrantPackageCode>> GetGrantPackageCodes(
+            int companyId, CancellationToken cancellationToken)
+        {
+            var query = context.BS__LOOKUP_VALUES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (decimal)LookupCategory.GrantPackageCode)
+                .Select(x => new GrantPackageCode()
+                {
+                    Id = (int)x.LOOKUPID,
+                    Value = x.VALUE,
+                    Description = x.DESCRIPTION,
+                })
+                .OrderBy(x => x.Value);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
         }
 
         [Trace]

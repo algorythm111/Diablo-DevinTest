@@ -36,7 +36,7 @@
                 {
                     displayName: "SAVE",
                     action: this.saveNewCode.bind(this),
-                    disabled: false
+                    disabled: () => this.spinner,
                 }
             ];
 
@@ -53,6 +53,9 @@
                     {
                         field: 'packageName',
                         displayName: 'Linked To Package',
+                        visible: this.packageType === documentPackages.PackageType.ExerciseAgreement
+                            || this.packageType === documentPackages.PackageType.GrantAcceptance
+                            || this.packageType === documentPackages.PackageType.SeedCapitalAcceptance,
                         cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>'
                     },
                 ],
@@ -78,7 +81,7 @@
         }
 
         public get isAddSelectedDisabled() {
-            return !this.selectedRows?.length;
+            return !this.selectedRows?.length || this.spinner;
         }
 
         public closeModal() {
@@ -95,11 +98,9 @@
             if (!this.lookupDetailForm.$valid) {
                 return;
             }
-            this.uiAlertsService.info("Saving...");
             this.spinner = true;
             return this.lookupSvc.saveLookupChanges(this.newLookupCategoryValue)
                 .then(saveResult => {
-                    this.uiAlertsService.success("Created grant package code");
                     this.docMgmtSvc.getGrantPackageCodes(this.packageType)
                         .finally(() => this.spinner = false)
                         .then(results => {
