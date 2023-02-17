@@ -5108,6 +5108,8 @@ namespace EM.Entities.Repositories
                     // Giving the tag a semi-transparent white span so it becomes invisible.
                     // Note that fully transparent text 'rgba(0,0,0,0)' or opaque element 'opacity: 0'
                     // did not work: eSignGenie unable to recognize the tags.
+                    // If tag.Value is null, we hide the merge tag from the document. This is needed for
+                    // Beneficiary/Spouse/Witness contacts, that can be optional.
                     string replaceValue = $@"<span style=""color: rgba(255, 255, 255, 0.01)"">{tag.Value ?? searchText}</span>";
                     MergeDoc = MergeDoc.Replace(searchText, replaceValue);
                 }
