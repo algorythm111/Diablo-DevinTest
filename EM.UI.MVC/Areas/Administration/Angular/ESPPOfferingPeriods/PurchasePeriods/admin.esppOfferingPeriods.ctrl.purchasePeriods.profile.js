@@ -94,14 +94,13 @@
                 vm.purchasePeriod.fairMarketValueAtGrant = 0;
                 vm.loadingFMVatGrant = false;
             } else {
-                var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.beginDate,
+                var marketPricePromise = vm.offeringPeriodsSvc.getMarketPriceAsForNonESPP(vm.purchasePeriod.beginDate,
                     vm.purchasePeriod.planId,
+                    'RS',
                     'EGRANTPRICE');
                 marketPricePromise.then(function(result) {
                     if (result.value === 0) {
-                        alert.type = "warning";
-                        alert.message = "The price on '" + vm.purchasePeriod.beginDate.toLocaleDateString() + "' is not available.";
-                        uiAlertsService.addNewAlert(alert);
+                        uiAlertsService.addWarning("The price on '" + vm.purchasePeriod.beginDate.toLocaleDateString() + "' is not available. The FMV will be set to $0 until a valid FMV is loaded.");
                     }
                     vm.purchasePeriod.fairMarketValueAtGrant = result.value;
                 });
@@ -123,14 +122,13 @@
                 vm.purchasePeriod.purchaseDateFMV = 0;
                 vm.isloadingPurchaseDateFMV = false;
             } else {
-                var PricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.purchaseDate,
+                var PricePromise = vm.offeringPeriodsSvc.getMarketPriceAsForNonESPP(vm.purchasePeriod.purchaseDate,
                     vm.purchasePeriod.planId,
+                    'RS',
                     'PURCHASEDATE');
                 PricePromise.then(function(result) {
                     if (result.value === 0) {
-                        alert.type = "warning";
-                        alert.message = "The price on '" + vm.purchasePeriod.purchaseDate.toLocaleDateString() + "' is not available.";
-                        uiAlertsService.addNewAlert(alert);
+                        uiAlertsService.addWarning("The price on '" + vm.purchasePeriod.beginDate.toLocaleDateString() + "' is not available. The FMV will be set to $0 until a valid FMV is loaded.");
                     }
                     vm.purchasePeriod.purchaseDateFMV = result.value;
                 });

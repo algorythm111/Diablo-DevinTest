@@ -469,7 +469,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
                 new OracleParameter("InStockOptionPlanId", OracleDbType.Decimal).Value = esppPlanId,
                 new OracleParameter("InFMVType", OracleDbType.Varchar2).Value = marketPriceTransType,
-                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = 0
+                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = 1
             };
 
             try

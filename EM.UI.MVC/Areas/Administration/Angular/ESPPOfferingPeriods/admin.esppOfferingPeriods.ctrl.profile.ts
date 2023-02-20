@@ -54,13 +54,10 @@
                 } else {
                     vm.loadingFMVatGrant = true;
                     var marketPricePromise = vm.offeringPeriodsSvc
-                        .getMarketPrice(beginDateField.$viewValue, plan.planId, 'BEGINOFPERIODS');
+                        .getMarketPriceAsForNonESPP(beginDateField.$viewValue, plan.planId, 'RS', 'BEGINOFPERIODS');
                     marketPricePromise.then(function (result) {
                         if (result.value === 0) {
-                            const alert: IAlert = {} as IAlert;
-                            alert.type = "warning";
-                            alert.message = "The price on '" + beginDateField.$viewValue + "' is not available.";
-                            uiAlertsService.addNewAlert(alert);
+                            uiAlertsService.addWarning(`The price on '${beginDateField.$viewValue}' is not available. The FMV will be set to $0 until a valid FMV is loaded.`);
                         }
                         vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
                     });
