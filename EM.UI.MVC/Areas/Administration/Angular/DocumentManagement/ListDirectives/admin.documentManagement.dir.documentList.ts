@@ -25,6 +25,7 @@
             private entityLinkId: number;
             private isViewing: boolean;
             private recipientLinkType: documentManagement.recipients.RecipientLinkType;
+            private datetimeFormat: string;
 
             /** Injection notation needed for proper minification */
             public static readonly $inject = [
@@ -39,6 +40,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "uiAlertsService",
+                "$localStorage",
             ];
 
             constructor(
@@ -53,6 +55,7 @@
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
+                private $localStorage: any,
             ) {
                 this.entityLinkId = Number(this.$scope.entityLinkId);
                 this.recipientLinkType = this.$scope.recipientLinkType;
@@ -64,6 +67,7 @@
                 $scope.dataTransformer = this.dataTransformer.bind(this);
                 $scope.onClickColFunc = this.onClickColFunc.bind(this);
                 $scope.serverfilterpromise = this.getServerFilterPromise();
+                this.datetimeFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
             }
 
             private get actionList(): uic.types.ICallbackAction[] {
@@ -151,7 +155,7 @@
                         displayName: "STATUS DATE",
                         field: nameof<IEnvelopeDocumentLibraryDtoVm>("envelopeStatusDate"),
                         type: "date",
-                        cellFilter: "date: 'MM/dd/yyyy'",
+                        cellFilter: 'datetimeformat',
                         cellClass: 'grid-align-center',
                         headerCellClass: 'grid-align-center',
                         onClick: true,
@@ -277,7 +281,7 @@
                         envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
                         envelopeId: d.envelopeId,
                         envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
-                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format('MM/DD/YYYY') : null,
+                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format(this.datetimeFormat) : null,
                         id: d.id,
                         packageId: d.packageId,
                         packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
