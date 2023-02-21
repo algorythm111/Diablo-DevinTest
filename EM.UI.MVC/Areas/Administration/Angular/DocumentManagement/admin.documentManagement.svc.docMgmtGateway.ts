@@ -4,7 +4,7 @@
     export class DocumentManagementGateway {
         constructor(private gatewaySvc: GatewayService, private $q: ng.IQService) { }
 
-        public createPackage(packageId: number, docPackage): ng.IPromise<any> {
+        public createPackage(docPackage): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages';
             const resource = this.gatewaySvc.createPostWithMultipleFiles(url);
             return resource.set(docPackage).$promise;

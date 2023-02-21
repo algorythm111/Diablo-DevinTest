@@ -4,8 +4,8 @@
     export class DocumentManagementService {
         constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
 
-        public createPackage(packageId: number, docPackage) {
-            return this.docMgmtGatewaySvc.createPackage(packageId, docPackage);
+        public createPackage(docPackage) {
+            return this.docMgmtGatewaySvc.createPackage(docPackage);
         }
 
         public updatePackage(packageId: number, docPackage) {

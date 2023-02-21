@@ -435,7 +435,7 @@
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantSummaryDto[]> {
                 this.vm.linkedGrants.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedGrantsFilter(filters),
                     this.getLinkedGrantsSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -646,7 +646,7 @@
 
             private planDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedPlanSummaryDto[]> {
                 this.vm.linkedPlans.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedPlansFilter(filters),
                     this.getLinkedPlansSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -707,7 +707,7 @@
 
             // Grant Package Codes
             private addGrantPackageCodesListViewModel() {
-                let gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
+                const gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
 
                 this.vm.linkedGrantPackageCodes = {
                     actionlist: [
@@ -844,7 +844,7 @@
 
             private grantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]> {
                 this.vm.linkedGrantPackageCodes.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedGrantPackageCodesFilter(filters),
                     this.getLinkedGrantPackageCodesSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -976,7 +976,7 @@
 
             private distributionGroupsDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedDistributionGroupSummaryDto[]> {
                 this.vm.linkedDistributionGroups.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedDistributionGroupsFilter(filters),
                     this.getLinkedDistributionGroupsSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -1554,7 +1554,7 @@
                     model.spinnerstatus.active = false;
                     const message = angular.isArray(result?.data?.errors) && result.data.errors[0]
                         ? result.data.errors[0]
-                        : "Error releasing envelopes";
+                        : "Error releasing envelopes.";
                     this.alertService.danger(message);
                 });
             }
@@ -1576,8 +1576,8 @@
                         }
                         const num = result.createdIds.length;
                         const message = num === 1
-                            ? `Queued ${num} envelope release`
-                            : `Queued ${num} envelope releases`;
+                            ? `Queued ${num} envelope release.`
+                            : `Queued ${num} envelope releases.`;
                         this.alertService.success(message);
 
                         model.callingDataPagerFn(); // this func hides the spinner
@@ -1612,13 +1612,13 @@
 
                             const num = result.data.createdIds.length;
                             const message = num == 1
-                                ? `Voided ${num} envelope`
-                                : `Voided ${num} envelopes`
+                                ? `Voided ${num} envelope.`
+                                : `Voided ${num} envelopes.`
                             this.alertService.success(message);
 
                             model.callingDataPagerFn(); // this func hides the spinner
                         }).catch(result => {
-                            const message = result?.data?.errors[0] ?? "Error voiding envelopes"
+                            const message = result?.data?.errors[0] ?? "Error voiding envelopes."
                             this.alertService.danger(message);
                             model.spinnerstatus.active = false;
                         });

@@ -851,16 +851,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeletePackage(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            return Request.CreateResponse(saveResult);
         }
-
 
         /// <summary>
         /// Delete a Document

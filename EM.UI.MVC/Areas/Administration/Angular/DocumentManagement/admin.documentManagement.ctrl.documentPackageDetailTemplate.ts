@@ -476,6 +476,7 @@
                             role: recipients.SignerRole.Signer,
                             allowDynamicCarbonCopy: this.vm.package.packageType === documentPackages.PackageType.Signature,
                             isBeneficiary: true,
+                            isOptional: beneficiary.value === 'Spouse',
                             authentication: recipients.AuthenticationType.None,
                             type: recipients.SignerSource.Dynamic,
                             dynamicType: recipients.RecipientDynamicType.LinkedBeneficiary,
@@ -1505,6 +1506,8 @@
                         return recipients.RecipientDynamicType.LinkedPlans;
                     case recipients.AttachmentType.Securities:
                         return recipients.RecipientDynamicType.LinkedSecurities;
+                    case recipients.AttachmentType.SecurityIssues:
+                        return recipients.RecipientDynamicType.LinkedSecurityIssues;
                     case recipients.AttachmentType.Transactions:
                         return recipients.RecipientDynamicType.LinkedTransactions;
                     case recipients.AttachmentType.None:
@@ -1746,20 +1749,20 @@
                                 this.uiAlertsService.success("Package updated successfully.");
                             }
 
-                            const packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
-                                .then(p => this.vm.package = p.data);
-
-                            const summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
-                                .then(d => this.existingPackage = d.data);
-
+                            const packageId = result.createdIds[0];
                             this.vm.loading = true;
                             this.isLoadingRecipients = true;
-                            this.$q.all([packagePromise, summaryPromise])
-                                .finally(() => {
-                                    this.vm.loading = false;
-                                    this.initiateExistingPackage()
-                                        .finally(() => this.isLoadingRecipients = false);
-                                });
+                            this.$q.all([
+                                this.docMgmtSvc.getPackageTemplate(packageId),
+                                this.documentPackageService.getPackageSummary(packageId)
+                            ]).then(x => {
+                                this.vm.package = x[0].data;
+                                this.existingPackage = x[1].data;
+                            }).finally(() => {
+                                this.vm.loading = false;
+                                this.initiateExistingPackage()
+                                    .finally(() => this.isLoadingRecipients = false);
+                            });
                         } else {
                             this.uiAlertsService.clearAlerts();
                             for (var i = 0; i < result.errors.length; i++) {
@@ -1778,7 +1781,7 @@
                     return updatePromise;
                 }
                 else {
-                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
+                    var savePromise = this.docMgmtSvc.createPackage(this.vm.package);
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
@@ -1954,17 +1957,13 @@
             };
 
             public checkSignerAuth(r: admin.documentManagement.recipients.ISigner) {
-                let missingPhone = false;
-                this.uiAlertsService.clearAlerts();
-                if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
-                    r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
-                    missingPhone = true;
-                }
-
-                if (missingPhone) {
+                if (r.role !== recipients.SignerRole.CarbonCopy
+                    && r.authentication === recipients.AuthenticationType.SmsTwoFactor
+                    && !r.phone
+                ) {
                     this.uiAlertsService.warning("SMS Two-Factor requires valid cell phone number.");
                 }
-            };
+            }
 
             private linkToDisabled(): boolean {
                 return this.isLoadingLinks
