@@ -71,7 +71,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
-        int DeleteRecipient(int documentPackageRecipientId, int companyId);
+        ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         ISaveResult DeleteDocument(int id, int companyId);

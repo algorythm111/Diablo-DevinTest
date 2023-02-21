@@ -853,7 +853,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete a Document
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">ID of the document.</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/document/{id:int}")]
@@ -879,7 +879,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteRecipient(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, this.SessionVars.CompanyID);
-            return Request.CreateResponse(saveResult);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         /// <summary>

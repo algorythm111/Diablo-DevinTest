@@ -1706,7 +1706,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <returns>The number of affected rows.</returns>
         [Transaction]
-        public int DeleteRecipient(int documentPackageRecipientId, int companyId)
+        public ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
                 .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId
@@ -1725,7 +1725,8 @@ namespace EM.Entities.Repositories
                 recipients[i].RECIPIENTINDEX = i + 1;
             }
 
-            return context.SaveChanges();
+            var recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
         }
 
         [Transaction]

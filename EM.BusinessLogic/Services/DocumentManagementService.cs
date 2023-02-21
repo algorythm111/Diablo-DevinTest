@@ -729,12 +729,13 @@ namespace EM.BusinessLogic.Services
 
             try
             {
-                results.RecordsChanged = _documentManagementRepository.DeleteRecipient(recId, companyId);
+                return _documentManagementRepository.DeleteRecipient(recId, companyId);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Delete recipient failed");
                 results.Errors.Add("Error during save operation");
+                results.Successful = false;
             }
 
             return results;
@@ -2915,7 +2916,7 @@ namespace EM.BusinessLogic.Services
                 });
 
                 var externalId = voidResult.CreatedIds.FirstOrDefault();
-                if(externalId != default)
+                if (externalId != default)
                     BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;
