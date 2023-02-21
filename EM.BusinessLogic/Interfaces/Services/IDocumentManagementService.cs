@@ -52,8 +52,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
         Document GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
-        ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
-        ISaveResult DeleteLinks(List<int> id, bool removeAll, int companyId);
+        ISaveResult DeleteRecipient(int id, int companyId);
+        ISaveResult DeleteLinks(List<int> id, int companyId);
         List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
         List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId);
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);

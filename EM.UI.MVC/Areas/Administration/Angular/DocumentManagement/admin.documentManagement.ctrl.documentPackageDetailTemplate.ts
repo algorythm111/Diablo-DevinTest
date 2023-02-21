@@ -61,7 +61,6 @@
                 addGrantPackageCodeModal: () => void,
                 addLinks: () => void,
                 returnPlaceHolderSigner: (packageType: documentPackages.PackageType, packageLinkType: recipients.RecipientDynamicType) => recipients.ISigner,
-                onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
                 clearLinks: () => void,
                 download: (doc: IDocument) => void,
@@ -165,7 +164,6 @@
                     addGrantPackageCodeModal: this.addGrantPackageCodeModal.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
-                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
                     clearLinks: this.clearLinks.bind(this),
                     download: this.download.bind(this),
@@ -831,7 +829,7 @@
                     if (signer.id > 0) {
                         this.uiAlertsService.info("Deleting selected signer...");
                         this.isLoadingRecipients = true;
-                        this.docMgmtSvc.deleteRecipient(signer.id, false)
+                        this.docMgmtSvc.deleteRecipient(signer.id)
                             .then((result: ISaveResult) => {
                                 if (!result.successful) throw result;
                                 this.uiAlertsService.success("Signer deleted successfully.");
@@ -1566,7 +1564,7 @@
 
                     if (deleteIds.length > 0) {
                         this.isLoadingLinks = true;
-                        this.docMgmtSvc.deleteLinks(deleteIds, false)
+                        this.docMgmtSvc.deleteLinks(deleteIds)
                             .then(result => {
                                 this.uiAlertsService.success(alertStr);
                                 for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
@@ -1610,25 +1608,6 @@
                     links: [],
                     recipientIndex: 0
                 } as recipients.ISigner;
-            }
-
-            private onHasAttachmentsChanged() {
-                this.uiAlertsService.clearAlerts();
-                if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
-                    let changeAccepted = false;
-                    var confirmResult = this.$confirm({ text: 'Remove all links?' }, { size: 'sm' }).then(() => {
-                        changeAccepted = true;
-                        var deleteAll = true;
-                        this.uiAlertsService.info("Deleting all attachments");
-                        this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
-                            .then(result => {
-                                this.clearLinks();
-                                this.uiAlertsService.success("Attachments removed successfully");
-                            }).catch(err => {
-                                this.uiAlertsService.danger("Error removing attachments");
-                            });
-                    })
-                }
             }
 
             private clearLinks() {
@@ -1730,7 +1709,7 @@
                 if (this.vm.package.id !== null && this.vm.package.id !== 0) {
                     let updatePromise: ng.IPromise<any> = null;
                     if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
-                        updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
+                        updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id)
                             .then(() => {
                                 return this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
                             });

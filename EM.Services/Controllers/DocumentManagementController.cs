@@ -881,41 +881,26 @@ namespace EM.Services.Controllers
         [Route("packages/recipient/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteRecipient(int id, bool removeAll)
+        public HttpResponseMessage DeleteRecipient(int id)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, this.SessionVars.CompanyID);
+            return Request.CreateResponse(saveResult);
         }
-
 
         /// <summary>
         /// Delete a Link
         /// </summary>
         /// <param name="ids"></param>
-        /// <param name="removeAll"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/link")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteLink(bool removeAll, List<int> ids)
+        public HttpResponseMessage DeleteLink(List<int> ids)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, this.SessionVars.CompanyID);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         /// <summary>
