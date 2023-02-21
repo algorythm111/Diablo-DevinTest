@@ -13,7 +13,6 @@ using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
-using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -61,7 +60,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets options for document package (lookups, etc.)
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -75,9 +74,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Creates a new package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages")]
@@ -94,9 +92,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Updates an exising package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPut]
         [Route("packages")]
@@ -404,7 +401,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        // Distribution Group envelopes
         /// <summary>
         /// Get list of envelopes linked to package by distribution group
         /// </summary>
@@ -874,8 +870,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete a Recipient
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="removeAll"></param>
+        /// <param name="id">Document Package Recipient ID</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/recipient/{id:int}")]
