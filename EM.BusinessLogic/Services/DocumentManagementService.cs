@@ -723,56 +723,38 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
+        public ISaveResult DeleteRecipient(int recId, int companyId)
         {
-            var results = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                Warnings = new List<string>()
-            };
+            var results = new DocumentManagementSaveResult();
 
             try
             {
-                if (removeAll)
-                {
-                    results.RecordsChanged = _documentManagementRepository.DeleteAllPackageRecipients(recId, companyId);
-                }
-                else
-                {
-                    results.RecordsChanged = _documentManagementRepository.DeleteRecipient(recId, companyId);
-                }
+                return _documentManagementRepository.DeleteRecipient(recId, companyId);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Delete recipient failed");
                 results.Errors.Add("Error during save operation");
+                results.Successful = false;
             }
 
             return results;
         }
 
         [Transaction]
-        public ISaveResult DeleteLinks(List<int> linkIds, bool removeAll, int companyId)
+        public ISaveResult DeleteLinks(List<int> linkIds, int companyId)
         {
-            var results = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = linkIds.Count,
-                Warnings = new List<string>()
-            };
+            var results = new DocumentManagementSaveResult();
 
             try
             {
-                _documentManagementRepository.DeleteLinks(linkIds, removeAll, companyId);
+                return _documentManagementRepository.DeleteLinks(linkIds, companyId);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Delete link failed");
                 results.Errors.Add("Error during save operation");
+                results.Successful = false;
             }
 
             return results;
@@ -2934,7 +2916,7 @@ namespace EM.BusinessLogic.Services
                 });
 
                 var externalId = voidResult.CreatedIds.FirstOrDefault();
-                if(externalId != default)
+                if (externalId != default)
                     BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
 
                 saveResult.RecordsChanged += voidResult.RecordsChanged;

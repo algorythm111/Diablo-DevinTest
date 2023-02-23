@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
-        void DeleteLinks(List<int> ids, bool removeAll, int companyId);
+        ISaveResult DeleteLinks(List<int> ids, int companyId);
         int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
@@ -71,8 +71,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
-        int DeleteRecipient(int documentPackageRecipientId, int companyId);
-        int DeleteAllPackageRecipients(int documentPackageId, int companyId);
+        ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         ISaveResult DeleteDocument(int id, int companyId);

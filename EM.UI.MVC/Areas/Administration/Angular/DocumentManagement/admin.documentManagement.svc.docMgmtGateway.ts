@@ -144,16 +144,14 @@
             return this.gatewaySvc.createResourceWithParams(url).delete().$promise;
         }
 
-        public deleteRecipient(id: number, deleteAll: boolean): ng.IPromise<any> {
+        public deleteRecipient(id: number): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/recipient/' + id;
-            const params = { removeAll: deleteAll };
-            return this.gatewaySvc.createResourceWithParams(url, params).delete().$promise;
+            return this.gatewaySvc.createResourceWithParams(url).delete().$promise;
         }
 
-        public deleteLinks(ids: number[], deleteAll: boolean): ng.IPromise<any> {
+        public deleteLinks(ids: number[]): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/link';
-            const params = { removeAll: deleteAll };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(ids).$promise;
+            return this.gatewaySvc.createResourceWithParams(url).set(ids).$promise;
         }
     }
 
