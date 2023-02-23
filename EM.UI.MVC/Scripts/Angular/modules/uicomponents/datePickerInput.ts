@@ -2,16 +2,18 @@
     /**
      * Date picker input (<date-picker-input>) directive.
      */
-    const directiveController = function($scope: IDatePickerInputScope, $localStorage: ngStorage.StorageService): void {
+    const directiveController = function($scope: IDatePickerInputScope, $localStorage: ngStorage.StorageService, uiGridEditConstants: any): void {
+        let tempGrantDate: string | null = null;
+        
         this.dateOptions = { showWeeks: false };
         this.isOpened = false;
         this.userDateFormat = "";
 
         this.$onInit = (): void => {
             this.customClass = $scope.customClass;
-            this.dateChange = $scope.dateChange;
+            this.dateChange = $scope.dateChange ?? this.defaultOnDateChange;
             this.dateModel = $scope.dateModel;
-            this.focusOut = $scope.focusOut;
+            this.focusOut = $scope.focusOut ?? this.defaultOnFocusOut;
             this.inputId = $scope.inputId;
             this.inputName = $scope.inputName;
             this.inputTabindex = $scope.inputTabindex;
@@ -20,7 +22,7 @@
             this.isRequired = angular.isDefined($scope.isRequired) && $scope.isRequired;
             this.maxDate = $scope.maxDate;
             this.minDate = $scope.minDate;
-            this.noButton = angular.isDefined($scope.noButton) && $scope.noButton;
+            this.noButton = !!$scope.noButton && $scope.noButton;
             this.restrictYearFormat = $scope.restrictYearFormat;
             this.validationMax = $scope.validationMax;
             this.validationMin = $scope.validationMin;
@@ -28,6 +30,25 @@
             this.userDateFormat = angular.isDefined($localStorage?.companyDateFormat)
                 ? $localStorage.companyDateFormat.toLowerCase().replace("mm", "MM")
                 : "MM/dd/yyyy";
+        };
+
+        this.defaultOnDateChange = () => {
+            const element = $("form#grantDateInputForm input");
+
+            if (element === null || element.length === 0) {
+                return;
+            }
+
+            tempGrantDate = element.val().toString() ?? null;
+        };
+
+        this.defaultOnFocusOut = () => {
+            const newDate = new Date(tempGrantDate);
+            if (newDate !== this.dateModel) {
+                this.dateModel = new Date(tempGrantDate);
+            }
+
+            $scope.$emit(uiGridEditConstants.events.END_CELL_EDIT);
         };
 
         this.toggleOpen = () => {
@@ -43,6 +64,7 @@
                 controller: [
                     "$scope",
                     "$localStorage",
+                    "uiGridEditConstants",
                     directiveController
                 ],
                 controllerAs: "vm",
