@@ -520,8 +520,6 @@
             { field: 'targetSharesGranted', displayName: 'TARGET SHARES GRANTED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'actualSharesEarned', displayName: 'ACTUAL SHARES EARNED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
-            { field: 'sharesWithheldForTaxes', displayName: 'SHARES WITHHELD FOR TAXES', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
-            { field: 'finalPerformanceFactor', displayName: 'FINAL PERFORMANCE FACTOR', visible: false, type: 'number' },
             { field: 'piuVestingType', displayName: 'PIU VESTING TYPE', visible: false },
             { field: 'piuDistributionMethod', displayName: 'PIU DISTRIBUTION METHOD', visible: false, type: 'number' },
             { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
