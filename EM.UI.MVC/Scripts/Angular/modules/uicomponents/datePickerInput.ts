@@ -3,17 +3,19 @@
      * Date picker input (<date-picker-input>) directive.
      */
     const directiveController = function($scope: IDatePickerInputScope, $localStorage: ngStorage.StorageService, uiGridEditConstants: any): void {
-        let tempGrantDate: string | null = null;
-        
+        // datePickerInput directive controller ctor is called first
+
         this.dateOptions = { showWeeks: false };
         this.isOpened = false;
+        this.uiGridEditConstants = uiGridEditConstants;
         this.userDateFormat = "";
 
         this.$onInit = (): void => {
+            // $onInit is called second
             this.customClass = $scope.customClass;
-            this.dateChange = $scope.dateChange ?? this.defaultOnDateChange;
+            this.dateChange = $scope.dateChange;
             this.dateModel = $scope.dateModel;
-            this.focusOut = $scope.focusOut ?? this.defaultOnFocusOut;
+            this.focusOut = $scope.focusOut;
             this.inputId = $scope.inputId;
             this.inputName = $scope.inputName;
             this.inputTabindex = $scope.inputTabindex;
@@ -32,25 +34,6 @@
                 : "MM/dd/yyyy";
         };
 
-        this.defaultOnDateChange = () => {
-            const element = $("form#grantDateInputForm input");
-
-            if (element === null || element.length === 0) {
-                return;
-            }
-
-            tempGrantDate = element.val().toString() ?? null;
-        };
-
-        this.defaultOnFocusOut = () => {
-            const newDate = new Date(tempGrantDate);
-            if (newDate !== this.dateModel) {
-                this.dateModel = new Date(tempGrantDate);
-            }
-
-            $scope.$emit(uiGridEditConstants.events.END_CELL_EDIT);
-        };
-
         this.toggleOpen = () => {
             if (!this.isDisabled && !this.isReadonly) {
                 this.isOpened = !this.isOpened;
@@ -60,7 +43,7 @@
 
     uicModule.directive("datePickerInput",
         (): ng.IDirective<IDatePickerInputScope> => {
-            const directive = {
+            return {
                 controller: [
                     "$scope",
                     "$localStorage",
@@ -68,6 +51,46 @@
                     directiveController
                 ],
                 controllerAs: "vm",
+                link: ($scope: IDatePickerInputScope, element: JQLite, attributes: ng.IAttributes, controller: IDatePickerDirectiveController) => {
+                    // the link function is called third after ctor and $onInit
+                    const inputElement = $(element).find<HTMLInputElement>("input");
+                    let tempGrantDate: string;
+
+                    // if a dateChange function is not bound to the directive define a default
+                    if (angular.isUndefined(controller.dateChange)) {
+                        controller.dateChange = () => {
+                            if (inputElement === null || inputElement.length === 0) {
+                                return;
+                            }
+
+                            tempGrantDate = inputElement.val().toString() ?? null;
+                        };
+                    }
+
+                    // if a focusOut function is not bound to the directive define a default
+                    if (angular.isUndefined(controller.focusOut)) {
+                        controller.focusOut = () => {
+                            if (angular.isUndefined(tempGrantDate) || tempGrantDate == null) {
+                                $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
+                                return;
+                            }
+
+                            const newDate = new Date(tempGrantDate);
+                            const parentScope = $scope.$parent.$parent.$parent.$parent;
+                            const row = (parentScope as any).row as UiGridRow;
+
+                            if (newDate !== controller.dateModel) {
+                                $scope.dateModel = newDate;
+                                
+                                $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
+
+                                if (angular.isDefined(row) && row !== null) {
+                                    row.entity.grantDate = newDate;
+                                }
+                            }
+                        };
+                    }
+                },
                 restrict: "E",
                 scope: {
                     customClass: "=?",
@@ -89,8 +112,6 @@
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/datePickerInput.template.html"
             };
-
-            return directive;
         }
     );
 
@@ -101,6 +122,16 @@
         dateChange?: any;
         /** date ng-model */
         dateModel?: any;
+        /**
+         * The default function that handles the wrapped input element's date change event. 
+         * This function is only used if one is not provided by the client of the directive.
+         */
+        defaultOnDateChange: () => void;
+        /**
+         * The default function that handles the wrapped input element's blur event. 
+         * This function is only used if one is not provided by the client of the directive.
+         */
+        defaultOnFocusOut: () => void;
         focusOut?: any;
         /** input id for label 'for' attribute */
         inputId?: string;
@@ -123,6 +154,31 @@
          */
         noButton?: boolean;
         restrictYearFormat?: boolean;
+        validationMax?: any;
+        validationMin?: any;
+    }
+
+    interface IDatePickerDirectiveController extends ng.IController {
+        customClass?: string;
+        dateChange?: () => void;
+        /** date ng-model */
+        dateModel?: Date;
+        dateOptions: { showWeeks: boolean };
+        focusOut?: () => void;
+        inputId?: string;
+        inputName?: string;
+        inputTabindex?: number;
+        isDisabled?: boolean;
+        isOpened: boolean;
+        isReadonly?: boolean;
+        isRequired?: boolean;
+        maxDate?: string;
+        minDate?: string;
+        noButton?: boolean;
+        restrictYearFormat?: boolean;
+        toggleOpen: () => void;
+        uiGridEditConstants: any;
+        userDateFormat: string;
         validationMax?: any;
         validationMin?: any;
     }
