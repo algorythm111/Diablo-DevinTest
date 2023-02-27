@@ -52,8 +52,11 @@
                 ],
                 controllerAs: "vm",
                 link: ($scope: IDatePickerInputScope, element: JQLite, attributes: ng.IAttributes, controller: IDatePickerDirectiveController) => {
-                    // the link function is called third after ctor and $onInit
-                    const inputElement = $(element).find<HTMLInputElement>("input");
+                    // the link function is called third after controller ctor and $onInit
+
+                    // inputElement should have its id attribute value set to "grantDate"
+                    const inputElement = element.find<HTMLInputElement>("input");
+                    // used to store temporary string dates received from user's input
                     let tempGrantDate: string;
 
                     // if a dateChange function is not bound to the directive define a default
