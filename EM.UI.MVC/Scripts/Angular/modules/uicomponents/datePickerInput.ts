@@ -20,11 +20,12 @@
             this.inputName = $scope.inputName;
             this.inputTabindex = $scope.inputTabindex;
             this.isDisabled = angular.isDefined($scope.isDisabled) && $scope.isDisabled;
+            this.inlineEdit = angular.isDefined($scope.inlineEdit) && $scope.inlineEdit;
             this.isReadonly = angular.isDefined($scope.isReadonly) && $scope.isReadonly;
             this.isRequired = angular.isDefined($scope.isRequired) && $scope.isRequired;
             this.maxDate = $scope.maxDate;
             this.minDate = $scope.minDate;
-            this.noButton = !!$scope.noButton && $scope.noButton;
+            this.noButton = angular.isDefined($scope.noButton) && $scope.noButton;
             this.restrictYearFormat = $scope.restrictYearFormat;
             this.validationMax = $scope.validationMax;
             this.validationMin = $scope.validationMin;
@@ -60,7 +61,7 @@
                     let tempGrantDate: string;
 
                     // if a dateChange function is not bound to the directive define a default
-                    if (angular.isUndefined(controller.dateChange)) {
+                    if ($scope.inlineEdit && angular.isUndefined(controller.dateChange)) {
                         controller.dateChange = () => {
                             if (inputElement === null || inputElement.length === 0) {
                                 return;
@@ -71,25 +72,27 @@
                     }
 
                     // if a focusOut function is not bound to the directive define a default
-                    if (angular.isUndefined(controller.focusOut)) {
+                    if ($scope.inlineEdit && angular.isUndefined(controller.focusOut)) {
                         controller.focusOut = () => {
                             if (angular.isUndefined(tempGrantDate) || tempGrantDate == null) {
                                 $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
                                 return;
                             }
 
-                            const newDate = new Date(tempGrantDate);
-                            const parentScope = $scope.$parent.$parent.$parent.$parent;
-                            const row = (parentScope as any).row as UiGridRow;
+                            const row = ($scope?.$parent?.$parent?.$parent?.$parent as any)?.row as UiGridRow;
 
-                            if (newDate !== controller.dateModel) {
-                                $scope.dateModel = newDate;
+                            if (angular.isUndefined(row) || row === null) {
+                                $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
+                                return;
+                            }
+
+                            const newDate = new Date(tempGrantDate);
+
+                            if (newDate.valueOf() !== (row.entity.grantDate as Date).valueOf()) {
+                                //$scope.dateModel = newDate;
                                 
                                 $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
-
-                                if (angular.isDefined(row) && row !== null) {
-                                    row.entity.grantDate = newDate;
-                                }
+                                row.entity.grantDate = newDate;
                             }
                         };
                     }
@@ -100,6 +103,7 @@
                     dateChange: "&?",
                     dateModel: "=",
                     focusOut: "&?",
+                    inlineEdit: "=?",
                     inputId: "@?",
                     inputName: "@?",
                     inputTabindex: "@?",
@@ -136,6 +140,10 @@
          */
         defaultOnFocusOut: () => void;
         focusOut?: any;
+        /** 
+         * Whether or not the datepicker input is used in a grid for doing inline edits.
+         * Set this to 'true' */
+        inlineEdit?: boolean;
         /** input id for label 'for' attribute */
         inputId?: string;
         /** input name if form validation is needed */
@@ -168,6 +176,7 @@
         dateModel?: Date;
         dateOptions: { showWeeks: boolean };
         focusOut?: () => void;
+        inlineEdit?: boolean;
         inputId?: string;
         inputName?: string;
         inputTabindex?: number;

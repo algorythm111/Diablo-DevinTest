@@ -261,6 +261,16 @@ declare module uic {
         onClick?: boolean;
     }
 
+    interface UiGridEditConstants {
+        EDITABLE_CELL_DIRECTIVE: RegExp;
+        EDITABLE_CELL_TEMPLATE: RegExp;
+        events: {
+            BEGIN_CELL_EDIT: string;
+            CANCEL_CELL_EDIT: string;
+            END_CELL_EDIT: string;
+        }
+    }
+
     interface UiGridFixedFilter {
         id: any;
         value: any[];

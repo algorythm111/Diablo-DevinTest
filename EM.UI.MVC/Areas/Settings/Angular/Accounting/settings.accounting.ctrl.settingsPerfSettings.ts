@@ -16,9 +16,9 @@
         vm.flagsSection.open = true;
         vm.toggleAllText = "Collapse All";
         vm.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
-        $timeout(function () {
-            vm.toggleAll();
-        }, 0);
+        //$timeout(function () {
+        //    vm.toggleAll();
+        //}, 0);
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.apfSection.open = vm.evfSection.open = vm.epfSection.open = vm.flagsSection.open = false;

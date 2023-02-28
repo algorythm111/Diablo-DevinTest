@@ -54,8 +54,8 @@
                     editableCellTemplate:
                         '<div>' + 
                         '<form name="inputForm">' +
-                        '<date-picker-input date-model="MODEL_COL_FIELD" input-id="grantDate" input-name="grantDate" no-button="true">' +
-                        '</date-picker-input>' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="grantDate" input-name="grantDate">' +
+                        '</date-picker-inline-edit>' +
                         '</form>' +
                         '</div>'
                 },
@@ -210,11 +210,9 @@
         }
 
         vm.setDirtyByPlan = function () {
-
             $scope.forms.epfForm.grantDate.$setDirty();
             $scope.forms.epfForm.awardType.$setDirty();
         }
-
     }
 
 })();
