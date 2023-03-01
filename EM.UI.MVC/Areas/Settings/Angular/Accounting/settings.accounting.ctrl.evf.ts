@@ -54,7 +54,7 @@
                     editableCellTemplate:
                         '<div>' + 
                         '<form name="inputForm">' +
-                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="grantDate" input-name="grantDate">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="grantDate" input-name="grantDate" no-button="true">' +
                         '</date-picker-inline-edit>' +
                         '</form>' +
                         '</div>'
@@ -62,8 +62,12 @@
                 {
                     field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
                     editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                        '<div>'+
+                        '<form name="inputForm">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="asOfDate" input-name="asOfDate" no-button="true">'+
+                        '</date-picker-inline-edit>' +
+                        '</form>'+
+                        '</div>'
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true},
                 { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: true },
