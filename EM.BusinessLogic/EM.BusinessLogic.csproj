@@ -51,8 +51,8 @@
     <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=23.1.4.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.23.1.4.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=23.1.4.3, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.23.1.4.3\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
