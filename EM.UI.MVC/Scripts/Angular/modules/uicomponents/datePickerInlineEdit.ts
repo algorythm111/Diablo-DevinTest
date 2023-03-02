@@ -140,18 +140,22 @@
         const fieldName = controller.columnDef.field;
         let tempDateValue: string;  // store temporary dates-as-strings received from user's input
 
-        controller.onDateChange = (): void => {
-            tempDateValue = inputElement.val().toString() ?? null;
-        };
+        //controller.onDateChange = (): void => {
+        //    tempDateValue = inputElement.val().toString() ?? null;
+        //};
 
         controller.onFocusOut = (_: JQueryInputEventObject): void => {
-            if (angular.isUndefined(controller.row) || controller.row === null || 
-                angular.isUndefined(tempDateValue) || tempDateValue == null) {
+            if (angular.isUndefined(controller.row) || controller.row === null ) {
                 $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
                 return;
             }
 
+            tempDateValue = inputElement.val().toString() ?? null;
             const newDate = new Date(tempDateValue);
+            const isValidDate = moment(tempDateValue, ['MM/DD/YYYY', 'M/D/YY', 'M/DD/YYYY'], true).format();
+            if (isValidDate === 'Invalid date') {
+                return;
+            }
             // end cell edit event must be raised first before update the cell's value
             $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
 
