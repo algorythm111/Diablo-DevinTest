@@ -32,14 +32,18 @@
             }
         };
 
-        // AngularJS 1.8.3 upgrade - hack to force ui-grid instances to resize themselves when
-        // the ui-grid is inside an accordion/collapsible
+        // AngularJS 1.8.3 & XLTS upgrade
+        // Hack to force ui-grid instances to resize themselves when the ui-grid is inside 
+        // an accordion/collapsible and the grid's data is loaded when the enclosing 
+        // accordion/collapsible is closed/collapsed visible
         $scope.$watchCollection(
             () => { return this.accordions; },
             (newValue: AccordionSections, oldValue: AccordionSections) => {
                 if ((newValue.apf && !oldValue.apf) || (newValue.epf && !oldValue.epf) || 
                     (newValue.evf && !oldValue.evf) || (newValue.flags && !oldValue.flags)) {
-                    $(".ui-grid").delay(250).trigger("resize");
+                    $timeout(() => {
+                        $(".ui-grid").parent().trigger("resize");
+                    }, 200);
                 }
             }
         );
