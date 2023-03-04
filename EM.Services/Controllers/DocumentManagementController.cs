@@ -13,7 +13,6 @@ using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
-using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -61,7 +60,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets options for document package (lookups, etc.)
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -75,9 +74,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Creates a new package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages")]
@@ -94,9 +92,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Updates an exising package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPut]
         [Route("packages")]
@@ -404,7 +401,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        // Distribution Group envelopes
         /// <summary>
         /// Get list of envelopes linked to package by distribution group
         /// </summary>
@@ -851,21 +847,13 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeletePackage(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            return Request.CreateResponse(saveResult);
         }
-
 
         /// <summary>
         /// Delete a Document
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">ID of the document.</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/document/{id:int}")]
@@ -882,48 +870,33 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete a Recipient
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="removeAll"></param>
+        /// <param name="id">Document Package Recipient ID</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/recipient/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteRecipient(int id, bool removeAll)
+        public HttpResponseMessage DeleteRecipient(int id)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, this.SessionVars.CompanyID);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
-
 
         /// <summary>
         /// Delete a Link
         /// </summary>
         /// <param name="ids"></param>
-        /// <param name="removeAll"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/link")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteLink(bool removeAll, List<int> ids)
+        public HttpResponseMessage DeleteLink(List<int> ids)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, this.SessionVars.CompanyID);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         /// <summary>

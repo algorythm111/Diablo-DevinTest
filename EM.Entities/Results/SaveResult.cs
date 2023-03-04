@@ -9,18 +9,14 @@ namespace EM.Entities.Results
         public bool Successful => Errors.Count == 0;
         public bool SuccessfulWithWarnings => Warnings.Count > 0;
 
-        public IList<string> Errors { get; set; }
-        public IList<string> Messages { get; set; }
-        public IList<string> Warnings { get; set; }
+        public IList<string> Errors { get; set; } = new List<string>();
+        public IList<string> Messages { get; set; } = new List<string>();
+        public IList<string> Warnings { get; set; } = new List<string>();
         public int RecordsChanged { get; set; }
-        public List<int> CreatedIds { get; set; }
+        public List<int> CreatedIds { get; set; } = new List<int>();
 
         public SaveResult()
         {
-            Errors = new List<string>();
-            Messages = new List<string>();
-            Warnings = new List<string>();
-            CreatedIds = new List<int>();
         }
 
         public SaveResult(int recordsChanged, params int[] createdIds)

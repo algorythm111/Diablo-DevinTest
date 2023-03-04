@@ -51,9 +51,9 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
-        (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
-        ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
-        ISaveResult DeleteLinks(List<int> id, bool removeAll, int companyId);
+        Document GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
+        ISaveResult DeleteRecipient(int id, int companyId);
+        ISaveResult DeleteLinks(List<int> id, int companyId);
         List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
         List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId);
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);
@@ -135,5 +135,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
         Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default);
         void ProcessEnvelopeReleaseQueue();
+        void VoidEnvelopeJob(int envelopeId, string userMessage);
     }
 }

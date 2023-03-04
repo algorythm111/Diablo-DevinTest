@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Documents.Enums;
+using System;
 
 namespace EM.BusinessLogic.Documents.Envelopes
 {
@@ -14,7 +15,9 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public int RecipientIndex { get; set; }
-        public string ExternalId { get; set; }
+        // Initializing ExternalId to GUID so that this step has unique value for each, otherwise database complains.
+        // This value will not be committed as we do not commit unless there is a successful response from vendor
+        public string ExternalId { get; set; } = Guid.NewGuid().ToString("N");
         public int SignOrder { get; set; }
         public int EnvelopeId { get; set; }
         public string VendorUrl { get; set; }
@@ -28,5 +31,7 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public int? PackageRecipientId { get; internal set; }
         public RecipientLinkType? RecipientLinkType { get; set; }
         public int? EntityId { get; set; }
+
+        public bool IsMissing { get; set; }
     }
 }

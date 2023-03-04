@@ -187,13 +187,9 @@
         public cloneSelected(): void {
             if (this.vm.selectedPackages.length > 0) {
                 let successCount = 0;
-                let errorList = [];
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Cloning " + this.vm.selectedPackages.length + " packages."
-                });
-                let packageCount = this.vm.selectedPackages.length;
+                const errorList = [];
+                this.uiAlertsService.info("Cloning " + this.vm.selectedPackages.length + " package(s)...");
+                const packageCount = this.vm.selectedPackages.length;
                 let promise: IPromise<util.interfaces.ISaveResult> = null;
 
                 this.vm.selectedPackages.forEach(x => {
@@ -226,12 +222,8 @@
                 });
 
                 promise.finally(() => {
-                    this.uiAlertsService.clearAlerts();
                     if (successCount === packageCount) {
-                        this.uiAlertsService.addNewAlert({
-                            type: "success",
-                            message: "Successfully cloned package(s)."
-                        });
+                        this.uiAlertsService.success("Successfully cloned package(s).");
                         this.$state.reload();
                     }
                     else {
@@ -239,10 +231,7 @@
                         errorList.forEach(name => {
                             failString = failString + "'" + name + "', ";
                         });
-                        this.uiAlertsService.addNewAlert({
-                            type: "warning",
-                            message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
-                        });
+                        this.uiAlertsService.warning("Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + ".");
                     }
                 });
 
@@ -252,10 +241,10 @@
         private deleteSelected(): void {
             this.vm.saveResults = [];
             this.vm.dontDeleteIds = [];
-            this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
+            this.deleteService.confirmAndDelete("Deleting these packages cannot be undone. Continue?",
                 "sm",
                 this.vm.selectedPackages,
-                "packages",
+                "package(s)..",
                 { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
                 true,
                 this.uiAlertsService,

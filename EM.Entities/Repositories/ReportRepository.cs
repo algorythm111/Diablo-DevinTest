@@ -4482,46 +4482,46 @@ namespace EM.Entities.Repositories
 
             #region OldCode
 
-            //#region LoadExclusionColumns
+            #region LoadExclusionColumns
 
-            //var excludedColumnList = new List<string>();
-            //var requiresExclusion = false;
+            var excludedColumnList = new List<string>();
+            var requiresExclusion = false;
 
-            //var groupVisibility = context.EMS_REPORT_GROUP_VISIBILITY
-            //                                .Where(x => x.GROUPID == 1 && x.REPORTCODE == result.Report.ReportCode)
-            //                                .Select(x => x.ISVISIBLEDEFAULT).FirstOrDefault();
+            var groupVisibility = context.EMS_REPORT_GROUP_VISIBILITY
+                                            .Where(x => x.GROUPID == 1 && x.REPORTCODE == result.Report.ReportCode)
+                                            .Select(x => x.ISVISIBLEDEFAULT).FirstOrDefault();
 
-            //if (!string.IsNullOrEmpty(groupVisibility) && groupVisibility.Equals("N")) requiresExclusion = true;
+            if (!string.IsNullOrEmpty(groupVisibility) && groupVisibility.Equals("N")) requiresExclusion = true;
 
 
-            //// CHECK IF EMPNAMEVISIBLE (OVERRIDEN IN XML PARAMS) Report_Page.aspx.vb lns.1067-1073 where does PageVars("EmpNameVisible") come from?
-            //if (!requiresExclusion)
-            //{
-            //    var parentRoles =
-            //        context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId).Select(x => x.PARENTROLEID ?? -1).ToList();
+            // CHECK IF EMPNAMEVISIBLE (OVERRIDEN IN XML PARAMS) Report_Page.aspx.vb lns.1067-1073 where does PageVars("EmpNameVisible") come from?
+            if (!requiresExclusion)
+            {
+                var parentRoles =
+                    context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId).Select(x => x.PARENTROLEID ?? -1).ToList();
 
-            //    var roleVisibility = context.EMS_REPORT_ROLE_VISIBILITY
-            //                                .Where(x => x.GROUPID == 1 && x.COMPANYID == result.Report.CompanyId)
-            //                                .Where(x => x.ROLEID == roleId || parentRoles.Contains(x.ROLEID))
-            //                                .Select(x => x.ISVISIBLE).FirstOrDefault();
+                var roleVisibility = context.EMS_REPORT_ROLE_VISIBILITY
+                                            .Where(x => x.GROUPID == 1 && x.COMPANYID == result.Report.CompanyId)
+                                            .Where(x => x.ROLEID == roleId || parentRoles.Contains(x.ROLEID))
+                                            .Select(x => x.ISVISIBLE).FirstOrDefault();
 
-            //    if (!string.IsNullOrEmpty(roleVisibility) && roleVisibility.Equals("N")) requiresExclusion = true;
-            //}
+                if (!string.IsNullOrEmpty(roleVisibility) && roleVisibility.Equals("N")) requiresExclusion = true;
+            }
 
-            //if (requiresExclusion)
-            //{
-            //    var columnString =
-            //        context.EMS_REPORT_COLUMN_GROUPS.Where(x => x.GROUPID == 1)
-            //            .Select(x => x.COLUMNLIST.Trim().ToLower())
-            //            .FirstOrDefault();
-            //    if (!string.IsNullOrEmpty(columnString))
-            //        excludedColumnList =
-            //            columnString.Split(new[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
-            //}
-            //result.Report.RequiresExclusion = requiresExclusion;
-            //result.Report.ExcludedColumns = excludedColumnList;
+            if (requiresExclusion)
+            {
+                var columnString =
+                    context.EMS_REPORT_COLUMN_GROUPS.Where(x => x.GROUPID == 1)
+                        .Select(x => x.COLUMNLIST.Trim().ToLower())
+                        .FirstOrDefault();
+                if (!string.IsNullOrEmpty(columnString))
+                    excludedColumnList =
+                        columnString.Split(new[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            }
+            result.Report.RequiresExclusion = requiresExclusion;
+            result.Report.ExcludedColumns = excludedColumnList;
 
-            //#endregion
+            #endregion
 
 
 
@@ -5955,9 +5955,17 @@ namespace EM.Entities.Repositories
                 {
                     try
                     {
-                        var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName))
-                            ? ""
-                            : reader[dt.Columns[i].ColumnName].ToString();
+                        var value = String.Empty;
+                        if (result.Report.ExcludedColumns.Contains(dt.Columns[i].ColumnName.Trim().ToLower()))
+                        {
+                            value = "----------";
+                        }
+                        else
+                        {
+                            value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName))
+                                    ? ""
+                                    : reader[dt.Columns[i].ColumnName].ToString();
+                        }
                         row[dt.Columns[i].ColumnName] = value;
                     }
                     catch
@@ -6197,7 +6205,16 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+                    var value = String.Empty;
+                    if (result.Report.ExcludedColumns.Contains(col.ColumnName.Trim().ToLower()))
+                    {
+                        value = "----------";
+                    }
+                    else
+                    {
+                        value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+                    }
+
                     try
                     {
                         var valueChanged = (repeatingValuesColumn != null

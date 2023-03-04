@@ -10,6 +10,13 @@ namespace EM.BusinessLogic.DomainServices
 {
     public static class ValidationResultExtensions
     {
+        /// <summary>
+        /// Creates a new instance of <see cref="ISaveResult"/> based on <see cref="ValidationResult"/> object
+        /// preserving errors, warnings and messages.
+        /// </summary>
+        /// <param name="validationResult"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
         [Transaction]
         public static ISaveResult ToSaveResult(this ValidationResult validationResult)
         {
