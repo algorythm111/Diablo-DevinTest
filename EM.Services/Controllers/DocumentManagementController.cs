@@ -623,22 +623,7 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        /// <summary>
-        /// Validates the list of plans to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="plans"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedPlans/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> plans)
-        {
-            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, plans);
-            return Request.CreateResponseMessage(dtos);
-        }
-
+        //TODO to be removed
         /// <summary>
         /// Validates the list of security Issues to verify they are not attached to another package
         /// </summary>
