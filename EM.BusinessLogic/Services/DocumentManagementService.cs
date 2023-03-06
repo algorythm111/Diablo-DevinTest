@@ -298,30 +298,6 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans)
-        {
-            List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in plans)
-                {
-                    if (link.LinkedItemQuery.PlanName == newLink.PlanName)
-                    {
-                        notAllowedLinks.Add(link.LinkedItemQuery.PlanName);
-                    }
-                }
-            }
-
-            return notAllowedLinks;
-        }
-
-        [Transaction]
         public List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues)
         {
             List<PackageLinkRecipientQuery<SecurityTransaction>> usedLinksList = new List<PackageLinkRecipientQuery<SecurityTransaction>>();

@@ -121,7 +121,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
         List<(byte[] data, string fileName, string contentType)> GetDocumentContents(int companyID, List<int> documentIds);
-        List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
         List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
