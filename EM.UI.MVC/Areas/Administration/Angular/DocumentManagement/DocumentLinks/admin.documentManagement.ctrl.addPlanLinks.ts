@@ -21,65 +21,67 @@
             private readonly packageType: documentPackages.PackageType,
             private readonly packageName: string,
         ) {
-            this.gridOptions = {
-                columnDefs: [
-                    {
-                        field: 'sequenceNumber',
-                        displayName: 'Id #',
-                        type: 'number',
-                        visible: true,
-                        width: 80,
-                    },
-                    {
-                        field: 'planName',
-                        displayName: 'Plan Name',
-                        visible: true,
-                    },
-                    {
-                        field: 'security.securityName',
-                        displayName: 'Security Name',
-                        visible: true,
-                    },
-                    {
-                        field: 'effectiveDate',
-                        displayName: 'Effective Date',
-                        visible: true,
-                        type: 'date',
-                        cellFilter: 'companyDate'
-                    },
-                    {
-                        field: 'currentReserveShares',
-                        displayName: 'Current Reserve Shares',
-                        visible: true,
-                        type: 'number',
-                        cellFilter: 'number',
-                        cellClass: 'grid-align-number-right',
-                        headerCellClass: 'grid-align-number-right-header'
-                    },
-                    {
-                        field: 'packageName',
-                        displayName: 'Linked To Package',
-                        visible: true,
-                        cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>'
-                    },
-                ],
-                enableCellEdit: false,
-                enableColumnMenus: false,
-            };
+            if (this.isExerciseAgreement) {
+                this.gridOptions = {
+                    columnDefs: [
+                        {
+                            field: 'sequenceNumber',
+                            displayName: 'Id #',
+                            type: 'number',
+                            visible: true,
+                            width: 80,
+                        },
+                        {
+                            field: 'planName',
+                            displayName: 'Plan Name',
+                            visible: true,
+                        },
+                        {
+                            field: 'security.securityName',
+                            displayName: 'Security Name',
+                            visible: true,
+                        },
+                        {
+                            field: 'effectiveDate',
+                            displayName: 'Effective Date',
+                            visible: true,
+                            type: 'date',
+                            cellFilter: 'companyDate'
+                        },
+                        {
+                            field: 'currentReserveShares',
+                            displayName: 'Current Reserve Shares',
+                            visible: true,
+                            type: 'number',
+                            cellFilter: 'number',
+                            cellClass: 'grid-align-number-right',
+                            headerCellClass: 'grid-align-number-right-header'
+                        },
+                        {
+                            field: 'packageName',
+                            displayName: 'Linked To Package',
+                            visible: true,
+                            cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>'
+                        },
+                    ],
+                    enableCellEdit: false,
+                    enableColumnMenus: false,
+                };
 
-            this.spinner = true;
-            this.docMgmtSvc.getPlans()
-                .finally(() => this.spinner = false)
-                .then(results => {
-                    this.gridOptions.data = results.data?.map(x => {
-                        x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
-                        x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
-                        if (x.isLinkedToThisPackage) {
-                            x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
-                        }
-                        return x;
+                this.spinner = true;
+                this.docMgmtSvc.getPlans()
+                    .finally(() => this.spinner = false)
+                    .then(results => {
+                        this.gridOptions.data = results.data?.map(x => {
+                            x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
+                            x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
+                            if (x.isLinkedToThisPackage) {
+                                x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
+                            }
+                            return x;
+                        });
                     });
-                });
+            }
         }
 
         public get isExerciseAgreement() {
