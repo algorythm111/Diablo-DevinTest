@@ -4,8 +4,8 @@
     export class DocumentManagementService {
         constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
 
-        public createPackage(packageId: number, docPackage) {
-            return this.docMgmtGatewaySvc.createPackage(packageId, docPackage);
+        public createPackage(docPackage) {
+            return this.docMgmtGatewaySvc.createPackage(docPackage);
         }
 
         public updatePackage(packageId: number, docPackage) {
@@ -136,13 +136,13 @@
             return promise;
         }
 
-        public deleteRecipient(id: number, deleteAll: boolean) {
-            var promise = this.docMgmtGatewaySvc.deleteRecipient(id, deleteAll);
+        public deleteRecipient(id: number) {
+            var promise = this.docMgmtGatewaySvc.deleteRecipient(id);
             return promise;
         }
 
-        public deleteLinks(ids: number[], deleteAll: boolean) {
-            var promise = this.docMgmtGatewaySvc.deleteLinks(ids, deleteAll)
+        public deleteLinks(ids: number[]) {
+            var promise = this.docMgmtGatewaySvc.deleteLinks(ids)
             return promise;
         }
     }

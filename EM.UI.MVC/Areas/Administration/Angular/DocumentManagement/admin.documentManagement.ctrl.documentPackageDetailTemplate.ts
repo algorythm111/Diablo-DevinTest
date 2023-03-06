@@ -61,7 +61,6 @@
                 addGrantPackageCodeModal: () => void,
                 addLinks: () => void,
                 returnPlaceHolderSigner: (packageType: documentPackages.PackageType, packageLinkType: recipients.RecipientDynamicType) => recipients.ISigner,
-                onHasAttachmentsChanged: () => void,
                 deleteSelectedRows: () => void,
                 clearLinks: () => void,
                 download: (doc: IDocument) => void,
@@ -165,7 +164,6 @@
                     addGrantPackageCodeModal: this.addGrantPackageCodeModal.bind(this),
                     addLinks: this.addLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
-                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this),
                     deleteSelectedRows: this.deleteSelectedRows.bind(this),
                     clearLinks: this.clearLinks.bind(this),
                     download: this.download.bind(this),
@@ -476,6 +474,7 @@
                             role: recipients.SignerRole.Signer,
                             allowDynamicCarbonCopy: this.vm.package.packageType === documentPackages.PackageType.Signature,
                             isBeneficiary: true,
+                            isOptional: beneficiary.value === 'Spouse',
                             authentication: recipients.AuthenticationType.None,
                             type: recipients.SignerSource.Dynamic,
                             dynamicType: recipients.RecipientDynamicType.LinkedBeneficiary,
@@ -830,7 +829,7 @@
                     if (signer.id > 0) {
                         this.uiAlertsService.info("Deleting selected signer...");
                         this.isLoadingRecipients = true;
-                        this.docMgmtSvc.deleteRecipient(signer.id, false)
+                        this.docMgmtSvc.deleteRecipient(signer.id)
                             .then((result: ISaveResult) => {
                                 if (!result.successful) throw result;
                                 this.uiAlertsService.success("Signer deleted successfully.");
@@ -1505,6 +1504,8 @@
                         return recipients.RecipientDynamicType.LinkedPlans;
                     case recipients.AttachmentType.Securities:
                         return recipients.RecipientDynamicType.LinkedSecurities;
+                    case recipients.AttachmentType.SecurityIssues:
+                        return recipients.RecipientDynamicType.LinkedSecurityIssues;
                     case recipients.AttachmentType.Transactions:
                         return recipients.RecipientDynamicType.LinkedTransactions;
                     case recipients.AttachmentType.None:
@@ -1563,7 +1564,7 @@
 
                     if (deleteIds.length > 0) {
                         this.isLoadingLinks = true;
-                        this.docMgmtSvc.deleteLinks(deleteIds, false)
+                        this.docMgmtSvc.deleteLinks(deleteIds)
                             .then(result => {
                                 this.uiAlertsService.success(alertStr);
                                 for (let i = this.vm.newPlaceHolderSigner.links.length - 1; i >= 0; i--) {
@@ -1607,25 +1608,6 @@
                     links: [],
                     recipientIndex: 0
                 } as recipients.ISigner;
-            }
-
-            private onHasAttachmentsChanged() {
-                this.uiAlertsService.clearAlerts();
-                if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
-                    let changeAccepted = false;
-                    var confirmResult = this.$confirm({ text: 'Remove all links?' }, { size: 'sm' }).then(() => {
-                        changeAccepted = true;
-                        var deleteAll = true;
-                        this.uiAlertsService.info("Deleting all attachments");
-                        this.docMgmtSvc.deleteLinks([this.vm.package.id], deleteAll)
-                            .then(result => {
-                                this.clearLinks();
-                                this.uiAlertsService.success("Attachments removed successfully");
-                            }).catch(err => {
-                                this.uiAlertsService.danger("Error removing attachments");
-                            });
-                    })
-                }
             }
 
             private clearLinks() {
@@ -1727,7 +1709,7 @@
                 if (this.vm.package.id !== null && this.vm.package.id !== 0) {
                     let updatePromise: ng.IPromise<any> = null;
                     if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
-                        updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
+                        updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id)
                             .then(() => {
                                 return this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
                             });
@@ -1746,20 +1728,20 @@
                                 this.uiAlertsService.success("Package updated successfully.");
                             }
 
-                            const packagePromise = this.docMgmtSvc.getPackageTemplate(result.createdIds[0])
-                                .then(p => this.vm.package = p.data);
-
-                            const summaryPromise = this.documentPackageService.getPackageSummary(result.createdIds[0])
-                                .then(d => this.existingPackage = d.data);
-
+                            const packageId = result.createdIds[0];
                             this.vm.loading = true;
                             this.isLoadingRecipients = true;
-                            this.$q.all([packagePromise, summaryPromise])
-                                .finally(() => {
-                                    this.vm.loading = false;
-                                    this.initiateExistingPackage()
-                                        .finally(() => this.isLoadingRecipients = false);
-                                });
+                            this.$q.all([
+                                this.docMgmtSvc.getPackageTemplate(packageId),
+                                this.documentPackageService.getPackageSummary(packageId)
+                            ]).then(x => {
+                                this.vm.package = x[0].data;
+                                this.existingPackage = x[1].data;
+                            }).finally(() => {
+                                this.vm.loading = false;
+                                this.initiateExistingPackage()
+                                    .finally(() => this.isLoadingRecipients = false);
+                            });
                         } else {
                             this.uiAlertsService.clearAlerts();
                             for (var i = 0; i < result.errors.length; i++) {
@@ -1778,7 +1760,7 @@
                     return updatePromise;
                 }
                 else {
-                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
+                    var savePromise = this.docMgmtSvc.createPackage(this.vm.package);
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
@@ -1954,17 +1936,13 @@
             };
 
             public checkSignerAuth(r: admin.documentManagement.recipients.ISigner) {
-                let missingPhone = false;
-                this.uiAlertsService.clearAlerts();
-                if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
-                    r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
-                    missingPhone = true;
-                }
-
-                if (missingPhone) {
+                if (r.role !== recipients.SignerRole.CarbonCopy
+                    && r.authentication === recipients.AuthenticationType.SmsTwoFactor
+                    && !r.phone
+                ) {
                     this.uiAlertsService.warning("SMS Two-Factor requires valid cell phone number.");
                 }
-            };
+            }
 
             private linkToDisabled(): boolean {
                 return this.isLoadingLinks

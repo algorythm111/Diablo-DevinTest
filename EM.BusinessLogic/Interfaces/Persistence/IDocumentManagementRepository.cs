@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
-        void DeleteLinks(List<int> ids, bool removeAll, int companyId);
+        ISaveResult DeleteLinks(List<int> ids, int companyId);
         int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
@@ -71,8 +71,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
-        int DeleteRecipient(int documentPackageRecipientId, int companyId);
-        int DeleteAllPackageRecipients(int documentPackageId, int companyId);
+        ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         ISaveResult DeleteDocument(int id, int companyId);
@@ -84,7 +83,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetPackageNames(decimal companyId);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
-        void DeletePackage(decimal id, decimal companyId);
+        ISaveResult DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);
         bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
@@ -189,7 +188,26 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient envelopeRecipient);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
-        Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType? entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
+        
+        IDictionary<string, string> GetDatabaseMergeTags(
+            int? entityId,
+            RecipientLinkType? recipientLinkType,
+            DocumentFormat returnFormat,
+            int companyId,
+            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
+            IDictionary<string, string> documentMergeFields);
+        
+        Document GetMergedDocument(
+            DocumentFormat returnFormat,
+            Document sourceDocument,
+            RecipientLinkType? entityType,
+            int? entityId,
+            int companyId,
+            IDictionary<string, string> signatureReplacementTags,
+            IDictionary<string, string> dbReplacementTags,
+            string BeginMarker,
+            string EndMarker);
+        
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);
