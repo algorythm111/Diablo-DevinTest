@@ -1085,5 +1085,21 @@ namespace EM.Services.Controllers
             var dto = Mapper.Map<IList<GrantPackageCodeDTO>>(result);
             return Request.CreateResponseMessage(dto);
         }
+
+        /// <summary>
+        /// Returns the list of plans for Exercise Agreement package.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("plans")]
+        [ResponseType(typeof(MetaData<List<PlanSliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetPlans(CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetPlans(SessionVars.CompanyID, cancellationToken);
+            var dto = Mapper.Map<IList<PlanSliceDTO>>(result);
+            return Request.CreateResponseMessage(dto);
+        }
     }
 }

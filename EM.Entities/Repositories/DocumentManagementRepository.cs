@@ -14,11 +14,13 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
 using EM.DTO.Companies;
@@ -76,6 +78,7 @@ namespace EM.Entities.Repositories
         private readonly IDocumentManagementDal _documentManagementDal;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly IGrantDal _grantDal;
+        private readonly IPlanDal _planDal;
         private readonly ILogger<DocumentManagementRepository> _logger;
         private readonly IOracleFunctions _oracleFunctions;
         private readonly ITransactionDal _transactionDal;
@@ -90,6 +93,7 @@ namespace EM.Entities.Repositories
             IDocumentManagementDal documentManagementDal,
             IEquityHolderQueryFactory equityHolderQueryFactory,
             IGrantDal grantDal,
+            IPlanDal planDal,
             ILogger<DocumentManagementRepository> logger,
             IOracleFunctions oracleFunctions,
             ITransactionDal transactionDal,
@@ -103,6 +107,7 @@ namespace EM.Entities.Repositories
             _documentManagementDal = documentManagementDal;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _grantDal = grantDal;
+            _planDal = planDal;
             _logger = logger;
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _notificationEnumTranslator = notificationEnumTranslator;
@@ -135,6 +140,38 @@ namespace EM.Entities.Repositories
                     PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
                     PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID
                 }).OrderBy(x => x.SequenceNumber);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        [Transaction]
+        public async Task<IList<PlanSlice>> GetPlans(
+            int companyId, CancellationToken cancellationToken = default)
+        {
+            var curReserveSharesSelector = _planDal.GetCurrentReserveSharesSelector();
+
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkPlan>()
+                .Where(x => x.BS__EMS_STOCK_OPTION_PLAN != null
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__EMS_STOCK_OPTION_PLANS.AsNoTracking().AsExpandable()
+                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .LeftJoin(linksQuery, x => x.STOCKOPTIONPLANID, x => x.STOCKOPTIONPLANID, (x, l) => new PlanSlice()
+                {
+                    Id = (int)x.STOCKOPTIONPLANID,
+                    PlanName = x.STOCKOPTIONPLANNAME,
+                    SequenceNumber = x.SEQUENCENUM == null ? 0 : (int)x.SEQUENCENUM,
+                    EffectiveDate = x.EFFECTIVEDATE.Value,
+                    CurrentReserveShares = curReserveSharesSelector.Invoke(x),
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                })
+            .OrderBy(x => x.SequenceNumber);
 
             var result = await query.ToListAsync(cancellationToken);
             return result;

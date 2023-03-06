@@ -456,6 +456,8 @@
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\FeatureDal.cs" />
+    <Compile Include="DataAccess\Interfaces\IPlanDal.cs" />
+    <Compile Include="DataAccess\PlanDal.cs" />
     <Compile Include="DataAccess\Interfaces\IContactInfoDal.cs" />
     <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />

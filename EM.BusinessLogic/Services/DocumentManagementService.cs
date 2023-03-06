@@ -206,6 +206,12 @@ namespace EM.BusinessLogic.Services
             return await _documentManagementRepository.GetGrantPackageCodes(companyId, packageType, cancellationToken);
         }
 
+        [Transaction]
+        public async Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetPlans(companyId, cancellationToken);
+        }
+
         #region link
         [Transaction]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)

@@ -13,6 +13,10 @@
             return this.docMgmtGatewaySvc.getGrantPackageCodes(packageType);
         }
 
+        public getPlans() {
+            return this.docMgmtGatewaySvc.getPlans();
+        }
+
         public createPackage(docPackage) {
             return this.docMgmtGatewaySvc.createPackage(docPackage);
         }
@@ -87,11 +91,7 @@
             return promise;
         }
 
-        public validateLinkedPlans(packageId: number, packageType, plans) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedPlans(packageId, packageType, plans);
-            return promise;
-        }
-
+        // TODO to be removed
         public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
             var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
             return promise;

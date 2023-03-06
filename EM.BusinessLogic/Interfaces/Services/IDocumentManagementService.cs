@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default);
         Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default);
+        Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default);
         decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PIURepurchaseLink piuRepurchaseLink, decimal recipientId, decimal userId);

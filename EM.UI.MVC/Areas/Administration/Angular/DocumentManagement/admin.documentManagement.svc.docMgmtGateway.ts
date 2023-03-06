@@ -16,6 +16,12 @@
             return resource.query().$promise;
         }
 
+        public getPlans(): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/plans';
+            const resource = this.gatewaySvc.createResourceWithParams(url);
+            return resource.query().$promise;
+        }
+
         public createPackage(docPackage): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages';
             const resource = this.gatewaySvc.createPostWithMultipleFiles(url);
@@ -101,12 +107,7 @@
             return resource.query().$promise;
         }
 
-        public validateLinkedPlans(packageId: number, packageType, plans): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedPlans/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(plans).$promise;
-        }
-
+        // TODO To be removed!
         public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate';
             const params = { id: packageId, type: packageType };
