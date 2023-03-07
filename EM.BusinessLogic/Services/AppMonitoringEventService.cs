@@ -30,28 +30,28 @@ namespace EM.BusinessLogic.Services
         public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementCompanyDataMigrationEvent documentManagementMigrationEvent)
         {
             documentManagementMigrationEvent.Timestamp = DateTimeOffset.Now;
-            await _documentManagementCompanyDataMigrationEventService.SubmitEvent(documentManagementMigrationEvent).ConfigureAwait(false);
+            await _documentManagementCompanyDataMigrationEventService.SubmitEventAsync(documentManagementMigrationEvent).ConfigureAwait(false);
         }
 
         [Transaction]
         public async Task SubmitDocumentManagementDocumentMigrationEvent(DocumentManagementDocumentMigrationEvent documentManagementDocumentMigrationEvent)
         {
             documentManagementDocumentMigrationEvent.Timestamp = DateTimeOffset.Now;
-            await _documentManagementDocumentMigrationEventService.SubmitEvent(documentManagementDocumentMigrationEvent).ConfigureAwait(false);
+            await _documentManagementDocumentMigrationEventService.SubmitEventAsync(documentManagementDocumentMigrationEvent).ConfigureAwait(false);
         }
 
         [Transaction]
         public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent @event)
         {
             @event.Timestamp = DateTimeOffset.Now;
-            await _documentManagementMigrationEventService.SubmitEvent(@event).ConfigureAwait(false);
+            await _documentManagementMigrationEventService.SubmitEventAsync(@event).ConfigureAwait(false);
         }
 
         [Transaction]
         public async Task SubmitEvent(DocumentManagementAutoDeletePackageRecipientLinkEvent @event)
         {
             @event.Timestamp = DateTimeOffset.Now;
-            await _documentManagementAutoDeletePackageRecipientLinkEventService.SubmitEvent(@event).ConfigureAwait(false);
+            await _documentManagementAutoDeletePackageRecipientLinkEventService.SubmitEventAsync(@event).ConfigureAwait(false);
         }
     }
 }
