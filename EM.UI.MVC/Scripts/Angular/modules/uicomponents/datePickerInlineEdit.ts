@@ -17,11 +17,11 @@
         readonly columnDef: UiGridColumnDef | null;
         readonly dateOptions: DatePickerOptions | null;
         isOpen: boolean;
-        onDateChange: () => void;
         onFocusOut: ($event: JQueryInputEventObject) => void;
         readonly row: UiGridRow;
         toggleOpen: () => void;
         readonly uiGridEditConstants: UiGridEditConstants;
+        readonly userDateFormat: string;
     }
 
     /**
@@ -48,7 +48,7 @@
         return columnDef !== null && angular.isDefined(columnDef.enableCellEdit) && columnDef.enableCellEdit;
     }
 
-    class DatePickerInlineEditDirectiveController {
+    class DatePickerInlineEditDirectiveController implements ng.IController {
         private readonly _columnDef: UiGridColumnDef | null;
         private readonly _row: UiGridRow | null;
 
@@ -63,12 +63,6 @@
         public isRequired: boolean;
         public restrictYearFormat: boolean;
         public userDateFormat: string;
-
-        /** 
-         * The function that handles the change event raised when the 
-         * date picker model value is changed. 
-         */
-        public onDateChange: () => void;
 
         /**
          * The functoin that handles the blur event of the wrapped
@@ -125,11 +119,10 @@
         //
         // AngularJS 1.5.x to 1.8.3 upgrade workaround
         // 
-        // if datePickerInput directive is being used in a ui-grid instance for inline editing, the 'inlineEdit'
-        // boolean value on the controller will be 'true'. In that case, and when 'dateChange'  and 'focusOut'
-        // functions are undefined (i.e. not provided by parent directives/controllers, attach specific blur
-        // and change event handlers so we can workaround the fact changes to dateModel in this directive do not
-        // flow upwards to parent scopes/controllers leaving the old value still in place.
+        // if datePickerInput directive is being used in a ui-grid instance for inline editing, the call to the
+        // isDatePickerUsedInEditableCell function will return 'true'. In that case, attach a specific blur
+        // event handler so we can work around the fact changes to dateModel in this directive do not flow 
+        // upwards to parent scopes/controllers leaving the old value still in place.
         //
         
         if (!isDatePickerUsedInEditableCell($scope)) {
@@ -137,12 +130,9 @@
         }
 
         const inputElement = element.find<HTMLInputElement>("input");
+        const columnDeg = getDatePickerColumnDefinition($scope);
         const fieldName = controller.columnDef.field;
         let tempDateValue: string;  // store temporary dates-as-strings received from user's input
-
-        //controller.onDateChange = (): void => {
-        //    tempDateValue = inputElement.val().toString() ?? null;
-        //};
 
         controller.onFocusOut = (_: JQueryInputEventObject): void => {
             if (angular.isUndefined(controller.row) || controller.row === null ) {
@@ -151,16 +141,19 @@
             }
 
             tempDateValue = inputElement.val().toString() ?? null;
-            const newDate = new Date(tempDateValue);
+            const momentDateValue = moment(tempDateValue);
             const isValidDate = moment(tempDateValue, ['MM/DD/YYYY', 'M/D/YY', 'M/DD/YYYY'], true).format();
-            if (isValidDate === 'Invalid date') {
+
+            if (isValidDate === 'Invalid date' && !momentDateValue.isValid()) {
                 return;
             }
-            // end cell edit event must be raised first before update the cell's value
+
+            const newDate = momentDateValue.toDate();
+            //const newDate = new Date(tempDateValue);
+            // end cell edit event must be raised first before updating the cell's value
             $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
 
             if (newDate.valueOf() !== (controller.row.entity[fieldName] as Date).valueOf()) {
-                $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
                 controller.row.entity[fieldName] = newDate;
             }
 
