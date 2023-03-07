@@ -5,7 +5,8 @@
                 restrict: "E",
                 scope: {
                     selectedRows: "=",
-                    onAddSelected: "&"
+                    onAddSelected: "&",
+                    excludedIds: "=?",
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.securityIssueList.html",
                 controller: [
@@ -13,8 +14,7 @@
                     "$localStorage",
                     "$q",
                     "admin.documentManagement.selectorDirectives.directiveService",
-                    ($scope, $localStorage, $q, directiveService) =>
-                        new SecurityIssueSelectorListDirective($scope, $localStorage, $q, directiveService)],
+                    SecurityIssueSelectorListDirective],
                 controllerAs: 'ctrl',
             };
         }]);
@@ -23,6 +23,7 @@
         interface ISecurityIssueSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
             selectedRows: admin.Transactions.ISecurityIssue[],
+            excludedIds: Array<number>,
         }
 
         class SecurityIssueSelectorListDirective implements ng.IController {
@@ -105,11 +106,14 @@
 
             private dataTransformer(origData) {
                 var newData = [];
-                origData.forEach(function (row) {
+                origData.forEach(row => {
                     if (row.issueType === "Purchase") {
                         row.certificateNumber = "Treasury";
                     } else if (row.security.certificatePrefix) {
                         row.certificateNumber = row.security.certificatePrefix + (angular.isDefined(row.certificateNumber) ? row.certificateNumber : "");
+                    }
+                    if (this.$scope.excludedIds?.indexOf(row.id) >= 0) {
+                        row.isCheckboxRemoved = true;
                     }
                     newData.push(row);
                 });

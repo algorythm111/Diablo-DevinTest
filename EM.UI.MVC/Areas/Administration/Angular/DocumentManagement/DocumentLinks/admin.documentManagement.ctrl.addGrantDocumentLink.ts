@@ -1,26 +1,27 @@
 ﻿namespace admin.documentManagement {
     class DocumentManagementAddGrantLinkController implements ng.IController {
         public selectedRows: admin.grants.IGrant[] = [];
+        public excludedIds: Array<number>;
 
         static readonly $inject = [
             "$uibModalInstance",
-            "uiAlertsService",
-            "maxCount"
+            "maxCount",
+            "packageLinks"
         ];
 
         constructor(
-            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private uiAlertsService: uic.UiAlertsService,
-            public maxCount: number
-        ) { }
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            public readonly maxCount: number,
+            private readonly packageLinks: Array<any>,
+        ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
+        }
 
         public closeModal() {
-            this.uiAlertsService.clearAlerts();
             this.$uibModalInstance.close();
         }
 
         public addGrants() {
-            this.uiAlertsService.clearAlerts();
             this.$uibModalInstance.close(this.selectedRows);
         }
     }

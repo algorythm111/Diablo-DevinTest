@@ -930,9 +930,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageType: () => {
-                            return packageType;
-                        }
+                        packageType: () => packageType,
                     }
                 });
 
@@ -1136,7 +1134,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: maxCount
+                        maxCount: maxCount,
+                        packageLinks: () => this.vm.participantListGridOptions.data,
                     }
                 });
                 modalInstance.result.then((result) => {
@@ -1184,7 +1183,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: maxCount
+                        maxCount: maxCount,
+                        packageLinks: () => this.vm.grantListGridOptions.data,
                     }
                 });
 
@@ -1363,9 +1363,8 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageType: () => this.vm.package.packageType,
+                        packageLinks: () => this.vm.securityIssueListGridOptions.data,
                     }
                 });
 
@@ -1415,7 +1414,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null
+                        maxCount: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null,
+                        packageLinks: () => this.vm.transactionsListGridOptions.data,
                     }
                 });
 

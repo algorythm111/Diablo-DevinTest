@@ -6,7 +6,8 @@
                 scope: {
                     selectedRows: "=",
                     onAddSelected: "&",
-                    rowselectionlimit: "=?"
+                    rowselectionlimit: "=?",
+                    excludedIds: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.grantList.html",
                 controller: [
@@ -16,8 +17,7 @@
                     "$sessionStorage",
                     "$localStorage",
                     "admin.documentManagement.selectorDirectives.directiveService",
-                    ($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService) =>
-                        new GrantSelectorListDirective($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService)],
+                    GrantSelectorListDirective],
                 controllerAs: 'ctrl',
             };
         }]);
@@ -25,6 +25,7 @@
         interface IGrantSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
             selectedRows: admin.grants.IGrant[],
+            excludedIds: Array<number>,
         }
 
         class GrantSelectorListDirective implements ng.IController {
@@ -240,12 +241,17 @@
 
             private dataTransformer(origData) {
                 var newData = [];
-                origData.forEach(function (item) {
+                origData.forEach(item => {
                     // modify data here
                     if (!item.grantPrice) {
                         item.grantPrice = item.marketPriceAtAward;
                     }
                     item.systemEntryDate = new Date(item.systemEntryDate);
+
+                    if (this.$scope.excludedIds?.indexOf(item.id) >= 0) {
+                        item.isCheckboxRemoved = true;
+                    }
+
                     newData.push(item);
                 });
                 return newData;

@@ -1,5 +1,5 @@
 ﻿<div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.closeModal()">
         <span aria-hidden="true">&times;</span>
     </button>
     <h3 class="modal-title">Link Security Issue</h3>
@@ -11,5 +11,8 @@
             <form-alert class="borderless"></form-alert>
         </div>
     </div>
-    <security-issue-selector-list selected-rows="ctrl.vm.securityIssueSelectedRows" on-add-selected="ctrl.actions.addSelectedSecurityIssues()"></security-issue-selector-list>
+    <security-issue-selector-list selected-rows="ctrl.securityIssueSelectedRows"
+                                  excluded-ids="ctrl.excludedIds"
+                                  on-add-selected="ctrl.addSelectedSecurityIssues()">
+    </security-issue-selector-list>
 </div>
