@@ -2326,6 +2326,7 @@ namespace EM.Tests.EntityTests.Repositories
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
             IGrantDal grantDal = null,
+            IPlanDal planDal = null,
             ITransactionDal transactionDal = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
@@ -2336,6 +2337,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal,
                 equityHolderQueryFactory,
                 grantDal,
+                planDal,
                 logger,
                 oracleFunctions,
                 transactionDal,
@@ -2355,6 +2357,7 @@ namespace EM.Tests.EntityTests.Repositories
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
             IGrantDal grantDal = null,
+            IPlanDal planDal = null,
             ITransactionDal transactionDal = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
@@ -2365,6 +2368,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal,
                 equityHolderQueryFactory,
                 grantDal,
+                planDal,
                 logger,
                 oracleFunctions,
                 transactionDal,

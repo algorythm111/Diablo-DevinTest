@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq.Expressions;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using NewRelic.Api.Agent;
@@ -57,6 +58,17 @@ namespace EM.Entities.Helpers
         }
 
         [Transaction]
+        public Expression<Func<string, IssueStatus>> GetIssueStatusSelector()
+        {
+            return code => code.ToUpper().Trim() == "A" ? IssueStatus.Active
+                         : code.ToUpper().Trim() == "C" ? IssueStatus.Cancelled
+                         : code.ToUpper().Trim() == "R" ? IssueStatus.Repurchased
+                         : code.ToUpper().Trim() == "T" ? IssueStatus.Transferred
+                         : code.ToUpper().Trim() == "S" ? IssueStatus.Split
+                         : default;
+        }
+
+        [Transaction]
         public string TranslateIssueStatus(IssueStatus code)
         {
             if (code == IssueStatus.Active) return "A";
@@ -108,6 +120,24 @@ namespace EM.Entities.Helpers
                 return IssueType.ConversionSecurity;
             }
             throw new ArgumentException($"Cannot translate {code} to a IssueType enum");
+        }
+
+        [Transaction]
+        public Expression<Func<string, IssueType?>> GetIssueTypeSelector()
+        {
+            return code => code.ToUpper().Trim() == "D" ? IssueType.Dividend
+                         : code.ToUpper().Trim() == "E" ? IssueType.OptionExercise
+                         : code.ToUpper().Trim() == "O" ? IssueType.OptionRepurchase
+                         : code.ToUpper().Trim() == "P" ? IssueType.Purchase
+                         : code.ToUpper().Trim() == "R" ? IssueType.RestrictedStock
+                         : code.ToUpper().Trim() == "A" ? IssueType.SARExercise
+                         : code.ToUpper().Trim() == "S" ? IssueType.StockSale
+                         : code.ToUpper().Trim() == "W" ? IssueType.WarrantExercise
+                         : code.ToUpper().Trim() == "N" ? IssueType.TransferredShares
+                         : code.ToUpper().Trim() == "C" ? IssueType.ConvertibleDebtIssuance
+                         : code.ToUpper().Trim() == "F" ? IssueType.SafeIssuance
+                         : code.ToUpper().Trim() == "G" ? IssueType.ConversionSecurity
+                         : (IssueType?)null;
         }
 
         [Transaction]

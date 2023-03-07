@@ -1231,16 +1231,16 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType;
-                        }
+                        packageLinks: () => this.vm.planListGridOptions.data,
+                        packageType: () => this.vm.package.packageType,
+                        packageName: () => this.vm.package.name,
+                        packageId: () => this.vm.package.id,
                     }
                 });
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        angular.forEach(result, (value: settings.plans.IPlan, key) => {
+                        angular.forEach(result, (value, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
                                 let link: recipients.ILink = {
@@ -1251,7 +1251,7 @@
                                         effectiveDate: value.effectiveDate,
                                         id: value.id,
                                         security: {
-                                            securityName: value.security.securityName
+                                            securityName: value.securityName
                                         }
                                     },
                                     grant: null,
@@ -1278,10 +1278,9 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageLinks: () => this.vm.grantPackageCodeGridOptions.data,
+                        packageType: () => this.vm.package.packageType,
+                        packageName: () => this.vm.package.name,
                     }
                 });
 
@@ -1319,10 +1318,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageLinks: () => this.vm.securityListGridOptions.data,
+                        packageName: () => this.vm.package.name,
                     }
                 });
 

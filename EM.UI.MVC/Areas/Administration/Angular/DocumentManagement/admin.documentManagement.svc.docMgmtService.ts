@@ -2,7 +2,20 @@
 
     @Inject("docMgmtGatewaySvc")
     export class DocumentManagementService {
+
         constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
+
+        public getSecurities() {
+            return this.docMgmtGatewaySvc.getSecurities();
+        }
+
+        public getGrantPackageCodes(packageType: documentPackages.PackageType) {
+            return this.docMgmtGatewaySvc.getGrantPackageCodes(packageType);
+        }
+
+        public getPlans() {
+            return this.docMgmtGatewaySvc.getPlans();
+        }
 
         public createPackage(docPackage) {
             return this.docMgmtGatewaySvc.createPackage(docPackage);
@@ -78,21 +91,7 @@
             return promise;
         }
 
-        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedGrantPackageCodes(packageId, packageType, grantCodes);
-            return promise;
-        }
-
-        public validateLinkedPlans(packageId: number, packageType, plans) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedPlans(packageId, packageType, plans);
-            return promise;
-        }
-
-        public validateLinkedSecurities(packageId: number, packageType, securities) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedSecurities(packageId, packageType, securities);
-            return promise;
-        }
-
+        // TODO to be removed
         public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
             var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
             return promise;

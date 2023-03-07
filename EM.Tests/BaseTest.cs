@@ -468,6 +468,7 @@ namespace EM.Tests
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
+            collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
             collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
             {
