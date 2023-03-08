@@ -856,7 +856,7 @@ namespace EM.Entities.Repositories
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
-            var tempfilefullpath = Path.GetTempFileName();
+            var tempfilefullpath = Path.GetRandomFileName();
             try
             {
                 // stage the uploaded file in a temporary spot
