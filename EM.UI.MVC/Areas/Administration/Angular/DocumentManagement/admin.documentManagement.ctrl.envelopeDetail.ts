@@ -390,6 +390,7 @@
                     case recipients.RecipientLinkType.RsEvent:
                         return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
                     case recipients.RecipientLinkType.PIURepurchase:
+                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/PiuRepurchaseEvent`;
                     case recipients.RecipientLinkType.Plan:
                     case recipients.RecipientLinkType.Security:
                     case recipients.RecipientLinkType.SeedCapitalIssue:

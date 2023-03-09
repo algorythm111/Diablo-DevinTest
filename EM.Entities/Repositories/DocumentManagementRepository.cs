@@ -4529,6 +4529,9 @@ namespace EM.Entities.Repositories
                             join te in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals te.RSTAXABLEEVENTID into rseGroup
                             from te in rseGroup.DefaultIfEmpty()
 
+                            join sr in this.context.EMS_STOCK_REPURCHASES on erl.ENTITYLINKID equals sr.ID into srGroup
+                            from sr in srGroup.DefaultIfEmpty()
+
                             where er.RecipientType == RecipientType.Dynamic && erl.RecipientLinkType != RecipientLinkType.Beneficiary
                             select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.EquityHolder ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(eqh.FIRSTNAME, " "), eqh.LASTNAME) :
@@ -4537,7 +4540,8 @@ namespace EM.Entities.Repositories
                              erl.RecipientLinkType == RecipientLinkType.Exercise ? OracleFunctions.F_TO_CHAR((int)ex.TRANSACTIONREFERENCEID, null) :
                              erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? OracleFunctions.F_TO_CHAR((int)si.CERTIFICATENUMBER, null) :
                              erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? sci.DEBTIDNUMBER :
-                             erl.RecipientLinkType == RecipientLinkType.RsEvent || erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.RsEvent ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)sr.ID, null) :
                              null
                             ).FirstOrDefault(),
                     AwardTypeCode = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
