@@ -856,7 +856,7 @@ namespace EM.Entities.Repositories
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
-            // Combines path of the user's temporary folder and the rendom file name to create the full path
+           // Combines path of the user's temporary folder and the rendom file name to create the full path
             var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
