@@ -2047,7 +2047,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         DISTGROUPLOOKUPVALUEID = entity.COMPANY_CONTACT.DistributionGroups.First().DISTGROUPLOOKUPVALUEID,
                         CompanyContact = entity.COMPANY_CONTACT
-                    }})
+                    }}).WithMockData(x => x.BS__LOOKUP_VALUES, new List<BS__LOOKUP_VALUE>())
                     ;
 
                 documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
