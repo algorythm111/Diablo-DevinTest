@@ -592,7 +592,7 @@
 
                 this.vm.linkedPlans.columndefs.forEach(x => {
                     if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)) {
-                        if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                        if (this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
                         }
                         else {
@@ -600,7 +600,7 @@
                         }
                     }
 
-                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                         x.visible = false;
                     }
                 });
@@ -1386,8 +1386,7 @@
 
                 if (rowNum > 1) {
                     this.releaseEnvelopesLater(model);
-                }
-                else {
+                } else {
                     this.releaseEnvelopesNow(model);
                 }
 
