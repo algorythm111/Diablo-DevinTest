@@ -53,14 +53,23 @@
                     vm.loadingFMVatGrant = false;
                 } else {
                     vm.loadingFMVatGrant = true;
-                    var marketPricePromise = vm.offeringPeriodsSvc
-                        .getMarketPriceAsForNonESPP(beginDateField.$viewValue, plan.planId, 'RS', 'BEGINOFPERIODS');
-                    marketPricePromise.then(function (result) {
-                        if (result.value === 0) {
-                            uiAlertsService.addWarning(`The price on '${beginDateField.$viewValue}' is not available. The FMV will be set to $0 until a valid FMV is loaded.`);
-                        }
-                        vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
-                    });
+                    if (userProfile.setFMVWithDBJob) {
+                        var marketPricePromise = vm.offeringPeriodsSvc
+                            .getMarketPriceAsForNonESPP(beginDateField.$viewValue, plan.planId, 'RS', 'BEGINOFPERIODS');
+                        marketPricePromise.then(function (result) {
+                            if (result.value === 0) {
+                                uiAlertsService.addWarning(`The price on '${beginDateField.$viewValue}' is not available. The FMV will be set to $0 until a valid FMV is loaded.`);
+                            }
+                            vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
+                        });
+                    }
+                    else{
+                        var marketPricePromise = vm.offeringPeriodsSvc
+                            .getMarketPrice(beginDateField.$viewValue, plan.planId, 'BEGINOFPERIODS');
+                        marketPricePromise.then(function (result) {
+                            vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
+                        });
+                    }
                     marketPricePromise.finally(function () {
                         vm.loadingFMVatGrant = false;
                     });
