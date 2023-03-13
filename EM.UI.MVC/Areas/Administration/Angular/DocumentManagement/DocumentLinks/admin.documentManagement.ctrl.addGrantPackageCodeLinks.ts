@@ -1,15 +1,5 @@
 ﻿namespace admin.documentManagement {
 
-    @Inject(
-        "$uibModalInstance",
-        "settings.utilities.lookups.services.lookupService",
-        "docMgmtSvc",
-        "uiAlertsService",
-        "validationService",
-        "packageType",
-        "packageLinks",
-        "packageName",
-    )
     class DocumentManagementAddGrantPackageCodeController implements ng.IController {
 
         newCodeActionList: uic.types.ICallbackAction[];
@@ -21,6 +11,17 @@
         lookupDetailForm: ng.IFormController = null;
 
         selectRows: (data: any[]) => void;
+
+        static readonly $inject = [
+            "$uibModalInstance",
+            "settings.utilities.lookups.services.lookupService",
+            "docMgmtSvc",
+            "uiAlertsService",
+            "validationService",
+            "packageType",
+            "packageLinks",
+            "packageName",
+        ];
 
         constructor(
             private readonly $uibModalInstance: any,

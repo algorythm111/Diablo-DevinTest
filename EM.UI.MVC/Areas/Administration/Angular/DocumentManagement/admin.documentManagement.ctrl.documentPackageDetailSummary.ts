@@ -220,27 +220,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedEquityHolder.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedEquityHolder.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
-                                department: undefined,
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                equityHolderStatus: undefined,
-                                experienceGroup: undefined,
-                                hireDate: undefined,
-                                jobTitle: undefined,
-                                relationshipToCompany: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                subsidiary: undefined,
-                                terminationDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedEquityHolder.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedEquityHolder.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -410,26 +397,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedGrants.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedGrants.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId]
-                            }, null), this.vm.linkedGrants.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedGrants.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -605,32 +580,19 @@
                     spinnerstatus: {
                         active: true
                     },
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedPlans.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                sequenceNumber: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedPlans.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedPlans.spinnerstatus);
+                        }
+                    }
                 };
 
                 this.vm.linkedPlans.columndefs.forEach(x => {
                     if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)) {
-                        if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                        if (this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
                         }
                         else {
@@ -638,7 +600,7 @@
                         }
                     }
 
-                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                         x.visible = false;
                     }
                 });
@@ -819,26 +781,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedGrantPackageCodes.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedGrantPackageCodes.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: [e.grantType],
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedGrantPackageCodes.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedGrantPackageCodes.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -956,21 +906,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedDistributionGroups.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedDistributionGroups.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                companyName: undefined,
-                                title: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedDistributionGroups.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedDistributionGroups.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1121,31 +1064,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedTransactions.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum), this.vm.linkedTransactions.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                transactionDate: undefined,
-                                transactionSequenceNumber: undefined,
-                                transactionShares: undefined,
-                                transactionStatus: undefined,
-                                transactionType: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedTransactions.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedTransactions.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1290,26 +1216,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId), this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantPackageCode: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                conversionSecurityName: undefined,
-                                debtIdNumber: undefined,
-                                debtIssued: undefined,
-                                grantActionSetup: undefined,
-                                issueDate: undefined,
-                                securityName: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null), this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus)
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1420,12 +1334,14 @@
                     name: "Signature Documents",
                     callingDataPager: fn => this.vm.linkedNones.callingDataPagerFn = fn,
                     callingDataPagerFn: null,
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id), this.vm.linkedNones.spinnerstatus) :
-                            this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id).then(x => {
-                                this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
-                            })
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id);
+                            this.showEnvelopeValidation(promise, this.vm.linkedNones.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1459,22 +1375,8 @@
                     .finally(() => spinner.active = false);
             }
 
-            private goToEnvelopeDetailPromise(
-                envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>,
-                spinner: { active: boolean; }
-            ) {
-                spinner.active = true;
-                envelopePromise
-                    .then(d => {
-                        this.goToEnvelopeDetail(d.data[0]);
-                    })
-                    .finally(() => spinner.active = false);
-            }
-
-            private goToEnvelopeDetail(envelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
-                if (envelope !== undefined && envelope !== null) {
-                    this.$state.go("EnvelopeDetail", { envelopeId: envelope.envelopeId });
-                }
+            private openEnvelopeDetail(envelopeId: number) {
+                this.$state.go("EnvelopeDetail", { envelopeId: envelopeId });
             }
 
             private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
@@ -1484,8 +1386,7 @@
 
                 if (rowNum > 1) {
                     this.releaseEnvelopesLater(model);
-                }
-                else {
+                } else {
                     this.releaseEnvelopesNow(model);
                 }
 
