@@ -1,8 +1,7 @@
 ﻿module uic {
-    interface DatePickerOptions {
-        showWeeks?: boolean;
-    }
-
+    /**
+     * Defines the shape of the directive's scope.
+     */
     interface IDatePickerInlineEditScope extends ng.IScope {
         dateModel: Date;
         inputId?: string;
@@ -11,11 +10,16 @@
         isReadonly?: boolean;
         isRequired?: boolean;
         restrictYearFormat?: boolean;
+
+        onFocusOut?: ($event: JQueryInputEventObject) => void;
     }
 
+    /**
+     * Defines the shape of the {@link DatePickerInlineEditDirectiveController} class 
+     */
     interface IDatePickerInlineEditController extends IDatePickerInlineEditScope {
         readonly columnDef: UiGridColumnDef | null;
-        readonly dateOptions: DatePickerOptions | null;
+        readonly dateOptions: { showWeeks?: boolean } | null;
         isOpen: boolean;
         onFocusOut: ($event: JQueryInputEventObject) => void;
         readonly row: UiGridRow;
@@ -26,7 +30,7 @@
 
     /**
      * Utility function used to retrieve the column definition for the associated
-     * column of the ui-grid in which the current datePickerInput resides.
+     * column of the ui-grid in which the current datePickerInlineEdit directive resides.
      * @param $scope The date picker directive's scope.
      * @returns { UiGridColumnDef | null } The column's definition object if found;
      * otherwise 'null'.
@@ -37,22 +41,21 @@
     }
 
     /**
-     * Utility function used to determine if the current datePickerInput directive is
-     * being used within a ui-grid cell as an editable field.
-     * @param $scope The date picker directive's scope.
-     * @returns true if the current date picker is being used as an editable cell in
-     * a ui-grid instance; otherwise, false.
+     * Utility function used to retrieve the ui-grid row associated with the current 
+     * datePickerInlineEdit directive resides.
+     * @param $scope The datePickerInlineEdit directive's scope.
+     * @returns { UiGridRow | null } The row instance containing the current 
+     * datePickerInlineEdit directive.
      */
-    function isDatePickerUsedInEditableCell($scope: ng.IScope): boolean {
-        const columnDef = getDatePickerColumnDefinition($scope);
-        return columnDef !== null && angular.isDefined(columnDef.enableCellEdit) && columnDef.enableCellEdit;
+    function getDatePickerRow($scope: ng.IScope): UiGridRow | null {
+        return ($scope.$parent as any)?.row as UiGridRow ?? null;
     }
 
+    /**
+     * Class representing the datePickerInlineEdit directive controller.
+     */
     class DatePickerInlineEditDirectiveController implements ng.IController {
-        private readonly _columnDef: UiGridColumnDef | null;
-        private readonly _row: UiGridRow | null;
-
-        public readonly dateOptions: DatePickerOptions;
+        public readonly dateOptions: { showWeeks?: boolean };
 
         public dateModel: Date | undefined;
         public inputId: string | undefined;
@@ -65,10 +68,14 @@
         public userDateFormat: string;
 
         /**
-         * The functoin that handles the blur event of the wrapped
-         * HTML input element.
+         * Handles the blur event of the wrapped HTML input element.
+         * @param {JQueryInputEventObject} $event the source of the event (unused).
+         * 
+         * Attached to the DatePickerInlineEditDirectiveController instane if cell 
+         * editing is enabled and the directive is being used within a ui-grid
+         * instance to provide inline editing.
          */
-        public onFocusOut:  ($event: JQueryInputEventObject) => void;
+        public onFocusOut: ($event: JQueryInputEventObject) => void;
 
         constructor(private readonly $scope: IDatePickerInlineEditScope,
             private readonly $localStorage: ngStorage.StorageService,
@@ -76,8 +83,6 @@
             this.dateOptions = { showWeeks: false };
             this.isOpen = false;
             this.userDateFormat = "MM/dd/yyyy";
-            this._columnDef = getDatePickerColumnDefinition($scope);
-            this._row = (this.$scope.$parent as any)?.row as UiGridRow;
         }
 
         public $onInit(): void {
@@ -94,14 +99,6 @@
             }
         }
 
-        public get columnDef(): UiGridColumnDef | null {
-            return this._columnDef;
-        }
-
-        public get row(): UiGridRow | null {
-            return this._row;
-        }
-
         public toggleOpen(): void {
             if (this.isDisabled || this.isReadonly) { 
                 return;
@@ -111,54 +108,56 @@
         }
     }
 
-    function controllerFactory($scope: IDatePickerInlineEditScope, $localStorage: ngStorage.StorageService, uiGridEditConstants: UiGridEditConstants): DatePickerInlineEditDirectiveController {
-        return new DatePickerInlineEditDirectiveController($scope, $localStorage, uiGridEditConstants);
-    }
-
+    /**
+     * The directive's link function used to access and modify the DOM.
+     * 
+     * AngularJS 1.5.x to 1.8.3 upgrade workaround
+     * 
+     * If datePickerInlineEdit directive is being used in a ui-grid instance for inline editing, the 
+     * call to the getDatePickerColumnDefinition function will return the column definition of the
+     * ui-grid column associated with the current datePickerInlineEdit directive. In that case, attach a
+     * specific blur event handler so we can work around the fact changes to dateModel in this directive
+     * do not flow upwards to parent scopes/controllers leaving the old value still in place.
+     */
     const directiveLinkFunction = ($scope: IDatePickerInlineEditScope, element: JQLite, _: ng.IAttributes, controller: IDatePickerInlineEditController): void => {
-        //
-        // AngularJS 1.5.x to 1.8.3 upgrade workaround
-        // 
-        // if datePickerInput directive is being used in a ui-grid instance for inline editing, the call to the
-        // isDatePickerUsedInEditableCell function will return 'true'. In that case, attach a specific blur
-        // event handler so we can work around the fact changes to dateModel in this directive do not flow 
-        // upwards to parent scopes/controllers leaving the old value still in place.
-        //
-        
-        if (!isDatePickerUsedInEditableCell($scope)) {
+        const column = getDatePickerColumnDefinition($scope);
+
+        if (column === null || angular.isUndefined(column.enableCellEdit) || !column.enableCellEdit) {
             return;
         }
 
         const inputElement = element.find<HTMLInputElement>("input");
-        const columnDeg = getDatePickerColumnDefinition($scope);
-        const fieldName = controller.columnDef.field;
-        let tempDateValue: string;  // store temporary dates-as-strings received from user's input
+        const row = getDatePickerRow($scope);
 
         controller.onFocusOut = (_: JQueryInputEventObject): void => {
             if (angular.isUndefined(controller.row) || controller.row === null ) {
-                $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
+                setColumnValueAndEmitEvent();
                 return;
             }
 
-            tempDateValue = inputElement.val().toString() ?? null;
-            const momentDateValue = moment(tempDateValue);
-            const isValidDate = moment(tempDateValue, ['MM/DD/YYYY', 'M/D/YY', 'M/DD/YYYY'], true).format();
+            const momentDateValue = moment(inputElement.val().toString() ?? null);
 
-            if (isValidDate === 'Invalid date' && !momentDateValue.isValid()) {
+            if (!momentDateValue.isValid()) {
+                setColumnValueAndEmitEvent("");
                 return;
             }
 
             const newDate = momentDateValue.toDate();
-            //const newDate = new Date(tempDateValue);
-            // end cell edit event must be raised first before updating the cell's value
-            $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
 
-            if (newDate.valueOf() !== (controller.row.entity[fieldName] as Date).valueOf()) {
-                controller.row.entity[fieldName] = newDate;
+            if (newDate.valueOf() !== (row.entity[column.field] as Date).valueOf()) {
+                setColumnValueAndEmitEvent(newDate);
+            }
+        };
+
+        function setColumnValueAndEmitEvent(value?: Date | string | undefined): void {
+            if (angular.isUndefined(row) || row == null) {
+                return; 
             }
 
-            tempDateValue = null;
-        };
+            // end cell edit event must be raised first before updating the cell's value
+            $scope.$emit(controller.uiGridEditConstants.events.END_CELL_EDIT);
+            row.entity[column.field] = value;
+        }
     };
 
     uicModule.directive("datePickerInlineEdit", 
@@ -168,7 +167,8 @@
                     "$scope",
                     "$localStorage",
                     "uiGridEditConstants",
-                    controllerFactory
+                    ($scope: IDatePickerInlineEditScope, $localStorage: ngStorage.StorageService, uiGridEditConstants: UiGridEditConstants) =>
+                        new DatePickerInlineEditDirectiveController($scope, $localStorage, uiGridEditConstants)
                 ],
                 controllerAs: "ctrl",
                 link: directiveLinkFunction,
