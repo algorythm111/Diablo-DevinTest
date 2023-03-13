@@ -1,8 +1,16 @@
 ﻿namespace admin.documentManagement {
 
-    @Inject("gatewaySvc", "$q")
     export class DocumentManagementGateway {
-        constructor(private gatewaySvc: GatewayService, private $q: ng.IQService) { }
+
+        static readonly $inject = [
+            "gatewaySvc",
+            "$q"
+        ];
+
+        constructor(
+            private gatewaySvc: GatewayService,
+            private $q: ng.IQService
+        ) { }
 
         public getSecurities(): ng.IPromise<PaginatedDataResponse<any>> {
             const url = '/em/api/documentmanagement/securities';
