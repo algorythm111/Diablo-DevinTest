@@ -939,8 +939,6 @@
                         if (result.source === recipients.SignerSource.EquityHolder) {
                             const promises = [];
                             angular.forEach(result.participantSigners, (value, key) => {
-                                const signOrder = this.getNextSignOrder();
-                                const recipientIndex = this.getNextRecipientIndex();
                                 const addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 promises.push(addressPromise);
                                 addressPromise.then((addressResult) => {
@@ -948,7 +946,7 @@
                                         firstName: value.firstName,
                                         lastName: value.lastName,
                                         role: recipients.SignerRole.Signer,
-                                        signOrder: signOrder,
+                                        signOrder: this.getNextSignOrder(),
                                         isPlaceHolderSigner: false,
                                         isDistributionGroupSigner: false,
                                         isParticipantContact: false,
@@ -961,7 +959,7 @@
                                         entityId: value.id,
                                         dynamicType: null,
                                         links: null,
-                                        recipientIndex: recipientIndex
+                                        recipientIndex: this.getNextRecipientIndex()
                                     } as recipients.ISigner;
                                     this.vm.package.recipients.push(newSigner);
                                     this.isDirty = true;
@@ -974,13 +972,11 @@
                         }
                         else if (result.source === recipients.SignerSource.CompanyContact) {
                             angular.forEach(result.contactSigners, (value, key) => {
-                                const signOrder = this.getNextSignOrder();
-                                const recipientIndex = this.getNextRecipientIndex();
                                 const newSigner = {
                                     firstName: value.firstName,
                                     lastName: value.lastName,
                                     role: recipients.SignerRole.Signer,
-                                    signOrder: signOrder,
+                                    signOrder: this.getNextSignOrder(),
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
@@ -993,7 +989,7 @@
                                     entityId: value.id,
                                     dynamicType: null,
                                     links: null,
-                                    recipientIndex: recipientIndex
+                                    recipientIndex: this.getNextRecipientIndex()
                                 } as recipients.ISigner;
                                 this.vm.package.recipients.push(newSigner);
                                 this.isDirty = true;
