@@ -303,7 +303,7 @@
                             { field: "security.sequenceNumber", displayName: "ID NUMBER", enableColumnMenu: false, defaultSort: { direction: uiGridConstants.ASC, priority: 0 }, type: "number" },
                             { field: "security.securityName", displayName: "SECURITY NAME", enableColumnMenu: false },
                             { field: "security.tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
-                            { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
+                            { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "companyDate", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
                         ],
                         data: null
                     },
@@ -340,7 +340,7 @@
                             { field: "securityIssue.registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false },
                             { field: "securityIssue.certificateNumber", displayName: "CERTIFICATE NUMBER", enableColumnMenu: false },
                             { field: "securityIssue.issueType", displayName: "ISSUE TYPE", enableColumnMenu: false },
-                            { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
+                            { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
                             { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
                             { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
                             { field: "securityIssue.security.displaySecurityName", displayName: "SECURITY", enableColumnMenu: false },

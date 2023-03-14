@@ -175,7 +175,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>('statusDate'),
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: this.$q.all([
@@ -335,7 +335,7 @@
                         { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("grantNumber"), visible: true },
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
-                        { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("planName"), visible: false },
                         { displayName: 'GRANT PACKAGE CODE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode'), visible: true, filter: { type: 'select' } },
@@ -347,7 +347,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: this.$q.all([gpcPromise])
@@ -533,11 +533,11 @@
                             { displayName: "NAME", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("displayName"), visible: true },
                             { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("equityHolderCode"), visible: true },
                             { displayName: "GRANT NUMBER", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("grantNumber"), visible: true },
-                            { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                             { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
                             { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("transactionType"), visible: true },
-                            { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionStatus'), visible: true },
                             { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionShares'), visible: true },
                             { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionSequenceNumber'), visible: true },
@@ -549,7 +549,7 @@
                             },
                             {
                                 displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
-                                visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                                visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                         ] :
                             [
@@ -559,7 +559,7 @@
                                 { displayName: "NAME", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("displayName"), visible: true },
                                 { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("equityHolderCode"), visible: true },
                                 { displayName: "GRANT NUMBER", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("grantNumber"), visible: true },
-                                { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                                { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                                 { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                                 { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
 
@@ -571,7 +571,7 @@
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('statusDate'),
-                                    visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                                    visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                                 },
                             ],
                     datapager: this.planDatapager.bind(this),
@@ -694,10 +694,10 @@
                         { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("equityHolderCode"), visible: true },
                         { displayName: "GRANT NUMBER", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("grantNumber"), visible: true },
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
-                        { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                         { displayName: "EVENT TYPE", field: nameOfChain<documentEnvelopes.ILinkedTransactionSummaryDto>(null).prop('transactionTypeDetail').chain('description').name, visible: true },
-                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'EVENT STATUS', field: nameOfChain<documentEnvelopes.ILinkedTransactionSummaryDto>(null).prop('transactionStatusDetail').chain('description').name, visible: true },
                         { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionShares'), visible: true },
                         { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionSequenceNumber'), visible: true },
@@ -710,7 +710,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                         ] :
                             [
@@ -720,7 +720,7 @@
                                 { displayName: "PARTICIPANT ID", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("equityHolderCode"), visible: true },
                                 { displayName: "GRANT NUMBER", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("grantNumber"), visible: true },
                                 { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
-                                { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                                { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                                 { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
                                 { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                                 {
@@ -731,7 +731,7 @@
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
-                                    visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                                    visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                                 },
                             ],
                     serverfilterpromise: this.$q.all([gpcPromise])
@@ -885,7 +885,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusDate').name,
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: this.$q.all([this.vm.jobTitles])
@@ -1041,10 +1041,10 @@
                         { displayName: "PARTICIPANT ID", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("equityHolderCode").name, visible: true },
                         { displayName: "GRANT NUMBER", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantNumber").name, visible: true },
                         { displayName: 'GRANT TYPE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantType').name, visible: true, filter: { type: 'select' }, },
-                        { displayName: 'GRANT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantDate').name, visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'GRANT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantDate').name, visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: "EVENT TYPE", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name, visible: true, filter: { type: "select" } },
                         { displayName: 'EVENT STATUS', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionStatusDetail').chain('description').name, visible: true, filter: { type: "select" } },
-                        { displayName: 'EVENT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionDate').name, visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'EVENT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionDate').name, visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'EVENT SHARES', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionShares').name, visible: true, type: "number" },
                         { displayName: "PLAN", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("planName").name, visible: false },
                         { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
@@ -1055,7 +1055,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('statusDate').name,
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: defer.promise,
@@ -1196,7 +1196,7 @@
                         { displayName: "SECURITY NAME", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('securityName').name, visible: true },
                         {
                             displayName: 'ISSUE DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('issueDate').name,
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                         { displayName: 'PRINCIPAL ISSUED', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('debtIssued').name, visible: true, type: "number" },
                         { displayName: "COVNERSION SECURITY", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('conversionSecurityName').name, visible: false },
@@ -1207,7 +1207,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusDate').name,
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: gpcPromise,
@@ -1325,7 +1325,7 @@
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
-                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                            visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                         },
                     ],
                     serverfilterpromise: defer.promise,
