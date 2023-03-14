@@ -14,6 +14,8 @@
             message: string;
             performedBy: string;
             timeStamp: string | Date;
+            notificationQueueId: number;
+            notificationTemplateCode: string;
         }
 
         class EnvelopeDetailController implements ng.IController {
@@ -137,6 +139,8 @@
                                     : d.eventTypeDetail.description,
                                 message: d.message,
                                 performedBy: d.performedBy,
+                                notificationQueueId: d.notificationQueueId,
+                                notificationTemplateCode: d.notificationTemplateCode,
                                 timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
                             } as IEnvelopeDetailEventVM;
                         });
@@ -148,6 +152,7 @@
                                 x => event.eventType === x.eventType
                                     && event.message === x.message
                                     && event.performedBy === x.performedBy
+                                    && event.notificationQueueId === x.notificationQueueId
                                     && angular.isDate(event.timeStamp)
                                     && angular.isDate(x.timeStamp)
                                     && Math.abs(event.timeStamp.getTime() - x.timeStamp.getTime()) < 10 * 60 * 1000
@@ -279,13 +284,15 @@
                                 type: "string",
                                 filter: { type: "select" },
                                 visible: true,
-                                width: 250
+                                width: 250,
+                                cellTooltip: (row, col) => row.entity.notificationTemplateCode,
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
                                 displayName: "DETAILS",
                                 type: "string",
-                                visible: true
+                                visible: true,
+                                cellTooltip: true,
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name,
