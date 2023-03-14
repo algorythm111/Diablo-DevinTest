@@ -2230,6 +2230,8 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
                         e.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
                         EnvelopeMessageType = (EnvelopeMessageType?)m.EnvelopeMessageType,
+                        e.NOTIFICATIONQUEUEID,
+                        e.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
                     })
                 .OrderBy(x => x.TIMESTAMP)
                 .AsExpandable();
@@ -2243,7 +2245,9 @@ namespace EM.Entities.Repositories
                     Message = GetCustomMessage(e.EnvelopeEventType, e.EnvelopeMessageType, e.MESSAGE, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
                     PerformedBy = e.PERFORMEDBY,
                     UserMessage = e.USER_MESSAGE,
-                    EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID
+                    EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID,
+                    NotificationQueueId = e.NOTIFICATIONQUEUEID,
+                    NotificationTemplateCode = e.TEMPLATECODE,
                 };
             });
 
