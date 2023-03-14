@@ -25,6 +25,7 @@ namespace EM.Entities.CompanyContacts
         [StringLength(1)]
         public string ISACTIVE { get; set; }
         public DateTime LASTMODIFIEDDATE { get; set; }
+        public decimal LASTMODIFIEDUSERID { get; set; }
 
         public virtual BS__EMS_COMPANY Company { get; set; }
         public virtual BS__EMS_CONTACT_INFO ContactInfo { get; set; }
@@ -33,5 +34,6 @@ namespace EM.Entities.CompanyContacts
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
         public RecipientAuth RecipientAuthType { get; internal set; }
         public virtual ICollection<DocumentPackageRecipientCompanyContact> DocumentPackageRecipentCompanyContacts { get; set; }
+        public virtual ICollection<EQUITYHOLDER_COMPANY_CONTACT> EQUITYHOLDER_COMPANY_CONTACTS { get; set; }
     }
 }

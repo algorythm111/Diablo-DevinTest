@@ -1,5 +1,7 @@
-﻿.dropdown li > a:hover {
-    background-color: #eeeeee;
+﻿@import "_bootstrapvariables.scss";
+
+.dropdown li > a:hover {
+    background-color: $isw-state-blue-lighter;
 }
 
 .dropdown li {
@@ -21,10 +23,47 @@
 
 button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     top: 35px;
+    margin-top: 12px;
 }
 
 [uib-typeahead-popup].dropdown-menu {
     overflow: scroll;
     max-height: 420px;
     max-width: 420px;
+}
+
+.dropdown-menu > li > a {
+    padding: 6px 60px 6px 20px;
+}
+
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover,
+.dropdown-menu > .active > a:focus,
+.dropdown-menu > li > a:hover, 
+.dropdown-menu > li > a:focus {
+    color: $isw-primary;
+    background-color: $isw-state-blue-lighter;
+}
+
+.dropdown-menu {
+    border-color: $isw-border-gray;
+    border-radius: 5px;
+}
+
+.caret {
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    vertical-align: middle;
+    border-width: 0 !important;
+}
+
+.caret:before {
+    content: "\ea4e";
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 1.4em;
+    font-weight:600;
 }

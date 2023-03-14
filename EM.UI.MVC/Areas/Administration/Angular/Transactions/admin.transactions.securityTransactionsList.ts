@@ -67,7 +67,7 @@
                     '</div></div></div>' +
                     '<div class="modal-footer">' +
                     '<button class="btn btn-primary" type="button" ng-click="ctrl.cancelTransactions()">SAVE</button>' +
-                    '<button class="btn btn-default" type="button" ng-click="ctrl.exit()">CANCEL</button>' +
+                    '<button class="btn btn-secondary" type="button" ng-click="ctrl.exit()">CANCEL</button>' +
                     '</div>',
 
                 controller: ["$uibModalInstance", function ($uibModalInstance) {

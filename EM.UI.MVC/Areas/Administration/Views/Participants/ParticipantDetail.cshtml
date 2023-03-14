@@ -1,4 +1,7 @@
-﻿@{
+﻿@section AddHeadScripts {
+    @Scripts.Render("~/bundles/phone")
+}
+@{
     ViewBag.Title = "Participants";
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
@@ -46,6 +49,10 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.CONTACT') > -1"
                             ng-class="headerCtrl.participantService.validationContext.contactForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="" role="tab" ui-sref="Contact" ui-sref-active="tab-title-active" data-target="#/Contact">Contact</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1"
+                            ng-class="headerCtrl.participantService.validationContext.beneficiariesForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="" role="tab" ui-sref="Beneficiaries" ui-sref-active="tab-title-active" data-target="#/Beneficiaries">Beneficiaries</a>
                         </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.TAXWITHHOLDING') > -1"
                             ng-class="headerCtrl.participantService.validationContext.taxForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'"

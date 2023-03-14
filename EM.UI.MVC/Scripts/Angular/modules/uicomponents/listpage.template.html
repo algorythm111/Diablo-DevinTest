@@ -21,9 +21,16 @@
                     <div class="col-sm-2 ui-grid-data-controls pull-left">
                         <div class="row">
                             <div class="col-sm-5 icon-custom-cols-background" ng-if="!vm.disableColumnChooser">
-                                <span class="pull-left icon icon-sm icon-custom-cols" ng-click="vm.showCustomColumns()"></span>
+                                <button class="btn btn-secondary" ng-click="vm.showCustomColumns()" title="Customize Columns" alt="Customize Columns"><i class="ri-layout-column-line"></i></button>
                             </div>
                             <div class="col-sm-2" ng-if="!vm.disableColumnChooser">&nbsp;</div>
+                            <button class="btn btn-ghost icon-custom-cols-background"
+                                    ng-if="vm.enableReloadButton && !vm.staticData"
+                                    ng-click="!vm.gridSpinner.active && vm.callingDataPagerToFresh()"
+                                    title="Reload"
+                                    alt="Reload">
+                                <i class="ri-refresh-line"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -33,7 +40,7 @@
                             <div class="col-sm-8">
                                 <date-picker-input date-model="vm.currentSelectedDate" focus-out="vm.searchPreviousDate(vm.currentSelectedDate)" is-disabled="vm.gridSpinner.active"></date-picker-input>
                             </div>
-                        </div>                        
+                        </div>
                     </div>
                 </div>
 
@@ -76,7 +83,7 @@
                  title="TOOLTIP">
                 <span class="ui-grid-header-cell-label"
                       ui-grid-one-bind-id-grid="col.uid + '-header-text'">
-                    {{ col.displayName CUSTOM_FILTERS }}
+                    {{ col.displayName.toLowerCase() CUSTOM_FILTERS }}
                 </span>
 
                 <span ui-grid-one-bind-id-grid="col.uid + '-sortdir-text'"

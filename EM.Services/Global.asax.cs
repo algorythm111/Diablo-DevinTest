@@ -77,7 +77,7 @@ namespace EM.Services
             var lastException = Server.GetLastError().GetBaseException();
             if (lastException.Message != "The operation was canceled.")
             {
-                _logger.Error(lastException, "Unhandled exception caught by global.asax handler.");
+                _logger?.Error(lastException, "Unhandled exception caught by global.asax handler.");
             }
         }
 
@@ -98,7 +98,7 @@ namespace EM.Services
         /// <param name="e"></param>
         protected void Application_End(object sender, EventArgs e)
         {
-            _logger.Information("EM.Services is stopping.");
+            _logger?.Information("EM.Services is stopping.");
         }
     }
 }

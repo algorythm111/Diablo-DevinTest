@@ -380,6 +380,7 @@ namespace EM.BusinessLogic.Merge
                 new VestingStartDateTag(context),
                 new VestingTemplateDescTag(context),
                 new VestingTemplateNameTag(context),
+                new ViewEnvelopeLinkTag(context),
                 new WorkAddressLineTag(context),
                 new WorkCityTag(context),
                 new WorkCountryCodeTag(context),

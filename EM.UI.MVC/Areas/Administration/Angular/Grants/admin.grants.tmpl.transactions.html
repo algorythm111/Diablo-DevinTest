@@ -1,7 +1,7 @@
 ﻿<div ng-form="detailForm.transactionsForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>
     </div>
     <div class="row">
@@ -23,7 +23,7 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteExercise()" ng-disabled="ctrl.selectedExercises.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteExercise()" ng-disabled="ctrl.selectedExercises.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                     </div>
                                 </div>
                             </div>
@@ -137,7 +137,7 @@
                                     <div class="col-sm-2 col-sm-offset-5">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteISODDs()" ng-disabled="ctrl.selectedISODDs.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteISODDs()" ng-disabled="ctrl.selectedISODDs.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                         </div>
                                     </div>
 
@@ -168,7 +168,7 @@
                                     <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteTaxableEvents()" ng-disabled="ctrl.selectedTaxableEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteTaxableEvents()" ng-disabled="ctrl.selectedTaxableEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                         </div>
                                     </div>
                                 </div>
@@ -219,7 +219,7 @@
                                     <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteRepurchaseEvents()" ng-disabled="ctrl.selectedRepurchaseEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRepurchaseEvents()" ng-disabled="ctrl.selectedRepurchaseEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                         </div>
                                     </div>
                                 </div>

@@ -30,7 +30,7 @@
         ];
 
         constructor(
-            private documentPackageService: documentPackages.IDocumentPackageService,
+            private documentPackageService: documentPackages.DocumentPackageService,
             private enumDetailLookup: documentPackages.IEnumDetailsProvider,
             private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
             private $q: ng.IQService,
@@ -54,18 +54,21 @@
                         displayName: "PACKAGE TYPE",
                         field: "packageTypeDetails.description",
                         visible: true,
+                        width: 255,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     },
-                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
-                    { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
-                    { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
-                    { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
-                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: "DOCUMENTS", field: "documentCount", visible: true, width: 116, filter: { type: "number" } },
+                    { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, width: 155, filter: { type: "select" } },
+                    { displayName: "RELEASED", field: "totalReleased", visible: true, width: 110, type: "number" },
+                    { displayName: "COMPLETED", field: "totalCompleted", visible: true, width: 115, type: "number" },
+                    { displayName: "ERRORS", field: "totalErrors", visible: true, width: 100, type: "number" },
+                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", visible: false, width: 155, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     {
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
                         visible: true,
+                        width: 180,
                         filter: { type: "select" },
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                     }
@@ -133,14 +136,7 @@
             this.vm.spinnerStatus.active = true;
             this.uiAlertsService.clearAlerts();
             var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
-            get.catch(() => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "danger",
-                    message: "Unable to retrieve document packages."
-                });
-            });
-
+            get.catch(() => this.uiAlertsService.danger("Unable to retrieve document packages."));
             get.finally(() => this.vm.spinnerStatus.active = false);
             return get;
         }
@@ -191,13 +187,9 @@
         public cloneSelected(): void {
             if (this.vm.selectedPackages.length > 0) {
                 let successCount = 0;
-                let errorList = [];
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Cloning " + this.vm.selectedPackages.length + " packages."
-                });
-                let packageCount = this.vm.selectedPackages.length;
+                const errorList = [];
+                this.uiAlertsService.info("Cloning " + this.vm.selectedPackages.length + " package(s)...");
+                const packageCount = this.vm.selectedPackages.length;
                 let promise: IPromise<util.interfaces.ISaveResult> = null;
 
                 this.vm.selectedPackages.forEach(x => {
@@ -230,12 +222,8 @@
                 });
 
                 promise.finally(() => {
-                    this.uiAlertsService.clearAlerts();
                     if (successCount === packageCount) {
-                        this.uiAlertsService.addNewAlert({
-                            type: "success",
-                            message: "Successfully cloned package(s)."
-                        });
+                        this.uiAlertsService.success("Successfully cloned package(s).");
                         this.$state.reload();
                     }
                     else {
@@ -243,10 +231,7 @@
                         errorList.forEach(name => {
                             failString = failString + "'" + name + "', ";
                         });
-                        this.uiAlertsService.addNewAlert({
-                            type: "warning",
-                            message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
-                        });
+                        this.uiAlertsService.warning("Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + ".");
                     }
                 });
 
@@ -256,10 +241,10 @@
         private deleteSelected(): void {
             this.vm.saveResults = [];
             this.vm.dontDeleteIds = [];
-            this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
+            this.deleteService.confirmAndDelete("Deleting these packages cannot be undone. Continue?",
                 "sm",
                 this.vm.selectedPackages,
-                "packages",
+                "package(s)..",
                 { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
                 true,
                 this.uiAlertsService,

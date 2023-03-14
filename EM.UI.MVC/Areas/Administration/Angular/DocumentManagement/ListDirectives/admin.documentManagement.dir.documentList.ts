@@ -25,6 +25,7 @@
             private entityLinkId: number;
             private isViewing: boolean;
             private recipientLinkType: documentManagement.recipients.RecipientLinkType;
+            private datetimeFormat: string;
 
             /** Injection notation needed for proper minification */
             public static readonly $inject = [
@@ -39,6 +40,7 @@
                 "downloadFileSvc",
                 "quickViewFileSvc",
                 "uiAlertsService",
+                "$localStorage",
             ];
 
             constructor(
@@ -46,13 +48,14 @@
                 private $scope: any,
                 private $window: ng.IWindowService,
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 private envelopeEnumDetailLookup: documentEnvelopes.IEnumProvider,
                 private packageEnumDetailLookup: documentPackages.IEnumDetailsProvider,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private uiAlertsService: uic.UiAlertsService,
+                private $localStorage: any,
             ) {
                 this.entityLinkId = Number(this.$scope.entityLinkId);
                 this.recipientLinkType = this.$scope.recipientLinkType;
@@ -64,6 +67,7 @@
                 $scope.dataTransformer = this.dataTransformer.bind(this);
                 $scope.onClickColFunc = this.onClickColFunc.bind(this);
                 $scope.serverfilterpromise = this.getServerFilterPromise();
+                this.datetimeFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
             }
 
             private get actionList(): uic.types.ICallbackAction[] {
@@ -137,6 +141,7 @@
                         type: "string",
                         onClick: true,
                         visible: true,
+                        width: 138,
                     },
                     {
                         displayName: "ENVELOPE STATUS",
@@ -150,7 +155,7 @@
                         displayName: "STATUS DATE",
                         field: nameof<IEnvelopeDocumentLibraryDtoVm>("envelopeStatusDate"),
                         type: "date",
-                        cellFilter: "date: 'MM/dd/yyyy'",
+                        cellFilter: 'datetimeformat',
                         cellClass: 'grid-align-center',
                         headerCellClass: 'grid-align-center',
                         onClick: true,
@@ -159,26 +164,28 @@
                     {
                         displayName: "DOWNLOAD",
                         field: DocumentListDirectiveController.downloadField,
-                        width: 120,
+                        width: 94,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
+                            <i class='icon-btn ri-lg' ng-disabled='row.entity.isDownloading' ng-class='{ "ri-loader-4-line ri-spin": row.entity.isDownloading, "ri-file-download-line": !row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
                             </div>
                         `,
                         filteringDisabled: true,
                         visible: true,
+                        enableSorting: false,
                     },
                     {
                         displayName: "VIEW",
                         field: DocumentListDirectiveController.viewField,
-                        width: 110,
+                        width: 64,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-circle-o-notch fa-spin":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
+                            <i class='icon-btn ri-lg' ng-disabled='row.entity.isViewing' ng-class='{"ri-loader-4-line ri-spin":row.entity.isViewing, "ri-search-eye-line": !row.entity.isViewing}' aria-hidden='true' title='Open document'/>
                             </div>
                         `,
                         filteringDisabled: true,
                         visible: true,
+                        enableSorting: false,
                     }
                 ];
             }
@@ -274,7 +281,7 @@
                         envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
                         envelopeId: d.envelopeId,
                         envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
-                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format('MM/DD/YYYY') : null,
+                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format(this.datetimeFormat) : null,
                         id: d.id,
                         packageId: d.packageId,
                         packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,

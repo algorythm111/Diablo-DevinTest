@@ -215,6 +215,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 
 # Communication files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
@@ -311,6 +314,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.useraccounts.main.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.types.js
+/EM.UI.MVC/**/settings.util.importertemplates.ctrl.list.js
 
 # Settings - Utilities - User Groups
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
@@ -322,6 +326,9 @@ EM.Services/EM.Services.XML
 
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
 
 
 # Multiselect area
@@ -363,7 +370,6 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
 # Login - Account Settings
@@ -396,3 +402,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
+
+**/uicomponents/validation.js

@@ -3,7 +3,9 @@ using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
+using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -12,16 +14,15 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
 using EM.DTO.Documents.Enums;
 using EM.Tests.BusinessLogicTests.Documents;
+using EM.Tests.DataGeneration;
 using EM.Utilities.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
-using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Documents.Recipients;
-using EM.Tests.DataGeneration;
 using Xunit;
+using Document = EM.BusinessLogic.Documents.Document;
 using IRecipient = EM.BusinessLogic.Documents.Recipients.IRecipient;
 
 namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
@@ -295,7 +296,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             // Arrange 
             int companyId = 3;
             int packageId = 0;
-            
+
             IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
             documentManagementRepository.GetOtherPackageNames(companyId, packageId).Returns(new List<string>());
             documentManagementRepository.EquityholderLinkExists(companyId, packageId).Returns(true);
@@ -319,6 +320,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                     new EquityHolderRecipient { EquityHolderId = -1 },
                     new DynamicRecipient
                     {
+                        Authentication = RecipientAuth.Portal,
                         Links = new List<ILink>
                         {
                             new CompanyContactLink { CompanyContactId = -1 },
@@ -339,6 +341,72 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             errors.Should().Contain(("Recipients[1].EquityHolderId", "'Equity Holder Id' must be greater than '0'."));
             errors.Should().Contain(("Recipients[2].Links[1].EquityHolderId", "'Equity Holder Id' must be greater than '0'."));
             errors.Should().Contain(("Recipients[2].Links[2].StockOptionPlanId", "'Stock Option Plan Id' must be greater than '0'."));
+        }
+
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        internal void Should_ValidateDocumentIndex()
+        {
+            // Arrange 
+            int companyId = 1;
+            int userId = 2;
+            int packageId = 3;
+
+            var documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
+            documentManagementRepository
+                .GetPackage(companyId, packageId, Arg.Any<IDocumentPackageQueryContainer<PackageDtoQuery>>())
+                .Returns(new PackageDtoQuery()
+                {
+                    CompanyId = companyId,
+                    Id = packageId,
+                    Status = PackageStatus.PendingRelease,
+                    LinkType = RecipientDynamicType.LinkedEquityHolders,
+                    PackageType = PackageType.Distribution
+                });
+
+            var package = new DistributionPackage()
+            {
+                Name = "Package with duplicate DocumentIndex",
+                Documents = new List<Document>()
+                {
+                    new Document()
+                    {
+                        Name = "file1",
+                        FileName = "file2",
+                        DocumentIndex = 1
+                    },
+                    new Document()
+                    {
+                        Name = "file2",
+                        FileName = "file2",
+                        DocumentIndex = 1
+                    },
+                },
+                Recipients = new List<IRecipient>
+                {
+                    new EquityHolderRecipient
+                    {
+                        Authentication = RecipientAuth.Portal,
+                        SignOrder = 1,
+                        EquityHolderId = 1,
+                    }
+                }
+            };
+
+            DocumentManagementService uut = CreateUUT(
+                documentManagementRepository: documentManagementRepository,
+                distributionCreateValidator: new DistributionPackageCreateValidator(documentManagementRepository),
+                distributionUpdateValidator: new DistributionPackageUpdateValidator(documentManagementRepository));
+
+            // Act
+            var resultsCreate = uut.CreatePackage(package, userId, companyId);
+            package.Id = packageId;
+            var resultsUpdate = uut.UpdatePackage(package, userId, companyId);
+
+            // Assert
+            resultsCreate.Errors.Should().BeEquivalentTo(new[] { "DocumentIndex must be unique." });
+            resultsUpdate.Errors.Should().BeEquivalentTo(new[] { "DocumentIndex must be unique." });
         }
 
         private static DocumentManagementService CreateUUT(

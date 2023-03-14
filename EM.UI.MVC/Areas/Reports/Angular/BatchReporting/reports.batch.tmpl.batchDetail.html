@@ -6,8 +6,8 @@
                     <h4 class="panel-title">
                         <span class="card-heading no-border">Batch Details</span>
                         <div class="pull-right" >
-                            <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
-                            <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
+                            <button class="btn btn-secondary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
+                            <button class="btn btn-primary-inverse" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
                             <button class="btn btn-primary" ng-click="ctrl.saveBatchReport()">SAVE</button>
                         </div>
                     </h4>

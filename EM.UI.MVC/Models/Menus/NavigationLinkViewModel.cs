@@ -2,7 +2,7 @@
 
 namespace EM.UI.MVC.Models.Menus
 {
-    public class NavigationLinkViewModel
+    public class NavigationLinkViewModel : NavigationViewModelBase
     {
         public string Caption { get; set; }
         public int SortOrder { get; set; }

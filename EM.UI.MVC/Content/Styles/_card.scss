@@ -1,21 +1,21 @@
 @import '_type.scss';
 @import '_bootstrapvariables.scss';
 
-$certent-card:      #E4E4E4 !default;
-
-.card{
-  background-color:white;
-  border-style: solid;
-  border-color: $certent-card;
-  border-width:1px;
-  border-radius:5px;
-  margin-bottom:1rem;
+.card {
+    background-color: white;
+    border-style: solid;
+    border-color: $isw-line-gray;
+    border-width: 1px;
+    border-radius: 5px;
+    margin-bottom: 3rem;
+    -webkit-box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+    box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
 }
 $card-padding: 1rem;
 .card-header, .card-heading{
   @include txt-section-title;
   border-bottom-width:1px;
-  border-bottom-color:$certent-card;
+  border-bottom-color:$isw-line-gray;
   border-bottom-style:solid;
   padding:$card-padding;
   padding-top: 2rem;

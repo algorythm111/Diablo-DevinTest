@@ -31,21 +31,25 @@ $card-padding: 1rem;
             background: $panel-bg;
             border-bottom: 2px solid $panel-bg;
             transition: 0.2s ease;
-            color: $certent-text-light;
+            color: #001737;
 
             &.disabled {
-                background: $input-bg-disabled;
+                background: #f4f6f8;
                 border-color: $input-bg-disabled;
+                color: #8392a5;
             }
 
             &:not(.disabled):hover {
-                background-color: $certent-background;
                 border-color: $certent-background;
-                border-bottom-color: $nav-tabs-border-color;
+                color: #007ac9;
             }
 
             &:not(.disabled).active {
-                border-color: $brand-primary;
+                border-color: #001737;
+            }
+
+            &:not(.disabled).active:hover {
+                border-bottom-color: #007ac9;
             }
         }
     }
@@ -59,4 +63,27 @@ $card-padding: 1rem;
         border-top: 1px solid $certent-card;
         padding: 2rem $card-padding;
     }
+    .list-group-item {
+        position: relative;
+        display: block;
+        padding: 10px 15px;
+        margin-bottom: -1px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+    
+        i {
+            position: relative;
+            bottom: 1px;
+            right: 2px;
+            cursor: grab;
+        }
+    }
+    
+    .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+        // z-index: 2;
+        border-color: #007ac9;
+        background-color: #e8f4fc;
+        color: #007ac9;
+    }
 }
+

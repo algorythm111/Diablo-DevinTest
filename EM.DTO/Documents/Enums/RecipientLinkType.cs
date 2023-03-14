@@ -14,6 +14,7 @@
         SeedCapitalIssue,
         StockOption,
         RsEvent,
-        PIURepurchase
+        PIURepurchase,
+        Beneficiary,
     }
 }

@@ -6,7 +6,8 @@
                     restrict: "E",
                     scope: {
                         selectedRows: "=",
-                        onAddSelected: "&"
+                        onAddSelected: "&",
+                        rowselectionlimit: "=?"
                     },
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.transactionList.html",
                     controller: [
@@ -30,9 +31,11 @@
                 listVm: Pick<uic.types.IListPageViewModel<admin.Transactions.ITransactionEvent>, 'actionlist' | 'columndefs' | 'datapager'>
             };
 
-            constructor($scope: TransactionSelectorListDirectiveScope,
+            constructor(
+                $scope: TransactionSelectorListDirectiveScope,
                 $localStorage: LocalStorageService,
-                directiveService: IDirectiveService) {
+                directiveService: DirectiveService
+            ) {
                 let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 this.vm = {
                     listVm: {

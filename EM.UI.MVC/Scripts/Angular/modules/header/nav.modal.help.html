@@ -2,8 +2,7 @@
     <div class="modal-body help-modal">
         <div class="help-modal-body" ng-if="!ctrl.isTdaBrand()">
             <div class="help-header-box">
-                <h1>Certent Support</h1>
-                <h3><span>Experience When You Need It</span></h3>
+                <img class="help-form-logo" src="/EM/content/assets/certent/trans-background.png">
             </div>
 
             <div class="col-md-12">
@@ -12,22 +11,22 @@
 
             <div ng-hide="ctrl.showContactUs" class="help-links">
                 <div class="help-circle-link" ng-click="ctrl.helpAction()">
-                    <img src="/em/Content/assets/certent/help-find-answer.png" />
+                    <i class="help-icons ri-search-eye-line ri-6x"></i>
                     <div class="break"></div>
                     <span>Find an Answer</span>
                 </div>
                 <div class="help-circle-link" ng-click="ctrl.caseAction()">
-                    <img src="/em/Content/assets/certent/help-open-case.png" />
+                    <i class="help-icons ri-book-open-line ri-6x"></i>
                     <div class="break"></div>
                     <span>Open a Case</span>
                 </div>
                 <div class="help-circle-link" ng-click="ctrl.chatAction()" ng-if="ctrl.chatEnabled">
-                    <img src="/em/Content/assets/certent/help-chat.png" />
+                    <i class="help-icons ri-message-2-line ri-6x"></i>
                     <div class="break"></div>
                     <span>Chat With Us</span>
                 </div>
                 <div class="help-circle-link" ng-click="ctrl.contactAction()">
-                    <img src="/em/Content/assets/certent/help-call-us.png" />
+                    <i class="help-icons ri-phone-line ri-6x"></i>
                     <div class="break"></div>
                     <span>Give Us a Call</span>
                 </div>
@@ -64,11 +63,12 @@
         </div>
     </div>
     <div class="modal-footer help-modal">
-        <button class="btn btn-default back-btn" ng-if="!ctrl.isTdaBrand()" type="button" ng-click="ctrl.back()" ng-hide="!ctrl.showContactUs">
+        <button class="btn btn-ghost back-btn" ng-if="!ctrl.isTdaBrand()" type="button" ng-click="ctrl.back()" ng-hide="!ctrl.showContactUs">
             Back
         </button>
-        <button class="btn btn-primary close-btn" type="button" ng-click="ctrl.close()">
+        <button class="btn btn-secondary close-btn" type="button" ng-click="ctrl.close()">
             Close
         </button>
     </div>
 </treasure-overlay-spinner>
+

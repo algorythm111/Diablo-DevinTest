@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Common.Validation;
-using EM.BusinessLogic.Documents.Links;
+﻿using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Documents.Recipients.Validation;
@@ -40,6 +39,52 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
             RuleFor(x => x.Description)
                 .MaximumLength(256);
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Select(d => d.DocumentIndex))
+                .Must(i => !i.GroupBy(x => x).Any(x => x.Count() > 1))
+                .Unless(x => x.Documents == null)
+                .WithMessage("DocumentIndex must be unique.");
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Select(d => d.Name))
+                .Must(n => !n.GroupBy(x => x).Any(g => g.Count() > 1))
+                .Unless(x => x.Documents == null)
+                .WithMessage("Document Name must be unique within a package.");
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Sum(d => d.ContentLength))
+                .LessThanOrEqualTo(20 * 1000 * 1000)
+                .Unless(x => x.Documents == null);
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Count)
+                .LessThanOrEqualTo(10)
+                .Unless(x => x.Documents == null)
+                .WithMessage("Cannot attach more than 10 documents.");
+
+            When(x => x.Type == PackageType.ExerciseAgreement || x.Type == PackageType.StandAlone, () =>
+                RuleFor(x => x.Documents)
+                    .NotEmpty()
+                    .WithMessage("At least one document must be attached.")
+            ).Otherwise(() =>
+                RuleFor(x => x.Documents)
+                    .NotEmpty()
+                    .WithMessage("No document attached.")
+                    .WithSeverity(Severity.Warning)
+            );
+
+            RuleFor(x => x.Recipients)
+                .Transform(x => x.Count(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
+                .LessThanOrEqualTo(10)
+                .Unless(x => x.Recipients == null)
+                .WithMessage("Cannot add more than 10 recipients.");
+
+            RuleFor(x => x.Recipients)
+                .Must(x => x.Any(r => r.Role == RecipientRole.Signer && !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
+                .When(x => x.Recipients.Any(r => r.Authentication != RecipientAuth.Portal))
+                .Unless(x => x.Recipients == null)
+                .WithMessage("There is no recipient with a signing role added to the package. Add a signer or make sure all recipients are Participant Portal users.");
 
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
@@ -92,7 +137,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 _packageDetails = repo.GetPackage(companyId, (decimal)packageId, _packageQuery);
             }
 
-            if(_packageDetails == null)
+            if (_packageDetails == null)
             {
                 return false;
             }

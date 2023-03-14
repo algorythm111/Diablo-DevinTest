@@ -15,9 +15,11 @@ namespace EM.DTO.Documents.Envelopes
         public string LinkType { get; set; }
         public DateTimeOffset? ReleaseDate { get; set; }
         public int PackageId { get; set; }
+        public string PackageName { get; set; }
         public int? EntityId { get; set; }
         public string LinkToCode { get; set; }
         public string AwardType { get; set; }
+        public Uri VendorAccessURL { get; set; }
     }
 
     public class EnvelopeDocumentDTO

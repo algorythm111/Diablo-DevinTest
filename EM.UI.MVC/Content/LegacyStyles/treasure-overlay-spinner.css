@@ -65,14 +65,14 @@
   animation-timing-function: linear;
   height: 30px;
   width: 30px;
-  border: 5px solid rgba(255, 121, 52, 0.7);
+  border: 5px solid #162f4f;
   border-right-color: transparent;
   border-radius: 50%;
   display: inline-block;
-  border-top: 5px solid rgba(255, 121, 52, 0.25);
-  border-right: 5px solid rgba(255, 121, 52, 0.75);
-  border-bottom: 5px solid rgba(255, 121, 52, 0.75);
-  border-left: 5px solid rgba(255, 121, 52, 0.75);
+  border-top: 5px solid #0f2035;
+  border-right: 5px solid #1e3f6a;
+  border-bottom: 5px solid #1e3f6a;
+  border-left: 5px solid #1e3f6a;
 }
 
 .treasure-overlay-spinner-active .treasure-overlay-spinner,

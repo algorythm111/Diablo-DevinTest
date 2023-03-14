@@ -186,10 +186,14 @@
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
+    <Compile Include="Documents\GrantPackageCodeDTO.cs" />
+    <Compile Include="Documents\PlanSliceDTO.cs" />
+    <Compile Include="Documents\SecuritySliceDTO.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />
     <Compile Include="Documents\Enums\EnvelopeMessageType.cs" />
+    <Compile Include="Documents\Enums\QueueStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeStatus.cs" />
     <Compile Include="Documents\Enums\ErrorMessages.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
@@ -210,6 +214,7 @@
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\LinkedBeneficiaryDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedTransactionDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityIssueDetailLinkDTO.cs" />
@@ -224,6 +229,7 @@
     <Compile Include="Documents\Envelopes\LinkedEquityHolderEnvelopeDTO.cs" />
     <Compile Include="Documents\Packages\PackageBaseDTO.cs" />
     <Compile Include="Documents\Packages\PackageDetailDTO.cs" />
+    <Compile Include="Documents\Packages\PackageOptionsDTO.cs" />
     <Compile Include="Documents\Packages\PackageDTO.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeEventDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantPackageCodeLinkDTO.cs" />
@@ -231,6 +237,8 @@
     <Compile Include="Documents\PackageLinkDetail\LinkedGrantDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\PlanDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\RecipientDTO.cs" />
+    <Compile Include="Documents\Packages\ReleaseQueueItemDTO.cs" />
+    <Compile Include="Equityholders\EquityHolderBeneficiaryDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\EquityHolderGroupDTO.cs" />

@@ -30,6 +30,7 @@ namespace EM.UI.MVC
             bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
                 .Include("~/Content/node_modules/angular-resource/angular-resource.js")
                 .Include("~/Content/bower_components/jquery-ui/jquery-ui.js")
+                .Include("~/Content/node_modules/jquery-ui-sortable-animation/jquery.ui.sortable-animation.js")
                 .Include("~/Content/node_modules/moment/moment.js") // Moment.js is a legacy project, now in maintenance mode. In most cases, you should choose a different library.
                 .Include("~/Content/node_modules/angular-cookies/angular-cookies.js")
                 .Include("~/Content/node_modules/angular-aria/angular-aria.js")
@@ -182,7 +183,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
                 .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
-                .Include("~/Content/node_modules/intl-tel-input/build/css/intlTelInput.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

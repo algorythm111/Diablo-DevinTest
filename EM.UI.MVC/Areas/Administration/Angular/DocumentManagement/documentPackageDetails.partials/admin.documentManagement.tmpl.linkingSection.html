@@ -5,77 +5,73 @@
             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.documentLinkingSection.open, 'glyphicon-chevron-right': !ctrl.vm.documentLinkingSection.open}"></i>
         </span>
     </uib-accordion-heading>
-    <div class="card-body">
-        <div>
-            <hr class="documentManagement-divider" />
-            <div class="row">
-                <div class="col-sm-8">
-                    <div class="card-body-element-pad">
-                        <button class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
-                        <div ng-if="ctrl.actions.shouldShowLinkDescription()" class="card-body-element-pad-top-bottom">{{ctrl.linkDescriptionMessage}}</div>
-                    </div>
+    <div class="row">
+        <div class="col-sm-8">
+            <div>
+                <button class="btn btn-destructive btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
+                <div ng-if="ctrl.actions.shouldShowLinkDescription()" class="card-body-element-pad-top-bottom">{{ctrl.linkDescriptionMessage}}</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="pull-right">
+                <span>Link To</span>
+                <div class="form form-group documentManagement-display-inline-block">
+                    <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
+                            ng-model="ctrl.vm.attachmentType"
+                            ng-options="value.enum as value.description for (key, value) in ctrl.vm.packageLinkTypes[ctrl.vm.package.packageType]"
+                            element-modifier="inputValModifier"
+                            ng-disabled="ctrl.actions.linkToDisabled()"
+                            ng-required="ctrl.isLinkTypeRequired"
+                            ng-change="ctrl.actions.changeLinkType(ctrl.vm.attachmentType)"></select>
                 </div>
-                <div class="col-sm-4">
-                    <div class="pull-right">
-                        <span>Link To</span>
-                        <div class="form form-group documentManagement-display-inline-block">
-                            <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
-                                    ng-model="ctrl.vm.attachmentType"
-                                    ng-options="value.enum as value.description for (key, value) in ctrl.vm.packageLinkTypes[ctrl.vm.package.packageType]"
-                                    element-modifier="inputValModifier"
-                                    ng-disabled="ctrl.actions.linkToDisabled()"
-                                    ng-required="ctrl.isLinkTypeRequired"
-                                    ng-change="ctrl.actions.changeLinkType(ctrl.vm.attachmentType)"></select>
-                        </div>
-                        <div class="card-body-element-pad documentManagement-display-inline-block">
-                            <button class="btn btn-primary btn-sm" ng-disabled="ctrl.isAddLinksButtonDisabled" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
-                        </div>
-                    </div>
+                <div class="card-body-element-pad documentManagement-display-inline-block">
+                    <button class="btn btn-primary btn-sm" ng-disabled="ctrl.isAddLinksButtonDisabled" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
                 </div>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'EquityHolder'">
-                <simple-list-page options="ctrl.vm.participantListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'Grants'">
-                <simple-list-page options="ctrl.vm.grantListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'Plans'">
-                <simple-list-page options="ctrl.vm.planListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'GrantAcceptanceCode'">
-                <simple-list-page options="ctrl.vm.grantPackageCodeGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'Securities'">
-                <simple-list-page options="ctrl.vm.securityListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'Transactions'">
-                <simple-list-page options="ctrl.vm.transactionsListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
-            </div>
-            <div ng-if="ctrl.vm.attachmentType === 'SecurityIssues'">
-                <simple-list-page options="ctrl.vm.securityIssueListGridOptions"
-                                  selected="ctrl.vm.selectedRows"
-                                  noRowClick="'true'"
-                                  enablecheckboxremoved="true"></simple-list-page>
             </div>
         </div>
     </div>
+    <div class="row">
+        <div ng-if="ctrl.vm.attachmentType === 'EquityHolder'">
+            <simple-list-page options="ctrl.vm.participantListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'Grants'">
+            <simple-list-page options="ctrl.vm.grantListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'Plans'">
+            <simple-list-page options="ctrl.vm.planListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'GrantAcceptanceCode'">
+            <simple-list-page options="ctrl.vm.grantPackageCodeGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'Securities'">
+            <simple-list-page options="ctrl.vm.securityListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'Transactions'">
+            <simple-list-page options="ctrl.vm.transactionsListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+        <div ng-if="ctrl.vm.attachmentType === 'SecurityIssues'">
+            <simple-list-page options="ctrl.vm.securityIssueListGridOptions"
+                              selected="ctrl.vm.selectedRows"
+                              noRowClick="'true'"
+                              enablecheckboxremoved="true"></simple-list-page>
+        </div>
+    </div>
 </uib-accordion-group>
-<div class="row-bottom-padding"></div>

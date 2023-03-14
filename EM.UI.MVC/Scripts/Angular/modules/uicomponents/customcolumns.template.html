@@ -1,7 +1,7 @@
 ﻿<div class="modal-header">
     <h3 class="modal-title">Customize Columns</h3>
 </div>
-<div class="modal-body" style="height: 80vh; overflow: scroll;">
+<div class="modal-body col-chooser" style="height: 80vh; overflow: scroll;">
     <div class="row">
         <div class="col-sm-5">
             <h4>Available Columns</h4>
@@ -15,31 +15,31 @@
         <div class="col-sm-5">
             <ul class="list-group bounded-height">
                 <li ng-repeat="aCol in ctrl.availableColumns track by $index" class="list-group-item" 
-                   ng-click="ctrl.clickAvailableColumn(aCol, $event)"  ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
+                   ng-click="ctrl.clickAvailableColumn(aCol, $event)"  ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol.toLowerCase()}}</li>
             </ul>
         </div>
         <div class="col-sm-2">
-            <div class="row text-center">
-                <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
-                    <i class="fa fa-arrow-right"></i>
+            <div class="row text-center bottom-buffer">
+                <button class="btn btn-secondary" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
+                    <i class="ri-arrow-right-line ri-2x"></i>
                 </button>
             </div>
             <div class="row text-center">
-                <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
-                    <i class="fa fa-arrow-left"></i>
+                <button class="btn btn-secondary" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
+                    <i class="ri-arrow-left-line ri-2x"></i>
                 </button>
             </div>
         </div>
         <div class="col-sm-5">
             <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.selectedColumns">
-                <li ng-repeat="sCol in ctrl.selectedColumns track by $index" class="list-group-item" 
-                   ng-click="ctrl.clickSelectedColumn(sCol, $event)"  ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
+                <li ng-repeat="sCol in ctrl.selectedColumns track by $index" class="list-group-item"
+                    ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}"><i class="ri-more-2-fill"></i>{{sCol.toLowerCase()}}</li>
             </ul>
         </div>
     </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.reset()">Reset</button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.reset()">Reset</button>
     <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">OK</button>
-    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+    <button class="btn btn-ghost" type="button" ng-click="ctrl.cancel()">Cancel</button>
 </div>

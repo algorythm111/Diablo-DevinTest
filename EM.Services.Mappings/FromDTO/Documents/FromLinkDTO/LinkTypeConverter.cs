@@ -24,6 +24,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
             var linkType = source.Type.EnumParse<RecipientLinkType>();
             switch (linkType)
             {
+                case RecipientLinkType.Beneficiary:
+                    return Mapper.Map<BeneficiaryLink>(source);
                 case RecipientLinkType.CompanyContact:
                     return Mapper.Map<CompanyContactLink>(source);
                 case RecipientLinkType.DistributionGroup:

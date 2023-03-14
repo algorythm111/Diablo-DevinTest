@@ -113,6 +113,7 @@ $tda-navbar-color: $tda-white;
     box-shadow: none !important;
     outline: none !important;
     transition: 0.2s ease;
+    border-radius: 22px;
 
     > * {
         color: map-get($colors, default) !important;
@@ -172,6 +173,7 @@ $tda-navbar-color: $tda-white;
     @include btn-type($colors, $borders, $backgrounds);
 }
 
+
 @mixin input {
     border: 1px solid $tda-gray-100;
     background-color: $tda-gray-97;
@@ -217,9 +219,40 @@ body.tda {
             color: $tda-link-color-hover;
         }
     }
+    // .btn-primary {
+    //     @include btn-primary;
+    // }
 
     .btn-primary {
-        @include btn-primary;
+
+        $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+        $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+        $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    .btn-secondary {
+
+        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+
+        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+
+        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    .btn-ghost {
+        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+
+        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+
+        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
     }
 
     .btn-default {
@@ -227,7 +260,18 @@ body.tda {
     }
 
     i {
-        color: $tda-primary;
+        .fa-check {
+            color: $tda-primary;
+        }
+
+        .fa-exclamation-triangle {
+            color: #c7532f;
+        }
+
+        .fa-spinner {
+            color: #007ac9;
+        }
+        // color: $tda-primary;
     }
 
     .selected-item {
@@ -291,6 +335,7 @@ body.tda {
     .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
         background-color: $tda-primary !important;
         border-color: $tda-primary !important;
+        color: white !important;
     }
 
     .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
@@ -348,6 +393,57 @@ body.tda {
         }
     }
 
+    .navbar-non-prod .nav-env-label, .navbar-non-prod .nav-env-label-sm {
+        float: left;
+        margin-left: 10px;
+        font-weight: normal;
+        font-size: 0.85em;
+        padding: 10px 15px 15px 35px;
+        border-left: 1px solid #087900;
+        margin-top: 10px;
+        color: #087900;
+    }
+
+    .modal-body {
+        &.col-chooser {
+            li {
+                &:active, &:hover, &:focus {
+                    background-color: #fff;
+                    border: 1px solid #ddd;
+                    color: #333;
+                    display: block;
+                    margin-bottom: -1px;
+                    padding: 10px 15px;
+                    position: relative;
+                }
+            }
+        }
+    }
+
+    .modal-header {
+        background-color: #ffffff;
+        color: #333333;
+        border-radius: 3px 3px 0 0;
+        padding: 15px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .modal-footer {
+        background-color: #ffffff;
+        border-radius: 0px 0px 3px 3px;
+    }
+
+    .modal-header::after {
+        width: 0;
+        height: 0;
+        border-left: 35px solid transparent;
+        border-right: 0 solid transparent;
+        border-bottom: none;
+        position: absolute;
+        right: 0px;
+        top: 39px;
+    }
+
     input[type="radio"]:checked + label {
         &::before {
             border-color: $tda-primary;
@@ -358,15 +454,44 @@ body.tda {
         }
     }
 
+    .radio-primary input[type=radio]:hover + label::before {
+        border-color: #666666;
+    }
+
+    .radio-primary input[type=radio] + label::after {
+        background-color: $tda-primary;
+    }
+
     .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
         background-color: $tda-primary;
         border-color: $tda-primary;
+    }
+
+    .checkbox-primary input[type="checkbox"]:checked:hover + label::before, .checkbox-primary input[type="radio"]:checked:hover + label::before {
+        background-color: $tda-primary;
+        border-color: $tda-primary;
+        outline: none;
+    }
+
+    .checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before {
+        border-color: #666666;
+        // background-color: #007ac9;
+        border-radius: 3px;
     }
 
     & .dropdown-menu > .active > a:hover,
     & .dropdown-menu > .active > a:focus,
     & .dropdown-menu > .active > a {
         background-color: $tda-primary !important;
+    }
+
+    .ui-grid-all-selected {
+        color: white;
+        background-color: #007ac9;
+        border-width: 1px;
+        border-color: #888;
+        border-style: solid;
+        border-radius: 3px;
     }
 
 
@@ -394,7 +519,7 @@ body.tda {
         }
 
         .multi-select-popup {
-            background-color: $tda-highlight;
+            background-color: #ECF7EB;
         }
 
         .btn-link {
@@ -429,11 +554,6 @@ body.tda {
                     display: none;
                 }
             }
-        }
-
-        & .nav-env-label {
-            margin-left: -30px;
-            margin-top: 5px;
         }
 
         & .responsive-nav {
@@ -570,6 +690,11 @@ body.tda {
     }
     //endregion
     //region LoginForm
+
+    .login-form {
+        margin-top: 31.5vh;
+    }
+
     .login-btn-link {
         @include link;
     }
@@ -580,13 +705,40 @@ body.tda {
     }
 
     .login-center {
-        border: solid 3px $tda-gray-100 !important;
         border-radius: 3px;
         background-color: white;
+        height: 400px;
+        min-height: 400px;
+        width: 425px;
+
+        .btn-primary {
+            border: 1px solid transparent;
+            font-size: 14px;
+            border-radius: 22px;
+            -webkit-user-select: none;
+            background-color: #0a8f00 !important;
+            border-color: #fff !important;
+            color: #fff !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .login-content-text {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #b6c0c1;
+        }
+
+        input[type=text], input[type=password], select {
+            height: 35px;
+            width: 335px;
+            background-color: #f5f6fa !important;
+        }
     }
 
     .logo-wrapper {
         padding: 25px;
+        margin-left: 0;
 
         .login-form-logo {
             display: block;
@@ -708,7 +860,6 @@ body.tda {
     }
 
     .ui-grid-cell-contents {
-        max-height: 23px;
         overflow: hidden;
     }
 
@@ -719,8 +870,22 @@ body.tda {
         background-color: $tda-highlight;
     }
 
+    .ui-grid-selection-row-header-buttons:hover {
+        border-color: #888;
+    }
+
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
         background-color: $tda-primary;
+        border-color: #888;
+    }
+
+    .ui-grid-all-selected:hover {
+        outline: none;
+        background-color: $tda-primary;
+    }
+
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover {
+        outline: none;
     }
 
     select.ui-grid-filter-select, input[type="text"].ui-grid-filter-input {
@@ -751,7 +916,6 @@ body.tda {
         background-color: $tda-highlight;
         color: $tda-black;
     }
-
     //region Support Modal
 
     .help-modal {
@@ -808,7 +972,15 @@ body.tda {
         display: block !important;
     }
 
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+        background-color: #f5f5f5;
+    }
     //endregion
 }
 
+
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus:last-of-type {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
 

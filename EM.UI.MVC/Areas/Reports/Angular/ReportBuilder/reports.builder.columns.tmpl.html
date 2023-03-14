@@ -12,11 +12,12 @@
                     </div>
                 </div>
                 <div class="report-builder-columns__buttons">
-                    <button class="btn btn-default" ng-disabled="me.currentAvailableColumns.length === 0" ng-click="me.selectAvailableColumn()">
-                        <i class="fa fa-arrow-right"></i>
+                    <button class="btn btn-secondary" ng-disabled="me.currentAvailableColumns.length === 0" ng-click="me.selectAvailableColumn()">
+                        <i class="ri-arrow-right-line ri-2x"></i>
                     </button>
-                    <button class="btn btn-default" ng-disabled="me.currentSelectedColumns.length === 0" ng-click="me.unselectSelectedColumn()">
-                        <i class="fa fa-arrow-left"></i>
+                    <button class="btn btn-secondary" ng-disabled="me.currentSelectedColumns.length === 0" ng-click="me.unselectSelectedColumn()">
+                        <i class="ri-arrow-left-line ri-2x"></i>
+
                     </button>
                 </div>
                 <div class="report-builder-columns__col">
@@ -24,7 +25,7 @@
                     <div class="report-builder-columns__list">
                         <ul class="list-group" ui-sortable="me.sortableOptions" ng-model="me.selectedColumns">
                             <li ng-repeat="sCol in me.selectedColumns track by $index" class="list-group-item"
-                                ng-click="me.clickSelectedColumn(sCol, $event)"  ng-class="{active: me.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
+                                ng-click="me.clickSelectedColumn(sCol, $event)"  ng-class="{active: me.currentSelectedColumns.indexOf(sCol) > -1}"><i class="ri-more-2-fill"></i> {{sCol}}</li>
                         </ul>
                     </div>
                 </div>

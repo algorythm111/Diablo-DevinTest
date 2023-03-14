@@ -1546,7 +1546,7 @@ namespace EM.Services.Controllers
             {
                 var bo = Mapper.Map<ESPPEligibility>(model);
                 bo.CompanyId = SessionVars.CompanyID;
-                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID);
+                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID, SessionVars.UserID);
             }
             catch (Exception ex)
             {
@@ -1574,7 +1574,7 @@ namespace EM.Services.Controllers
             try
             {
                 var bo = Mapper.Map<ESPPEligibility>(model);
-                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID);
+                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID, SessionVars.UserID);
             }
             catch (Exception ex)
             {

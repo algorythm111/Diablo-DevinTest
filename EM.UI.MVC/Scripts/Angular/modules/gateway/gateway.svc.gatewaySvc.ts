@@ -64,7 +64,7 @@ class GatewayService {
     return genericResource;
   }
 
-  createResourceWithParams(endpointUrl: string, params: any, isArray?: boolean, stripTrailingSlash?: boolean, transformResponse?: boolean) {
+  createResourceWithParams(endpointUrl: string, params?: any, isArray?: boolean, stripTrailingSlash?: boolean, transformResponse?: boolean) {
     const actions = this.defaultResourceActions();
 
     if (isArray) {
@@ -151,7 +151,7 @@ class GatewayService {
     return genericResource;
   }
 
-  createPostWithMultipleFiles(endpointUrl: string, params: any, isArray: boolean, stripTrailingSlash: boolean) {
+  createPostWithMultipleFiles(endpointUrl: string, params?: any, isArray?: boolean, stripTrailingSlash?: boolean) {
     const actions = this.defaultResourceActions();
     // no need to include get, puts, delete 
     actions.set = this.defaultAction();
@@ -175,7 +175,7 @@ class GatewayService {
     return genericResource;
   }
 
-  createPutWithMultipleFiles(endpointUrl: string, params: any, isArray: boolean, stripTrailingSlash: boolean) {
+  createPutWithMultipleFiles(endpointUrl: string, params?: any, isArray?: boolean, stripTrailingSlash?: boolean) {
     const actions = this.defaultResourceActions();
     // no need to include get, puts, delete 
     actions.set = this.defaultAction();

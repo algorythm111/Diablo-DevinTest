@@ -1,7 +1,7 @@
 ﻿<div class="row">
     <div class="col-sm-12">
         <div ng-if="ctrl.showWarning">
-            <div uib-alert class="warning"><i class="fa fa-exclamation-triangle"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
+            <div uib-alert class="warning"><i class="ri-error-warning-fill"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
         </div>
     </div>
 </div>
@@ -9,7 +9,7 @@
 <div ng-form="profitInterestForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAllCards()">{{ctrl.getToggleText()}}</button>
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAllCards()">{{ctrl.getToggleText()}}</button>
         </div>
     </div>
 

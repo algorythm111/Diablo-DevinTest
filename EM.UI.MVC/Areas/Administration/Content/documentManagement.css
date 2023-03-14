@@ -1,140 +1,216 @@
-﻿.documentManagement-myHandle {
-    display: inline-block;
-    height: 20px;
-    width: 20px;
-    vertical-align: middle;
-    cursor: move;
-    align-self: center;
-    padding-left: 5px;
-    padding-right: 5px;
-    padding-top: 30px;
+﻿/* isw primary */
+/* isw secondary */
+/* isw neutrals */
+/* isw utility */
+.documentManagement-myHandle {
+  display: inline-block;
+  height: 20px;
+  width: 20px;
+  vertical-align: middle;
+  cursor: grab;
+  align-self: center;
+  padding-left: 5px;
+  padding-right: 5px;
+  padding-top: 30px;
+  font-size: 2rem;
 }
-
-.documentPackageList .treasure-overlay-spinner-container {
-    height: 100%;
-}
-
-#packageCreationId .documentManagement-alert {
-    padding-right: 30px
-}
-
-#packageCreationId .documentManagement-chevron {
-    padding-left: 20px
-}
-
-#packageCreationId .documentManagement-addMessage {
-    padding-top: 20px;
-    padding-bottom: 20px;
-    cursor: pointer;
-}
-
-#packageCreationId .icon-lg {
-    width: 50px;
-    height: 50px;
-}
-
-#packageCreationId .panel-body {
-    padding: 0px;
-}
-
-#packageCreationId .card-body {
-    padding: 0px;
-}
-
-#packageCreationId .card-body-element-pad {
-    padding: 1rem;
-    padding-left: 25px;
-}
-
-#packageCreationId .card-body-element-pad-top-zero {
-    padding-top: 0px;
-}
-
-#packageCreationId .card-body-element-pad-top-bottom {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-}
-
-#packageCreationId .documentManagement-divider {
-    margin-top: 0px;
-    margin-bottom: 0px;
-}
-
-#packageCreationId .card-body .list-group-item {
-    margin-bottom: 0px;
-}
-
-#packageCreationId .place-holder {
-    background-color: #eee;
-    font-weight: bold;
-}
-
-#packageCreationId .list-group {
-    margin-bottom: 0px;
+.documentManagement-myHandle :active {
+  cursor: grabbing;
 }
 
 .documentManagement-left-margin-padding {
-    margin-left: 15px;
+  margin-left: 15px;
 }
 
 .documentManagement-display-inline-block-left-pad {
-    display: inline-block;
-    padding-left: 30px;
+  display: inline-block;
+  padding-left: 30px;
 }
 
 .documentPackageDetail .static-first-row {
-    min-height: 58px;
+  min-height: 58px;
 }
 
 .documentManagement-display-inline-block {
-    display: inline-block;
-}
-
-/*This selector is so that lists appear nicely in accordion groups*/
-.envelopeDetail uib-accordion .panel-body {
-    padding: 0px;
-}
-
-.envelopeDetail list-page .custom-grid {
-    height: calc(50vh - 170px);
-}
-
-.envelopeDetail .actions-column i {
-    margin-right: 2rem;
+  display: inline-block;
 }
 
 .documentmanagement-envelope-voidreason textarea {
-    height: 125px;
-    resize: none;
+  height: 125px;
+  resize: none;
+  line-height: normal;
 }
 
-.collapse-toggle {
-    user-select: none;
+.envelopeDetail actions-dropdown button {
+  line-height: normal;
+}
+.envelopeDetail .ui-grid-container {
+  padding-bottom: 3rem;
+  background-color: white;
+}
+.envelopeDetail .stackedList .title-bar {
+  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0px;
+  border-bottom: none;
+}
+.envelopeDetail .stackedList .ui-grid {
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+  border: none;
+  border-top: 1px solid #dee1ea;
+}
+.envelopeDetail list-page .custom-grid {
+  box-shadow: none;
+  height: calc(50vh - 170px);
+}
+.envelopeDetail list-page > div {
+  background-color: white;
+  border: 1px solid #dee1ea;
+  margin-bottom: 3rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+.envelopeDetail uib-accordion .panel-body { /*This selector is so that lists appear nicely in accordion groups*/
+  padding: 0px;
+}
+.envelopeDetail .actions-column i {
+  margin-right: 2rem;
+}
+.envelopeDetail .input-group-btn a.btn {
+  font-size: 14px;
+  height: 40px;
 }
 
-    .collapse-toggle:hover {
-        cursor: pointer;
-    }
-
-    .collapse-toggle:not(.collapsed) > .glyphicon {
-        transform: rotate(90deg);
-        transition: transform 0.25s ease;
-    }
-
-    .collapse-toggle.collapsed > .glyphicon {
-        transform: rotate(0deg);
-        transition: transform 0.25s ease;
-    }
+#packageCreationId .documentManagement-alert {
+  padding-right: 30px;
+}
+#packageCreationId .documentManagement-chevron {
+  padding-left: 20px;
+}
+#packageCreationId .documentManagement-addMessage {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  cursor: pointer;
+}
+#packageCreationId .icon-lg {
+  width: 50px;
+  height: 50px;
+}
+#packageCreationId .card-body-element-pad {
+  padding: 1rem;
+  padding-left: 25px;
+}
+#packageCreationId .card-body-element-pad-top-zero {
+  padding-top: 0px;
+}
+#packageCreationId .card-body-element-pad-top-bottom {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+#packageCreationId .place-holder {
+  background-color: #f8f9fa;
+}
+#packageCreationId .place-holder .signer-icon {
+  position: relative;
+  top: 2px;
+  padding-right: 2px;
+}
+#packageCreationId .list-group {
+  margin-bottom: 0px;
+}
+#packageCreationId simple-list-page .ui-grid {
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+#packageCreationId address {
+  line-height: 24px;
+}
+#packageCreationId dt, #packageCreationId dd {
+  line-height: normal;
+}
+#packageCreationId .dd-user-select-all dd {
+  user-select: all;
+  cursor: pointer;
+  font-size: 12px;
+  top: 2px;
+  position: relative;
+}
+#packageCreationId .collapse-toggle:hover {
+  cursor: pointer;
+}
+#packageCreationId .collapse-toggle:not(.collapsed) > .glyphicon {
+  transform: rotate(90deg);
+  transition: transform 0.25s ease;
+}
+#packageCreationId .collapse-toggle.collapsed > .glyphicon {
+  transform: rotate(0deg);
+  transition: transform 0.25s ease;
+}
+#packageCreationId .ui-sortable .ui-sortable-helper {
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0);
+}
+#packageCreationId .ui-sortable .list-group-item {
+  transition: box-shadow 0.3s cubic-bezier(0.075, 0.82, 0.165, 1), border-color 0.3s cubic-bezier(0.075, 0.82, 0.165, 1); /* easeOutCirc */
+}
+#packageCreationId multiselect button.dropdown-toggle {
+  cursor: initial !important;
+  transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15s;
+}
+#packageCreationId multiselect button.dropdown-toggle:not(:disabled):hover {
+  background-color: #fff;
+}
+#packageCreationId multiselect button.dropdown-toggle:not(:disabled):hover .multiselect-filter {
+  color: #546176;
+}
+#packageCreationId multiselect button.dropdown-toggle:not(:disabled):active {
+  box-shadow: none;
+}
+#packageCreationId multiselect button.dropdown-toggle:disabled {
+  border-color: #b8c5d5;
+  opacity: initial;
+  cursor: not-allowed !important;
+}
+#packageCreationId multiselect button.dropdown-toggle .caret {
+  right: 1px !important;
+  color: #555555;
+}
+#packageCreationId multiselect button.dropdown-toggle .caret:before {
+  font-weight: normal;
+}
+#packageCreationId multiselect button.dropdown-toggle .multiselect-filter {
+  color: #555555;
+  text-transform: initial;
+}
+#packageCreationId multiselect .btn-group.open .dropdown-toggle {
+  box-shadow: none;
+}
+#packageCreationId multiselect .dropdown-menu {
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+}
+#packageCreationId multiselect .dropdown-menu > li > a {
+  line-height: normal;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+#packageCreationId multiselect .dropdown-menu > li > a:hover {
+  border-radius: 0px;
+}
+#packageCreationId multiselect .dropdown-menu .filter-container {
+  padding-left: 2px;
+}
 
 @media only screen and (max-width: 700px) and (min-width: 500px) {
-    .documentManagement-myHandle {
-        padding-top: 0px;
-        padding-bottom: 40px;
-    }
+  .documentManagement-myHandle {
+    padding-top: 0px;
+    padding-bottom: 40px;
+  }
+}
+@media only screen and (max-width: 800px) {
+  #packageCreationId .documentManagement-chevron {
+    padding-left: 1px;
+  }
 }
 
-@media only screen and (max-width: 800px) {
-    #packageCreationId .documentManagement-chevron {
-        padding-left: 1px;
-    }
-}
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Repos/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Repos/Diablo/EM.UI.MVC/Areas/Administration/Content/documentManagement.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;AAEA;EACI;;;AAIR;EACI;;;AAGJ;EACI;EACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;EACA;EACA;;;AAKI;EACI;;AAIR;EACI;EACA;;AAIA;EACI;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAKJ;EACI;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAMA;EACI;EACA;;;AAMR;EACI;;AAGJ;EACI;;AAGJ;EACI;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI,kBDjHoB;;ACmHpB;EACI;EACA;EACA;;AAIR;EACI;;AAIA;EACI;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAIA;EACI;EACA;EACA;EACA;EACA;;AAKJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAKJ;EACI;EACA;;AAGJ;EACI;;AAKJ;EACI;EAoCA;;AAjCI;EACI,kBDsDa;;ACpDb;EACI,ODjMR;;ACqMA;EACI;;AAIR;EACI,cDnME;ECoMF;EACA;;AAGJ;EACI;EACA,ODlJS;;ACoJT;EACI;;AAIR;EACI,OD1JS;EC2JT;;AAMR;EACI;;AAGJ;EACI;EACA;;AAEA;EACI;EACA;EACA;;AAEA;EACI;;AAIR;EACI;;;AAOhB;EACI;IACI;IACA;;;AAIR;EACI;IACI%22%7D */

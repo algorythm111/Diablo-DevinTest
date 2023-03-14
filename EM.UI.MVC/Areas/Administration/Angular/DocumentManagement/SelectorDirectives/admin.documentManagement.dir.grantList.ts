@@ -5,7 +5,8 @@
                 restrict: "E",
                 scope: {
                     selectedRows: "=",
-                    onAddSelected: "&"
+                    onAddSelected: "&",
+                    rowselectionlimit: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.grantList.html",
                 controller: [
@@ -50,8 +51,8 @@
                 private $q: ng.IQService,
                 private $sessionStorage: any,
                 private $localStorage: any,
-                private directiveService: IDirectiveService) {
-
+                private directiveService: DirectiveService
+            ) {
                 this.actions = {
                     getDataPager: this.getDataPager.bind(this),
                     dataTransformer: this.dataTransformer.bind(this),

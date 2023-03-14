@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Equityholders
         public Dictionary<int, string> Titles { get; set; }
         public Dictionary<int, string> TerminationTypes { get; set; }
         public Dictionary<int, string> Departments { get; set; }
+        public Dictionary<int, string> Beneficiaries { get; set; }
         public Dictionary<int, string> Branches { get; set; }
         public Dictionary<int, string> Sections { get; set; }
         public Dictionary<int, string> Subsidiaries { get; set; }

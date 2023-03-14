@@ -18,7 +18,7 @@ namespace EM.DTO.Companies
         public List<int> DistributionGroupIds { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
-        public bool Active { get; set; }
+        public bool Active { get; set; } // TODO rename to IsActive to match name of CompanyContact.IsActive
         public string CompanyName { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }

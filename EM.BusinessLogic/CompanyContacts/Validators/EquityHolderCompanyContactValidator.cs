@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
 
             RuleFor(x => x)
                 .Must(x => !companyContactRepo.ContactExists(x.CompanyId, x.EquityHolderId))
+                .When(x => x.Id == default)
                 .WithMessage("Participant may not be linked to multiple company contacts.");
         }
     }

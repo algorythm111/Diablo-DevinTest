@@ -21,7 +21,7 @@
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="ctrl.vm.addSignerSource" value="NewContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
-                <label class="control-label" for="newContactSelection">New Contact</label>
+                <label class="control-label" for="newContactSelection">New Company Contact</label>
             </div>
         </div>
         <hr />
@@ -78,7 +78,7 @@
     </div>
     <div ng-show="ctrl.vm.addSignerSource === 'NewContact'">
         <div class="card-heading">
-            Create New Contact
+            Create New Company Contact
             <div class="col-sm-2 pull-right text-right">
                 <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
             </div>

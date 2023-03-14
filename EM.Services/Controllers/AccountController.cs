@@ -38,6 +38,7 @@ using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
 using Certent.EM.Logging;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -991,8 +992,10 @@ namespace EM.Services.Controllers
             dto.CapTableAnalyticsEnabled = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(dto.UserId);
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
-            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(SessionVars.CompanyID);
-            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", SessionVars.CompanyID).Enabled;
+            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
+            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", companyId).Enabled;
+            dto.EnableDocumentManagement = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF").Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
+                                    _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
 
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }

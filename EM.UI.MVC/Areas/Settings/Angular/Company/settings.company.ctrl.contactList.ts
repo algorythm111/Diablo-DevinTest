@@ -20,9 +20,11 @@
             };
             refreshAfterDelCallback: () => void;
 
-            constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
+            constructor(
+                private contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
                 private uiAlertsService: uic.UiAlertsService,
-                $scope: ng.IScope) {
+                $scope: ng.IScope
+            ) {
 
                 this.actions = {
                     createContact: this.createContact.bind(this),

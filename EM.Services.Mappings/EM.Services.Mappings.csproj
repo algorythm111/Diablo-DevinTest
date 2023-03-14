@@ -196,6 +196,7 @@
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\Profile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToCompanyContactLinkProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromLinkDTO\ToBeneficiaryLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToDistributionGroupLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToEquityHolderLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToPiuRepurchaseLinkProfile.cs" />
@@ -223,6 +224,7 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />
+    <Compile Include="FromDTO\Equityholders\FromEquityHolderBeneficiaryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromParticipantAdvisorDTOProfile.cs" />
@@ -283,6 +285,7 @@
     <Compile Include="FromDTO\LongShares\FromRSSalesConfirmationRequestsDTOProfile.cs" />
     <Compile Include="FromDTO\LongShares\FromSharesDepositConfirmedDTOProfile.cs" />
     <Compile Include="FromDTO\LongShares\FromLotDTOProfile.cs" />
+    <Compile Include="FromDTO\Lookup\FromLookupValueDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
@@ -560,6 +563,7 @@
     <Compile Include="ToDTO\Companies\Enums\ToMarketPriceEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCompanyContactDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToBasicCompanyDTOProfile.cs" />
@@ -600,11 +604,16 @@
     <Compile Include="ToDTO\Dividend\ToDividendTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeMessageTypeEnumProfile.cs" />
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeEventTypeEnumProfile.cs" />
+    <Compile Include="ToDTO\Documents\ToGrantPackageCodeDTOProfile.cs" />
+    <Compile Include="ToDTO\Documents\ToPlanSliceDTOProfile.cs" />
+    <Compile Include="ToDTO\Documents\ToSecuritySliceDTOProfile.cs" />
+    <Compile Include="ToDTO\Documents\ToReleaseQueueItemDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToEnvelopeEventDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupMemberDTOProfile.cs" />
+    <Compile Include="ToDTO\Equityholders\ToEquityHolderBeneficiaryDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToParticipantAdvisorDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToCompensationEntryDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderBulkUpdateDTOProfile.cs" />

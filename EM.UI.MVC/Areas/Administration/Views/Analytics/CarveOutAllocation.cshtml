@@ -38,11 +38,11 @@
                     </ul>
                 </div>
                 <div class="col-sm-2 col-sm-offset-2" ng-cloak>
-                    <button type="button" class="btn btn-default" ng-disabled="headerCtrl.currentState.includes('ParticipantSelection')"
+                    <button type="button" class="btn btn-ghost" ng-disabled="headerCtrl.currentState.includes('ParticipantSelection')"
                             ng-click="headerCtrl.previousStep()">
                         BACK
                     </button>
-                    <button type="button" class="btn btn-primary" ng-click="headerCtrl.nextStep()"
+                    <button type="button" class="btn btn-ghost" ng-click="headerCtrl.nextStep()"
                             ng-if="!headerCtrl.currentState.includes('AllocationConfirmation')">
                         NEXT
                     </button>

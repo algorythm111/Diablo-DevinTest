@@ -56,23 +56,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.23.1.5.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.9.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.23.1.5.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.23.1.5.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.9.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.23.1.5.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.9.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.23.1.5.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.21.9.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.23.1.5.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -208,7 +208,7 @@
       <HintPath>..\packages\NewRelic.Agent.Api.8.30.0\lib\net45\NewRelic.Api.Agent.dll</HintPath>
     </Reference>
     <Reference Include="NewRelic.LogEnrichers.Serilog, Version=1.0.0.0, Culture=neutral, PublicKeyToken=0f1b6df23b18ab4f, processorArchitecture=MSIL">
-      <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.0\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
+      <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.1\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -230,13 +230,13 @@
       <HintPath>..\packages\RestSharp.105.2.3\lib\net45\RestSharp.dll</HintPath>
     </Reference>
     <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.2.9.0\lib\net46\Serilog.dll</HintPath>
+      <HintPath>..\packages\Serilog.2.11.0\lib\net46\Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Enrichers.Environment, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Enrichers.Environment.2.1.3\lib\net45\Serilog.Enrichers.Environment.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Extensions.Logging, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Extensions.Logging.3.0.1\lib\netstandard2.0\Serilog.Extensions.Logging.dll</HintPath>
+      <HintPath>..\packages\Serilog.Extensions.Logging.3.1.0\lib\netstandard2.0\Serilog.Extensions.Logging.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Filters.Expressions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Filters.Expressions.2.1.0\lib\net45\Serilog.Filters.Expressions.dll</HintPath>
@@ -247,20 +247,20 @@
     <Reference Include="Serilog.Formatting.Elasticsearch, Version=0.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Formatting.Elasticsearch.8.4.1\lib\net45\Serilog.Formatting.Elasticsearch.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Settings.Configuration, Version=3.1.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Settings.Configuration.3.1.0\lib\net461\Serilog.Settings.Configuration.dll</HintPath>
+    <Reference Include="Serilog.Settings.Configuration, Version=3.3.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Settings.Configuration.3.3.0\lib\net461\Serilog.Settings.Configuration.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Sinks.Async, Version=1.4.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.Async.1.4.0\lib\net461\Serilog.Sinks.Async.dll</HintPath>
+    <Reference Include="Serilog.Sinks.Async, Version=1.5.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Sinks.Async.1.5.0\lib\net461\Serilog.Sinks.Async.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Sinks.Elasticsearch, Version=8.4.1.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Sinks.Elasticsearch.8.4.1\lib\net461\Serilog.Sinks.Elasticsearch.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Sinks.File, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.File.4.1.0\lib\net45\Serilog.Sinks.File.dll</HintPath>
+    <Reference Include="Serilog.Sinks.File, Version=5.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Sinks.File.5.0.0\lib\net45\Serilog.Sinks.File.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Sinks.PeriodicBatching, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.2.2.0\lib\net45\Serilog.Sinks.PeriodicBatching.dll</HintPath>
+      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.2.3.1\lib\net45\Serilog.Sinks.PeriodicBatching.dll</HintPath>
     </Reference>
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
@@ -344,6 +344,11 @@
     <Reference Include="System.Text.Json, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.Json.4.7.2\lib\net461\System.Text.Json.dll</HintPath>
     </Reference>
+    <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
@@ -358,7 +363,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.Helpers.dll</HintPath>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.Http, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -372,23 +377,23 @@
     </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web" />
-    <Reference Include="System.Web.Mvc, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.3\lib\net45\System.Web.Mvc.dll</HintPath>
+    <Reference Include="System.Web.Mvc, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.3\lib\net45\System.Web.Razor.dll</HintPath>
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.dll</HintPath>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
     </Reference>
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
@@ -400,8 +405,122 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\index.d.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
+    <Content Include="Areas\Administration\Content\documentManagement.css">
+      <DependentUpon>documentManagement.scss</DependentUpon>
+    </Content>
+    <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
+    <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
+    <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
+    <Content Include="Content\Styles\intl-tel-input.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
+    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
+      <DependentUpon>sessionProfile.scss</DependentUpon>
+    </Content>
+    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
+      <DependentUpon>sessionProfile.css</DependentUpon>
+    </Content>
+    <Content Include="Areas\Settings\Content\Styles\administration.css">
+      <DependentUpon>administration.scss</DependentUpon>
+    </Content>
+    <Content Include="Areas\Settings\Content\Styles\administration.min.css">
+      <DependentUpon>administration.css</DependentUpon>
+    </Content>
+    <Content Include="Content\bower_components\angular-ui-grid\ui-grid.es5.js">
+      <DependentUpon>ui-grid.js</DependentUpon>
+    </Content>
+    <Content Include="Content\bower_components\angular-ui-grid\ui-grid.es5.min.js">
+      <DependentUpon>ui-grid.es5.js</DependentUpon>
+    </Content>
+    <Content Include="Content\legacy.css">
+      <DependentUpon>legacy.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\legacy.min.css">
+      <DependentUpon>legacy.css</DependentUpon>
+    </Content>
+    <Content Include="Content\newprimary.css">
+      <DependentUpon>newprimary.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\newprimary.min.css">
+      <DependentUpon>newprimary.css</DependentUpon>
+    </Content>
+    <Content Include="Content\primary-mustbeless.css">
+      <DependentUpon>primary-mustbeless.less</DependentUpon>
+    </Content>
+    <Content Include="Content\primary-mustbeless.min.css">
+      <DependentUpon>primary-mustbeless.css</DependentUpon>
+    </Content>
+    <Content Include="Content\primary.css">
+      <DependentUpon>primary.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\primary.min.css">
+      <DependentUpon>primary.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Login\login.css">
+      <DependentUpon>login.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Login\login.min.css">
+      <DependentUpon>login.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\navs.css">
+      <DependentUpon>navs.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\navs.min.css">
+      <DependentUpon>navs.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
+      <DependentUpon>loader_v1.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
+      <DependentUpon>loader_v1.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
+      <DependentUpon>settings.vestingtemplates.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
+      <DependentUpon>settings.vestingtemplates.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ct-ui-grid.css">
+      <DependentUpon>ct-ui-grid.less</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ct-ui-grid.min.css">
+      <DependentUpon>ct-ui-grid.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.css">
+      <DependentUpon>tda.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.min.css">
+      <DependentUpon>tda.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\treasure-overlay-spinner.css">
+      <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\treasure-overlay-spinner.min.css">
+      <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\_buttons.css">
+      <DependentUpon>_buttons.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\_buttons.min.css">
+      <DependentUpon>_buttons.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\_ui-grid-variables.css">
+      <DependentUpon>_ui-grid-variables.less</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\_ui-grid-variables.min.css">
+      <DependentUpon>_ui-grid-variables.css</DependentUpon>
+    </Content>
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
@@ -486,12 +605,6 @@
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Areas\Administration\Angular\Analytics\WaterfallAnalysis\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
-    <Content Include="Content\assets\images\flags%402x.png" />
-    <Content Include="Content\assets\images\flags.png" />
-    <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
-    <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
-    <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
-    <Content Include="Views\DocumentResult\DocumentErrorWithSession.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\ReportGatewayService\admin.analytics.svc.reportGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\ReportService\admin.analytics.svc.reportService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Services\AdminAnalyticsValidationService\admin.analytics.svc.validationService.ts" />
@@ -712,7 +825,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addEquityHolderDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addGrantPackageCodeLinks.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addPlanLinks.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.svc.documentPackageService.ts" />
@@ -721,7 +834,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentPackages\admin.documentManagement.documentPackages.values.enumDetailsLookup.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.selectorDirectives.svc.directiveService.ts" />
@@ -813,7 +925,7 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.closingStatementReportCtrl.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.compensation.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.tax.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.dir.list.js" />
@@ -963,7 +1075,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
-    <Content Include="Areas\Administration\Content\documentManagement.css" />
+    <None Include="Areas\Administration\Content\documentManagement.scss" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditFilters.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditHeader.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecordDetails.js" />
@@ -1415,26 +1527,8 @@
     <Content Include="Content\assets\certent\help-find-answer.png" />
     <Content Include="Content\assets\certent\help-open-case.png" />
     <Content Include="Content\Styles\Areas\Reports\Audit\d3-mitch-tree-theme-default.min.css" />
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
-      <DependentUpon>loader_v1.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
-      <DependentUpon>loader_v1.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\tda.css">
-      <DependentUpon>tda.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\tda.min.css">
-      <DependentUpon>tda.css</DependentUpon>
-    </Content>
     <Content Include="Scripts\Angular\modules\account\account.factory.accountConstants.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
-    <Content Include="Content\primary.css">
-      <DependentUpon>primary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\primary.min.css">
-      <DependentUpon>primary.css</DependentUpon>
-    </Content>
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorGateway.js" />
@@ -1798,6 +1892,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\trustHtmlFilter.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\validation.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.gateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
@@ -1889,12 +1984,6 @@
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.svc.vestingtemplateService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplatedetails.html" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplates.html" />
-    <Content Include="Areas\Settings\Content\Styles\administration.css">
-      <DependentUpon>administration.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\Settings\Content\Styles\administration.min.css">
-      <DependentUpon>administration.css</DependentUpon>
-    </Content>
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.taxentitysetup.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.accountingsetup.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.fiscalperiodsetup.js" />
@@ -1925,12 +2014,6 @@
     <Content Include="Content\bower_components\angular-ui-grid\documentation.txt" />
     <Content Include="Content\Certent\certent-dashboard.png" />
     <Content Include="Content\Certent\vector_409_11_64.png" />
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-      <DependentUpon>settings.vestingtemplates.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-      <DependentUpon>settings.vestingtemplates.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\datepicker.css">
       <DependentUpon>datepicker.scss</DependentUpon>
     </Content>
@@ -2011,12 +2094,6 @@
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.proxyEquityholderSelection.html" />
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.startProfileSetup.html" />
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.roleSelection.html" />
-    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
-      <DependentUpon>sessionProfile.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
-      <DependentUpon>sessionProfile.css</DependentUpon>
-    </Content>
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.ts" />
@@ -2179,12 +2256,6 @@
     <Content Include="Content\bower_components\angular-bootstrap\ui-bootstrap.min.js" />
     <Content Include="Content\bower_components\angular-ui-grid\less\ui-grid.svg" />
     <Content Include="Content\bower_components\angular-ui-grid\ui-grid.css" />
-    <Content Include="Content\bower_components\angular-ui-grid\ui-grid.es5.js">
-      <DependentUpon>ui-grid.js</DependentUpon>
-    </Content>
-    <Content Include="Content\bower_components\angular-ui-grid\ui-grid.es5.min.js">
-      <DependentUpon>ui-grid.es5.js</DependentUpon>
-    </Content>
     <Content Include="Content\bower_components\angular-ui-grid\ui-grid.js" />
     <Content Include="Content\bower_components\angular-ui-grid\ui-grid.min.css" />
     <Content Include="Content\bower_components\angular-ui-grid\ui-grid.min.js" />
@@ -2953,40 +3024,10 @@
     <Content Include="Content\DmStyles\styles\_ct-validation.scss" />
     <Content Include="Areas\StyleGuide\Views\web.config" />
     <Content Include="Areas\StyleGuide\Views\StyleGuide\StyleGuide.cshtml" />
-    <Content Include="Content\newprimary.css">
-      <DependentUpon>newprimary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\newprimary.min.css">
-      <DependentUpon>newprimary.css</DependentUpon>
-    </Content>
     <Content Include="Content\newprimary.scss" />
     <Content Include="Areas\DmTemplates\Views\web.config" />
     <Content Include="Areas\AdminHeader\Views\web.config" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.svc.menuDataSvc.ts" />
-    <Content Include="Content\primary-mustbeless.css">
-      <DependentUpon>primary-mustbeless.less</DependentUpon>
-    </Content>
-    <Content Include="Content\primary-mustbeless.min.css">
-      <DependentUpon>primary-mustbeless.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Login\login.css">
-      <DependentUpon>login.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Login\login.min.css">
-      <DependentUpon>login.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\navs.css">
-      <DependentUpon>navs.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\navs.min.css">
-      <DependentUpon>navs.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ct-ui-grid.css">
-      <DependentUpon>ct-ui-grid.less</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ct-ui-grid.min.css">
-      <DependentUpon>ct-ui-grid.css</DependentUpon>
-    </Content>
     <Content Include="Content\LegacyStyles\treasure-overlay-spinner.css.map">
       <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
@@ -2995,9 +3036,6 @@
     </Content>
     <Content Include="Content\LegacyStyles\treasure-overlay-spinner-legacy.css.map">
       <DependentUpon>treasure-overlay-spinner-legacy.css</DependentUpon>
-    </Content>
-    <Content Include="Content\newprimary.css.map">
-      <DependentUpon>newprimary.css</DependentUpon>
     </Content>
     <Content Include="Content\bower_components\angular-ui-grid\less\animation.less" />
     <Content Include="Content\bower_components\angular-ui-grid\less\body.less" />
@@ -3073,18 +3111,6 @@
     <Content Include="Content\bower_components\angular-auto-validate\src\lang\jcs-auto-validate_tr-TR.json" />
     <Content Include="Content\bower_components\angular-auto-validate\src\lang\jcs-auto-validate_zh-cn.json" />
     <Content Include="Content\bower_components\angular-auto-validate\src\lang\jcs-auto-validate_zh-tw.json" />
-    <Content Include="Content\Styles\_buttons.css">
-      <DependentUpon>_buttons.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.min.css">
-      <DependentUpon>_buttons.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_ui-grid-variables.css">
-      <DependentUpon>_ui-grid-variables.less</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_ui-grid-variables.min.css">
-      <DependentUpon>_ui-grid-variables.css</DependentUpon>
-    </Content>
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
     <Content Include="Scripts\Angular\modules\account\account.svc.profileGateway.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
@@ -3115,7 +3141,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\validation.js" />
     <Content Include="Content\primary-mustbeless.less" />
     <Content Include="Content\bower_components\jquery-ui\.bower.json" />
     <Content Include="Content\bower_components\jquery-ui\bower.json" />
@@ -3136,7 +3161,6 @@
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
     <Content Include="Content\Styles\Areas\navs.scss" />
-    <Content Include="Areas\Reports\Views\Reports\LaunchReportV1.cshtml" />
     <Content Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
@@ -3144,7 +3168,6 @@
     <Content Include="Content\Styles\less_vars.less" />
     <Content Include="Content\Styles\Mixins\_inverse-button.scss" />
     <Content Include="Content\Styles\general.scss" />
-    <Content Include="Content\Styles\sass_vars.scss" />
     <Content Include="Content\Styles\Mixins\_v-align.scss" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css">
@@ -3158,12 +3181,6 @@
     </Content>
     <Content Include="Content\LegacyStyles\Areas\login.min.css">
       <DependentUpon>login.css</DependentUpon>
-    </Content>
-    <Content Include="Content\legacy.css">
-      <DependentUpon>legacy.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\legacy.min.css">
-      <DependentUpon>legacy.css</DependentUpon>
     </Content>
     <Content Include="Content\LegacyStyles\GlobalSCSS\_icons.css">
       <DependentUpon>_icons.scss</DependentUpon>
@@ -3185,12 +3202,6 @@
       <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\stickyfooter.css" />
-    <Content Include="Content\Styles\treasure-overlay-spinner.css">
-      <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.min.css">
-      <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
-    </Content>
     <Content Include="Content\Fonts\fontawesome-webfont.svg" />
     <Content Include="Content\validation.css" />
     <Content Include="Global.asax" />
@@ -3302,9 +3313,6 @@
     <Content Include="Areas\Home\Views\web.config" />
     <Content Include="Views\Header\_CompanyID.cshtml" />
     <Content Include="Views\Header\_CompanyName.cshtml" />
-    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css.map">
-      <DependentUpon>sessionProfile.css</DependentUpon>
-    </Content>
     <Content Include="Areas\Dashboard\Views\web.config" />
     <Content Include="Areas\Dashboard\Views\Shared\_DashboardLayout.cshtml" />
     <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
@@ -3414,9 +3422,6 @@
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
-    <Content Include="Content\legacy.css.map">
-      <DependentUpon>legacy.css</DependentUpon>
-    </Content>
     <Content Include="database.config">
       <SubType>Designer</SubType>
     </Content>
@@ -3434,9 +3439,6 @@
     <Content Include="Content\Styles\_form.scss" />
     <Content Include="Content\Styles\_scrollbar.scss" />
     <Content Include="Content\Styles\_buttons.scss" />
-    <Content Include="Content\Styles\treasure-overlay-spinner.css.map">
-      <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\_ui-grid-variables.less" />
     <Content Include="Content\Styles\_dropdowns.scss" />
     <Content Include="Content\Styles\_ct-multiselect.scss" />
@@ -3586,6 +3588,7 @@
     <Compile Include="Models\Login\ChangePasswordViewModel.cs" />
     <Compile Include="Models\Login\LoginUserViewModel.cs" />
     <Compile Include="Models\Menus\MenuViewModel.cs" />
+    <Compile Include="Models\Menus\NavigationViewModelBase.cs" />
     <Compile Include="Models\Session\SessionTimeoutViewModel.cs" />
     <Compile Include="Models\UnexpectedErrorViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

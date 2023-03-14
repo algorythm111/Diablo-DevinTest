@@ -18,12 +18,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementRepository
     {
+        Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default);
+        Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default);
+        Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default);
+        decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
@@ -35,7 +40,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
-        void DeleteLinks(List<int> ids, bool removeAll, int companyId);
+        ISaveResult DeleteLinks(List<int> ids, int companyId);
         int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
@@ -48,6 +53,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
+        Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries(int companyId, int packageId, CancellationToken cancellationToken);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
@@ -68,8 +74,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
         decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
-        int DeleteRecipient(int documentPackageRecipientId, int companyId);
-        int DeleteAllPackageRecipients(int documentPackageId, int companyId);
+        ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId);
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         ISaveResult DeleteDocument(int id, int companyId);
@@ -81,7 +86,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetPackageNames(decimal companyId);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
-        void DeletePackage(decimal id, decimal companyId);
+        ISaveResult DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         bool EnvelopeExists(decimal id, decimal companyId);
         bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
@@ -92,7 +97,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
         (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId);
-        (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
         Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
@@ -176,7 +180,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     int packageId,
                     int pageSize,
                     int pageNumber,
-                    Expression<Func<DyanamicPackageRecipientQuery, T>> dynSelector,
+                    Expression<Func<DynamicPackageRecipientQuery, T>> dynSelector,
                     Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
                     Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
@@ -187,7 +191,26 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient envelopeRecipient);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
-        Document GetMergedDocument(DocumentFormat returnFormat, Document document, RecipientLinkType entityType, int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags);
+
+        IDictionary<string, string> GetDatabaseMergeTags(
+            int? entityId,
+            RecipientLinkType? recipientLinkType,
+            DocumentFormat returnFormat,
+            int companyId,
+            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
+            IDictionary<string, string> documentMergeFields);
+
+        Document GetMergedDocument(
+            DocumentFormat returnFormat,
+            Document sourceDocument,
+            RecipientLinkType? entityType,
+            int? entityId,
+            int companyId,
+            IDictionary<string, string> signatureReplacementTags,
+            IDictionary<string, string> dbReplacementTags,
+            string BeginMarker,
+            string EndMarker);
+
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);
@@ -213,6 +236,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool SecurityIssueLinksExists(int companyId, int packageId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         PackageDTO GetPackage(int companyId, int packageId);
+        PackageOptions GetPackageOptions(int companyId);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto);
         (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetEquityHolderEnvelopesByEquityHolder(int companyId,
             int packageId,
@@ -239,5 +263,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
         bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType);
         List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
+        Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission model, CancellationToken cancellationToken = default);
+        ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
+        ReleaseQueueItem GetFirstEnvelopeReleaseItem();
+        ISaveResult DeleteEnvelopeReleaseQueue(int id);
+        Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(int? companyId, CancellationToken cancellationToken = default);
     }
 }

@@ -97,5 +97,11 @@
   {
     "outputFile": "Content/Styles/tda.css",
     "inputFile": "Content/Styles/tda.scss"
+  },
+  {
+    "outputFile": "Areas/Administration/Content/documentManagement.css",
+    "inputFile": "Areas/Administration/Content/documentManagement.scss",
+    "minify": { "enabled": false },
+    "options": { "sourceMap": true }
   }
 ]

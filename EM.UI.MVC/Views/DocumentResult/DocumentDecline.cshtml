@@ -8,9 +8,15 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>Signing Decline</title>
+    <title>Document Decline</title>
 </head>
-<body>
-    You have declined to sign your document(s).
+<body onload="postFunction()">
+    <script>
+        function postFunction() {
+            var url = '@ViewBag.Url';
+            window.top.postMessage('decline', url);
+        }
+    </script>
+    <p>You have declined to sign your document(s).</p>
 </body>
 </html>

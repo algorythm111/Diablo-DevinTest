@@ -284,7 +284,7 @@
                 vm.gridOptions.allRowsSelected = false;
             }
 
-            if (angular.isDefined(vm.rowSelectionLimit)) {
+            if (vm.rowSelectionLimit === 1) {
                 vm.gridOptions.enableSelectAll = false;
                 if (vm.pagename === "Contributions") {
                     vm.gridOptions.multiSelect = true;
@@ -1259,7 +1259,7 @@
                     templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.export.template.html',
                     controller: 'listpageExportController',
                     controllerAs: 'ctrl',
-                    size: 'sm',
+                    size: 'md',
                     scope: $scope,
                     keyboard: false,
                     backdrop: 'static'
@@ -1616,6 +1616,7 @@
                 disableColumnChooser: '@disablecolumnchooser', // object containing things that should be local to the ui-grid scope
                 appscopeprovider: '=?appscopeprovider', // optional link to an external scope
                 enabledatepicker: '=?enabledatepicker', // optional date picker enabled
+                enableReloadButton: '=?enablereloadbutton', // optional reload button enabled
                 selectedrows: '=?selectedrows', // optional selected rows
                 spinnerstatus: '=?spinnerstatus', // optional spinner status boolean value
                 hideActionButtons: '@?hideactionbuttons', // optional boolean value showing the action drop down
@@ -1623,7 +1624,7 @@
                 useGridAlert: "@?usegridalert", //optional, use it to prevent two alerts when two
                 refreshAfterDelFn: "&?refreshafterdelfn", //optional, use it to call the refresh grid function after a delete action, or use $state.reload()
                 callingDataPager: "&?callingdatapager", // optional, use it to call data pager as if refreshing the data without page reload
-                rowSelectionLimit: "&?rowselectionlimit", // limit the number of rows that can be selected at a time to 1... it could be expanded later if we want to limit it to more than 1
+                rowSelectionLimit: "=?rowselectionlimit", // limit the number of rows that can be selected at a time to 1... it could be expanded later if we want to limit it to more than 1
                 enableServerFiltering: '@?enableserverfiltering', // if true, allow server side filtering/sorting if over a certain record level
                 serverSideFilterOptions: '=?serverfilterpromise', // mapping of column defs to fixed values to appear in a select filter type
                 excludeexport: '@?excludeexport', // optional for excluding the export button

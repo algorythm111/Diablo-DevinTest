@@ -167,6 +167,10 @@ namespace EM.Entities.ESPP
 
         public decimal OFFERINGPERIODID { get; set; }
 
+        public DateTime? LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ESPP_ENROLLMENT_PERIOD ESPP_ENROLLMENT_PERIOD { get; set; }

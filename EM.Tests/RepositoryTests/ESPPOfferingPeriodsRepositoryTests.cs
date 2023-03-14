@@ -16,6 +16,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPOfferingPeriodsRepositoryTests : BaseTest
     {
         private const int _companyId = 153774;
+        private const int _userId = -2;
         private const int _offeringPeriodId = 40868;
 
         [Fact]
@@ -320,7 +321,7 @@ namespace EM.Tests.RepositoryTests
             var eligbility = generator.CreateEligibilityObject(equityholder, enrollmentPeriod, _companyId);
             try
             {
-                var result = EsppOfferingPeriodsRepository.AddEligibility(_companyId, eligbility);
+                var result = EsppOfferingPeriodsRepository.AddEligibility(_companyId, _userId, eligbility);
                 Assert.True(result.Successful);
                 var createdEligbility = EsppOfferingPeriodsRepository.GetEligibilityDetails(_companyId, result.CreatedIds[0]);
                 Assert.True(createdEligbility.ContributionGroup == 1);
@@ -346,7 +347,7 @@ namespace EM.Tests.RepositoryTests
             eligibility.EnrollmentPeriod.EnrollmentNumber = 2;
             try
             {
-                var result = EsppOfferingPeriodsRepository.UpdateEligibilty(_companyId, eligibility);
+                var result = EsppOfferingPeriodsRepository.UpdateEligibilty(_companyId, _userId, eligibility);
                 Assert.True(result.Successful);
                 var updatedEligibility = EsppOfferingPeriodsRepository.GetEligibilityDetails(_companyId, 362993);
                 Assert.True(updatedEligibility.EligibilityStatus == ESPPEligibilityStatus.NotEligibleToEnroll);
@@ -358,7 +359,7 @@ namespace EM.Tests.RepositoryTests
                 eligibility.EligibilityStatus = ESPPEligibilityStatus.EligibleToEnroll;
                 eligibility.EligibilityDate = new DateTime(2017, 10, 1);
                 eligibility.EnrollmentPeriod.EnrollmentNumber = 1;
-                EsppOfferingPeriodsRepository.UpdateEligibilty(_companyId, eligibility);
+                EsppOfferingPeriodsRepository.UpdateEligibilty(_companyId, _userId, eligibility);
             }
         }
 
@@ -370,7 +371,7 @@ namespace EM.Tests.RepositoryTests
             var eqhGenerator = new EquityHolderGenerator(EquityHolderRepository);
             var eqh = eqhGenerator.GenerateEquityHolder(_companyId);
             var enrollmentPeriod = generator.StageEnrollmentPeriodInDb(_companyId, _offeringPeriodId);
-            var eligibility = generator.StageEligibilityInDb(eqh, enrollmentPeriod, _companyId);
+            var eligibility = generator.StageEligibilityInDb(eqh, enrollmentPeriod, _companyId, _userId);
             try
             {
                 var result = EsppOfferingPeriodsRepository.DeleteEligibilty(_companyId, eligibility.Id);

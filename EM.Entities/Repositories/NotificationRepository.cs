@@ -1232,6 +1232,57 @@ namespace EM.Entities.Repositories
             return null;
         }
 
+        public async Task<(int count, List<NotificationEmailSandbox> data)> GetNotficationEmailSandboxList(
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters = null,
+            SortDTO sort = null,
+            CancellationToken cancellationToken = default)
+        {
+            var selector = context.NOTIFICATION_EMAILSANDBOX
+                .Select(x => new NotificationEmailSandbox()
+                {
+                    EmailBcc = x.EMAILBCC,
+                    EmailBody = pageSize == 1 ? x.EMAILBODY : null,
+                    EmailId = (int)x.EMAILID,
+                    EmailSubject = x.EMAILSUBJECT,
+                    SentAt = x.SENTAT,
+                    SentFrom = x.SENTFROM,
+                    SentTo = x.SENTTO,
+                });
+
+            var predicate = PredicateBuilder.True<NotificationEmailSandbox>()
+                .AndNumberExactFilter(x => x.EmailId, filters)
+                .AndStringFilter(x => x.SentTo, filters)
+                .AndStringFilter(x => x.SentFrom, filters)
+                .AndStringFilter(x => x.EmailSubject, filters)
+                .AndStringFilter(x => x.EmailBcc, filters)
+                .AndDateFilter(x => x.SentAt, filters)
+                .Expand();
+
+            var query = selector.Where(predicate)
+                .OrderByDescending(x => 0)
+                .Sort(x => x.EmailBcc, sort)
+                .Sort(x => x.SentTo, sort)
+                .Sort(x => x.SentFrom, sort)
+                .Sort(x => x.EmailSubject, sort)
+                .Sort(x => x.EmailId, sort)
+                .Sort(x => x.SentAt, sort)
+                .AsExpandable();
+
+            var count = await query.CountAsync(cancellationToken);
+            var data = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+            return (count, data);
+        }
+
+        public async Task<NotificationEmailSandbox> GetNotficationEmailSandbox(int id, CancellationToken cancellationToken = default)
+        {
+            var filter = new Dictionary<string, List<string>>();
+            filter.Add(nameof(NotificationEmailSandbox.EmailId).FormatCamelCase(), new List<string>() { id.ToString() });
+            var list = await GetNotficationEmailSandboxList(1, 1, filter, null, cancellationToken);
+            return list.data.FirstOrDefault();
+        }
+
         [Trace]
         private IEnumerable<decimal> GetNotificationEntityTokens(NotificationTypeCode notificationTypeCode, decimal entityId, NotificationQueueType notificationQueueType)
         {
@@ -1267,7 +1318,7 @@ namespace EM.Entities.Repositories
             int companyId,
             int page,
             int pageSize,
-            Dictionary<string, List<string>> filters, 
+            Dictionary<string, List<string>> filters,
             SortDTO sort,
             CancellationToken cancellationToken = default)
         {

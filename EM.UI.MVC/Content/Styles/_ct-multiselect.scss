@@ -1,5 +1,4 @@
 ﻿@import "_bootstrapvariables.scss";
-@import "sass_vars.scss";
 
 .multiselect {
     display: block;
@@ -52,12 +51,10 @@
 }
 
 .multiselect > .btn-group > button > .caret {
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 4px solid black;
-    right: 5px;
-    top: 45%;
+    right: 3px;
+    top: 30%;
     position: absolute;
+    font-size: 1em;
 }
 
 .multiselect .dropdown-menu > li > a {
@@ -86,3 +83,12 @@
 .multiselect .full-width {
     width: 100%;
 }
+
+.multiselect-filter {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+

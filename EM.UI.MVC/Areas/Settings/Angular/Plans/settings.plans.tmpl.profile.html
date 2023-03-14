@@ -1,7 +1,7 @@
 ﻿<div ng-form="profileForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>
     </div>
     <div class="row">
@@ -145,7 +145,7 @@
                             <div class="col-sm-1">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton"
+                                    <button type="button" class="form-control input-sm btn btn-primary" id="addReserveShareButton"
                                             ng-disabled="ctrl.rsAsOfDateDuplicate(ctrl.rshareAsOfDate) || ctrl.isReserveShareCommentInvalid()"
                                             ng-click="ctrl.addReserveShare()">
                                         ADD
@@ -193,7 +193,7 @@
                                 <div class="col-sm-1">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton{{reserveShare.asOfDate}}"
+                                        <button type="button" class="form-control input-sm btn btn-destructive" id="deleteRsButton{{reserveShare.asOfDate}}"
                                                 ng-click="ctrl.deleteReserveShare($index)">
                                             DELETE
                                         </button>
@@ -274,7 +274,7 @@
                             </div>
                             <div class="col-sm-1 col-sm-offset-1">
                                 <div class="form form-group">
-                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addParameterButton"
+                                    <button type="button" class="form-control input-sm btn btn-primary" id="addParameterButton"
                                             ng-click="ctrl.addReserveShareParameter()">
                                         ADD
                                     </button>
@@ -357,7 +357,7 @@
                                 <div class="col-sm-1 col-sm-offset-1">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteReserveShareParameter($index)">DELETE</button>
+                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteReserveShareParameter($index)">DELETE</button>
                                     </div>
                                 </div>
                             </div>

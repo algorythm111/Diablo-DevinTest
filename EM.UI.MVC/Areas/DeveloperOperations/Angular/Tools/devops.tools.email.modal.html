@@ -1,0 +1,34 @@
+﻿<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="modalCtrl.close()">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h3 class="modal-title">EMAIL</h3>
+</div>
+
+<div class="modal-body">
+    <form>
+        <div class="form form-group">
+            <label for="email-from" class="col-form-label">FROM</label>
+            <input type="text" class="form-control" id="email-from" ng-model="model.sentFrom" readonly>
+        </div>
+        <div class="form form-group">
+            <label for="email-to" class="col-form-label">TO</label>
+            <input type="text" class="form-control" id="email-to" ng-model="model.sentTo" readonly>
+        </div>
+        <div class="form form-group">
+            <label for="email-subject" class="col-form-label">SUBJECT</label>
+            <input type="text" class="form-control" id="email-subject" ng-model="model.emailSubject" readonly>
+        </div>
+        <treasure-overlay-spinner active="loading">
+            <div class="form form-group">
+                <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
+                        srcdoc="{{model.emailBody | sanitizeHtml | trustHtml}}"
+                        iframe-autoheight></iframe>
+            </div>
+        </treasure-overlay-spinner>
+    </form>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-secondary" ng-click="modalCtrl.close()">CLOSE</button>
+</div>
+

@@ -1,22 +1,65 @@
+// == ISW Brand Guidelines == //
+/* isw primary */
+$isw-brand-green: #31ab46;
+$isw-primary-blue: #007ac9;
+$isw-primary-green: #278838;
+$isw-destructive-red: #c31818;
+$isw-dark-navy: #1e2556;
+
+/* isw secondary */
+$isw-green-darker: #175222;
+$isw-green-dark: #1f6d2d;
+$isw-green-light: #92c39b;
+$isw-destructive-darker: #750e0e;
+$isw-destructive-dark: #9c1313;
+$isw-destructive-light: #edbaba;
+
+/* isw neutrals */
+$isw-primary: #001737;
+$isw-secondary: #546176;
+$isw-tertiary: #8392a5;
+$isw-line-gray: #dee1ea;
+$isw-background-gray: #edf0f3;
+$isw-disabled-gray: #f4f6f8;
+$isw-background-light-gray: #f8f9fa;
+
+/* isw utility */
+$isw-border-gray: #b8c5d5;
+$isw-state-blue: $isw-primary-blue;
+$isw-state-blue-light: #a1d1ef;
+$isw-state-blue-lighter: #e8f4fc;
+$isw-error-red: #c7532f;
+$isw-error-light: #e7a3a3;
+$isw-error-lighter: #fcf3f3;
+$isw-success-green: #278838;
+$isw-success-light: #a0deab;
+$isw-success-lighter: #e8f8eb;
+$isw-warning-orange: #f2994a;
+$isw-warning-light: #efc6a2;
+$isw-warning-lighter: #feefe2;
+$isw-yellow-orange: #f8e643;
+$isw-yellow-light: #f8ee9d;
+$isw-yellow-lighter: #fffacf;
+
 $bootstrap-sass-asset-helper: false !default;
 //
 // Variables
 // --------------------------------------------------
 
 // == Certent Colors
-$certent-primary:       #FF7130 !default;
-$certent-secondary:     #B0BEC5 !default;
-$certent-contrast:      #455A64 !default;
-$certent-background:    #F5F5F5 !default;
+$certent-primary:       $isw-dark-navy;
+$certent-secondary:     $isw-primary-green;
+$certent-contrast:      $isw-primary !default;
+$certent-background:    $isw-background-light-gray !default;
 
 $certent-chart-1:       #FF7934 !default;
 $certent-chart-2:       #FFBF62 !default;
 $certent-chart-3:       #3E5887 !default;
 $certent-chart-4:       #81B2CA !default;
 
-$certent-btn-primary:         #FF7934 !default;
-$certent-btn-primary-hover:   #F37130 !default;
-$certent-btn-primary-pressed: #DC662C !default;
+$certent-btn-primary: $isw-success-green;
+$certent-btn-primary-hover: $isw-green-dark;
+$certent-btn-primary-pressed: $isw-green-darker;
 
 $certent-btn-secondary:         #B0BEC5 !default;
 $certent-btn-secondary-hover:   #A3B1B8 !default;
@@ -26,7 +69,7 @@ $certent-text:        $certent-contrast !default;
 $certent-text-light:  #8F9CA2 !default;
 $certent-text-lighter:  #C6CFD4 !default;
 
-$certent-card:      #E4E4E4 !default;
+$certent-card: $isw-line-gray !default;
 
 $certent-field-label: #B9C2C7;
 
@@ -41,11 +84,11 @@ $gray:                   lighten($gray-base, 33.5%) !default; // #555
 $gray-light:             lighten($gray-base, 46.7%) !default; // #777
 $gray-lighter:           lighten($gray-base, 93.5%) !default; // #eee
 
-$brand-primary:         $certent-primary !default;
-$brand-success:         #5cb85c !default;
-$brand-info:            #5bc0de !default;
-$brand-warning:         #f0ad4e !default;
-$brand-danger:          #d9534f !default;
+$brand-primary: $isw-brand-green !default;
+$brand-success: $isw-success-green!default;
+$brand-info: $isw-primary-blue !default;
+$brand-warning: $isw-warning-orange !default;
+$brand-danger: $isw-error-red !default;
 
 
 //== Scaffolding
@@ -58,7 +101,7 @@ $body-bg:               $certent-background !default;
 $text-color:            $gray-dark !default;
 
 //** Global textual link color.
-$link-color:            $brand-primary !default;
+$link-color:            #0690e9 !default;
 //** Link hover color set via `darken()` function.
 $link-hover-color:      darken($link-color, 15%) !default;
 //** Link hover decoration.
@@ -69,8 +112,8 @@ $link-hover-decoration: underline !default;
 //
 //## Font, line-height, and color for body text, headings, and more.
 
-$font-family-sans-serif:  'Open Sans Regular', sans-serif !default;
-$font-family-serif:       "Open Sans Regular", "Times New Roman", Times, serif !default;
+$font-family-sans-serif:  'Inter', sans-serif !default;
+$font-family-serif:       'Inter', sans-serif !default;
 //** Default monospace fonts for `<code>`, `<kbd>`, and `<pre>`.
 $font-family-monospace:   Menlo, Monaco, Consolas, "Courier New", monospace !default;
 $font-family-base:        $font-family-sans-serif !default;
@@ -80,7 +123,7 @@ $font-size-large:         ceil(($font-size-base * 1.25)) !default; // ~18px
 $font-size-largish:       ceil(($font-size-base * 1.15)) !default; // ~16px
 $font-size-small:         ceil(($font-size-base * 0.85)) !default; // ~12px
 
-$font-weight-base:        400 !default;
+$font-weight-base:        300 !default;
 $font-weight-bold:        $font-weight-base * 1.5 !default; //600
 $font-weight-bolder:      $font-weight-base * 2.0 !default; //800
 
@@ -224,7 +267,7 @@ $input-bg-disabled:              $gray-lighter !default;
 //** Text color for `<input>`s
 $input-color:                    $gray !default;
 //** `<input>` border color
-$input-border:                   #ccc !default;
+$input-border: $isw-border-gray;
 
 // TODO: Rename `$input-border-radius` to `$input-border-radius-base` in v4
 //** Default `.form-control` border radius
@@ -421,7 +464,7 @@ $navbar-default-brand-hover-bg:            transparent !default;
 
 // Navbar toggle
 $navbar-default-toggle-hover-bg:           #ddd !default;
-$navbar-default-toggle-icon-bar-bg:        #888 !default;
+$navbar-default-toggle-icon-bar-bg:        #31ab46 !default;
 $navbar-default-toggle-border-color:       #ddd !default;
 
 
@@ -857,10 +900,9 @@ $carousel-caption-color:                      #fff !default;
 //
 //##
 
-$close-font-weight:           bold !default;
-$close-color:                 #000 !default;
-$close-text-shadow:           0 1px 0 #fff !default;
-
+$close-font-weight:     bold !default;
+$close-color:           #000 !default;
+$close-text-shadow:     0 1px 0 #fff !default;
 
 //== Code
 //

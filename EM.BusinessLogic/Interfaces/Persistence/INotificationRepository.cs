@@ -53,5 +53,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Notifications.Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary);
         List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
         Task<bool> SendEmailAsync(decimal queueId, bool inSandboxMode, IEnumerable<string> recipients, RenderedEmail renderedEmail, Notifications.Configuration config, string sendgridApiKey);
+        Task<NotificationEmailSandbox> GetNotficationEmailSandbox(int id, CancellationToken cancellationToken = default);
+        Task<(int count, List<NotificationEmailSandbox> data)> GetNotficationEmailSandboxList(
+                int pageSize,
+                int page,
+                Dictionary<string, List<string>> filters = null,
+                SortDTO sort = null,
+                CancellationToken cancellationToken = default);
     }
 }

@@ -160,7 +160,7 @@
     font-size: 11px;
     color: #FF0000;
     font-weight: 400;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
     text-align: center;
 }
 
@@ -168,13 +168,13 @@
     font-size: 14px;
     color: #FF0000;
     font-weight: 400;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
 }
 .grant-body-market-price-zero-message {
     font-size: 12px;
     /*color: #FF0000;*/
     font-weight: 400;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
     text-align: center;
 }
 
@@ -182,7 +182,7 @@
     font-size: 12px;
     color: #FF0000;
     font-weight: 400;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
     text-align: center;
 }
 
@@ -190,7 +190,7 @@
     font-size: 12px;
     color: #FF0000;
     font-weight: 400;
-    font-family: "Open Sans";
+    font-family: 'Inter', sans-serif;
 }
 
 .grant-grid-align-number-header {
@@ -212,11 +212,45 @@
 }
 
 .grants-new-confirm-checkbox {
-    padding-left: 48px;
+    padding-left: 32px;
 }
 
 .grants-new-select-title {
-    width: 5.3333%;
+    width: 4.3333%;
+    margin-bottom: 0px;
+}
+
+/* shares granted and grant price labels needs to be wider to fit the proper size at large viewport */
+
+@media (min-width: 1200px) {
+.shares-granted-width { 
+    width: 11.333333%;
+    }}
+@media (min-width: 1200px) {
+.grant-price-width { 
+    width: 8.333333%;
+    }}    
+
+    @media (max-width: 1199px) {
+        .grants-new-select-title {
+            width: 7.3333%;
+            margin-bottom: 0px;
+        } }
+
+@media (min-width: 1200px) {
+.grant-datepicker { 
+    width: 13.333333%;
+    }}
+
+@media (min-width: 1200px) {
+.grant-error-information { 
+    width: 32.333333%;
+    }}    
+
+/* decreased padding on confirm grants page between the input forms to allow space for all information */
+.decreased-padding {
+    padding-left: 8px;
+    padding-right: 8px;
 }
 
 .grants-new-longer-input .form-control{

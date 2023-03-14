@@ -38,14 +38,14 @@
                             <widget-share-balance datasourcepromise="headerCtrl.shareBalanceData"></widget-share-balance>
                         </div>
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.news.length > 0">
-                            <widget-text header="Resources" template-name="news" icon-class="fa fa-newspaper-o" messages="headerCtrl.dashboardMessages.news"></widget-text>
+                            <widget-text header="Resources" template-name="news" icon-class="ri-newspaper-line ri-lg" messages="headerCtrl.dashboardMessages.news"></widget-text>
                         </div>
                         @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
             <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794) && headerCtrl.uploadStatusDataExists">
             <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
         </div>*@
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
-                            <widget-text header="Alerts" template-name="alerts" icon-class="fa fa-exclamation-triangle" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
+                            <widget-text header="Alerts" template-name="alerts" icon-class="ri-alert-line ri-lg" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
                         </div>
 
                     </div>

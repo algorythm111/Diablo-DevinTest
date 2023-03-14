@@ -90,10 +90,10 @@ namespace EM.Tests.DataGeneration
             return eligibility;
         }
 
-        public ESPPEligibility StageEligibilityInDb(EquityHolder equityHolder, ESPPEnrollmentPeriod enrollmentPeriod, int companyId)
+        public ESPPEligibility StageEligibilityInDb(EquityHolder equityHolder, ESPPEnrollmentPeriod enrollmentPeriod, int companyId, int userId)
         {
             var eligbility = CreateEligibilityObject(equityHolder, enrollmentPeriod, companyId);
-            var result = _repo.AddEligibility(companyId, eligbility);
+            var result = _repo.AddEligibility(companyId, userId, eligbility);
             return _repo.GetEligibilityDetails(companyId, result.CreatedIds[0]);
         }
 

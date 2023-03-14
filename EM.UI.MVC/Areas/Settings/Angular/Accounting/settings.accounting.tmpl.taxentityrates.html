@@ -65,7 +65,7 @@
             <div class="col-sm-2">
                 <div class="form form-group">
                     <label></label>
-                    <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selected.length==0" ng-click="ctrl.deleteSelected()">DELETE SELECTED</button>
+                    <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selected.length==0" ng-click="ctrl.deleteSelected()">DELETE SELECTED</button>
                 </div>
             </div>
         </div>
@@ -79,6 +79,6 @@
 </div>
 
 <div class="modal-footer">
-    <button ng-click="ctrl.close()" class="input-sm btn btn-default pull-right">CLOSE</button>
+    <button ng-click="ctrl.close()" class="input-sm btn btn-secondary pull-right">CLOSE</button>
 </div>
 

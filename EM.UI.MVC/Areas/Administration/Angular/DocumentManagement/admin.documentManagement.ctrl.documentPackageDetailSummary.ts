@@ -1,27 +1,6 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailSummaryController", [
-            "setActions",
-            "admin.documentManagement.documentPackages.documentPackageService",
-            "package",
-            "settings.utilities.lookups.services.lookupService",
-            "$q",
-            "admin.part.services.enumProvider",
-            "admin.documentManagement.documentEnvelopes.enumProvider",
-            "admin.transactions.services.enumProvider",
-            "uiAlertsService",
-            "$state",
-            "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
-            "$uibModal",
-            "$scope",
-            "admin.grants.services.enumDetailLookup",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
-                transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
-                    transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider)
-        ]);
-
-        type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
+        type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'callingDataPagerFn' | 'onclickfunc';
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
                 package: documentPackages.IPackageDto;
@@ -48,18 +27,35 @@
                 callingLinkedNoneDataPagerCallback: () => void;
             };
 
+            public static readonly $inject = [
+                "setActions",
+                "admin.documentManagement.documentPackages.documentPackageService",
+                "package",
+                "settings.utilities.lookups.services.lookupService",
+                "$q",
+                "admin.part.services.enumProvider",
+                "admin.documentManagement.documentEnvelopes.enumProvider",
+                "admin.transactions.services.enumProvider",
+                "uiAlertsService",
+                "$state",
+                "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
+                "$uibModal",
+                "$scope",
+                "admin.grants.services.enumDetailLookup",
+            ];
+
             constructor(
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
-                private documentPackageService: documentPackages.IDocumentPackageService,
+                private documentPackageService: documentPackages.DocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
-                private lookupSvc: settings.utilities.lookups.services.ILookupService,
+                private lookupSvc: settings.utilities.lookups.services.LookupService,
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
                 private transactionEnumProvider: admin.transactions.services.IEnumProvider,
                 private alertService: uic.UiAlertsService,
                 private $state: ng.ui.IStateService,
-                private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
+                private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
                 private $scope: ng.IScope,
                 private grantEnumProvider: admin.grants.services.IEnumDetailProvider
@@ -92,88 +88,40 @@
                     callingLinkedNoneDataPagerCallback: null
                 };
 
-
-                let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
+                documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => {
                         this.vm.package = p.data;
-
-                        $q.all(this.getVmPromises())
-                            .finally(() => this.vm.loading = false);
-                    });
+                        this.addListViewModel();
+                    }).finally(() => this.vm.loading = false);
             }
 
-            private getVmPromises(): ng.IPromise<void>[] {
-                var preResolved = this.$q.defer<void>();
-                preResolved.resolve();
-
-                if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
-                    if (this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
-                        return [this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
-                                }
-                            })
-                        ];
-                    }
-                } else {
-                    let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
-                        this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addEquityHolderListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
-                        this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
-                        this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addPlanListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
-                        this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addGrantPackageCodesListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
-                        this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addDistributionGroupListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
-                        this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, null, null)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addTransactionListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    let linkedNonePromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedNone ?
-                        this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id)
-                            .then(r => {
-                                if (r.data.length > 0) {
-                                    this.addLinkedNoneListViewModel();
-                                }
-                            }) : preResolved.promise;
-
-                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise, linkedNonePromise];
+            private addListViewModel() {
+                switch (this.vm.package.linkedTypeDetails?.enum) {
+                    case recipients.RecipientDynamicType.LinkedEquityHolders:
+                        this.addEquityHolderListViewModel();
+                        break;
+                    case recipients.RecipientDynamicType.LinkedGrants:
+                        this.addGrantListViewModel();
+                        break;
+                    case recipients.RecipientDynamicType.LinkedPlans:
+                        this.addPlanListViewModel();
+                        break;
+                    case recipients.RecipientDynamicType.LinkedGrantPackageCodes:
+                        if (this.existingPackage.packageTypeDetails.enum === documentPackages.PackageType.SeedCapitalAcceptance) {
+                            this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
+                        } else {
+                            this.addGrantPackageCodesListViewModel();
+                        }
+                        break;
+                    case recipients.RecipientDynamicType.LinkedDistributionGroups:
+                        this.addDistributionGroupListViewModel();
+                        break;
+                    case recipients.RecipientDynamicType.LinkedTransactions:
+                        this.addTransactionListViewModel();
+                        break;
+                    case recipients.RecipientDynamicType.LinkedNone:
+                        this.addLinkedNoneListViewModel();
+                        break;
                 }
             }
 
@@ -186,14 +134,14 @@
                 this.vm.linkedEquityHolder = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedEquityHolders.bind(this),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedEquityHolder),
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder.selectedrows).then(() => this.vm.callingLinkedEquityHolderDataPagerCallback()),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedEquityHolder),
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -222,7 +170,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedEquityHolderSummaryDto>('statusDate'),
@@ -269,28 +218,16 @@
                     spinnerstatus: { active: false },
                     datapager: this.equityHolderDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedEquityHolderDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
-                                department: undefined,
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                equityHolderStatus: undefined,
-                                experienceGroup: undefined,
-                                hireDate: undefined,
-                                jobTitle: undefined,
-                                relationshipToCompany: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                subsidiary: undefined,
-                                terminationDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedEquityHolder.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedEquityHolder.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -372,32 +309,6 @@
                 }
             }
 
-            private releaseSelectedEquityHolders() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedEquityHolder.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-                this.vm.linkedEquityHolder.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseEquityHolderEnvelopes(this.vm.package.id, this.vm.linkedEquityHolder.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedEquityHolderDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedEquityHolder.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedEquityHolderDataPager(fn: () => void) {
-                this.vm.callingLinkedEquityHolderDataPagerCallback = fn;
-            }
-
             // Grants
             private addGrantListViewModel() {
                 let gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
@@ -405,14 +316,14 @@
                 this.vm.linkedGrants = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedGrants.bind(this),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedGrants),
+                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrants.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrants.selectedrows).then(() => this.vm.callingLinkedGrantDataPagerCallback()),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedGrants),
+                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -431,7 +342,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -483,33 +395,22 @@
                     spinnerstatus: { active: false },
                     datapager: this.grantDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedGrantDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId]
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedGrants.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedGrants.spinnerstatus);
+                        }
+                    }
                 };
             }
 
             private grantDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantSummaryDto[]> {
                 this.vm.linkedGrants.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedGrantsFilter(filters),
                     this.getLinkedGrantsSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -567,33 +468,6 @@
                 }
             }
 
-            private releaseSelectedGrants() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedGrants.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedGrants.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseGrantEnvelopes(this.vm.package.id, this.vm.linkedGrants.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedGrantDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedGrants.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedGrantDataPager(fn: () => void) {
-                this.vm.callingLinkedGrantDataPagerCallback = fn;
-            }
-
             // Plans
             private addPlanListViewModel() {
                 let defer = this.$q.defer<uic.types.IListPageServerFilter[]>();
@@ -636,20 +510,21 @@
                 this.vm.linkedPlans = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedPlans.bind(this),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedPlans),
+                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedPlans.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedPlans.selectedrows).then(() => this.vm.callingLinkedPlansDataPagerCallback()),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedPlans),
+                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
                     ],
                     selectedrows: [],
-                    callingDataPager: this.callingLinkedPlanDataPager.bind(this),
+                    callingDataPager: fn => this.vm.linkedPlans.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
                     columndefs:
                         this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement ? [
                             { displayName: "ENVELOPE CODE", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("envelopeCode"), visible: true, type: "numberStr" },
@@ -669,7 +544,8 @@
                             {
                                 displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                     nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                visible: true, filter: { type: "select" }
+                                visible: true, filter: { type: "select" },
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                             },
                             {
                                 displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -690,7 +566,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('statusDate'),
@@ -703,32 +580,19 @@
                     spinnerstatus: {
                         active: true
                     },
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                sequenceNumber: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedPlans.spinnerstatus);
+                        }
+                    }
                 };
 
                 this.vm.linkedPlans.columndefs.forEach(x => {
                     if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)) {
-                        if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                        if (this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
                         }
                         else {
@@ -736,7 +600,7 @@
                         }
                     }
 
-                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
+                    if (x.displayName === "PLAN ID" && this.existingPackage.packageType === documentPackages.PackageType.ExerciseAgreement) {
                         x.visible = false;
                     }
                 });
@@ -744,7 +608,7 @@
 
             private planDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedPlanSummaryDto[]> {
                 this.vm.linkedPlans.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedPlansFilter(filters),
                     this.getLinkedPlansSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -803,48 +667,21 @@
                 }
             }
 
-            private releaseSelectedPlans() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedPlans.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedPlans.spinnerstatus.active = true;
-                this.documentEnvelopeService.releasePlanEnvelopes(this.vm.package.id, this.vm.linkedPlans.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedPlansDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedPlans.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedPlanDataPager(fn: () => void) {
-                this.vm.callingLinkedPlansDataPagerCallback = fn;
-            }
-
             // Grant Package Codes
             private addGrantPackageCodesListViewModel() {
-                let gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
+                const gpcPromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode);
 
                 this.vm.linkedGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedGrantPackageCodes.bind(this),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes),
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedGrantPackageCodesDataPagerCallback()),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes),
+                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -868,7 +705,8 @@
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate'),
@@ -888,7 +726,8 @@
                                 {
                                     displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
                                         nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
-                                    visible: true, filter: { type: "select" }
+                                    visible: true, filter: { type: "select" },
+                                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                                 },
                                 {
                                     displayName: 'STATUS DATE', field: nameof<documentEnvelopes.ILinkedGrantSummaryDto>('statusDate'),
@@ -940,33 +779,22 @@
                     spinnerstatus: { active: false },
                     datapager: this.grantPackageCodeDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedGrantPackageCodesDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: [e.grantType],
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedGrantPackageCodes.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedGrantPackageCodes.spinnerstatus);
+                        }
+                    }
                 };
             }
 
             private grantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]> {
                 this.vm.linkedGrantPackageCodes.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedGrantPackageCodesFilter(filters),
                     this.getLinkedGrantPackageCodesSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -1025,33 +853,6 @@
                 }
             }
 
-            private releaseSelectedGrantPackageCodes() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedGrantPackageCodes.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedGrantPackageCodes.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(this.vm.package.id, this.vm.linkedGrantPackageCodes.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedGrantPackageCodesDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedGrantPackageCodes.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedGrantPackageCodesDataPager(fn: () => void) {
-                this.vm.callingLinkedGrantPackageCodesDataPagerCallback = fn;
-            }
-
             // Distribution Groups
             private addDistributionGroupListViewModel() {
                 this.vm.jobTitles = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.JobTitle);
@@ -1059,14 +860,14 @@
                 this.vm.linkedDistributionGroups = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedDistributionGroups.bind(this),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedDistributionGroups),
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups.selectedrows).then(() => this.vm.callingLinkedDistributionGroupDataPagerCallback()),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups),
+                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1079,7 +880,8 @@
                         { displayName: "TITLE", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('title').name, visible: true, type: 'string', filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedDistributionGroups').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1102,28 +904,22 @@
                     spinnerstatus: { active: false },
                     datapager: this.distributionGroupsDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedDistributionGroupsDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                companyName: undefined,
-                                title: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedDistributionGroups.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedDistributionGroups.spinnerstatus);
+                        }
+                    }
                 };
             }
 
             private distributionGroupsDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedDistributionGroupSummaryDto[]> {
                 this.vm.linkedDistributionGroups.spinnerstatus.active = true;
-                let promise = this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, pageSize, pageNum,
+                const promise = this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, pageSize, pageNum,
                     this.getLinkedDistributionGroupsFilter(filters),
                     this.getLinkedDistributionGroupsSort(sort));
                 promise.then(r => r.data.forEach(d => {
@@ -1173,33 +969,6 @@
                     sortDescending: sort.sortDescending,
                     sortColumn: sort.sortColumn
                 }
-            }
-
-            private releaseSelectedDistributionGroups() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedDistributionGroups.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedDistributionGroups.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseDistributionGroupEnvelopes(this.vm.package.id, this.vm.linkedDistributionGroups.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedDistributionGroupDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedDistributionGroups.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedDistributionGroupsDataPager(fn: () => void) {
-                this.vm.callingLinkedDistributionGroupDataPagerCallback = fn;
             }
 
             // Transactions
@@ -1253,14 +1022,14 @@
                 this.vm.linkedTransactions = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedTransactions.bind(this),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedTransactions),
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedTransactions.selectedrows).then(() => this.vm.callingLinkedTransactionDataPagerCallback()),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedTransactions),
+                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1281,7 +1050,8 @@
                         { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1292,32 +1062,16 @@
                     spinnerstatus: { active: false },
                     datapager: this.transactionDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedTransactionDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantDate: undefined,
-                                grantNumber: undefined,
-                                grantPackageCode: undefined,
-                                grantStatus: undefined,
-                                grantType: undefined,
-                                planId: undefined,
-                                planName: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                transactionDate: undefined,
-                                transactionSequenceNumber: undefined,
-                                transactionShares: undefined,
-                                transactionStatus: undefined,
-                                transactionType: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedTransactions.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum);
+                            this.showEnvelopeValidation(promise, this.vm.linkedTransactions.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1396,33 +1150,6 @@
                 }
             }
 
-            private releaseSelectedTransactions() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedTransactions.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedTransactions.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseTransactionEnvelopes(this.vm.package.id, this.vm.linkedTransactions.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedTransactionDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedTransactions.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedTransactionDataPager(fn: () => void) {
-                this.vm.callingLinkedTransactionDataPagerCallback = fn;
-            }
-
             // Seed Capital Acceptance - Grant Package Code
             private addSeedCapitalAcceptanceGrantPackageCodeListViewModel() {
                 let gpcPromise: ng.IPromise<uic.types.IListPageServerFilter[]> = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
@@ -1446,14 +1173,14 @@
                 this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedSeedCapitalAcceptanceGrantPackageCodes.bind(this),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback()),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
+                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1475,7 +1202,8 @@
                         { displayName: "COVNERSION SECURITY", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('conversionSecurityName').name, visible: false },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1486,27 +1214,16 @@
                     spinnerstatus: { active: false },
                     datapager: this.SeedCapitalAcceptanceGrantPackageCodeDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
-                                displayName: undefined,
-                                envelopeCode: undefined,
-                                equityHolderCode: undefined,
-                                grantPackageCode: undefined,
-                                status: undefined,
-                                statusDate: undefined,
-                                entityId: undefined,
-                                envelopeId: [e.envelopeId],
-                                conversionSecurityName: undefined,
-                                debtIdNumber: undefined,
-                                debtIssued: undefined,
-                                grantActionSetup: undefined,
-                                issueDate: undefined,
-                                securityName: undefined,
-                                linkType: [e.linkTypeEnumDetail.enum],
-                            }, null))
+                    callingDataPager: fn => this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId);
+                            this.showEnvelopeValidation(promise, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1573,33 +1290,6 @@
                 }
             }
 
-            private releaseSelectedSeedCapitalAcceptanceGrantPackageCodes() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(this.vm.package.id, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager(fn: () => void) {
-                this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback = fn;
-            }
-
             // Linked None
             private addLinkedNoneListViewModel() {
                 let defer = this.$q.defer<uic.types.IListPageServerFilter[]>();
@@ -1613,14 +1303,14 @@
                 this.vm.linkedNones = {
                     actionlist: [
                         {
-                            action: this.releaseSelectedLinkedNones.bind(this),
-                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                            action: () => this.releaseEnvelopes(this.vm.linkedNones),
+                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "RELEASE SELECTED"
                         },
                         {
-                            action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
-                            disabled: () => !this.vm.linkedNones.selectedrows.length
+                            action: () => this.voidEnvelopes(this.vm.linkedNones),
+                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedNones.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES"
                         }
@@ -1630,7 +1320,8 @@
                         { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
                         {
                             displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
-                            visible: true, filter: { type: "select" }
+                            visible: true, filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}} <span ng-if="row.entity.status === \'Pending\' || row.entity.status === \'Invalid\'">{{row.entity.queueStatus | queueStatusFilter}}</span></div>',
                         },
                         {
                             displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
@@ -1641,13 +1332,16 @@
                     spinnerstatus: { active: false },
                     datapager: this.LinkedNoneDatapager.bind(this),
                     name: "Signature Documents",
-                    callingDataPager: this.callingLinkedLinkedNoneDataPager.bind(this),
-                    onclickfunc: e =>
-                        e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id)) :
-                            this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id).then(x => {
-                                this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
-                            })
+                    callingDataPager: fn => this.vm.linkedNones.callingDataPagerFn = fn,
+                    callingDataPagerFn: null,
+                    onclickfunc: e => {
+                        if (e.envelopeId) {
+                            this.openEnvelopeDetail(e.envelopeId);
+                        } else {
+                            const promise = this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id);
+                            this.showEnvelopeValidation(promise, this.vm.linkedNones.spinnerstatus);
+                        }
+                    }
                 };
             }
 
@@ -1664,118 +1358,170 @@
                 return promise;
             }
 
-            private releaseSelectedLinkedNones() {
-                this.alertService.clearAlerts();
-                let c: number = this.vm.linkedNones.selectedrows.length;
-                if (c > 200) {
-                    this.alertService.addNewAlert({
-                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
-                        type: "warning"
-                    });
-                    return;
-                }
-
-                this.vm.linkedNones.spinnerstatus.active = true;
-                this.documentEnvelopeService.releaseLinkedNoneEnvelopes(this.vm.package.id)
-                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedNoneDataPagerCallback))
-                    .catch(() => {
-                        this.vm.linkedNones.spinnerstatus.active = false;
-                        this.alertService.addNewAlert({
-                            message: "Error Releasing Documents",
-                            type: "danger",
-                        });
-                    });
-            }
-
-            private callingLinkedLinkedNoneDataPager(fn: () => void) {
-                this.vm.callingLinkedNoneDataPagerCallback = fn;
-            }
-
-
-            // Common
-            private handleReleaseCallback(result: ISaveResult, fn: () => void): void {
-                fn();
-                result.messages.forEach(m => {
-                    this.alertService.addNewAlert({
-                        message: m,
-                        type: "success",
-                    });
-                })
-                result.warnings.forEach(m => {
-                    this.alertService.addNewAlert({
-                        message: m,
-                        type: "warning",
-                    });
-                });
-                this.vm.loading = true;
-                this.documentPackageService.getPackageSummary(this.vm.package.id)
-                    .then(p => {
-                        this.vm.package = p.data;
-                    })
-                    .finally(() => this.vm.loading = false);
-            }
-
-            private showEnvelopeValidation(validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto[]>) {
-                this.vm.loading = true;
+            private showEnvelopeValidation(
+                validationPromise: ng.IHttpPromise<documentEnvelopes.IEnvelopeValidationDto[]>,
+                spinner: { active: boolean; }
+            ) {
+                spinner.active = true;
                 validationPromise.then(vrs => {
                     this.$uibModal.open({
                         controllerAs: "modalCtrl",
                         controller: ["$uibModalInstance", ($uibModalInstance) => new ValidationResultController($uibModalInstance, vrs.data)],
                         templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.envelopeValidationResults.html',
-                        size: "xl",
+                        size: "xl-auto",
                         backdrop: "static",
                     })
                 })
-                    .finally(() => this.vm.loading = false);
+                    .finally(() => spinner.active = false);
             }
 
-            private goToEnvelopeDetailPromise(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
-                this.vm.loading = true;
-                envelopePromise
-                    .then(d => {
-                        this.goToEnvelopeDetail(d.data[0]);
-                    })
-                    .finally(() => { this.vm.loading = false });
+            private openEnvelopeDetail(envelopeId: number) {
+                this.$state.go("EnvelopeDetail", { envelopeId: envelopeId });
             }
 
-            private goToEnvelopeDetail(envelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
-                if (envelope !== undefined && envelope !== null) {
-                    this.$state.go("EnvelopeDetail", { envelopeId: envelope.envelopeId })
+            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                this.alertService.clearAlerts();
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
+
+                if (rowNum > 1) {
+                    this.releaseEnvelopesLater(model);
+                } else {
+                    this.releaseEnvelopesNow(model);
+                }
+
+                return true;
+            }
+
+            private getReleaseEnvelopePromise(id: number, rows: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
+                switch (this.vm.package.linkedTypeDetails.enum) {
+                    case recipients.RecipientDynamicType.LinkedDistributionGroups:
+                        return this.documentEnvelopeService.releaseDistributionGroupEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedDistributionGroupSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedEquityHolders:
+                        return this.documentEnvelopeService.releaseEquityHolderEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedEquityHolderSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedGrants:
+                        return this.documentEnvelopeService.releaseGrantEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedGrantSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedGrantPackageCodes:
+                        return this.existingPackage.packageType === documentPackages.PackageType.SeedCapitalAcceptance
+                            ? this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[])
+                            : this.documentEnvelopeService.releaseGrantPackageCodeEnvelopes(
+                                id, rows as documentEnvelopes.ILinkedGrantPackageCodeSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedTransactions:
+                        return this.documentEnvelopeService.releaseTransactionEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedTransactionSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedPlans:
+                        return this.documentEnvelopeService.releasePlanEnvelopes(
+                            id, rows as documentEnvelopes.ILinkedPlanSummaryDto[]);
+                    case recipients.RecipientDynamicType.LinkedNone:
+                        return this.documentEnvelopeService.releaseLinkedNoneEnvelopes(id);
+                    default:
+                        throw new Error('Not supported');
                 }
             }
 
-            private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
+            private releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
+
+                if (rowNum > 200) {
+                    this.alertService.warning(`You have selected ${rowNum} items. Only 200 can be released at a time.`);
+                    return;
+                }
+
+                const message = rowNum === 1
+                    ? `Releasing ${rowNum} envelope...`
+                    : `Releasing ${rowNum} envelopes...`;
+                this.alertService.info(message);
+                model.spinnerstatus.active = true;
+
+                this.getReleaseEnvelopePromise(this.vm.package.id, rowsToRelease).then(result => {
+                    if (!result?.successful || !angular.isArray(result.createdIds)) {
+                        throw result;
+                    }
+
+                    this.alertService.clearAlerts();
+                    result.messages.forEach(m => this.alertService.addSuccess(m));
+                    result.warnings.forEach(m => this.alertService.addWarning(m));
+
+                    this.documentPackageService.getPackageSummary(this.vm.package.id)
+                        .then(p => this.vm.package = p.data);
+
+                    model.callingDataPagerFn(); // this func hides the spinner
+                }).catch(result => {
+                    model.spinnerstatus.active = false;
+                    const message = angular.isArray(result?.data?.errors) && result.data.errors[0]
+                        ? result.data.errors[0]
+                        : "Error releasing envelopes.";
+                    this.alertService.danger(message);
+                });
+            }
+
+            private releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
+                const rowNum = rowsToRelease.length;
+                const message = rowNum === 1
+                    ? `Queueing ${rowNum} envelope release...`
+                    : `Queueing ${rowNum} envelope releases...`;
+                this.alertService.info(message);
+                model.spinnerstatus.active = true;
+
+                this.documentEnvelopeService
+                    .releaseEnvelopes(this.vm.package.id, this.vm.package.linkedTypeDetails.enum, rowsToRelease)
+                    .then(result => {
+                        if (!result?.successful || !angular.isArray(result.createdIds)) {
+                            throw result;
+                        }
+                        const num = result.createdIds.length;
+                        const message = num === 1
+                            ? `Queued ${num} envelope release.`
+                            : `Queued ${num} envelope releases.`;
+                        this.alertService.success(message);
+
+                        model.callingDataPagerFn(); // this func hides the spinner
+                    }).catch(result => {
+                        const message = result?.data?.errors[0] ?? "Error releasing envelopes"
+                        this.alertService.danger(message);
+                        model.spinnerstatus.active = false;
+                    });
+            }
+
+            private voidEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const envelopeIds = model.selectedrows.filter(e => e.envelopeId > 0).map(e => e.envelopeId);
                 return this.$uibModal.open({
                     controllerAs: "modalCtrl",
-                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance, envelopes.length == 1 ? "ENVELOPE" : "ENVELOPES")],
+                    controller: ["$uibModalInstance", ($uibModalInstance) => new VoidReasonController($uibModalInstance, envelopeIds.length)],
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.voidReason.html',
                     size: "sm",
                     backdrop: "static",
-                }).result.then(reason => {
-                    let envelopeIds: number[] = envelopes.filter(e => e.envelopeId !== undefined && e.envelopeId !== null).map(e => e.envelopeId);
-                    this.vm.loading = true;
-                    console.dir(reason);
-                    return this.documentEnvelopeService.voidEnvelopes(this.existingPackage.id, reason, envelopeIds)
-                        .then(r => {
-                            this.alertService.clearAlerts();
-                            if (r.data.successful) {
-                                this.alertService.addNewAlert({
-                                    message: r.data.createdIds.length + " envelopes voided",
-                                    type: "success"
-                                });
-                            } else {
-                                this.alertService.addNewAlert({
-                                    message: r.data.errors[0],
-                                    type: "danger"
-                                });
+                }).result.then(async reason => {
+                    const rowNum = envelopeIds.length;
+                    const message = rowNum === 1
+                        ? `Voiding envelope...`
+                        : `Voiding ${rowNum} envelopes...`;
+                    this.alertService.info(message);
+                    model.spinnerstatus.active = true;
+
+                    this.documentEnvelopeService
+                        .voidEnvelopes(this.existingPackage.id, reason, envelopeIds).then(result => {
+                            if (!result?.data?.successful || !angular.isArray(result.data.createdIds)) {
+                                throw result;
                             }
-                        })
-                        .catch(() => {
-                            this.alertService.clearAlerts();
-                            this.alertService.addNewAlert({ message: "Error voiding envelopes", type: "danger" })
-                        })
-                        .finally(() => {
-                            this.vm.loading = false;
+
+                            const num = result.data.createdIds.length;
+                            const message = num == 1
+                                ? `Voided ${num} envelope.`
+                                : `Voided ${num} envelopes.`
+                            this.alertService.success(message);
+
+                            model.callingDataPagerFn(); // this func hides the spinner
+                        }).catch(result => {
+                            const message = result?.data?.errors[0] ?? "Error voiding envelopes."
+                            this.alertService.danger(message);
+                            model.spinnerstatus.active = false;
                         });
                 });
             }
@@ -1788,26 +1534,28 @@
         }
 
         class VoidReasonController implements ng.IController {
-            vm: {
-                message: string;
-                reason: string;
-                okAction: () => void;
-                cancelAction: () => void;
-            };
+            public readonly title: string;
+            public readonly okText: string;
+            public readonly placeholder: string;
+            public reason: string;
 
-            constructor($uibModalInstance: ng.ui.bootstrap.IModalInstanceService, message: string) {
-                this.vm = {
-                    message: message,
-                    reason: "",
-                    okAction: () => {
-                        console.log("ok");
-                        $uibModalInstance.close(this.vm.reason);
-                    },
-                    cancelAction: () => {
-                        console.log("cancel");
-                        $uibModalInstance.dismiss();
-                    }
-                };
+            constructor(
+                private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                count: number
+            ) {
+                this.title = count > 1 ? 'Void envelopes' : 'Void envelope';
+                this.okText = count > 1 ? `VOID ${count} ENVELOPES` : 'VOID ENVELOPE';
+                this.placeholder = count > 1
+                    ? 'Enter reason for voiding envelopes... (optional)'
+                    : 'Enter reason for voiding envelope... (optional)';
+            }
+
+            ok() {
+                this.$uibModalInstance.close(this.reason);
+            }
+
+            cancel() {
+                this.$uibModalInstance.dismiss();
             }
         }
 
@@ -1866,6 +1614,19 @@
                 }
             }
         }
+
+        angular.module("admin.documentManagement")
+            .controller("adminDocumentPackageDetailSummaryController", DocumentPackageDetailSummaryController)
+            .filter("queueStatusFilter", () => {
+                return (input) => {
+                    switch (input) {
+                        case 'Queued': return '(Queued)';
+                        case 'InProgress': return '(Releasing)';
+                        case 'Error': return '(Error)';
+                        default: input;
+                    }
+                };
+            });
     })();
 }
 

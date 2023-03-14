@@ -2,13 +2,13 @@
 using System.Configuration;
 using System.IO;
 using System.Net;
+using System.Net.Security;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
 using Certent.EM.Logging.Standard.Serilog;
 using EM.UI.MVC.Mappings;
-using EM.Utilities.Helpers;
 using Serilog;
 
 namespace EM.UI.MVC
@@ -38,15 +38,19 @@ namespace EM.UI.MVC
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 
+            //to hide mvc response header.  Hides x-aspnetmvc-version
+            MvcHandler.DisableMvcResponseHeader = true;
+
             // SSL configuration to ignore cert errors. CHANGE THIS if we ever move to AWS/Azure
             ServicePointManager.ServerCertificateValidationCallback +=
                 (sender, certificate, chain, sslPolicyErrors) =>
                 {
                     _logger.Debug("SSL policy errors: {sslPolicyErrors} | Certificate subject: {certSubject} | Certificate issuer: {certIssuer}",
-                        sslPolicyErrors,
-                        certificate.Subject,
-                        certificate.Issuer);
+                        sslPolicyErrors, certificate.Subject, certificate.Issuer);
+#if DEBUG
                     return true;
+#endif
+                    return sslPolicyErrors == SslPolicyErrors.None;
                 };
 
             // wire up automapper 

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
@@ -8,6 +9,7 @@ using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -21,6 +23,7 @@ using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
+using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -29,6 +32,7 @@ using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
@@ -538,6 +542,7 @@ namespace EM.Entities.Repositories
                 AddressCountries = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
                 AddressDistricts = RetrieveLookupAsFuture(LookupCategory.DistrictOrRegion, companyId),
                 AddressStates = RetrieveLookupAsFuture(LookupCategory.State, companyId),
+                Beneficiaries = RetrieveLookupAsFuture(LookupCategory.Beneficiary),
                 Branches = RetrieveLookupAsFuture(LookupCategory.Branch, companyId),
                 Citizenship = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
                 CompensationSource = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
@@ -556,6 +561,7 @@ namespace EM.Entities.Repositories
             options.AddressCountries = futures.AddressCountries.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
             options.AddressDistricts = futures.AddressDistricts.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.AddressStates = futures.AddressStates.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
+            options.Beneficiaries = futures.Beneficiaries.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Branches = futures.Branches.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Citizenship = futures.Citizenship.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
             options.CompensationSources = options.Citizenship;
@@ -3166,6 +3172,9 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // update beneficiaries
+                PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
+
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3239,6 +3248,10 @@ namespace EM.Entities.Repositories
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
                     result.CreatedIds.Add(result.CreatedEquityHolderId);
+                    result.Beneficiaries = equityHolder.Beneficiaries
+                        .Where(x => x.Contact?.Id != default)
+                        .Select(x => new Tuple<int, int>(x.Lookup.Id, x.Contact.Id))
+                        .ToList();
                 }
                 catch (Exception ex)
                 {
@@ -3494,6 +3507,84 @@ namespace EM.Entities.Repositories
                 }
             }
             context.SaveChanges();
+        }
+
+        [Trace]
+        private int PersistEquityHolderBeneficiaries(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId, int companyId)
+        {
+            // CompanyContactService implements similar functionality, but does not provide a capability to run inside
+            // a transaction. Have to recreate the same logic here... :(
+            var result = 0;
+            foreach (var beneficiary in equityHolder.Beneficiaries)
+            {
+                result += PersistEquityHolderBeneficiary(beneficiary, equityHolder.Id, userId, companyId);
+            }
+            return result;
+        }
+
+        [Transaction]
+        public int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId)
+        {
+            // CompanyContactService implements similar functionality, but does not provide a capability to run inside
+            // a transaction. Have to recreate the same logic here... :(
+            var result = 0;
+            var COMPANY_CONTACT = context.COMPANY_CONTACT
+                .Where(x => x.COMPANYID == companyId && x.ID == beneficiary.Contact.Id)
+                .Include(x => x.ContactInfo)
+                .FirstOrDefault();
+
+            if (COMPANY_CONTACT == null)
+            {
+                // ignore inactive beneficiary when creating a new
+                if (!beneficiary.Contact.IsActive) return result;
+
+                // create new 
+                COMPANY_CONTACT = context.COMPANY_CONTACT.Add(new COMPANY_CONTACT()
+                {
+                    ID = context.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                    COMPANYID = companyId,
+                    LASTMODIFIEDDATE = DateTime.Now,
+                    LASTMODIFIEDUSERID = userId,
+                    ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N",
+                    RecipientAuthType = beneficiary.Contact.AuthType,
+                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                    {
+                        CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                        EMAILADDRESS = beneficiary.Contact.Email,
+                        FIRSTNAME = beneficiary.Contact.FirstName,
+                        LASTNAME = beneficiary.Contact.LastName,
+                        CELLPHONE = beneficiary.Contact.Phone,
+                        LASTMODUSERID = userId,
+                        COMPANYID = companyId,
+                    },
+                });
+
+                result += context.SaveChanges();
+                beneficiary.Contact.Id = (int)COMPANY_CONTACT.ID;
+
+                var EQUITYHOLDER = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityholderid && x.COMPANYID == companyId);
+                EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Add(new EQUITYHOLDER_COMPANY_CONTACT()
+                {
+                    EQUITYHOLDERID = equityholderid,
+                    COMPANYCONTACTID = COMPANY_CONTACT.ID,
+                    LOOKUPID = beneficiary.Lookup.Id,
+                });
+            }
+            else
+            {
+                // update existing
+                COMPANY_CONTACT.LASTMODIFIEDDATE = DateTime.Now;
+                COMPANY_CONTACT.LASTMODIFIEDUSERID = userId;
+                COMPANY_CONTACT.ISACTIVE = beneficiary.Contact.IsActive ? "Y" : "N";
+                COMPANY_CONTACT.ContactInfo.FIRSTNAME = beneficiary.Contact.FirstName;
+                COMPANY_CONTACT.ContactInfo.LASTNAME = beneficiary.Contact.LastName;
+                COMPANY_CONTACT.ContactInfo.CELLPHONE = beneficiary.Contact.Phone;
+                COMPANY_CONTACT.ContactInfo.EMAILADDRESS = beneficiary.Contact.Email;
+                COMPANY_CONTACT.RecipientAuthType = beneficiary.Contact.AuthType;
+            }
+
+            result += context.SaveChanges();
+            return result;
         }
 
         [Trace]
@@ -5607,7 +5698,25 @@ namespace EM.Entities.Repositories
                                             && x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 DepartmentAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-
+                                Beneficiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
+                                {
+                                    Contact = new ContactInfoCompanyContact()
+                                    {
+                                        AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
+                                        ContactInfoId = (int)x1.COMPANY_CONTACT.CONTACTINFOID,
+                                        Email = x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                                        FirstName = x1.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                                        Id = (int)x1.COMPANY_CONTACT.ID,
+                                        IsActive = x1.COMPANY_CONTACT.ISACTIVE == "Y",
+                                        LastName = x1.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                                        Phone = x1.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                                    },
+                                    Lookup = new LookupValueDomain()
+                                    {
+                                        Id = (int)x1.LOOKUPID,
+                                        Value = x1.LOOKUP_VALUE.VALUE,
+                                    }
+                                }),
                             }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
@@ -5644,6 +5753,8 @@ namespace EM.Entities.Repositories
                     entity.ProhibitOptionLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 eqh.ProhibitRsLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitRsLongShares) &&
                     entity.ProhibitRsLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
+
+                eqh.Beneficiaries = entity.Beneficiaries.ToList();
 
                 //NOTE: no ideas why some dates are assigned with comparisonDate. I know, but since it does cause problems 'so far', we are not changing to those for safety.
                 eqh.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();

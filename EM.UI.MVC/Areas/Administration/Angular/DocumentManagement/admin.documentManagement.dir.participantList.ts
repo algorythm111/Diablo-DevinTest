@@ -4,8 +4,9 @@
             var ddo: ng.IDirective = {
                 restrict: "E",
                 scope: {
-                   selectedRows : "=",
-                   onAddSelected: "&"
+                    selectedRows: "=",
+                    onAddSelected: "&",
+                    rowselectionlimit: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.dir.participantList.html",
                 controller: [
@@ -30,17 +31,20 @@
             onAddSelected: () => void,
             selectedRows: [],
             mashValues: (pptOption) => void,
-            serverFilters: any
+            serverFilters: any,
+            rowselectionlimit: number
         }
 
         class ParticipantSelectorListDirective implements ng.IController {
 
-            constructor(private $scope: IParticipantSelectorListDirectiveScope,
+            constructor(
+                private $scope: IParticipantSelectorListDirectiveScope,
                 $state: any,
-                private docMgmtSvc: IDocumentManagementService,
+                private docMgmtSvc: DocumentManagementService,
                 private uiGridConstants: any,
                 private $q: ng.IQService,
-                private gatewaySvc: any) {
+                private gatewaySvc: any
+            ) {
 
                 this.$scope.participantColumnDefs = [
                     { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
@@ -142,11 +146,11 @@
             private mashValues(pptOption) {
                 var retItems = [];
                 var items = this.gatewaySvc.propToArray(pptOption);
-            items.forEach((item) => {
-                retItems.push(item.value);
-            });
-            return retItems;
-        }
+                items.forEach((item) => {
+                    retItems.push(item.value);
+                });
+                return retItems;
+            }
 
             private getParticipantsDataPager() {
                 return (pageSize, pageNum, theDate, filters) => {
@@ -160,7 +164,6 @@
             }
 
             private addSelectedEquityholders() {
-                console.log("directive scope selected rows: ",this.$scope.selectedRows);
                 this.$scope.onAddSelected();
             };
 

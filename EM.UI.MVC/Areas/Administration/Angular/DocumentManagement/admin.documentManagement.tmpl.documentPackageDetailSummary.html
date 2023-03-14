@@ -1,11 +1,10 @@
-﻿<treasure-overlay-spinner active="ctrl.vm.loading">
-
-    <div class="container-fluid static-header-view-container">
+﻿<div class="container-fluid static-header-view-container">
+    <treasure-overlay-spinner active="ctrl.vm.loading">
         <div class="card card-default">
             <div class="card-heading">
                 Package Summary
             </div>
-            <div class="card-body card-body-element-pad">
+            <div class="card-body">
                 <div class="row">
                     <div class="col-sm-2 form-group">
                         <label class="control-label" for="packageName">PACKAGE NAME</label>
@@ -24,7 +23,7 @@
                                ng-model="ctrl.vm.package.packageTypeDetails.description" />
                     </div>
                     <div class="col-sm-4 form-group">
-                        <label class="control-label" for="packageDescription">DESCRIPTION</label>
+                        <label class="control-label" for="packageDescription">PACKAGE DESCRIPTION</label>
                         <input type="text" class="form-control input-sm"
                                id="packageDescription"
                                name="packageDescription"
@@ -68,123 +67,139 @@
                 </div>
             </div>
         </div>
+    </treasure-overlay-spinner>
 
-        <div class="card card-default" ng-if="ctrl.vm.package.publicToParticipantPortal">
-            <div class="card-body card-body-element-pad text-center">
-                <h3>Public To Participant Portal</h3>
-            </div>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedEquityHolder">
-            <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
-                       actionlist="ctrl.vm.linkedEquityHolder.actionlist"
-                       selectedrows="ctrl.vm.linkedEquityHolder.selectedrows"
-                       datapager="ctrl.vm.linkedEquityHolder.datapager"
-                       columndefs="ctrl.vm.linkedEquityHolder.columndefs"
-                       spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedEquityHolder.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedEquityHolder.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedGrants">
-            <list-page name="{{ctrl.vm.linkedGrants.name}}"
-                       actionlist="ctrl.vm.linkedGrants.actionlist"
-                       selectedrows="ctrl.vm.linkedGrants.selectedrows"
-                       datapager="ctrl.vm.linkedGrants.datapager"
-                       columndefs="ctrl.vm.linkedGrants.columndefs"
-                       spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedGrants.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedGrants.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedGrants.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedPlans">
-            <list-page name="{{ctrl.vm.linkedPlans.name}}"
-                       actionlist="ctrl.vm.linkedPlans.actionlist"
-                       selectedrows="ctrl.vm.linkedPlans.selectedrows"
-                       datapager="ctrl.vm.linkedPlans.datapager"
-                       columndefs="ctrl.vm.linkedPlans.columndefs"
-                       spinnerstatus="ctrl.vm.linkedPlans.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedPlans.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedPlans.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedPlans.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedGrantPackageCodes">
-            <list-page name="{{ctrl.vm.linkedGrantPackageCodes.name}}"
-                       actionlist="ctrl.vm.linkedGrantPackageCodes.actionlist"
-                       selectedrows="ctrl.vm.linkedGrantPackageCodes.selectedrows"
-                       datapager="ctrl.vm.linkedGrantPackageCodes.datapager"
-                       columndefs="ctrl.vm.linkedGrantPackageCodes.columndefs"
-                       spinnerstatus="ctrl.vm.linkedGrantPackageCodes.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedGrantPackageCodes.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedGrantPackageCodes.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedGrantPackageCodes.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedDistributionGroups">
-            <list-page name="{{ctrl.vm.linkedDistributionGroups.name}}"
-                       actionlist="ctrl.vm.linkedDistributionGroups.actionlist"
-                       selectedrows="ctrl.vm.linkedDistributionGroups.selectedrows"
-                       datapager="ctrl.vm.linkedDistributionGroups.datapager"
-                       columndefs="ctrl.vm.linkedDistributionGroups.columndefs"
-                       spinnerstatus="ctrl.vm.linkedDistributionGroups.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedDistributionGroups.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedDistributionGroups.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedDistributionGroups.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedTransactions">
-            <list-page name="{{ctrl.vm.linkedTransactions.name}}"
-                       actionlist="ctrl.vm.linkedTransactions.actionlist"
-                       selectedrows="ctrl.vm.linkedTransactions.selectedrows"
-                       datapager="ctrl.vm.linkedTransactions.datapager"
-                       columndefs="ctrl.vm.linkedTransactions.columndefs"
-                       spinnerstatus="ctrl.vm.linkedTransactions.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedTransactions.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedTransactions.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedTransactions.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes">
-            <list-page name="{{ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.name}}"
-                       actionlist="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist"
-                       selectedrows="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows"
-                       datapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.datapager"
-                       columndefs="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.columndefs"
-                       spinnerstatus="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPager(theDirFn)">
-            </list-page>
-        </div>
-
-        <div class="card card-default" ng-if="ctrl.vm.linkedNones">
-            <list-page name="{{ctrl.vm.linkedNones.name}}"
-                       actionlist="ctrl.vm.linkedNones.actionlist"
-                       selectedrows="ctrl.vm.linkedNones.selectedrows"
-                       datapager="ctrl.vm.linkedNones.datapager"
-                       columndefs="ctrl.vm.linkedNones.columndefs"
-                       spinnerstatus="ctrl.vm.linkedNones.spinnerstatus"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="ctrl.vm.linkedNones.serverfilterpromise"
-                       onclickfunc="ctrl.vm.linkedNones.onclickfunc"
-                       callingdatapager="ctrl.vm.linkedNones.callingDataPager(theDirFn)">
-            </list-page>
+    <div class="card card-default" ng-if="ctrl.vm.package.publicToParticipantPortal">
+        <div class="card-body card-body-element-pad text-center">
+            <h3>Public To Participant Portal</h3>
         </div>
     </div>
-</treasure-overlay-spinner>
+
+    <div ng-if="ctrl.vm.linkedEquityHolder">
+        <list-page name="{{ctrl.vm.linkedEquityHolder.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedEquityHolder.actionlist"
+                   selectedrows="ctrl.vm.linkedEquityHolder.selectedrows"
+                   datapager="ctrl.vm.linkedEquityHolder.datapager"
+                   columndefs="ctrl.vm.linkedEquityHolder.columndefs"
+                   spinnerstatus="ctrl.vm.linkedEquityHolder.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedEquityHolder.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedEquityHolder.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedEquityHolder.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedGrants">
+        <list-page name="{{ctrl.vm.linkedGrants.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedGrants.actionlist"
+                   selectedrows="ctrl.vm.linkedGrants.selectedrows"
+                   datapager="ctrl.vm.linkedGrants.datapager"
+                   columndefs="ctrl.vm.linkedGrants.columndefs"
+                   spinnerstatus="ctrl.vm.linkedGrants.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedGrants.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedGrants.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedGrants.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedPlans">
+        <list-page name="{{ctrl.vm.linkedPlans.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedPlans.actionlist"
+                   selectedrows="ctrl.vm.linkedPlans.selectedrows"
+                   datapager="ctrl.vm.linkedPlans.datapager"
+                   columndefs="ctrl.vm.linkedPlans.columndefs"
+                   spinnerstatus="ctrl.vm.linkedPlans.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedPlans.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedPlans.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedPlans.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedGrantPackageCodes">
+        <list-page name="{{ctrl.vm.linkedGrantPackageCodes.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedGrantPackageCodes.actionlist"
+                   selectedrows="ctrl.vm.linkedGrantPackageCodes.selectedrows"
+                   datapager="ctrl.vm.linkedGrantPackageCodes.datapager"
+                   columndefs="ctrl.vm.linkedGrantPackageCodes.columndefs"
+                   spinnerstatus="ctrl.vm.linkedGrantPackageCodes.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedGrantPackageCodes.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedGrantPackageCodes.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedGrantPackageCodes.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedDistributionGroups">
+        <list-page name="{{ctrl.vm.linkedDistributionGroups.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedDistributionGroups.actionlist"
+                   selectedrows="ctrl.vm.linkedDistributionGroups.selectedrows"
+                   datapager="ctrl.vm.linkedDistributionGroups.datapager"
+                   columndefs="ctrl.vm.linkedDistributionGroups.columndefs"
+                   spinnerstatus="ctrl.vm.linkedDistributionGroups.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedDistributionGroups.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedDistributionGroups.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedDistributionGroups.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedTransactions">
+        <list-page name="{{ctrl.vm.linkedTransactions.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedTransactions.actionlist"
+                   selectedrows="ctrl.vm.linkedTransactions.selectedrows"
+                   datapager="ctrl.vm.linkedTransactions.datapager"
+                   columndefs="ctrl.vm.linkedTransactions.columndefs"
+                   spinnerstatus="ctrl.vm.linkedTransactions.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedTransactions.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedTransactions.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedTransactions.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes">
+        <list-page name="{{ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist"
+                   selectedrows="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows"
+                   datapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.datapager"
+                   columndefs="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.columndefs"
+                   spinnerstatus="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+
+    <div ng-if="ctrl.vm.linkedNones">
+        <list-page name="{{ctrl.vm.linkedNones.name}}"
+                   class="tabbedList"
+                   actionlist="ctrl.vm.linkedNones.actionlist"
+                   selectedrows="ctrl.vm.linkedNones.selectedrows"
+                   datapager="ctrl.vm.linkedNones.datapager"
+                   columndefs="ctrl.vm.linkedNones.columndefs"
+                   spinnerstatus="ctrl.vm.linkedNones.spinnerstatus"
+                   enableserverfiltering="'true'"
+                   enablereloadbutton="true"
+                   serverfilterpromise="ctrl.vm.linkedNones.serverfilterpromise"
+                   onclickfunc="ctrl.vm.linkedNones.onclickfunc"
+                   callingdatapager="ctrl.vm.linkedNones.callingDataPager(theDirFn)">
+        </list-page>
+    </div>
+</div>

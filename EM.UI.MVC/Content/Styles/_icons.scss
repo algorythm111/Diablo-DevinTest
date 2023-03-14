@@ -1,4 +1,4 @@
-@import "sass_vars.scss";
+@import "_bootstrapvariables.scss";
 
 
 /*	#ICONS
@@ -152,14 +152,8 @@ $icon-sm-height:24px;
     border-radius: 2px;
 }
 
-.icon-custom-cols-background{
-    height: 32px;
-    width: 32px;
-    position:absolute;
-    display: inline;
-    padding-left: 7px;
-    background-color: white;
-    @include icon-border;
+.icon-custom-cols-background i {
+    font-size: 2em;
 }
 
 
@@ -174,5 +168,106 @@ $icon-sm-height:24px;
 }
 
 .icon-btn {
-    color: $certent-btn-secondary-hover;
+    opacity: 0.75;
+
+    &[disabled]{
+        cursor: default;
+    }
+
+    &:not([disabled]) {
+        &:hover {
+            opacity: 1;
+            color: $isw-primary-blue;
+        }
+    }
+}
+
+.card-heading.widget-heading {
+  display: flex;
+  [class^=ri-] {
+      padding-left: 1rem;
+      padding-right: 1rem;
+  }
+}
+
+
+/* remix icon overwrites of older font-awesome */
+/* Save As Of icon*/
+.fa-calendar-check-o:before {
+    content: "\ee17";
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.fa-exclamation-triangle:before {
+  content: "\eca0";
+  font-size: large;
+  padding: .25em;
+  font-family: 'remixicon' !important;
+  font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fa-check:before {
+  content: "\eb80";
+  padding: .25em;
+  font-size: large;
+  font-family: 'remixicon' !important;
+  font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fa {
+  vertical-align: middle;
+}
+
+.help-icons {
+  padding-top: .2em;
+  color: #1e2556; 
+}
+.help-icons:hover {
+  color: #31ab46;
+}
+.help-icons:active {
+  color: #1f6d2d;
+}
+
+/*
+ * Remix icon version of the font awesome .fa-spin class and
+ * accompanying 'remixicon-spin' keyframes
+ */
+.ri-spin {
+    -webkit-animation: remixicon-spin 2s infinite linear;
+    animation: remixicon-spin 2s infinite linear;
+    display: inline-block;
+}
+
+@-webkit-keyframes remixicon-spin {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(359deg);
+        transform: rotate(359deg);
+    }
+}
+
+@keyframes remixicon-spin {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(359deg);
+        transform: rotate(359deg);
+    }
+}
+
+.glyphicon.glyphicon-eye-open.glyp {
+  font-size: 15px;
 }

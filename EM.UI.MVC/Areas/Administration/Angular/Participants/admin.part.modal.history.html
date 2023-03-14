@@ -44,7 +44,7 @@
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label>&nbsp;</label>
-                        <button class="btn btn-primary" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly">Delete</button>
+                        <button class="btn btn-destructive" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly">Delete</button>
                     </div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-default" ng-show="ctrl.forceReadOnly" type="button" ng-click="ctrl.ok()">Close</button>
-    <button class="btn btn-default" ng-hide="ctrl.forceReadOnly" type="button" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.save()">Save</button>
-    <button class="btn btn-primary" ng-hide="ctrl.forceReadOnly" type="button" ng-click="ctrl.cancel()">Cancel</button>
+    <button class="btn btn-secondary" ng-show="ctrl.forceReadOnly" type="button" ng-click="ctrl.ok()">Close</button>
+    <button class="btn btn-primary" ng-hide="ctrl.forceReadOnly" type="button" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-ghost" ng-hide="ctrl.forceReadOnly" type="button" ng-click="ctrl.cancel()">Cancel</button>
 </div>

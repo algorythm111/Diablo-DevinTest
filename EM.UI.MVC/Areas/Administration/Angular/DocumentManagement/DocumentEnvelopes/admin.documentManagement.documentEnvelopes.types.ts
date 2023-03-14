@@ -70,92 +70,9 @@
         isCheckboxRemoved?: boolean;
     }
 
-    export interface IDocumentEnvelopeService {
-        getEnvelopeDetails(envelopeId: number): ng.IHttpPromise<IEnvelopeDetailDto>;
-        getEnvelopeDocuments(envelopeId: number): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
-        getEnvelopeRecipients(envelopeId: number): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
-        getEnvelopeEvents(envelopeId: number): ng.IHttpPromise<IEnvelopeEventDto[]>;
-
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
-        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
-        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
-        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
-        releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
-        releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
-        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]>;
-        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]>;
-        releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult>;
-        getLinkedNoneEnvelopeValidations(packageId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
-        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
-    }
-
-    export interface IDocumentEnvelopeGateway {
-        getEnvelopeDetails(envelopeId: number): ng.IHttpPromise<IEnvelopeDetailDto>;
-        getEnvelopeDocuments(envelopeId: number): ng.IHttpPromise<IEnvelopeDocumentDto[]>;
-        getEnvelopeRecipients(envelopeId: number): ng.IHttpPromise<IEnvelopeRecipientDto[]>;
-        getEnvelopeEvents(envelopeId: number): ng.IHttpPromise<IEnvelopeEventDto[]>;
-
-        getLinkedEquityHolderSummaries(id: number, pageSize: number, page: number, filter: ILinkedEquityHolderSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedEquityHolderSummaryDto[]>;
-        releaseEquityHolderEnvelopes(id: number, equityHolders: ILinkedEquityHolderSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedGrantSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantSummaryDto[]>;
-        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedGrantEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedPlanSummaries(id: number, pageSize: number, page: number, filter: ILinkedPlanSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedPlanSummaryDto[]>;
-        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedPlanEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedGrantPackageCodeSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedGrantPackageCodeSummaryDto[]>;
-        releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedGrantPackageCodeEnvelopeValidations(packageId: number, grantId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
-        releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
-        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getSeedCapitalAcceptanceLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]>;
-        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
-        getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]>;
-        releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult>;
-        getLinkedNoneEnvelopeValidations(packageId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
-
-        getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
-        voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
-    }
-
     export interface IEnvelopeDetailDto {
         packageId: number;
+        packageName: string;
         entityId: number;
         envelopeCode: string;
         envelopeStatus: string;
@@ -167,6 +84,7 @@
         releaseDate: string | Date;
         linkToCode: string;
         awardType: string;
+        vendorAccessURL: string;
     }
 
     export interface IEnvelopeDocumentDto {

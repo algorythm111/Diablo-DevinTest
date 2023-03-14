@@ -3,6 +3,7 @@ using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.Factories.Interfaces;
 using EM.Imports.Common.Models.Enums;
 using EM.Imports.LSSales.Services.Interfaces;
+using EM.Imports.PPTContacts.Services.Interfaces;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -17,13 +18,15 @@ namespace EM.Imports.Common.Factories
         private readonly IImportDal _importDal;
         private readonly IUploadDocumentsService _uploadDocumentsService;
         private readonly IImportLsSalesService _importLsSalesService;
+        private readonly IImportPPTContactsService _importPPTContactsService;
 
-        public ImportFactory(ILogger<ImportFactory> logger, IImportDal importDal, IUploadDocumentsService uploadDocumentsService, IImportLsSalesService importLsSalesService)
+        public ImportFactory(ILogger<ImportFactory> logger, IImportDal importDal, IUploadDocumentsService uploadDocumentsService, IImportLsSalesService importLsSalesService, IImportPPTContactsService importPPTContactsService)
         {
             _logger = logger;
             _importDal = importDal;
             _uploadDocumentsService = uploadDocumentsService;
             _importLsSalesService = importLsSalesService;
+            _importPPTContactsService = importPPTContactsService;
         }
 
         [Transaction]
@@ -50,6 +53,9 @@ namespace EM.Imports.Common.Factories
                                 break;
                             case ImportType.LsSales:
                                 _importLsSalesService.Import(runLogId, clientCompanyId);
+                                break;
+                            case ImportType.PPTContacts:
+                                _importPPTContactsService.Import(runLogId, clientCompanyId);
                                 break;
                             default:
                                 FailImport(runLogId, "Import Type Not Implemented");

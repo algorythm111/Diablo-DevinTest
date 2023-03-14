@@ -71,7 +71,7 @@
                         '<div class="modal-body" style="white-space: pre-wrap;">{{data.text}}</div>' +
                         '<div class="modal-footer">' +
                         '<button class="btn btn-primary" ng-click="ok()">{{data.ok}}</button>' +
-                        '<button class="btn btn-default" ng-click="cancel()">{{data.cancel}}</button>' +
+                        '<button class="btn btn-secondary" ng-click="cancel()">{{data.cancel}}</button>' +
                         '</div>'
                 }).then(function () {
                 uiAlertsService.clearAlerts();

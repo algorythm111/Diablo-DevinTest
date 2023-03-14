@@ -141,9 +141,9 @@
 </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.close()">Close</button>
-    <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspend()">Suspend Batch</button>
-    <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resume()">Resume Batch</button>
+    <button class="btn btn-ghost" type="button" ng-click="ctrl.close()">Close</button>
+    <button class="btn btn-secondary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspend()">Suspend Batch</button>
+    <button class="btn btn-primary-inverse" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resume()">Resume Batch</button>
     <!--<button class="btn btn-primary" type="button" ng-click="ctrl.scheduleBatch()">Schedule Batch</button>-->
     <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save Schedule</button>
 </div>

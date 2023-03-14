@@ -45,7 +45,7 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">CLOSE</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">CLOSE</button>
                     <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">SAVE</button>
                     <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">SAVE AS NEW</button>
                 </div>
@@ -57,7 +57,7 @@
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-right">
                 <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReportClick()" id="btnSave">SAVE REPORT</button>
-                <button class="btn btn-default" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
+                <button class="btn btn-destructive" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
     </div>
@@ -99,13 +99,13 @@
                     <label class="lbl_controls">Selected Columns</label>
                     <div style="margin-top: 0px" id="dc_lbSelectedCols"></div>
                 </div>
-                <div>
-                    <div style="float: left; margin-top: 15px; margin-bottom: 15px;">
+                <div class="side-modal-buttons">
+                    <div style="float: left">
                         <input type="button" id="dc_btnReset" value="Reset" />
                     </div>
-                    <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
+                    <div class="ok-cancel" style="float: right; margin-top: 8px; margin-bottom: 15px;">
                         <input type="button" id="dc_btnOk" value="OK" style="margin-right: 10px" />
-                        <input type="button" id="dc_btnCancel" value="Cancel" />
+                        <input type="button" class="btn-secondary" id="dc_btnCancel" value="Cancel" />
                     </div>
                 </div>
             </div>
@@ -123,11 +123,11 @@
                         <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a>
                     </div>
                     <div style="float:left; margin-top:10px; margin-bottom:10px;">
-                        <input type="button" id="btngroupingClear" value="Clear" style="margin-right: 10px" />
+                        <input type="button" class="btn-secondary" id="btngroupingClear" value="Clear" style="margin-right: 10px" />
                     </div>
                     <div style="float:right; margin-top:10px; margin-bottom:10px;">
                         <input type="button" id="btngroupingOk" value="OK" style="margin-right: 10px" />
-                        <input type="button" id="btngroupingCancel" value="Cancel" />
+                        <input type="button" class="btn-secondary" id="btngroupingCancel" value="Cancel" />
                     </div>
                 </div>
             </div>
@@ -169,7 +169,7 @@
                 <div>
                     <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
                         <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" />
-                        <input type="button" id="cc_cancel" value="Cancel" />
+                        <input type="button" class="btn-secondary" id="cc_cancel" value="Cancel" />
                     </div>
                 </div>
             </div>
@@ -242,7 +242,7 @@
                     </div>
                     <div class="sty_font_size">
                         <div style="float:right; margin-top:10px; margin-bottom:10px;">
-                            <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div>
+                            <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" class="btn-secondary" value="Cancel" /></div>
                         </div>
                     </div>
                 </div>

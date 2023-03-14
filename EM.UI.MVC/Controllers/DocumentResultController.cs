@@ -14,32 +14,17 @@ namespace EM.UI.MVC.Controllers
         [Transaction(Web = true)]
         public ActionResult DocumentSuccess()
         {
-            return Redirect("DocumentSuccessWithSession", "DocumentSuccess");
-        }
-
-        [HttpGet]
-        [Transaction(Web = true)]
-        public ActionResult DocumentSuccessWithSession()
-        {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentSuccessWithSession");
+            return View();
         }
-
 
         [AllowAnonymous]
         [HttpGet]
         [Transaction(Web = true)]
         public ActionResult DocumentDecline()
         {
-            return Redirect("DocumentDeclineWithSession", "DocumentDecline");
-        }
-
-        [HttpGet]
-        [Transaction(Web = true)]
-        public ActionResult DocumentDeclineWithSession()
-        {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentDeclineWithSession");
+            return View();
         }
 
         [AllowAnonymous]
@@ -47,15 +32,8 @@ namespace EM.UI.MVC.Controllers
         [Transaction(Web = true)]
         public ActionResult DocumentLater()
         {
-            return Redirect("DocumentLaterWithSession", "DocumentLater");
-        }
-
-        [HttpGet]
-        [Transaction(Web = true)]
-        public ActionResult DocumentLaterWithSession()
-        {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentLaterWithSession");
+            return View();
         }
 
         [AllowAnonymous]
@@ -63,28 +41,8 @@ namespace EM.UI.MVC.Controllers
         [Transaction(Web = true)]
         public ActionResult DocumentError()
         {
-            return Redirect("DocumentErrorWithSession", "DocumentError");
-        }
-
-        [HttpGet]
-        [Transaction(Web = true)]
-        public ActionResult DocumentErrorWithSession()
-        {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
-            return View("DocumentErrorWithSession");
-        }
-
-        [Trace]
-        private ActionResult Redirect(string redirectAction, string redirectView)
-        {
-            if (UserSession.UserId != 0)
-            {
-                return RedirectToAction(redirectAction);
-            }
-            else
-            {
-                return View(redirectView);
-            }
+            return View();
         }
     }
 }

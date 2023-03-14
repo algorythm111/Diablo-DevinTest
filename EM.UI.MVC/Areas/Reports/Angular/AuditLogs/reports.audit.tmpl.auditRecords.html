@@ -1,17 +1,17 @@
 ﻿<!-- filters -->
 <div id="auditPrefilters" ng-if="ctrl.service.isInitialized" >
     <span ng-repeat="(key, value) in ctrl.service.filterValues track by $index">
-        <button ng-if="key !== 'transdate' && key.indexOf('date') === -1" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
+        <button ng-if="key !== 'transdate' && key.indexOf('date') === -1" type="button" class="btn btn-secondary audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
             {{key | uppercase}}: {{value}} <i class="fa fa-times"></i>
         </button>
-        <button ng-if="key !== 'transdate' && key.indexOf('date') !== -1" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
+        <button ng-if="key !== 'transdate' && key.indexOf('date') !== -1" type="button" class="btn btn-secondary audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
             {{key | uppercase}}: {{value | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
         </button>
         <span ng-if="key === 'transdate'" ng-repeat="(k, v) in value track by $index"> 
-            <button ng-if="k === '0' && v" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
+            <button ng-if="k === '0' && v" type="button" class="btn btn-secondary audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
                 START DATE: {{v | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
             </button>
-            <button ng-if="k === '1' && v" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
+            <button ng-if="k === '1' && v" type="button" class="btn btn-secondary audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
                 END DATE: {{v | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
             </button>
         </span>

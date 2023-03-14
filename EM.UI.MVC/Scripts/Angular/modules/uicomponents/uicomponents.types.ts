@@ -37,6 +37,7 @@
         serverfilterpromise: ng.IPromise<IListPageServerFilter[]>;
         refreshAfterDelFn: (theDirFn: () => void) => void;
         callingDataPager: (theDirFn: () => void) => void;
+        callingDataPagerFn: () => void;
         onclickfunc: (entity: TVM) => void;
         onclickcolfunc: (row: TVM, column: string) => void;
         datasourcepromise: ng.IPromise<TDATA[]>;

@@ -8,7 +8,7 @@
         <div class="col-sm-4" ng-hide="headerCtrl.isNewAdvisorRole()">
             <label for="companyLogo">COMPANY LOGO</label>
             <file-upload id="companyLogo" loaded-file="ctrl.imgSelected" accepted-types="ctrl.allowedTypes"></file-upload>
-            <button class="btn btn-primary" id="deleteBtn"  ng-if="ctrl.companySvc.company.participantPortalConfiguration.companyLogo !== ''" ng-click="ctrl.deleteImg()">Delete logo</button>
+            <button class="btn btn-destructive" id="deleteBtn"  ng-if="ctrl.companySvc.company.participantPortalConfiguration.companyLogo !== ''" ng-click="ctrl.deleteImg()">Delete logo</button>
         </div>
         <div class="col-sm-4">
             <label for="companyLogoImg">IMAGE PREVIEW</label>
@@ -19,7 +19,7 @@
         </div>
         <div ng-if="ctrl.imgSelected != null" class="col-sm-4">
             <label for="uploadBtn">UPLOAD & SAVE IMAGE</label>
-            <button class="btn btn-primary" id="uploadBtn" ng-click="ctrl.uploadImg();" ng-disabled="headerCtrl.isNewAdvisorRole()">UPLOAD</button>
+            <button class="btn btn-secondary" id="uploadBtn" ng-click="ctrl.uploadImg();" ng-disabled="headerCtrl.isNewAdvisorRole()">UPLOAD</button>
         </div>
     </div>
     <div class="row row-spacer-sm">

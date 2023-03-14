@@ -89,7 +89,7 @@
                         <div class="form form-group" ng-if="ctrl.template.body && !ctrl.template.isEditable">
                             <label class="control-label" for="notificationTemplateText">NOTIFICATION TEMPLATE TEXT</label>
                             <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
-                                    srcdoc="{{ctrl.body}}"
+                                    srcdoc="{{ctrl.template.body | sanitizeHtml | trustHtml}}"
                                     iframe-autoheight></iframe>
                         </div>
                         <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">

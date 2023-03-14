@@ -16,6 +16,7 @@ html, body {
 
 @import "node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
 @import "node_modules/font-awesome/scss/font-awesome.scss";
+@import 'node_modules/remixicon/fonts/remixicon.css';
 
 @import "Styles/Mixins/_radius.scss";
 @import "Styles/Mixins/_v-align.scss";
@@ -33,6 +34,7 @@ html, body {
 @import "Styles/_modals.scss";
 @import "Styles/_report-builder.scss";
 @import "Styles/datepicker.scss";
+@import "Styles/intl-tel-input.scss";
 
 @import "Styles/Areas/admin.scss";
 @import "Styles/Areas/header.scss";
@@ -54,3 +56,4 @@ html, body {
 @import "Styles/baml.scss"; 
 @import "Styles/tda.scss";
 @import "Styles/overlap.scss";
+@import "Styles/intl-tel-input.scss";

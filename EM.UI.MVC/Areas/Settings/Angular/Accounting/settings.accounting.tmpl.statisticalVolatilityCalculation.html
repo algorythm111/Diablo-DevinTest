@@ -31,7 +31,7 @@
                 <button class="btn btn-primary btn-block" ng-click="ctrl.calculate()" ng-disabled="!ctrl.values.lookbackPeriodType || (ctrl.values.lookbackPeriodType === 'yearsBefore' && ctrl.values.yearsBeforeAsOfDate == null) || (ctrl.values.lookbackPeriodType === 'beginDate' && ctrl.values.beginDate == null)">Calculate</button>
             </div>
             <div class="col-sm-3">
-                <button class="btn pull-right btn-block" ng-click="ctrl.cancel()">Cancel</button>
+                <button class="btn pull-right btn-secondary btn-block" ng-click="ctrl.cancel()">Cancel</button>
             </div>
         </div>
 
@@ -108,7 +108,7 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label></label>
-                    <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selectedDates.length === 0" ng-click="ctrl.removeSelectedDate()">Delete Selected</button>
+                    <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedDates.length === 0" ng-click="ctrl.removeSelectedDate()">Delete Selected</button>
                 </div>
             </div>
         </div>
@@ -133,7 +133,7 @@
                 <button class="btn btn-primary btn-block" ng-click="ctrl.UseCalculatedValue()" ng-disabled="!(ctrl.calculatedValue || ctrl.calculatedValue === 0)">Use Calculated Value</button>
             </div>
             <div class="col-sm-3">
-                <button class="btn btn-primary btn-block" ng-click="ctrl.downloadPricingDetails()" ng-disabled="!(ctrl.calculatedValue || ctrl.calculatedValue === 0)">Download Pricing Details</button>
+                <button class="btn btn-secondary btn-block" ng-click="ctrl.downloadPricingDetails()" ng-disabled="!(ctrl.calculatedValue || ctrl.calculatedValue === 0)">Download Pricing Details</button>
             </div>
         </div>
 

@@ -3855,8 +3855,6 @@ namespace EM.Entities.Repositories
             if (sortCol == "targetSharesGranted") sortExpression = x => new { x.TargetSharesGranted };
             if (sortCol == "incrementalShares") sortExpression = x => new { x.IncrementalShares };
             if (sortCol == "actualSharesEarned") sortExpression = x => new { x.ActualSharesEarned };
-            if (sortCol == "sharesWithheldForTaxes") sortExpression = x => new { x.SharesWithheldForTaxes };
-            if (sortCol == "finalPerformanceFactor") sortExpression = x => new { x.FinalPerformanceFactor };
             if (sortCol == "companyId") sortExpression = x => new { x.CompanyId };
             if (sortCol == "prefix") sortExpression = x => new { x.Prefix };
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
@@ -3917,8 +3915,6 @@ namespace EM.Entities.Repositories
             if (sortCol == "targetSharesGranted") return "SharesGranted";
             if (sortCol == "incrementalShares") return "IncShares";
             if (sortCol == "actualSharesEarned") return "Id";
-            if (sortCol == "sharesWithheldForTaxes") return "Id";
-            if (sortCol == "finalPerformanceFactor") return "Id";
             if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
             return "Id";
@@ -4184,7 +4180,7 @@ namespace EM.Entities.Repositories
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
-                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId)
+                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 var grantActionStatusCode = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
@@ -4198,7 +4194,7 @@ namespace EM.Entities.Repositories
                     }
                 }
                 entity.SPECIALINSTRUCTIONSCODE = awardTranslator.TranslateSpecialInstructions(model.SpecialInstructions);
-                entity.ORIGINALSHARESGRANTED = model.SharesGranted;
+                entity.ORIGINALSHARESGRANTED = entity.ISO422ID == null ? model.SharesGranted : model.OriginalSharesGranted;
                 entity.ORIGINALGRANTPRICE = model.GrantPrice;
                 entity.RETURNEXERCISESTOBROKERFLAG = model.ShowReturnExerciseToBroker ? (model.ReturnExerciseToBroker ? "Y" : "N") : "N";
                 entity.EXPENSINGSTARTDATEFLAG = planTranslator.TranslateExpenseStartType(model.ExpenseStartType);
@@ -4483,7 +4479,7 @@ namespace EM.Entities.Repositories
                 entity.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
                 //entity.GRANTLIFEMODEL = model; // not updated in vb code
                 entity.GRANTPACKAGECODEID =
-                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId)
+                    context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 entity.LASTMODDATETIME = DateTime.Now;
@@ -6926,11 +6922,8 @@ namespace EM.Entities.Repositories
                         .Max(y => y.SCHEDULENAME)
                     : "",
                     TargetSharesGranted = x.SHARESGRANTED ?? 0,
-                    FinalPerformanceFactor = (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
-                        .Min(y => y.ACTUALPERFFACTOR),
                     IncrementalShares = (decimal?)OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(x.COMPANYID.Value, x.GRANTID, "O", asOfDate),
                     ActualSharesEarned = null,
-                    SharesWithheldForTaxes = 0,
                     Prefix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX) ?? "",
                     Suffix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX) ?? "",
                     OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
@@ -7035,10 +7028,8 @@ namespace EM.Entities.Repositories
                         .Max(y => y.SCHEDULENAME)
                     : "",
                 TargetSharesGranted = x.SHARESORUNITSISSUED ?? 0,
-                FinalPerformanceFactor = null,
                 IncrementalShares = (decimal?)OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(x.COMPANYID.Value, x.RSAWARDID, "R", asOfDate),
                 ActualSharesEarned = null,
-                SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX) ?? "",
                 Suffix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX) ?? "",
                 OriginalSharesGranted = null,

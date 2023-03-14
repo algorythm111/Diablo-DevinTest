@@ -228,6 +228,7 @@ namespace EM.Tests.EntityTests.Repositories
                     DESCRIPTION = "desc",
                     DOCUMENTPACKAGEID = 22,
                     DOCUMENT_ENVELOPES = new    List<DOCUMENT_ENVELOPE>(),
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
                     DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
                     {
                         new DocumentPackageRecipientDynamic()
@@ -335,13 +336,15 @@ namespace EM.Tests.EntityTests.Repositories
                 equityHolderQueryFactory.GetEquityHolderDataContainers(companyId).Returns(eqhDataContainers);
                 equityHolderQueryFactory.F_EMS_EQH_MOST_RECENT_STAT_CHG().Returns((x1, x2, x3) => expected.HireDate);
                 equityHolderQueryFactory.F_WRAP_PKG_EQH_TERM_DATE().Returns((x1, x2) => expected.TerminationDate);
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : -1);
 
                 oracleContext.WithMockData(x => x.DOCUMENT_PKG_RCPT_LINKS, new List<DOCUMENT_PKG_RCPT_LINK>());
+
+                documentManagementDal.GetQueueStatusEquityHolder(packageId).Returns(x => (QueueStatus?)null);
 
                 documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.EquityHolder,
                     Arg.Any<IQueryable<DocumentPackageRecipientLinkEquityHolder>>(),
@@ -434,7 +437,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -452,6 +455,8 @@ namespace EM.Tests.EntityTests.Repositories
                                 VALUE = expected.GrantPackageCode
                             }
                     });
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => expected.GrantType);
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => expected.GrantStatus);
@@ -503,7 +508,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -521,6 +526,8 @@ namespace EM.Tests.EntityTests.Repositories
                                 VALUE = expected.GrantPackageCode
                             }
                     });
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => "");
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => "");
@@ -604,7 +611,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -624,6 +631,8 @@ namespace EM.Tests.EntityTests.Repositories
                     })
                     .WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, new List<BS__EMS_STOCK_OPTION_PLAN>())
                     ;
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => expected.GrantType);
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => expected.GrantStatus);
@@ -675,7 +684,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -695,6 +704,8 @@ namespace EM.Tests.EntityTests.Repositories
                     })
                     .WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, new List<BS__EMS_STOCK_OPTION_PLAN>())
                     ;
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => "");
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => "");
@@ -780,7 +791,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -800,6 +811,8 @@ namespace EM.Tests.EntityTests.Repositories
                     })
                     .WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, new List<BS__EMS_STOCK_OPTION_PLAN>())
                     ;
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => expected.GrantType);
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => expected.GrantStatus);
@@ -851,7 +864,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IGrantDal grantDal = Substitute.For<IGrantDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -871,6 +884,8 @@ namespace EM.Tests.EntityTests.Repositories
                     })
                     .WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, new List<BS__EMS_STOCK_OPTION_PLAN>())
                     ;
+
+                documentManagementDal.GetQueueStatusGrant(packageId).Returns((x, y) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => "");
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => "");
@@ -950,7 +965,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
                 equityHolderQueryFactory.GetEquityHolderDataContainers(companyId).Returns(eqhDataContainers.AsQueryable());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -960,6 +975,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.COMPANY_CONTACT_DISTGROUP, new List<COMPANY_CONTACT_DISTGROUP>())
                     ;
 
+                documentManagementDal.GetQueueStatusContact(packageId).Returns(x => (QueueStatus?)null);
                 documentManagementDal.QueryEnvelopeDatas(packageId, companyId,
                     Arg.Do<RecipientLinkType[]>(x => x.Should().Contain(RecipientLinkType.CompanyContact)),
                     Arg.Any<IQueryable<DocumentPackageRecipientLinkDistributionGroup>>(),
@@ -1073,7 +1089,7 @@ namespace EM.Tests.EntityTests.Repositories
                 ITransactionDal transactionDal = Substitute.For<ITransactionDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
-                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => eqh.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1095,6 +1111,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_TAXABLE_EVENTS, new List<EMS_RS_TAXABLE_EVENT>())
                     .WithMockData(x => x.EMS_STOCK_REPURCHASES, new List<EMS_STOCK_REPURCHASE>())
                     ;
+
+                documentManagementDal.GetQueueStatusTransaction(packageId).Returns((x, y, z) => (QueueStatus?)null);
 
                 grantDal.StockOptionAwardTypeSelector().Returns(x => entity is BS__EMS_STOCK_OPTION_EXERCISE ? expected.GrantType : null);
                 grantDal.StockOptionGrantStatusString().Returns((x1, x2) => entity is BS__EMS_STOCK_OPTION_EXERCISE ? expected.GrantStatus : null);
@@ -1241,6 +1259,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
 
                 equityHolderQueryFactory.DisplayNameSelector().Returns(x => $"{x.LASTNAME}, {x.FIRSTNAME} {x.MIDDLENAME}".Trim());
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((eqh, loc, asof) => new EMS_EQUITYHOLDER_LOCATION());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1257,6 +1276,8 @@ namespace EM.Tests.EntityTests.Repositories
                         }
                     })
                     ;
+
+                documentManagementDal.GetQueueStatusSeedCapital(packageId).Returns(x => (QueueStatus?)null);
 
                 documentManagementDal.QueryEnvelopeDatas(packageId,
                     companyId,
@@ -1348,6 +1369,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
                 documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetQueueStatusNone(packageId).Returns(() => (QueueStatus?)null);
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1419,6 +1441,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
                 documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetQueueStatusNone(packageId).Returns(() => (QueueStatus?)null);
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1489,6 +1512,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
                 documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetQueueStatusNone(packageId).Returns(() => (QueueStatus?)null);
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -2023,7 +2047,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         DISTGROUPLOOKUPVALUEID = entity.COMPANY_CONTACT.DistributionGroups.First().DISTGROUPLOOKUPVALUEID,
                         CompanyContact = entity.COMPANY_CONTACT
-                    }})
+                    }}).WithMockData(x => x.BS__LOOKUP_VALUES, new List<BS__LOOKUP_VALUE>())
                     ;
 
                 documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
@@ -2291,7 +2315,8 @@ namespace EM.Tests.EntityTests.Repositories
             }
         }
 
-        private static DocumentManagementRepository CreateUUT(IOracleContext oracleContext = null,
+        private static DocumentManagementRepository CreateUUT(
+            IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -2300,32 +2325,29 @@ namespace EM.Tests.EntityTests.Repositories
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
+            IPlanDal planDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
             return new DocumentManagementRepository(
                 oracleContext,
-                lookUpCategoryTranslator,
+                appMonitoringEventService,
                 communicationRepository,
-                equityHolderQueryFactory,
-                logger,
-                notificationEnumTranslator,
-                securityEnumTranslator,
                 documentManagementDal,
-                oracleFunctions,
-                equityHolderEnumTranslator,
-                contactInfoDal,
+                equityHolderQueryFactory,
                 grantDal,
+                planDal,
+                logger,
+                oracleFunctions,
                 transactionDal,
-                awardEnumTranslator,
-                appMonitoringEventService);
+                lookUpCategoryTranslator,
+                notificationEnumTranslator,
+                securityEnumTranslator);
         }
 
-        private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
+        private static DocumentManagementRepository CreateUUTForParts(
+            IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -2334,29 +2356,25 @@ namespace EM.Tests.EntityTests.Repositories
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
-            IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
+            IPlanDal planDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null,
             IAppMonitoringEventService appMonitoringEventService = null)
         {
             return Substitute.ForPartsOf<DocumentManagementRepository>(
                 oracleContext,
-                lookUpCategoryTranslator,
+                appMonitoringEventService,
                 communicationRepository,
-                equityHolderQueryFactory,
-                logger,
-                notificationEnumTranslator,
-                securityEnumTranslator,
                 documentManagementDal,
-                oracleFunctions,
-                equityHolderEnumTranslator,
-                contactInfoDal,
+                equityHolderQueryFactory,
                 grantDal,
+                planDal,
+                logger,
+                oracleFunctions,
                 transactionDal,
-                awardEnumTranslator,
-                appMonitoringEventService);
+                lookUpCategoryTranslator,
+                notificationEnumTranslator,
+                securityEnumTranslator);
         }
     }
 }

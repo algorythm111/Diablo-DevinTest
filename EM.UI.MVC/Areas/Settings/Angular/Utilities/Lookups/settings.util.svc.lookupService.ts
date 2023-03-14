@@ -5,7 +5,6 @@
     //Injection notation needed for proper minification
     svcFn.$inject = ["utilitiesMainSvc", "lookupGatewaySvc", "gatewaySvc", "$q"];
 
-    // Implements settings.util.lookups.types.ILookupService
     function svcFn(utilitiesMainSvc, lookupGatewaySvc, gatewaySvc, $q) {
         var me = this;
 

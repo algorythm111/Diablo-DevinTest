@@ -13,7 +13,6 @@ using Certent.EM.Hangfire.Abstractions;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -48,6 +47,10 @@ using EM.Imports.LSSales.DataAccess;
 using EM.Imports.LSSales.DataAccess.Interfaces;
 using EM.Imports.LSSales.Services;
 using EM.Imports.LSSales.Services.Interfaces;
+using EM.Imports.PPTContacts.DataAccess;
+using EM.Imports.PPTContacts.DataAccess.Interfaces;
+using EM.Imports.PPTContacts.Services;
+using EM.Imports.PPTContacts.Services.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
@@ -160,8 +163,7 @@ namespace EM.Services
             try
             {
                 _logger.Information("Setting up hangfire");
-                // TODO integrate with Standard Logging Library (Serilog-based)
-                Hangfire.GlobalConfiguration.Configuration.UseLogProvider(new HangfireNoopLogProvider());
+                Hangfire.GlobalConfiguration.Configuration.UseSerilogLogProvider();
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
@@ -202,6 +204,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeReleaseQueue(), Cron.Hourly());
                     //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
                     //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
 
@@ -553,6 +556,7 @@ namespace EM.Services
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
+            collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
 
@@ -565,6 +569,8 @@ namespace EM.Services
             collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
             collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
             collection.AddScoped<IImportLsSalesService, ImportLsSalesService>();
+            collection.AddScoped<IImportPPTContactsDal, ImportPPTContactsDal>();
+            collection.AddScoped<IImportPPTContactsService, ImportPPTContactsService>();
             collection.AddScoped<IValidateService, ValidateService>();
             #endregion
 
@@ -705,25 +711,6 @@ namespace EM.Services
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);
-        }
-    }
-
-    internal class HangfireNoopLogProvider : Hangfire.Logging.ILogProvider
-    {
-        public Hangfire.Logging.ILog GetLogger(string name)
-        {
-            return new HangfireNoopLog { Name = name };
-        }
-    }
-
-    internal class HangfireNoopLog : Hangfire.Logging.ILog
-    {
-        public string Name { get; set; }
-
-        [Transaction]
-        public bool Log(Hangfire.Logging.LogLevel logLevel, Func<string> messageFunc, Exception exception = null)
-        {
-            return true;
         }
     }
 }

@@ -1,5 +1,5 @@
-﻿.fa-icon-favorite {
-    color:#FF7130;
+﻿.ri-star-fill {
+    color: #007ac9;
 }
 
 .report-list-link {
@@ -12,6 +12,14 @@
 
 .quicklook-text {
     padding: 5px;
+}
+
+.ri-eye-line {
+    color:#808080
+}
+
+.ri-star-line {
+    color: #808080;
 }
 
 .report-icon-not-favorite {
@@ -123,13 +131,4 @@ input.form-control.input-sm.inline-input{
 .report-form-btn {
     height: 38px;
     border-radius: 3px;
-}
-
-/*may need to move this elsewhere*/
-.multiselect-filter {
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: left;
 }

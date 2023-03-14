@@ -1,5 +1,5 @@
 ﻿<div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.closeModal()">
         <span aria-hidden="true">&times;</span>
     </button>
     <h3 class="modal-title">Link Participant</h3>
@@ -11,5 +11,7 @@
             <form-alert class="borderless"></form-alert>
         </div>
     </div>
-    <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows" on-add-selected="ctrl.actions.addSelectedEquityholders()"></particpant-selector-list>
+    <particpant-selector-list selected-rows="ctrl.selectedRows" 
+                              rowselectionlimit="ctrl.maxCount"
+                              on-add-selected="ctrl.addEquityHolders()"></particpant-selector-list>
 </div>

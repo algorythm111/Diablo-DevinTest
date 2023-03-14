@@ -561,6 +561,12 @@
             return getPromise;
         }
 
+        me.deleteContact = function (id: number) {
+            return gatewaySvc
+                .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
+                .delete()
+                .$promise;
+        }
     };
 
 })();

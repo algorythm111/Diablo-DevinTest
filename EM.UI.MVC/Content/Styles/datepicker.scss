@@ -1,19 +1,24 @@
-﻿$certent-chart-2: #FFBF62;
-$certent-btn-primary: #FF7934;
-$certent-background: #F5F5F5;
-$certent-header: #242e34;
-$certent-dropdown-btn: #b0bec5;
-
+﻿@import "_bootstrapvariables.scss";
 
 .date-picker {
     font-family: inherit;
     display: table;
     width: 100%;
 
+    th, strong, b {
+        font-weight: 400;
+    }
+
+    th strong {
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
     & .date-picker-btn {
         position: absolute;
         top: 13px;
         right: 25px;
+        color: $isw-tertiary;
 
         .form-group > label + date-picker-input & {
             top: 32px;
@@ -27,67 +32,111 @@ $certent-dropdown-btn: #b0bec5;
             top: 32px;
         }
 
-        /*border: 1px solid $certent-background;
-        border-radius: 2px;*/
         & .btn.btn-default {
             margin-top: 0px;
             border: 1px solid white;
         }
+
         & .btn.btn-default:hover {
             background-color: $certent-background;
             border: 1px solid $certent-background;
             border-radius: 1px;
         }
+
         & .btn.btn-default:active {
             background-color: $certent-btn-primary;
             border: 1px solid $certent-btn-primary;
         }
     }
+
+    & .date-picker-btn-readonly {
+        color: $isw-border-gray;
+    }
+
+    .btn:active, .btn.active {
+        -webkit-box-shadow: none;
+        box-shadow: none;
+    }
+
     & thead {
-        background-color: $certent-btn-primary;
-        color: white;
+        background-color: transparent;
+        color: $isw-primary;
 
         .btn-default {
-            &, &:hover, &:active{
-                background-color: $certent-btn-primary;
-                color: white;
+            &, &:hover, &:active {
+                background-color: #ffffff;
+                color: $isw-primary;
             }
         }
+
+        tr:first-of-type th {
+            border-bottom: 2px solid $isw-line-gray;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        tr:last-of-type th {
+            padding-top: 20px;
+            padding-bottom: 10px;
+        }
     }
+
+    tr th:first-of-type, tr td:first-of-type {
+        padding-left: 25px;
+    }
+
+    tr th:last-of-type, tr td:last-of-type {
+        padding-right: 25px;
+    }
+
+    tr:last-of-type td {
+        padding-bottom: 25px;
+    }
+
     & .btn-default {
         background: none;
         border: none;
         color: black;
     }
+
     & .btn-default:hover {
-        background-color:$certent-background;
+        background-color: $certent-background;
     }
+
     & .btn-default:active {
-        background-color:$certent-header;
+        background-color: #ffffff;
     }
+
     & button.btn.btn-default.active {
-        background-color: $certent-btn-primary;
+        background-color: $isw-primary-blue;
         color: white;
     }
-    & button.btn.btn-default.active span.text-info{
+
+    & button.btn.btn-default.active span.text-info {
         color: white;
     }
+
     & button.btn.btn-default:not(.active) {
-         & span.text-info {
+        & span.text-info {
             color: black;
             text-decoration: underline;
             text-decoration-color: $certent-background;
-         }
-         /*& span:active {
-            color: black;
-         }*/
+        }
     }
+
+    .text-muted {
+        color: $isw-tertiary;
+    }
+
     & .uib-daypicker button.btn.btn-default {
         border-radius: 15px;
+        outline: none;
     }
-    & .glyphicon.glyphicon-menu-down{
-        color: $certent-dropdown-btn;
+
+    & .glyphicon.glyphicon-menu-down {
+        color: $isw-tertiary;
     }
+
     .uib-datepicker-popup.dropdown-menu {
         padding: 0;
     }
@@ -111,3 +160,18 @@ $certent-dropdown-btn: #b0bec5;
     margin-top: -10px;
     margin-left: -15px;
 }
+
+.radio.radio-primary.form-inline.form-group {
+    display: flex;
+}
+
+.radio.radio-primary.input-group.transactions-date-picker-group {
+    display: flex;
+    width: 20%;
+    flex-direction: column;
+}
+
+.release-term-selection {
+    position: inherit;
+}
+

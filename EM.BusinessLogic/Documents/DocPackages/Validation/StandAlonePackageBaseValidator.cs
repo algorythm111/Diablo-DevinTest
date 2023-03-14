@@ -23,9 +23,6 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
 
         public StandAlonePackageBaseValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
-            RuleFor(p => p.Documents).NotEmpty()
-                .WithMessage("At least one document must be attached");
-
             RuleFor(p => p.Recipients).Must(p => p.Count == 1 &&
                 p.OfType<DynamicRecipient>().Count() == 1 &&
                 p.OfType<DynamicRecipient>().SelectMany(dr => dr.Links).Count() == 1)

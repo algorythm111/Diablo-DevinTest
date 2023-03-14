@@ -43,22 +43,24 @@ namespace EM.DTO.Equityholders
         public EquityHolderCompanyInfoDTO EquityHolderCompanyInfo { get; set; }
         public List<TaxWithholdingDTO> TaxWithholdings { get; set; }
         public List<CompensationEntryDTO> CompensationHistory { get; set; }
+        public List<EquityHolderBeneficiaryDTO> Beneficiaries { get; set; }
 
         public DateTime AsOfDate { get; set; }
 
         public EquityHolderBrokerDataDTO EquityHolderBrokerData { get; set; }
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
-         public string AccActivationSetting { get; set; }
+        public string AccActivationSetting { get; set; }
         public EquityHolderDTO()
         {
-            ResidentialAddress = new AddressDTO { AddressType = "Residential"};
+            ResidentialAddress = new AddressDTO { AddressType = "Residential" };
             BusinessAddress = new AddressDTO { AddressType = "Work" };
             EquityHolderInfo = new EquityHolderInfoDTO();
             EquityHolderCompanyInfo = new EquityHolderCompanyInfoDTO();
             TaxWithholdings = new List<TaxWithholdingDTO>();
             CompensationHistory = new List<CompensationEntryDTO>();
             ParticipantAdvisor = new ParticipantAdvisorDTO();
+            Beneficiaries = new List<EquityHolderBeneficiaryDTO>();
         }
     }
 }

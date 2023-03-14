@@ -263,16 +263,19 @@ namespace EM.UI.MVC.Controllers
             var model = new NavigationViewModel();
 
             // Dashboard
-            var dashboard = new NavigationLinkViewModel();
-            dashboard.Caption = "Dashboard";
-            dashboard.SortOrder = 0;
-            dashboard.IsVisible = true;
-            dashboard.Action = "Index";
-            dashboard.Controller = "Dashboard";
-            dashboard.Area = "Dashboard";
+            var dashboard = new NavigationLinkViewModel
+            {
+                Caption = "Dashboard",
+                SortOrder = 0,
+                IsVisible = true,
+                Action = "Index",
+                Controller = "Dashboard",
+                Area = "Dashboard",
+                ElementId = "dashboardNavItem"
+            };
 
             // Developer Operations
-            var DeveloperOperatons = new NavigationLinkViewModel
+            var developerOperatons = new NavigationLinkViewModel
             {
                 Caption = "Developer Operations",
                 SortOrder = 1,
@@ -280,8 +283,9 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 Controller = "DeveloperOperations",
                 Area = "DeveloperOperations",
+                ElementId = "devOperationsNavItem"
             };
-            var PerformanceMonitor = new NavigationLinkViewModel
+            var performanceMonitor = new NavigationLinkViewModel
             {
                 Caption = "Performance Monitor",
                 SortOrder = 0,
@@ -289,6 +293,7 @@ namespace EM.UI.MVC.Controllers
                 Controller = "PerformanceMonitor",
                 Action = "Index",
                 Area = "DeveloperOperations",
+                ElementId = "performanceMonitorNavItem"
             };
             var auditTables = new NavigationLinkViewModel
             {
@@ -297,7 +302,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = true,
                 Controller = "AuditTable",
                 Action = "Index",
-                Area = "DeveloperOperations"
+                Area = "DeveloperOperations",
+                ElementId = "autidTableNavItem"
             };
 
             var tfsDashboard = new NavigationLinkViewModel
@@ -307,7 +313,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = true,
                 Controller = "TFSDashboard",
                 Action = "Index",
-                Area = "DeveloperOperations"
+                Area = "DeveloperOperations",
+                ElementId = "tfsDashboardNavItem"
             };
 
             var schemaProperties = new NavigationLinkViewModel
@@ -317,7 +324,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = true,
                 Controller = "SchemaProperties",
                 Action = "Index",
-                Area = "DeveloperOperations"
+                Area = "DeveloperOperations",
+                ElementId = "schemaPropertiesNavItem"
             };
 
             var companyInformation = new NavigationLinkViewModel
@@ -327,7 +335,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = true,
                 Controller = "CompanyInformation",
                 Action = "Index",
-                Area = "DeveloperOperations"
+                Area = "DeveloperOperations",
+                ElementId = "companyInfoNavItem"
             };
 
             var tools = new NavigationLinkViewModel
@@ -337,22 +346,24 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = true,
                 Controller = "Tools",
                 Action = "Index",
-                Area = "DeveloperOperations"
+                Area = "DeveloperOperations",
+                ElementId = "devToolsNavItem"
             };
 
-            DeveloperOperatons.SubLinks.Add(PerformanceMonitor);
-            DeveloperOperatons.SubLinks.Add(auditTables);
-            DeveloperOperatons.SubLinks.Add(schemaProperties);
-            DeveloperOperatons.SubLinks.Add(companyInformation);
-            DeveloperOperatons.SubLinks.Add(tfsDashboard);
-            DeveloperOperatons.SubLinks.Add(tools);
+            developerOperatons.SubLinks.Add(performanceMonitor);
+            developerOperatons.SubLinks.Add(auditTables);
+            developerOperatons.SubLinks.Add(schemaProperties);
+            developerOperatons.SubLinks.Add(companyInformation);
+            developerOperatons.SubLinks.Add(tfsDashboard);
+            developerOperatons.SubLinks.Add(tools);
 
             // Administration
             var administration = new NavigationLinkViewModel
             {
                 Caption = "Administration",
                 SortOrder = 1,
-                IsVisible = whiteList.Contains("ADMINISTRATION")
+                IsVisible = whiteList.Contains("ADMINISTRATION"),
+                ElementId = "adminNavLink"
             };
 
             var participants = new NavigationLinkViewModel
@@ -362,7 +373,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.PARTICIPANTS"),
                 Area = "Administration",
                 Controller = "Participants",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "participantsNavLink"
             };
 
             var esppOfferingPeriods = new NavigationLinkViewModel
@@ -372,7 +384,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ESPPOFFERINGPERIODS"),
                 Area = "Administration",
                 Controller = "ESPPOfferingPeriods",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppOfferingPeriodsNavLink"
             };
 
             var esppDispositions = new NavigationLinkViewModel
@@ -382,7 +395,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.DISPOSITIONS"),
                 Area = "Administration",
                 Controller = "EsppDispositions",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppDispositionsNavLink"
             };
 
             var esppTransactions = new NavigationLinkViewModel
@@ -392,7 +406,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ESPPTRANSACTIONS"),
                 Area = "Administration",
                 Controller = "EsppTransactions",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppTransactionsNavLink"
             };
             var esppEnrollments = new NavigationLinkViewModel
             {
@@ -401,7 +416,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ESPPENROLLMENTS"),
                 Area = "Administration",
                 Controller = "EsppEnrollments",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppEnrollmentsNavLink"
             };
 
             var grants = new NavigationLinkViewModel
@@ -411,7 +427,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.GRANTS"),
                 Area = "Administration",
                 Controller = "Grants",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "grantsNavLink"
             };
             var transactions = new NavigationLinkViewModel
             {
@@ -420,7 +437,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.TRANSACTIONS"),
                 Area = "Administration",
                 Controller = "Transactions",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "transactionsNavLink"
             };
             var status = new NavigationLinkViewModel
             {
@@ -429,7 +447,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.STATUS"),
                 Area = "Administration",
                 Controller = "Status",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "statusNavLink"
             };
             var communications = new NavigationLinkViewModel
             {
@@ -438,7 +457,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.COMMUNICATIONS"),
                 Area = "Administration",
                 Controller = "Communications",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "communicationsNavLink"
             };
             var esppNotifications = new NavigationLinkViewModel
             {
@@ -447,7 +467,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ESPPNOTIFICATIONS"),
                 Area = "Administration",
                 Controller = "ESPPNotifications",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppNotificationsNavLink"
             };
             var providerList = new NavigationLinkViewModel
             {
@@ -456,7 +477,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ESPPPROVIDERS"),
                 Area = "Administration",
                 Controller = "ESPPProviders",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppProvidersNavLink"
             };
             var documentManagement = new NavigationLinkViewModel
             {
@@ -465,7 +487,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.DOCUMENTMANAGEMENT"),
                 Area = "Administration",
                 Controller = "DocumentManagement",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "docManagementNavLink"
             };
 
             var analytics = new NavigationLinkViewModel
@@ -475,7 +498,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("ADMINISTRATION.ANALYTICS"),
                 Area = "Administration",
                 Controller = "Analytics",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "analyticsNavLink"
             };
 
             administration.SubLinks.Add(participants);
@@ -498,7 +522,8 @@ namespace EM.UI.MVC.Controllers
             {
                 Caption = "Reports",
                 SortOrder = 2,
-                IsVisible = whiteList.Contains("REPORTS")
+                IsVisible = whiteList.Contains("REPORTS"),
+                ElementId = "reportsNavLink"
             };
             var all = new NavigationLinkViewModel()
             {
@@ -507,7 +532,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.RUNREPORTS"),
                 Area = "Reports",
                 Controller = "Reports",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "runReportsNavLink"
             };
             var batchReportList = new NavigationLinkViewModel()
             {
@@ -516,7 +542,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.BATCHREPORTING"),
                 Area = "Reports",
                 Controller = "BatchReporting",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "batchReportingNavLink"
             };
 
             var reportBuilder = new NavigationLinkViewModel()
@@ -526,7 +553,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.REPORTBUILDER"),
                 Area = "Reports",
                 Controller = "Reports",
-                Action = "ReportsBuilder"
+                Action = "ReportsBuilder",
+                ElementId = "reportBuilderNavLink"
             };
 
             var auditHistory = new NavigationLinkViewModel()
@@ -536,7 +564,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.AUDITLOGS"),
                 Area = "Reports",
                 Controller = "AuditLogs",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "auditLogsNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
@@ -545,7 +574,8 @@ namespace EM.UI.MVC.Controllers
             //    IsVisible = true,
             //    Area = "Reports",
             //    Controller = "BatchReporting",
-            //    Action = "Console"
+            //    Action = "Console",
+            //    ElementId = "batchReportingConsoleNavItem"
             //};
             reports.SubLinks.Add(all);
             reports.SubLinks.Add(batchReportList);
@@ -558,7 +588,8 @@ namespace EM.UI.MVC.Controllers
             {
                 Caption = "Settings",
                 SortOrder = 3,
-                IsVisible = whiteList.Contains("SETTINGS")
+                IsVisible = whiteList.Contains("SETTINGS"),
+                ElementId = "settingsNavLink"
             };
 
             var company = new NavigationLinkViewModel()
@@ -568,7 +599,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.COMPANY"),
                 Area = "Settings",
                 Controller = "Company",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "companySettingsNavLink"
             };
             var securities = new NavigationLinkViewModel()
             {
@@ -577,7 +609,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.SECURITIES"),
                 Area = "Settings",
                 Controller = "Securities",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "securitiesNavLink"
             };
             var plans = new NavigationLinkViewModel()
             {
@@ -586,7 +619,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.PLANS"),
                 Area = "Settings",
                 Controller = "Plan",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "planSettingsNavLink"
             };
 
             var esppPlans = new NavigationLinkViewModel()
@@ -596,7 +630,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.ESPPPLANS"),
                 Area = "Settings",
                 Controller = "ESPPPlan",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppPlanSettingsNavLink"
             };
 
             var accounting = new NavigationLinkViewModel()
@@ -606,7 +641,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.ACCOUNTING"),
                 Area = "Settings",
                 Controller = "Accounting",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "accountingNavLink"
             };
             var utilities = new NavigationLinkViewModel()
             {
@@ -615,7 +651,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.UTILITIES"),
                 Area = "Settings",
                 Controller = "Utilities",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "utilitiesNavLink"
             };
             var esppparticipantportal = new NavigationLinkViewModel()
             {
@@ -624,7 +661,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.ESPPPARTICIPANTPORTAL"),
                 Area = "Settings",
                 Controller = "ESPPParticipantPortal",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppParticipantPortalNavLink"
             };
             var esppsalaries = new NavigationLinkViewModel()
             {
@@ -633,7 +671,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.ESPPSALARIES"),
                 Area = "Settings",
                 Controller = "ESPPSalaries",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppSalariesNavLink"
             };
 
             //var esppvolatilityrate = new NavigationLinkViewModel()
@@ -643,7 +682,8 @@ namespace EM.UI.MVC.Controllers
             //    IsVisible = whiteList.Contains("SETTINGS.ESPPVOLATILITYRATE"),
             //    Area = "Settings",
             //    Controller = "ESPPVolatilityRate",
-            //    Action = "Index"
+            //    Action = "Index",
+            //    ElementId = "esppVolatilityRateNavLink"
             //};
             var espplookups = new NavigationLinkViewModel()
             {
@@ -652,7 +692,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.ESPPLOOKUPS"),
                 Area = "Settings",
                 Controller = "ESPPLookups",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "esppLookupsNavLink"
             };
             var dashboardEditor = new NavigationLinkViewModel()
             {
@@ -661,7 +702,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("SETTINGS.DASHBOARDEDITOR"),
                 Area = "Settings",
                 Controller = "DashboardEditor",
-                Action = "Index"
+                Action = "Index",
+                ElementId = "dashboardEditorNavLink"
             };
             var investorFirms = new NavigationLinkViewModel
             {
@@ -670,7 +712,8 @@ namespace EM.UI.MVC.Controllers
                 Caption = "INVESTOR FIRMS",
                 Controller = "InvestorFirms",
                 IsVisible = whiteList.Contains("SETTINGS.INVESTORFIRMS"),
-                SortOrder = 11
+                SortOrder = 11,
+                ElementId = "investorFirmsNavLink"
             };
 
             settings.SubLinks.Add(company);
@@ -687,7 +730,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(investorFirms);
 
             model.NavigationLinks.Add(dashboard);
-            model.NavigationLinks.Add(DeveloperOperatons);
+            model.NavigationLinks.Add(developerOperatons);
             model.NavigationLinks.Add(administration);
             model.NavigationLinks.Add(reports);
             model.NavigationLinks.Add(settings);

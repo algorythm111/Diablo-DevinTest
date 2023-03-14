@@ -1,9 +1,10 @@
 @import "Mixins/_v-align.scss";
 @import "_bootstrapvariables.scss";
-@import "sass_vars.scss";
+
 /* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
-:focus{
-    outline: none;
+:focus {
+    border-color: $isw-primary-blue;
+    // outline: 2px solid #a1d1ef;
 }
 
 
@@ -21,7 +22,7 @@
 
 .title-bar h1 {
     padding-bottom: $padding-base-vertical;
-    padding-top: $padding-base-vertical;
+    padding-top: 12px;
     padding-left: $padding-base-horizontal;
     padding-right: $padding-base-horizontal;
 }
@@ -31,32 +32,52 @@
 }
 
 .nav-tabs-title a {
-    color:  $certent-text-light !important;
-    font-family: "Open Sans";
+    color: $certent-text-light;
+    font-family: 'Inter', sans-serif;
 }
 
-.tab-title-active{
-    border-bottom-style: solid!important;
-    border-bottom-width: 2px!important;
+.nav-tabs > li > a {
+    margin-right: 2px;
+    line-height: 1;
+    border: 1px solid transparent;
+    border-radius: 2px 2px 0 0;
+    font-weight: 400;
+}
+
+
+.tab-title-active {
+    border-bottom-style: solid !important;
+    border-bottom-width: 2px !important;
     border-bottom-color: $certent-primary !important;
     color: $certent-contrast !important;
-    font-family: "Open Sans" !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.tab-title-active:hover {
+    border-bottom-style: solid !important;
+    border-bottom-width: 2px !important;
+    border-bottom-color: $isw-primary-blue !important;
+    color: $isw-primary-blue !important;
+    font-family: 'Inter', sans-serif !important;
 }
 
 .tab-title-error a {
-    color:red!important;
-    font-weight:bold;
+    color: #c7532f !important;
+    font-weight: bold;
+    border-bottom: 2px solid #c7532f !important;
+    display: flex !important;
+    flex-direction: row;
 }
 
 .tab-title-error a::after {
-   content: '\f111';
-   font-family: FontAwesome;
-   font-weight: normal;
-   font-style: normal;
-   font-size:xx-small;
-   margin: 0 0 0 10px;
-   text-decoration:none;
-   vertical-align: text-top;
+    content: '\eb7c';
+    font-family: 'remixicon', sans-serif;
+    font-weight: normal;
+    font-style: normal;
+    font-size: xx-small;
+    margin: 0 0 0 10px;
+    text-decoration: none;
+    vertical-align: text-top;
 }
 
 .tab-bar {
@@ -84,7 +105,7 @@
 
 // overriding Bootstrap's bottom
 .alert {
-    margin-bottom: 0;    
+    margin-bottom: 0;
 }
 
 .v-align {
@@ -94,31 +115,31 @@
 
 // icon customization
 .fa-icon-red {
-    color:#984C4A;
-    background-color:#FEB0AE;
+    color: #c7532f;
+    background-color: #FEB0AE;
 }
 
-.fa-info-circle-red {
-    color:#FF0000;
-    margin:0 0 0 5px;
+.ri-information-line {
+    color: #c7532f;
+    margin: 0 0 0 5px;
 }
 
 // validation colors
 input.input-invalid {
-    background-color:#FEB0AE;
+    background-color: #fcf3f3;
 }
 
 select.select-invalid {
-    background-color:#FEB0AE;
+    background-color: #fcf3f3;
 }
 
 label.label-invalid {
-    color:#FF0000 !important;
+    color: #c7532f !important;
     margin-bottom: 5px !important;
 }
 
 label.label-disabled {
-    color:#8F9CA2 !important;
+    color: #8F9CA2 !important;
 }
 
 // used in the detail pages header
@@ -131,7 +152,8 @@ label.label-disabled {
     padding: 0 20px 0px 20px;
 }
 
-body{
-    font-family: "Open Sans";
+body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
     overflow-x: hidden;
 }

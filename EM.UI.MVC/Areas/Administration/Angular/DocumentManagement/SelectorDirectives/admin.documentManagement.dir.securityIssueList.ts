@@ -44,7 +44,8 @@
                 private $scope: ISecurityIssueSelectorListDirectiveScope,
                 $localStorage: LocalStorageService,
                 private $q: ng.IQService,
-                private directiveService: IDirectiveService) {
+                private directiveService: DirectiveService
+            ) {
 
                 let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
 

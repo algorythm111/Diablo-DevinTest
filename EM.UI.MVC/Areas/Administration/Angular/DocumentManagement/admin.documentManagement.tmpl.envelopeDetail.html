@@ -4,30 +4,30 @@
         <form-alert></form-alert>
     </div>
 </div>
-<treasure-overlay-spinner active="ctrl.vm.loading">
-    <div class="envelopeDetail">
-        <div class="container-fluid title-bar-container">
-            <div class="row title-bar static-first-row">
-                <div class="col-sm-10 pull-left">
-                    <h1>
-                        <a href="/em/Administration/DocumentManagement/Index" class="disabled-gray">Document Management</a>
-                        <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.package.id"></i>
-                        <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.package.id}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray" ng-cloak>{{ctrl.vm.package.name}}</a>
-                        <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.envelopeCode"></i>
-                        <span class="ng-cloak">{{ctrl.vm.envelopeDetails.envelopeCode}}</span>
-                    </h1>
-                </div>
+<div class="envelopeDetail">
+    <div class="container-fluid title-bar-container">
+        <div class="row title-bar static-first-row">
+            <div class="col-sm-10 pull-left">
+                <h1>
+                    <a href="/em/Administration/DocumentManagement/Index" class="disabled-gray">Document Management</a>
+                    <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.packageId"></i>
+                    <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.envelopeDetails.packageId}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray" ng-cloak>{{ctrl.vm.envelopeDetails.packageName}}</a>
+                    <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.envelopeCode"></i>
+                    <span class="ng-cloak">{{ctrl.vm.envelopeDetails.envelopeCode}}</span>
+                </h1>
             </div>
         </div>
-        <div class="container container-fluid static-tabless-header-view-container">
+    </div>
+    <div class="container container-fluid static-tabless-header-view-container">
+        <treasure-overlay-spinner active="ctrl.vm.loading">
             <div class="card card-default">
                 <div class="card-heading">
-                    Details
+                    Envelope Details
                 </div>
-                <div class="card-body card-body-element-pad">
+                <div class="card-body">
                     <div class="row">
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="envelopeCode">Envelope Code</label>
+                            <label class="control-label" for="envelopeCode">ENVELOPE CODE</label>
                             <input type="text" class="form-control input-sm"
                                    id="envelopeCode"
                                    name="envelopeCode"
@@ -35,7 +35,7 @@
                                    ng-model="ctrl.vm.envelopeDetails.envelopeCode" />
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="envelopeStatus">Envelope Status</label>
+                            <label class="control-label" for="envelopeStatus">ENVELOPE STATUS</label>
                             <input type="text" class="form-control input-sm"
                                    id="envelopeStatus"
                                    name="envelopeStatus"
@@ -43,109 +43,81 @@
                                    ng-model="ctrl.vm.envelopeDetails.envelopeStatusDetail.description" />
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="statusDate">Status Date</label>
-                            <input type="date" class="form-control input-sm"
-                                   id="statusDate"
-                                   name="statusDate"
-                                   readonly
-                                   ng-model="ctrl.vm.envelopeDetails.statusDate" />
+                            <label class="control-label" for="statusDate">STATUS DATE</label>
+                            <date-picker-input input-id="statusDate"
+                                               input-name="statusDate"
+                                               is-readonly="true"
+                                               date-model="ctrl.vm.envelopeDetails.statusDate"></date-picker-input>
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="createdDate">Created Date</label>
-                            <input type="date" class="form-control input-sm"
-                                   id="createdDate"
-                                   name="createdDate"
-                                   readonly
-                                   ng-model="ctrl.vm.envelopeDetails.createdDate" />
+                            <label class="control-label" for="createdDate">CREATED DATE</label>
+                            <date-picker-input input-id="createdDate"
+                                               input-name="createdDate"
+                                               is-readonly="true"
+                                               date-model="ctrl.vm.envelopeDetails.createdDate" />
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label class="control-label" for="releaseDate">RELEASE DATE</label>
+                            <date-picker-input input-id="releaseDate"
+                                               input-name="releaseDate"
+                                               is-readonly="true"
+                                               date-model="ctrl.vm.envelopeDetails.releaseDate" />
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-sm-4 form-group">
-                            <label class="control-label" for="packageName">Package Name</label>
+                            <label class="control-label" for="packageName">PACKAGE NAME</label>
                             <input type="text" class="form-control input-sm"
                                    id="packageName"
                                    name="packageName"
                                    readonly
-                                   ng-model="ctrl.vm.package.name" />
+                                   ng-model="ctrl.vm.envelopeDetails.packageName" />
                         </div>
-                        <div class="col-sm-2 form-group">
-                            <label class="control-label" for="linkType">Linked To - {{ctrl.linkTypeDetail}}</label>
-                            <input type="text" class="form-control input-sm"
-                                   id="linkType"
-                                   name="linkType"
-                                   readonly
-                                   ng-model="ctrl.vm.envelopeDetails.linkToCode" />
-                        </div>
-                        <div class="col-sm-2 form-group">
-                            <label class="control-label" for="releaseDate">Release Date</label>
-                            <input type="date" class="form-control input-sm"
-                                   id="releaseDate"
-                                   name="releaseDate"
-                                   readonly
-                                   ng-model="ctrl.vm.envelopeDetails.releaseDate" />
+                        <div class="col-sm-4 form-group">
+                            <label class="control-label text-uppercase" for="linkType">{{ctrl.linkTypeLabel}}</label>
+                            <div ng-class="{'input-group': ctrl.entityUrl}">
+                                <input type="text"
+                                       class="form-control input-sm"
+                                       id="linkType"
+                                       name="linkType"
+                                       readonly
+                                       ng-model="ctrl.vm.envelopeDetails.linkToCode" />
+                                <span class="input-group-btn" ng-if="ctrl.entityUrl">
+                                    <a role="button"
+                                       class="btn btn-lg btn-secondary"
+                                       ng-href="{{ctrl.entityUrl}}">
+                                        <i class="ri-external-link-line"></i>
+                                    </a>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <uib-accordion close-others="false">
-                <div class="row-spacer"></div>
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.documentsListIsOpen">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Documents</span>
-                        <span class="pull-right">
-                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.documentsListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.documentsListIsOpen}"></i>
-                        </span>
-                    </uib-accordion-heading>
-                    <div class="card-body no-padding">
-                        <list-page class="stackedList"
-                                   datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
-                                   columndefs="ctrl.vm.documentsListView.columndefs"
-                                   preventrowclick="'true'"
-                                   appscopeprovider="ctrl.vm.documentsListView.appscopeprovider"
-                                   selectedrows="ctrl.vm.documentsListView.selectedrows"
-                                   actionlist="ctrl.vm.documentsListView.actionlist">
-                        </list-page>
-                    </div>
-                </uib-accordion-group>
-
-                <div class="row-spacer"></div>
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.recipientListIsOpen">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Signature Workflow Status</span>
-                        <span class="pull-right">
-                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.recipientListIsOpen, 'glyphicon-chevron-right': !ctrl.vm.recipientListIsOpen}"></i>
-                        </span>
-                    </uib-accordion-heading>
-                    <div class="card-body no-padding">
-                        <list-page class="stackedList"
-                                   datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
-                                   columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
-                                   preventrowclick="'true'"
-                                   actionlist="ctrl.vm.envelopeRecipientsListView.actionlist">
-                        </list-page>
-                    </div>
-                </uib-accordion-group>
-
-                <div class="row-spacer"></div>
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.eventHistoryIsOpen">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">History</span>
-                        <span class="pull-right">
-                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.eventHistoryIsOpen, 'glyphicon-chevron-right': !ctrl.vm.eventHistoryIsOpen}"></i>
-                        </span>
-                    </uib-accordion-heading>
-                    <div class="card-body no-padding">
-                        <list-page class="stackedList"
-                                   datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
-                                   columndefs="ctrl.vm.envelopeEventsListView.columndefs"
-                                   preventrowclick="'true'"
-                                   actionlist="ctrl.vm.envelopeEventsListView.actionlist">
-                        </list-page>
-                    </div>
-                </uib-accordion-group>
-            </uib-accordion>
-        </div>
+        </treasure-overlay-spinner>
+        <list-page class="stackedList"
+                   name="Documents"
+                   datasourcepromise="ctrl.vm.documentsListView.datasourcepromise"
+                   columndefs="ctrl.vm.documentsListView.columndefs"
+                   preventrowclick="'true'"
+                   appscopeprovider="ctrl.vm.documentsListView.appscopeprovider"
+                   selectedrows="ctrl.vm.documentsListView.selectedrows"
+                   actionlist="ctrl.vm.documentsListView.actionlist">
+        </list-page>
+        <list-page class="stackedList"
+                   name="Signature Workflow Status"
+                   datasourcepromise="ctrl.vm.envelopeRecipientsListView.datasourcepromise"
+                   columndefs="ctrl.vm.envelopeRecipientsListView.columndefs"
+                   preventrowclick="'true'"
+                   actionlist="ctrl.vm.envelopeRecipientsListView.actionlist">
+        </list-page>
+        <list-page class="stackedList"
+                   name="History"
+                   datasourcepromise="ctrl.vm.envelopeEventsListView.datasourcepromise"
+                   columndefs="ctrl.vm.envelopeEventsListView.columndefs"
+                   preventrowclick="'true'"
+                   actionlist="ctrl.vm.envelopeEventsListView.actionlist">
+        </list-page>
     </div>
-</treasure-overlay-spinner>
+</div>

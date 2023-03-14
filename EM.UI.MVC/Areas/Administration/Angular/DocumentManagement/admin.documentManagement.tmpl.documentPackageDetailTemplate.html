@@ -1,7 +1,7 @@
-﻿<treasure-overlay-spinner active="ctrl.vm.loading">
-    <div class="container static-header-view-container ng-scope">
-        <div class="row" id="packageCreationId" ng-form="ctrl.vm.newPackageForm" role="form">
-            <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
+﻿<div class="container static-header-view-container ng-scope">
+    <div class="row" id="packageCreationId" ng-form="ctrl.vm.newPackageForm" role="form">
+        <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
+            <treasure-overlay-spinner active="ctrl.vm.loading">
                 <uib-accordion close-others="false">
                     <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.detailsSection.open">
                         <uib-accordion-heading>
@@ -11,82 +11,86 @@
                             </span>
                         </uib-accordion-heading>
                         <br />
-                        <div class="card-body card-body-element-pad">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="packageType">PACKAGE TYPE</label>
-                                        <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                                ng-model="ctrl.selection.packageTypeSelectedOption"
-                                                element-modifier="inputValModifier"
-                                                ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter | orderBy:'description'"
-                                                ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
-                                                ng-disabled="ctrl.existingPackage !== null"
-                                                required></select>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="packageName">PACKAGE NAME</label>
-                                        <input type="text"
-                                               class="form-control input-sm"
-                                               name="packageName"
-                                               id="packageName"
-                                               ng-model="ctrl.vm.package.name"
-                                               ng-disabled="ctrl.vm.isPackageReleased"
-                                               element-modifier="inputValModifier"
-                                               maxlength="100"
-                                               required />
-                                    </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form form-group">
+                                    <label class="control-label" for="packageType">PACKAGE TYPE</label>
+                                    <select name="packageType" id="packageTypes" class="input-sm form-control"
+                                            ng-model="ctrl.selection.packageTypeSelectedOption"
+                                            element-modifier="inputValModifier"
+                                            ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter | orderBy:'description'"
+                                            ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
+                                            ng-disabled="ctrl.existingPackage !== null"
+                                            required></select>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div ng-class="{'col-sm-12': ctrl.vm.hasSigners,'col-sm-6': !ctrl.vm.hasSigners}">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="packageDescription">DESCRIPTION</label>
-                                        <input type="text"
-                                               class="form-control input-sm"
-                                               name="packageDescription"
-                                               id="packageDescription"
-                                               element-modifier="inputValModifier"
-                                               maxlength="256"
-                                               ng-model="ctrl.vm.package.description" />
-                                    </div>
+                            <div class="col-sm-6">
+                                <div class="form form-group">
+                                    <label class="control-label" for="packageName">PACKAGE NAME</label>
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           name="packageName"
+                                           id="packageName"
+                                           ng-model="ctrl.vm.package.name"
+                                           ng-disabled="ctrl.vm.isPackageReleased"
+                                           element-modifier="inputValModifier"
+                                           maxlength="100"
+                                           required />
                                 </div>
-                                <div class="col-sm-6" ng-if="ctrl.vm.package.packageType == 'Distribution' || ctrl.vm.package.packageType == 'CertificateRepresentation'">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
-                                        <date-picker-input input-id="packageEffectiveDate"
-                                                           input-name="packageEffectiveDate"
-                                                           element-modifier="inputValModifier"
-                                                           date-model="ctrl.vm.package.effectiveDate"></date-picker-input>
-                                    </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div ng-class="{'col-sm-12': ctrl.vm.hasSigners,'col-sm-6': !ctrl.vm.hasSigners}">
+                                <div class="form form-group">
+                                    <label class="control-label" for="packageDescription">PACKAGE DESCRIPTION</label>
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           name="packageDescription"
+                                           id="packageDescription"
+                                           element-modifier="inputValModifier"
+                                           maxlength="256"
+                                           ng-model="ctrl.vm.package.description" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6" ng-if="ctrl.vm.package.packageType == 'Distribution' || ctrl.vm.package.packageType == 'CertificateRepresentation'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
+                                    <date-picker-input input-id="packageEffectiveDate"
+                                                       input-name="packageEffectiveDate"
+                                                       element-modifier="inputValModifier"
+                                                       date-model="ctrl.vm.package.effectiveDate"></date-picker-input>
                                 </div>
                             </div>
                         </div>
                     </uib-accordion-group>
                 </uib-accordion>
-            </div>
-            <div class="row-spacer"></div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <uib-accordion close-others="false">
+            </treasure-overlay-spinner>
+        </div>
+        <div class="row-spacer"></div>
+        <div class="row">
+            <div class="col-sm-12">
+                <uib-accordion close-others="false">
+                    <treasure-overlay-spinner active="ctrl.vm.loading">
                         <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.documentsSection.html'"></ng-include>
-                        <div class="row-spacer"></div>
+                    </treasure-overlay-spinner>
+                    <div class="row-spacer"></div>
+                    <treasure-overlay-spinner active="ctrl.vm.loading || ctrl.isLoadingLinks">
                         <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.linkingSection.html'"></ng-include>
-                        <div class="row-spacer"></div>
+                    </treasure-overlay-spinner>
+                    <div class="row-spacer"></div>
+                    <treasure-overlay-spinner active="ctrl.vm.loading || ctrl.isLoadingRecipients">
                         <ng-include ng-if="ctrl.vm.package.packageType !== 'StandAlone' && ctrl.vm.package.packageType !== 'CertificateRepresentation'"
                                     src="'/em/Areas/Administration/Angular/DocumentManagement/documentPackageDetails.partials/admin.documentManagement.tmpl.recipientsSection.html'"></ng-include>
-                    </uib-accordion>
-                </div>
-
+                    </treasure-overlay-spinner>
+                </uib-accordion>
             </div>
-            <!--This is a special bit of code to not disturb file input in other areas. Changing style of input type=file-->
-            <style>
-                input[type="file"] {
-                    display: none;
-                }
-            </style>
+
         </div>
+        <!--This is a special bit of code to not disturb file input in other areas. Changing style of input type=file-->
+        <style>
+            input[type="file"] {
+                display: none;
+            }
+        </style>
     </div>
-</treasure-overlay-spinner>
+</div>

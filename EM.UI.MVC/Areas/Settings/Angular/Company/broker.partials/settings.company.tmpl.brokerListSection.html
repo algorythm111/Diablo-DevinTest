@@ -30,9 +30,9 @@
         </div>
         <div class="col-sm-4 col-md-offset-4">
             <span class="pull-right" ng-if="ctrl.safeForReadOnly">
-                <button type="button" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-click="ctrl.companySvc.removeSelectedBrokers()" class="btn btn-default active">Remove selected</button> &nbsp;
+                <button type="button" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-click="ctrl.companySvc.removeSelectedBrokers()" class="btn btn-destructive active">Remove selected</button> &nbsp;
                 <button ng-show="!ctrl.showBrokerTable" ng-disabled="headerCtrl.isNewAdvisorRole()" type="button" ng-click="ctrl.addNewBrokerTable()" class="btn btn-primary">Add broker</button>
-                <button ng-show="ctrl.showBrokerTable"  ng-disabled="headerCtrl.isNewAdvisorRole()" type="button" ng-click="ctrl.closeBrokerTable()" class="btn btn-primary">Cancel</button>
+                <button ng-show="ctrl.showBrokerTable"  ng-disabled="headerCtrl.isNewAdvisorRole()" type="button" ng-click="ctrl.closeBrokerTable()" class="btn btn-secondary">Cancel</button>
             </span>
         </div>
     </div>

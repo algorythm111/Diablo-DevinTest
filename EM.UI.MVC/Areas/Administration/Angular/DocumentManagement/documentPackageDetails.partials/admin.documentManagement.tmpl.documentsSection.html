@@ -5,108 +5,109 @@
             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.documentsSection.open, 'glyphicon-chevron-right': !ctrl.vm.documentsSection.open}"></i>
         </span>
     </uib-accordion-heading>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-sm-8"> </div>
-            <div class="col-sm-4">
-                <div class="pull-right card-body-element-pad">
-                    <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'">
-                        <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENT(S)' : 'ADD DOCUMENT'}}</span>
-                    </label>
-                    <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
-                    <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-                    <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+    <div class="row">
+        <div class="col-sm-8"> </div>
+        <div class="col-sm-4">
+            <p class="pull-right">
+                <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'">
+                    <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENTS' : 'ADD DOCUMENT'}}</span>
+                </label>
+                <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
+                <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+            </p>
+        </div>
+    </div>
+    <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" class="list-group list-group-flush">
+        <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
+            <div class="row">
+                <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
+                    <div ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone' && ctrl.vm.package.documents.length > 1" class="documentManagement-myHandle">
+                        <i class="ri-more-2-fill"></i>
+                    </div>
+                </div>
+                <div class="col-xs-10 col-sm-11 col-md-10 col-lg-11">
+                    <div class="row">
+                        <div class="col-sm-8">
+                            <div class="form form-group">
+                                {{document.fileName | limitTo: 60}}&nbsp;<i class="fa fa-ellipsis-h" title="{{document.fileName}}" ng-if="document.fileName.length>60"></i>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
+                                  name="documentDelete-{{::$index}}"
+                                  id="documentDelete-{{::$index}}"
+                                  ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
+                                  ng-click="ctrl.actions.deleteDocument(document)"></span>
+                        </div>
+                    </div>
+                    <div class="row" ng-if="document.contentType === 'application/pdf'">
+                        <div class="col-sm-12">
+                            <div class="form form-group">
+                                <span class="label label-info"><i class="fa fa-info-circle"></i>&nbsp;PDF files do not support merge tags.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-6 col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="documentDisplayName-{{::$index}}">DOCUMENT NAME</label>
+                                <input type="text"
+                                       class="form-control input-sm"
+                                       name="documentDisplayName-{{::$index}}"
+                                       id="documentDisplayName-{{::$index}}"
+                                       ng-model="document.name"
+                                       element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
+                                       maxlength="{{ctrl.documentNameMaxLength}}"
+                                       pattern="{{ctrl.documentNamePattern}}"
+                                       pattern-err-type="invalidFormat"
+                                       required />
+                            </div>
+                        </div>
+                        <!--TODO(DocMgmt): Which is the right source?-->
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="documentCategory">DOCUMENT CATEGORY</label>
+                                <select name="documentCategories" id="documentCategories" class="input-sm form-control"
+                                        element-modifier="inputValModifier"
+                                        ng-model="document.categoryId"
+                                        ng-options="key*1 as value for (key,value) in ctrl.vm.categoryOptions"
+                                        ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
+                                        required></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="top-buffer25 left-buffer-lg">
+                                <span class="icon-btn ri-2x"
+                                      ng-class="{'ri-loader-4-line ri-spin':ctrl.isDownloading(document), 'ri-file-download-line':!ctrl.isDownloading(document)}"
+                                      ng-disabled="ctrl.isDownloading(document)"
+                                      aria-hidden="true"
+                                      ng-click="ctrl.actions.download(document)"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="top-buffer25 right-buffer">
+                                <span class="icon-btn ri-2x"
+                                      ng-class="{'ri-loader-4-line ri-spin':ctrl.isViewing(document), 'ri-search-eye-line':!ctrl.isViewing(document)}"
+                                      ng-disabled="ctrl.isViewing(document)"
+                                      aria-hidden="true"
+                                      ng-click="ctrl.actions.quickView(document)"></span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" class="list-group list-group-flush">
-            <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
-                <div class="row">
-                    <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
-                        <div ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'" class="documentManagement-myHandle">
-                            <span class="icon icon-sm icon-grip-vertical"></span>
-                        </div>
-                    </div>
-                    <div class="col-xs-10 col-sm-11 col-md-10 col-lg-11">
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <div class="form form-group">
-                                    {{document.fileName | limitTo: 60}}&nbsp;<i class="fa fa-ellipsis-h" title="{{document.fileName}}" ng-if="document.fileName.length>60"></i>
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <span class="glyphicon glyphicon-trash pull-right"
-                                      name="documentDelete-{{::$index}}"
-                                      id="documentDelete-{{::$index}}"
-                                      ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
-                                      ng-click="ctrl.actions.deleteDocument(document)"></span>
-                            </div>
-                        </div>
-                        <div class="row" ng-if="document.contentType === 'application/pdf'">
-                            <div class="col-sm-12">
-                                <div class="form form-group">
-                                    <span class="alert-info"><i class="fa fa-info-circle"></i>&nbsp;PDF files do not support merge tags.</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-xs-6 col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="documentDisplayName-{{::$index}}">DOCUMENT FRIENDLY NAME</label>
-                                    <input type="text"
-                                           class="form-control input-sm"
-                                           name="documentDisplayName-{{::$index}}"
-                                           id="documentDisplayName-{{::$index}}"
-                                           ng-model="document.name"
-                                           element-modifier="inputValModifier"
-                                           ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
-                                           maxlength="200"
-                                           required />
-                                </div>
-                            </div>
-                            <!--TODO(DocMgmt): Which is the right source?-->
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="documentCategory">DOCUMENT CATEGORY</label>
-                                    <select name="documentCategories" id="documentCategories" class="input-sm form-control"
-                                            element-modifier="inputValModifier"
-                                            ng-model="document.categoryId"
-                                            ng-options="key*1 as value for (key,value) in ctrl.vm.categoryOptions"
-                                            ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
-                                            required></select>
-                                </div>
-                            </div>
-                            <div class="col-sm-1">
-                                <div class="top-buffer25 left-buffer-lg">
-                                    <span class="fa fa-download fa-2x"
-                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isDownloading(document)}"
-                                          aria-hidden="true"
-                                          ng-click="ctrl.actions.download(document)"></span>
-                                </div>
-                            </div>
-                            <div class="col-sm-1">
-                                <div class="top-buffer25 right-buffer">
-                                    <span class="fa fa-eye fa-2x"
-                                          ng-class="{'fa-circle-o-notch fa-spin':ctrl.isViewing(document)}"
-                                          aria-hidden="true"
-                                          ng-click="ctrl.actions.quickView(document)"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-            </li>
-        </ul>
-        <div ng-if="!ctrl.isDocumentUploadButtonDisabled">
-            <label for="documentUpload" class="list-group-item">
-                <span class="row text-centerblock documentManagement-addMessage">
-                    <span class="icon icon-lg icon-add-file"></span>
-                </span>
-            </label>
-            <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-            <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
-        </div>
-
+        </li>
+    </ul>
+    <div ng-if="!ctrl.isDocumentUploadButtonDisabled">
+        <label for="documentUpload" class="list-group-item">
+            <span class="row text-centerblock documentManagement-addMessage">
+                <span class="icon icon-lg icon-add-file"></span>
+            </span>
+        </label>
+        <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+        <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
     </div>
 </uib-accordion-group>

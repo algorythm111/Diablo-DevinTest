@@ -10,9 +10,6 @@
         private tagCollapseToggle: boolean;
         private templateCollapseToggle: boolean = true;
 
-        private parser = new DOMParser();
-        private serializer = new XMLSerializer();
-
         /** An instance of TinyMCE Editor. */
         private editor: any; // TODO find out how to use types from Content/node_modules/tinymce/tinymce.d.ts
 
@@ -48,11 +45,6 @@
 
         public isChanged(form: ng.IFormController) {
             return form.$dirty || this.editor?.isDirty();
-        }
-
-        public get body() {
-            var html = this.sanitize(this.template.body);
-            return this.$sce.trustAsHtml(html);
         }
 
         public isActive(template: NotificationTemplate) {
@@ -258,26 +250,6 @@
                 });
         }
 
-        /**
-         * Sanitizes an HTML string by stripping scripts and forces all links to open in a new window.
-         * @param str An HTML string to process.
-         */
-        private sanitize(str: string) {
-            var document = this.parser.parseFromString(str, "text/html");
-            Array.from(document.querySelectorAll("a")).forEach(a => a.target = "_blank");
-            Array.from(document.querySelectorAll("script")).forEach(x => x.remove());
-            Array.from(document.querySelectorAll("*")).forEach(x => {
-                for (let i = 0, len = x.attributes.length; i < len; i++) {
-                    let attr = x.attributes[i];
-                    if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
-                        attr.value = "";
-                    }
-                }
-            });
-            var result = this.serializer.serializeToString(document);
-            return result;
-        }
-
         /** Get the full list of tags from back-end. */
         private getTags(): IPromise<DataResponse<MergeTagInfo[]>> {
             return this.notificationService.getNotificationTemplateTags()
@@ -330,6 +302,7 @@
                 "MiddleName",
                 "NickName",
                 "OwnerName",
+                "DisplayName",
                 "HireDate",
                 "RetirementEligibilityDate",
                 "ReferenceField",
@@ -390,6 +363,8 @@
                 "PackageDescription",
                 "EnvelopeCode",
                 "RecipientRole",
+                "SigningSessionLink",
+                "ViewEnvelopeLink",
             ],
         };
     }

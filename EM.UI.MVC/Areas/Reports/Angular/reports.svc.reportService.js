@@ -282,7 +282,7 @@
                     selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
                 },
                 cellTemplate:
-                    "<div class='text-center'><i ng-class='{\"fa fa-star fa-2x fa-icon-favorite\": row.entity.isFavorite, \"fa fa-star-o fa-2x report-icon-not-favorite\": !row.entity.isFavorite }' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
+                    "<div class='text-center'><i ng-class='{\"ri-star-fill ri-2x\": row.entity.isFavorite, \"ri-star-line ri-2x\": !row.entity.isFavorite }' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
             },
             {
                 field: "reportCode",
@@ -291,7 +291,7 @@
                 filteringDisabled: true,
                 width: 108,
                 cellTemplate:
-                    "<div class='text-center'><i ng-class='{\"fa fa-eye fa-2x report-icon-not-favorite\": true }' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
+                    "<div class='text-center'><i ng-class='{\"ri-search-eye-line ri-2x report-icon-not-favorite\": true }' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
             }
         ];
 

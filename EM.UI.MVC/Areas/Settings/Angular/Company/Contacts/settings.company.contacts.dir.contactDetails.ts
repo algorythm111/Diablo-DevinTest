@@ -66,12 +66,14 @@
             };
             $onInit: () => void;
 
-            constructor($scope: ng.IScope,
-                private companyContactService: settings.company.contacts.ICompanyContactService,
+            constructor(
+                $scope: ng.IScope,
+                private companyContactService: settings.company.contacts.CompanyContactService,
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService,
                 private $window: ng.IWindowService,
-                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) {
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider
+            ) {
 
                 this.vm = {
                     actionList: [],

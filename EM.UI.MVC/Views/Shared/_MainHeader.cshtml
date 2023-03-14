@@ -7,7 +7,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-
+    var isBamlEnv = companyName.ToLower() == "baml";
     var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
@@ -15,30 +15,37 @@
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
+            @if (isTdaEnv || isBamlEnv)
+            {
+                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
+                    @foreach (var item in Model.NavigationLinks)
+                    {
+                        <span class="icon-bar"></span>
+                    }
+                </button>
+            }
+            
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
                     {
                         <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
                     }
-                    else
+                    else if (isBamlEnv)
                     {
                         <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
                     }
+                    else
+                    {
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" data-toggle="collapse" data-target=".navbar-collapse" />
+                    }
                 </a>
-            </div>
 
-            @if (colorScheme.ToLower().Contains("non-prod"))
-            {
-                <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
-            }
-
-            <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
-                @foreach (var item in Model.NavigationLinks)
+                @if (colorScheme.ToLower().Contains("non-prod"))
                 {
-                    <span class="icon-bar"></span>
+                    <div class="nav-env-label-sm"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
                 }
-            </button>
+            </div>
         </div>
 
         @* actual nav items. *@
@@ -47,37 +54,43 @@
 
             @* Dynamic menu items *@
             <ul class="nav navbar-nav">
-               @foreach (var item in Model.NavigationLinks.Where(x => x.IsVisible))
+                @foreach (var item in Model.NavigationLinks.Where(x => x.IsVisible))
                 {
                     if (item.SubLinks.Count > 0)
                     {
                         <li class="dropdown">
                             @if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <a href="" class="navbar-item dropdown-toggle certent-navbar-active" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
+                                <a href="" class="navbar-item dropdown-toggle certent-navbar-active" role="button" data-toggle="dropdown" id="@item.ElementId">
+                                    @item.Caption.ToLower() <span class="caret"></span>
+                                </a>
                             }
                             else
                             {
-                                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
+                                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown" id="@item.ElementId">
+                                    @item.Caption.ToLower() <span class="caret"></span>
+                                </a>
                             }
                             <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow">
                                 @foreach (var childItem in item.SubLinks.Where(x => x.IsVisible))
                                 {
                                     if (childItem.IsExternal)
                                     {
-                                        <li><a href="@childItem.ExternalURL" target="_blank">@childItem.Caption</a></li>
+                                        <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]"><a href="@childItem.ExternalURL" id="@childItem.ElementId" target="_blank">@childItem.Caption.ToLower()</a></li>
                                     }
                                     else
                                     {
                                         if (Request.Url.ToString().ToUpper().Contains("/" + childItem.Caption.ToUpper() + "/"))
                                         {
-                                            <li>
-                                                <a href='@string.Format("/em/{0}/{1}/{2}{3}", childItem.Area, childItem.Controller, childItem.Action, NgRouteHelper.AddNgLanding(childItem.Controller, Model.RoleId, Model.RoleName))'>@childItem.Caption</a>
+                                            <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
+                                                <a href='@string.Format("/em/{0}/{1}/{2}{3}", childItem.Area, childItem.Controller, childItem.Action, NgRouteHelper.AddNgLanding(childItem.Controller, Model.RoleId, Model.RoleName))' id="@childItem.ElementId">@childItem.Caption.ToLower()</a>
                                             </li>
                                         }
                                         else
                                         {
-                                            <li>@Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new { Area = childItem.Area }, null)</li>
+                                            <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
+                                                @Html.ActionLink(childItem.Caption.ToLower(), childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId })
+                                            </li>
                                         }
                                     }
                                 }
@@ -90,11 +103,11 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active" })</li>
+                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
                             }
                             else
                             {
-                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item" })</li>
+                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
                             }
                         }
                     }
@@ -102,8 +115,13 @@
                 }
             </ul>
 
-        </div>
+            @if (colorScheme.ToLower().Contains("non-prod"))
+            {
+                <div class="nav-env-label"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
+            }
 
+        </div>
+        
 
         @* Fixed menu items on the right *@
         <ul class="nav navbar-nav nav-pills fixed-menu-items hidden-xs" ng-cloak>
@@ -124,7 +142,7 @@
                            class="form-control"
                            tabindex="1"
                            typeahead-focus-first="false">
-                    
+
                     <div class="input-group-addon search-box-input-btn">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
                         <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" />
@@ -134,31 +152,31 @@
             </li>
 
             <li ng-show="ctrl.isSmallWindow">
-                    <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
-                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
-                    </div>
-                    <div class="search-box search-box-dropdown input-group" id="searchBox" ng-if="ctrl.shouldShowInputBox">
-                        <input type="text"
-                               ng-model="ctrl.searchText"
-                               placeholder=""
-                               uib-typeahead="result.displayValue as result.displayValue for result in ctrl.searchSvc.search($viewValue)"
-                               typeahead-loading="ctrl.searchSvc.isLoading"
-                               typeahead-no-results="ctrl.searchSvc.noResultsFound"
-                               typeahead-wait-ms="500"
-                               typeahead-min-length="2"
-                               typeahead-append-to-body="true"
-                               typeahead-select-on-blur="false"
-                               typeahead-on-select="ctrl.pickSearchResult($item, $model, $label, $event)"
-                               class="form-control"
-                               tabindex="1"
-                               typeahead-focus-first="false">
+                <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
+                    <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                    <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
+                </div>
+                <div class="search-box search-box-dropdown input-group" id="searchBox" ng-if="ctrl.shouldShowInputBox">
+                    <input type="text"
+                           ng-model="ctrl.searchText"
+                           placeholder=""
+                           uib-typeahead="result.displayValue as result.displayValue for result in ctrl.searchSvc.search($viewValue)"
+                           typeahead-loading="ctrl.searchSvc.isLoading"
+                           typeahead-no-results="ctrl.searchSvc.noResultsFound"
+                           typeahead-wait-ms="500"
+                           typeahead-min-length="2"
+                           typeahead-append-to-body="true"
+                           typeahead-select-on-blur="false"
+                           typeahead-on-select="ctrl.pickSearchResult($item, $model, $label, $event)"
+                           class="form-control"
+                           tabindex="1"
+                           typeahead-focus-first="false">
 
-                        <div class="input-group-addon search-box-input-btn">
-                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
-                        </div>
+                    <div class="input-group-addon search-box-input-btn">
+                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
                     </div>
+                </div>
 
             </li>
 
@@ -187,17 +205,17 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                 </a>
-                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown">
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown" id="helpMenuBox">
                     <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
-                        <a ng-click="ctrl.currentContextHelp();" rel="noopener">
-                            <span class="icon">Help</span>
+                        <a ng-click="ctrl.currentContextHelp();" id="currentContextHelpNavLink" rel="noopener">
+                            <i class="ri-question-fill"></i><span class="icon">Help</span>
                         </a>
                     </li>
                     @if (companyName.ToLower() != "baml")
                     {
                         <li>
-                            <a ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
-                                <span class="icon">Support</span>
+                            <a id="openSupportCaseNavLink" ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
+                                <i class="ri-user-voice-fill"></i><span class="icon">Support</span>
                             </a>
                         </li>
                     }
@@ -229,36 +247,36 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                 </a>
-                <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
+                <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown" id="userMenuBox">
                     <li ng-if="false">
                         <a href="">
                             <span class="icon">Notification Settings</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
-                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})">
-                            <span class="icon">Switch Profile</span>
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})" id="switchProfileNavLink">
+                            <i class="ri-user-received-fill"></i><span class="icon">Switch Profile</span>
                         </a>
                     </li>
                     <li ng-if="false" ng-cloak>
-                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection">
-                            <span class="icon">Switch Company</span>
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection" id="switchCompanyNavLink">
+                            <i class="ri-building-fill"></i><span class="icon">Switch Company</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showChangePasswordLink">
-                        <a ng-click="ctrl.showChangePassword()">
-                            <span class="icon">Change Password</span>
+                        <a ng-click="ctrl.showChangePassword()" id="changePasswordNavLink">
+                            <i class="ri-lock-unlock-fill"></i><span class="icon">Change Password</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showClassicExperienceSwitcher">
-                        <a ng-click="ctrl.goToLegacy()">
-                            <span class="icon">Classic Experience</span>
+                        <a ng-click="ctrl.goToLegacy()" id="goToLegacyNavLink">
+                            <i class="ri-terminal-window-fill"></i><span class="icon">Classic Experience</span>
                         </a>
                     </li>
                     <li>
-                        <a ng-click="ctrl.logout()">
-                            <span class="icon">Logout</span>
-                        </a>
+                        <a ng-click="ctrl.logout()" id="logoutNavLink">
+                            <i class="ri-logout-box-line"></i><span class="icon">Logout</span>
+</a>
 
                     </li>
                 </ul>

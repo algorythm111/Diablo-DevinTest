@@ -123,17 +123,17 @@
             <div class="col-sm-4"></div>
             <div class="col-sm-8 align-right">
                 <div class="col-sm-4 no-padding-right">
-                    <button class="btn btn-block" ng-click="ctrl.exit()">EXIT WITHOUT ACTIVATING</button>
+                    <button class="btn btn-secondary btn-block" ng-click="ctrl.exit()">EXIT WITHOUT ACTIVATING</button>
                 </div>
                 <div class="col-sm-4 no-padding-right" ng-if="tab2.selected">
                     <button class="btn btn-primary btn-block" ng-click="ctrl.saveActivationResults()" ng-disabled="!ctrl.hasActivationResults"
                             ng-show="tab2.selected">SAVE ACTIVATION RESULTS</button>
                 </div>
                 <div class="col-sm-2 no-padding-right" ng-if="tab2.selected">
-                    <button class="btn btn-primary btn-block" ng-click="setActiveTab()" ng-show="tab2.selected">BACK</button>
+                    <button class="btn btn-ghost btn-block" ng-click="setActiveTab()" ng-show="tab2.selected">BACK</button>
                 </div>
                 <div class="col-sm-2 no-padding-right">
-                    <button class="btn btn-primary btn-block" ng-click="ctrl.loadPreviewResults()" ng-show="tab1.selected" 
+                    <button class="btn btn-ghost" ng-click="ctrl.loadPreviewResults()" ng-show="tab1.selected" 
                             ng-disabled="ctrl.processNotSelected">NEXT</button>
                 </div>
             </div>
