@@ -8,7 +8,13 @@
     function filterFactoryFunction($filter: ng.IFilterService, profileState: ProfileState) {
         var angularDateFilter = $filter('date');
         var format = getDateFormat(profileState.storage?.companyDateFormat);
-        return (input) => angularDateFilter(input, format);
+        return (input) => {
+            let date = new Date(input);
+            if (isNaN(date.getTime())) {
+                date = input;
+            }
+            return angularDateFilter(date, format);
+        };
     }
 
     function getDateFormat(companyDateFormat: string) {
