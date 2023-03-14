@@ -5214,33 +5214,32 @@ namespace EM.Entities.Repositories
                         node.Text = node.Text.Replace(dbTag.Key, dbTag.Value);
                     }
 
-                //replacement tags from library 
-                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
-                {
-                    string searchText = BeginMarker + tag.Key + EndMarker;
+                    //replacement tags from library 
+                    foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                    {
+                        string searchText = BeginMarker + tag.Key + EndMarker;
 
-                    // TODO parse HTML with HtmlAgilityPack and then replace text.
-                    // Current approach may break the layout!
-
-                    // Giving the tag a semi-transparent white span so it becomes invisible.
-                    // Note that fully transparent text 'rgba(0,0,0,0)' or opaque element 'opacity: 0'
-                    // did not work: eSignGenie unable to recognize the tags.
-                    // If tag.Value is null, we hide the merge tag from the document. This is needed for
-                    // Beneficiary/Spouse/Witness contacts, that can be optional.
-                    string replaceValue = $@"<span style=""color: rgba(255, 255, 255, 0.01)"">{tag.Value ?? searchText}</span>";
-                    MergeDoc = MergeDoc.Replace(searchText, replaceValue);
+                        // Giving the tag a semi-transparent white span so it becomes invisible.
+                        // Note that fully transparent text 'rgba(0,0,0,0)' or opaque element 'opacity: 0'
+                        // did not work: eSignGenie unable to recognize the tags.
+                        // If tag.Value is null, we hide the merge tag from the document. This is needed for
+                        // Beneficiary/Spouse/Witness contacts, that can be optional.
+                        string replaceValue = $@"<span style=""color: rgba(255, 255, 255, 0.01)"">{tag.Value ?? searchText}</span>";
+                        node.Text = node.Text.Replace(searchText, replaceValue);
+                    }
                 }
-                var MergeDoc = doc.DocumentNode.OuterHtml;
+
+                var mergedHtml = doc.DocumentNode.OuterHtml;
 
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
-                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    document.Data = System.Text.Encoding.Default.GetBytes(mergedHtml);
                     document.ContentType = "text/html";
                     document.FileName = Path.ChangeExtension(document.FileName, "html");
                 }
                 else if (returnFormat == DocumentFormat.PDF)
                 {
-                    document.Data = ConvertHtmlToPdf(MergeDoc);
+                    document.Data = ConvertHtmlToPdf(mergedHtml);
                     document.ContentType = "application/pdf";
                     document.FileName = Path.ChangeExtension(document.FileName, "pdf");
                 }
