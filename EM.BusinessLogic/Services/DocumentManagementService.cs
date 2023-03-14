@@ -1342,7 +1342,9 @@ namespace EM.BusinessLogic.Services
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
-                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId
+                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId,
+                    NotificationQueueId = (int?)ee.NotificationQueueId,
+                    NotificationTemplateCode = ee.NotificationTemplateCode,
                 })
                 .ToList();
         }
