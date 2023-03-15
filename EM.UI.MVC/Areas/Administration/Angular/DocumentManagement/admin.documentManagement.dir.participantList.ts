@@ -137,7 +137,7 @@
                     {
                         displayName: "Add Selected",
                         action: this.$scope.addSelectedEquityholders,
-                        disabled: () => !this.$scope.selectedRows?.length,
+                        disabled: () => !this.$scope.selectedRows?.length || this.$scope.selectedRows?.length > this.$scope.rowselectionlimit,
                         safeForReadOnly: false
                     }
                 ];

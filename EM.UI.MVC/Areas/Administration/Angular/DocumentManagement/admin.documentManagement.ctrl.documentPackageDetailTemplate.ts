@@ -78,6 +78,8 @@
             public selectedBeneficiaries: Array<{ id: number, value: string }>;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
+            public readonly documentsMaxLength = 10;
+            public readonly signersMaxLength = 10;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
@@ -404,10 +406,15 @@
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
                     var invalidFileAlert = false;
+                    var invalidFilesLength = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
+                        if (this.vm.package.documents.length == this.documentsMaxLength) {
+                            invalidFilesLength = true;
+                            break;
+                        }
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
@@ -434,6 +441,9 @@
                         else {
                             invalidFileAlert = true;
                         }
+                    }
+                    if (invalidFilesLength) {
+                        this.uiAlertsService.addDanger("The count of documents that were unable to be attached over 10.");
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
@@ -551,6 +561,7 @@
 
             public get isDocumentUploadButtonDisabled() {
                 return this.vm.isPackageReleased
+                    || this.vm.package.documents.length >= this.documentsMaxLength
                     || (this.vm.package.packageType === documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -574,6 +585,7 @@
             public get isAddSignerButtonDisabled() {
                 return !this.vm.hasSigners
                     || this.vm.isPackageReleased
+                    || this.vm.package.recipients.length >= this.signersMaxLength
                     || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
             }
 
@@ -927,6 +939,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
+                        maxCount: this.signersMaxLength - this.vm.package.recipients.length,
                         packageType: () => {
                             return packageType;
                         }
@@ -1698,6 +1711,12 @@
                 if (activeForm.$invalid) {
                     this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
+                    let defer = this.$q.defer<any>();
+                    defer.reject();
+                    return defer.promise;
+                }
+                if (this.vm.package.recipients.length > this.signersMaxLength) {
+                    this.uiAlertsService.danger("The maximum number of signers must be 10.");
                     let defer = this.$q.defer<any>();
                     defer.reject();
                     return defer.promise;
