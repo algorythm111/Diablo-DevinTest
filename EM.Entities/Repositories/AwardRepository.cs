@@ -6902,7 +6902,7 @@ namespace EM.Entities.Repositories
                     ExercisedShares = (decimal?)
                         x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
                     SharesReleased = null,
-                    ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
+                    ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "Y"),
                     OptionExpirationDate = x.EXPIRATIONDATE,
                     ExerciseExpirationDate = x.SHARESEXPIREDDATE,
                     FmvAtGrant = null,
