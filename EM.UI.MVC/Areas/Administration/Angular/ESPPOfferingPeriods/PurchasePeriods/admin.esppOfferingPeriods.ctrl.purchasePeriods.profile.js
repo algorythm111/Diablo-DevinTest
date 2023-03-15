@@ -139,7 +139,7 @@
                         'PURCHASEDATE');
                     PricePromise.then(function (result) {
                         if (result.value === 0) {
-                            uiAlertsService.addWarning("The price on '" + vm.purchasePeriod.beginDate.toLocaleDateString() + "' is not available. The FMV will be set to $0 until a valid FMV is loaded.");
+                            uiAlertsService.addWarning("The price on '" + vm.purchasePeriod.purchaseDate.toLocaleDateString() + "' is not available. The FMV will be set to $0 until a valid FMV is loaded.");
                         }
                         vm.purchasePeriod.purchaseDateFMV = result.value;
                     });
