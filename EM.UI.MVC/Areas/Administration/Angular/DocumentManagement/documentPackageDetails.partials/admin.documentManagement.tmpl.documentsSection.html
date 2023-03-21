@@ -9,7 +9,7 @@
         <div class="col-sm-8"> </div>
         <div class="col-sm-4">
             <p class="pull-right">
-                <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'">
+                <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.isDocumentUploadButtonDisabled">
                     <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENTS' : 'ADD DOCUMENT'}}</span>
                 </label>
                 <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
