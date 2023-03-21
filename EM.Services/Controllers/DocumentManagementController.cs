@@ -619,23 +619,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        //TODO to be removed
-        /// <summary>
-        /// Validates the list of security Issues to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="securityIssues"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedSecurityIssues/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateSecurityIssues(int id, [FromUri] string type, List<SecurityTransactionDTO> securityIssues)
-        {
-            List<string> dtos = _documentManagementService.ValidateSecurityIssueLinks(SessionVars.CompanyID, id, type, securityIssues);
-            return Request.CreateResponseMessage(dtos);
-        }
-
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package
@@ -1066,6 +1049,33 @@ namespace EM.Services.Controllers
             var result = await _documentManagementService.GetPlans(SessionVars.CompanyID, cancellationToken);
             var dto = Mapper.Map<IList<PlanSliceDTO>>(result);
             return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("securitytransactions")]
+        [ResponseType(typeof(MetaData<List<SecurityTransactionSliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
+        {
+            var (data, count) = await _documentManagementService.GetSecurityTransactions(
+                SessionVars.CompanyID,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort),
+                cancellationToken);
+
+            var dto = Mapper.Map<IList<SecurityTransactionSliceDTO>>(data);
+            return Request.CreateResponseMessage(dto, count);
         }
     }
 }

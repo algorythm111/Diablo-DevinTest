@@ -2,6 +2,7 @@
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Exercises;
+using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using LinqKit;
 using System;
@@ -15,6 +16,26 @@ namespace EM.Entities.DataAccess
 {
     public class TransactionDal : ITransactionDal
     {
+        private readonly Expression<Func<string, string, string>> _f_concat;
+        private readonly Expression<Func<decimal, string, string>> _f_to_char;
+
+        public TransactionDal(IOracleFunctions oracleFunctions)
+        {
+            _f_concat = oracleFunctions.F_CONCAT;
+            _f_to_char = oracleFunctions.F_TO_CHAR;
+        }
+
+        public Expression<Func<BS__EMS_SECURITY_ISSUE, string>> CertificateNumberSelector()
+        {
+            return x => x.ISSUETYPECODE == "P"
+                ? "Treasury"
+                : x.BS__EMS_SECURITIES.CERTIFICATEPREFIX != null
+                    ? x.CERTIFICATENUMBER.HasValue
+                        ? _f_concat.Invoke(x.BS__EMS_SECURITIES.CERTIFICATEPREFIX, _f_to_char.Invoke(x.CERTIFICATENUMBER.Value, null))
+                        : x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
+                    : x.BS__EMS_SECURITIES.CERTIFICATEPREFIX;
+        }
+
         public Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseTransactionTypeSelector()
         {
             var translator = this.TransactionTypeTranslator();

@@ -739,6 +739,7 @@
     <Compile Include="Documents\GrantPackageCode.cs" />
     <Compile Include="Documents\PlanSlice.cs" />
     <Compile Include="Documents\SecuritySlice.cs" />
+    <Compile Include="Documents\SecurityTransactionSlice.cs" />
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />
