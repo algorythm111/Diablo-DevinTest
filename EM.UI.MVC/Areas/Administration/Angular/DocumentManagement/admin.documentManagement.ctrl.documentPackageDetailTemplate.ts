@@ -361,7 +361,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.PublicToPortalUsers],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -381,7 +381,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -443,7 +443,7 @@
                         }
                     }
                     if (invalidFilesLength) {
-                        this.uiAlertsService.addDanger("The count of documents that were unable to be attached over 10.");
+                        this.uiAlertsService.addDanger("The total number of documents may not exceed 10. Some documents were not attached.");
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
@@ -585,7 +585,7 @@
             public get isAddSignerButtonDisabled() {
                 return !this.vm.hasSigners
                     || this.vm.isPackageReleased
-                    || this.vm.package.recipients.length >= this.signersMaxLength
+                    || this.getRecipientsLength >= this.signersMaxLength
                     || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
             }
 
@@ -593,6 +593,9 @@
                 return this.vm.package.packageType !== documentPackages.PackageType.ExerciseAgreement;
             }
 
+            private get getRecipientsLength() {
+                return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
+            }
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -939,7 +942,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: this.signersMaxLength - this.vm.package.recipients.length,
+                        maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => {
                             return packageType;
                         }
@@ -1711,13 +1714,13 @@
                 if (activeForm.$invalid) {
                     this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
-                    let defer = this.$q.defer<any>();
+                    const defer = this.$q.defer<any>();
                     defer.reject();
                     return defer.promise;
                 }
-                if (this.vm.package.recipients.length > this.signersMaxLength) {
-                    this.uiAlertsService.danger("The maximum number of signers must be 10.");
-                    let defer = this.$q.defer<any>();
+                if (this.getRecipientsLength > this.signersMaxLength) {
+                    this.uiAlertsService.danger("The total number of signers may not exceed 10.");
+                    const defer = this.$q.defer<any>();
                     defer.reject();
                     return defer.promise;
                 }
