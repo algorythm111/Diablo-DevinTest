@@ -703,7 +703,7 @@
                 (newValue: number, oldValue: number) => {
                     // Disable EXPORT ALL when there are no records
                     if ((angular.isDefined(vm.dataPromise) && angular.isFunction(vm.dataPromise.then)) || angular.isFunction(vm.dataPager)) {
-                        const exportAllItem: types.ICallbackAction = _.find(vm.actionlist, { displayName: "EXPORT ALL" });
+                        const exportAllItem: types.ICallbackAction = _.find(vm.actions, { displayName: "EXPORT ALL" });
                         if (angular.isDefined(exportAllItem)) {
                             exportAllItem.disabled = !newValue;
                         }
