@@ -76,7 +76,7 @@
                 return this.directiveService.getSecurityTransactions(pageSize, pageNum, filters, sort)
                     .then(results => {
                         results.data.forEach(x => {
-                            x.isLinkedToThisPackage = !!this.$scope.packageLinks?.some(y => y.entityId === x.id);
+                            x.isLinkedToThisPackage = !x.packageId && !!this.$scope.packageLinks?.some(y => y.entityId === x.id);
                             x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
                             if (x.isLinkedToThisPackage) {
                                 x.packageName = this.$scope.packageName ? `${this.$scope.packageName} (this package)` : '(this package)';

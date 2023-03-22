@@ -58,6 +58,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
+        IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries(int companyId, int packageId, CancellationToken cancellationToken);
         decimal AddNewPackage(DistributionPackage package, decimal userId);

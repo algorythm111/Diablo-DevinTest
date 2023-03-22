@@ -627,6 +627,7 @@
     <Compile Include="Documents\DocPackages\ReleaseSubmissionItem.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmission.cs" />
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
+    <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageValidator.cs" />

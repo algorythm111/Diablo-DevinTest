@@ -841,6 +841,31 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId)
+        {
+            var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
+
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS.AsExpandable()
+                .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(x => x.BS__EMS_SECURITY_ISSUE != null
+                    && securityIssueIds.Contains((int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID)
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .Select(x => new SecurityTransactionSlice()
+                {
+                    Id = (int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID,
+                    PackageId = (int)x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    CertificateNumber = certificateNumberSelector.Invoke(x.BS__EMS_SECURITY_ISSUE),
+                });
+
+            var result = query.ToList().AsReadOnly();
+            return result;
+        }
+
+        [Transaction]
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
         {
             var distributionGroup = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkDistributionGroup>()
