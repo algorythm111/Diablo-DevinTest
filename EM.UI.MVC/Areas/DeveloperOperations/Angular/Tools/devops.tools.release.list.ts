@@ -1,5 +1,7 @@
-﻿@Inject("DevOpsService")
-class EnvelopeReleasesController implements ng.IController {
+﻿class EnvelopeReleasesController implements ng.IController {
+
+    static readonly $inject = ["DevOpsService"];
+
     constructor(private readonly devOpsService: DevOpsService) {
     }
 

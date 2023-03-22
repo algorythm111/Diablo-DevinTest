@@ -116,6 +116,8 @@
         performedBy: string;
         timeStamp: string | Date;
         envelopeRecipientId: number;
+        notificationQueueId: number;
+        notificationTemplateCode: string;
     }
 
     export interface ILinkedRecipientSummaryDto {

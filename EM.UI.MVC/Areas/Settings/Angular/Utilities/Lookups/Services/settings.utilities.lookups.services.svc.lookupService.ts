@@ -1,7 +1,9 @@
 ﻿namespace settings.utilities.lookups.services {
 
-    @Inject("settings.utilities.lookups.services.lookupGateway")
     export class LookupService {
+
+        static readonly $inject = ["settings.utilities.lookups.services.lookupGateway"];
+
         constructor(private gateway: LookupGateway) { }
 
         // Duplication logic so that it can be injected into other modules safely.

@@ -1,7 +1,9 @@
 ﻿namespace admin.documentManagement.documentPackages {
 
-    @Inject("gatewaySvc")
     export class DocumentPackageGateway {
+
+        static readonly $inject = ["gatewaySvc"];
+
         constructor(private gatewaySvc: any) { }
 
         getPackageSummary(id: number): angular.IHttpPromise<IPackageDto> {

@@ -856,11 +856,12 @@ namespace EM.Entities.Repositories
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
-            var tempfilefullpath = Path.GetTempFileName();
+           // Combines path of the user's temporary folder and the rendom file name to create the full path
+            var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
                 // stage the uploaded file in a temporary spot
-                File.WriteAllBytes(tempfilefullpath, file);
+                File.WriteAllBytes(randomfilefullpath, file);
 
                 var clientCompanyId =
                     context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
@@ -871,7 +872,7 @@ namespace EM.Entities.Repositories
                 var importFolderPath = context.EMS_SCHEMA_PROPERTIES.Where(x => x.NAME == "CONTINUOUS_IMPORT_ROOT").Select(x => x.VALUE).FirstOrDefault() ?? "";
                 importFolderPath = Path.Combine(importFolderPath, string.Format("Imp{0}", DateTime.Today.ToString("yyyy-MM-dd")));
                 var destFileFullPath = Path.Combine(importFolderPath, importFileName);
-                var fileCopySuccess = ImportFileCopy(tempfilefullpath, importFolderPath, destFileFullPath);
+                var fileCopySuccess = ImportFileCopy(randomfilefullpath, importFolderPath, destFileFullPath);
                 var shaHash = string.Empty;
 
                 if (fileCopySuccess)
@@ -879,11 +880,11 @@ namespace EM.Entities.Repositories
                     var p1 = new OracleParameter("in_connectorid", connector.ConnectorId);
                     var p2 = new OracleParameter("in_companyid", companyId);
                     var p3 = new OracleParameter("in_connectorcompanyfileid", fileTypeId);
-                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(tempfilefullpath));
+                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomfilefullpath));
                     var p5 = new OracleParameter("in_guidfolder", importFolderPath);
-                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(tempfilefullpath));
+                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(randomfilefullpath));
                     var p7 = new OracleParameter("in_guidfilename", importFileName);
-                    var p8 = new OracleParameter("in_filesize", GetFileLength(tempfilefullpath, ref shaHash));
+                    var p8 = new OracleParameter("in_filesize", GetFileLength(randomfilefullpath, ref shaHash));
                     var p9 = new OracleParameter("in_filehash", shaHash);
                     var p10 = new OracleParameter("in_userid", userId);
                     var p11 = new OracleParameter("out_RunID", OracleDbType.Decimal, ParameterDirection.Output);
@@ -920,9 +921,9 @@ namespace EM.Entities.Repositories
             }
             finally
             {
-                if (File.Exists(tempfilefullpath))
+                if (File.Exists(randomfilefullpath))
                 {
-                    File.Delete(tempfilefullpath);
+                    File.Delete(randomfilefullpath);
                 }
             }
 

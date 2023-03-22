@@ -1,27 +1,27 @@
 <div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.closeModal()">
         <span aria-hidden="true">&times;</span>
     </button>
     <h3 class="modal-title">Link Security</h3>
 </div>
-<div class="modal-body">
-    <div class="row">
-        <!-- alerts -->
-        <div class="col-sm-6 col-sm-offset-3">
-            <form-alert class="borderless"></form-alert>
-        </div>
-    </div>
+<div class="">
     <div class="card-heading">
-        SECURITIES
+        Securities
         <div class="col-sm-2 pull-right text-right">
-            <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addSelectedSecurities()">
+            <button type="button"
+                    class="input input-sm btn btn-primary" 
+                    btn-sz-class="btn-lg"
+                    ng-disabled="ctrl.addSelectedDisabled"
+                    ng-click="ctrl.addSelectedSecurities()">
                 ADD SELECTED
             </button>
         </div>
     </div>
     <div class="card-body">
-        <treasure-overlay-spinner active='ctrl.vm.spinner'>
-            <simple-list-page options="ctrl.vm.gridOptions" selected="ctrl.vm.selectedRows"></simple-list-page>
+        <treasure-overlay-spinner active='ctrl.spinner'>
+            <simple-list-page options="ctrl.gridOptions"
+                              selected="ctrl.selectedRows"
+                              enablecheckboxremoved="'true'"></simple-list-page>
         </treasure-overlay-spinner>
     </div>
 </div>

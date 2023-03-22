@@ -186,6 +186,9 @@
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
+    <Compile Include="Documents\GrantPackageCodeDTO.cs" />
+    <Compile Include="Documents\PlanSliceDTO.cs" />
+    <Compile Include="Documents\SecuritySliceDTO.cs" />
     <Compile Include="Documents\Enums\DocumentFormat.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventStatus.cs" />
     <Compile Include="Documents\Enums\EnvelopeEventType.cs" />

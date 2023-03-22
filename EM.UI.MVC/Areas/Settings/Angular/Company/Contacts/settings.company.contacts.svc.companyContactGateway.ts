@@ -1,7 +1,9 @@
 ﻿namespace settings.company.contacts {
 
-    @Inject("gatewaySvc")
     export class CompanyContactGateway {
+
+        static readonly $inject = ["gatewaySvc"];
+
         constructor(private gatewaySvc: any) { }
 
         public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<ISaveResultOfT<dtos.ICompanyContactDto>> {

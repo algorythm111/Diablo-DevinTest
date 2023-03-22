@@ -1,12 +1,15 @@
 ﻿namespace admin.documentManagement.documentPackages {
-    @Inject(
-        "admin.documentManagement.documentPackages.documentPackageGateway",
-        "admin.documentmanagement.documentPackages.enumDetailLookup",
-        "admin.documentmanagement.contactinfo.enumDetailLookup",
-        "admin.documentManagement.documentEnvelopes.enumProvider",
-        "$q",
-    )
+
     export class DocumentPackageService {
+
+        static readonly $inject = [
+            "admin.documentManagement.documentPackages.documentPackageGateway",
+            "admin.documentmanagement.documentPackages.enumDetailLookup",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            "admin.documentManagement.documentEnvelopes.enumProvider",
+            "$q",
+        ];
+
         constructor(
             private gateway: DocumentPackageGateway,
             private enumDetailLookup: IEnumDetailsProvider,
