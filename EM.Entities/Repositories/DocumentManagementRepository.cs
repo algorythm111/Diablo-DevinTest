@@ -278,16 +278,21 @@ namespace EM.Entities.Repositories
                 ? filterQuery.OrderByDescending(x => x.Id)
                 : filterQuery
                     .OrderBy(x => 0)
-                    //.Sort(x => x.RegisteredOwner.DisplayName, x => x.RegisteredOwner.DisplayName, sortDto)
-                    //.Sort(x => x.RegisteredOwner.EquityHolderCode, x => x.RegisteredOwner.EquityHolderCode, sortDto)
                     .Sort(x => x.CertificateNumber, x => x.CertificateNumber, sortDto)
                     .Sort(x => x.IssueType, x => x.IssueType, sortDto)
                     .Sort(x => x.IssueDate, x => x.IssueDate, sortDto)
                     .Sort(x => x.SharePrice, x => x.SharePrice, sortDto)
                     .Sort(x => x.SharesIssued, x => x.SharesIssued, sortDto)
-                    //.Sort(x => x.Security.SecurityName, x => x.Security.SecurityName, sortDto)
                     .Sort(x => x.IssueStatus, x => x.IssueStatus, sortDto)
                     .Sort(x => x.PackageName, x => x.PackageName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.OwnerName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.LastName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.FirstName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.MiddleName, sortDto)
+                    .Sort("registeredOwner.equityHolderCode", x => x.RegisteredOwner.EquityHolderCode, sortDto)
+                    .Sort("security.securityName", x => x.Security.TickerSymbol, sortDto)
+                    .Sort("security.securityName", x => x.Security.SecurityName, sortDto)
+                    .Sort("security.securityName", x => x.Security.Series, sortDto)
                     ;
 
             var query = sortQuery

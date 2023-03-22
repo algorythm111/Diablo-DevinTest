@@ -42,8 +42,8 @@
                         { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
                         { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
                         { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-                        { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
-                        { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
+                        { field: "sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+                        { field: "sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
                         { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
                         { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
                         {
