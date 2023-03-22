@@ -1,0 +1,18 @@
+﻿1.	3/14/2016 (by Bill)
+	added "<li>TESTING!</li>" on method $templateCache.put
+
+2.	9/15/2016 (by Charlie)
+	fixing ui-grid header scolling and long width problem.
+	- in ui-grid.js replace 
+	containerCtrl.headerViewport.scrollLeft = gridUtil.denormalizeScrollLeft(containerCtrl.viewport,newScrollLeft, grid) 
+	with
+	containerCtrl.headerViewport.style.marginLeft = -gridUtil.denormalizeScrollLeft(containerCtrl.viewport,newScrollLeft, grid) + 'px';
+
+	- added overflow:hidden; to the .ui-grid-render-container-body
+
+	- replace 
+	var containerScrollLeft = renderContainerElm.querySelectorAll('.ui-grid-viewport')[0].scrollLeft;
+	with
+	var containerScrollLeft = renderContainerElm.querySelectorAll('.ui-grid-viewport')[0].style.marginLeft;
+
+	reference: https://github.com/angular-ui/ui-grid/issues/2932
