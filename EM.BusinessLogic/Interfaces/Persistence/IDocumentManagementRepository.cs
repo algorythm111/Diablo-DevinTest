@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default);
         Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default);
         Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default);
-        Task<(List<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+        Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
             int companyId,
             int pageSize,
             int page,

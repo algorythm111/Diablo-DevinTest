@@ -163,7 +163,7 @@ namespace EM.Entities.Repositories
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<(List<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+        public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
             int companyId,
             int pageSize,
             int page,

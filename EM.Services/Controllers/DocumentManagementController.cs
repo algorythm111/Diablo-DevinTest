@@ -1062,7 +1062,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("securitytransactions")]
-        [ResponseType(typeof(MetaData<List<SecurityTransactionSliceDTO>>))]
+        [ResponseType(typeof(MetaData<IList<SecurityTransactionSliceDTO>>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
         {
