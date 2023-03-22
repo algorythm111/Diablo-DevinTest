@@ -3,24 +3,20 @@
         selectedRows: admin.Transactions.ITransactionEvent[] = [];
 
         static readonly $inject = [
-            "uiAlertsService",
             "$uibModalInstance",
             "maxCount",
         ];
 
         constructor(
-            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
             public readonly maxCount: number
         ) { }
 
         public closeModal(): void {
-            this.uiAlertsService.clearAlerts();
             this.$uibModalInstance.close();
         }
 
         public addTransactions(): void {
-            this.uiAlertsService.clearAlerts();
             this.$uibModalInstance.close(this.selectedRows);
         }
     }
