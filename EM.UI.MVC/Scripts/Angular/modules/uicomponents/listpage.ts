@@ -88,9 +88,12 @@
                 vm.hideActionButtons = false;
             }
 
-            vm.selectedrows = $scope.selectedrows;
-            if (angular.isUndefined(vm.selectedrows)) {
-                vm.selectedrows = [];
+            //vm.selectedrows = $scope.selectedrows;
+            //if (angular.isUndefined(vm.selectedrows)) {
+            //    vm.selectedrows = [];
+            //}
+            if (angular.isUndefined($scope.selectedrows) || $scope.selectedrows == null) {
+                $scope.selectedrows = [];
             }
 
             // show or hide the previous date picker
@@ -606,11 +609,15 @@
 
                     $timeout(() => {
                         // preselect rows
-                        if (vm.selectedrows && vm.selectedrows.length > 0) {
+                        if ($scope.selectedrows && $scope.selectedrows.length > 0) {
+                        //if (vm.selectedrows && vm.selectedrows.length > 0) {
                             $scope.gridApi.grid.modifyRows($scope.data);
-                            vm.selectedrows.forEach((entity: any) => {
+                            $scope.selectedrows.forEach((entity: any) => {
                                 $scope.gridApi.selection.selectRow(entity);
                             });
+                            //vm.selectedrows.forEach((entity: any) => {
+                            //    $scope.gridApi.selection.selectRow(entity);
+                            //});
                         }
                     });
 
@@ -975,15 +982,23 @@
             const updatedData = [];
 
             if (angular.isDefined(idsShouldNotBeDeleted) && idsShouldNotBeDeleted.length > 0) {
-                vm.selectedrows.forEach((row: UiGridRow) => {
+                $scope.selectedrows.forEach((row: UiGridRow) => {
                     if (idsShouldNotBeDeleted.indexOf(row.id) === -1) {
                         lookUpTable[row.id] = true;
                     }
                 });
+                //vm.selectedrows.forEach((row: UiGridRow) => {
+                //    if (idsShouldNotBeDeleted.indexOf(row.id) === -1) {
+                //        lookUpTable[row.id] = true;
+                //    }
+                //});
             } else {
-                vm.selectedrows.forEach((row: UiGridRow) => {
+                $scope.selectedrows.forEach((row: UiGridRow) => {
                     lookUpTable[row.id] = true;
                 });
+                //vm.selectedrows.forEach((row: UiGridRow) => {
+                //    lookUpTable[row.id] = true;
+                //});
             }
 
             $scope.data.forEach((row: any) => {
@@ -993,13 +1008,17 @@
             });
 
             //vm.totalRecords -= vm.selectedrows.length;
-            vm.totalUnfilteredRecords -= vm.selectedrows.length;
+            vm.totalUnfilteredRecords -= $scope.selectedrows.length;
+            //vm.totalUnfilteredRecords -= vm.selectedrows.length;
 
             if (vm.filteredRows > 0) {
-                vm.filteredRows -= vm.selectedrows.length;
+                vm.filteredRows -= $scope.selectedrows.length;
             }
+            //if (vm.filteredRows > 0) {
+            //    vm.filteredRows -= vm.selectedrows.length;
+            //}
 
-            vm.selectedrows = [];
+            //vm.selectedrows = [];
             vm.actionSelectionFlag = false;
             vm.actions = completeActionList(vm.actions);
 
@@ -1173,7 +1192,7 @@
         vm.callingDataPagerToFresh = (): void => {
             vm.pagesLoaded = 0;
             $scope.getMoreData();
-            vm.selectedrows = [];
+            //vm.selectedrows = [];
             $scope.gridApi.selection.clearSelectedRows();
         };
 
@@ -1394,8 +1413,10 @@
                 action: exportFunction,
                 dataExportColumns: "all",
                 dataExportFormat: "csv",
-                dataExportRows: vm.selectedrows.length <= 0 ? "visible" : "selected",
-                disabled: vm.selectedrows.length <= 0,
+                dataExportRows: $scope.selectedrows.length <= 0 ? "visible" : "selected",
+                //dataExportRows: vm.selectedrows.length <= 0 ? "visible" : "selected",
+                disabled: $scope.selectedrows.length <= 0,
+                //disabled: vm.selectedrows.length <= 0,
                 displayName: "EXPORT SELECTED"
             });
 

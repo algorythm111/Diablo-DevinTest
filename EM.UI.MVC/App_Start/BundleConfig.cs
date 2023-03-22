@@ -42,32 +42,27 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
                 .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
-
-                /* 
-                 * ui-grid - Loose modules by feature
-                 */
                 .Include(
+                    /* ui-grid - Loose modules by feature */
                     "~/Content/node_modules/angular-ui-grid/ui-grid.auto-resize.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
-
+                    
                     /* 
                      * original ui-grid exporter module with customized logic in the 
                      * defaultExporterFieldCallback function in the uiGridExporterService
                      */
-                    //"~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
-
+                    
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.empty-base-layer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
-
+                    
                     /* 
                      * original ui-grid exporter module with customized logic in the 
                      * defaultExporterFieldCallback function in the uiGridExporterService
                      */
-                    //"~/Content/node_modules/angular-ui-grid/ui-grid.exporter.js",
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.js",
-
+                    
                     "~/Content/node_modules/angular-ui-grid/ui-grid.grouping.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.importer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.infinite-scroll.js",
@@ -82,7 +77,6 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.tree-view.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.validate.js"
                 )
-
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
@@ -94,10 +88,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angularjs-datepicker/src/js/angular-datepicker.js")
                 .Include("~/Content/node_modules/angular-messages/angular-messages.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
-                
-                //.Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.js")
                 .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
-
                 .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
                 .Include("~/Content/node_modules/underscore/underscore.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
