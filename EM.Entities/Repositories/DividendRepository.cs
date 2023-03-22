@@ -1086,9 +1086,6 @@ namespace EM.Entities.Repositories
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
-                        RoundDeuTrancheShares(newDeuKey, roundingRule);
-                        result.RecordsChanged += context.SaveChanges();
-
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
                     }
@@ -1106,34 +1103,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
-        private void RoundDeuTrancheShares(int divEquivalentsId, RoundingRule roundingRule)
-        {
-            var segmentsAndShares = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivalentsId)
-                .Join(context.BS__EMS_VESTING_SCHEDULES, x => x.VESTINGSCHEDULEID, x => x.VESTINGSCHEDULEID, (de, vs) => new { de, vs })
-                .Select(x => new
-                {
-                    x.vs.BS__EMS_VESTING_SCHED_SEGMENT,
-                    x.de.NRSHARES,
-                }).FirstOrDefault();
-
-            if (segmentsAndShares == null)
-            {
-                Log.Error("Error querying divEquivalentsId {divEquivalentsId}", divEquivalentsId);
-                return;
-            }
-
-            var segments = segmentsAndShares.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(x => x.SEGMENTID);
-            decimal total = segmentsAndShares.NRSHARES ?? 0;
-            IList<decimal> sharesVested = segments.Select(x => total * (decimal)(x.PERCENTVESTED ?? 0) / 100).ToList();
-            IList<decimal> roundedSharesVested = MathHelper.RoundTranches(sharesVested, total, roundingRule, 0);
-
-            // save rounded values into entity
-            foreach (var x in segments.Zip(roundedSharesVested, Tuple.Create))
-            {
-                x.Item1.SHARESVESTED = x.Item2;
-            }
-        }
 
         [Trace]
         private SaveResult CreateDividendSet(Dividend dividend, AwardType awardType, int userId)
