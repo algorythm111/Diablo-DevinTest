@@ -647,7 +647,9 @@
                     }
 
                     vm.selectedrows = $scope.gridApi.selection.getSelectedRows();
+                    $scope.selectedrows = vm.selectedrows;
                     vm.actions = completeActionList(vm.actions);
+                    $scope.actionlist = vm.actions;
                 });
 
                 $scope.gridApi.selection.on.rowSelectionChangedBatch($scope, () => {
@@ -680,7 +682,9 @@
                     }
 
                     vm.selectedrows = gridApi.selection.getSelectedRows();
+                    $scope.selectedrows = vm.selectedrows;
                     vm.actions = completeActionList(vm.actions);
+                    $scope.actionlist = vm.actions;
                 });
             };
 
@@ -1683,7 +1687,7 @@
                     controller
                 ],
                 controllerAs: "vm",
-                restrict: "EA",
+                restrict: "EA",             
                 scope: {
                     actionlist: "=actionlist", // array of actions that can be done on this page. Key = display name, Value = function to fire
                     appscopeprovider: "=?appscopeprovider", // optional link to an external scope
