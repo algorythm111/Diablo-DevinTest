@@ -58,7 +58,7 @@ namespace EM.Services.Providers
         {
             Log.Debug("Received login request from " + context.UserName);
 
-            if (string.IsNullOrWhiteSpace(context.UserName) || string.IsNullOrWhiteSpace(HttpUtility.UrlDecode(context.Password)))
+            if (string.IsNullOrWhiteSpace(context.UserName) || string.IsNullOrWhiteSpace(context.Password))
             {
                 context.Rejected();
                 return;
@@ -68,7 +68,7 @@ namespace EM.Services.Providers
             var userManager = context.OwinContext.GetUserManager<EMUserManager>();
 
             var signIn = new SignInHelper(userManager);
-            var status = await signIn.PasswordSignin(context.UserName, HttpUtility.UrlDecode(context.Password));
+            var status = await signIn.PasswordSignin(context.UserName, context.Password);
 
             if (status == SignInStatusExtended.Failure)
             {
