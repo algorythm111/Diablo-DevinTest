@@ -82,16 +82,11 @@
                 vm.totalAvailableRows = 0;
             }
 
-
             vm.hideActionButtons = $scope.hideActionButtons;
             if (angular.isUndefined(vm.hideActionButtons)) {
                 vm.hideActionButtons = false;
             }
 
-            //vm.selectedrows = $scope.selectedrows;
-            //if (angular.isUndefined(vm.selectedrows)) {
-            //    vm.selectedrows = [];
-            //}
             if (angular.isUndefined($scope.selectedrows) || $scope.selectedrows == null) {
                 $scope.selectedrows = [];
             }
@@ -151,7 +146,6 @@
                 vm.totalRecords = vm.totalAvailableRows || vm.staticData.length;
             }
 
-            // TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
             // calling the refresh-after-delete function from the directive to the caller's controller
             if (angular.isDefined($scope.refreshAfterDelFn)) {
                 if (angular.isUndefined(vm.refreshAfterDelFn)) {
@@ -226,12 +220,7 @@
 
             if (vm.rowSelectionLimit === 1) {
                 vm.gridOptions.enableSelectAll = false;
-                if (vm.pagename === "Contributions") {
-                    vm.gridOptions.multiSelect = true;
-                }
-                else {
-                    vm.gridOptions.multiSelect = false;
-                }
+                vm.gridOptions.multiSelect = vm.pagename === "Contributions";
             }
 
             // enables the column menu
@@ -289,22 +278,6 @@
                         "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\" " +
                         "ui-grid-cell >" +
                         "</div>";
-
-                    // if (vm.pagename === "Purchases") {
-                    //     vm.gridOptions.rowTemplate =
-                    //         "<div ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
-                    //         "class=\"ui-grid-cell\" " +
-                    //         "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved, 'ui-grid-row-cell-bold': row.entity.approved === 'Total'}\" " +
-                    //         "ui-grid-cell >" +
-                    //         "</div>";
-                    // } else {
-                    //     vm.gridOptions.rowTemplate =
-                    //         "<div ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
-                    //         "class=\"ui-grid-cell\" " +
-                    //         "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\" " +
-                    //         "ui-grid-cell >" +
-                    //         "</div>";
-                    // }
                 } else {
                     vm.gridOptions.rowTemplate = vm.gridOptions.rowTemplate.replace("ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" ",
                         "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\" ");
@@ -461,10 +434,8 @@
                     }
 
                     vm.actions = completeActionList(vm.actions);
-                    
-                    // TODO: 'this' is undefined at this point; assuming '$scope.gridApi.grid' is the same
+
                     const grid = $scope.gridApi.grid;
-                    // const grid = this.grid;
                     let nothingToBeFilteredFlag = true;
 
                     // we don't care about the first column because it the selection field.
@@ -610,14 +581,10 @@
                     $timeout(() => {
                         // preselect rows
                         if ($scope.selectedrows && $scope.selectedrows.length > 0) {
-                        //if (vm.selectedrows && vm.selectedrows.length > 0) {
                             $scope.gridApi.grid.modifyRows($scope.data);
                             $scope.selectedrows.forEach((entity: any) => {
                                 $scope.gridApi.selection.selectRow(entity);
                             });
-                            //vm.selectedrows.forEach((entity: any) => {
-                            //    $scope.gridApi.selection.selectRow(entity);
-                            //});
                         }
                     });
 
@@ -637,11 +604,9 @@
                     if (vm.exportFlagOnRender) {
                         if (vm.exportFormat === "csv") {
                             $scope.gridApi.exporter.csvExport(vm.exportRows, vm.exportColumns);
-                            // $scope.gridApi.exporter.csvExport(vm.exportRows, vm.exportColumns, vm.exportFormat);
                         } else if (vm.exportFormat === "pdf") {
                             $scope.gridApi.exporter.pdfExport(vm.exportRows, vm.exportColumns);
-                            // $scope.gridApi.exporter.pdfExport(vm.exportRows, vm.exportColumns, vm.exportFormat);
-                        };
+                        }
                         vm.exportFlagOnRender = false;
                     }
                 });
@@ -662,7 +627,6 @@
                 $scope.gridApi.selection.on.rowSelectionChangedBatch($scope, () => {
                     const gridApi = $scope.gridApi as UiGridApi;
                     const selectedCount = gridApi.selection.getSelectedRows().length;
-                    // var selectedCount = gridApi.selection.getSelectedCount();
 
                     //in purchases page, when we do preview purchase, the Total row does not have row selection enabled
                     //When user click select all checkbox in the grid, the total row is not selected and hence
@@ -753,15 +717,6 @@
                 }
             }
 
-            //// TODO: vm.refreshAfterDelFn is NEVER assigned, even before $onInit was added
-            //// calling the refresh-after-delete function from the directive to the caller's controller
-            //if (angular.isDefined($scope.refreshAfterDelFn)) {
-            //    if (angular.isUndefined(vm.refreshAfterDelFn)) {
-            //        vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
-            //    }
-            //    vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
-            //}
-
             // passing back the getMoreData function from the directive to the caller's controller, resetting the list page
             if (angular.isDefined($scope.callingDataPager)) {
                 if (angular.isUndefined(vm.callingDataPager)) {
@@ -782,18 +737,10 @@
             if (vm.allDataLoaded) {
                 deferredPromise.resolve();
                 return deferredPromise.promise;
-                // TODO original return statement follows; 
-                // the .resolve() method returns void which didn't make any sense
-                // I believe we want to resolve the promise and return the resolved promise
-                //return deferredPromise.resolve();
             }
 
             if (vm.pagename === "Grants" && vm.gridOptions.allRowsSelected) {
                 vm.gridSpinner.active = true;
-
-                // TODO: I think `nextPage` should be `vm.nextPage` as nextPage isn't defined at this point
-                // const dataPagerPromise = vm.dataPager()(vm.pageSize, nextPage, vm.currentSelectedDate,
-                //     vm.filterObj, vm.sortObj, true);
 
                 vm.dataPager()(vm.pageSize, vm.nextPage, vm.currentSelectedDate, vm.filterObj, vm.sortObj, true)
                     .then((result: any) => {
@@ -873,8 +820,6 @@
         };
 
         vm.getCellTemplateValue = (cellTemplate: string, field: any): string => {
-            // TODO: Verify the logic here
-            // removed several layers of nested if statements
             const result = angular.isUndefined(cellTemplate)
                 ? `<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, $event)">{{ row.entity.${field} }}</div>`
                 : cellTemplate.toLowerCase().indexOf("<div ") === 0
@@ -882,11 +827,6 @@
                     : cellTemplate;
 
             return result;
-            // return angular.isUndefined(cellTemplate)
-            //     ? `<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, \$event)">{{row.entity.${field}}}</div>`
-            //     : cellTemplate.toLowerCase().indexOf("<div ") === 0
-            //         ? `<div ng-click="grid.appScope.onColClick(row, col, \$event)" ${cellTemplate.substring(5)}`
-            //         : cellTemplate;
         };
 
         // reset data array and pagesLoaded. Reset or update currentSelectedDate.
@@ -987,18 +927,10 @@
                         lookUpTable[row.id] = true;
                     }
                 });
-                //vm.selectedrows.forEach((row: UiGridRow) => {
-                //    if (idsShouldNotBeDeleted.indexOf(row.id) === -1) {
-                //        lookUpTable[row.id] = true;
-                //    }
-                //});
             } else {
                 $scope.selectedrows.forEach((row: UiGridRow) => {
                     lookUpTable[row.id] = true;
                 });
-                //vm.selectedrows.forEach((row: UiGridRow) => {
-                //    lookUpTable[row.id] = true;
-                //});
             }
 
             $scope.data.forEach((row: any) => {
@@ -1007,18 +939,13 @@
                 }
             });
 
-            //vm.totalRecords -= vm.selectedrows.length;
             vm.totalUnfilteredRecords -= $scope.selectedrows.length;
-            //vm.totalUnfilteredRecords -= vm.selectedrows.length;
+            //vm.totalUnfilteredRecords -= $scope.selectedrows.length;
 
             if (vm.filteredRows > 0) {
                 vm.filteredRows -= $scope.selectedrows.length;
             }
-            //if (vm.filteredRows > 0) {
-            //    vm.filteredRows -= vm.selectedrows.length;
-            //}
 
-            //vm.selectedrows = [];
             vm.actionSelectionFlag = false;
             vm.actions = completeActionList(vm.actions);
 
@@ -1192,7 +1119,7 @@
         vm.callingDataPagerToFresh = (): void => {
             vm.pagesLoaded = 0;
             $scope.getMoreData();
-            //vm.selectedrows = [];
+            $scope.selectedrows = [];
             $scope.gridApi.selection.clearSelectedRows();
         };
 
@@ -1253,7 +1180,6 @@
             vm.filteredRows = 0;
             vm.pagesLoaded = 0;
             $scope.gridApi.grid.clearAllFilters(true, true, true);
-            // $scope.gridApi.grid.clearAllFilters();
             $sessionStorage["participant_ids"] = null;
             $scope.$emit("filtersChanged");
             $scope.getMoreData();
@@ -1414,9 +1340,7 @@
                 dataExportColumns: "all",
                 dataExportFormat: "csv",
                 dataExportRows: $scope.selectedrows.length <= 0 ? "visible" : "selected",
-                //dataExportRows: vm.selectedrows.length <= 0 ? "visible" : "selected",
                 disabled: $scope.selectedrows.length <= 0,
-                //disabled: vm.selectedrows.length <= 0,
                 displayName: "EXPORT SELECTED"
             });
 
@@ -1542,8 +1466,6 @@
         }
 
         $scope.clearFiltersForInvisibleColumns = (): void => {
-            // var columns = $scope.gridApi.grid.columns;
-
             $scope.gridApi.grid.columns.forEach((column: UiGridColumn) => {
                 if (column.enableFiltering && !column.visible && column.filters.length > 0) {
                     column.filters.forEach((filter: uiGrid.IFilterOptions) => {
@@ -1553,21 +1475,6 @@
                     });
                 }
              });
-
-            // for (var index = 0; index < columns.length; index++) {
-            //     const currentColumn = columns[index] as UiGridColumn;
-
-            //     if (currentColumn.enableFiltering && (!currentColumn.visible)) {
-            //         if (currentColumn.filters.length > 0) {
-            //             for (var j = 0; j < currentColumn.filters.length; j++) {
-            //                 const currentFilters = currentColumn.filters[j];
-            //                 if (angular.isDefined(currentFilters.term)) {
-            //                     currentFilters.term = "";
-            //                 }
-            //             }
-            //         }
-            //     }
-            // }
         };
 
         // date filter functions
