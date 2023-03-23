@@ -683,7 +683,7 @@ namespace EM.Entities.Repositories
                 if (exer.ExerciseStatus == ExerciseStatus.Modeled && !exer.ApprovalDate.HasValue)
                 {
                     exer.ExerciseStatus = ExerciseStatus.Elected;
-                    var updateResult = UpdateExercise(companyId, userId, roleId, exer, false, true);
+                    var updateResult = UpdateExercise(companyId, userId, roleId, exer, true, true);
                     if (updateResult.Successful)
                     {
                         result.Warnings.Add("This exercise is saved in Elected status as it requires approval.");
