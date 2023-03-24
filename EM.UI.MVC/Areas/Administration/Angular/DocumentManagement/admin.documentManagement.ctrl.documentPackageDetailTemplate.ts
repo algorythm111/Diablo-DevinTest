@@ -1270,7 +1270,7 @@
                                         effectiveDate: value.effectiveDate,
                                         id: value.id,
                                         security: {
-                                            securityName: value.securityName
+                                            securityName: value.security.securityName
                                         }
                                     },
                                     grant: null,
