@@ -1,11 +1,12 @@
 ﻿namespace admin.documentManagement.selectorDirectives {
 
-    @Inject(
-        "admin.documentManagement.selectorDirectives.directiveGateway",
-        "$q",
-    )
     export class DirectiveService {
-        constructor(private directiveGatewaySvc: DirectiveGateway, private $q: any) { }
+
+        static readonly $inject = [
+            "admin.documentManagement.selectorDirectives.directiveGateway",
+        ];
+
+        constructor(private directiveGatewaySvc: DirectiveGateway) { }
 
         getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll): angular.IHttpPromise<any[]> {
             return this.directiveGatewaySvc.getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll);

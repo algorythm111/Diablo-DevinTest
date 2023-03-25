@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -193,6 +194,24 @@ namespace EM.BusinessLogic.Services
             };
         }
 
+        [Transaction]
+        public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetSecurities(companyId, cancellationToken);
+        }
+
+        [Transaction]
+        public async Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetGrantPackageCodes(companyId, packageType, cancellationToken);
+        }
+
+        [Transaction]
+        public async Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetPlans(companyId, cancellationToken);
+        }
+
         #region link
         [Transaction]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
@@ -276,86 +295,6 @@ namespace EM.BusinessLogic.Services
         public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
-        }
-
-        [Transaction]
-        public List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes)
-        {
-            List<LookupRecipientLinkQuery> usedLinksList = new List<LookupRecipientLinkQuery>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.GrantAcceptance)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);
-            }
-            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
-            }
-            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.SeedCapitalAcceptance)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in grantPackageCodes)
-                {
-                    if (link.Value == newLink.Value)
-                    {
-                        notAllowedLinks.Add(link.Value);
-                    }
-                }
-            }
-
-            return notAllowedLinks;
-        }
-
-        [Transaction]
-        public List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans)
-        {
-            List<PackageLinkRecipientQuery<PlanQuery>> usedLinksList = new List<PackageLinkRecipientQuery<PlanQuery>>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in plans)
-                {
-                    if (link.LinkedItemQuery.PlanName == newLink.PlanName)
-                    {
-                        notAllowedLinks.Add(link.LinkedItemQuery.PlanName);
-                    }
-                }
-            }
-
-            return notAllowedLinks;
-        }
-
-        [Transaction]
-        public List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities)
-        {
-            List<PackageLinkRecipientQuery<Security>> usedLinksList = new List<PackageLinkRecipientQuery<Security>>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.CertificateRepresentation)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in securities)
-                {
-                    if (link.LinkedItemQuery.Id == newLink.Id)
-                    {
-                        notAllowedLinks.Add(link.LinkedItemQuery.SecurityName);
-                    }
-                }
-            }
-
-            return notAllowedLinks;
         }
 
         [Transaction]
@@ -1403,7 +1342,9 @@ namespace EM.BusinessLogic.Services
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
-                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId
+                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId,
+                    NotificationQueueId = (int?)ee.NotificationQueueId,
+                    NotificationTemplateCode = ee.NotificationTemplateCode,
                 })
                 .ToList();
         }

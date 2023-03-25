@@ -13,13 +13,7 @@ namespace EM.BusinessLogic.Equityholders
         {
             get { return _relationship; }
             set
-            {
-                if (value == EquityHolderRelationship.NonEmployee)
-                {
-                    IsNamedExecutive = false;
-                }
-                _relationship = value;
-            }
+            { _relationship = value; }
         }
 
         public DateTime RelationshipAsOf { get; set; }

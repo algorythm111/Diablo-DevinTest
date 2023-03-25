@@ -1009,7 +1009,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
-                
+
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
 
@@ -1057,6 +1057,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.Documents.Enums.ToEnvelopeMessageTypeEnumProfile());
                 config.AddProfile(new ToDTO.Documents.ToEnvelopeEventDTOProfile());
                 config.AddProfile(new ToDTO.Documents.ToReleaseQueueItemDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToSecuritySliceDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToGrantPackageCodeDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToPlanSliceDTOProfile());
 
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());

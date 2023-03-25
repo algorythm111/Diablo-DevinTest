@@ -1,15 +1,30 @@
 ﻿<div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.closeModal()">
         <span aria-hidden="true">&times;</span>
     </button>
     <h3 class="modal-title">Link Plan</h3>
 </div>
-<div class="modal-body">
-    <div class="row">
-        <!-- alerts -->
-        <div class="col-sm-6 col-sm-offset-3">
-            <form-alert class="borderless"></form-alert>
+<div class="">
+    <div class="card-heading" ng-if="ctrl.isExerciseAgreement">
+        Plans
+        <div class="col-sm-2 pull-right text-right">
+            <button type="button"
+                    class="input input-sm btn btn-primary"
+                    btn-sz-class="btn-lg"
+                    ng-click="ctrl.addSelectedPlans()"
+                    ng-disabled="ctrl.isAddSelectedDisabled">
+                ADD SELECTED
+            </button>
         </div>
     </div>
-    <plan-selector-list selected-rows="ctrl.vm.planSelectedRows" on-add-selected="ctrl.actions.addSelectedPlans()"></plan-selector-list>
+    <div class="card-body" ng-if="ctrl.isExerciseAgreement">
+        <treasure-overlay-spinner active="ctrl.spinner">
+            <simple-list-page options="ctrl.gridOptions"
+                              selected="ctrl.selectedRows"
+                              enablecheckboxremoved="'true'"></simple-list-page>
+        </treasure-overlay-spinner>
+    </div>
+    <plan-selector-list ng-if="!ctrl.isExerciseAgreement"
+                        selected-rows="ctrl.selectedRows"
+                        on-add-selected="ctrl.addSelectedPlans()"></plan-selector-list>
 </div>
