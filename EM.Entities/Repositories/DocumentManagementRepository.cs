@@ -170,9 +170,16 @@ namespace EM.Entities.Repositories
                     CurrentReserveShares = curReserveSharesSelector.Invoke(x),
                     PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
-                    SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                    Security = new Security()
+                    {
+                        Id = (int)x.BS__EMS_SECURITIES.SECURITYID,
+                        CompanyId = (int)x.BS__EMS_SECURITIES.COMPANYID,
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        Series = x.BS__EMS_SECURITIES.SERIES,
+                        TickerSymbol = x.BS__EMS_SECURITIES.TICKERSYMBOL,
+                    }
                 })
-            .OrderBy(x => x.SequenceNumber);
+                .OrderBy(x => x.SequenceNumber);
 
             var result = await query.ToListAsync(cancellationToken);
             return result;

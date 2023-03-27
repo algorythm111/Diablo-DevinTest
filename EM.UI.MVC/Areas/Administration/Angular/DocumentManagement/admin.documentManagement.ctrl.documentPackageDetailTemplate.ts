@@ -78,6 +78,8 @@
             public selectedBeneficiaries: Array<{ id: number, value: string }>;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
+            public readonly documentsMaxLength = 10;
+            public readonly signersMaxLength = 10;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
@@ -359,7 +361,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.PublicToPortalUsers],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -379,7 +381,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -404,10 +406,15 @@
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
                     var invalidFileAlert = false;
+                    var invalidFilesLength = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
+                        if (this.vm.package.documents.length == this.documentsMaxLength) {
+                            invalidFilesLength = true;
+                            break;
+                        }
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
@@ -434,6 +441,9 @@
                         else {
                             invalidFileAlert = true;
                         }
+                    }
+                    if (invalidFilesLength) {
+                        this.uiAlertsService.addDanger("The total number of documents may not exceed 10. Some documents were not attached.");
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
@@ -551,6 +561,7 @@
 
             public get isDocumentUploadButtonDisabled() {
                 return this.vm.isPackageReleased
+                    || this.vm.package.documents.length >= this.documentsMaxLength
                     || (this.vm.package.packageType === documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -574,6 +585,7 @@
             public get isAddSignerButtonDisabled() {
                 return !this.vm.hasSigners
                     || this.vm.isPackageReleased
+                    || this.getRecipientsLength >= this.signersMaxLength
                     || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
             }
 
@@ -581,6 +593,9 @@
                 return this.vm.package.packageType !== documentPackages.PackageType.ExerciseAgreement;
             }
 
+            private get getRecipientsLength() {
+                return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
+            }
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -927,6 +942,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
+                        maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => {
                             return packageType;
                         }
@@ -1254,7 +1270,7 @@
                                         effectiveDate: value.effectiveDate,
                                         id: value.id,
                                         security: {
-                                            securityName: value.securityName
+                                            securityName: value.security.securityName
                                         }
                                     },
                                     grant: null,
@@ -1698,7 +1714,13 @@
                 if (activeForm.$invalid) {
                     this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
-                    let defer = this.$q.defer<any>();
+                    const defer = this.$q.defer<any>();
+                    defer.reject();
+                    return defer.promise;
+                }
+                if (this.getRecipientsLength > this.signersMaxLength) {
+                    this.uiAlertsService.danger("The total number of signers may not exceed 10.");
+                    const defer = this.$q.defer<any>();
                     defer.reject();
                     return defer.promise;
                 }

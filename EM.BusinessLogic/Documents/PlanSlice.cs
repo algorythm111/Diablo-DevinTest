@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Securities;
 using System;
 
 namespace EM.BusinessLogic.Documents
@@ -12,6 +13,6 @@ namespace EM.BusinessLogic.Documents
         public decimal CurrentReserveShares { get; set; }
         public int? PackageId { get; set; }
         public string PackageName { get; set; }
-        public string SecurityName { get; set; }
+        public Security Security { get; set; }
     }
 }
