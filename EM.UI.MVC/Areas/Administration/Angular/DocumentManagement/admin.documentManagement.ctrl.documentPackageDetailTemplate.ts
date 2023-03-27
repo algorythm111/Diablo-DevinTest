@@ -1385,7 +1385,6 @@
                         packageType: () => this.vm.package.packageType,
                         packageName: () => this.vm.package.name,
                         packageLinks: () => this.vm.securityIssueListGridOptions.data,
-                        }
                     }
                 });
 
