@@ -7,7 +7,7 @@ namespace uic {
         btnSzClass: string;
         disabledBtnClass: string;
 
-        constructor(private readonly profileState: ProfileState) {
+        constructor(private readonly $localStorage: LocalStorageService) {
         }
 
         isDisabled(action: uic.types.ICallbackAction) {
@@ -18,11 +18,12 @@ namespace uic {
             if (!action) return false;
 
             if (angular.isDefined(action.safeForReadOnly)) {
-                const isReadonlyForARole = angular.isArray(this.profileState.readOnlyMenusPerRole)
-                    ? profileState.readOnlyMenusPerRole.indexOf(currentContext.get()) > -1
+                const readOnlyMenusPerRole = this.$localStorage.userProfileLocal.readOnlyMenusPerRole;
+                const isReadonlyForARole = angular.isArray(readOnlyMenusPerRole)
+                    ? readOnlyMenusPerRole.indexOf(currentContext.get()) > -1
                     : false;
                 return isReadonlyForARole && !action.safeForReadOnly
-                    || !action.safeForReadOnly && this.profileState.securityLevel < 2
+                    || !action.safeForReadOnly && this.$localStorage.userProfileLocal.securityLevel < 2
                     || (typeof (action.hide) === 'function' ? action.hide() : !!action.hide);
             }
 
@@ -43,7 +44,7 @@ namespace uic {
                 btnSzClass: '@',
                 disabledBtnClass: '=?'
             },
-            controller: ['profileState', ActionDropdownController],
+            controller: ['$localStorage', ActionDropdownController],
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: '/em/Scripts/Angular/modules/uicomponents/actionsdropdown.template.html'
