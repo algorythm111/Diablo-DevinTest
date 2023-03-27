@@ -168,10 +168,14 @@ $icon-sm-height:24px;
 }
 
 .icon-btn {
+    border: none;
+    background-color: transparent;
     opacity: 0.75;
+    padding: 0;
 
-    &[disabled]{
+    &[disabled] {
         cursor: default;
+        color: $isw-tertiary;
     }
 
     &:not([disabled]) {

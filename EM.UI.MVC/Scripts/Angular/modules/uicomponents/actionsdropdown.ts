@@ -7,45 +7,26 @@ namespace uic {
         btnSzClass: string;
         disabledBtnClass: string;
 
-        constructor(
-            private $scope: ng.IScope,
-            private $localStorage: LocalStorageService
-        ) {
-            this.init();
-        }
-
-        protected init() {
-            if (angular.isDefined(this.actionList)) {
-                this.actionList.forEach((action) => {
-                    action.displayName = action.displayName.toUpperCase();
-                    let storage = this.$localStorage["userProfileLocal"];
-                    let isReadonlyForARole = false;
-
-                    if (angular.isDefined(storage) &&
-                        angular.isDefined(storage["readOnlyMenusPerRole"]) &&
-                        storage["readOnlyMenusPerRole"].length > 0) {
-                        isReadonlyForARole = storage["readOnlyMenusPerRole"].indexOf(currentContext.get()) > -1;
-                    }
-
-                    if (angular.isDefined(action.safeForReadOnly)) {
-                        action.hide = isReadonlyForARole && !action.safeForReadOnly ||
-                            !action.safeForReadOnly && this.$localStorage.userProfileLocal.securityLevel < 2 ||
-                            action.hide;
-                    }
-
-                    if (!angular.isDefined(action.title)) {
-                        action.title = "";
-                    }
-                });
-            }
+        constructor(private readonly $localStorage: LocalStorageService) {
         }
 
         isDisabled(action: uic.types.ICallbackAction) {
-            return action && typeof (action.disabled) === 'function' ? action.disabled() : action.disabled;
+            return action && typeof (action.disabled) === 'function' ? action.disabled() : !!action.disabled;
         }
 
         isHide(action: uic.types.ICallbackAction) {
-            return action && typeof (action.hide) === 'function' ? action.hide() : action.hide;
+            if (!action) return false;
+
+            if (angular.isDefined(action.safeForReadOnly)) {
+                const readOnlyMenusPerRole = this.$localStorage.userProfileLocal.readOnlyMenusPerRole;
+                const isReadonlyForARole = angular.isArray(readOnlyMenusPerRole)
+                    && readOnlyMenusPerRole.indexOf(currentContext.get()) > -1;
+                return isReadonlyForARole && !action.safeForReadOnly
+                    || !action.safeForReadOnly && this.$localStorage.userProfileLocal.securityLevel < 2
+                    || (typeof (action.hide) === 'function' ? action.hide() : !!action.hide);
+            }
+
+            return typeof (action.hide) === 'function' ? action.hide() : !!action.hide;
         }
 
         public get isActionsButtonDisabled() {
@@ -62,7 +43,7 @@ namespace uic {
                 btnSzClass: '@',
                 disabledBtnClass: '=?'
             },
-            controller: ['$scope', '$localStorage', ActionDropdownController],
+            controller: ['$localStorage', ActionDropdownController],
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: '/em/Scripts/Angular/modules/uicomponents/actionsdropdown.template.html'

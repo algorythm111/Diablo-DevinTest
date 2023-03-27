@@ -25,5 +25,6 @@ namespace EM.DTO.Documents.Envelopes
         public int PackageId { get; set; }
         public string AttachedIdentifierSubCode { get; set; }
         public decimal EntityLinkId { get; set; }
+        public DateTimeOffset CreateDateTime { get; set; }
     }
 }
