@@ -8,7 +8,14 @@
     <div class="row">
         <div class="col-sm-8">
             <div>
-                <button class="btn btn-destructive btn-sm" ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'" name="deletedSelectedLinks" id="deletedSelectedLinks" ng-click="ctrl.actions.deleteSelectedRows();">DELETE SELECTED</button>
+                <button class="btn btn-destructive btn-sm"
+                        ng-disabled="ctrl.vm.selectedRows.length === 0 || ctrl.existingPackage.packageType === 'StandAlone'"
+                        name="deletedSelectedLinks"
+                        id="deletedSelectedLinks"
+                        ng-click="ctrl.actions.deleteSelectedRows();"
+                        disable-for-readonly>
+                    DELETE SELECTED
+                </button>
                 <div ng-if="ctrl.actions.shouldShowLinkDescription()" class="card-body-element-pad-top-bottom">{{ctrl.linkDescriptionMessage}}</div>
             </div>
         </div>

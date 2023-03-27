@@ -34,11 +34,12 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
+                            <button class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="documentDelete-{{::$index}}"
                                   id="documentDelete-{{::$index}}"
                                   ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
-                                  ng-click="ctrl.actions.deleteDocument(document)"></span>
+                                  ng-click="ctrl.actions.deleteDocument(document)"
+                                  disable-for-readonly></button>
                         </div>
                     </div>
                     <div class="row" ng-if="document.contentType === 'application/pdf'">

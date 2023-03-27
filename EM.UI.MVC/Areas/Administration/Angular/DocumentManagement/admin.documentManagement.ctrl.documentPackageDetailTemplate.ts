@@ -222,12 +222,14 @@
                             action: this.saveAndExit.bind(this, false),
                             disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
                             disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
@@ -240,12 +242,14 @@
                             action: this.newStandAlonePackage.bind(this),
                             disabled: false,
                             hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "DELETE DOCUMENT",
                             action: this.deleteStandAlonePackage.bind(this),
                             disabled: () => this.vm.loading,
                             hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "EXIT",

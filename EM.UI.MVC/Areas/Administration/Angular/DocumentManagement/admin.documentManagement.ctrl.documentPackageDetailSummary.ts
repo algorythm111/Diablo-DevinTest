@@ -138,12 +138,14 @@
                             disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedEquityHolder),
                             disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -320,12 +322,14 @@
                             disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrants),
                             disabled: () => !this.vm.linkedGrants.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrants.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -514,12 +518,14 @@
                             disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedPlans.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedPlans),
                             disabled: () => !this.vm.linkedPlans.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedPlans.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -678,12 +684,14 @@
                             disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes),
                             disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -864,12 +872,14 @@
                             disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups),
                             disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedDistributionGroups.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -1026,12 +1036,14 @@
                             disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedTransactions),
                             disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedTransactions.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -1177,12 +1189,14 @@
                             disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
                             displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
                             disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -1306,13 +1320,15 @@
                             action: () => this.releaseEnvelopes(this.vm.linkedNones),
                             disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
                                 || this.vm.linkedNones.spinnerstatus.active,
-                            displayName: "RELEASE SELECTED"
+                            displayName: "RELEASE SELECTED",
+                            safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedNones),
                             disabled: () => !this.vm.linkedNones.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedNones.spinnerstatus.active,
-                            displayName: "VOID SELECTED ENVELOPES"
+                            displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
