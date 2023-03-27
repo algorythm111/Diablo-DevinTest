@@ -18,13 +18,8 @@ namespace uic {
                     this.registered = false;
 
                     const isReadOnly = this.$localStorage.userProfileLocal.securityLevel < 2;
-                    if (isReadOnly) {
-                        attr.$set('disabled', true);
-                        element.unbind('click');
-                    } else {
-                        const disabled = this.$scope.$eval(attr.ngDisabled);
-                        attr.$set('disabled', disabled);
-                    }
+                    const disabled = isReadOnly || this.$scope.$eval(attr.ngDisabled);
+                    attr.$set('disabled', disabled);
                 });
             });
         }

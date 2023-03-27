@@ -144,12 +144,12 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
+                            <button class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="signerDelete-{{::$index}}"
                                   id="signerDelete-{{::$index}}"
                                   ng-click="ctrl.actions.deleteSigner(signer)"
                                   ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"
-                                  disable-for-readonly></span>
+                                  disable-for-readonly></button>
                         </div>
                     </div>
                 </div>
