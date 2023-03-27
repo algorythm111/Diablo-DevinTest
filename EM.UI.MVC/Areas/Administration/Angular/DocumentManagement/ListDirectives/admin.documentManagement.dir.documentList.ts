@@ -75,7 +75,8 @@
                     {
                         action: this.openNewDocumentPage.bind(this),
                         disabled: false,
-                        displayName: "NEW DOCUMENT"
+                        displayName: "NEW DOCUMENT",
+                        safeForReadOnly: false,
                     },
                     {
                         action: this.downloadSelected.bind(this),

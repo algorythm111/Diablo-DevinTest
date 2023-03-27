@@ -170,8 +170,9 @@ $icon-sm-height:24px;
 .icon-btn {
     opacity: 0.75;
 
-    &[disabled]{
+    &[disabled] {
         cursor: default;
+        color: $isw-tertiary;
     }
 
     &:not([disabled]) {

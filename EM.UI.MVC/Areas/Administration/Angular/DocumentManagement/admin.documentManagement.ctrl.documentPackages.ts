@@ -80,17 +80,20 @@
                     {
                         action: this.createNew.bind(this),
                         disabled: false,
-                        displayName: "NEW PACKAGE"
+                        displayName: "NEW PACKAGE",
+                        safeForReadOnly: false,
                     },
                     {
                         action: this.cloneSelected.bind(this),
                         disabled: () => !this.vm.selectedPackages?.length,
-                        displayName: "CLONE SELECTED"
+                        displayName: "CLONE SELECTED",
+                        safeForReadOnly: false,
                     },
                     {
                         action: this.deleteSelected.bind(this),
                         disabled: () => !this.vm.selectedPackages?.length,
-                        displayName: "DELETE SELECTED"
+                        displayName: "DELETE SELECTED",
+                        safeForReadOnly: false,
                     }
                 ],
                 spinnerStatus: {

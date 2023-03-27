@@ -148,7 +148,8 @@
                                   name="signerDelete-{{::$index}}"
                                   id="signerDelete-{{::$index}}"
                                   ng-click="ctrl.actions.deleteSigner(signer)"
-                                  ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"></span>
+                                  ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"
+                                  disable-for-readonly></span>
                         </div>
                     </div>
                 </div>

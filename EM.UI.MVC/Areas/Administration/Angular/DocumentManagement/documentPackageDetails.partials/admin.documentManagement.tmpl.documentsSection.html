@@ -38,7 +38,8 @@
                                   name="documentDelete-{{::$index}}"
                                   id="documentDelete-{{::$index}}"
                                   ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
-                                  ng-click="ctrl.actions.deleteDocument(document)"></span>
+                                  ng-click="ctrl.actions.deleteDocument(document)"
+                                  disable-for-readonly></span>
                         </div>
                     </div>
                     <div class="row" ng-if="document.contentType === 'application/pdf'">
