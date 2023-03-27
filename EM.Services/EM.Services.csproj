@@ -700,10 +700,6 @@
       <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>
       <Name>EM.NCalc</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
-      <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
-      <Name>EM.Services.Mappings</Name>
-    </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

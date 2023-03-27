@@ -1,11 +1,12 @@
 ﻿namespace settings.company.contacts {
+
     export class ContactDetailControllerService {
         nullPromise: ng.IPromise<any>;
 
         static readonly $inject = [
             "settings.company.contacts.contactService",
             "$q",
-            "admin.documentmanagement.contactinfo.enumDetailLookup"
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
         ];
 
         constructor(
@@ -190,6 +191,7 @@
             };
         }
     }
+
     (function () {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactDetailControllerService", ContactDetailControllerService);

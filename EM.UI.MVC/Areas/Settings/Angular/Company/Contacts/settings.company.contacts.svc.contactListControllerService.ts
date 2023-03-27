@@ -1,4 +1,5 @@
 namespace settings.company.contacts {
+
     export class CompanyContactListControllerService {
 
         static readonly $inject = [
@@ -229,6 +230,7 @@ namespace settings.company.contacts {
             });
         }
     }
+
     (function () {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactListControllerService", CompanyContactListControllerService);
