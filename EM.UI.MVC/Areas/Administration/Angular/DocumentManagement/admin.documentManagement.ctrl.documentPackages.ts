@@ -63,7 +63,7 @@
                     { displayName: "RELEASED", field: "totalReleased", visible: true, width: 110, type: "number" },
                     { displayName: "COMPLETED", field: "totalCompleted", visible: true, width: 115, type: "number" },
                     { displayName: "ERRORS", field: "totalErrors", visible: true, width: 100, type: "number" },
-                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", visible: false, width: 155, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: "EFFECTIVE DATE", field: "effectiveDate", visible: false, width: 155, type: "date", cellFilter: "companyDate", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     {
                         displayName: "LINK TYPE",
                         field: "linkedTypeDetails.description",
