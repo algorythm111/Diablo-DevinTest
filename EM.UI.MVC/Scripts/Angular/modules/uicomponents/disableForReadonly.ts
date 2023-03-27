@@ -29,9 +29,7 @@ namespace uic {
     function disableForReadonlyDirective(): ng.IDirective {
         return {
             restrict: 'A', // 'A' - only matches attribute name
-
             controller: DisableForReadonlyDirective,
-            controllerAs: 'vm',
 
             link: (scope: ng.IScope, element: ng.IAugmentedJQuery, attr: ng.IAttributes, ctrl: DisableForReadonlyDirective) => {
                 ctrl.onLink(element, attr);
