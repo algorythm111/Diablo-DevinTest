@@ -538,6 +538,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         {
                                             new DOCUMENT_ENVELOPE_EVENT()
                                             {
+                                                EnvelopeEventType = EnvelopeEventType.Created,
                                                 TIMESTAMP = now.AddDays(-1)
                                             },
                                             new DOCUMENT_ENVELOPE_EVENT()
@@ -579,7 +580,8 @@ namespace EM.Tests.EntityTests.Repositories
                             DOCUMENTPACKAGEID = 12,
                             NAME = "the name",
                             EFFECTIVEDATE = now.AddDays(-2)
-                        }
+                        },
+                        LASTMODDATETIME = now.UtcDateTime.AddDays(-1),
                     },
                     DOCUMENT_PKG_RCPT_LINK = new DocumentPackageRecipientLinkEquityHolder()
                     {
@@ -615,7 +617,8 @@ namespace EM.Tests.EntityTests.Repositories
                     PackageId = (int)envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
                     PackageType = envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.PackageType,
-                    RecipientLinkType = envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType
+                    RecipientLinkType = envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType,
+                    CreateDateTime = envelopeData.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.FirstOrDefault(x => x.EnvelopeEventType == EnvelopeEventType.Created).TIMESTAMP,
                 };
             }
 
@@ -636,7 +639,8 @@ namespace EM.Tests.EntityTests.Repositories
                     PackageId = (int)packageData.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = packageData.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageData.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.PackageType,
-                    RecipientLinkType = packageData.DOCUMENT_PKG_RCPT_LINK.RecipientLinkType
+                    RecipientLinkType = packageData.DOCUMENT_PKG_RCPT_LINK.RecipientLinkType,
+                    CreateDateTime = packageData.DOCUMENT_PACKAGE_DOCUMENT.LASTMODDATETIME,
                 };
             }
         }

@@ -1748,6 +1748,7 @@ namespace EM.Entities.Repositories
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
                     RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType,
                     EntityLinkId = x.DOCUMENT_ENVELOPE_RCPT_LINK.ENTITYLINKID,
+                    CreateDateTime = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.FirstOrDefault(ee => ee.EnvelopeEventType == EnvelopeEventType.Created).TIMESTAMP,
                 });
 
             var query2 = _documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
@@ -1789,6 +1790,7 @@ namespace EM.Entities.Repositories
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                     EntityLinkId = entityLinkIdSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
+                    CreateDateTime = x.DOCUMENT_PACKAGE_DOCUMENT.LASTMODDATETIME,
                 });
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
@@ -1806,7 +1808,6 @@ namespace EM.Entities.Repositories
         {
             string sortColumn = sortDTO?.SortColumn;
             bool sortDesc = sortDTO?.SortDescending ?? false;
-            var awardTypeTranslator = _documentManagementDal.GetAwardTypeEnumTranslator();
 
             var pred = GetAttachmentIdFilter()
                 .AndStringFilter(x => x.Category, filters)
@@ -1820,9 +1821,11 @@ namespace EM.Entities.Repositories
                 .AndDecimalFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
-            var query = data
-                .Where(pred)
-                .OrderBy(x => 0)
+            var filterQuery = data.Where(pred);
+
+            var query = string.IsNullOrWhiteSpace(sortColumn)
+                ? filterQuery.OrderByDescending(x => x.CreateDateTime)
+                : filterQuery.OrderBy(x => 0)
                 .Sort(x => x.RecipientLinkType, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
                 .Sort(x => x.AttachedIdentifier, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
                 .Sort(x => x.Category, sortDTO)
