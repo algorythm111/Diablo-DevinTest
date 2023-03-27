@@ -1060,6 +1060,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.Documents.ToSecuritySliceDTOProfile());
                 config.AddProfile(new ToDTO.Documents.ToGrantPackageCodeDTOProfile());
                 config.AddProfile(new ToDTO.Documents.ToPlanSliceDTOProfile());
+                config.AddProfile(new ToDTO.Documents.ToSecurityTransactionSliceDTOProfile());
 
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());

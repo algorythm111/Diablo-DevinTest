@@ -8,6 +8,7 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -116,6 +117,12 @@ namespace EM.Entities.Repositories
             _transactionDal = transactionDal;
         }
 
+        /// <summary>
+        /// Get Securities list for Certificate Representation package.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
         {
@@ -143,6 +150,159 @@ namespace EM.Entities.Repositories
 
             var result = await query.ToListAsync(cancellationToken);
             return result;
+        }
+
+        /// <summary>
+        /// Get Security Transactions list for Certificate Representation package.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortDto"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+            int companyId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDto,
+            CancellationToken cancellationToken = default)
+        {
+            var translator = new SecurityEnumTranslator();
+            var issueTypeSelector = translator.GetIssueTypeSelector();
+            var issueStatusSelector = translator.GetIssueStatusSelector();
+            var F_CONCAT = _oracleFunctions.F_CONCAT;
+            var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
+            var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
+
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(p => p.BS__EMS_SECURITY_ISSUE != null
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var baseQuery = context.BS__EMS_SECURITY_ISSUES.AsNoTracking().AsExpandable()
+                .Where(x => x.COMPANYID == companyId)
+                .LeftJoin(linksQuery,
+                    x => x.SECURITYISSUEID,
+                    x => x.SECURITYISSUEID,
+                    (x, l) => new SecurityTransactionSlice()
+                    {
+                        Id = (int)x.SECURITYISSUEID,
+                        CertificateNumber = certificateNumberSelector.Invoke(x),
+                        IssueDate = x.ISSUEDATE,
+                        IssueType = (IssueType)issueTypeSelector.Invoke(x.ISSUETYPECODE),
+                        IssueStatus = issueStatusSelector.Invoke(x.STATUS),
+                        SharePrice = x.SHAREPRICE.HasValue ? x.SHAREPRICE.Value : 0,
+                        SharesIssued = x.NUMBEROFSHARES.HasValue ? x.NUMBEROFSHARES.Value : 0,
+                        PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                        PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                        Security = new Security()
+                        {
+                            Id = (int)x.BS__EMS_SECURITIES.SECURITYID,
+                            SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                            TickerSymbol = x.BS__EMS_SECURITIES.TICKERSYMBOL,
+                            Series = x.BS__EMS_SECURITIES.SERIES,
+                            CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX,
+                            GeneratedStockCertLink = x.BS__EMS_SECURITIES.ISDISPGENCERT == "Y",
+                        },
+                        RegisteredOwner = new EquityHolder()
+                        {
+                            Id = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                            CompanyId = (int)x.EMS_EQUITYHOLDER.COMPANYID,
+                            OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                            FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                            LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                            MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                            EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        }
+                    });
+
+            var filterQuery = baseQuery
+                .Where(x => x.CertificateNumber, x => x.CertificateNumber, filters)
+                .Where(x => x.IssueDate, x => x.IssueDate, filters)
+                .Where(x => x.SharePrice, x => x.SharePrice, filters)
+                .Where(x => x.SharesIssued, x => x.SharesIssued, filters)
+                .Where(x => x.Security.SecurityName, x => x.Security.SecurityName, filters)
+                .Where(x => x.PackageName, x => x.PackageName, filters)
+                ;
+
+            if (filters != null)
+            {
+                if (filters.ContainsKey("registeredOwner.displayName") && filters["registeredOwner.displayName"].Count > 0)
+                {
+                    var searchItem = filters["registeredOwner.displayName"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(
+                        x => x.RegisteredOwner.FirstName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.LastName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.MiddleName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.OwnerName.ToUpper().Contains(searchItem)
+                        );
+                }
+
+                if (filters.ContainsKey("registeredOwner.equityHolderCode") && filters["registeredOwner.equityHolderCode"].Count > 0)
+                {
+                    var searchItem = filters["registeredOwner.equityHolderCode"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(x => x.RegisteredOwner.EquityHolderCode.ToUpper().Contains(searchItem));
+                }
+
+                if (filters.ContainsKey("security.displaySecurityName") && filters["security.displaySecurityName"].Count > 0)
+                {
+                    var searchItem = filters["security.displaySecurityName"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(
+                        x => x.Security.SecurityName.ToUpper().Contains(searchItem)
+                          || x.Security.TickerSymbol.ToUpper().Contains(searchItem)
+                          || x.Security.Series.ToUpper().Contains(searchItem)
+                        );
+                }
+
+                if (filters.ContainsKey("issueType") && filters["issueType"].Count > 0)
+                {
+                    var searchItems = filters["issueType"].ToList();
+                    var codes = searchItems.Select(x => x.GetValueFromDescription<IssueType>());
+                    filterQuery = filterQuery.Where(x => codes.Contains(x.IssueType));
+                }
+
+                if (filters.ContainsKey("issueStatus") && filters["issueStatus"].Count > 0)
+                {
+                    var searchItems = filters["issueStatus"].ToList();
+                    var codes = searchItems.Select(x => x.GetValueFromDescription<IssueStatus>());
+                    filterQuery = filterQuery.Where(x => codes.Contains(x.IssueStatus));
+                }
+            }
+
+            var sortQuery = string.IsNullOrWhiteSpace(sortDto?.SortColumn)
+                ? filterQuery.OrderByDescending(x => x.Id)
+                : filterQuery
+                    .OrderBy(x => 0)
+                    .Sort(x => x.CertificateNumber, x => x.CertificateNumber, sortDto)
+                    .Sort(x => x.IssueType, x => x.IssueType, sortDto)
+                    .Sort(x => x.IssueDate, x => x.IssueDate, sortDto)
+                    .Sort(x => x.SharePrice, x => x.SharePrice, sortDto)
+                    .Sort(x => x.SharesIssued, x => x.SharesIssued, sortDto)
+                    .Sort(x => x.IssueStatus, x => x.IssueStatus, sortDto)
+                    .Sort(x => x.PackageName, x => x.PackageName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.OwnerName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.LastName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.FirstName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.MiddleName, sortDto)
+                    .Sort("registeredOwner.equityHolderCode", x => x.RegisteredOwner.EquityHolderCode, sortDto)
+                    .Sort("security.securityName", x => x.Security.TickerSymbol, sortDto)
+                    .Sort("security.securityName", x => x.Security.SecurityName, sortDto)
+                    .Sort("security.securityName", x => x.Security.Series, sortDto)
+                    ;
+
+            var query = sortQuery
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize);
+
+            var data = await query.ToListAsync(cancellationToken);
+            var count = await filterQuery.CountAsync(cancellationToken);
+
+            return (data, count);
         }
 
         [Transaction]
@@ -688,28 +848,28 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
+        public IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId)
         {
-            var securityIssueLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
-                .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
-                .Where(p => p.securityIssue != null
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
-                .AsExpandable()
-                .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
+            var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
+
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS.AsExpandable()
+                .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(x => x.BS__EMS_SECURITY_ISSUE != null
+                    && securityIssueIds.Contains((int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID)
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .Select(x => new SecurityTransactionSlice()
                 {
-                    Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
-                    LinkedItemQuery = new SecurityTransaction
-                    {
-                        Id = (int)p.securityIssue.SECURITYISSUEID,
-                        CertificateNumber = p.securityIssue.CERTIFICATENUMBER
-                    }
+                    Id = (int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID,
+                    PackageId = (int)x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    CertificateNumber = certificateNumberSelector.Invoke(x.BS__EMS_SECURITY_ISSUE),
                 });
 
-            var securityIssueLinks = securityIssueLinksQuery.ToList();
-            return securityIssueLinks;
+            var result = query.ToList().AsReadOnly();
+            return result;
         }
 
         [Transaction]

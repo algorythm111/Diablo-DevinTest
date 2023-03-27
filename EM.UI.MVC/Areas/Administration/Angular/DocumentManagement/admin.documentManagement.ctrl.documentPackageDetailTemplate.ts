@@ -339,8 +339,8 @@
                             { field: "securityIssue.certificateNumber", displayName: "CERTIFICATE NUMBER", enableColumnMenu: false },
                             { field: "securityIssue.issueType", displayName: "ISSUE TYPE", enableColumnMenu: false },
                             { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
-                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
-                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
+                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
+                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
                             { field: "securityIssue.security.displaySecurityName", displayName: "SECURITY", enableColumnMenu: false },
                             { field: "securityIssue.issueStatus", displayName: "STATUS", enableColumnMenu: false }
                         ],
@@ -1163,7 +1163,7 @@
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: {
                                         id: value.id,
                                         emailAddress: value.emailAddress,
@@ -1212,7 +1212,7 @@
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: null,
                                     grant: {
@@ -1262,7 +1262,7 @@
                         angular.forEach(result, (value, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: {
                                         planName: value.planName,
@@ -1308,7 +1308,7 @@
                         angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     grantPackageCode: {
                                         id: value.id,
                                         value: value.value,
@@ -1347,7 +1347,7 @@
                         angular.forEach(result, (value: settings.securities.ISecurity, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     security: {
                                         id: value.id,
                                         sequenceNumber: value.sequenceNumber,
@@ -1381,10 +1381,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageName: () => this.vm.package.name,
+                        packageLinks: () => this.vm.securityIssueListGridOptions.data,
                     }
                 });
 
@@ -1393,7 +1391,7 @@
                         angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     securityIssue: {
                                         id: value.id,
                                         registeredOwner: {
@@ -1443,7 +1441,7 @@
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     transaction: value,
                                     grant: null,
@@ -1468,7 +1466,7 @@
             }
 
             private changeLinkType(linkType: recipients.AttachmentType) {
-                let existingPlaceHolderSigner = this.vm.package.recipients.filter(
+                const existingPlaceHolderSigner = this.vm.package.recipients.filter(
                     x => x.type === recipients.SignerSource.Dynamic
                         && x.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);

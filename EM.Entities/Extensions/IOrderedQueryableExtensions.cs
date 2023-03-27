@@ -73,5 +73,21 @@ namespace EM.Entities.Extensions
             string propName = me.Member.Name.FormatCamelCase();
             return descending ? query.ThenByDescending(x => include ? selector.Invoke(x) : default) : query.ThenBy(x => include ? selector.Invoke(x) : default);
         }
+
+        public static IOrderedQueryable<T> Sort<T, TSelect>(
+            this IOrderedQueryable<T> query,
+            string propName,
+            Expression<Func<T, TSelect>> keySelector,
+            SortDTO sortDto)
+        {
+            if (sortDto?.SortColumn == propName)
+            {
+                return sortDto.SortDescending
+                    ? query.ThenByDescending(keySelector)
+                    : query.ThenBy(keySelector);
+            }
+
+            return query;
+        }
     }
 }
