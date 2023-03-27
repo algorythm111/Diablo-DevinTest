@@ -33,7 +33,9 @@ namespace EM.Entities.DataAccess
                     ? x.CERTIFICATENUMBER.HasValue
                         ? _f_concat.Invoke(x.BS__EMS_SECURITIES.CERTIFICATEPREFIX, _f_to_char.Invoke(x.CERTIFICATENUMBER.Value, null))
                         : x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
-                    : x.BS__EMS_SECURITIES.CERTIFICATEPREFIX;
+                    : x.CERTIFICATENUMBER.HasValue
+                        ? _f_to_char.Invoke(x.CERTIFICATENUMBER.Value, null)
+                        : null;
         }
 
         public Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseTransactionTypeSelector()
