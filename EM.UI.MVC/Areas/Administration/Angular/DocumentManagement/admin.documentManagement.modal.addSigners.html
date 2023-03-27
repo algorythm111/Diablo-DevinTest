@@ -27,7 +27,10 @@
         <hr />
     </div>
     <div id="docMgmt-participantsModalId" ng-if="ctrl.vm.addSignerSource === 'EquityHolder'">
-        <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows" on-add-selected="ctrl.actions.addSelectedEquityholders()"></particpant-selector-list>
+        <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows"
+                                  on-add-selected="ctrl.actions.addSelectedEquityholders()" 
+                                  rowselectionlimit="ctrl.vm.maxCount">
+        </particpant-selector-list>
     </div>
     <div id="docMgmt-companyContactsModalId" ng-if="ctrl.vm.addSignerSource === 'CompanyContact'">
         <list-page name="Company Contacts"
@@ -41,7 +44,8 @@
                    serverfilterpromise="ctrl.listVm.serverFilters"
                    refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
                    forceserverfilter="'true'"
-                   excludeexport="'true'">
+                   excludeexport="'true'"
+                   rowselectionlimit="ctrl.vm.maxCount">
         </list-page>
     </div>
     <div ng-show="ctrl.vm.addSignerSource === 'DistributionGroup' && ctrl.packageType === 'Signature'">
