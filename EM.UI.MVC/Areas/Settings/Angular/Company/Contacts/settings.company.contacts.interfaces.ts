@@ -9,7 +9,6 @@
         displayName: string;
     }
 
-
     export interface ICompanyContactListVM {
         isLoaded: boolean,
         columnDefs: uic.types.IListPageColumnDefinition[],

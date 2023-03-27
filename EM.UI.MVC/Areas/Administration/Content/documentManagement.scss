@@ -1,0 +1,286 @@
+﻿@import '../../../Content/Styles/bootstrapvariables';
+
+.documentManagement-myHandle {
+    display: inline-block;
+    height: 20px;
+    width: 20px;
+    vertical-align: middle;
+    cursor: grab;
+    align-self: center;
+    padding-left: 5px;
+    padding-right: 5px;
+    padding-top: 30px;
+    font-size: 2rem;
+
+    :active {
+        cursor: grabbing;
+    }
+}
+
+.documentManagement-left-margin-padding {
+    margin-left: 15px;
+}
+
+.documentManagement-display-inline-block-left-pad {
+    display: inline-block;
+    padding-left: 30px;
+}
+
+.documentPackageDetail .static-first-row {
+    min-height: 58px;
+}
+
+.documentManagement-display-inline-block {
+    display: inline-block;
+}
+
+.documentmanagement-envelope-voidreason textarea {
+    height: 125px;
+    resize: none;
+    line-height: normal;
+}
+
+.envelopeDetail {
+    actions-dropdown {
+        button {
+            line-height: normal;
+        }
+    }
+
+    .ui-grid-container {
+        padding-bottom: 3rem;
+        background-color: white;
+    }
+
+    list-page {
+        .title-bar {
+            border-bottom-right-radius: 0px;
+            border-bottom-left-radius: 0px;
+            border-bottom: none;
+        }
+
+        .ui-grid {
+            border-top-left-radius: 0px;
+            border-top-right-radius: 0px;
+            border: none;
+            border-top: 1px solid $isw-line-gray;
+        }
+
+        .ui-grid-container {
+            padding-top: 0;
+            padding-left: 0;
+            padding-right: 0;
+            width: 100%;
+        }
+
+        .custom-grid {
+            box-shadow: none;
+            height: calc(50vh - 170px);
+        }
+
+        & > div {
+            background-color: white;
+            border: 1px solid $isw-line-gray;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+        }
+    }
+
+    uib-accordion .panel-body { /*This selector is so that lists appear nicely in accordion groups*/
+        padding: 0px;
+    }
+
+    .actions-column i {
+        margin-right: 2rem;
+    }
+
+    .input-group-btn {
+        // fine tune the input group button, not sure why it's off
+        // TODO revisit this solution
+        a.btn {
+            font-size: 14px;
+            height: 40px;
+        }
+    }
+}
+
+#packageCreationId {
+    .documentManagement-alert {
+        padding-right: 30px
+    }
+
+    .documentManagement-chevron {
+        padding-left: 20px
+    }
+
+    .documentManagement-addMessage {
+        padding-top: 20px;
+        padding-bottom: 20px;
+        cursor: pointer;
+    }
+
+    .icon-lg {
+        width: 50px;
+        height: 50px;
+    }
+
+    .card-body-element-pad {
+        padding: 1rem;
+        padding-left: 25px;
+    }
+
+    .card-body-element-pad-top-zero {
+        padding-top: 0px;
+    }
+
+    .card-body-element-pad-top-bottom {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .place-holder {
+        background-color: $isw-background-light-gray;
+
+        .signer-icon {
+            position: relative;
+            top: 2px;
+            padding-right: 2px;
+        }
+    }
+
+    .list-group {
+        margin-bottom: 0px;
+    }
+
+    simple-list-page {
+        .ui-grid {
+            border-left: none;
+            border-right: none;
+            border-bottom: none;
+        }
+    }
+
+    address {
+        line-height: 24px;
+    }
+
+    dt, dd {
+        line-height: normal;
+    }
+
+    .dd-user-select-all {
+        dd {
+            user-select: all;
+            cursor: pointer;
+            font-size: 12px;
+            top: 2px;
+            position: relative;
+        }
+    }
+
+    .collapse-toggle {
+        &:hover {
+            cursor: pointer;
+        }
+
+        &:not(.collapsed) > .glyphicon {
+            transform: rotate(90deg);
+            transition: transform 0.25s ease;
+        }
+
+        &.collapsed > .glyphicon {
+            transform: rotate(0deg);
+            transition: transform 0.25s ease;
+        }
+    }
+
+    .ui-sortable {
+        .ui-sortable-helper {
+            box-shadow: 0 5px 5px -3px rgb(0 0 0 / 20%), 0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);
+            border-color: rgba(0,0,0,0);
+        }
+
+        .list-group-item {
+            transition: box-shadow 0.3s cubic-bezier(0.075, 0.820, 0.165, 1.000), border-color 0.3s cubic-bezier(0.075, 0.820, 0.165, 1.000); /* easeOutCirc */
+        }
+    }
+
+    multiselect { // Multiselet to look like a regular select. See also _ct-multiselect.scss
+        button.dropdown-toggle {
+            cursor: initial !important;
+
+            &:not(:disabled) {
+                &:hover {
+                    background-color: $input-bg;
+
+                    .multiselect-filter {
+                        color: $isw-secondary
+                    }
+                }
+
+                &:active {
+                    box-shadow: none;
+                }
+            }
+
+            &:disabled {
+                border-color: $isw-border-gray;
+                opacity: initial;
+                cursor: not-allowed !important;
+            }
+
+            .caret {
+                right: 1px !important;
+                color: $input-color;
+
+                &:before {
+                    font-weight: normal;
+                }
+            }
+
+            .multiselect-filter {
+                color: $input-color;
+                text-transform: initial;
+            }
+
+            transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+        }
+
+        .btn-group.open .dropdown-toggle {
+            box-shadow: none;
+        }
+
+        .dropdown-menu {
+            padding-left: 0px !important;
+            padding-right: 0px !important;
+
+            & > li > a {
+                line-height: normal;
+                padding-top: 6px !important;
+                padding-bottom: 6px !important;
+
+                &:hover {
+                    border-radius: 0px;
+                }
+            }
+
+            .filter-container {
+                padding-left: 2px;
+            }
+        }
+    }
+}
+
+
+@media only screen and (max-width: 700px) and (min-width: 500px) {
+    .documentManagement-myHandle {
+        padding-top: 0px;
+        padding-bottom: 40px;
+    }
+}
+
+@media only screen and (max-width: 800px) {
+    #packageCreationId .documentManagement-chevron {
+        padding-left: 1px;
+    }
+}

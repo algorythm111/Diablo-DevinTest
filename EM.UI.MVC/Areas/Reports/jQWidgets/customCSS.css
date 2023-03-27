@@ -108,9 +108,8 @@ body #errorMsgs {
 .btn-primary,
 .btn-primary:focus,
 .btn-primary:visited {
-    color: #fff;
-    background-color: #278838 !important;
-    border-color: #238032 !important;
+    background-color: #31ab46 !important;
+    border-color: #2b973e !important;
 }
 
     .btn-primary:hover, .btn-primary:active {
@@ -143,7 +142,8 @@ body {
 .jqx-rc-all, .jqx-menu-dropdown {
     -moz-border-radius: 0px;
     -webkit-border-radius: 0px;
-    border-radius: 0px;
+    border-radius: 3px;
+    box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
 }
 
 .sty_popbox {
@@ -257,7 +257,7 @@ body {
 }
 
 .report-table-header-border {
-    outline: 1px solid #ffab84;
+    outline: 1px solid #a1d1ef;
 }
 
 *,
@@ -400,14 +400,16 @@ body {
 }
 
 .cdferrormessage, .customerrormsg {
-    padding:6px 3px;
-    background:#ff9393;
-    color:#000;
-    text-align:center;
-    font-weight:normal;
-    border-radius:4px;
-    font-size:12px;
-    margin-bottom:10px;
+    color: #c7532f;
+    vertical-align: middle;
+    background-color: #fcf3f3;
+    border-left: 5px solid #c7532f;
+    padding: 10px;
+    margin: 10px;
+    border-right: #e7a3a3;
+    border-bottom: #e7a3a3;
+    border-top: #e7a3a3;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 .cdf_runtimediv {
@@ -744,7 +746,7 @@ body {
     font-weight: bold !important;
     font-style: normal !important;
     text-decoration-line: none !important;
-    background-color: #e8e8e8 !important;
+    background-color: #f8f9fa !important;
     color: #000 !important;
     font-size:12px !important;
 }
@@ -865,7 +867,7 @@ body {
     align-items: center;
 }
 a {
-    color:#0000ff;
+    color:#007ac9;
 }
 a:hover {
     color:#000;
@@ -874,8 +876,8 @@ a:hover {
     font-weight: 700;
     height: 32px;
     border-radius: 4px;
-    border: 1px solid #ffceb8;
-    background: #ffead7;
+    border: 1px solid #a1d1ef;
+    background: #e8f4fc;
     color: #000;
     font-size: 8px;
     text-transform: uppercase;
@@ -885,8 +887,8 @@ a:hover {
     font-weight: 700;
     height: 24px;
     border-radius: 4px;
-    border: 1px solid #ffceb8;
-    background: #ffead7;
+    border: 1px solid #a1d1ef;
+    background: #e8f4fc;
     color: #000;
     font-size: 8px;
     text-transform: uppercase;
@@ -900,9 +902,33 @@ a:hover {
        
 }
 .btnSquare{
-    color:#333;
-    border: 1px solid #ffceb8 !important;
+    border-color: #b8c5d5;
+    background-color: #ffffff;
+    color: #546176;
 }
+
+.btnSquare:hover {
+    border-color: #007ac9;
+    background-color: #e8f4fc;
+    color: #007ac9 !important;
+}
+
+.btnSquare:active { 
+    border-color: #007ac9;
+    background-color: #a1d1ef;
+    color: #007ac9 !important;
+}
+
+.btnSquare:disabled {
+    background-color:  #f4f6f8;
+    border-color:  #f4f6f8;
+    color: #546176;
+}
+
+.btnSquare:focus {
+    color: #546176;
+}
+
 .jqx-window-content:after{
     content:'';
     display:table;
@@ -910,6 +936,7 @@ a:hover {
 }
 .window-content{
     width:100%;
+    display: flex;
     height:auto !important;
 }
 .window-content:after{
@@ -919,6 +946,8 @@ a:hover {
 }
 .jqx-window-light{
     height:auto !important;
+    max-width: 800px !important;
+    width: 800px !important;
 }
 .aggregationbox:after, divagRuntimecontrols:after{
   content: "";
@@ -964,7 +993,7 @@ a:hover {
     text-align: center;
     border-radius: 50%;
     background: #fff;
-    border:1px solid #ff7130;
+    border:1px solid #007ac9;
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -1073,4 +1102,39 @@ input[type=number]::-webkit-outer-spin-button {
 .col-8 .modal-title.report-table-header-inner-div {
     min-height: 16px;
     width: 100%;
+}
+
+#btncancelstyle {
+    border-color: #b8c5d5;
+    background-color: #ffffff;
+    color: #546176;
+}
+
+#btncancelstyle:hover {
+    border-color: #007ac9;
+    background-color: #e8f4fc;
+    color: #007ac9 !important;
+}
+#btncancelstyle:active { 
+    border-color: #007ac9;
+    background-color: #a1d1ef;
+    color: #007ac9 !important;
+}
+
+#btncancelstyle:disabled {
+    background-color:  #f4f6f8;
+    border-color:  #f4f6f8;
+    color: #546176;
+}
+#btncancelstyle:focus {
+    color: #546176;
+}
+
+.form-control[disabled],
+.form-control[readonly],
+fieldset[disabled] .form-control {
+  background-color:  #f4f6f8;
+  border-color:  #f4f6f8;
+  color: #546176;
+  opacity: 1;
 }

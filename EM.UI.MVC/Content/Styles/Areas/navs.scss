@@ -214,7 +214,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
         font-size: .85em;
         padding: 3px 10px 10px 20px;
         border-left: 1px solid #ffffff;
-        margin-top: 16px;
+        margin-top: 11px;
         color: #ffffff;
 
 
@@ -457,23 +457,23 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
 .static-second-row {
     top: 113px;
-    z-index: 4;
+    z-index: 5;
 }
 
 .static-second-row-tall {
     top: 120px;
-    z-index: 4;
+    z-index: 5;
 }
 
 .static-third-row {
     top: 151px;
-    z-index: 3;
+    z-index: 4;
 }
 
 .static-third-row-tall {
     max-height: 5.7rem;
     top: 158px;
-    z-index: 3;
+    z-index: 4;
 }
 
 // Adjust page content down to accomodate fixed navbar
@@ -501,3 +501,4 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     margin-top: 120px;
     position: relative;
 }
+

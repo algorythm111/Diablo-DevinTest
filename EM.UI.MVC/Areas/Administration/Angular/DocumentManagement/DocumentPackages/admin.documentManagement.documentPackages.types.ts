@@ -1,19 +1,4 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
-    export interface IDocumentPackageService {
-        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
-        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        clonePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): ng.IHttpPromise<IEnvelopeDocumentLibraryDto[]>;
-    }
-
-    export interface IDocumentPackageGateway {
-        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): ng.IHttpPromise<IPackageDto[]>;
-        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto>;
-        clonePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
-        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): ng.IHttpPromise<IEnvelopeDocumentLibraryDto[]>;
-    }
 
     export interface IPackagetDtoFilter {
         name: string[];
@@ -43,6 +28,7 @@
         totalReleased: number;
         linkedType: string;
         totalErrors: number;
+        totalEnvelopeCount: number;
         documentCount: number;
         packageTypeDetails: IEnumDetail<PackageType>;
         statusDetails: IEnumDetail<PackageStatus>;

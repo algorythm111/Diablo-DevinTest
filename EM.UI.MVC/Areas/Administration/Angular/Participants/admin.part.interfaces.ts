@@ -6,7 +6,8 @@
         displayName: string,
         emailAddress: string,
         equityHolderCode: string,
-        equityHolderCompanyInfo: IEquityHolderCompanyInfo
+        equityHolderCompanyInfo: IEquityHolderCompanyInfo,
+        beneficiaries?: EquityHolderBeneficiary[],
     }
 
     interface IEquityHolderCompanyInfo {

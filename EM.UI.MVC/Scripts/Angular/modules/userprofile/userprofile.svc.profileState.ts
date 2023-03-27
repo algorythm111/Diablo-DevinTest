@@ -74,6 +74,7 @@
     public utxEnabled = false;
     public onBoardingEnabled = false;
     public enabledFeatures = [];
+    public enableDocumentManagement = false;
 
     private userSession = {} as UserSession;
 
@@ -155,6 +156,7 @@
         this.exerciseAgreementType = "";
         this.utxEnabled = false;
         this.onBoardingEnabled = false;
+        this.enableDocumentManagement = false;
     }
 
     public reload(forceReload: boolean) {
@@ -253,6 +255,7 @@
                 this.utxEnabled = result.utxEnabled;
                 this.onBoardingEnabled = result.onBoardingEnabled;
                 this.enabledFeatures = result.enabledFeatures;
+                this.enableDocumentManagement = result.enableDocumentManagement;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -329,6 +332,7 @@
         this.utxEnabled = this.storage["utxEnabled"];
         this.onBoardingEnabled = this.storage["onBoardingEnabled"];
         this.enabledFeatures = this.storage["enabledFeatures"];
+        this.enableDocumentManagement = this.storage["enableDocumentManagement"];
     }
 
     public saveToCache() {
@@ -398,6 +402,7 @@
         this.storage["utxEnabled"] = this.utxEnabled;
         this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
         this.storage["enabledFeatures"] = this.enabledFeatures;
+        this.storage["enableDocumentManagement"] = this.enableDocumentManagement;
     }
 
     public getUserSession() {

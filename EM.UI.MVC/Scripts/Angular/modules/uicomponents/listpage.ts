@@ -1616,6 +1616,7 @@
                 disableColumnChooser: '@disablecolumnchooser', // object containing things that should be local to the ui-grid scope
                 appscopeprovider: '=?appscopeprovider', // optional link to an external scope
                 enabledatepicker: '=?enabledatepicker', // optional date picker enabled
+                enableReloadButton: '=?enablereloadbutton', // optional reload button enabled
                 selectedrows: '=?selectedrows', // optional selected rows
                 spinnerstatus: '=?spinnerstatus', // optional spinner status boolean value
                 hideActionButtons: '@?hideactionbuttons', // optional boolean value showing the action drop down

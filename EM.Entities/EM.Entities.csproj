@@ -35,11 +35,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.23.1.5.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=23.1.5.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.23.1.5.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -102,7 +102,7 @@
       <HintPath>..\packages\NewRelic.Agent.Api.8.30.0\lib\net45\NewRelic.Api.Agent.dll</HintPath>
     </Reference>
     <Reference Include="NewRelic.LogEnrichers.Serilog, Version=1.0.0.0, Culture=neutral, PublicKeyToken=0f1b6df23b18ab4f, processorArchitecture=MSIL">
-      <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.0\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
+      <HintPath>..\packages\NewRelic.LogEnrichers.Serilog.1.0.1\lib\net45\NewRelic.LogEnrichers.Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -117,28 +117,28 @@
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
     <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.2.9.0\lib\net46\Serilog.dll</HintPath>
+      <HintPath>..\packages\Serilog.2.11.0\lib\net46\Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Enrichers.Environment, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Enrichers.Environment.2.1.3\lib\net45\Serilog.Enrichers.Environment.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Extensions.Logging, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Extensions.Logging.3.0.1\lib\netstandard2.0\Serilog.Extensions.Logging.dll</HintPath>
+      <HintPath>..\packages\Serilog.Extensions.Logging.3.1.0\lib\netstandard2.0\Serilog.Extensions.Logging.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Filters.Expressions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Filters.Expressions.2.1.0\lib\net45\Serilog.Filters.Expressions.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Settings.Configuration, Version=3.1.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Settings.Configuration.3.1.0\lib\net461\Serilog.Settings.Configuration.dll</HintPath>
+    <Reference Include="Serilog.Settings.Configuration, Version=3.3.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Settings.Configuration.3.3.0\lib\net461\Serilog.Settings.Configuration.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Sinks.Async, Version=1.4.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.Async.1.4.0\lib\net461\Serilog.Sinks.Async.dll</HintPath>
+    <Reference Include="Serilog.Sinks.Async, Version=1.5.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Sinks.Async.1.5.0\lib\net461\Serilog.Sinks.Async.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Sinks.File, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.File.4.1.0\lib\net45\Serilog.Sinks.File.dll</HintPath>
+    <Reference Include="Serilog.Sinks.File, Version=5.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Sinks.File.5.0.0\lib\net45\Serilog.Sinks.File.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Sinks.PeriodicBatching, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.2.2.0\lib\net45\Serilog.Sinks.PeriodicBatching.dll</HintPath>
+      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.2.3.1\lib\net45\Serilog.Sinks.PeriodicBatching.dll</HintPath>
     </Reference>
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
@@ -165,6 +165,9 @@
       <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
@@ -176,6 +179,9 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
     <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
       <Private>True</Private>
@@ -184,13 +190,17 @@
     <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
     </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
     <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.4.0\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.0.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
@@ -216,6 +226,14 @@
     </Reference>
     <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=5.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.5.0.1\lib\net461\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
@@ -456,6 +474,8 @@
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\FeatureDal.cs" />
+    <Compile Include="DataAccess\Interfaces\IPlanDal.cs" />
+    <Compile Include="DataAccess\PlanDal.cs" />
     <Compile Include="DataAccess\Interfaces\IContactInfoDal.cs" />
     <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
@@ -474,6 +494,7 @@
     <Compile Include="DataAccess\TransactionDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkBeneficiary_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkDistributionGroup_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkGrantPackageCode_Configuration.cs" />
@@ -505,6 +526,7 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
     <Compile Include="Documents\DocumentPackageExtended.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkBeneficiary.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkCompanyContact.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkDistributionGroup.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
@@ -533,6 +555,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_EVENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
+    <Compile Include="Documents\DOCUMENT_ENVELOPE_RELEASE_QUEUE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />
@@ -548,6 +571,7 @@
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
@@ -696,6 +720,7 @@
     <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\Configurations\IMP_PPT_CONTACTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Enums\RecordStatus.cs" />
     <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
@@ -963,6 +988,7 @@
     <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
     <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
     <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
+    <Compile Include="Importer\IMP_PPT_CONTACTS_STAGING.cs" />
     <Compile Include="Importer\IMP_UPLOAD_DOCUMENTS_STAGING.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />

@@ -47,6 +47,7 @@
         SecurityIssue = "SecurityIssue",
         SeedCapitalIssue = "SeedCapitalIssue",
         StockOption = "StockOption",
+        Beneficiary = "Beneficiary",
     }
 
     const enum RecipientDynamicType {
@@ -61,5 +62,6 @@
         LinkedSecurityIssues = "LinkedSecurityIssues",
         LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues",
         LinkedTransactions = "LinkedTransactions",
+        LinkedBeneficiary = "LinkedBeneficiary",
     }
 }

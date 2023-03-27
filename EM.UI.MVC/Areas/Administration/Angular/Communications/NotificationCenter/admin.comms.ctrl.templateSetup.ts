@@ -302,6 +302,7 @@
                 "MiddleName",
                 "NickName",
                 "OwnerName",
+                "DisplayName",
                 "HireDate",
                 "RetirementEligibilityDate",
                 "ReferenceField",
@@ -362,6 +363,8 @@
                 "PackageDescription",
                 "EnvelopeCode",
                 "RecipientRole",
+                "SigningSessionLink",
+                "ViewEnvelopeLink",
             ],
         };
     }

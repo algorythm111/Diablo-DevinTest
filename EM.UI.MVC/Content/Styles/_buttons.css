@@ -84,26 +84,23 @@
   background-color: #ffffff;
   color: #546176;
 }
-
+.btn-secondary:focus {
+  color: #007ac9;
+  border: 1px solid #007ac9;
+}
 .btn-secondary:hover {
   border-color: #007ac9;
   background-color: #e8f4fc;
   color: #007ac9 !important;
 }
-
 .btn-secondary:active {
   border-color: #007ac9;
   background-color: #a1d1ef;
   color: #007ac9 !important;
 }
-
 .btn-secondary:disabled {
   background-color: #f4f6f8;
   border-color: #f4f6f8;
-  color: #546176;
-}
-
-.btn-secondary:focus {
   color: #546176;
 }
 
@@ -112,19 +109,16 @@
   background-color: #c31818;
   color: #fff;
 }
-
 .btn-destructive:hover {
   color: #fff;
   background-color: #9c1313;
   border-color: #9c1313;
 }
-
 .btn-destructive:active {
   color: #fff;
   background-color: #750e0e;
   border-color: #750e0e;
 }
-
 .btn-destructive:disabled {
   border-color: #edbaba;
   background-color: #edbaba;
@@ -138,19 +132,16 @@
 .btn-ghost:focus {
   color: #007ac9;
 }
-
 .btn-ghost:hover {
   border: 1px solid #007ac9;
   background-color: #e8f4fc;
   color: #007ac9;
 }
-
 .btn-ghost:active {
   border: 1px solid #007ac9;
   background-color: #a1d1ef;
   color: #007ac9;
 }
-
 .btn-ghost:disabled {
   background-color: transparent;
   border: none;

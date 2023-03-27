@@ -68,6 +68,12 @@ namespace EM.Entities.DataAccess.Interfaces
         BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector();
         Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator();
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector();
+        Expression<Func<EMS_EQUITYHOLDER, QueueStatus?>> GetQueueStatusEquityHolder(int packageId);
+        Expression<Func<BS__EMS_OPTION_GRANT, EMS_RS_AWARD, QueueStatus?>> GetQueueStatusGrant(int packageId);
+        Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, QueueStatus?>> GetQueueStatusTransaction(int packageId);
+        Expression<Func<COMPANY_CONTACT, QueueStatus?>> GetQueueStatusContact(int packageId);
+        Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, QueueStatus?>> GetQueueStatusSeedCapital(int packageId);
+        Expression<Func<QueueStatus?>> GetQueueStatusNone(int packageId);
     }
 
     public class DocumentEnvelopeRecipientLinkDocumentDatas

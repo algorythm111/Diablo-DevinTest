@@ -28,13 +28,12 @@ namespace EM.Entities.Repositories
 {
     public class CompanyContactRepository : ICompanyContactRepository
     {
-        private readonly IOracleContext _oracleContext;
-        private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private static readonly LazyEnumLookup<RecipientAuth> _documentAuthLookup = new LazyEnumLookup<RecipientAuth>();
 
-        public CompanyContactRepository(
-            IOracleContext oracleContext,
-            IEquityHolderQueryFactory equityHolderQueryFactory)
+        private readonly IOracleContext _oracleContext;
+        private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
+
+        public CompanyContactRepository(IOracleContext oracleContext, IEquityHolderQueryFactory equityHolderQueryFactory)
         {
             _oracleContext = oracleContext;
             _equityHolderQueryFactory = equityHolderQueryFactory;
@@ -299,13 +298,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool ContactExists(int companyId, int equityHolderId)
         {
-            var filters = new Dictionary<string, List<string>>()
-            {
-                {"equityHolderId", new List<string>(){ equityHolderId.ToString() } }
-            };
-            var (totalCount, _) = GetContacts(companyId, 1, 1, filters, new SortDTO());
-
-            return totalCount > 0;
+            return _oracleContext.COMPANY_CONTACT
+                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
         }
 
         [Transaction]
@@ -316,7 +310,9 @@ namespace EM.Entities.Repositories
             contact.ContactInfo.EMAILADDRESS = updateCompanyContact.Email;
             contact.ContactInfo.FIRSTNAME = updateCompanyContact.FirstName;
             contact.ContactInfo.LASTNAME = updateCompanyContact.LastName;
-            contact.JOBTITLELOOKUPVALUEID = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetJobTitles(companyID)).FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId)?.LOOKUPID;
+            contact.JOBTITLELOOKUPVALUEID = _oracleContext.BS__LOOKUP_VALUES
+                .Where(this.GetJobTitles(companyID))
+                .FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId)?.LOOKUPID;
             contact.COMPANYNAME = updateCompanyContact.CompanyName;
             _oracleContext.SaveChanges();
 
@@ -404,51 +400,42 @@ namespace EM.Entities.Repositories
                     IsActive = cc.ISACTIVE,
                     RecipientAuth = cc.RecipientAuthType,
                     IsLinkedToPackageEnvelope = linkedContactIds.Contains(cc.ID)
-                }); ;
+                });
+
+            var equityHolderLocationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
             // structure query to be Oracle 11 friendly.
-            IQueryable<CompanyContactQueryEntity> eqhQuery = (from cc in _oracleContext.COMPANY_CONTACT
-                                                              join eqh in _oracleContext.EMS_EQUITYHOLDERS on cc.EQUITYHOLDERID equals eqh.EQUITYHOLDERID
-                                                              join lc in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG on cc.EQUITYHOLDERID equals lc.EQUITYHOLDERID into lcGroup
-                                                              from lc in lcGroup.Where(x => x.LOOKUPCATEGORYID == jobTitleCategoryId).DefaultIfEmpty()
-                                                              join lv in _oracleContext.BS__LOOKUP_VALUES on lc.LOOKUPID equals lv.LOOKUPID into lvGroup
-                                                              from lv in lvGroup.DefaultIfEmpty()
-                                                              join l in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS on cc.EQUITYHOLDERID equals l.EQUITYHOLDERID into lGroup
-                                                              from l in lGroup.DefaultIfEmpty()
-                                                              join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
-                                                              where cc.COMPANYID == companyId &&
-                                                              cc.EQUITYHOLDERID != null && // Safety as equityholderid gets nulled out when equity holder is deleted
-                                                              l.LOCATIONTYPECODE == "R" &&
-                                                              (l.ASOFDATE == null || l.ASOFDATE == (from l2
-                                                                                                    in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
-                                                                                                    where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
-                                                                                                        l2.LOCATIONTYPECODE == "R" &&
-                                                                                                        l2.ASOFDATE < DateTime.Now
-                                                                                                    select l2.ASOFDATE)
-                                                                                                    .Max()) &&
-                                                               (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2
-                                                                                                      in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                                                                                       where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
-                                                                                                         lc2.ASOFDATE < DateTime.Now
-                                                                                                       select lc2.ASOFDATE)
-                                                                                                      .Max())
-                                                              select new CompanyContactQueryEntity()
-                                                              {
-                                                                  Contact = cc,
-                                                                  EquityHolder = eqh,
-                                                                  ContactInfo = null,
+            IQueryable<CompanyContactQueryEntity> eqhQuery =
+                from cc in _oracleContext.COMPANY_CONTACT.AsExpandable()
+                join eqh in _oracleContext.EMS_EQUITYHOLDERS on cc.EQUITYHOLDERID equals eqh.EQUITYHOLDERID
+                join lc in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG on cc.EQUITYHOLDERID equals lc.EQUITYHOLDERID into lcGroup
+                from lc in lcGroup.Where(x => x.LOOKUPCATEGORYID == jobTitleCategoryId).DefaultIfEmpty()
+                join lv in _oracleContext.BS__LOOKUP_VALUES on lc.LOOKUPID equals lv.LOOKUPID into lvGroup
+                from lv in lvGroup.DefaultIfEmpty()
+                join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
+                where cc.COMPANYID == companyId
+                   && cc.EQUITYHOLDERID != null // Safety as equityholderid gets nulled out when equity holder is deleted
+                   && (lc.ASOFDATE == null || lc.ASOFDATE ==
+                       (from lc2 in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                        where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID && lc2.ASOFDATE < DateTime.Now
+                        select lc2.ASOFDATE).Max())
+                select new CompanyContactQueryEntity()
+                {
+                    Contact = cc,
+                    EquityHolder = eqh,
+                    ContactInfo = null,
 
-                                                                  FirstName = eqh.FIRSTNAME,
-                                                                  LastName = eqh.LASTNAME,
-                                                                  CompanyName = c.COMPANYNAME,
-                                                                  JobTitle = lv,
-                                                                  Email = eqh.EMAILADDRESS,
-                                                                  CellPhone = l.CELLPHONE,
-                                                                  IsActive = cc.ISACTIVE,
-                                                                  RecipientAuth = cc.RecipientAuthType,
-                                                                  IsLinkedToPackageEnvelope = linkedContactIds.Contains(cc.ID)
-                                                              });
+                    FirstName = eqh.FIRSTNAME,
+                    LastName = eqh.LASTNAME,
+                    CompanyName = c.COMPANYNAME,
+                    JobTitle = lv,
+                    Email = eqh.EMAILADDRESS,
+                    CellPhone = equityHolderLocationSelector.Invoke(cc.EquityHolder, "R", DateTime.Now).CELLPHONE,
+                    IsActive = cc.ISACTIVE,
+                    RecipientAuth = cc.RecipientAuthType,
+                    IsLinkedToPackageEnvelope = linkedContactIds.Contains(cc.ID)
+                };
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
             foreach (KeyValuePair<string, List<string>> filter in filters ?? new Dictionary<string, List<string>>())

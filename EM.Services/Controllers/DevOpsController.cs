@@ -1,7 +1,9 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Notifications;
 using EM.DTO;
 using EM.DTO.Common;
+using EM.DTO.Documents;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
@@ -22,14 +24,19 @@ namespace EM.Services.Controllers
     public class DevOpsController : BaseController
     {
         private readonly INotificationRepository _notificationRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="notificationRepository"></param>
-        public DevOpsController(INotificationRepository notificationRepository)
+        /// <param name="documentManagementRepository"></param>
+        public DevOpsController(
+            INotificationRepository notificationRepository,
+            IDocumentManagementRepository documentManagementRepository)
         {
             _notificationRepository = notificationRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         /// <summary>
@@ -75,6 +82,22 @@ namespace EM.Services.Controllers
         {
             var result = await _notificationRepository.GetNotficationEmailSandbox(id, cancellationToken);
             return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("envelopereleases")]
+        [ResponseType(typeof(MetaData<List<ReleaseQueueItemDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetEnvelopeReleaseQueue(CancellationToken cancellationToken)
+        {
+            var data = await _documentManagementRepository.GetEnvelopeReleaseQueue(null, cancellationToken);
+            var dto = Mapper.Map<List<ReleaseQueueItemDTO>>(data);
+            return Request.CreateResponseMessage(dto);
         }
     }
 }

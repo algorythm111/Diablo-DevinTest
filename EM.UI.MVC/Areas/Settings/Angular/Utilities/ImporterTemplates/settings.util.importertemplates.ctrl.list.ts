@@ -142,6 +142,12 @@
                 abstract: "Used to load individual cash distributions to grantees of PIUs for tax payments of the LLC."
             },
             {
+                type: "Participant",
+                templateName: "Participant Contacts",
+                fileName: "pptcontacts.txt",
+                abstract: "Used to add or update participants' spouse, beneficiary, and witness contact information to support the document management functionality."
+            },
+            {
                 type: "Transaction",
                 templateName: "Option Grants",
                 fileName: "Newawards.txt",
@@ -468,6 +474,13 @@
             vm.data = _.filter(vm.data, 
                 function(item:any) {
                     return item.fileName !== "esppcontcur.txt";
+                });
+        }
+
+        if (!userProfile.enableDocumentManagement) {
+            vm.data = _.filter(vm.data,
+                function (item: any) {
+                    return item.fileName !== "pptcontacts.txt";
                 });
         }
 

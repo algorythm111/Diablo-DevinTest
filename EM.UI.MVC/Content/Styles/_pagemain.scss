@@ -65,6 +65,8 @@
     color: #c7532f !important;
     font-weight: bold;
     border-bottom: 2px solid #c7532f !important;
+    display: flex !important;
+    flex-direction: row;
 }
 
 .tab-title-error a::after {

@@ -13,7 +13,7 @@
             private $q: ng.IQService,
             private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider
         ) {
-            let nullDefer = $q.defer<any>();
+            const nullDefer = $q.defer<any>();
             nullDefer.resolve(null);
             this.nullPromise = nullDefer.promise;
         }

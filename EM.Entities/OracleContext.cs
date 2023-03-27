@@ -800,6 +800,8 @@ namespace EM.Entities
         public DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
         public DbSet<DOCUMENT_PKG_RCPT_LINK> DOCUMENT_PKG_RCPT_LINKS { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
+        public DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
+
         #endregion
 
         // Company Contact 2
@@ -840,6 +842,7 @@ namespace EM.Entities
         public DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
         public DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
         public DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
+        public DbSet<IMP_PPT_CONTACTS_STAGING> IMP_PPT_CONTACTS_STAGINGS { get; set; }
         #endregion
 
         #region Investor View
@@ -1549,6 +1552,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientDynamic_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkBeneficiary_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkCompanyContact_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkDistributionGroup_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkEquityHolder_Configuration());
@@ -1602,6 +1606,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_ATTACHMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));

@@ -57,77 +57,59 @@
             <!-- for options -->
             <div ng-if="ctrl.grantService.grantType === 'ISO' || ctrl.grantService.grantType === 'NQSO' || ctrl.grantService.grantType === 'SSAR' || ctrl.grantService.grantType === 'CSAR' || ctrl.grantService.grantType === 'PNQ'">
 
-                <div class="row">
-
-                    <div class="col-sm-12">
-
-                        <!-- header area -->
-                        <div class="form-group col-sm-1 grants-new-select-title">
-                            <label class="form-label">SELECT</label>
-                        </div>
-                        <div class="form-group col-sm-2 no-padding-left">
-                            <label class="form-label">NAME</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">GRANT DATE</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">VESTING START DATE</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">SHARES GRANTED</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">GRANT PRICE</label>
-                        </div>
-                        <div class="form-group col-sm-2">
-                            <label class="form-label">ERROR/INFORMATION</label>
-                        </div>
-                    </div>
-                </div>
-
                 <div ng-form="grantConfirmDetailForm">
 
                     <div class="row" ng-repeat="grant in ctrl.grantService.newGrants track by $index">
                         <div class="col-sm-12">
 
                             <!-- SELECT -->
-                            <div class="form-group col-sm-1 checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
+                        <div class="form-group col-sm-1 col-md-1 col-lg-1 grants-new-select-title decreased-padding">
+                            <div class="form-group grants-new-select-title">
+                                <label class="form-label">SELECT</label>
+                            </div>
+                            <div class="form-group checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
                                 <input type="checkbox" id="select-{{::$index}}" name="select-{{::$index}}" class="form-control input-sm" ng-model="grant.isSelectedToCreate" readonly />
                                 <label for="select-{{::$index}}"></label>
 
                             </div>
+                        </div>
 
                             <!-- NAME -->
-                            <div class="form-group col-sm-2 no-padding-left">
-                                <input type="text" name="name-{{::$index}}" class="form-control input-sm" ng-model="grant.equityHolder.displayName" readonly />
+                            <div class="form-group col-sm-3 col-md-3 col-lg-2 decreased-padding">
+                                <label class="form-label">NAME</label>
+                                <input type="text" name="name-{{::$index}}" class="form-control input-sm " ng-model="grant.equityHolder.displayName" readonly />
                             </div>
 
                             <!-- GRANT DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding grant-datepicker">
+                                <label class="form-label">GRANT DATE</label>
                                 <date-picker-input input-name="grantDate-{{::$index}}" date-model="grant.grantDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- VESTING START DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding grant-datepicker">
+                                <label class="form-label">VESTING START DATE</label>
                                 <date-picker-input input-name="vestingStartDate-{{::$index}}" date-model="grant.vestingStartDate" is-required="true"></date-picker-input>
                             </div>
 
-                            <!-- SHARES GRANTEDS -->
-                            <div class="form-group col-sm-1">
+                            <!-- SHARES GRANTED -->
+                            <div class="form-group col-sm-4 col-md-4 col-lg-1 shares-granted-width decreased-padding">
+                                <label class="form-label">SHARES GRANTED</label>
                                 <input type="text" name="sharesGranted-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.sharesGranted" required 
                                        element-modifier="inputValModifier" valuetype="shares" format-numbers />
                             </div>
 
                             <!-- GRANT PRICE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-1 decreased-padding">
+                                <label class="form-label">GRANT PRICE</label>
                                 <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
                                        format-numbers precision="6" valuetype="price"/>
                             </div>
 
                             <!-- ERROR MESSAGE -->
-                            <div class="form-group col-sm-5">
-                                <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm grants-new-errorinfo" ng-model="grant.validationMessage"
+                            <div class="form-group col-sm-4 col-md-4 col-lg-3 decreased-padding grant-error-information">
+                                <label class="form-label">ERROR/INFORMATION</label>
+                                <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
                                        data-toggle="tooltip" data-placement="top" title={{grant.validationMessage}} readonly />
                             </div>
 

@@ -23,7 +23,7 @@
             constructor(
                 private $window: ng.IWindowService,
                 $localStorage: any,
-                private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
+                private contactDetailControllerService: contacts.ContactDetailControllerService,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any
             ) {

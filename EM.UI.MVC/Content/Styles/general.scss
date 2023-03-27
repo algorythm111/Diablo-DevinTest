@@ -65,7 +65,7 @@
 }
 
 .certent-color {
-    color: $certent-primary;
+    color: $brand-danger;
 }
 
 .highlight {
@@ -303,6 +303,10 @@ div.blocks .link-block {
 
 div.form.vertical-align-checkbox {
     margin-top: 25px;
+}
+
+.top-buffer2 {
+    margin-top: 2px;
 }
 
 .top-buffer5 {

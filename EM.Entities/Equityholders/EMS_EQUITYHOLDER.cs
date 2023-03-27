@@ -51,6 +51,7 @@ namespace EM.Entities.Equityholders
             EMS_TAX_ITEM_WITHHOLDING = new HashSet<EMS_TAX_ITEM_WITHHOLDING>();
             EMS_SECTION16_EVENT_LOG = new HashSet<EMS_SECTION16_EVENT_LOG>();
             EMS_EQUITYHOLDER_GROUP_MEMBERSHIPS = new HashSet<EMS_EQUITYHOLDER_GROUP_MEMBER>();
+            EQUITYHOLDER_COMPANY_CONTACTS = new HashSet<EQUITYHOLDER_COMPANY_CONTACT>();
         }
 
         [Key]
@@ -198,5 +199,6 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<EMS_SECTION16_EVENT_LOG> EMS_SECTION16_EVENT_LOG { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUP { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP_MEMBER> EMS_EQUITYHOLDER_GROUP_MEMBERSHIPS { get; set; }
+        public virtual ICollection<EQUITYHOLDER_COMPANY_CONTACT> EQUITYHOLDER_COMPANY_CONTACTS { get; set; }
     }
 }

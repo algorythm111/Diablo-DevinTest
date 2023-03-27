@@ -52,6 +52,17 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Unless(x => x.Documents == null)
                 .WithMessage("Document Name must be unique within a package.");
 
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Sum(d => d.ContentLength))
+                .LessThanOrEqualTo(20 * 1000 * 1000)
+                .Unless(x => x.Documents == null);
+
+            RuleFor(x => x.Documents)
+                .Transform(x => x.Count)
+                .LessThanOrEqualTo(10)
+                .Unless(x => x.Documents == null)
+                .WithMessage("Cannot attach more than 10 documents.");
+
             When(x => x.Type == PackageType.ExerciseAgreement || x.Type == PackageType.StandAlone, () =>
                 RuleFor(x => x.Documents)
                     .NotEmpty()
@@ -63,24 +74,17 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                     .WithSeverity(Severity.Warning)
             );
 
-            When(x => x.Type == PackageType.Signature, () =>
-            {
-                When(x => x.Recipients.Any(r => r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone), () =>
-                {
-                    // When linked to None, must have at least one non-Dynamic Signer
-                    RuleFor(x => x.Recipients)
-                        .Transform(x => x.Where(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
-                        .Must(x => x.Any(r => r.Role == RecipientRole.Signer))
-                        .WithMessage("There is no recipient with a signing role added to the package linked to None. Add a signer or change linking type."); ;
-                }).Otherwise(() =>
-                {
-                    // When linked to Entity, must have at least one Signer unless all recipients are Dynamic
-                    RuleFor(x => x.Recipients)
-                        .Must(x => x.Any(r => r.Role == RecipientRole.Signer) || x.All(r => r is DynamicRecipient))
-                        .When(x => x.Recipients.Any(r => r is DynamicRecipient))
-                        .WithMessage("There is no recipient with a signing role added to the package. The package must have at least one signer unless the linked recipient is the only one."); ;
-                });
-            });
+            RuleFor(x => x.Recipients)
+                .Transform(x => x.Count(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
+                .LessThanOrEqualTo(10)
+                .Unless(x => x.Recipients == null)
+                .WithMessage("Cannot add more than 10 recipients.");
+
+            RuleFor(x => x.Recipients)
+                .Must(x => x.Any(r => r.Role == RecipientRole.Signer && !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
+                .When(x => x.Recipients.Any(r => r.Authentication != RecipientAuth.Portal))
+                .Unless(x => x.Recipients == null)
+                .WithMessage("There is no recipient with a signing role added to the package. Add a signer or make sure all recipients are Participant Portal users.");
 
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>

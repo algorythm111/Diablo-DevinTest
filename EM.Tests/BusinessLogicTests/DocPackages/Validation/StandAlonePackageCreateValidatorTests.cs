@@ -197,7 +197,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                                 LastName = "the last name",
                                 Phone = "the phone",
                                 RecipientIndex = 5,
-                                Role = RecipientRole.Approver,
+                                Role = RecipientRole.Signer,
                                 SignOrder = 6,
                             },
                         },
@@ -1367,6 +1367,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                          {
                             new DynamicRecipient()
                             {
+                                Authentication = RecipientAuth.Portal,
                                 Links = new List<ILink>(),
                                 DynamicType = RecipientDynamicType.LinkedNone,
                                 SignOrder = 13
@@ -1406,6 +1407,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                          {
                             new DynamicRecipient()
                             {
+                                Authentication = RecipientAuth.Portal,
                                 Links = new List<ILink>()
                                 {
                                     new PIURepurchaseLink()
@@ -1453,6 +1455,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                         {
                             new DynamicRecipient()
                             {
+                                Authentication = RecipientAuth.Portal,
                                 Links = new List<ILink>(),
                                 DynamicType = RecipientDynamicType.LinkedNone,
                             },

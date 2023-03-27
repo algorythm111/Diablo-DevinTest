@@ -135,5 +135,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID);
         ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds);
         ISaveResult UpdateLongSharesData(ParticipantLongSharesData participantLongSharesData, int equityHolderId, int companyId, int userId);
+        int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId);
     }
 }

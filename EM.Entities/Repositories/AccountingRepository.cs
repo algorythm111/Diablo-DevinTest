@@ -1742,7 +1742,7 @@ namespace EM.Entities.Repositories
 
                         var tickerPrice = new PeerGroupTickerPrice();
                         tickerPrice.TickerSymbol = price.symbol;
-                        tickerPrice.TickerName = price.name;
+                        tickerPrice.TickerName = "\"" + price.name + "\"";
                         tickerPrice.TickerPrice = price.price;
                         tickerPrice.PriceDate = price.date;
                         prices.Add(tickerPrice);

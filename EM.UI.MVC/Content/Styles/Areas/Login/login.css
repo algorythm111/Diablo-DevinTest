@@ -70,22 +70,18 @@ body {
 .login-form select:invalid {
   color: #B6C0C1 !important;
 }
-.login-form ::-webkit-input-placeholder {
-  /* WebKit, Blink, Edge */
+.login-form ::-webkit-input-placeholder { /* WebKit, Blink, Edge */
   color: #8392a5;
 }
-.login-form :-moz-placeholder {
-  /* Mozilla Firefox 4 to 18 */
+.login-form :-moz-placeholder { /* Mozilla Firefox 4 to 18 */
   color: #8392a5;
   opacity: 1;
 }
-.login-form ::-moz-placeholder {
-  /* Mozilla Firefox 19+ */
+.login-form ::-moz-placeholder { /* Mozilla Firefox 19+ */
   color: #8392a5;
   opacity: 1;
 }
-.login-form :-ms-input-placeholder {
-  /* Internet Explorer 10-11 */
+.login-form :-ms-input-placeholder { /* Internet Explorer 10-11 */
   color: #8392a5;
 }
 

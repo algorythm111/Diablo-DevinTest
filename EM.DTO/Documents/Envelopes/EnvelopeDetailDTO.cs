@@ -19,6 +19,7 @@ namespace EM.DTO.Documents.Envelopes
         public int? EntityId { get; set; }
         public string LinkToCode { get; set; }
         public string AwardType { get; set; }
+        public Uri VendorAccessURL { get; set; }
     }
 
     public class EnvelopeDocumentDTO

@@ -51,15 +51,6 @@ interface IEnumDetail<T> {
     enum: T;
 }
 
-/**
- * DEPRECATED! Use uiGrid.IUiGridConstants instead.
- * @deprecated
- */
-interface IUIGridConstants {
-    ASC: string;
-    DESC: string;
-}
-
 interface ISaveResult {
     successful: boolean;
     successfulWithWarnings: boolean;

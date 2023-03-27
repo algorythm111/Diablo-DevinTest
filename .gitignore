@@ -215,6 +215,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 
 # Communication files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
@@ -367,7 +370,6 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
 # Login - Account Settings

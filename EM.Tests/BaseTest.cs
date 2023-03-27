@@ -44,6 +44,10 @@ using EM.Imports.LSSales.DataAccess;
 using EM.Imports.LSSales.DataAccess.Interfaces;
 using EM.Imports.LSSales.Services;
 using EM.Imports.LSSales.Services.Interfaces;
+using EM.Imports.PPTContacts.DataAccess;
+using EM.Imports.PPTContacts.DataAccess.Interfaces;
+using EM.Imports.PPTContacts.Services;
+using EM.Imports.PPTContacts.Services.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
@@ -429,6 +433,8 @@ namespace EM.Tests
             collection.AddScoped<IValidateService, ValidateService>();
             collection.AddScoped<IImportLsSalesService, ImportLsSalesService>();
             collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
+            collection.AddScoped<IImportPPTContactsDal, ImportPPTContactsDal>();
+            collection.AddScoped<IImportPPTContactsService, ImportPPTContactsService>();
             #endregion
 
             //Add .Net Core Style Configuration
@@ -462,6 +468,7 @@ namespace EM.Tests
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
+            collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
             collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
             {

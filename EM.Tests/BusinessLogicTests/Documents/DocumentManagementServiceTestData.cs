@@ -672,6 +672,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                Authentication = RecipientAuth.Portal,
                                 SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink
@@ -701,6 +702,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                Authentication = RecipientAuth.Portal,
                                 SignOrder = 1,
                                 Links = new List<ILink> {
                                     new GrantPackageCodeLink
@@ -739,6 +741,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                Authentication = RecipientAuth.Portal,
                                 SignOrder = 1,
                                 Links = new List<ILink> {
                                     new GrantPackageCodeLink
@@ -783,7 +786,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                         Id = 0,
                                         SecurityId = 2
                                     }
-                                }
+                                },
+                                Authentication = RecipientAuth.Portal
                             }
                         },
                         Status = PackageStatus.Released,
@@ -815,6 +819,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Recipients = new List<IRecipient> {
                             new DynamicRecipient
                             {
+                                Authentication = RecipientAuth.Portal,
                                 SignOrder = 1,
                                 Links = new List<ILink> {
                                     new EquityHolderLink

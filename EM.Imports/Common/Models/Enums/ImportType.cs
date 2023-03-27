@@ -4,6 +4,7 @@
     {
         None,
         UploadDocuments,
-        LsSales
+        LsSales,
+        PPTContacts
     }
 }
