@@ -20,8 +20,7 @@ namespace uic {
             if (angular.isDefined(action.safeForReadOnly)) {
                 const readOnlyMenusPerRole = this.$localStorage.userProfileLocal.readOnlyMenusPerRole;
                 const isReadonlyForARole = angular.isArray(readOnlyMenusPerRole)
-                    ? readOnlyMenusPerRole.indexOf(currentContext.get()) > -1
-                    : false;
+                    && readOnlyMenusPerRole.indexOf(currentContext.get()) > -1;
                 return isReadonlyForARole && !action.safeForReadOnly
                     || !action.safeForReadOnly && this.$localStorage.userProfileLocal.securityLevel < 2
                     || (typeof (action.hide) === 'function' ? action.hide() : !!action.hide);
