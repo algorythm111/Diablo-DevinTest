@@ -7,14 +7,15 @@
                     scope: {
                         selectedRows: "=",
                         onAddSelected: "&",
-                        rowselectionlimit: "=?"
+                        rowselectionlimit: "=?",
+                        excludedIds: "=?"
                     },
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.transactionList.html",
                     controller: [
                         "$scope",
                         "$localStorage",
                         "admin.documentManagement.selectorDirectives.directiveService",
-                        ($scope, $localStorage, directiveService) => new TransactionSelectorListDirective($scope, $localStorage, directiveService)
+                        TransactionSelectorListDirective
                     ],
                     controllerAs: 'ctrl'
                 }
@@ -24,6 +25,8 @@
         interface TransactionSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
             selectedRows: admin.Transactions.ITransactionEvent[],
+            excludedIds: Array<number>,
+            dataTransformer: any,
         }
 
         class TransactionSelectorListDirective implements ng.IController {
@@ -32,11 +35,12 @@
             };
 
             constructor(
-                $scope: TransactionSelectorListDirectiveScope,
-                $localStorage: LocalStorageService,
-                directiveService: DirectiveService
+                private readonly $scope: TransactionSelectorListDirectiveScope,
+                private readonly $localStorage: LocalStorageService,
+                private readonly directiveService: DirectiveService
             ) {
-                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
+                this.$scope.dataTransformer = this.dataTransformer.bind(this);
+                let formatShareNumber = 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
                 this.vm = {
                     listVm: {
                         actionlist: [
@@ -70,9 +74,22 @@
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true
                             },
                         ],
-                        datapager: (pageSize, pageNum, asOfDate, filters, sort) => directiveService.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort)
+                        datapager: (pageSize, pageNum, asOfDate, filters, sort) => this.directiveService.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort)
                     }
                 }
+            }
+
+            private dataTransformer(origData) {
+                var newData = [];
+                origData.forEach(item => {
+                    // modify data here
+                    if (this.$scope.excludedIds?.indexOf(item.id) >= 0) {
+                        item.isCheckboxRemoved = true;
+                    }
+
+                    newData.push(item);
+                });
+                return newData;
             }
         }
     })();

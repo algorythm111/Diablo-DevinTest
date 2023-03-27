@@ -9,6 +9,7 @@
                         onAddSelected: "&",
                         packageName: "=?",
                         packageLinks: "=?",
+                        excludedIds: "=?",
                     },
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.securityIssueList.html",
                     controller: [

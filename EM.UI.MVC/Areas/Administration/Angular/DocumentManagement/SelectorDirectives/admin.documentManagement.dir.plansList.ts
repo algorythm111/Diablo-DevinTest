@@ -5,7 +5,8 @@
                 restrict: "E",
                 scope: {
                     selectedRows: "=",
-                    onAddSelected: "&"
+                    onAddSelected: "&",
+                    excludedIds: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.plansList.html",
                 controller: [
@@ -15,8 +16,7 @@
                     "$sessionStorage",
                     "$localStorage",
                     "admin.documentManagement.selectorDirectives.directiveService",
-                    ($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService) =>
-                        new PlanSelectorListDirective($scope, uiGridConstants, $q, $sessionStorage, $localStorage, directiveService)],
+                    PlanSelectorListDirective],
                 controllerAs: 'ctrl',
             };
         }]);
@@ -24,6 +24,8 @@
         interface IPlansSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
             selectedRows: settings.plans.IPlan[],
+            excludedIds: Array<number>,
+            dataTransformer: any,
         }
 
         class PlanSelectorListDirective implements ng.IController {
@@ -33,9 +35,6 @@
                 dataPromise: any;
             }
 
-            actions: {
-                addSelectedPlans: () => void
-            }
             constructor(
                 private $scope: IPlansSelectorListDirectiveScope,
                 private uiGridConstants: any,
@@ -44,10 +43,7 @@
                 private $localStorage: any,
                 private directiveService: DirectiveService
             ) {
-
-                this.actions = {
-                    addSelectedPlans: this.addSelectedGrants.bind(this)
-                }
+                this.$scope.dataTransformer = this.dataTransformer.bind(this);
 
                 this.vm = {
                     columnDefs:
@@ -78,12 +74,25 @@
                     actionList: [
                         {
                             displayName: "Add Selected",
-                            action: this.actions.addSelectedPlans,
+                            action: this.addSelectedGrants.bind(this),
                             disabled: () => !this.$scope.selectedRows?.length,
                         }
                     ],
                     dataPromise: directiveService.getPlanList(),
                 };
+            }
+
+            private dataTransformer(origData) {
+                var newData = [];
+                origData.forEach(item => {
+                    // modify data here
+                    if (this.$scope.excludedIds?.indexOf(item.id) >= 0) {
+                        item.isCheckboxRemoved = true;
+                    }
+
+                    newData.push(item);
+                });
+                return newData;
             }
 
             private addSelectedGrants() {

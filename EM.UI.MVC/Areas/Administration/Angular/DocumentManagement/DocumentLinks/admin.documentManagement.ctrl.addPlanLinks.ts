@@ -5,6 +5,7 @@
         spinner: boolean;
         selectedRows = [];
         gridOptions: uiGrid.IGridOptionsOf<any>;
+        excludedIds: Array<number>;
 
         static readonly $inject = [
             "$uibModalInstance",
@@ -21,6 +22,8 @@
             private readonly packageType: documentPackages.PackageType,
             private readonly packageName: string,
         ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
+
             if (this.isExerciseAgreement) {
                 this.gridOptions = {
                     columnDefs: [
@@ -73,7 +76,7 @@
                     .finally(() => this.spinner = false)
                     .then(results => {
                         this.gridOptions.data = results.data?.map(x => {
-                            x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
+                            x.isLinkedToThisPackage = this.excludedIds.indexOf(x.id) >= 0;
                             x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
                             if (x.isLinkedToThisPackage) {
                                 x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
