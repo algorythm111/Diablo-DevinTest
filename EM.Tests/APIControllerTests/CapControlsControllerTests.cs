@@ -4,7 +4,6 @@ using System.Net.Http;
 using EM.DTO;
 using EM.DTO.CapControls;
 using EM.Services.Controllers;
-using EM.Services.Mappings;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;

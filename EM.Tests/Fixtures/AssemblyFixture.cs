@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using EM.Entities;
-using EM.Services.Mappings;
 
 namespace EM.Tests.Fixtures
 {
