@@ -627,6 +627,7 @@
     <Compile Include="Documents\DocPackages\ReleaseSubmissionItem.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmission.cs" />
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
+    <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAgreementPackageValidator.cs" />
@@ -739,6 +740,7 @@
     <Compile Include="Documents\GrantPackageCode.cs" />
     <Compile Include="Documents\PlanSlice.cs" />
     <Compile Include="Documents\SecuritySlice.cs" />
+    <Compile Include="Documents\SecurityTransactionSlice.cs" />
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />

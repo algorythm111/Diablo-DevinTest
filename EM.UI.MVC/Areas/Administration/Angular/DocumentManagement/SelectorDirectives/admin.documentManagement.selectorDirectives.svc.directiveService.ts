@@ -8,17 +8,16 @@
 
         constructor(private directiveGatewaySvc: DirectiveGateway) { }
 
-        getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll): angular.IHttpPromise<any[]> {
+        getAllGrantsList(pageSize: number, grantsLoaded: number, awardsLoaded: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort, loadAll: boolean) {
             return this.directiveGatewaySvc.getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll);
         }
 
-        getPlanList(): angular.IHttpPromise<any[]> {
-            var planListPromise = this.directiveGatewaySvc.getPlanListPromise();
-            return planListPromise;
+        getPlanList() {
+            return this.directiveGatewaySvc.getPlanListPromise();
         }
 
-        getTransactionEvents(pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any): angular.IHttpPromise<Transactions.ITransactionEvent[]> {
-            let promise = this.directiveGatewaySvc.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort);
+        getTransactionEvents(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+            const promise = this.directiveGatewaySvc.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort);
             promise.then(r => r.data.forEach(data => {
                 // performance are PSU, PSS, PNQ, CPSU //
                 if (data.isEvent) {
@@ -39,9 +38,8 @@
             return promise;
         }
 
-        getSecurityTransactionsList(pageSize: number, pageNum: number, filters: any, sort: any): angular.IHttpPromise<any[]> {
-            var securityTransactionListPromise = this.directiveGatewaySvc.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
-            return securityTransactionListPromise;
+        public getSecurityTransactions(pageSize: number, page: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+            return this.directiveGatewaySvc.getSecurityTransactions(pageSize, page, filters, sort);
         }
     }
 

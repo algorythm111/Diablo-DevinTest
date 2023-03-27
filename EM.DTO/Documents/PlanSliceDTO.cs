@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.DTO.Securities;
+using System;
 
 namespace EM.DTO.Documents
 {
@@ -12,6 +13,6 @@ namespace EM.DTO.Documents
         public decimal CurrentReserveShares { get; set; }
         public int? PackageId { get; set; }
         public string PackageName { get; set; }
-        public string SecurityName { get; set; }
+        public SecurityDTO Security { get; set; }
     }
 }

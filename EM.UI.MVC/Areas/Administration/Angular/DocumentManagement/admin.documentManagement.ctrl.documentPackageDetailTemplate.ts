@@ -78,6 +78,8 @@
             public selectedBeneficiaries: Array<{ id: number, value: string }>;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
+            public readonly documentsMaxLength = 10;
+            public readonly signersMaxLength = 10;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
             public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
 
@@ -337,8 +339,8 @@
                             { field: "securityIssue.certificateNumber", displayName: "CERTIFICATE NUMBER", enableColumnMenu: false },
                             { field: "securityIssue.issueType", displayName: "ISSUE TYPE", enableColumnMenu: false },
                             { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
-                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
-                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
+                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
+                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
                             { field: "securityIssue.security.displaySecurityName", displayName: "SECURITY", enableColumnMenu: false },
                             { field: "securityIssue.issueStatus", displayName: "STATUS", enableColumnMenu: false }
                         ],
@@ -359,7 +361,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.PublicToPortalUsers],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -379,7 +381,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Plans],
-                          //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
+                            //recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.SeedCapital],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.GrantAcceptanceCode],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[recipients.AttachmentType.Transactions],
                         ],
@@ -404,10 +406,15 @@
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
                     var invalidFileAlert = false;
+                    var invalidFilesLength = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
+                        if (this.vm.package.documents.length == this.documentsMaxLength) {
+                            invalidFilesLength = true;
+                            break;
+                        }
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
@@ -434,6 +441,9 @@
                         else {
                             invalidFileAlert = true;
                         }
+                    }
+                    if (invalidFilesLength) {
+                        this.uiAlertsService.addDanger("The total number of documents may not exceed 10. Some documents were not attached.");
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
@@ -551,6 +561,7 @@
 
             public get isDocumentUploadButtonDisabled() {
                 return this.vm.isPackageReleased
+                    || this.vm.package.documents.length >= this.documentsMaxLength
                     || (this.vm.package.packageType === documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -574,6 +585,7 @@
             public get isAddSignerButtonDisabled() {
                 return !this.vm.hasSigners
                     || this.vm.isPackageReleased
+                    || this.getRecipientsLength >= this.signersMaxLength
                     || this.vm.package.packageType === documentPackages.PackageType.ExerciseAgreement;
             }
 
@@ -581,6 +593,9 @@
                 return this.vm.package.packageType !== documentPackages.PackageType.ExerciseAgreement;
             }
 
+            private get getRecipientsLength() {
+                return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
+            }
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -927,6 +942,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
+                        maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => {
                             return packageType;
                         }
@@ -1147,7 +1163,7 @@
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: {
                                         id: value.id,
                                         emailAddress: value.emailAddress,
@@ -1196,7 +1212,7 @@
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: null,
                                     grant: {
@@ -1246,7 +1262,7 @@
                         angular.forEach(result, (value, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: {
                                         planName: value.planName,
@@ -1254,7 +1270,7 @@
                                         effectiveDate: value.effectiveDate,
                                         id: value.id,
                                         security: {
-                                            securityName: value.securityName
+                                            securityName: value.security.securityName
                                         }
                                     },
                                     grant: null,
@@ -1292,7 +1308,7 @@
                         angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     grantPackageCode: {
                                         id: value.id,
                                         value: value.value,
@@ -1331,7 +1347,7 @@
                         angular.forEach(result, (value: settings.securities.ISecurity, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     security: {
                                         id: value.id,
                                         sequenceNumber: value.sequenceNumber,
@@ -1365,10 +1381,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageName: () => this.vm.package.name,
+                        packageLinks: () => this.vm.securityIssueListGridOptions.data,
                     }
                 });
 
@@ -1377,7 +1391,7 @@
                         angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     securityIssue: {
                                         id: value.id,
                                         registeredOwner: {
@@ -1427,7 +1441,7 @@
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     transaction: value,
                                     grant: null,
@@ -1452,7 +1466,7 @@
             }
 
             private changeLinkType(linkType: recipients.AttachmentType) {
-                let existingPlaceHolderSigner = this.vm.package.recipients.filter(
+                const existingPlaceHolderSigner = this.vm.package.recipients.filter(
                     x => x.type === recipients.SignerSource.Dynamic
                         && x.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
@@ -1698,7 +1712,13 @@
                 if (activeForm.$invalid) {
                     this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
-                    let defer = this.$q.defer<any>();
+                    const defer = this.$q.defer<any>();
+                    defer.reject();
+                    return defer.promise;
+                }
+                if (this.getRecipientsLength > this.signersMaxLength) {
+                    this.uiAlertsService.danger("The total number of signers may not exceed 10.");
+                    const defer = this.$q.defer<any>();
                     defer.reject();
                     return defer.promise;
                 }

@@ -1,119 +1,89 @@
 ﻿namespace admin.documentManagement.selectorDirectives {
     (function () {
-        angular.module('admin.documentManagement.selectorDirectives').directive('securityIssueSelectorList', [() => {
-            return {
-                restrict: "E",
-                scope: {
-                    selectedRows: "=",
-                    onAddSelected: "&"
-                },
-                templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.securityIssueList.html",
-                controller: [
-                    "$scope",
-                    "$localStorage",
-                    "$q",
-                    "admin.documentManagement.selectorDirectives.directiveService",
-                    ($scope, $localStorage, $q, directiveService) =>
-                        new SecurityIssueSelectorListDirective($scope, $localStorage, $q, directiveService)],
-                controllerAs: 'ctrl',
-            };
-        }]);
-
-
-        interface ISecurityIssueSelectorListDirectiveScope extends ng.IScope {
-            onAddSelected: () => void,
-            selectedRows: admin.Transactions.ISecurityIssue[],
-        }
+        angular.module('admin.documentManagement.selectorDirectives')
+            .directive('securityIssueSelectorList', [() => {
+                return {
+                    restrict: "E",
+                    scope: {
+                        selectedRows: "=",
+                        onAddSelected: "&",
+                        packageName: "=?",
+                        packageLinks: "=?",
+                    },
+                    templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.securityIssueList.html",
+                    controller: [
+                        "$scope",
+                        "$localStorage",
+                        "$q",
+                        "admin.documentManagement.selectorDirectives.directiveService",
+                        SecurityIssueSelectorListDirective],
+                    controllerAs: 'ctrl',
+                };
+            }]);
 
         class SecurityIssueSelectorListDirective implements ng.IController {
 
-            vm: {
-                columnDefs: uic.types.IListPageColumnDefinition[],
-                actionList: uic.types.ICallbackAction[],
-                serverFilters: any,
-                dataPager: any;
-            }
-
-            actions: {
-                getDataPager: () => void,
-                dataTransformer: () => void,
-                addSelectedSecurityIssues: () => void
-            }
+            columnDefs: uic.types.IListPageColumnDefinition[];
+            actionList: uic.types.ICallbackAction[];
 
             constructor(
-                private $scope: ISecurityIssueSelectorListDirectiveScope,
-                $localStorage: LocalStorageService,
-                private $q: ng.IQService,
-                private directiveService: DirectiveService
+                private readonly $scope: any,
+                readonly $localStorage: LocalStorageService,
+                readonly $q: ng.IQService,
+                private readonly directiveService: DirectiveService,
             ) {
+                this.$scope.dataPager = this.dataPager.bind(this);
 
-                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
-
-                this.actions = {
-                    getDataPager: this.getDataPager.bind(this),
-                    dataTransformer: this.dataTransformer.bind(this),
-                    addSelectedSecurityIssues: this.addSelectedSecurityIssues.bind(this),
-                }
-
-                this.vm = {
-                    columnDefs:
-                        [
-                            { field: "registeredOwner.displayName", displayName: "NAME", visible: true },
-                            { field: "registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
-                            { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
-                            { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
-                            { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-                            { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
-                            { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
-                            { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
-                            { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true }
-                        ],
-                    actionList: [
+                const formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
+                this.columnDefs =
+                    [
+                        { field: "registeredOwner.displayName", displayName: "NAME", visible: true },
+                        { field: "registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+                        { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
+                        { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
+                        { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
+                        { field: "sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+                        { field: "sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
+                        { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
+                        { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
                         {
-                            displayName: "Add Selected",
-                            action: this.actions.addSelectedSecurityIssues,
-                            disabled: () => !this.$scope.selectedRows?.length,
-                        }],
-                    serverFilters: null,
-                    dataPager: null
-                };
+                            field: "packageName",
+                            displayName: "Linked To Package",
+                            cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>',
+                            visible: true,
+                        }
+                    ];
 
-                var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
-                var fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
-                var defer = $q.defer();
-                var filterOptionsObj = [];
-                var filter1 = { id: 'issueType', value: fixedIssueTypes };
-                var statusFilters = { id: "issueStatus", value: fixedStatuses };
-                filterOptionsObj.push(filter1, statusFilters);
-                defer.resolve(filterOptionsObj);
-                this.vm.serverFilters = defer.promise;
-                this.vm.dataPager = this.actions.getDataPager();
+                this.actionList = [
+                    {
+                        displayName: "Add Selected",
+                        action: this.$scope.onAddSelected.bind(this),
+                        disabled: () => !this.$scope.selectedRows?.length,
+                    }];
+
+                const fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
+                const fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
+
+                const defer = $q.defer();
+                defer.resolve([
+                    { id: 'issueType', value: fixedIssueTypes },
+                    { id: "issueStatus", value: fixedStatuses }
+                ]);
+                this.$scope.serverFilters = defer.promise;
             }
 
-            private getDataPager() {
-                return (pageSize, pageNum, asOfDate, filters, sort) => {
-                    filters = filters || {};
-                    filters["security.generatedStockCertLink"] = ["Y"];
-                    var promise = this.directiveService.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
-                    return promise;
-                }
-            }
-
-            private addSelectedSecurityIssues() {
-                this.$scope.onAddSelected();
-            };
-
-            private dataTransformer(origData) {
-                var newData = [];
-                origData.forEach(function (row) {
-                    if (row.issueType === "Purchase") {
-                        row.certificateNumber = "Treasury";
-                    } else if (row.security.certificatePrefix) {
-                        row.certificateNumber = row.security.certificatePrefix + (angular.isDefined(row.certificateNumber) ? row.certificateNumber : "");
-                    }
-                    newData.push(row);
-                });
-                return newData;
+            private dataPager(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+                return this.directiveService.getSecurityTransactions(pageSize, pageNum, filters, sort)
+                    .then(results => {
+                        results.data.forEach(x => {
+                            x.isLinkedToThisPackage = !x.packageId && !!this.$scope.packageLinks?.some(y => y.entityId === x.id);
+                            x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
+                            if (x.isLinkedToThisPackage) {
+                                x.packageName = this.$scope.packageName ? `${this.$scope.packageName} (this package)` : '(this package)';
+                            }
+                        });
+                        return results;
+                    });
             }
         }
 

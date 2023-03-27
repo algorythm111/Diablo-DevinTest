@@ -212,6 +212,24 @@ namespace EM.BusinessLogic.Services
             return await _documentManagementRepository.GetPlans(companyId, cancellationToken);
         }
 
+        [Transaction]
+        public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+            int companyId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDto,
+            CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetSecurityTransactions(
+                companyId,
+                pageSize,
+                page,
+                filters,
+                sortDto,
+                cancellationToken);
+        }
+
         #region link
         [Transaction]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
@@ -297,29 +315,6 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
-        public List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues)
-        {
-            List<PackageLinkRecipientQuery<SecurityTransaction>> usedLinksList = new List<PackageLinkRecipientQuery<SecurityTransaction>>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.CertificateRepresentation)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in securityIssues)
-                {
-                    if (link.LinkedItemQuery.Id == newLink.Id)
-                    {
-                        notAllowedLinks.Add(link.LinkedItemQuery.CertificateNumber.ToString());
-                    }
-                }
-            }
-
-            return notAllowedLinks;
-        }
         #endregion
 
         #region recipient
@@ -1342,7 +1337,9 @@ namespace EM.BusinessLogic.Services
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
-                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId
+                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId,
+                    NotificationQueueId = (int?)ee.NotificationQueueId,
+                    NotificationTemplateCode = ee.NotificationTemplateCode,
                 })
                 .ToList();
         }
