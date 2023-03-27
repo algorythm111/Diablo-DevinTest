@@ -2,11 +2,11 @@ namespace uic {
     class DisableForReadonlyDirective {
         private registered: boolean;
 
-        static readonly $inject = ['$scope', 'profileState'];
+        static readonly $inject = ['$scope', '$localStorage'];
 
         constructor(
             private readonly $scope: ng.IScope,
-            private readonly profileState: ProfileState
+            private readonly $localStorage: LocalStorageService
         ) {
         }
 
@@ -16,10 +16,14 @@ namespace uic {
                 this.registered = true;
                 (this.$scope as any).$$postDigest(() => {
                     this.registered = false;
-                    const isReadOnly = this.profileState.securityLevel < 2;
-                    attr.$set('disabled', isReadOnly);
+
+                    const isReadOnly = this.$localStorage.userProfileLocal.securityLevel < 2;
                     if (isReadOnly) {
+                        attr.$set('disabled', true);
                         element.unbind('click');
+                    } else {
+                        const disabled = this.$scope.$eval(attr.ngDisabled);
+                        attr.$set('disabled', disabled);
                     }
                 });
             });
