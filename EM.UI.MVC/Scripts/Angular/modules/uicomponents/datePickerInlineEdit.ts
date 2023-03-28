@@ -21,8 +21,7 @@
         readonly columnDef: UiGridColumnDef | null;
         readonly dateOptions: { showWeeks?: boolean } | null;
         isOpen: boolean;
-        onFocusOut: ($event: JQueryInputEventObject) => void;
-        readonly row: UiGridRow;
+        onFocusOut: (event: JQueryInputEventObject) => void;
         toggleOpen: () => void;
         readonly uiGridEditConstants: UiGridEditConstants;
         readonly userDateFormat: string;
@@ -77,8 +76,7 @@
          */
         public onFocusOut: ($event: JQueryInputEventObject) => void;
 
-        constructor(private readonly $scope: IDatePickerInlineEditScope,
-            private readonly $localStorage: ngStorage.StorageService,
+        constructor(private readonly $localStorage: ngStorage.StorageService,
             public readonly uiGridEditConstants: UiGridEditConstants) {
             this.dateOptions = { showWeeks: false };
             this.isOpen = false;
@@ -86,14 +84,6 @@
         }
 
         public $onInit(): void {
-            this.dateModel = this.$scope.dateModel;
-            this.inputId = this.$scope.inputId;
-            this.inputName = this.$scope.inputName;
-            this.isDisabled = angular.isDefined(this.$scope.isDisabled) && this.$scope.isDisabled;
-            this.isReadonly = angular.isDefined(this.$scope.isReadonly) && this.$scope.isReadonly;
-            this.isRequired = angular.isDefined(this.$scope.isRequired) && this.$scope.isRequired;
-            this.restrictYearFormat = angular.isDefined(this.$scope.restrictYearFormat) && this.$scope.restrictYearFormat;
-
             if (angular.isDefined(this.$localStorage.companyDateFormat)) {
                 this.userDateFormat = this.$localStorage.companyDateFormat.toLowerCase().replace("mm", "MM");
             }
@@ -130,7 +120,7 @@
         const row = getDatePickerRow($scope);
 
         controller.onFocusOut = (_: JQueryInputEventObject): void => {
-            if (angular.isUndefined(controller.row) || controller.row === null ) {
+            if (angular.isUndefined(row) || row === null ) {
                 setColumnValueAndEmitEvent();
                 return;
             }
@@ -143,8 +133,12 @@
             }
 
             const newDate = momentDateValue.toDate();
+            const previousDate = row.entity[column.field] as Date;
 
-            if (newDate.valueOf() !== (row.entity[column.field] as Date).valueOf()) {
+            if (newDate.valueOf() === previousDate?.valueOf()) {
+                // No change required but we still need to emit the event
+                setColumnValueAndEmitEvent(previousDate);
+            } else {
                 setColumnValueAndEmitEvent(newDate);
             }
         };
@@ -163,12 +157,12 @@
     uicModule.directive("datePickerInlineEdit", 
         (): ng.IDirective<IDatePickerInlineEditScope> => {
             return {
+                bindToController: true,
                 controller: [
-                    "$scope",
                     "$localStorage",
                     "uiGridEditConstants",
-                    ($scope: IDatePickerInlineEditScope, $localStorage: ngStorage.StorageService, uiGridEditConstants: UiGridEditConstants) =>
-                        new DatePickerInlineEditDirectiveController($scope, $localStorage, uiGridEditConstants)
+                    ($localStorage: ngStorage.StorageService, uiGridEditConstants: UiGridEditConstants) =>
+                        new DatePickerInlineEditDirectiveController($localStorage, uiGridEditConstants)
                 ],
                 controllerAs: "ctrl",
                 link: directiveLinkFunction,
