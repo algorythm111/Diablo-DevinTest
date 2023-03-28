@@ -76,6 +76,7 @@ interface UserProfileDTO {
     utxEnabled: boolean;
     onBoardingEnabled: boolean;
     enableDocumentManagement: boolean;
+    setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
 }
 
