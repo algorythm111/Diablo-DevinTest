@@ -275,5 +275,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ReleaseQueueItem GetFirstEnvelopeReleaseItem();
         ISaveResult DeleteEnvelopeReleaseQueue(int id);
         Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(int? companyId, CancellationToken cancellationToken = default);
+        Task<ISaveResult> ResendNotifications(IEnumerable<int> envelopeIds, int companyId, int userId, CancellationToken cancellationToken = default);
     }
 }

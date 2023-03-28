@@ -2875,6 +2875,12 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
+        public async Task<ISaveResult> ResendNotifications(IEnumerable<int> envelopeIds, int companyId, int userId, CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.ResendNotifications(envelopeIds, companyId, userId, cancellationToken);
+        }
+
+        [Transaction]
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
         {
             var result = _envelopeSerivce.AuthorizeRequest(digests, body);

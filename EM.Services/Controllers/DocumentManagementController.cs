@@ -980,6 +980,23 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(saveResult);
         }
 
+
+        /// <summary>
+        /// Resend notifications for envelopes.
+        /// </summary>
+        /// <param name="envelopeIds"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("envelopes/resendNotifications")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> ResendNotifications([FromBody] int[] envelopeIds, CancellationToken cancellationToken)
+        {
+            ISaveResult saveResult = await _documentManagementService.ResendNotifications(envelopeIds, SessionVars.CompanyID, SessionVars.UserID, cancellationToken);
+            return Request.CreateResponseMessage(saveResult);
+        }
+
         /// <summary>
         /// Get list of documents for current company
         /// </summary>

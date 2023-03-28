@@ -207,6 +207,10 @@
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
             return this.gateway.voidEnvelopes(packageId, userMessage, envelopeIds);
         }
+
+        resendNotifications(packageId: number, envelopeIds: number[]) {
+            return this.gateway.resendNotifications(packageId, envelopeIds); 
+        }
     }
 
     (function () {

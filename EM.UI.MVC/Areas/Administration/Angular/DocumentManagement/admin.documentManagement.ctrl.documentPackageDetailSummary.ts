@@ -146,6 +146,16 @@
                                 || this.vm.linkedEquityHolder.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES",
                             safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
+                                || this.vm.linkedEquityHolder.selectedrows.some(
+                                    x => x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.Released
+                                        || x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.WaitingForOthers)
+                                || this.vm.linkedEquityHolder.spinnerstatus.active,
+                            displayName: "Resend Notifications",
+                            safeForReadOnly: false,
                         }
                     ],
                     selectedrows: [],
@@ -1540,6 +1550,30 @@
                             model.spinnerstatus.active = false;
                         });
                 });
+            }
+
+            private resendNotifications(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+                const ids = model.selectedrows.filter(x => !x.envelopeId).map(x => x.envelopeId);
+                this.alertService.info('Resending notifications...');
+                model.spinnerstatus.active = true;
+
+                this.documentEnvelopeService.resendNotifications(this.vm.package.id, ids)
+                    .then(result => {
+                        if (!result.data?.successful || !angular.isArray(result.data.createdIds)) {
+                            throw result;
+                        }
+                        const num = result.data.createdIds.length;
+                        const message = num === 1
+                            ? `Queued notifications for ${num} envelope.`
+                            : `Queued notifications for ${num} envelopes.`;
+                        this.alertService.success(message);
+
+                        model.callingDataPagerFn(); // this func hides the spinner
+                    }).catch(result => {
+                        const message = result?.data?.errors[0] ?? "Error resending notifications."
+                        this.alertService.danger(message);
+                        model.spinnerstatus.active = false;
+                    });
             }
 
             private enumFilter<TEnum>(enums: { [key: string]: IEnumDetail<TEnum> }, selectedDescriptions: string[]) {

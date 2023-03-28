@@ -142,5 +142,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default);
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
+        Task<ISaveResult> ResendNotifications(IEnumerable<int> envelopeIds, int companyID, int userID, CancellationToken cancellationToken = default);
     }
 }

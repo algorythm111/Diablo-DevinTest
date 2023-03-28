@@ -289,6 +289,12 @@
                 .set({ envelopeIds: envelopeIds, userMessage: userMessage })
                 .$promise;
         }
+
+        resendNotifications(packageId: number, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/packages/:packageId/envelopes/resendNotifications";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { packageId: packageId });
+            return resource.set({ envelopeIds: envelopeIds }).$promise;
+        }
     }
     (function () {
         angular.module("admin.documentManagement.documentEnvelopes")
