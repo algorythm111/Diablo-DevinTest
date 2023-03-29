@@ -290,8 +290,8 @@
                 .$promise;
         }
 
-        resendNotifications(envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
-            const url = "/em/api/documentmanagement/envelopes/resendNotifications";
+        remind(envelopeIds: number[]): IPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/envelopes/remind";
             const resource = this.gatewaySvc.createResourceWithParams(url);
             return resource.set({ envelopeIds: envelopeIds }).$promise;
         }

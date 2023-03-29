@@ -2279,10 +2279,11 @@ namespace EM.Entities.Repositories
             var query = context.DOCUMENT_ENVELOPE_RECIPIENTS.AsExpandable()
                 .Where(predicate)
                 .Where(x => x.RecipientStatus == RecipientStatus.Released || x.RecipientStatus == RecipientStatus.Viewed)
+                .Where(x => x.RecipientRole == RecipientRole.Signer)
                 .LeftJoin(linksQuery,
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     l => l.DOCUMENTENVELOPERECIPIENTID,
-                    (r, l) => new { recipient = r, link = l })
+                    (recipient, link) => new { recipient, link })
                 .Select(entity => new EnvelopeRecipient()
                 {
                     Email = entity.recipient.EMAIL,

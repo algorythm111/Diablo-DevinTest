@@ -2876,7 +2876,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult ResendNotifications(IEnumerable<int> envelopeIds, int companyId, int userId)
+        public ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId)
         {
             if (envelopeIds == null) throw new ArgumentNullException(nameof(envelopeIds));
 
@@ -2886,7 +2886,7 @@ namespace EM.BusinessLogic.Services
             {
                 foreach (var envelopeId in envelopeIds)
                 {
-                    ResendNotificationsJob(envelopeId, companyId);
+                    EnqueueReminderNotificationsJob(envelopeId, companyId);
                 }
                 return new DocumentManagementSaveResult() { Successful = true };
             }
@@ -2896,23 +2896,19 @@ namespace EM.BusinessLogic.Services
             var backgroundJobIdentifiers = new List<string>();
             foreach (var envelopeId in envelopeIds)
             {
-                var id = BackgroundJob.Enqueue<IDocumentManagementService>(x => x.ResendNotificationsJob(envelopeId, companyId));
+                var id = BackgroundJob.Enqueue<IDocumentManagementService>(
+                    x => x.EnqueueReminderNotificationsJob(envelopeId, companyId));
                 backgroundJobIdentifiers.Add(id);
-
             }
 
-            _logger.LogInformation("Enqueued reminder notification jobs.", backgroundJobIdentifiers, envelopeIds, companyId, userId);
+            _logger.LogInformation("Enqueued reminder notification jobs.",
+                backgroundJobIdentifiers, envelopeIds, companyId, userId);
 
-            // TODO return the actual result
-            return new DocumentManagementSaveResult()
-            {
-                Successful = true,
-                RecordsChanged = backgroundJobIdentifiers.Count,
-            };
+            return new DocumentManagementSaveResult() { Successful = true };
         }
 
         [Transaction]
-        public void ResendNotificationsJob(int envelopeId, int companyId)
+        public void EnqueueReminderNotificationsJob(int envelopeId, int companyId)
         {
             var recipients = _documentManagementRepository
                 .GetEnvelopeRecipientsToRemind(envelopeId, companyId);

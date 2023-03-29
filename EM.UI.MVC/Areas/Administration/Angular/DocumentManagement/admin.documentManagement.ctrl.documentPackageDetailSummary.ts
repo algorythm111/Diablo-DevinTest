@@ -1,6 +1,8 @@
 ﻿namespace admin.documentManagement {
     (function () {
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'callingDataPagerFn' | 'onclickfunc';
+        type LinkedRecipientSummaryVM = Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>;
+
         class DocumentPackageDetailSummaryController implements ng.IController {
             vm: {
                 package: documentPackages.IPackageDto;
@@ -12,7 +14,7 @@
                 linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
                 linkedTransactions: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedTransactionSummaryDto>, listViewProps>;
                 linkedSeedCapitalAcceptanceGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto>, listViewProps>;
-                linkedNones: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>;
+                linkedNones: LinkedRecipientSummaryVM;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -95,6 +97,24 @@
                     }).finally(() => this.vm.loading = false);
             }
 
+            private isReleaseEnvelopeActionDisabled(model: LinkedRecipientSummaryVM) {
+                return model.spinnerstatus.active
+                    || !model.selectedrows.some(x => !x.envelopeId);
+            }
+
+            private isVoidEnvelopeActionDisabled(model: LinkedRecipientSummaryVM) {
+                return model.spinnerstatus.active
+                    || !model.selectedrows.some(x => x.envelopeId > 0
+                        && x.statusEnumDetail.enum !== documentEnvelopes.EnvelopeStatus.Voided);
+            }
+
+            private isResendNotificationActionDisabled(model: LinkedRecipientSummaryVM) {
+                return model.spinnerstatus.active
+                    || !model.selectedrows.some(x => x.envelopeId > 0
+                        && (x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.Released
+                            || x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.WaitingForOthers));
+            }
+
             private addListViewModel() {
                 switch (this.vm.package.linkedTypeDetails?.enum) {
                     case recipients.RecipientDynamicType.LinkedEquityHolders:
@@ -135,26 +155,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedEquityHolder),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedEquityHolder.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedEquityHolder),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedEquityHolder),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedEquityHolder.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedEquityHolder),
                             displayName: "VOID SELECTED ENVELOPES",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => !this.vm.linkedEquityHolder.selectedrows.some(x => x.envelopeId > 0)
-                                //|| !this.vm.linkedEquityHolder.selectedrows.some(
-                                //    x => x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.Released
-                                //        || x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.WaitingForOthers)
-                                || this.vm.linkedEquityHolder.spinnerstatus.active,
-                            displayName: "Resend Notifications",
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -329,8 +343,7 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedGrants),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedGrants.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedGrants),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
@@ -339,6 +352,12 @@
                             disabled: () => !this.vm.linkedGrants.selectedrows.some(x => x.envelopeId > 0)
                                 || this.vm.linkedGrants.spinnerstatus.active,
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -525,16 +544,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedPlans),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedPlans.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedPlans),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedPlans),
-                            disabled: () => !this.vm.linkedPlans.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedPlans.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedPlans),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -691,16 +714,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedGrantPackageCodes),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedGrantPackageCodes),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrantPackageCodes),
-                            disabled: () => !this.vm.linkedGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedGrantPackageCodes.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedGrantPackageCodes),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -879,16 +906,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedDistributionGroups),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedDistributionGroups.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedDistributionGroups),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedDistributionGroups),
-                            disabled: () => !this.vm.linkedDistributionGroups.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedDistributionGroups.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedDistributionGroups),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -1043,16 +1074,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedTransactions),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedTransactions.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedTransactions),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedTransactions),
-                            disabled: () => !this.vm.linkedTransactions.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedTransactions.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedTransactions),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -1196,16 +1231,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
-                            disabled: () => !this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -1328,16 +1367,20 @@
                     actionlist: [
                         {
                             action: () => this.releaseEnvelopes(this.vm.linkedNones),
-                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => !x.envelopeId)
-                                || this.vm.linkedNones.spinnerstatus.active,
+                            disabled: () => this.isReleaseEnvelopeActionDisabled(this.vm.linkedNones),
                             displayName: "RELEASE SELECTED",
                             safeForReadOnly: false,
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedNones),
-                            disabled: () => !this.vm.linkedNones.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedNones.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedNones),
                             displayName: "VOID SELECTED ENVELOPES",
+                            safeForReadOnly: false,
+                        },
+                        {
+                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
                     ],
@@ -1405,7 +1448,7 @@
                 this.$state.go("EnvelopeDetail", { envelopeId: envelopeId });
             }
 
-            private releaseEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private releaseEnvelopes(model: LinkedRecipientSummaryVM) {
                 this.alertService.clearAlerts();
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
@@ -1449,7 +1492,7 @@
                 }
             }
 
-            private releaseEnvelopesNow(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private releaseEnvelopesNow(model: LinkedRecipientSummaryVM) {
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
 
@@ -1486,7 +1529,7 @@
                 });
             }
 
-            private releaseEnvelopesLater(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private releaseEnvelopesLater(model: LinkedRecipientSummaryVM) {
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
                 const message = rowNum === 1
@@ -1515,7 +1558,7 @@
                     });
             }
 
-            private voidEnvelopes(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
+            private voidEnvelopes(model: LinkedRecipientSummaryVM) {
                 const envelopeIds = model.selectedrows.filter(e => e.envelopeId > 0).map(e => e.envelopeId);
                 return this.$uibModal.open({
                     controllerAs: "modalCtrl",
@@ -1552,26 +1595,23 @@
                 });
             }
 
-            private resendNotifications(model: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>) {
-                const ids = model.selectedrows.filter(x => !!x.envelopeId).map(x => x.envelopeId);
+            private resendNotifications(model: LinkedRecipientSummaryVM) {
+                const envelopeIds = model.selectedrows.filter(x => !!x.envelopeId).map(x => x.envelopeId);
                 model.spinnerstatus.active = true;
 
-                this.documentEnvelopeService.resendNotifications(ids)
+                this.documentEnvelopeService.remind(envelopeIds)
                     .then(result => {
-                        if (!result.data?.successful || !angular.isArray(result.data.createdIds)) {
+                        if (!result?.successful) {
                             throw result;
                         }
-                        const num = result.data.createdIds.length;
-                        const message = num === 1
-                            ? `Queued notifications for ${num} envelope.`
-                            : `Queued notifications for ${num} envelopes.`;
-                        this.alertService.success(message);
+
+                        this.alertService.success("Enqueued reminder notifications for eligible envelopes.");
 
                         model.callingDataPagerFn(); // this func hides the spinner
                     }).catch(result => {
-                        const message = result?.data?.errors[0] ?? "Error resending notifications."
-                        this.alertService.danger(message);
                         model.spinnerstatus.active = false;
+                        const message = result?.errors[0] ?? "Error sending reminder notifications."
+                        this.alertService.danger(message);
                     });
             }
 

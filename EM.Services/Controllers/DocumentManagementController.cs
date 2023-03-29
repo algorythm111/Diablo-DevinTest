@@ -987,13 +987,13 @@ namespace EM.Services.Controllers
         /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("envelopes/resendNotifications")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
+        [Route("envelopes/remind")]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage ResendNotifications([FromBody] ResendNotificationsDTO dto)
+        public HttpResponseMessage EnqueueReminderNotifications([FromBody] ResendNotificationsDTO dto)
         {
-            var result = _documentManagementService.ResendNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
-            return Request.CreateResponseMessage(result);
+            var result = _documentManagementService.EnqueueReminderNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
