@@ -75,6 +75,7 @@
     public onBoardingEnabled = false;
     public enabledFeatures = [];
     public enableDocumentManagement = false;
+    public setFMVWithDBJob = false;
 
     private userSession = {} as UserSession;
 
@@ -157,6 +158,7 @@
         this.utxEnabled = false;
         this.onBoardingEnabled = false;
         this.enableDocumentManagement = false;
+        this.setFMVWithDBJob = false;
     }
 
     public reload(forceReload: boolean) {
@@ -256,6 +258,7 @@
                 this.onBoardingEnabled = result.onBoardingEnabled;
                 this.enabledFeatures = result.enabledFeatures;
                 this.enableDocumentManagement = result.enableDocumentManagement;
+                this.setFMVWithDBJob = result.setFMVWithDBJob;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -333,6 +336,7 @@
         this.onBoardingEnabled = this.storage["onBoardingEnabled"];
         this.enabledFeatures = this.storage["enabledFeatures"];
         this.enableDocumentManagement = this.storage["enableDocumentManagement"];
+        this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
     }
 
     public saveToCache() {
@@ -403,6 +407,7 @@
         this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
         this.storage["enabledFeatures"] = this.enabledFeatures;
         this.storage["enableDocumentManagement"] = this.enableDocumentManagement;
+        this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;
     }
 
     public getUserSession() {

@@ -996,6 +996,7 @@ namespace EM.Services.Controllers
             dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", companyId).Enabled;
             dto.EnableDocumentManagement = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF").Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
                                     _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
+            dto.SetFMVWithDBJob = _companyRepo.IsSetFMVWithDBJobEnabled(companyId);
 
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
