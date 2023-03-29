@@ -349,14 +349,13 @@
                         },
                         {
                             action: () => this.voidEnvelopes(this.vm.linkedGrants),
-                            disabled: () => !this.vm.linkedGrants.selectedrows.some(x => x.envelopeId > 0)
-                                || this.vm.linkedGrants.spinnerstatus.active,
+                            disabled: () => this.isVoidEnvelopeActionDisabled(this.vm.linkedGrants),
                             displayName: "VOID SELECTED ENVELOPES",
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedGrants),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedGrants),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -555,8 +554,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedPlans),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedPlans),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -725,8 +724,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedGrantPackageCodes),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedGrantPackageCodes),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -917,8 +916,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedDistributionGroups),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedDistributionGroups),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -1085,8 +1084,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedTransactions),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedTransactions),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -1242,8 +1241,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
@@ -1378,8 +1377,8 @@
                             safeForReadOnly: false,
                         },
                         {
-                            action: () => this.resendNotifications(this.vm.linkedEquityHolder),
-                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedEquityHolder),
+                            action: () => this.resendNotifications(this.vm.linkedNones),
+                            disabled: () => this.isResendNotificationActionDisabled(this.vm.linkedNones),
                             displayName: "RESEND NOTIFICATIONS",
                             safeForReadOnly: false,
                         }
