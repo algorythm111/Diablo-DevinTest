@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Documents.Envelopes
 {
-    public class ResendNotificationsDTO
+    public class EnqueueReminderNotificationsDTO
     {
         public IList<int> EnvelopeIds { get; set; }
     }

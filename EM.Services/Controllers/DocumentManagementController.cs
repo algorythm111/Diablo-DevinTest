@@ -990,7 +990,7 @@ namespace EM.Services.Controllers
         [Route("envelopes/remind")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage EnqueueReminderNotifications([FromBody] ResendNotificationsDTO dto)
+        public HttpResponseMessage EnqueueReminderNotifications([FromBody] EnqueueReminderNotificationsDTO dto)
         {
             var result = _documentManagementService.EnqueueReminderNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(result);
