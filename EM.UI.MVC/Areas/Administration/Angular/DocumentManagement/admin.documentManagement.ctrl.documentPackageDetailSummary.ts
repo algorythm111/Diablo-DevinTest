@@ -1605,7 +1605,7 @@
                             throw result;
                         }
 
-                        this.alertService.success("Enqueued reminder notifications for eligible envelopes.");
+                        this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
 
                         model.callingDataPagerFn(); // this func hides the spinner
                     }).catch(result => {
