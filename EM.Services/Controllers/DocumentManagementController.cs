@@ -982,19 +982,18 @@ namespace EM.Services.Controllers
 
 
         /// <summary>
-        /// Resend notifications for envelopes.
+        /// Send signature reminder notifications for envelopes.
         /// </summary>
-        /// <param name="envelopeIds"></param>
-        /// <param name="cancellationToken"></param>
+        /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("envelopes/resendNotifications")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> ResendNotifications([FromBody] int[] envelopeIds, CancellationToken cancellationToken)
+        public HttpResponseMessage ResendNotifications([FromBody] ResendNotificationsDTO dto)
         {
-            ISaveResult saveResult = await _documentManagementService.ResendNotifications(envelopeIds, SessionVars.CompanyID, SessionVars.UserID, cancellationToken);
-            return Request.CreateResponseMessage(saveResult);
+            var result = _documentManagementService.ResendNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(result);
         }
 
         /// <summary>

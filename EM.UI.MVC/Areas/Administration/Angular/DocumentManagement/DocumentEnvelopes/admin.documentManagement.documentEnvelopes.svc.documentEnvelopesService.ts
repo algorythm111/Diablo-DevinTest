@@ -208,8 +208,8 @@
             return this.gateway.voidEnvelopes(packageId, userMessage, envelopeIds);
         }
 
-        resendNotifications(packageId: number, envelopeIds: number[]) {
-            return this.gateway.resendNotifications(packageId, envelopeIds); 
+        resendNotifications(envelopeIds: number[]) {
+            return this.gateway.resendNotifications(envelopeIds); 
         }
     }
 

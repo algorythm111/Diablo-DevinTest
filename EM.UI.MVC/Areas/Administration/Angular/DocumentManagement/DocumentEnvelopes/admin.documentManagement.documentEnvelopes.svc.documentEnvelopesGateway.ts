@@ -290,9 +290,9 @@
                 .$promise;
         }
 
-        resendNotifications(packageId: number, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
-            const url = "/em/api/documentmanagement/packages/:packageId/envelopes/resendNotifications";
-            const resource = this.gatewaySvc.createResourceWithParams(url, { packageId: packageId });
+        resendNotifications(envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/envelopes/resendNotifications";
+            const resource = this.gatewaySvc.createResourceWithParams(url);
             return resource.set({ envelopeIds: envelopeIds }).$promise;
         }
     }

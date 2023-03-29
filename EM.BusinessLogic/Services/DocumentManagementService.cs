@@ -38,6 +38,7 @@ using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -2875,9 +2876,54 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<ISaveResult> ResendNotifications(IEnumerable<int> envelopeIds, int companyId, int userId, CancellationToken cancellationToken = default)
+        public ISaveResult ResendNotifications(IEnumerable<int> envelopeIds, int companyId, int userId)
         {
-            return await _documentManagementRepository.ResendNotifications(envelopeIds, companyId, userId, cancellationToken);
+            if (envelopeIds == null) throw new ArgumentNullException(nameof(envelopeIds));
+
+            var hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"]?.ToBoolean() == true;
+
+            if (!hangfireProcessing)
+            {
+                foreach (var envelopeId in envelopeIds)
+                {
+                    ResendNotificationsJob(envelopeId, companyId);
+                }
+                return new DocumentManagementSaveResult() { Successful = true };
+            }
+
+            _logger.LogInformation("Enqueuing reminder notification jobs...", envelopeIds, companyId, userId);
+
+            var backgroundJobIdentifiers = new List<string>();
+            foreach (var envelopeId in envelopeIds)
+            {
+                var id = BackgroundJob.Enqueue<IDocumentManagementService>(x => x.ResendNotificationsJob(envelopeId, companyId));
+                backgroundJobIdentifiers.Add(id);
+
+            }
+
+            _logger.LogInformation("Enqueued reminder notification jobs.", backgroundJobIdentifiers, envelopeIds, companyId, userId);
+
+            // TODO return the actual result
+            return new DocumentManagementSaveResult()
+            {
+                Successful = true,
+                RecordsChanged = backgroundJobIdentifiers.Count,
+            };
+        }
+
+        [Transaction]
+        public void ResendNotificationsJob(int envelopeId, int companyId)
+        {
+            var recipients = _documentManagementRepository
+                .GetEnvelopeRecipientsToRemind(envelopeId, companyId);
+
+            var toNotify = recipients
+                .Select(x => GetNotificationInfo(x.PackageType, x))
+                .ToList();
+
+            _logger.LogInformation("Queueing reminder recipient notifications...", envelopeId, companyId, toNotify);
+
+            QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
         }
 
         [Transaction]
@@ -5793,29 +5839,8 @@ namespace EM.BusinessLogic.Services
 
                 if (packageType != PackageType.ExerciseAgreement)
                 {
-                    var portal = recipient.RecipientAuth == RecipientAuth.Portal;
-                    var viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
-                    NotificationTypeCode typeCode;
-
-                    if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtGrantAcceptSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    else
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    var info = GetNotificationInfo(packageType, recipient);
+                    toNotify.Add(info);
                 }
 
                 if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
@@ -5828,6 +5853,35 @@ namespace EM.BusinessLogic.Services
                 }
             }
             QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
+        }
+
+        [Trace]
+        private (NotificationTypeCode, NotificationQueueType, decimal) GetNotificationInfo(PackageType packageType, EnvelopeRecipient recipient)
+        {
+            var portal = recipient.RecipientAuth == RecipientAuth.Portal;
+            var viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
+            NotificationTypeCode typeCode;
+
+            if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtGrantAcceptSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+            else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+            else
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+
+            return (typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id);
         }
 
         [Trace]
