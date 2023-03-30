@@ -2,28 +2,12 @@
     /**
      * Date picker input (<date-picker-input>) directive.
      */
-    const directiveController = function($scope: IDatePickerInputScope, $localStorage: ngStorage.StorageService): void {
+    const directiveController = function($localStorage: ngStorage.StorageService): void {
         this.dateOptions = { showWeeks: false };
         this.isOpened = false;
         this.userDateFormat = "";
 
-        this.$onInit = (): void => {
-            this.customClass = $scope.customClass;
-            this.dateChange = $scope.dateChange;
-            this.dateModel = $scope.dateModel;
-            this.focusOut = $scope.focusOut;
-            this.inputId = $scope.inputId;
-            this.inputName = $scope.inputName;
-            this.inputTabindex = $scope.inputTabindex;
-            this.isDisabled = angular.isDefined($scope.isDisabled) && $scope.isDisabled;
-            this.isReadonly = angular.isDefined($scope.isReadonly) && $scope.isReadonly;
-            this.isRequired = angular.isDefined($scope.isRequired) && $scope.isRequired;
-            this.maxDate = $scope.maxDate;
-            this.minDate = $scope.minDate;
-            this.noButton = angular.isDefined($scope.noButton) && $scope.noButton;
-            this.restrictYearFormat = $scope.restrictYearFormat;
-            this.validationMax = $scope.validationMax;
-            this.validationMin = $scope.validationMin;
+        this.$onInit = (): void => {        
 
             this.userDateFormat = angular.isDefined($localStorage?.companyDateFormat)
                 ? $localStorage.companyDateFormat.toLowerCase().replace("mm", "MM")
@@ -40,12 +24,12 @@
     uicModule.directive("datePickerInput",
         (): ng.IDirective<IDatePickerInputScope> => {
             const directive = {
-                controller: [
-                    "$scope",
+                controller: [                   
                     "$localStorage",
                     directiveController
                 ],
                 controllerAs: "vm",
+                bindToController: true,
                 restrict: "E",
                 scope: {
                     customClass: "=?",
