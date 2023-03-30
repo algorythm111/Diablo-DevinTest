@@ -95,6 +95,12 @@
             return marketPricePromise;
         };
 
+        me.getMarketPriceAsForNonESPP = function (asOfDate, stockOptionPlanId, grantType, priceType) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/securities/detail/marketprice', { asOfDate: asOfDate, stockOptionPlanId: stockOptionPlanId, grantType: grantType, priceType: priceType }, false);
+            var marketPricePromise = apiResource.query().$promise;
+            return marketPricePromise;
+        };
+
 
         //Getting all ESPP plans for the company and not by security. So securityID is passed as 0. Used to populate the plan level settings.
         me.getEsppPlans = function () {

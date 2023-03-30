@@ -1,15 +1,13 @@
 ﻿namespace uic {
+    (function () {
+        angular.module('uic').filter('trustHtml', TrustHtmlFilter);
 
-    class TrustHtmlFilter {
-        public static readonly $inject: string[] = ['$sce'];
-        public static filter($sce: ng.ISCEService) {
+        TrustHtmlFilter.$inject = ['$sce'];
+
+        function TrustHtmlFilter($sce: ng.ISCEService): Function {
             return (input) => {
                 return $sce.trustAsHtml(input);
             };
         }
-    }
-
-    (function () {
-        angular.module('uic').filter('trustHtml', TrustHtmlFilter.filter);
     })();
 }

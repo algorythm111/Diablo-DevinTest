@@ -72,7 +72,8 @@
                         {
                             displayName: "SAVE AND ADD",
                             action: this.saveContact.bind(this),
-                            disabled: () => this.vm.contactSaving?.value
+                            disabled: () => this.vm.contactSaving?.value,
+                            safeForReadOnly: false,
                         }
                     ],
                     addSignerSource: admin.documentManagement.recipients.SignerSource.EquityHolder,

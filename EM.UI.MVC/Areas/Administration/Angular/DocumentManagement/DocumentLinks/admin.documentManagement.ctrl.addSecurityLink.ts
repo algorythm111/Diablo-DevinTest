@@ -5,6 +5,7 @@ namespace admin.documentManagement {
         spinner: boolean;
         selectedRows: [];
         gridOptions: uiGrid.IGridOptions;
+        excludedIds: Array<number>;
 
         static readonly $inject = [
             "$uibModalInstance",
@@ -21,6 +22,8 @@ namespace admin.documentManagement {
             private readonly packageLinks: Array<any>,
             private readonly packageName: string,
         ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
+
             this.gridOptions = {
                 columnDefs: [
                     {
