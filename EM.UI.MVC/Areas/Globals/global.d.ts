@@ -69,18 +69,15 @@ interface ISaveResultOfT<T> extends ISaveResult {
  * Represents a response containing one or more data records and information on
  * pagination for use in custom list page component.
  */
-interface PaginatedDataResponse<TData> {
+interface PaginatedDataResponse<TData> extends BaseDataResponse {
     data: TData[];
-    page: number;
-    pageSize: number;
-    returnedResults: number;
-    statusCode: number;
-    timestamp: Date | string;
-    totalResults: number;
 }
 
-interface DataResponse<TData> {
+interface DataResponse<TData> extends BaseDataResponse {
     data: TData;
+}
+
+interface BaseDataResponse {
     page: number;
     pageSize: number;
     returnedResults: number;

@@ -7,14 +7,15 @@
                     scope: {
                         selectedRows: "=",
                         onAddSelected: "&",
-                        rowselectionlimit: "=?"
+                        rowselectionlimit: "=?",
+                        excludedIds: "=?"
                     },
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.transactionList.html",
                     controller: [
                         "$scope",
                         "$localStorage",
                         "admin.documentManagement.selectorDirectives.directiveService",
-                        ($scope, $localStorage, directiveService) => new TransactionSelectorListDirective($scope, $localStorage, directiveService)
+                        TransactionSelectorListDirective
                     ],
                     controllerAs: 'ctrl'
                 }
@@ -24,6 +25,8 @@
         interface TransactionSelectorListDirectiveScope extends ng.IScope {
             onAddSelected: () => void,
             selectedRows: admin.Transactions.ITransactionEvent[],
+            excludedIds: Array<number>,
+            dataTransformer: any,
         }
 
         class TransactionSelectorListDirective implements ng.IController {
@@ -32,11 +35,12 @@
             };
 
             constructor(
-                $scope: TransactionSelectorListDirectiveScope,
-                $localStorage: LocalStorageService,
-                directiveService: DirectiveService
+                private readonly $scope: TransactionSelectorListDirectiveScope,
+                private readonly $localStorage: LocalStorageService,
+                private readonly directiveService: DirectiveService
             ) {
-                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
+                this.$scope.dataTransformer = this.dataTransformer.bind(this);
+                let formatShareNumber = 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
                 this.vm = {
                     listVm: {
                         actionlist: [
@@ -52,7 +56,7 @@
                             { field: nameOfChain($scope).prop('selectedRows').prop(0).prop('grantNumber').name, displayName: 'GRANT NUMBER', visible: true },
                             { field: nameOfChain($scope).prop('selectedRows').prop(0).prop('awardType').name, displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
                             {
-                                field: nameOfChain($scope).prop('selectedRows').prop(0).prop('grantDate').name, displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: nameOfChain($scope).prop('selectedRows').prop(0).prop('grantDate').name, displayName: 'GRANT DATE', type: 'date', cellFilter: 'companyDate',
                                 filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
@@ -62,7 +66,7 @@
                             { field: nameOfChain($scope).prop('selectedRows').prop(0).prop('transactionType').name, minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
                             { field: nameOfChain($scope).prop('selectedRows').prop(0).prop('exerciseStatus').name, displayName: 'EVENT STATUS', filter: { type: 'select' }, visible: true },
                             {
-                                field: nameOfChain($scope).prop('selectedRows').prop(0).prop('eventDate').name, displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true,
+                                field: nameOfChain($scope).prop('selectedRows').prop(0).prop('eventDate').name, displayName: 'EVENT DATE', cellFilter: 'companyDate', filterCellFiltered: true,
                                 visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
@@ -70,9 +74,22 @@
                                 cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true
                             },
                         ],
-                        datapager: (pageSize, pageNum, asOfDate, filters, sort) => directiveService.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort)
+                        datapager: (pageSize, pageNum, asOfDate, filters, sort) => this.directiveService.getTransactionEvents(pageSize, pageNum, asOfDate, filters, sort)
                     }
                 }
+            }
+
+            private dataTransformer(origData) {
+                var newData = [];
+                origData.forEach(item => {
+                    // modify data here
+                    if (this.$scope.excludedIds?.indexOf(item.id) >= 0) {
+                        item.isCheckboxRemoved = true;
+                    }
+
+                    newData.push(item);
+                });
+                return newData;
             }
         }
     })();

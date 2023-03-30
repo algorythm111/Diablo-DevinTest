@@ -235,12 +235,26 @@
 
         function initPurchase() {
 
-
+            modalAlertService.clearAlerts();
             vm.isLoadingModal = true;
             var purchaseprice = 0.0;
             vm.purchase.purchaseDate = new Date(vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr);//new Date(vm.offeringPeriodsSvc.purchasePeriodEndDateStr);
+            var marketPriceAsForNonESPPPromise = vm.offeringPeriodsSvc.getMarketPriceAsForNonESPP(vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr, vm.offeringPeriodsSvc.offeringPeriod.plan.planId,'RS', 'PURCHASEDATE');
             var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr, vm.offeringPeriodsSvc.offeringPeriod.plan.planId, 'PURCHASEDATE');
             marketPricePromise.then(function (result) {
+                marketPriceAsForNonESPPPromise.then(function (result) {
+                    if (profileStorage.setFMVWithDBJob && result.value === 0) {
+                        modalAlertService.addNewAlert({ type: "warning", message: "The price on '" + vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr + "' is not available. Purchase will use most recent price date for purchase date FMV." });
+                    }
+                });
+                marketPriceAsForNonESPPPromise.catch(function (err) {
+                    modalAlertService.clearAlerts();
+                    modalAlertService.createErrorAlert("Error getting Purchase Date FMV.");
+                });
+
+                marketPriceAsForNonESPPPromise.finally(function () {
+                    vm.isLoadingModal = false;
+                });
                 var purchasedatefmv = result.value;
                 var opbeginfmv = vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant;
                 var pricebasis = vm.offeringPeriodsSvc.offeringPeriod.plan.esppPurchasePriceBasis;

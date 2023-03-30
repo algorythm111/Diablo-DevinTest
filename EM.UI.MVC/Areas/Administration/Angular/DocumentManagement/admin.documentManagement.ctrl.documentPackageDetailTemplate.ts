@@ -222,12 +222,14 @@
                             action: this.saveAndExit.bind(this, false),
                             disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
                             disabled: () => this.vm.loading || this.isLoadingLinks || this.isLoadingRecipients,
                             hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
@@ -240,12 +242,14 @@
                             action: this.newStandAlonePackage.bind(this),
                             disabled: false,
                             hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "DELETE DOCUMENT",
                             action: this.deleteStandAlonePackage.bind(this),
                             disabled: () => this.vm.loading,
                             hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "EXIT",
@@ -263,8 +267,8 @@
                             { field: "equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "equityHolder.equityHolderCompanyInfo.status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
-                            { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                            { field: "equityHolder.equityHolderCompanyInfo.hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", cellFilter: "companyDate" },
+                            { field: "equityHolder.equityHolderCompanyInfo.terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", cellFilter: "companyDate" },
                         ],
                         data: null
                     },
@@ -274,7 +278,7 @@
                             { field: "grant.equityHolder.equityHolderCode", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "grant.awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, cellEditableCondition: false },
                             { field: "grant.awardType", displayName: "GRANT TYPE", enableColumnMenu: false, cellEditableCondition: false },
-                            { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
+                            { field: "grant.grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", cellFilter: "companyDate" },
                             { field: "grant.grantStatus", displayName: "GRANT STATUS", enableColumnMenu: false, cellEditableCondition: false, },
                             { field: "grant.planName", displayName: "PLAN", enableColumnMenu: false, cellEditableCondition: false },
                         ],
@@ -285,7 +289,7 @@
                             { field: 'plan.planName', displayName: 'PLAN NAME', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.sequenceNumber', displayName: 'ID #', type: 'number', enableColumnMenu: false, cellEditableCondition: false },
                             { field: 'plan.security.securityName', displayName: 'SECURITY NAME', enableColumnMenu: false, cellEditableCondition: false },
-                            { field: 'plan.effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
+                            { field: 'plan.effectiveDate', cellFilter: 'companyDate', type: 'date', displayName: 'EFFECTIVE DATE', enableColumnMenu: false, cellEditableCondition: false },
                         ],
                         data: null
                     },
@@ -301,7 +305,7 @@
                             { field: "security.sequenceNumber", displayName: "ID NUMBER", enableColumnMenu: false, defaultSort: { direction: uiGridConstants.ASC, priority: 0 }, type: "number" },
                             { field: "security.securityName", displayName: "SECURITY NAME", enableColumnMenu: false },
                             { field: "security.tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
-                            { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
+                            { field: "security.dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "companyDate", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
                         ],
                         data: null
                     },
@@ -312,7 +316,7 @@
                             { field: "transaction.grantNumber", displayName: 'GRANT NUMBER', enableColumnMenu: false },
                             { field: "transaction.awardType", displayName: 'GRANT TYPE', enableColumnMenu: false },
                             {
-                                field: "transaction.grantDate", displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.grantDate", displayName: 'GRANT DATE', type: 'date', cellFilter: 'companyDate',
                                 enableColumnMenu: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
@@ -322,7 +326,7 @@
                             { field: "transaction.transactionType", minWidth: 200, displayName: 'EVENT TYPE', enableColumnMenu: false },
                             { field: "transaction.exerciseStatus", displayName: 'EVENT STATUS', enableColumnMenu: false },
                             {
-                                field: "transaction.eventDate", displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"',
+                                field: "transaction.eventDate", displayName: 'EVENT DATE', cellFilter: 'companyDate',
                                 enableColumnMenu: false, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
                             },
                             {
@@ -338,9 +342,9 @@
                             { field: "securityIssue.registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false },
                             { field: "securityIssue.certificateNumber", displayName: "CERTIFICATE NUMBER", enableColumnMenu: false },
                             { field: "securityIssue.issueType", displayName: "ISSUE TYPE", enableColumnMenu: false },
-                            { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
-                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
-                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
+                            { field: "securityIssue.issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', enableColumnMenu: false },
+                            { field: "securityIssue.sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', enableColumnMenu: false },
+                            { field: "securityIssue.sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber, enableColumnMenu: false },
                             { field: "securityIssue.security.displaySecurityName", displayName: "SECURITY", enableColumnMenu: false },
                             { field: "securityIssue.issueStatus", displayName: "STATUS", enableColumnMenu: false }
                         ],
@@ -943,9 +947,7 @@
                     size: 'bulk-edit',
                     resolve: {
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
-                        packageType: () => {
-                            return packageType;
-                        }
+                        packageType: () => packageType,
                     }
                 });
 
@@ -1155,7 +1157,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: maxCount
+                        maxCount: maxCount,
+                        packageLinks: () => this.vm.participantListGridOptions.data,
                     }
                 });
                 modalInstance.result.then((result) => {
@@ -1163,7 +1166,7 @@
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: {
                                         id: value.id,
                                         emailAddress: value.emailAddress,
@@ -1203,7 +1206,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: maxCount
+                        maxCount: maxCount,
+                        packageLinks: () => this.vm.grantListGridOptions.data,
                     }
                 });
 
@@ -1212,7 +1216,7 @@
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: null,
                                     grant: {
@@ -1262,7 +1266,7 @@
                         angular.forEach(result, (value, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     plan: {
                                         planName: value.planName,
@@ -1270,7 +1274,7 @@
                                         effectiveDate: value.effectiveDate,
                                         id: value.id,
                                         security: {
-                                            securityName: value.securityName
+                                            securityName: value.security.securityName
                                         }
                                     },
                                     grant: null,
@@ -1308,7 +1312,7 @@
                         angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     grantPackageCode: {
                                         id: value.id,
                                         value: value.value,
@@ -1347,7 +1351,7 @@
                         angular.forEach(result, (value: settings.securities.ISecurity, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     security: {
                                         id: value.id,
                                         sequenceNumber: value.sequenceNumber,
@@ -1382,9 +1386,9 @@
                     size: 'bulk-edit',
                     resolve: {
                         packageId: this.vm.package.id,
-                        packageType: () => {
-                            return this.vm.package.packageType
-                        }
+                        packageType: () => this.vm.package.packageType,
+                        packageName: () => this.vm.package.name,
+                        packageLinks: () => this.vm.securityIssueListGridOptions.data,
                     }
                 });
 
@@ -1393,7 +1397,7 @@
                         angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     securityIssue: {
                                         id: value.id,
                                         registeredOwner: {
@@ -1434,7 +1438,8 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxCount: this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null
+                        maxCount: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null,
+                        packageLinks: () => this.vm.transactionsListGridOptions.data,
                     }
                 });
 
@@ -1443,7 +1448,7 @@
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
-                                let link: recipients.ILink = {
+                                const link: recipients.ILink = {
                                     equityHolder: null,
                                     transaction: value,
                                     grant: null,
@@ -1468,7 +1473,7 @@
             }
 
             private changeLinkType(linkType: recipients.AttachmentType) {
-                let existingPlaceHolderSigner = this.vm.package.recipients.filter(
+                const existingPlaceHolderSigner = this.vm.package.recipients.filter(
                     x => x.type === recipients.SignerSource.Dynamic
                         && x.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);

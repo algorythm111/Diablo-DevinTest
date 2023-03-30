@@ -259,6 +259,12 @@
             var marketPricePromise = me.gateway.getMarketPrice(asOfDate, esppPlanId, priceType);
             return marketPricePromise;
         };
+
+        me.getMarketPriceAsForNonESPP = function (asOfDate, stockOptionPlanId, grantType, priceType) {
+            var marketPriceAsForNonESPPPromise = me.gateway.getMarketPriceAsForNonESPP(asOfDate, stockOptionPlanId, grantType, priceType);
+            return marketPriceAsForNonESPPPromise;
+        };
+
         me.getCanProceedWithPurchase = function (offeringPeriodId, purchasePeriodId) {
             return me.gateway.getCanProceedWithPurchase(offeringPeriodId, purchasePeriodId);
         }

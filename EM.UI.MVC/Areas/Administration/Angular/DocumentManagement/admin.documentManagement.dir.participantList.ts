@@ -6,7 +6,8 @@
                 scope: {
                     selectedRows: "=",
                     onAddSelected: "&",
-                    rowselectionlimit: "=?"
+                    rowselectionlimit: "=?",
+                    excludedIds: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.dir.participantList.html",
                 controller: [
@@ -16,7 +17,8 @@
                     "uiGridConstants",
                     "$q",
                     "gatewaySvc",
-                    ($scope, $state, docMgmtSvc, uiGridConstants, $q, gatewaySvc) => new ParticipantSelectorListDirective($scope, $state, docMgmtSvc, uiGridConstants, $q, gatewaySvc)]
+                    ParticipantSelectorListDirective
+                ]
             };
             return ddo;
         }]);
@@ -32,7 +34,8 @@
             selectedRows: [],
             mashValues: (pptOption) => void,
             serverFilters: any,
-            rowselectionlimit: number
+            rowselectionlimit: number,
+            excludedIds: Array<number>,
         }
 
         class ParticipantSelectorListDirective implements ng.IController {
@@ -170,8 +173,11 @@
             // transforms the list page data after it has been received by the list page directive
             private dataTransformer(origData) {
                 var newData = [];
-                origData.forEach((item) => {
+                origData.forEach(item => {
                     // modify data here
+                    if (this.$scope.excludedIds?.indexOf(item.id) >= 0) {
+                        item.isCheckboxRemoved = true;
+                    }
                     newData.push(item);
                 });
                 return newData;

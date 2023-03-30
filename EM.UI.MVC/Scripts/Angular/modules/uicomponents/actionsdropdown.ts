@@ -1,85 +1,67 @@
 namespace uic {
-    interface IActionDropdownControllerScope extends ng.IScope {
-        actionList: types.ICallbackAction[];
-        actionMenuName?: string;
-        btnSzClass?: string;
-        disabledBtnClass?: string;
-    }
 
     class ActionDropdownController implements ng.IController {
-        public actionList: types.ICallbackAction[];
-        public actionMenuName: string;
-        public btnSzClass: string;
-        public disabledBtnClass: string;
 
-        constructor(private readonly $scope: IActionDropdownControllerScope,
-            private readonly $localStorage: ngStorage.StorageService) { }
+        actionList: uic.types.ICallbackAction[];
+        actionMenuName: string;
+        btnSzClass: string;
+        disabledBtnClass: string;
 
-        public get hasActions(): boolean {
-            return this.actionList.length > 0;
-        }
-        
-        public get isActionsButtonDisabled(): boolean {
-            return !this.actionList || !this.actionList.some((a: types.ICallbackAction) => !this.isHide(a));
-        }
+        constructor(private readonly $localStorage: LocalStorageService) {
+            if (angular.isArray(this.actionList)) {
+                this.actionList.forEach((action) => {
+                    action.displayName = action.displayName.toUpperCase();
 
-        public get isSingleAction(): boolean {
-            return this.actionList.length === 1;
+                    if (!angular.isDefined(action.title)) {
+                        action.title = "";
+                    }
+                });
+            }
         }
 
-        public $onInit(): void {
-            this.actionList = this.$scope.actionList;
-            this.actionMenuName = this.$scope.actionMenuName;
-            this.btnSzClass = this.$scope.btnSzClass;
-            this.disabledBtnClass = this.$scope.disabledBtnClass;
+        isDisabled(action: uic.types.ICallbackAction) {
+            return action && typeof (action.disabled) === 'function' ? action.disabled() : !!action.disabled;
+        }
 
-            if (angular.isUndefined(this.actionList) || !Array.isArray(this.actionList)) {
-                return;
+        isHide(action: uic.types.ICallbackAction) {
+            if (!action) return false;
+
+            if (angular.isDefined(action.safeForReadOnly)) {
+                const readOnlyMenusPerRole = this.$localStorage.userProfileLocal.readOnlyMenusPerRole;
+                const isReadonlyForARole = angular.isArray(readOnlyMenusPerRole)
+                    && readOnlyMenusPerRole.indexOf(currentContext.get()) > -1;
+                return isReadonlyForARole && !action.safeForReadOnly
+                    || !action.safeForReadOnly && this.$localStorage.userProfileLocal.securityLevel < 2
+                    || (typeof (action.hide) === 'function' ? action.hide() : !!action.hide);
             }
 
-            this.actionList.forEach((action: types.ICallbackAction) => {
-                const storage: UserProfileLocalStorage = this.$localStorage.userProfileLocal;
-                const isReadonlyForARole =
-                    !!storage?.readOnlyMenusPerRole && storage.readOnlyMenusPerRole.length > 0
-                        ? storage.readOnlyMenusPerRole.some((value: string): boolean => {
-                            return value === currentContext.get();
-                        })
-                        : false;
-
-                action.displayName = action.displayName.toUpperCase();
-
-                if (angular.isDefined(action.safeForReadOnly)) {
-                    action.hide = isReadonlyForARole && !action.safeForReadOnly ||
-                        !action.safeForReadOnly && storage.securityLevel < 2 || action.hide;
-                }
-
-                if (!!action.title) {
-                    action.title = "";
-                }
-            });
+            return typeof (action.hide) === 'function' ? action.hide() : !!action.hide;
         }
 
-        public isDisabled(action: types.ICallbackAction): boolean {
-            return typeof action?.disabled === "function" ? action.disabled() : action.disabled;
-        }
-
-        public isHide(action: types.ICallbackAction): boolean {
-            return typeof action?.hide === "function" ? action.hide() : action.hide;
+        public get isActionsButtonDisabled() {
+            return !this.actionList || !this.actionList.some(x => !this.isHide(x));
         }
     }
 
-    uicModule.directive("actionsDropdown", (): ng.IDirective => {
+    function ActionDropdownDirective(): ng.IDirective {
         return {
-            restrict: "EA",
+            restrict: 'EA',
             scope: {
-                actionList: "=actionList",
-                actionMenuName: "@actionMenuName",
-                btnSzClass: "@",
-                disabledBtnClass: "=?"
+                actionList: '=actionList',
+                actionMenuName: '@actionMenuName',
+                btnSzClass: '@',
+                disabledBtnClass: '=?'
             },
-            controller: ["$scope", "$localStorage", ActionDropdownController],
-            controllerAs: "vm",
-            templateUrl: "/em/Scripts/Angular/modules/uicomponents/actionsdropdown.template.html"
+            controller: ['$localStorage', ActionDropdownController],
+            controllerAs: 'vm',
+            bindToController: true,
+            templateUrl: '/em/Scripts/Angular/modules/uicomponents/actionsdropdown.template.html'
         }
-    });
+    }
+
+    (function () {
+        angular.module('uic')
+            .directive('actionsDropdown', ActionDropdownDirective);
+    })();
+
 }
