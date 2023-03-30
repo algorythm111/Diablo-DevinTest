@@ -923,10 +923,6 @@
       <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
       <Name>EM.DTO</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
-      <Name>EM.Entities</Name>
-    </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
