@@ -863,6 +863,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public bool IsSetFMVWithDBJobEnabled(int companyid) 
+        {
+            return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyid)
+                .Select(x => x.SETFMVWITHDBJOB).FirstOrDefault()?.ToUpper() == "Y";
+        }
+
+        [Transaction]
         public bool IsForeignExchangeRateEnable(int companyId)
         {
             var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);

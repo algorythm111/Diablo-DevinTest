@@ -187,6 +187,7 @@
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
+    <Compile Include="Documents\SecurityTransactionSliceDTO.cs" />
     <Compile Include="Documents\GrantPackageCodeDTO.cs" />
     <Compile Include="Documents\PlanSliceDTO.cs" />
     <Compile Include="Documents\SecuritySliceDTO.cs" />

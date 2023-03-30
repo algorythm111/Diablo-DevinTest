@@ -369,6 +369,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.REPORTPARAMETERSONCSV)
                 .IsUnicode(false);
 
+            Property(e => e.SETFMVWITHDBJOB)
+                .IsFixedLength()
+                .IsUnicode(false);
+
 
             HasOptional(e => e.EMS_BROKER)
                 .WithRequired(e => e.BS__EMS_COMPANY)

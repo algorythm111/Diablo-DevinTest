@@ -519,6 +519,7 @@
     <Content Include="Content\Styles\_ui-grid-variables.min.css">
       <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\disableForReadonly.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />

@@ -45,5 +45,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity);
         string GetExerciseAgreementType(int companyId);
         bool IsUtxEnabled(int companyId);
+        bool IsSetFMVWithDBJobEnabled(int companyId);
     }
 }

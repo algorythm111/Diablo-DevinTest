@@ -37,12 +37,14 @@
                     {
                         action: this.actions.createContact,
                         disabled: false,
-                        displayName: "NEW CONTACT"
+                        displayName: "NEW CONTACT",
+                        safeForReadOnly: false,
                     },
                     {
                         action: this.actions.deleteSelectedContacts,
                         disabled: false,
-                        displayName: "DELETE SELECTED"
+                        displayName: "DELETE SELECTED",
+                        safeForReadOnly: false,
                     }
                 ],
                 detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
