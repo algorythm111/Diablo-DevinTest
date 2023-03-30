@@ -199,6 +199,33 @@ namespace EM.UI.MVC
                 .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js"));
 
 
+            bundles.Add(new ScriptBundle("~/bundles/js/syncfusion").Include(
+                "~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-layouts/dist/global/ej2-layouts.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-grids/dist/global/ej2-grids.min.js",
+                "~/Content/node_modules/@syncfusion/ej2-filemanager/dist/global/ej2-filemanager.min.js"));
+
+            bundles.Add(new StyleBundle("~/Content/css/syncfusion").Include(
+                "~/Content/node_modules/@syncfusion/ej2-base/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-inputs/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-popups/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-buttons/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-splitbuttons/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-layouts/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-navigations/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-grids/styles/material.css",
+                "~/Content/node_modules/@syncfusion/ej2-filemanager/styles/material.css"
+                ));
+
+
             BundleTable.EnableOptimizations = true;
 #if DEBUG
             // force minification even in debug mode
