@@ -374,13 +374,15 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                     {
                         Name = "file1",
                         FileName = "file2",
-                        DocumentIndex = 1
+                        DocumentIndex = 1,
+                        Data = new byte[]{0x0},
                     },
                     new Document()
                     {
                         Name = "file2",
                         FileName = "file2",
-                        DocumentIndex = 1
+                        DocumentIndex = 1,
+                        Data = new byte[]{0x0},
                     },
                 },
                 Recipients = new List<IRecipient>
