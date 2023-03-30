@@ -5,13 +5,8 @@
     <h3 class="modal-title">Link Participant</h3>
 </div>
 <div class="modal-body">
-    <div class="row">
-        <!-- alerts -->
-        <div class="col-sm-6 col-sm-offset-3">
-            <form-alert class="borderless"></form-alert>
-        </div>
-    </div>
     <particpant-selector-list selected-rows="ctrl.selectedRows" 
                               rowselectionlimit="ctrl.maxCount"
+                              excluded-ids="ctrl.excludedIds"
                               on-add-selected="ctrl.addEquityHolders()"></particpant-selector-list>
 </div>

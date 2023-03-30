@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Certent.EM.Correlation.Abstractions;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
@@ -13,7 +14,6 @@ using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
-using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -61,7 +61,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets options for document package (lookups, etc.)
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -75,9 +75,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Creates a new package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages")]
@@ -94,9 +93,8 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Updates an exising package.
         /// </summary>
-        /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPut]
         [Route("packages")]
@@ -404,7 +402,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        // Distribution Group envelopes
         /// <summary>
         /// Get list of envelopes linked to package by distribution group
         /// </summary>
@@ -622,70 +619,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-        /// <summary>
-        /// Validates the list of grant package codes to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="grantCodes"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedGrantPackageCodes/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateGrantPackageCodes(int id, [FromUri] string type, List<LookupValueDTO> grantCodes)
-        {
-            List<string> dtos = _documentManagementService.ValidateGrantPackageCodeLinks(SessionVars.CompanyID, id, type, grantCodes);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Validates the list of plans to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="plans"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedPlans/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidatePlans(int id, [FromUri] string type, List<LinkedPlanDetailDTO> plans)
-        {
-            List<string> dtos = _documentManagementService.ValidatePlanLinks(SessionVars.CompanyID, id, type, plans);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Validates the list of securities to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="securities"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedSecurities/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateSecurities(int id, [FromUri] string type, List<SecurityDTO> securities)
-        {
-            List<string> dtos = _documentManagementService.ValidateSecurityLinks(SessionVars.CompanyID, id, type, securities);
-            return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Validates the list of security Issues to verify they are not attached to another package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="type"></param>
-        /// <param name="securityIssues"></param>
-        [HttpPost]
-        [Route("packages/{id:int}/linkedSecurityIssues/Validate")]
-        [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ValidateSecurityIssues(int id, [FromUri] string type, List<SecurityTransactionDTO> securityIssues)
-        {
-            List<string> dtos = _documentManagementService.ValidateSecurityIssueLinks(SessionVars.CompanyID, id, type, securityIssues);
-            return Request.CreateResponseMessage(dtos);
-        }
-
         // Package Links
         /// <summary>
         /// Get list of equityholders linked to package
@@ -851,21 +784,13 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeletePackage(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            return Request.CreateResponse(saveResult);
         }
-
 
         /// <summary>
         /// Delete a Document
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">ID of the document.</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/document/{id:int}")]
@@ -882,48 +807,33 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete a Recipient
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="removeAll"></param>
+        /// <param name="id">Document Package Recipient ID</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("packages/recipient/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteRecipient(int id, bool removeAll)
+        public HttpResponseMessage DeleteRecipient(int id)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, this.SessionVars.CompanyID);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
-
 
         /// <summary>
         /// Delete a Link
         /// </summary>
         /// <param name="ids"></param>
-        /// <param name="removeAll"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/link")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteLink(bool removeAll, List<int> ids)
+        public HttpResponseMessage DeleteLink(List<int> ids)
         {
-            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, removeAll, this.SessionVars.CompanyID);
-            return Request.CreateResponse(new SaveResult()
-            {
-                CreatedIds = saveResult.CreatedIds,
-                Errors = saveResult.Errors,
-                Messages = saveResult.Messages,
-                RecordsChanged = saveResult.RecordsChanged,
-                Warnings = saveResult.Warnings
-            });
+            ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, this.SessionVars.CompanyID);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         /// <summary>
@@ -1090,6 +1000,82 @@ namespace EM.Services.Controllers
                 page, pageSize);
 
             return Request.CreateResponseMessage(data, count);
+        }
+
+        /// <summary>
+        /// Returns the list of Securities for Certificate Representation package.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("securities")]
+        [ResponseType(typeof(MetaData<List<SecuritySliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetSecurities(CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetSecurities(SessionVars.CompanyID, cancellationToken);
+            var dto = Mapper.Map<IList<SecuritySliceDTO>>(result);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Returns the list of grant package codes for given PackageType.
+        /// </summary>
+        /// <param name="packageType"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("gpc")]
+        [ResponseType(typeof(MetaData<List<GrantPackageCodeDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GrantPackageCodes([FromUri] PackageType packageType, CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetGrantPackageCodes(SessionVars.CompanyID, packageType, cancellationToken);
+            var dto = Mapper.Map<IList<GrantPackageCodeDTO>>(result);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Returns the list of plans for Exercise Agreement package.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("plans")]
+        [ResponseType(typeof(MetaData<List<PlanSliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetPlans(CancellationToken cancellationToken)
+        {
+            var result = await _documentManagementService.GetPlans(SessionVars.CompanyID, cancellationToken);
+            var dto = Mapper.Map<IList<PlanSliceDTO>>(result);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("securitytransactions")]
+        [ResponseType(typeof(MetaData<IList<SecurityTransactionSliceDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
+        {
+            var (data, count) = await _documentManagementService.GetSecurityTransactions(
+                SessionVars.CompanyID,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort),
+                cancellationToken);
+
+            var dto = Mapper.Map<IList<SecurityTransactionSliceDTO>>(data);
+            return Request.CreateResponseMessage(dto, count);
         }
     }
 }

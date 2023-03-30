@@ -9,7 +9,7 @@
         <div class="col-sm-8"> </div>
         <div class="col-sm-4">
             <p class="pull-right">
-                <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'">
+                <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.isDocumentUploadButtonDisabled">
                     <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENTS' : 'ADD DOCUMENT'}}</span>
                 </label>
                 <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
@@ -34,11 +34,12 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
+                            <button class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="documentDelete-{{::$index}}"
                                   id="documentDelete-{{::$index}}"
                                   ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
-                                  ng-click="ctrl.actions.deleteDocument(document)"></span>
+                                  ng-click="ctrl.actions.deleteDocument(document)"
+                                  disable-for-readonly></button>
                         </div>
                     </div>
                     <div class="row" ng-if="document.contentType === 'application/pdf'">

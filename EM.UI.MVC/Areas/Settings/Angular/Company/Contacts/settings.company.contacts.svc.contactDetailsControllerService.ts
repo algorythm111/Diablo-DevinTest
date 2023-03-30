@@ -1,19 +1,20 @@
 ﻿namespace settings.company.contacts {
 
-    @Inject(
-        "settings.company.contacts.contactService",
-        "$q",
-        "admin.documentmanagement.contactinfo.enumDetailLookup",
-    )
     export class ContactDetailControllerService {
         nullPromise: ng.IPromise<any>;
+
+        static readonly $inject = [
+            "settings.company.contacts.contactService",
+            "$q",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+        ];
 
         constructor(
             private companyContactService: CompanyContactService,
             private $q: ng.IQService,
             private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider
         ) {
-            let nullDefer = $q.defer<any>();
+            const nullDefer = $q.defer<any>();
             nullDefer.resolve(null);
             this.nullPromise = nullDefer.promise;
         }

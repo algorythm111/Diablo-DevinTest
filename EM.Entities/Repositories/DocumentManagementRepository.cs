@@ -8,16 +8,20 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
 using EM.DTO.Companies;
@@ -36,6 +40,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -43,6 +48,7 @@ using EM.Entities.Taxes;
 using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using HtmlAgilityPack;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -74,6 +80,7 @@ namespace EM.Entities.Repositories
         private readonly IDocumentManagementDal _documentManagementDal;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly IGrantDal _grantDal;
+        private readonly IPlanDal _planDal;
         private readonly ILogger<DocumentManagementRepository> _logger;
         private readonly IOracleFunctions _oracleFunctions;
         private readonly ITransactionDal _transactionDal;
@@ -88,6 +95,7 @@ namespace EM.Entities.Repositories
             IDocumentManagementDal documentManagementDal,
             IEquityHolderQueryFactory equityHolderQueryFactory,
             IGrantDal grantDal,
+            IPlanDal planDal,
             ILogger<DocumentManagementRepository> logger,
             IOracleFunctions oracleFunctions,
             ITransactionDal transactionDal,
@@ -101,12 +109,307 @@ namespace EM.Entities.Repositories
             _documentManagementDal = documentManagementDal;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _grantDal = grantDal;
+            _planDal = planDal;
             _logger = logger;
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _notificationEnumTranslator = notificationEnumTranslator;
             _oracleFunctions = oracleFunctions;
             _securityEnumTranslator = securityEnumTranslator;
             _transactionDal = transactionDal;
+        }
+
+        /// <summary>
+        /// Get Securities list for Certificate Representation package.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
+        {
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
+                .Where(p => p.BS__EMS_SECURITIES != null
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__EMS_SECURITIES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId)
+                .LeftJoin(linksQuery, x => x.SECURITYID, x => x.SECURITYID, (x, l) => new SecuritySlice()
+                {
+                    Id = (int)x.SECURITYID,
+                    CompanyId = (int)x.COMPANYID,
+                    SequenceNumber = (int)x.SEQUENCENUM,
+                    SecurityName = x.SECURITYNAME,
+                    TickerSymbol = x.TICKERSYMBOL,
+                    DateCreated = x.DATECREATED,
+                    Series = x.SERIES,
+                    GeneratedStockCert = x.ISDISPGENCERT == "Y",
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID
+                }).OrderBy(x => x.SequenceNumber);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        /// <summary>
+        /// Get Security Transactions list for Certificate Representation package.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortDto"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+            int companyId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDto,
+            CancellationToken cancellationToken = default)
+        {
+            var translator = new SecurityEnumTranslator();
+            var issueTypeSelector = translator.GetIssueTypeSelector();
+            var issueStatusSelector = translator.GetIssueStatusSelector();
+            var F_CONCAT = _oracleFunctions.F_CONCAT;
+            var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
+            var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
+
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(p => p.BS__EMS_SECURITY_ISSUE != null
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var baseQuery = context.BS__EMS_SECURITY_ISSUES.AsNoTracking().AsExpandable()
+                .Where(x => x.COMPANYID == companyId)
+                .LeftJoin(linksQuery,
+                    x => x.SECURITYISSUEID,
+                    x => x.SECURITYISSUEID,
+                    (x, l) => new SecurityTransactionSlice()
+                    {
+                        Id = (int)x.SECURITYISSUEID,
+                        CertificateNumber = certificateNumberSelector.Invoke(x),
+                        IssueDate = x.ISSUEDATE,
+                        IssueType = (IssueType)issueTypeSelector.Invoke(x.ISSUETYPECODE),
+                        IssueStatus = issueStatusSelector.Invoke(x.STATUS),
+                        SharePrice = x.SHAREPRICE.HasValue ? x.SHAREPRICE.Value : 0,
+                        SharesIssued = x.NUMBEROFSHARES.HasValue ? x.NUMBEROFSHARES.Value : 0,
+                        PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                        PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                        Security = new Security()
+                        {
+                            Id = (int)x.BS__EMS_SECURITIES.SECURITYID,
+                            SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                            TickerSymbol = x.BS__EMS_SECURITIES.TICKERSYMBOL,
+                            Series = x.BS__EMS_SECURITIES.SERIES,
+                            CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX,
+                            GeneratedStockCertLink = x.BS__EMS_SECURITIES.ISDISPGENCERT == "Y",
+                        },
+                        RegisteredOwner = new EquityHolder()
+                        {
+                            Id = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                            CompanyId = (int)x.EMS_EQUITYHOLDER.COMPANYID,
+                            OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                            FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                            LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                            MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                            EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        }
+                    });
+
+            var filterQuery = baseQuery
+                .Where(x => x.CertificateNumber, x => x.CertificateNumber, filters)
+                .Where(x => x.IssueDate, x => x.IssueDate, filters)
+                .Where(x => x.SharePrice, x => x.SharePrice, filters)
+                .Where(x => x.SharesIssued, x => x.SharesIssued, filters)
+                .Where(x => x.Security.SecurityName, x => x.Security.SecurityName, filters)
+                .Where(x => x.PackageName, x => x.PackageName, filters)
+                ;
+
+            if (filters != null)
+            {
+                if (filters.ContainsKey("registeredOwner.displayName") && filters["registeredOwner.displayName"].Count > 0)
+                {
+                    var searchItem = filters["registeredOwner.displayName"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(
+                        x => x.RegisteredOwner.FirstName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.LastName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.MiddleName.ToUpper().Contains(searchItem)
+                          || x.RegisteredOwner.OwnerName.ToUpper().Contains(searchItem)
+                        );
+                }
+
+                if (filters.ContainsKey("registeredOwner.equityHolderCode") && filters["registeredOwner.equityHolderCode"].Count > 0)
+                {
+                    var searchItem = filters["registeredOwner.equityHolderCode"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(x => x.RegisteredOwner.EquityHolderCode.ToUpper().Contains(searchItem));
+                }
+
+                if (filters.ContainsKey("security.displaySecurityName") && filters["security.displaySecurityName"].Count > 0)
+                {
+                    var searchItem = filters["security.displaySecurityName"].FirstOrDefault()?.ToUpper();
+                    filterQuery = filterQuery.Where(
+                        x => x.Security.SecurityName.ToUpper().Contains(searchItem)
+                          || x.Security.TickerSymbol.ToUpper().Contains(searchItem)
+                          || x.Security.Series.ToUpper().Contains(searchItem)
+                        );
+                }
+
+                if (filters.ContainsKey("issueType") && filters["issueType"].Count > 0)
+                {
+                    var searchItems = filters["issueType"].ToList();
+                    var codes = searchItems.Select(x => x.GetValueFromDescription<IssueType>());
+                    filterQuery = filterQuery.Where(x => codes.Contains(x.IssueType));
+                }
+
+                if (filters.ContainsKey("issueStatus") && filters["issueStatus"].Count > 0)
+                {
+                    var searchItems = filters["issueStatus"].ToList();
+                    var codes = searchItems.Select(x => x.GetValueFromDescription<IssueStatus>());
+                    filterQuery = filterQuery.Where(x => codes.Contains(x.IssueStatus));
+                }
+            }
+
+            var sortQuery = string.IsNullOrWhiteSpace(sortDto?.SortColumn)
+                ? filterQuery.OrderByDescending(x => x.Id)
+                : filterQuery
+                    .OrderBy(x => 0)
+                    .Sort(x => x.CertificateNumber, x => x.CertificateNumber, sortDto)
+                    .Sort(x => x.IssueType, x => x.IssueType, sortDto)
+                    .Sort(x => x.IssueDate, x => x.IssueDate, sortDto)
+                    .Sort(x => x.SharePrice, x => x.SharePrice, sortDto)
+                    .Sort(x => x.SharesIssued, x => x.SharesIssued, sortDto)
+                    .Sort(x => x.IssueStatus, x => x.IssueStatus, sortDto)
+                    .Sort(x => x.PackageName, x => x.PackageName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.OwnerName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.LastName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.FirstName, sortDto)
+                    .Sort("registeredOwner.displayName", x => x.RegisteredOwner.MiddleName, sortDto)
+                    .Sort("registeredOwner.equityHolderCode", x => x.RegisteredOwner.EquityHolderCode, sortDto)
+                    .Sort("security.securityName", x => x.Security.TickerSymbol, sortDto)
+                    .Sort("security.securityName", x => x.Security.SecurityName, sortDto)
+                    .Sort("security.securityName", x => x.Security.Series, sortDto)
+                    ;
+
+            var query = sortQuery
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize);
+
+            var data = await query.ToListAsync(cancellationToken);
+            var count = await filterQuery.CountAsync(cancellationToken);
+
+            return (data, count);
+        }
+
+        [Transaction]
+        public async Task<IList<PlanSlice>> GetPlans(
+            int companyId, CancellationToken cancellationToken = default)
+        {
+            var curReserveSharesSelector = _planDal.GetCurrentReserveSharesSelector();
+
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkPlan>()
+                .Where(x => x.BS__EMS_STOCK_OPTION_PLAN != null
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__EMS_STOCK_OPTION_PLANS.AsNoTracking().AsExpandable()
+                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .LeftJoin(linksQuery, x => x.STOCKOPTIONPLANID, x => x.STOCKOPTIONPLANID, (x, l) => new PlanSlice()
+                {
+                    Id = (int)x.STOCKOPTIONPLANID,
+                    PlanName = x.STOCKOPTIONPLANNAME,
+                    SequenceNumber = x.SEQUENCENUM == null ? 0 : (int)x.SEQUENCENUM,
+                    EffectiveDate = x.EFFECTIVEDATE.Value,
+                    CurrentReserveShares = curReserveSharesSelector.Invoke(x),
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    Security = new Security()
+                    {
+                        Id = (int)x.BS__EMS_SECURITIES.SECURITYID,
+                        CompanyId = (int)x.BS__EMS_SECURITIES.COMPANYID,
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        Series = x.BS__EMS_SECURITIES.SERIES,
+                        TickerSymbol = x.BS__EMS_SECURITIES.TICKERSYMBOL,
+                    }
+                })
+                .OrderBy(x => x.SequenceNumber);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        [Transaction]
+        public async Task<IList<GrantPackageCode>> GetGrantPackageCodes(
+            int companyId, PackageType packageType, CancellationToken cancellationToken = default)
+        {
+            switch (packageType)
+            {
+                case PackageType.ExerciseAgreement:
+                    return await GetGrantPackageCodes<DocumentPackageExerciseAgreement>(companyId, cancellationToken);
+                case PackageType.GrantAcceptance:
+                    return await GetGrantPackageCodes<DocumentPackageGrantAcceptance>(companyId, cancellationToken);
+                case PackageType.SeedCapitalAcceptance:
+                    return await GetGrantPackageCodes<DocumentPackageSeedCapitalAcceptance>(companyId, cancellationToken);
+                case PackageType.Signature:
+                case PackageType.Distribution:
+                case PackageType.CertificateRepresentation:
+                case PackageType.StandAlone:
+                default:
+                    return await GetGrantPackageCodes(companyId, cancellationToken);
+            }
+        }
+
+        [Trace]
+        private async Task<IList<GrantPackageCode>> GetGrantPackageCodes(
+            int companyId, CancellationToken cancellationToken)
+        {
+            var query = context.BS__LOOKUP_VALUES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (decimal)LookupCategory.GrantPackageCode)
+                .Select(x => new GrantPackageCode()
+                {
+                    Id = (int)x.LOOKUPID,
+                    Value = x.VALUE,
+                    Description = x.DESCRIPTION,
+                })
+                .OrderBy(x => x.Value);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
+        }
+
+        [Trace]
+        private async Task<IList<GrantPackageCode>> GetGrantPackageCodes<T>(
+            int companyId, CancellationToken cancellationToken) where T : DOCUMENT_PACKAGE
+        {
+            var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS
+                .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                .Where(x => x.BS__LOOKUP_VALUE_GrantPackageCode != null
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is T
+                   && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var query = context.BS__LOOKUP_VALUES.AsNoTracking()
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (decimal)LookupCategory.GrantPackageCode)
+                .LeftJoin(linksQuery, x => x.LOOKUPID, x => x.GRANTPACKAGECODEID, (x, l) => new GrantPackageCode()
+                {
+                    Id = (int)x.LOOKUPID,
+                    Value = x.VALUE,
+                    Description = x.DESCRIPTION,
+                    PackageId = (int?)l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = l.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                })
+                .OrderBy(x => x.PackageId != default)
+                .ThenBy(x => x.Value);
+
+            var result = await query.ToListAsync(cancellationToken);
+            return result;
         }
 
         #region link
@@ -335,28 +638,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void DeleteLinks(List<int> ids, bool removeAll, int companyId)
+        public ISaveResult DeleteLinks(List<int> ids, int companyId)
         {
-            IQueryable<DOCUMENT_PKG_RCPT_LINK> entities = null;
-            if (removeAll)
-            {
-                var firstEntry = ids.FirstOrDefault();
-                if (firstEntry > 0)
-                {
-                    entities = context.DOCUMENT_PKG_RCPT_LINKS.Where(x => firstEntry == x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
-                }
-            }
-            else
-            {
-                entities = context.DOCUMENT_PKG_RCPT_LINKS.Where(x => ids.Contains((int)x.DOCUMENTPKGRCPTLINKID) && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
-            }
+            IQueryable<DOCUMENT_PKG_RCPT_LINK> entities = context.DOCUMENT_PKG_RCPT_LINKS
+                .Where(x => ids.Contains((int)x.DOCUMENTPKGRCPTLINKID)
+                        && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
 
-            if (entities != null)
-            {
-                context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
-            }
+            context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
 
-            context.SaveChanges();
+            var recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
         }
 
         [Transaction]
@@ -558,28 +849,28 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
+        public IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId)
         {
-            var securityIssueLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
-                .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
-                .Where(p => p.securityIssue != null
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
-                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
-                .AsExpandable()
-                .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
+            var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
+
+            var query = this.context.DOCUMENT_PKG_RCPT_LINKS.AsExpandable()
+                .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Where(x => x.BS__EMS_SECURITY_ISSUE != null
+                    && securityIssueIds.Contains((int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID)
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .Select(x => new SecurityTransactionSlice()
                 {
-                    Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
-                    LinkedItemQuery = new SecurityTransaction
-                    {
-                        Id = (int)p.securityIssue.SECURITYISSUEID,
-                        CertificateNumber = p.securityIssue.CERTIFICATENUMBER
-                    }
+                    Id = (int)x.BS__EMS_SECURITY_ISSUE.SECURITYISSUEID,
+                    PackageId = (int)x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
+                    CertificateNumber = certificateNumberSelector.Invoke(x.BS__EMS_SECURITY_ISSUE),
                 });
 
-            var securityIssueLinks = securityIssueLinksQuery.ToList();
-            return securityIssueLinks;
+            var result = query.ToList().AsReadOnly();
+            return result;
         }
 
         [Transaction]
@@ -1172,11 +1463,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void DeletePackage(decimal id, decimal companyId)
+        public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
-            DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
-            package.ISDELETED = "Y";
-            context.SaveChanges();
+            DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES
+                .FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
+            if (package != null)
+            {
+                package.ISDELETED = "Y";
+            }
+            int recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
         }
         #endregion
 
@@ -1265,7 +1561,20 @@ namespace EM.Entities.Repositories
             Document document = null;
             if (packageType == PackageType.Distribution || packageType == PackageType.StandAlone)
             {
-                document = GetDocuments(companyId, (int)entity.DOCUMENTPACKAGEID).FirstOrDefault(x => x.DocId == entity.DOCID);
+                document = new Document()
+                {
+                    CategoryId = entity.EMS_PARTICIPANT_DOCUMENT.CATEGORYID,
+                    ContentLength = (int?)entity.EMS_PARTICIPANT_DOCUMENT.FILESIZE,
+                    ContentType = entity.EMS_PARTICIPANT_DOCUMENT.CONTENTTYPE,
+                    Data = entity.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_FILE?.DOCUMENT,
+                    Description = entity.EMS_PARTICIPANT_DOCUMENT.DESCR,
+                    FileName = entity.EMS_PARTICIPANT_DOCUMENT.FILENAME,
+                    Id = entity.EMS_PARTICIPANT_DOCUMENT.DOCID,
+                    Name = entity.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
+                    UseMergeTags = entity.EMS_PARTICIPANT_DOCUMENT.MERGETYPEDOCUMENT == "Y",
+                    DocId = entity.DOCID,
+                    DocumentIndex = (ushort)entity.DOCUMENTINDEX
+                };
             }
 
             return document;
@@ -1440,6 +1749,7 @@ namespace EM.Entities.Repositories
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
                     RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType,
                     EntityLinkId = x.DOCUMENT_ENVELOPE_RCPT_LINK.ENTITYLINKID,
+                    CreateDateTime = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.FirstOrDefault(ee => ee.EnvelopeEventType == EnvelopeEventType.Created).TIMESTAMP,
                 });
 
             var query2 = _documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
@@ -1481,6 +1791,7 @@ namespace EM.Entities.Repositories
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                     EntityLinkId = entityLinkIdSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
+                    CreateDateTime = x.DOCUMENT_PACKAGE_DOCUMENT.LASTMODDATETIME,
                 });
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
@@ -1498,7 +1809,6 @@ namespace EM.Entities.Repositories
         {
             string sortColumn = sortDTO?.SortColumn;
             bool sortDesc = sortDTO?.SortDescending ?? false;
-            var awardTypeTranslator = _documentManagementDal.GetAwardTypeEnumTranslator();
 
             var pred = GetAttachmentIdFilter()
                 .AndStringFilter(x => x.Category, filters)
@@ -1512,9 +1822,11 @@ namespace EM.Entities.Repositories
                 .AndNumberExactFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
-            var query = data
-                .Where(pred)
-                .OrderBy(x => 0)
+            var filterQuery = data.Where(pred);
+
+            var query = string.IsNullOrWhiteSpace(sortColumn)
+                ? filterQuery.OrderByDescending(x => x.CreateDateTime)
+                : filterQuery.OrderBy(x => 0)
                 .Sort(x => x.RecipientLinkType, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
                 .Sort(x => x.AttachedIdentifier, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
                 .Sort(x => x.Category, sortDTO)
@@ -1622,7 +1934,8 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 SIGNORDER = recipient.SignOrder,
-                RECIPIENTINDEX = recipient.RecipientIndex
+                RECIPIENTINDEX = recipient.RecipientIndex,
+                OPTIONAL = recipient.IsOptional ? "Y" : "N",
             });
             return recipient.Id.Value;
         }
@@ -1644,6 +1957,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
                 entity.SIGNORDER = recipient.SignOrder;
                 entity.RECIPIENTINDEX = recipient.RecipientIndex;
+                entity.OPTIONAL = recipient.IsOptional ? "Y" : "N";
             }
 
             return recipient.Id.Value;
@@ -1697,7 +2011,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <returns>The number of affected rows.</returns>
         [Transaction]
-        public int DeleteRecipient(int documentPackageRecipientId, int companyId)
+        public ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
                 .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId
@@ -1716,22 +2030,8 @@ namespace EM.Entities.Repositories
                 recipients[i].RECIPIENTINDEX = i + 1;
             }
 
-            return context.SaveChanges();
-        }
-
-        /// <summary>
-        /// Delete all recipients from the document package.
-        /// </summary>
-        /// <param name="documentPackageId"></param>
-        /// <param name="companyId"></param>
-        /// <returns>The number of affected rows.</returns>
-        [Transaction]
-        public int DeleteAllPackageRecipients(int documentPackageId, int companyId)
-        {
-            var entities = context.DOCUMENT_PACKAGE_RECIPIENTS
-                .Where(x => x.DOCUMENTPACKAGEID == documentPackageId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
-            context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
-            return context.SaveChanges();
+            var recordsChanged = context.SaveChanges();
+            return new SaveResult(recordsChanged);
         }
 
         [Transaction]
@@ -1800,7 +2100,8 @@ namespace EM.Entities.Repositories
                     LinkedType = (RecipientDynamicType?)r.RecipientDynamicType,
                     BeneficiaryLookupId = (int?)r.DOCUMENT_PKG_RCPT_LINKS
                         .OfType<DocumentPackageRecipientLinkBeneficiary>()
-                        .Select(x => x.LOOKUPID).FirstOrDefault()
+                        .Select(x => x.LOOKUPID).FirstOrDefault(),
+                    IsOptional = r.OPTIONAL == "Y",
                 })
                 .AsExpandable()
                 .Select(dynSelector);
@@ -2100,6 +2401,8 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
                         e.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
                         EnvelopeMessageType = (EnvelopeMessageType?)m.EnvelopeMessageType,
+                        e.NOTIFICATIONQUEUEID,
+                        e.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE,
                     })
                 .OrderBy(x => x.TIMESTAMP)
                 .AsExpandable();
@@ -2113,7 +2416,9 @@ namespace EM.Entities.Repositories
                     Message = GetCustomMessage(e.EnvelopeEventType, e.EnvelopeMessageType, e.MESSAGE, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
                     PerformedBy = e.PERFORMEDBY,
                     UserMessage = e.USER_MESSAGE,
-                    EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID
+                    EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID,
+                    NotificationQueueId = e.NOTIFICATIONQUEUEID,
+                    NotificationTemplateCode = e.TEMPLATECODE,
                 };
             });
 
@@ -4399,6 +4704,9 @@ namespace EM.Entities.Repositories
                             join te in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals te.RSTAXABLEEVENTID into rseGroup
                             from te in rseGroup.DefaultIfEmpty()
 
+                            join sr in this.context.EMS_STOCK_REPURCHASES on erl.ENTITYLINKID equals sr.ID into srGroup
+                            from sr in srGroup.DefaultIfEmpty()
+
                             where er.RecipientType == RecipientType.Dynamic && erl.RecipientLinkType != RecipientLinkType.Beneficiary
                             select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.EquityHolder ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(eqh.FIRSTNAME, " "), eqh.LASTNAME) :
@@ -4407,7 +4715,8 @@ namespace EM.Entities.Repositories
                              erl.RecipientLinkType == RecipientLinkType.Exercise ? OracleFunctions.F_TO_CHAR((int)ex.TRANSACTIONREFERENCEID, null) :
                              erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? OracleFunctions.F_TO_CHAR((int)si.CERTIFICATENUMBER, null) :
                              erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? sci.DEBTIDNUMBER :
-                             erl.RecipientLinkType == RecipientLinkType.RsEvent || erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.RsEvent ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)sr.ID, null) :
                              null
                             ).FirstOrDefault(),
                     AwardTypeCode = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
@@ -4965,12 +5274,20 @@ namespace EM.Entities.Repositories
 
         #region Merge Tags
 
-        //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
         [Transaction]
-        public Document GetMergedDocument(DocumentFormat returnFormat, Document sourceDocument, RecipientLinkType? entityType,
-         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
+        public Document GetMergedDocument(
+            DocumentFormat returnFormat,
+            Document sourceDocument,
+            RecipientLinkType? entityType,
+            int? entityId,
+            int companyId,
+            IDictionary<string, string> signatureReplacementTags,
+            IDictionary<string, string> dbReplacementTags,
+            string BeginMarker,
+            string EndMarker
+            )
         {
-            var newDocument = new Document()
+            var document = new Document()
             {
                 CategoryId = sourceDocument.CategoryId,
                 ContentLength = sourceDocument.ContentLength,
@@ -4985,11 +5302,6 @@ namespace EM.Entities.Repositories
                 UseMergeTags = sourceDocument.UseMergeTags
             };
 
-            return this.UpdateDocumentWithMergeTags(returnFormat, newDocument, entityType, entityId, companyId, signatureReplacementTags);
-        }        [Trace]
-        private Document UpdateDocumentWithMergeTags(DocumentFormat returnFormat, Document document, RecipientLinkType? entityType,
-         int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
-        {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
             // Check if extension and returnFormat is PDF then do not proceed as merges are not supported in pdfs
             if (extension.ToUpper() == "PDF" && returnFormat == DocumentFormat.PDF)
@@ -5002,10 +5314,6 @@ namespace EM.Entities.Repositories
                 throw new InvalidOperationException();
             }
 
-            BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo = _communicationRepository.GetDocumentMergeInfo(1);
-            Dictionary<string, string> documentMergeFields = _communicationRepository.GetDocumentMergeFields(1);
-            Dictionary<string, string> dbReplacementTags = this.GetDatabaseMergeTags(entityId, entityType, returnFormat, companyId, documentMergeInfo, documentMergeFields);
-
             if (extension == "doc" || extension == "docx" || extension == "msword")
             {
                 using (var memStream = new MemoryStream(document.Data))
@@ -5014,27 +5322,30 @@ namespace EM.Entities.Repositories
 
                     foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
                     {
-                        wordDocument.Replace(dbTag.Key, dbTag.Value, false, false);
+                        wordDocument.Replace(dbTag.Key, dbTag.Value, caseSensitive: false, wholeWord: false);
                     }
 
                     //replacement tags from library 
                     foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
                     {
-                        string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                        wordDocument.Replace(searchTag, tag.Value, false, false);
+                        string searchText = BeginMarker + tag.Key + EndMarker;
 
-                        //Make all signature tag types blend with background
-                        TextSelection[] textSelections = wordDocument.FindAll(tag.Value, false, true);
-                        if (textSelections == null)
+                        if (tag.Value != null)
                         {
-                            continue;
+                            wordDocument.Replace(searchText, tag.Value, caseSensitive: false, wholeWord: false);
+                            searchText = tag.Value;
                         }
 
-                        foreach (TextSelection textSelection in textSelections)
+                        //Make all signature tag types blend with background
+                        TextSelection[] textSelections = wordDocument.FindAll(searchText, caseSensitive: false, wholeWord: true);
+                        if (textSelections != null)
                         {
-                            //Gets the found text as single text range and sets highlight color
-                            WTextRange textRange = textSelection.GetAsOneRange();
-                            textRange.CharacterFormat.TextColor = Color.Transparent;
+                            foreach (TextSelection textSelection in textSelections)
+                            {
+                                //Gets the found text as single text range and sets highlight color
+                                WTextRange textRange = textSelection.GetAsOneRange();
+                                textRange.CharacterFormat.TextColor = Color.Transparent;
+                            }
                         }
                     }
 
@@ -5045,6 +5356,7 @@ namespace EM.Entities.Repositories
                             wordDocument.Save(stream, FormatType.Docx);
                             document.Data = stream.ToArray();
                             document.ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                            document.FileName = Path.ChangeExtension(document.FileName, "docx");
                             return document;
                         }
                     }
@@ -5053,6 +5365,7 @@ namespace EM.Entities.Repositories
                         document.Data = this.ConvertWordToPdf(wordDocument);
                         wordDocument.Close();
                         document.ContentType = "application/pdf";
+                        document.FileName = Path.ChangeExtension(document.FileName, "pdf");
                         return document;
                     }
                 }
@@ -5060,35 +5373,49 @@ namespace EM.Entities.Repositories
             else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
-                string MergeDoc = "";
-                foreach (byte x in document.Data)
+                HtmlDocument doc = new HtmlDocument();
+                using (var stream = new MemoryStream(document.Data))
                 {
-                    MergeDoc += (char)x;
+                    doc.Load(stream);
+                }
+                var textNodes = doc.DocumentNode
+                    .SelectNodes("//text()[normalize-space()][string-length(.) > 0]")
+                    .Cast<HtmlTextNode>();
+                foreach (var node in textNodes)
+                {
+                    foreach (var dbTag in dbReplacementTags)
+                    {
+                        node.Text = node.Text.Replace(dbTag.Key, dbTag.Value);
+                    }
+
+                    //replacement tags from library 
+                    foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
+                    {
+                        string searchText = BeginMarker + tag.Key + EndMarker;
+
+                        // Giving the tag a semi-transparent white span so it becomes invisible.
+                        // Note that fully transparent text 'rgba(0,0,0,0)' or opaque element 'opacity: 0'
+                        // did not work: eSignGenie unable to recognize the tags.
+                        // If tag.Value is null, we hide the merge tag from the document. This is needed for
+                        // Beneficiary/Spouse/Witness contacts, that can be optional.
+                        string replaceValue = $@"<span style=""color: rgba(255, 255, 255, 0.01)"">{tag.Value ?? searchText}</span>";
+                        node.Text = node.Text.Replace(searchText, replaceValue);
+                    }
                 }
 
-                foreach (KeyValuePair<string, string> dbTag in dbReplacementTags)
-                {
-                    MergeDoc = MergeDoc.Replace(dbTag.Key, dbTag.Value);
-                }
-
-                //replacement tags from library 
-                foreach (KeyValuePair<string, string> tag in signatureReplacementTags)
-                {
-                    //Giving the tag a white span so it becomes transparent
-                    string replaceValue = "<span style=\"color: white\">" + tag.Value + "</span>";
-                    string searchTag = documentMergeInfo.BeginMarker + tag.Key + documentMergeInfo.EndMarker;
-                    MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
-                }
+                var mergedHtml = doc.DocumentNode.OuterHtml;
 
                 if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
-                    document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
+                    document.Data = System.Text.Encoding.Default.GetBytes(mergedHtml);
                     document.ContentType = "text/html";
+                    document.FileName = Path.ChangeExtension(document.FileName, "html");
                 }
                 else if (returnFormat == DocumentFormat.PDF)
                 {
-                    document.Data = ConvertHtmlToPdf(MergeDoc);
+                    document.Data = ConvertHtmlToPdf(mergedHtml);
                     document.ContentType = "application/pdf";
+                    document.FileName = Path.ChangeExtension(document.FileName, "pdf");
                 }
             }
 
@@ -5096,12 +5423,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Dictionary<string, string> GetDatabaseMergeTags(int? entityId,
+        public IDictionary<string, string> GetDatabaseMergeTags(
+            int? entityId,
             RecipientLinkType? recipientLinkType,
             DocumentFormat returnFormat,
             int companyId,
             BusinessLogic.Communications.DocumentMergeInfo documentMergeInfo,
-            Dictionary<string, string> documentMergeFields)
+            IDictionary<string, string> documentMergeFields)
         {
             string type = this.GetEntityTypeString(recipientLinkType);
             if (string.IsNullOrEmpty(type))
@@ -5218,6 +5546,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private byte[] ConvertHtmlToPdf(string html)
         {
+            //TODO this method hangs on large HTMLs!
             HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
 
             BlinkConverterSettings settings = new BlinkConverterSettings();
@@ -6034,6 +6363,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_EQUITYHOLDER>> GetEquityHolderDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
             return new List<DynamicValidationContainer<EMS_EQUITYHOLDER>>()
             {
                 new DynamicValidationContainer<EMS_EQUITYHOLDER>()
@@ -6055,7 +6385,9 @@ namespace EM.Entities.Repositories
                 x => x.FIRSTNAME,
                 x => x.LASTNAME,
                 x => x.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(x)))
+                x => eqhDisplayName.Invoke(x),
+                x => beneficiarySelector.Invoke(x)
+                ))
             .ToList();
         }
 
@@ -6063,12 +6395,14 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetStockOptionDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, BS__EMS_OPTION_GRANT>> grantSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x,dpr) => dpr.RecipientAuth == RecipientAuth.Portal,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6079,8 +6413,10 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance ? (GrantActionSetup)grantSelector.Invoke(x).GRANTACTIONSETUPCODE != GrantActionSetup.None : true,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                        ? (GrantActionSetup)grantSelector.Invoke(x).GRANTACTIONSETUPCODE != GrantActionSetup.None
+                        : true,
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6091,10 +6427,10 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance  ?
-                        dpr.DOCUMENT_PACKAGE.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE.ToUpper() == "Y":
-                        true,
-                    Select   = (x,dpr) => new LinkedEnvelopeValidationDTO()
+                    IsValid = (x,dpr) => dpr.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
+                        ? dpr.DOCUMENT_PACKAGE.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE.ToUpper() == "Y"
+                        : true,
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6110,7 +6446,9 @@ namespace EM.Entities.Repositories
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
                 x => grantSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(grantSelector.Invoke(x).EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
@@ -6118,6 +6456,8 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetRsAwardDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, EMS_RS_AWARD>> awardSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
@@ -6165,23 +6505,28 @@ namespace EM.Entities.Repositories
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.FIRSTNAME,
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.LASTNAME,
                 x => awardSelector.Invoke(x).EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(awardSelector.Invoke(x).EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
         [Trace]
         internal virtual List<DynamicValidationContainer<T>> GetCompanyContactDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, COMPANY_CONTACT>> ccSelector)
         {
-            var F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return this.GetGeneralDynamicRecipientValidations<T>(
                 companyId,
                 packageId,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.FIRSTNAME : ccSelector.Invoke(x).ContactInfo.FIRSTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.LASTNAME : ccSelector.Invoke(x).ContactInfo.LASTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.EMAILADDRESS : ccSelector.Invoke(x).ContactInfo.EMAILADDRESS,
-                x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo));
+                x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo),
+                x => context.BS__LOOKUP_VALUES.Take(0)
+                );
         }
 
         [Trace]
@@ -6212,6 +6557,8 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>> GetSeedCapitalSecurityIssueDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
+            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+
             return new List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>>()
             {
                 new DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>()
@@ -6259,7 +6606,9 @@ namespace EM.Entities.Repositories
                 x => x.EMS_EQUITYHOLDER.FIRSTNAME,
                 x => x.EMS_EQUITYHOLDER.LASTNAME,
                 x => x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER)))
+                x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER),
+                x => beneficiarySelector.Invoke(x.EMS_EQUITYHOLDER)
+                ))
             .ToList();
         }
 
@@ -6270,7 +6619,9 @@ namespace EM.Entities.Repositories
             Expression<Func<T, string>> firstNameSelector,
             Expression<Func<T, string>> lastNameSelector,
             Expression<Func<T, string>> emailSelector,
-            Expression<Func<T, string>> displayNameSelector)
+            Expression<Func<T, string>> displayNameSelector,
+            Expression<Func<T, IEnumerable<BS__LOOKUP_VALUE>>> beneficiariesSelector
+            )
         {
             Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
             Expression<Func<string, bool>> emailValidator = x => x != null && F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
@@ -6278,13 +6629,22 @@ namespace EM.Entities.Repositories
             Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> staticEmailSelector = this.GetStaticRecipientEmailSelector();
 
-            var packageRecipientEmails = _documentManagementDal.GetPackages(companyId, true)
+            var packageRecipientsQuery = _documentManagementDal.GetPackages(companyId, true)
                  .AsNoTracking()
                  .AsExpandable()
                  .Where(x => x.DOCUMENTPACKAGEID == packageId)
-                 .Where(x => x.COMPANYID == companyId)
-                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS)
+                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
+
+            var packageRecipientEmails = packageRecipientsQuery
                  .Select(staticEmailSelector)
+                 .ToList();
+
+            var requiredBeneficiaries = packageRecipientsQuery
+                 .OfType<DocumentPackageRecipientDynamic>()
+                 .Where(e => e.OPTIONAL != "Y")
+                 .SelectMany(e => e.DOCUMENT_PKG_RCPT_LINKS)
+                 .OfType<DocumentPackageRecipientLinkBeneficiary>()
+                 .Select(x => x.LOOKUPID)
                  .ToList();
 
             Expression<Func<T, bool>> dupeEmailValidator = x => true;
@@ -6294,7 +6654,7 @@ namespace EM.Entities.Repositories
                 dupeEmailValidator = inner.Expand();
             }
 
-            return new List<DynamicValidationContainer<T>>()
+            var dynamicValidationList = new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
                 {
@@ -6323,7 +6683,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => emailValidator.Invoke(emailSelector.Invoke(x)),
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6335,7 +6695,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => emailSelector.Invoke(x).Length <= 120,
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x,dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6346,8 +6706,8 @@ namespace EM.Entities.Repositories
                 },
                 new DynamicValidationContainer<T>()
                 {
-                    IsValid=  (x, dpr) => emailSelector.Invoke(x) != null ? dupeEmailValidator.Invoke(x) : true,
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    IsValid = (x, dpr) => emailSelector.Invoke(x) != null ? dupeEmailValidator.Invoke(x) : true,
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
@@ -6359,7 +6719,7 @@ namespace EM.Entities.Repositories
                 new DynamicValidationContainer<T>()
                 {
                     IsValid = (x, dpr) => dpr.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Any(),
-                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = null,
                         RecipientIndex = 0,
@@ -6369,6 +6729,23 @@ namespace EM.Entities.Repositories
                     }
                 },
             };
+            List<DynamicValidationContainer<T>> dynamicBeneficiariesValidationList = requiredBeneficiaries.Select(requiredBeneficiaryId => new DynamicValidationContainer<T>()
+            {
+                IsValid = (x, dpr) => beneficiariesSelector.Invoke(x).Any(t => t.LOOKUPID == requiredBeneficiaryId),
+                Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = displayNameSelector.Invoke(x),
+                    RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                    RecipientRole = dpr.RecipientRole,
+                    SignOrder = (int)dpr.SIGNORDER,
+                    ValidationMessage = F_CONCAT.Invoke(
+                        "Missing required contact: ",
+                        context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == requiredBeneficiaryId).VALUE
+                                ),
+                }
+            }).ToList();
+
+            return dynamicValidationList.Concat(dynamicBeneficiariesValidationList).ToList();
         }
 
         [Trace]
@@ -6658,6 +7035,12 @@ namespace EM.Entities.Repositories
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }));
             }
+        }
+
+        [Trace]
+        private Expression<Func<EMS_EQUITYHOLDER, IEnumerable<BS__LOOKUP_VALUE>>> GetBaneficiaryIdsSelector()
+        {
+            return x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y").Select(c => c.LOOKUP_VALUE);
         }
 
         [Trace]

@@ -52,7 +52,7 @@
         background-color: white;
     }
 
-    .stackedList {
+    list-page {
         .title-bar {
             border-bottom-right-radius: 0px;
             border-bottom-left-radius: 0px;
@@ -65,9 +65,14 @@
             border: none;
             border-top: 1px solid $isw-line-gray;
         }
-    }
 
-    list-page {
+        .ui-grid-container {
+            padding-top: 0;
+            padding-left: 0;
+            padding-right: 0;
+            width: 100%;
+        }
+
         .custom-grid {
             box-shadow: none;
             height: calc(50vh - 170px);
@@ -235,6 +240,7 @@
 
             .multiselect-filter {
                 color: $input-color;
+                text-transform: initial;
             }
 
             transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;

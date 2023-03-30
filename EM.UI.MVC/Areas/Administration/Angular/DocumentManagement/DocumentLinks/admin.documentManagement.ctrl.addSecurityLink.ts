@@ -1,94 +1,101 @@
 namespace admin.documentManagement {
-    (function () {
-        angular.module('admin.documentManagement').controller('adminDocMgmtAddSecurityLinkController', [
+
+    class DocumentManagementAddSecurityController implements ng.IController {
+
+        spinner: boolean;
+        selectedRows: [];
+        gridOptions: uiGrid.IGridOptions;
+        excludedIds: Array<number>;
+
+        static readonly $inject = [
             "$uibModalInstance",
-            "$q",
             "docMgmtSvc",
-            "uiAlertsService",
-            "admin.documentmanagement.documentPackages.enumDetailLookup",
             "uiGridConstants",
-            "packageId",
-            "packageType",
-            ($uibModalInstance, $q, docMgmtSvc, uiAlertsService, enumDetailLookup, uiGridConstants, packageId, packageType) =>
-                new DocumentManagementAddSecurityController($uibModalInstance, $q, docMgmtSvc, uiAlertsService, enumDetailLookup, uiGridConstants, packageId, packageType)]);
+            "packageLinks",
+            "packageName",
+        ];
 
-        class DocumentManagementAddSecurityController implements ng.IController {
-            vm: {
-                selectedRows: any,
-                gridOptions: uiGrid.IGridOptionsOf<any>,
-                spinner: boolean
-            };
-            actions: {
-                closeModal: () => void,
-                addSelectedSecurities: () => void,
-            };
+        constructor(
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly docMgmtSvc: DocumentManagementService,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants,
+            private readonly packageLinks: Array<any>,
+            private readonly packageName: string,
+        ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
 
-            constructor(
-                private $uibModalInstance: any,
-                private $q: ng.IQService,
-                private docMgmtSvc: DocumentManagementService,
-                private uiAlertsService: uic.UiAlertsService,
-                private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
-                uiGridConstants: uiGrid.IUiGridConstants,
-                private packageId: number,
-                private packageType: string
-            ) {
-
-                this.actions = {
-                    addSelectedSecurities: this.addSelectedSecurities.bind(this),
-                    closeModal: this.closeModal.bind(this),
-                };
-                this.vm = {
-                    selectedRows: [],
-                    gridOptions: {
-                        columnDefs: [
-                            { field: "sequenceNumber", displayName: "ID NUMBER", enableColumnMenu: false, defaultSort: { direction: uiGridConstants.ASC, priority: 0 }, type: "number" },
-                            { field: "displaySecurityName", displayName: "SECURITY NAME", enableColumnMenu: false },
-                            { field: "tickerSymbol", displayName: "TICKER SYMBOL", enableColumnMenu: false },
-                            { field: "dateCreated", displayName: "DATE CREATED", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" }
-                        ],
-                        data: null
+            this.gridOptions = {
+                columnDefs: [
+                    {
+                        field: "sequenceNumber",
+                        displayName: "ID Number",
+                        type: "number",
                     },
-                    spinner: true
-                }
-
-                if (this.packageId == null) {
-                    this.packageId = 0;
-                }
-
-                var securitiesPromise = this.docMgmtSvc.getSecurityList()
-                    .then(results => this.vm.gridOptions.data = results.data?.filter(x => x.generatedStockCertLink));
-                this.$q.all([securitiesPromise])
-                    .finally(() => this.vm.spinner = false);
-            }
-
-            private closeModal() {
-                this.uiAlertsService.clearAlerts();
-                this.$uibModalInstance.close();
-            }
-
-            private addSelectedSecurities() {
-                if (this.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
-                    this.docMgmtSvc.validateLinkedSecurities(this.packageId, this.packageType, this.vm.selectedRows)
-                        .then(result => {
-                            this.uiAlertsService.clearAlerts();
-                            if (result.data.length === 0) {
-                                this.$uibModalInstance.close(this.vm.selectedRows);
-                            } else {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "danger",
-                                    message: "The following security link(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
-                                });
-                            }
-                        })
-                        .catch(error => {
-                            this.uiAlertsService.createErrorAlert("Error validating security link(s)");
-                        });
-                } else {
-                    this.$uibModalInstance.close(this.vm.selectedRows);
-                }
+                    {
+                        field: "displaySecurityName",
+                        displayName: "Security Name",
+                    },
+                    {
+                        field: "tickerSymbol",
+                        displayName: "Ticker Symbol",
+                    },
+                    {
+                        field: "dateCreated",
+                        displayName: "Date Created",
+                        cellFilter: "companyDate",
+                        type: "date",
+                        cellClass: "grid-align-center",
+                        headerCellClass: "grid-align-center",
+                    },
+                    {
+                        field: "generatedStockCert",
+                        displayName: "Generated Stock Certificate",
+                        cellFilter: "friendlyBoolFilter",
+                        filterCellFiltered: true,
+                        filter: {
+                            type: this.uiGridConstants.filter.SELECT,
+                            selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                        },
+                    },
+                    {
+                        field: "packageName",
+                        displayName: "Linked To Package",
+                        cellTemplate: '<div class="ui-grid-cell-contents"><a ng-if="!row.entity.isLinkedToThisPackage" ng-href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{row.entity.packageId}}">{{COL_FIELD}}</a><span ng-if="row.entity.isLinkedToThisPackage">{{COL_FIELD}}</span></div>'
+                    },
+                ],
+                enableCellEdit: false,
+                enableColumnMenus: false,
             };
 
+            this.spinner = true;
+            this.docMgmtSvc.getSecurities()
+                .then(results => {
+                    this.gridOptions.data = results.data?.map(x => {
+                        x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
+                        x.isCheckboxRemoved = !x.generatedStockCert || !!x.packageId || x.isLinkedToThisPackage;
+                        if (x.isLinkedToThisPackage) {
+                            x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
+                        }
+                        return x;
+                    });
+                }).finally(() => this.spinner = false);
         }
+
+        get addSelectedDisabled() {
+            return !this.selectedRows?.length;
+        }
+
+        closeModal() {
+            this.$uibModalInstance.close();
+        }
+
+        addSelectedSecurities() {
+            this.$uibModalInstance.close(this.selectedRows);
+        }
+    }
+
+    (function () {
+        angular.module('admin.documentManagement')
+            .controller('adminDocMgmtAddSecurityLinkController', DocumentManagementAddSecurityController);
     })();
 }

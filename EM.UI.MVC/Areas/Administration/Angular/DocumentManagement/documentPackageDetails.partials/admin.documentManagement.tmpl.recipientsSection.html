@@ -58,7 +58,7 @@
                             <div class="row">
                                 <div class="col-xs-3 col-sm-3">
                                     <div class="form form-group">
-                                        <select name="signerTypes" id="signerTypes" class="input-sm form-control"
+                                        <select name="role-{{::$index}}" id="role-{{::$index}}" class="input-sm form-control"
                                                 ng-model="signer.role"
                                                 ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                                 ng-disabled="ctrl.vm.isPackageReleased || (signer.isPlaceHolderSigner && !signer.allowDynamicCarbonCopy)"
@@ -67,9 +67,19 @@
                                                 required></select>
                                     </div>
                                 </div>
+                                <div class="col-xs-4" ng-if="signer.isBeneficiary && signer.role !== 'CarbonCopy'">
+                                    <div class="form form-group">
+                                        <select name="isOptional-{{::$index}}" id="isOptional-{{::$index}}" class="input-sm form-control"
+                                                ng-model="signer.isOptional"
+                                                ng-options="o.value as o.name for o in [{ value: false, name: 'Required' }, { value: true, name: 'Optional' }]"
+                                                ng-disabled="ctrl.vm.isPackageReleased"
+                                                element-modifier="inputValModifier"
+                                                required></select>
+                                    </div>
+                                </div>
                                 <div class="col-xs-4 col-sm-4" ng-if="!signer.isBeneficiary">
                                     <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
-                                        <select name="authTypes" id="authTypes" class="input-sm form-control"
+                                        <select name="auth-{{::$index}}" id="auth-{{::$index}}" class="input-sm form-control"
                                                 ng-model="signer.authentication"
                                                 ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased || signer.isParticipantContact"
                                                 ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
@@ -78,8 +88,8 @@
                                                 required></select>
                                     </div>
                                     <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
-                                        <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                            <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
+                                        <select disabled name="authTypeForPart-{{::$index}}" id="authTypeForPart-{{::$index}}" class="input-sm form-control">
+                                            <option value="partPortalAuth">Conditional Authentication</option>
                                         </select>
                                     </div>
                                 </div>
@@ -90,7 +100,7 @@
                                                      class="multiselect"
                                                      options="item.key as item.value for item in ctrl.beneficiaries"
                                                      header="-- Select Beneficiaries --"
-                                                     selected-header="beneficiaries selected"
+                                                     selected-header="contacts selected"
                                                      multiple="true"
                                                      show-all="true"
                                                      complex-models="true"
@@ -104,13 +114,13 @@
                                 <label class="control-label collapse-toggle collapsed noselect"
                                        type="button"
                                        data-toggle="collapse"
-                                       data-target="#mergeTagsCollapse-{{$index}}"
+                                       data-target="#mergeTagsCollapse-{{::$index}}"
                                        aria-expanded="false"
-                                       aria-controls="mergeTagsCollapse-{{$index}}">
+                                       aria-controls="mergeTagsCollapse-{{::$index}}">
                                     MERGE TAGS
                                     <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
                                 </label>
-                                <div class="collapse multi-collapse" id="mergeTagsCollapse-{{$index}}">
+                                <div class="collapse multi-collapse" id="mergeTagsCollapse-{{::$index}}">
                                     <dl class="dl-horizontal dd-user-select-all">
                                         <dt>Signature:</dt>
                                         <dd>{{'[[SIGNATURE_' + signer.recipientIndex + ']]'}}</dd>
@@ -134,18 +144,21 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            <span class="glyphicon glyphicon-trash pull-right icon-btn"
+                            <button class="glyphicon glyphicon-trash pull-right icon-btn"
                                   name="signerDelete-{{::$index}}"
                                   id="signerDelete-{{::$index}}"
                                   ng-click="ctrl.actions.deleteSigner(signer)"
-                                  ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"></span>
+                                  ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"
+                                  disable-for-readonly></button>
                         </div>
                     </div>
                 </div>
             </div>
         </li>
     </ul>
-    <div ng-if="!ctrl.isAddSignerButtonDisabled" class="list-group-item" ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()" ng-if="ctrl.vm.hasSigners">
+    <div ng-if="!ctrl.isAddSignerButtonDisabled && ctrl.vm.hasSigners"
+         class="list-group-item"
+         ng-click="!ctrl.vm.isPackageReleased && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.actions.addSignerModal()">
         <span class="row text-centerblock documentManagement-addMessage">
             <i class="ri-user-add-fill ri-3x" aria-hidden="true"></i>
         </span>

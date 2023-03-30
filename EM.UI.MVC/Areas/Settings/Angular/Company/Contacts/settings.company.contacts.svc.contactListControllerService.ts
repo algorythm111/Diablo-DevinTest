@@ -1,16 +1,18 @@
 namespace settings.company.contacts {
 
-    @Inject(
-        "settings.company.contacts.contactService",
-        "uiAlertsService",
-        "$q",
-        "$filter",
-        "admin.documentmanagement.contactinfo.enumDetailLookup",
-        "$uibModal",
-        "$confirm",
-        "uiGridConstants",
-    )
     export class CompanyContactListControllerService {
+
+        static readonly $inject = [
+            "settings.company.contacts.contactService",
+            "uiAlertsService",
+            "$q",
+            "$filter",
+            "deleteService",
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            "$uibModal",
+            "$confirm",
+            "uiGridConstants",
+        ];
 
         constructor(
             private contactService: CompanyContactService,

@@ -21,6 +21,16 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IDocumentManagementService
     {
+        Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default);
+        Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default);
+        Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default);
+        Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+            int companyId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDto,
+            CancellationToken cancellationToken = default);
         decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PIURepurchaseLink piuRepurchaseLink, decimal recipientId, decimal userId);
@@ -51,9 +61,9 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
-        (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
-        ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
-        ISaveResult DeleteLinks(List<int> id, bool removeAll, int companyId);
+        Document GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
+        ISaveResult DeleteRecipient(int id, int companyId);
+        ISaveResult DeleteLinks(List<int> id, int companyId);
         List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
         List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId);
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);
@@ -118,10 +128,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId);
         List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId);
         List<(byte[] data, string fileName, string contentType)> GetDocumentContents(int companyID, List<int> documentIds);
-        List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
-        List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
-        List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);
-        List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
@@ -135,5 +141,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
         Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default);
         void ProcessEnvelopeReleaseQueue();
+        void VoidEnvelopeJob(int envelopeId, string userMessage);
     }
 }

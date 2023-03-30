@@ -1,10 +1,36 @@
 ﻿namespace admin.documentManagement {
 
-    @Inject("gatewaySvc", "$q")
     export class DocumentManagementGateway {
-        constructor(private gatewaySvc: GatewayService, private $q: ng.IQService) { }
 
-        public createPackage(packageId: number, docPackage): ng.IPromise<any> {
+        static readonly $inject = [
+            "gatewaySvc",
+            "$q"
+        ];
+
+        constructor(
+            private gatewaySvc: GatewayService,
+            private $q: ng.IQService
+        ) { }
+
+        public getSecurities(): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/securities';
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.query().$promise;
+        }
+
+        public getGrantPackageCodes(packageType: documentPackages.PackageType): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/gpc';
+            const resource = this.gatewaySvc.createResourceWithParams(url, { packageType });
+            return resource.query().$promise;
+        }
+
+        public getPlans(): ng.IPromise<PaginatedDataResponse<any>> {
+            const url = '/em/api/documentmanagement/plans';
+            const resource = this.gatewaySvc.createResourceWithParams(url);
+            return resource.query().$promise;
+        }
+
+        public createPackage(docPackage): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages';
             const resource = this.gatewaySvc.createPostWithMultipleFiles(url);
             return resource.set(docPackage).$promise;
@@ -89,24 +115,7 @@
             return resource.query().$promise;
         }
 
-        public validateLinkedGrantPackageCodes(packageId: number, packageType, grantCodes): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedGrantPackageCodes/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(grantCodes).$promise;
-        }
-
-        public validateLinkedPlans(packageId: number, packageType, plans): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedPlans/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(plans).$promise;
-        }
-
-        public validateLinkedSecurities(packageId: number, packageType, securities): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedSecurities/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(securities).$promise;
-        }
-
+        // TODO To be removed!
         public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate';
             const params = { id: packageId, type: packageType };
@@ -144,16 +153,14 @@
             return this.gatewaySvc.createResourceWithParams(url).delete().$promise;
         }
 
-        public deleteRecipient(id: number, deleteAll: boolean): ng.IPromise<any> {
+        public deleteRecipient(id: number): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/recipient/' + id;
-            const params = { removeAll: deleteAll };
-            return this.gatewaySvc.createResourceWithParams(url, params).delete().$promise;
+            return this.gatewaySvc.createResourceWithParams(url).delete().$promise;
         }
 
-        public deleteLinks(ids: number[], deleteAll: boolean): ng.IPromise<any> {
+        public deleteLinks(ids: number[]): ng.IPromise<any> {
             const url = '/em/api/documentmanagement/packages/link';
-            const params = { removeAll: deleteAll };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(ids).$promise;
+            return this.gatewaySvc.createResourceWithParams(url).set(ids).$promise;
         }
     }
 

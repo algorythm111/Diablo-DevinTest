@@ -136,8 +136,12 @@
                 vm,
                 vm.spinner.active,
                 uiAlertsService,
-                notificationService.deleteNotification
+                vm.deleteNotification
             );
+        };
+
+        vm.deleteNotification = function (selectedItemsId) {
+            return notificationService.deleteNotification(selectedItemsId);
         };
 
         // set disable/enable for clone & delete functions

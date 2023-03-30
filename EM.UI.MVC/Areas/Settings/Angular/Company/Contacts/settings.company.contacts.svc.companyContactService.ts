@@ -1,10 +1,12 @@
 ﻿namespace settings.company.contacts {
 
-    @Inject(
-        "$q",
-        "settings.company.contacts.companyContactGatewaySvc",
-    )
     export class CompanyContactService {
+
+        static readonly $inject = [
+            "$q",
+            "settings.company.contacts.companyContactGatewaySvc",
+        ];
+
         constructor(
             private $q: ng.IQService,
             private companyContactGatewaySvc: CompanyContactGateway

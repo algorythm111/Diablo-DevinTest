@@ -12,6 +12,7 @@
                 loading: boolean,
                 contactForm: ng.IFormController,
                 contactSaving: uic.types.IBindable<boolean>,
+                maxCount: number,
             };
             detailsVm: settings.company.contacts.IContactDetailVM;
             actions: {
@@ -34,6 +35,7 @@
                 "uiAlertsService",
                 "validationService",
                 "packageType",
+                'maxCount',
             ];
 
             constructor(
@@ -44,7 +46,8 @@
                 private $q: ng.IQService,
                 private uiAlertsService: uic.UiAlertsService,
                 private validationService: any,
-                public packageType: string // 'packageType' is used in the template
+                public packageType: string, // 'packageType' is used in the template
+                public maxCount: number
             ) {
                 this.actions = {
                     dataPager: this.dataPager.bind(this),
@@ -62,14 +65,15 @@
                         {
                             displayName: "ADD SELECTED",
                             action: this.actions.addSelectedCompanyContacts,
-                            disabled: () => !this.listVm.selectedContacts?.length
+                            disabled: () => !this.listVm.selectedContacts?.length || this.listVm.selectedContacts?.length > this.maxCount
                         }
                     ],
                     newContactActionList: [
                         {
                             displayName: "SAVE AND ADD",
                             action: this.saveContact.bind(this),
-                            disabled: () => this.vm.contactSaving?.value
+                            disabled: () => this.vm.contactSaving?.value,
+                            safeForReadOnly: false,
                         }
                     ],
                     addSignerSource: admin.documentManagement.recipients.SignerSource.EquityHolder,
@@ -78,7 +82,8 @@
                     selectedDistributionGroup: null,
                     loading: true,
                     contactForm: null,
-                    contactSaving: { value: false }
+                    contactSaving: { value: false },
+                    maxCount: this.maxCount
                 };
 
                 this.listVm = this.contactListControllerService.getViewModel();
