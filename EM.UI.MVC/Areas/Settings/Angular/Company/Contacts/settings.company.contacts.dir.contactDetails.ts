@@ -48,35 +48,28 @@
             // Actions
             actions: {
                 contactFormFn: (form: ng.IFormController) => void;
-                save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
-                exit: () => void;
-                openParticipant: () => void;
-                onTitleChange: () => void;
+                save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>; // dead?
+                exit: () => void; // dead?
             };
 
-            private isExistingContact: boolean;
+            public isExistingContact: boolean;
             private equityHoldersResource: ng.resource.IResourceArray<ng.resource.IResource<any>>;
 
             static readonly $inject = [
                 "$scope",
                 "settings.company.contacts.contactService",
                 "$q",
-                "$timeout",
-                "$window",
-                "admin.documentmanagement.contactinfo.enumDetailLookup",
                 "profileState",
+                "uiAlertsService",
             ];
 
             constructor(
-                private $scope: ng.IScope,
-                private companyContactService: settings.company.contacts.CompanyContactService,
-                private $q: ng.IQService,
-                private $timeout: ng.ITimeoutService,
-                private $window: ng.IWindowService,
-                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
-                private profileState: ProfileState
+                private readonly $scope: ng.IScope,
+                private readonly companyContactService: settings.company.contacts.CompanyContactService,
+                private readonly $q: ng.IQService,
+                private readonly profileState: ProfileState,
+                private readonly uiAlertsService: uic.UiAlertsService,
             ) {
-
                 this.vm = {
                     actionList: [],
                     allowParticipants: false,
@@ -94,14 +87,12 @@
                     contactFormFn: null,
                     exit: null,
                     save: null,
-                    openParticipant: this.openParticipant.bind(this),
-                    onTitleChange: this.onTitleChange.bind(this)
                 };
-
 
                 ($scope as any).getEquityHolders = this.getEquityHolders.bind(this);
                 ($scope as any).onSelectEquityHolder = this.onSelectEquityHolder.bind(this);
                 ($scope as any).clearEquityHolder = this.clearEquityHolder.bind(this);
+                ($scope as any).onTitleChange = this.onTitleChange.bind(this);
             }
 
             public get isEquityHolderContact() {
@@ -109,8 +100,6 @@
             }
 
             public $onInit() {
-                this.isExistingContact = !!this.contact;
-
                 // Perform Data Fetches
                 const jobTitlePromise = this.companyContactService.getJobTitles()
                     .then(results => this.vm.titles = results.data.lookupValues);
@@ -121,6 +110,7 @@
                 const listener = this.$scope.$watch(() => this.contactForm, () => {
                     if (angular.isFunction(this.contactFormCallback)) {
                         this.contactFormCallback(this.contactForm);
+                        this.isExistingContact = true;
                     }
                     listener();
                 });
@@ -132,31 +122,7 @@
                     });
             }
 
-            private createBlankContact() {
-                return {
-                    firstName: null,
-                    lastName: null,
-                    company: null,
-                    email: null,
-                    phone: null,
-                    cellPhone: null,
-                    isActive: true,
-                    distributionGroups: [],
-                    title: null,
-                    participant: null,
-                    id: null,
-                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
-                    isLinkedToPackageEnvelope: false
-                } as IContact;
-            }
-
-            public openParticipant(): void {
-                if (this.contact.participant?.id > 0) {
-                    this.$window.open("/em/Administration/Participants/Detail/" + this.contact.participant.id, "_blank");
-                }
-            }
-
-            onTitleChange(): void {
+            onTitleChange() {
                 if (this.contact.title.id === 0) {
                     this.contact.title = null;
                 }
@@ -164,12 +130,16 @@
 
             private getEquityHolders(searchTerm: string) {
                 this.equityHoldersResource?.$cancelRequest();
-                this.equityHoldersResource = this.companyContactService.getEquityHolders(searchTerm, 10).query();
+                this.equityHoldersResource = this.companyContactService.getEquityHolders().query({ term: searchTerm });
                 return this.equityHoldersResource.$promise;
             }
 
             private onSelectEquityHolder($item: EquityHolderSlice, $model, $label, $event: Event) {
-                this.contact = this.createBlankContact();
+                if ($item.isLinkedToCompanyContact) {
+                    this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
+                }
+
+                this.contact = this.getBlankCompanyContact();
 
                 this.contact.firstName = $item.firstName;
                 this.contact.lastName = $item.lastName;
@@ -182,9 +152,26 @@
             }
 
             private clearEquityHolder() {
-                this.contact = this.createBlankContact();
-                this.contact.authType = null;
+                this.contact = this.getBlankCompanyContact();
                 this.equityHolderSearch = null;
+            }
+
+            private getBlankCompanyContact() {
+                return {
+                    firstName: null,
+                    lastName: null,
+                    company: null,
+                    email: null,
+                    phone: null,
+                    cellPhone: null,
+                    isActive: true,
+                    distributionGroups: [],
+                    title: null,
+                    participant: null,
+                    id: null,
+                    authType: null,
+                    isLinkedToPackageEnvelope: false
+                } as IContact;
             }
         }
     })();

@@ -163,7 +163,8 @@ namespace EM.Entities.Repositories
                 searchPredicate = searchPredicate
                     .Or(x => x.FIRSTNAME.ToUpper().Contains(term))
                     .Or(x => x.LASTNAME.ToUpper().Contains(term))
-                    .Or(x => x.EQUITYHOLDERCODE.ToUpper().Contains(term));
+                    .Or(x => x.EQUITYHOLDERCODE.ToUpper().Contains(term))
+                    .Or(x => x.EMAILADDRESS.ToUpper().Contains(term));
                 if (int.TryParse(term, out int id))
                 {
                     searchPredicate = searchPredicate.Or(x => x.EQUITYHOLDERID == id);
@@ -179,7 +180,7 @@ namespace EM.Entities.Repositories
 
             var lookupSelector = _equityHolderQueryFactory.LookupCategoryValueSelector();
 
-            var query = _oracleContext.EMS_EQUITYHOLDERS
+            var query = _oracleContext.EMS_EQUITYHOLDERS.AsNoTracking()
                 .AsExpandable()
                 .Where(predicate)
                 .Select(x => new EquityHolderSlice()
@@ -190,8 +191,11 @@ namespace EM.Entities.Repositories
                     MiddleName = x.MIDDLENAME,
                     EquityHolderCode = x.EQUITYHOLDERCODE,
                     EmailAddress = x.EMAILADDRESS,
-                    Title = lookupSelector.Invoke(x, LookupCategory.JobTitle, DateTime.Now)
+                    Title = lookupSelector.Invoke(x, LookupCategory.JobTitle, DateTime.Now),
+                    IsLinkedToCompanyContact = _oracleContext.COMPANY_CONTACT
+                        .Any(c => c.EQUITYHOLDERID == x.EQUITYHOLDERID),
                 })
+                .OrderBy(x => x.IsLinkedToCompanyContact) // unused items on top
                 .Take(count);
 
             return await query.ToListAsync(cancellationToken);

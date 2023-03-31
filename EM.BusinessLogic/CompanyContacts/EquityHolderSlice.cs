@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.CompanyContacts
         public string EmailAddress { get; set; }
         public string Phone { get; set; }
         public string Title { get; set; }
+        public bool IsLinkedToCompanyContact { get; set; }
         public string DisplayName
         {
             get

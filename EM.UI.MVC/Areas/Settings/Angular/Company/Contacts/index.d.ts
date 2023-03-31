@@ -9,4 +9,5 @@
     companyName: string;
     equityHolderCode: string;
     id: number;
+    isLinkedToCompanyContact: number;
 }

@@ -44,11 +44,12 @@
 
         }
 
-        public getEquityHolders(term: string, pageSize: number) {
+        public getEquityHolders() {
+            const url = '/em/api/companycontacts/participants';
             var action = this.gatewaySvc.defaultAction();
             action.cancellable = true;
             action.isArray = true;
-            return this.$resource('/em/api/companycontacts/participants', { term, pageSize }, { query: action });
+            return this.$resource(url, {}, { query: action });
         }
 
         public getEquityHolder(id: number) {

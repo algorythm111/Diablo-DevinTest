@@ -27,8 +27,8 @@
             return this.companyContactGatewaySvc.getDistributionGroups();
         }
 
-        public getEquityHolders(term: string, pageSize: number) {
-            return this.companyContactGatewaySvc.getEquityHolders(term, pageSize);
+        public getEquityHolders() {
+            return this.companyContactGatewaySvc.getEquityHolders();
         }
 
         public getEquityHolder(id: number) {

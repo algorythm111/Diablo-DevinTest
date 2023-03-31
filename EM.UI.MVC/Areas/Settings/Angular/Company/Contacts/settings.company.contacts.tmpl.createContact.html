@@ -5,23 +5,24 @@
             <!--Row 1-->
             <fieldset ng-if="contactDetailControl.allowParticipant.value && (!(contactDetailControl.contact.id > 0) || (contactDetailControl.contact.id > 0 && contactDetailControl.contact.participant))">
                 <div class="row">
-                    <div class="col-md-8 col-lg-6">
+                    <div class="col-md-8 col-lg-6" ng-if="!contactDetailControl.isExistingContact">
                         <div class="form form-group">
                             <label class="control-label" for="equityHolderSearch">SEARCH PARTICIPANT</label>
                             <div class="input-group">
                                 <input class="form-control input-sm"
                                        id="equityHolderSearch"
                                        name="equityHolderSearch"
-                                       placeholder="Start typing Participant ID or Name..."
+                                       placeholder="Start typing name, e-mail or participant ID..."
                                        ng-model="contactDetailControl.equityHolderSearch"
                                        ng-disabled="contactDetailControl.isExistingContact"
+                                       typeahead-template-url="customTemplate.html"
                                        typeahead-loading="loadingEquityHolders"
                                        typeahead-no-results="noResults"
-                                       typeahead-wait-ms="0"
+                                       typeahead-wait-ms="200"
                                        typeahead-min-length="1"
                                        typeahead-append-to-body="true"
-                                       typeahead-select-on-blur="false"
-                                       typeahead-focus-first="false"
+                                       typeahead-select-on-blur="true"
+                                       typeahead-focus-first="true"
                                        typeahead-on-select="onSelectEquityHolder($item, $model, $label, $event)"
                                        uib-typeahead="equityHolder as equityHolder.displayName for equityHolder in getEquityHolders($viewValue)" />
                                 <span class="input-group-btn">
@@ -35,7 +36,29 @@
                             </div>
                             <small class="help-block">
                                 <a href="/em/Administration/Participants/Index">Participants</a>
-                                with empty Name or Email Address are excluded from the search
+                                with an empty <i>First Name</i>, <i>Last Name</i> or <i>Email Address</i> are excluded from the search.
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-8 col-lg-6" ng-if="contactDetailControl.isExistingContact && contactDetailControl.isEquityHolderContact">
+                        <div class="form form-group">
+                            <label class="control-label" for="equityHolderCode">PARTICIPANT ID</label>
+                            <div class="input-group">
+                                <input class="form-control input-sm"
+                                       id="equityHolderCode"
+                                       name="equityHolderCode"
+                                       ng-model="contactDetailControl.contact.participant.equityHolderCode"
+                                       disabled />
+                                <span class="input-group-btn">
+                                    <a class="btn btn-lg btn-secondary"
+                                       style="margin-top: 0; height: 40px"
+                                       ng-href="{{'/em/Administration/Participants/Detail/' + contactDetailControl.contact.participant.id}}">
+                                        <i class="ri-external-link-line"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <small class="help-block">
+                                This company contact is a <a href="/em/Administration/Participants/Index">Participant</a>.
                             </small>
                         </div>
                     </div>
@@ -58,7 +81,7 @@
             </div>
             <!--Row 2-->
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-5">
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsFirstName">FIRST NAME</label>
                         <input type="text" class="form-control input-sm"
@@ -71,7 +94,7 @@
                                ng-disabled="contactDetailControl.isEquityHolderContact" />
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4" ng-if="false">
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsLastName">MIDDLE NAME</label>
                         <input type="text" class="form-control input-sm"
@@ -152,6 +175,21 @@
             </div>
             <div class="row">
                 <div class="col-md-5">
+                    <div class="form form-group height-100">
+                        <label class="control-label">DISTRIBUTION GROUPS</label>
+                        <multiselect class="multiselect" ng-model="contactDetailControl.contact.distributionGroups"
+                                     options="distGroup.id as distGroup.value for distGroup in contactDetailControl.vm.distributionGroups"
+                                     header="-- Select Distribution Groups --"
+                                     multiple="true"
+                                     complex-models="true"
+                                     enable-filter="true"
+                                     filter-placeholder="Distribution Group"></multiselect>
+                        <small class="help-block">
+                            Go to <a href="/em/Settings/Utilities/Index#/LookupTables">Lookup Tables</a> to setup distribution groups and job titles.
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-4">
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsCompany">COMPANY</label>
                         <input type="text" class="form-control input-sm"
@@ -162,7 +200,7 @@
                                ng-disabled="contactDetailControl.isEquityHolderContact" />
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsTitle">TITLE</label>
                         <select class="form-control input-sm"
@@ -170,26 +208,17 @@
                                 name="contactDetailsTitle"
                                 ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
                                 ng-model="contactDetailControl.contact.title"
-                                ng-change="contactDetailControl.actions.onTitleChange()"
+                                ng-change="onTitleChange()"
                                 ng-disabled="contactDetailControl.isEquityHolderContact"></select>
-                        <small class="help-block">
-                            <a href="/em/Settings/Utilities/Index#/LookupTables">Setup job titles and distribution groups</a>
-                        </small>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form form-group height-100">
-                        <label class="control-label">DISTRIBUTION GROUPS</label>
-                        <multiselect class="multiselect" ng-model="contactDetailControl.contact.distributionGroups"
-                                     options="distGroup.id as distGroup.value for distGroup in contactDetailControl.vm.distributionGroups"
-                                     header="-- Select Distribution Groups --"
-                                     multiple="true"
-                                     complex-models="true"
-                                     enable-filter="true"
-                                     filter-placeholder="Distribution Group"></multiselect>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </treasure-overlay-spinner>
+
+<script type="text/ng-template" id="customTemplate.html">
+    <a>
+        <span ng-bind-html="match.label | uibTypeaheadHighlight:query" ng-style="match.model.isLinkedToCompanyContact ? {opacity: '0.5'} : {}"></span>
+    </a>
+</script>
