@@ -433,7 +433,7 @@
         }).catch(function (resp) {
           var alert = {
             type: 'danger',
-            message: resp.data.message
+            message: resp.data.message.split("|").join(" ")
           }
           uiAlertsService.addNewAlert(alert);
         });
