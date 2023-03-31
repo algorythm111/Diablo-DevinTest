@@ -1,6 +1,12 @@
 ﻿namespace settings.company.contacts.directives {
     (function () {
 
+        angular.module("settings.company.contacts").directive("disableAnimate", function ($animate) {
+            return function (scope, element) {
+                $animate.enabled(false, element);
+            };
+        });
+
         angular.module("settings.company.contacts")
             .directive("settingsCompanyContactsDirectivesContactDetails", () => {
                 return {
@@ -95,8 +101,16 @@
                 ($scope as any).onTitleChange = this.onTitleChange.bind(this);
             }
 
+            public get isNewContact() {
+                return !this.contact?.id;
+            }
+
             public get isEquityHolderContact() {
                 return this.contact?.participant !== null
+            }
+
+            public get isExternalContact() {
+                return this.contact && !this.isEquityHolderContact;
             }
 
             public $onInit() {
@@ -110,7 +124,6 @@
                 const listener = this.$scope.$watch(() => this.contactForm, () => {
                     if (angular.isFunction(this.contactFormCallback)) {
                         this.contactFormCallback(this.contactForm);
-                        this.isExistingContact = true;
                     }
                     listener();
                 });
