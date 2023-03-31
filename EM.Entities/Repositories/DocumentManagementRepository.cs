@@ -6702,7 +6702,7 @@ namespace EM.Entities.Repositories
                 dupeEmailValidator = inner.Expand();
             }
 
-            return new List<DynamicValidationContainer<T>>()
+            var dynamicValidationList = new List<DynamicValidationContainer<T>>()
             {
                 new DynamicValidationContainer<T>()
                 {
@@ -6776,27 +6776,24 @@ namespace EM.Entities.Repositories
                         ValidationMessage = "Package requires at least one document."
                     }
                 },
-                new DynamicValidationContainer<T>()
-                {
-                    IsValid = (x, dpr) => !requiredBeneficiaries
-                        .Except(beneficiariesSelector.Invoke(x).Select(l => l.LOOKUPID))
-                        .Any(),
-                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = displayNameSelector.Invoke(x),
-                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
-                        RecipientRole = dpr.RecipientRole,
-                        SignOrder = (int)dpr.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke(
-                            "Missing required contact: ",
-                            requiredBeneficiaries
-                                .Except(beneficiariesSelector.Invoke(x).Select(l => l.LOOKUPID))
-                                .Select(i => context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == i).VALUE)
-                                .FirstOrDefault() // TODO find out how to list all missing contacts, not just the first one.
-                        ),
-                    }
-                },
             };
+            List<DynamicValidationContainer<T>> dynamicBeneficiariesValidationList = requiredBeneficiaries.Select(requiredBeneficiaryId => new DynamicValidationContainer<T>()
+            {
+                IsValid = (x, dpr) => beneficiariesSelector.Invoke(x).Any(t => t.LOOKUPID == requiredBeneficiaryId),
+                Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = displayNameSelector.Invoke(x),
+                    RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                    RecipientRole = dpr.RecipientRole,
+                    SignOrder = (int)dpr.SIGNORDER,
+                    ValidationMessage = F_CONCAT.Invoke(
+                        "Missing required contact: ",
+                        context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == requiredBeneficiaryId).VALUE
+                                ),
+                }
+            }).ToList();
+
+            return dynamicValidationList.Concat(dynamicBeneficiariesValidationList).ToList();
         }
 
         [Trace]

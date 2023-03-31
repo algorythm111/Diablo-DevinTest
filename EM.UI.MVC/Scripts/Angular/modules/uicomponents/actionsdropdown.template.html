@@ -14,10 +14,10 @@
             </button>
             <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">
                 <li ng-repeat="(i,actionObj) in vm.actionList">
-                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left text-uppercase" ng-click="actionObj.action()">
+                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" ng-click="actionObj.action()">
                         {{actionObj.displayName}}
                     </a>
-                    <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left text-uppercase"
+                    <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left"
                        title="{{actionObj.title}}" ng-style="vm.isDisabled(actionObj) ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
                         {{actionObj.displayName}}
                     </a>
