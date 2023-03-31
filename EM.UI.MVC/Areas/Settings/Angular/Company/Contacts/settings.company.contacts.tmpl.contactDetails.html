@@ -5,7 +5,7 @@
             <!--Row 1-->
             <fieldset ng-if="contactDetailControl.allowParticipant.value && (!(contactDetailControl.contact.id > 0) || (contactDetailControl.contact.id > 0 && contactDetailControl.contact.participant))">
                 <div class="row">
-                    <div class="col-md-8 col-lg-6" ng-if="!contactDetailControl.isExistingContact">
+                    <div class="col-md-8 col-lg-6" ng-if="contactDetailControl.isNewContact">
                         <div class="form form-group">
                             <label class="control-label" for="equityHolderSearch">SEARCH PARTICIPANT</label>
                             <div class="input-group">
@@ -40,7 +40,7 @@
                             </small>
                         </div>
                     </div>
-                    <div class="col-md-8 col-lg-6" ng-if="contactDetailControl.isExistingContact && contactDetailControl.isEquityHolderContact">
+                    <div class="col-md-8 col-lg-6" ng-if="!contactDetailControl.isNewContact && contactDetailControl.isEquityHolderContact">
                         <div class="form form-group">
                             <label class="control-label" for="equityHolderCode">PARTICIPANT ID</label>
                             <div class="input-group">
@@ -136,28 +136,28 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="form form-group" ng-switch="contactDetailControl.contact.authType">
+                    <div class="form form-group" ng-switch="contactDetailControl.isExternalContact">
                         <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
-                        <input ng-switch-when="Portal"
-                               type="tel"
-                               class="form-control input-sm"
-                               id="contactDetailsPhone"
-                               name="contactDetailsPhone"
-                               ng-model="contactDetailControl.contact.phone"
-                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
-                               ng-disabled="contactDetailControl.contact.participant"
-                               element-modifier="inputValModifier"
-                               ui-us-phone-number-mask />
                         <input ng-switch-default
                                type="tel"
-                               class="form-control input-sm"
+                               class="form-control input-sm ng-animate-disabled"
+                               id="contactDetailsPhone"
+                               name="contactDetailsPhone"
+                               ng-model="contactDetailControl.contact.phone"
+                               ng-disabled="contactDetailControl.isEquityHolderContact"
+                               element-modifier="inputValModifier"
+                               disable-animate
+                               ui-us-phone-number-mask />
+                        <input ng-switch-when="true"
+                               type="tel"
+                               class="form-control input-sm ng-animate-disabled"
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
                                ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
-                               ng-disabled="contactDetailControl.contact.participant"
                                element-modifier="inputValModifier"
                                title="{{contactDetailControl.contact.phone}}"
+                               disable-animate
                                tel-input>
                     </div>
                 </div>
