@@ -1597,21 +1597,14 @@
             private resendNotifications(model: LinkedRecipientSummaryVM) {
                 const envelopeIds = model.selectedrows.filter(x => !!x.envelopeId).map(x => x.envelopeId);
                 model.spinnerstatus.active = true;
-
                 this.documentEnvelopeService.remind(envelopeIds)
                     .then(result => {
-                        if (!result?.successful) {
-                            throw result;
-                        }
-
+                        if (!result?.successful) throw result;
                         this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
-
-                        model.callingDataPagerFn(); // this func hides the spinner
                     }).catch(result => {
-                        model.spinnerstatus.active = false;
                         const message = result?.errors[0] ?? "Error sending reminder notifications."
                         this.alertService.danger(message);
-                    });
+                    }).finally(() => model.spinnerstatus.active = false);
             }
 
             private enumFilter<TEnum>(enums: { [key: string]: IEnumDetail<TEnum> }, selectedDescriptions: string[]) {
