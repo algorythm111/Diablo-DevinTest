@@ -19,7 +19,7 @@
             this.nullPromise = nullDefer.promise;
         }
 
-        update(vm: IContactDetailVM, validationService: any, contactForm: angular.IFormController): angular.IPromise<IContact> {
+        update(vm: IContactDetailVM, validationService: ValidationService, contactForm: angular.IFormController): angular.IPromise<IContact> {
             validationService.setFormDirty(contactForm);
             if (contactForm.$invalid) {
                 var defer = this.$q.defer<IContact>();
@@ -32,7 +32,7 @@
         }
 
         getBlankContactVm(): ng.IPromise<IContactDetailVM> {
-            let vm: IContactDetailVM = {
+            const vm: IContactDetailVM = {
                 contact: {
                     company: null,
                     distributionGroups: [],
@@ -59,8 +59,8 @@
                 titles: [],
                 contactForm: null
             };
-            let jobTitlePromise = this.companyContactService.getJobTitles();
-            let distributionGroupsPromise = this.companyContactService.getDistributionGroups();
+            const jobTitlePromise = this.companyContactService.getJobTitles();
+            const distributionGroupsPromise = this.companyContactService.getDistributionGroups();
 
             return this.$q.all([jobTitlePromise, distributionGroupsPromise])
                 .then(jd => {
@@ -123,7 +123,7 @@
         }
 
         save(vm: IContactDetailVM,
-            validationService: any,
+            validationService: ValidationService,
             contactForm: ng.IFormController): ng.IPromise<IContact> {
 
             validationService.setFormDirty(contactForm);
@@ -192,7 +192,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactDetailControllerService", ContactDetailControllerService);
     })();

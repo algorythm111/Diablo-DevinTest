@@ -100,7 +100,6 @@
                 ($scope as any).getEquityHolders = this.getEquityHolders.bind(this);
                 ($scope as any).onSelectEquityHolder = this.onSelectEquityHolder.bind(this);
                 ($scope as any).clearEquityHolder = this.clearEquityHolder.bind(this);
-                ($scope as any).onTitleChange = this.onTitleChange.bind(this);
             }
 
             public get isNewContact() {
@@ -137,12 +136,6 @@
                     });
             }
 
-            onTitleChange() {
-                if (this.contact.title.id === 0) {
-                    this.contact.title = null;
-                }
-            }
-
             private getEquityHolders(searchTerm: string) {
                 this.equityHoldersResource?.$cancelRequest();
                 this.equityHoldersResource = this.companyContactService.getEquityHolders()
@@ -172,6 +165,7 @@
             private clearEquityHolder() {
                 this.contact = this.getBlankCompanyContact();
                 this.equityHolderSearch = null;
+                this.uiAlertsService.clearAlerts();
             }
 
             private getBlankCompanyContact() {

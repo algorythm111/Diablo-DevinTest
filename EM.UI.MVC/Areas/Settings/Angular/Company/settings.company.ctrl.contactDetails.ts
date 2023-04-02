@@ -1,5 +1,5 @@
 ﻿namespace settings.company {
-    (function () {
+    (() => {
         class CompanyContactDetailsController implements ng.IController {
 
             private isLoading: boolean;
@@ -25,10 +25,10 @@
 
             constructor(
                 private $window: ng.IWindowService,
-                $localStorage: any,
+                $localStorage: LocalStorageService,
                 private contactDetailControllerService: contacts.ContactDetailControllerService,
                 private uiAlertsService: uic.UiAlertsService,
-                private validationService: any
+                private validationService: ValidationService
             ) {
                 if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL") < 0) {
                     $window.location.href = "/em/error/unauthorized";
@@ -62,21 +62,16 @@
                     contactFormFn: this.formCallback.bind(this)
                 }
 
-                const contactId: number = parseInt($window.location.pathname.split('/').pop());
+                const contactId = parseInt($window.location.pathname.split('/').pop());
                 this.isLoading = true;
-                if (isNaN(contactId) || contactId <= 0) {
-                    this.contactDetailControllerService.getBlankContactVm()
-                        .then(detailVm => {
-                            this.detailsVm = detailVm;
-                            this.updateTitle();
-                        }).finally(() => this.isLoading = false);
-                } else {
-                    this.contactDetailControllerService.getExistingContactVm(contactId)
-                        .then(detailVm => {
-                            this.detailsVm = detailVm;
-                            this.updateTitle();
-                        }).finally(() => this.isLoading = false);
-                }
+                const promise = (isNaN(contactId) || contactId <= 0)
+                    ? this.contactDetailControllerService.getBlankContactVm()
+                    : this.contactDetailControllerService.getExistingContactVm(contactId);
+
+                promise.then(detailVm => {
+                    this.detailsVm = detailVm;
+                    this.updateTitle();
+                }).finally(() => this.isLoading = false);
 
                 this.uiAlertsService.clearAlerts();
             }

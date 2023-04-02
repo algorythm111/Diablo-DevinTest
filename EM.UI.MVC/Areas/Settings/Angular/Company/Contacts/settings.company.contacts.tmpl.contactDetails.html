@@ -90,7 +90,7 @@
                             <input type="text" class="form-control input-sm"
                                    id="contactDetailsFirstName"
                                    name="contactDetailsFirstName"
-                                   required
+                                   ng-required="contactDetailControl.isExternalContact"
                                    maxlength="50"
                                    element-modifier="inputValModifier"
                                    ng-model="contactDetailControl.contact.firstName"
@@ -115,7 +115,7 @@
                             <input type="text" class="form-control input-sm"
                                    id="contactDetailsLastName"
                                    name="contactDetailsLastName"
-                                   required
+                                   ng-required="contactDetailControl.isExternalContact"
                                    maxlength="50"
                                    element-modifier="inputValModifier"
                                    ng-model="contactDetailControl.contact.lastName"
@@ -133,8 +133,8 @@
                                    name="contactDetailsEmail"
                                    ng-model="contactDetailControl.contact.email"
                                    ng-disabled="contactDetailControl.isEquityHolderContact"
-                                   required
-                                   maxlength="120"
+                                   ng-required="contactDetailControl.isExternalContact"
+                                   maxlength="{{contactDetailControl.isExternalContact ? 120 : 320 }}"
                                    element-modifier="inputValModifier" />
                         </div>
                     </div>
@@ -211,7 +211,6 @@
                                     name="contactDetailsTitle"
                                     ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
                                     ng-model="contactDetailControl.contact.title"
-                                    ng-change="onTitleChange()"
                                     ng-disabled="contactDetailControl.isEquityHolderContact"></select>
                         </div>
                     </div>
