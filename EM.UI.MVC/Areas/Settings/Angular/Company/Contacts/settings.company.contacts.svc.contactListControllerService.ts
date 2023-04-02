@@ -7,7 +7,6 @@ namespace settings.company.contacts {
             "uiAlertsService",
             "$q",
             "$filter",
-            "deleteService",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$uibModal",
             "$confirm",
@@ -19,7 +18,6 @@ namespace settings.company.contacts {
             private uiAlertsService: uic.UiAlertsService,
             private $q: ng.IQService,
             private $filter: ng.IFilterService,
-
             private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $confirm: IConfirmFactory,
@@ -37,6 +35,7 @@ namespace settings.company.contacts {
                         field: "displayName",
                         displayName: "NAME",
                         visible: true,
+                        cellTooltip: true,
                     },
                     {
                         field: "equityHolderCode",
@@ -48,14 +47,15 @@ namespace settings.company.contacts {
                         displayName: "TITLE",
                         visible: true,
                         filter: { type: "select" },
-                        cellFilter: 'lookupFilter',
+                        cellFilter: "lookupFilter",
                     },
                     {
                         field: "distributionGroups",
                         displayName: "Distribution Groups",
                         visible: true,
                         filter: { type: "select" },
-                        cellFilter: 'lookupsFilter',
+                        cellFilter: "lookupsFilter",
+                        cellTooltip: true,
                     },
                     {
                         field: "companyName",
@@ -66,6 +66,7 @@ namespace settings.company.contacts {
                         field: "email",
                         displayName: "EMAIL",
                         visible: true,
+                        cellTooltip: true,
                     },
                     {
                         field: "phone",
@@ -80,7 +81,7 @@ namespace settings.company.contacts {
                         filter: {
                             type: this.uiGridConstants.filter.SELECT,
                         },
-                        cellFilter: 'friendlyBoolFilter',
+                        cellFilter: "friendlyBoolFilter",
                     },
                     {
                         field: "authType",
@@ -89,7 +90,7 @@ namespace settings.company.contacts {
                         filter: {
                             type: this.uiGridConstants.filter.SELECT,
                         },
-                        cellFilter: 'authTypeFilter',
+                        cellFilter: "authTypeFilter",
                     }],
                 selectedContacts: [],
                 serverFilters: null,
@@ -122,25 +123,25 @@ namespace settings.company.contacts {
             return vm;
         }
 
-        public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: uic.types.IFilters, sort: uic.types.ISort, vm: ICompanyContactListVM) {
+        public dataPager(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
 
             if (filters) {
-                const authTypeEnumFilter = this.$filter<Function>('authTypeEnumFilter');
-                filters['authType'] = filters?.authType?.map(x => authTypeEnumFilter(x));
+                const authTypeEnumFilter = this.$filter<Function>("authTypeEnumFilter");
+                filters["authType"] = filters?.authType?.map(x => authTypeEnumFilter(x));
             }
 
-            return this.contactService.getContacts(pageSize, pageNum, filters, sort);
+            return this.contactService.getCompanyContacts(pageSize, pageNum, filters, sort);
         }
 
         public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
-            this.$confirm({ text: 'Deleting company contact(s) cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
+            this.$confirm({ text: "Deleting company contact(s) cannot be undone. Continue?" }, { size: "sm" }).then(() => {
                 if (listVm.selectedContacts.some(x => x.isLinkedToPackageEnvelope)) {
                     this.$uibModal.open({
                         templateUrl:
-                            '/em/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.modal.warningForDeleteContact.html',
-                        controller: 'settingsCompanyContactsValidationDeleteWarningCtrl',
-                        controllerAs: 'ctrl',
-                        size: 'sm'
+                            "/em/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.modal.warningForDeleteContact.html",
+                        controller: "settingsCompanyContactsValidationDeleteWarningCtrl",
+                        controllerAs: "ctrl",
+                        size: "sm"
                     });
                 } else {
                     this.uiAlertsService.info("Deleting selected contact..");
@@ -169,10 +170,10 @@ namespace settings.company.contacts {
                             if (successfulCount == selectContactsCount) {
                                 this.uiAlertsService.success(`Successfully deleted ${successfulCount} company contact(s).`);
                             } else if (warnings.length > 0) {
-                                this.uiAlertsService.danger('Error deleting some or all the contact(s). Please see the warnings below.');
+                                this.uiAlertsService.danger("Error deleting some or all the contact(s). Please see the warnings below.");
                                 warnings.forEach(warning => this.uiAlertsService.warning(warning));
                             } else {
-                                this.uiAlertsService.danger('Error deleting company contact(s).');
+                                this.uiAlertsService.danger("Error deleting company contact(s).");
                             }
                         }).catch(err => {
                             this.uiAlertsService.clearAlerts();
@@ -185,7 +186,7 @@ namespace settings.company.contacts {
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts").service(
             "settings.company.contacts.contactListControllerService",
             CompanyContactListControllerService);

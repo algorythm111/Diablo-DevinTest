@@ -18,6 +18,7 @@ using EM.Entities.Users;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -34,19 +35,25 @@ namespace EM.Entities.Repositories
         private readonly IOracleContext _oracleContext;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly IContactInfoDal _contactInfoDal;
+        private readonly ICompanyContactDal _companyContactDal;
         private readonly ILookupDal _lookupDal;
+        private readonly ILogger<CompanyContactRepository> _logger;
         private static readonly LazyEnumLookup<RecipientAuth> _documentAuthLookup = new LazyEnumLookup<RecipientAuth>();
 
         public CompanyContactRepository(
             IOracleContext oracleContext,
             IContactInfoDal contactInfoDal,
+            ICompanyContactDal companyContactDal,
             ILookupDal lookupDal,
+            ILogger<CompanyContactRepository> logger,
             IEquityHolderQueryFactory equityHolderQueryFactory)
         {
             _oracleContext = oracleContext;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _contactInfoDal = contactInfoDal;
             _lookupDal = lookupDal;
+            _companyContactDal = companyContactDal;
+            _logger = logger;
         }
 
         [Transaction]
@@ -164,40 +171,31 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult DeleteContact(int companyId, int companyContactId)
+        public async Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default)
         {
             var result = new SaveResult();
 
-            var companyContactIdLinks = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
-                .OfType<DocumentPackageRecipientCompanyContact>()
-                .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId && p.COMPANYCONTACTID == companyContactId)
-                .Select(p => p.COMPANYCONTACTID)
-                .Distinct()
-                .Union(_oracleContext.DOCUMENT_PKG_RCPT_LINKS
-                .OfType<DocumentPackageRecipientLinkCompanyContact>()
-                .Where(l => l.COMPANYCONTACTID == companyContactId)
-                .Select(l => l.COMPANYCONTACTID)
-                .Distinct())
-                .Union(_oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
-                .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact && e.ENTITYLINKID == companyContactId)
-                .Select(e => e.ENTITYLINKID)
-                .Distinct());
-
-            if (companyContactIdLinks.ToList().Any())
-            {
-                result.Warnings.Add("The contact is linked to a document package or envelope. Deselect the Active flag to disable the record.");
-                return result;
-            }
+            _logger.LogInformation("Deleting company contact {companyContactId} for company {companyId}...", companyContactId, companyId);
 
             try
             {
-                _oracleContext.COMPANY_CONTACT.RemoveRange(_oracleContext.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.ID == companyContactId && !companyContactIdLinks.ToList().Any()));
-                _oracleContext.SaveChanges();
+                var isLinkedToPackageEnvelope = _companyContactDal.IsLinkedToPackageEnvelope();
+                var entities = _oracleContext.COMPANY_CONTACT.AsExpandable()
+                    .Where(x => !isLinkedToPackageEnvelope.Invoke(x)
+                             && x.COMPANYID == companyId
+                             && x.ID == companyContactId);
+
+                var removed = _oracleContext.COMPANY_CONTACT.RemoveRange(entities);
+                var deletedIds = removed.Select(x => (int)x.ID).ToList();
+                result.RecordsChanged += await _oracleContext.SaveChangesAsync(cancellationToken);
+                result.CreatedIds.AddRange(deletedIds);
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Database error during delete operation");
+                _logger.LogError(ex, "Error deleting company contact {companyContactId} on company {companyId}.", companyContactId, companyId);
+                result.Errors.Add("Database error during delete operation.");
             }
+
             return result;
         }
 
@@ -211,6 +209,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
+        [Obsolete]
         [Transaction]
         public (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
@@ -264,39 +263,19 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<(int totalCount, List<CompanyContactList> pageData)> GetContactsAsync
+        public async Task<(int totalCount, IList<CompanyContactList> pageData)> GetContactsAsync
             (int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
         {
-            var dprContactIds = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
-                .OfType<DocumentPackageRecipientCompanyContact>()
-                .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId)
-                .Select(p => p.COMPANYCONTACTID)
-                .Distinct();
-
-            var dprlContactIds = _oracleContext.DOCUMENT_PKG_RCPT_LINKS
-                .OfType<DocumentPackageRecipientLinkCompanyContact>()
-                .Select(l => l.COMPANYCONTACTID)
-                .Distinct();
-
-            var derContactIds = _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS
-                .Where(e => e.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.CompanyContact)
-                .Select(e => e.ENTITYLINKID)
-                .Distinct();
-
-            var linkedContactIds = await dprContactIds
-                .Union(dprlContactIds)
-                .Union(derContactIds)
-                .ToListAsync(cancellationToken);
-
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
             var contactInfoDisplayNameSelector = _contactInfoDal.DisplayNameSelector();
             var equityHolderDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
             var lookupValueSelector = _lookupDal.GetLookupValueSelector();
+            var isLinkedToPackageEnvelopeSelector = _companyContactDal.IsLinkedToPackageEnvelope();
 
             var baseQuery = _oracleContext.COMPANY_CONTACT
+                .AsNoTracking().AsExpandable()
                 .Where(x => x.COMPANYID == companyId)
                 .Where(x => x.EQUITYHOLDERID != null || x.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
-                .AsExpandable()
                 .Select(x => new CompanyContactList()
                 {
                     Id = (int)x.ID,
@@ -305,14 +284,16 @@ namespace EM.Entities.Repositories
                     EquityHolderId = (int?)x.EQUITYHOLDERID,
                     EquityHolderCode = x.EquityHolder.EQUITYHOLDERCODE,
                     AuthType = x.RecipientAuthType,
+                    IsActive = x.ISACTIVE == "Y",
                     CompanyName = x.EQUITYHOLDERID == null
                         ? x.COMPANYNAME
                         : x.EquityHolder.BS__EMS_COMPANY.COMPANYNAME,
-                    IsActive = x.ISACTIVE == "Y",
-                    IsLinkedToPackageEnvelope = linkedContactIds.Contains(x.ID),
                     FirstName = x.EQUITYHOLDERID == null
                         ? x.ContactInfo.FIRSTNAME
                         : x.EquityHolder.FIRSTNAME,
+                    MiddleName = x.EQUITYHOLDERID == null
+                        ? null // TODO
+                        : x.EquityHolder.MIDDLENAME,
                     LastName = x.EQUITYHOLDERID == null
                         ? x.ContactInfo.LASTNAME
                         : x.EquityHolder.LASTNAME,
@@ -325,10 +306,9 @@ namespace EM.Entities.Repositories
                     Phone = x.EQUITYHOLDERID == null
                         ? x.ContactInfo.CELLPHONE
                         : locationSelector.Invoke(x.EquityHolder, "R", DateTime.Now).CELLPHONE,
-                    DistributionGroups = x.DistributionGroups
-                        .Select(y => lookupValueSelector.Invoke(y.DistGroupLookupValue))
-                        .OrderBy(y => y.Value)
-                        .ToList(),
+                    DateOfBirth = x.EQUITYHOLDERID == null
+                        ? null // TODO
+                        : x.EquityHolder.DATEOFBIRTH,
                     JobTitle = x.EQUITYHOLDERID == null
                         ? lookupValueSelector.Invoke(x.JobTitleLookupValue)
                         : x.EquityHolder.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -336,55 +316,62 @@ namespace EM.Entities.Repositories
                              .OrderByDescending(y => y.ASOFDATE)
                              .Select(y => lookupValueSelector.Invoke(y.BS__LOOKUP_VALUE))
                              .FirstOrDefault(),
+                    DistributionGroups = x.DistributionGroups
+                        .Select(y => lookupValueSelector.Invoke(y.DistGroupLookupValue))
+                        .OrderBy(y => y.Value)
+                        .ToList(),
+                    IsLinkedToPackageEnvelope = isLinkedToPackageEnvelopeSelector.Invoke(x),
                 });
 
             var filterQuery = baseQuery
                 .Where(x => x.Id, x => x.Id, filters)
                 .Where(x => x.DisplayName, x => x.DisplayName, filters)
-                .Where(x => x.FirstName, x => x.FirstName, filters)
-                .Where(x => x.LastName, x => x.LastName, filters)
                 .Where(x => x.EquityHolderCode, x => x.EquityHolderCode, filters)
                 .Where(x => x.Phone, x => x.Phone, filters)
                 .Where(x => x.Email, x => x.Email, filters)
                 .Where(x => x.CompanyName, x => x.CompanyName, filters)
                 .WhereEnum(x => x.AuthType, x => x.AuthType, (RecipientAuth x) => x, filters, (x1, x2) => x1 == x2);
 
-            if (filters != null && filters.ContainsKey("distributionGroups") && filters["distributionGroups"].Any())
+            if (filters != null)
             {
-                var filterValues = filters["distributionGroups"];
-                filterQuery = filterQuery
-                    .Where(x => x.DistributionGroups.Select(d => d.Value).Intersect(filterValues).Any());
+                if (filters.ContainsKey("distributionGroups") && filters["distributionGroups"].Any())
+                {
+                    var filterValues = filters["distributionGroups"];
+                    filterQuery = filterQuery
+                        .Where(x => x.DistributionGroups.Select(d => d.Value).Intersect(filterValues).Any());
+                }
+
+                if (filters.ContainsKey("isActive") && filters["isActive"].Any())
+                {
+                    var filterValues = filters["isActive"].Select(x => x == "Yes");
+                    filterQuery = filterQuery.Where(x => filterValues.Any(d => x.IsActive == d));
+                }
+
+                if (filters.ContainsKey("jobTitle") && filters["jobTitle"].Any())
+                {
+                    var filterValues = filters["jobTitle"];
+                    filterQuery = filterQuery.Where(x => filterValues.Any(d => x.JobTitle.Value == d));
+                }
             }
 
-            if (filters != null && filters.ContainsKey("isActive") && filters["isActive"].Any())
-            {
-                var filterValues = filters["isActive"].Select(x => x == "Yes");
-                filterQuery = filterQuery.Where(x => filterValues.Any(d => x.IsActive == d));
-            }
+            var sortQuery = string.IsNullOrWhiteSpace(sort?.SortColumn)
+                ? filterQuery.OrderByDescending(x => x.Id) // new on top by default
+                : filterQuery.OrderBy(x => 0)
+                    .Sort(x => x.DisplayName, x => x.DisplayName.ToUpper(), sort)
+                    .Sort(x => x.EquityHolderCode, x => x.EquityHolderCode.ToUpper(), sort)
+                    .Sort(x => x.Phone, sort)
+                    .Sort(x => x.Email, x => x.Email.ToUpper(), sort)
+                    .Sort(x => x.CompanyName, x => x.CompanyName.ToUpper(), sort)
+                    .Sort(x => x.IsActive, sort)
+                    .Sort(x => x.AuthType, sort)
+                    .Sort(x => x.JobTitle, x => x.JobTitle.Value.ToUpper(), sort)
+                    .Sort(x => x.DistributionGroups, x => x.DistributionGroups.Min(d => d.Value).ToUpper(), sort);
 
-            if (filters != null && filters.ContainsKey("jobTitle") && filters["jobTitle"].Any())
-            {
-                var filterValues = filters["jobTitle"];
-                filterQuery = filterQuery.Where(x => filterValues.Any(d => x.JobTitle.Value == d));
-            }
-
-            var query = filterQuery
-                .OrderByDescending(x => 0)
-                .Sort(x => x.DisplayName, sort)
-                .Sort(x => x.FirstName, sort)
-                .Sort(x => x.LastName, sort)
-                .Sort(x => x.EquityHolderCode, sort)
-                .Sort(x => x.Phone, sort)
-                .Sort(x => x.Email, sort)
-                .Sort(x => x.CompanyName, sort)
-                .Sort(x => x.IsActive, sort)
-                .Sort(x => x.AuthType, sort)
-                .Sort(x => x.JobTitle, x => x.JobTitle.Value, sort)
-                .Sort(x => x.DistributionGroups, x => x.DistributionGroups.Min(d => d.Value), sort)
-                .AsExpandable();
+            var query = sortQuery.Skip((page - 1) * pageSize).Take(pageSize);
 
             var totalCount = await filterQuery.CountAsync(cancellationToken);
-            var pageData = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+            var pageData = await query.ToListAsync(cancellationToken);
+
             return (totalCount, pageData);
         }
 

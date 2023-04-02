@@ -473,10 +473,12 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\CompanyContactDal.cs" />
     <Compile Include="DataAccess\ContactInfoDal.cs" />
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\FeatureDal.cs" />
+    <Compile Include="DataAccess\Interfaces\ICompanyContactDal.cs" />
     <Compile Include="DataAccess\Interfaces\IPlanDal.cs" />
     <Compile Include="DataAccess\PlanDal.cs" />
     <Compile Include="DataAccess\Interfaces\ILookupDal.cs" />
