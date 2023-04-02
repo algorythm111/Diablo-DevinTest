@@ -59,7 +59,7 @@
                     contactFormFn: this.formCallback.bind(this)
                 }
 
-                let contactId: number = parseInt($window.location.pathname.split('/').pop());
+                const contactId: number = parseInt($window.location.pathname.split('/').pop());
                 if (isNaN(contactId) || contactId <= 0) {
                     this.contactDetailControllerService.getBlankContactVm()
                         .then(detailVm => {
@@ -78,50 +78,50 @@
             }
 
             save() {
-                this.uiAlertsService.info("Saving...");
+                this.uiAlertsService.clearAndSaving();
                 this.vm.saving.value = true;
                 if (this.detailsVm.contact.id > 0) {
-                    let innerPromise = this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form);
-                    innerPromise.then(contact => {
-                        this.uiAlertsService.success("Updated Contact");
-                        this.detailsVm.contact = contact;
-                        this.updateTitle();
-                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
-                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
-                        }
-                    }).catch(invalid => { // invalid here represents the response from server
-                        if (invalid) {
-                            if (invalid.data && invalid.data.messages) {
-                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
-                            } else {
-                                this.uiAlertsService.danger("Failed to update contact");
+                    return this.contactDetailControllerService
+                        .update(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.success("Updated Contact");
+                            this.detailsVm.contact = contact;
+                            this.updateTitle();
+                            if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
+                                this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
                             }
-                        } else {
-                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
-                        }
-                    }).finally(() => this.vm.saving.value = false);
-                    return innerPromise;
+                        }).catch(invalid => { // invalid here represents the response from server
+                            if (invalid) {
+                                if (invalid.data && invalid.data.messages) {
+                                    this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
+                                } else {
+                                    this.uiAlertsService.danger("Failed to update contact");
+                                }
+                            } else {
+                                this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
+                            }
+                        }).finally(() => this.vm.saving.value = false);
                 } else {
-                    let innerPromise = this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form);
-                    innerPromise.then(contact => {
-                        this.uiAlertsService.success("Created Contact");
-                        this.detailsVm.contact = contact;
-                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
-                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
-                        }
-                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
-                    }).catch(invalid => { // invalid here represents the response from server
-                        if (invalid) {
-                            if (invalid.data && invalid.data.messages) {
-                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
-                            } else {
-                                this.uiAlertsService.danger("Failed to create contact");
+                    return this.contactDetailControllerService
+                        .save(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.success("Created Contact");
+                            this.detailsVm.contact = contact;
+                            if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
+                                this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
                             }
-                        } else {
-                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
-                        }
-                    }).finally(() => this.vm.saving.value = false);
-                    return innerPromise;
+                            this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
+                        }).catch(invalid => { // invalid here represents the response from server
+                            if (invalid) {
+                                if (invalid.data && invalid.data.messages) {
+                                    this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
+                                } else {
+                                    this.uiAlertsService.danger("Failed to create contact");
+                                }
+                            } else {
+                                this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
+                            }
+                        }).finally(() => this.vm.saving.value = false);
                 }
             }
 

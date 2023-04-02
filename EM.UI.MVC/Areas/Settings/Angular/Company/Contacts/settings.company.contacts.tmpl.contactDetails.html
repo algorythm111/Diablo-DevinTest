@@ -1,7 +1,7 @@
 ﻿<treasure-overlay-spinner active="!contactDetailControl.contact || contactDetailControl.vm.loading || contactDetailControl.saving.value">
     <div id="contactDetailsCard" class="card card-default">
         <div class="card-heading">Contact Information</div>
-        <div class="card-body" ng-form="contactDetailControl.contactForm">
+        <div class="card-body">
             <!--Row 1-->
             <fieldset ng-if="contactDetailControl.allowParticipant.value && (!(contactDetailControl.contact.id > 0) || (contactDetailControl.contact.id > 0 && contactDetailControl.contact.participant))">
                 <div class="row">
@@ -12,16 +12,18 @@
                                 <input class="form-control input-sm"
                                        id="equityHolderSearch"
                                        name="equityHolderSearch"
+                                       type="search"
+                                       autocomplete="off"
                                        placeholder="Start typing name, e-mail or participant ID..."
                                        ng-model="contactDetailControl.equityHolderSearch"
                                        ng-disabled="contactDetailControl.isExistingContact"
-                                       typeahead-template-url="customTemplate.html"
+                                       typeahead-template-url="eh-typeahead-match.html"
                                        typeahead-loading="loadingEquityHolders"
                                        typeahead-no-results="noResults"
                                        typeahead-wait-ms="200"
                                        typeahead-min-length="1"
                                        typeahead-append-to-body="true"
-                                       typeahead-select-on-blur="true"
+                                       typeahead-select-on-blur="false"
                                        typeahead-focus-first="true"
                                        typeahead-on-select="onSelectEquityHolder($item, $model, $label, $event)"
                                        uib-typeahead="equityHolder as equityHolder.displayName for equityHolder in getEquityHolders($viewValue)" />
@@ -65,151 +67,153 @@
                 </div>
                 <hr />
             </fieldset>
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox"
-                                   id="contactDetailsIsActive"
-                                   name="contactDetailsIsActive"
-                                   ng-model="contactDetailControl.contact.isActive"
-                                   ng-disabled="contactDetailControl.forceActive.value" />
-                            <label class="control-label" for="contactDetailsIsActive">ACTIVE</label>
+            <div ng-form="contactDetailControl.contactForm">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox"
+                                       id="contactDetailsIsActive"
+                                       name="contactDetailsIsActive"
+                                       ng-model="contactDetailControl.contact.isActive"
+                                       ng-disabled="contactDetailControl.forceActive.value" />
+                                <label class="control-label" for="contactDetailsIsActive">ACTIVE</label>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <!--Row 2-->
-            <div class="row">
-                <div class="col-md-5">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsFirstName">FIRST NAME</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsFirstName"
-                               name="contactDetailsFirstName"
-                               required
-                               maxlength="50"
-                               element-modifier="inputValModifier"
-                               ng-model="contactDetailControl.contact.firstName"
-                               ng-disabled="contactDetailControl.isEquityHolderContact" />
+                <!--Row 2-->
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsFirstName">FIRST NAME</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsFirstName"
+                                   name="contactDetailsFirstName"
+                                   required
+                                   maxlength="50"
+                                   element-modifier="inputValModifier"
+                                   ng-model="contactDetailControl.contact.firstName"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact" />
+                        </div>
+                    </div>
+                    <div class="col-md-4" ng-if="false">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsLastName">MIDDLE NAME</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsMiddleName"
+                                   name="contactDetailsMiddleName"
+                                   maxlength="50"
+                                   element-modifier="inputValModifier"
+                                   ng-model="contactDetailControl.contact.middleName"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsLastName">LAST NAME</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsLastName"
+                                   name="contactDetailsLastName"
+                                   required
+                                   maxlength="50"
+                                   element-modifier="inputValModifier"
+                                   ng-model="contactDetailControl.contact.lastName"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact" />
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-4" ng-if="false">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsLastName">MIDDLE NAME</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsMiddleName"
-                               name="contactDetailsMiddleName"
-                               maxlength="50"
-                               element-modifier="inputValModifier"
-                               ng-model="contactDetailControl.contact.middleName"
-                               ng-disabled="contactDetailControl.isEquityHolderContact" />
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsLastName">LAST NAME</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsLastName"
-                               name="contactDetailsLastName"
-                               required
-                               maxlength="50"
-                               element-modifier="inputValModifier"
-                               ng-model="contactDetailControl.contact.lastName"
-                               ng-disabled="contactDetailControl.isEquityHolderContact" />
-                    </div>
-                </div>
-            </div>
 
-            <div class="row">
-                <div class="col-md-5">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsEmail">EMAIL</label>
-                        <input type="email" class="form-control input-sm"
-                               id="contactDetailsEmail"
-                               name="contactDetailsEmail"
-                               ng-model="contactDetailControl.contact.email"
-                               ng-disabled="contactDetailControl.isEquityHolderContact"
-                               required
-                               maxlength="120"
-                               element-modifier="inputValModifier" />
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsEmail">EMAIL</label>
+                            <input type="email" class="form-control input-sm"
+                                   id="contactDetailsEmail"
+                                   name="contactDetailsEmail"
+                                   ng-model="contactDetailControl.contact.email"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact"
+                                   required
+                                   maxlength="120"
+                                   element-modifier="inputValModifier" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form form-group" ng-switch="contactDetailControl.isExternalContact">
+                            <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
+                            <input ng-switch-default
+                                   type="tel"
+                                   class="form-control input-sm ng-animate-disabled"
+                                   id="contactDetailsPhone"
+                                   name="contactDetailsPhone"
+                                   ng-model="contactDetailControl.contact.phone"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact"
+                                   element-modifier="inputValModifier"
+                                   disable-animate
+                                   ui-us-phone-number-mask />
+                            <input ng-switch-when="true"
+                                   type="tel"
+                                   class="form-control input-sm ng-animate-disabled"
+                                   id="contactDetailsPhone"
+                                   name="contactDetailsPhone"
+                                   ng-model="contactDetailControl.contact.phone"
+                                   ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
+                                   element-modifier="inputValModifier"
+                                   title="{{contactDetailControl.contact.phone}}"
+                                   disable-animate
+                                   tel-input>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsAuth">DEFAULT AUTHENTICATION</label>
+                            <select class="form-control input-sm"
+                                    id="contactDetailsAuth"
+                                    name="contactDetailsAuth"
+                                    ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup | contactAuthFilter:contactDetailControl.contact"
+                                    ng-model="contactDetailControl.contact.authType"
+                                    ng-disabled="contactDetailControl.isEquityHolderContact"></select>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="form form-group" ng-switch="contactDetailControl.isExternalContact">
-                        <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
-                        <input ng-switch-default
-                               type="tel"
-                               class="form-control input-sm ng-animate-disabled"
-                               id="contactDetailsPhone"
-                               name="contactDetailsPhone"
-                               ng-model="contactDetailControl.contact.phone"
-                               ng-disabled="contactDetailControl.isEquityHolderContact"
-                               element-modifier="inputValModifier"
-                               disable-animate
-                               ui-us-phone-number-mask />
-                        <input ng-switch-when="true"
-                               type="tel"
-                               class="form-control input-sm ng-animate-disabled"
-                               id="contactDetailsPhone"
-                               name="contactDetailsPhone"
-                               ng-model="contactDetailControl.contact.phone"
-                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
-                               element-modifier="inputValModifier"
-                               title="{{contactDetailControl.contact.phone}}"
-                               disable-animate
-                               tel-input>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form form-group height-100">
+                            <label class="control-label">DISTRIBUTION GROUPS</label>
+                            <multiselect class="multiselect" ng-model="contactDetailControl.contact.distributionGroups"
+                                         options="distGroup.id as distGroup.value for distGroup in contactDetailControl.vm.distributionGroups"
+                                         header="-- Select Distribution Groups --"
+                                         multiple="true"
+                                         complex-models="true"
+                                         enable-filter="true"
+                                         filter-placeholder="Distribution Group"></multiselect>
+                            <small class="help-block">
+                                Go to <a href="/em/Settings/Utilities/Index#/LookupTables">Lookup Tables</a> to setup distribution groups and job titles.
+                            </small>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsAuth">DEFAULT AUTHENTICATION</label>
-                        <select class="form-control input-sm"
-                                id="contactDetailsAuth"
-                                name="contactDetailsAuth"
-                                ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup | contactAuthFilter:contactDetailControl.contact"
-                                ng-model="contactDetailControl.contact.authType"
-                                ng-disabled="contactDetailControl.isEquityHolderContact"></select>
+                    <div class="col-md-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsCompany">COMPANY</label>
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsCompany"
+                                   name="contactDetailsCompany"
+                                   maxlength="255"
+                                   ng-model="contactDetailControl.contact.company"
+                                   ng-disabled="contactDetailControl.isEquityHolderContact" />
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-5">
-                    <div class="form form-group height-100">
-                        <label class="control-label">DISTRIBUTION GROUPS</label>
-                        <multiselect class="multiselect" ng-model="contactDetailControl.contact.distributionGroups"
-                                     options="distGroup.id as distGroup.value for distGroup in contactDetailControl.vm.distributionGroups"
-                                     header="-- Select Distribution Groups --"
-                                     multiple="true"
-                                     complex-models="true"
-                                     enable-filter="true"
-                                     filter-placeholder="Distribution Group"></multiselect>
-                        <small class="help-block">
-                            Go to <a href="/em/Settings/Utilities/Index#/LookupTables">Lookup Tables</a> to setup distribution groups and job titles.
-                        </small>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsCompany">COMPANY</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsCompany"
-                               name="contactDetailsCompany"
-                               maxlength="255"
-                               ng-model="contactDetailControl.contact.company"
-                               ng-disabled="contactDetailControl.isEquityHolderContact" />
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="contactDetailsTitle">TITLE</label>
-                        <select class="form-control input-sm"
-                                id="contactDetailsTitle"
-                                name="contactDetailsTitle"
-                                ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
-                                ng-model="contactDetailControl.contact.title"
-                                ng-change="onTitleChange()"
-                                ng-disabled="contactDetailControl.isEquityHolderContact"></select>
+                    <div class="col-md-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="contactDetailsTitle">TITLE</label>
+                            <select class="form-control input-sm"
+                                    id="contactDetailsTitle"
+                                    name="contactDetailsTitle"
+                                    ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
+                                    ng-model="contactDetailControl.contact.title"
+                                    ng-change="onTitleChange()"
+                                    ng-disabled="contactDetailControl.isEquityHolderContact"></select>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -217,8 +221,11 @@
     </div>
 </treasure-overlay-spinner>
 
-<script type="text/ng-template" id="customTemplate.html">
-    <a>
-        <span ng-bind-html="match.label | uibTypeaheadHighlight:query" ng-style="match.model.isLinkedToCompanyContact ? {opacity: '0.5'} : {}"></span>
+<script type="text/ng-template" id="eh-typeahead-match.html">
+    <a href
+       tabindex="-1"
+       ng-bind-html="match.label | uibTypeaheadHighlight:query"
+       ng-attr-title="{{match.label}}"
+       ng-style="match.model.isLinkedToCompanyContact ? {opacity: '0.5'} : {}">
     </a>
 </script>

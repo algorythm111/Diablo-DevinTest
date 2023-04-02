@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
@@ -89,7 +89,7 @@
                 this.listVm = this.contactListControllerService.getViewModel();
 
                 //datafetch for distribution groups
-                let distributionGroupsPromise = this.contactService.getDistributionGroups()
+                const distributionGroupsPromise = this.contactService.getDistributionGroups()
                     .then(results => this.vm.distributionGroups = results.data.lookupValues);
                 this.$q.all([distributionGroupsPromise])
                     .finally(() => this.vm.loading = false);
@@ -111,7 +111,7 @@
 
 
             private addSelectedEquityholders() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: this.vm.participantSelectedRows,
                     contactSigners: null,
@@ -122,7 +122,7 @@
             };
 
             private addSelectedCompanyContacts() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: this.listVm.selectedContacts,
@@ -133,7 +133,7 @@
             };
 
             private addDistributionGroup() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: null,
@@ -162,23 +162,14 @@
             }
 
             saveContact() {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Saving..."
-                });
                 this.vm.contactSaving.value = true;
 
-                return this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.contactForm)
+                return this.contactDetailControllerService
+                    .save(this.detailsVm, this.validationService, this.vm.contactForm)
                     .then(contact => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            type: "success",
-                            message: "Created Contact"
-                        });
                         this.detailsVm.contact = contact;
                         //Close modal
-                        let recipients: IAddSignerResult = {
+                        const recipients: IAddSignerResult = {
                             source: this.vm.addSignerSource,
                             participantSigners: null,
                             contactSigners: null,
@@ -187,17 +178,10 @@
                         };
                         this.$uibModalInstance.close(recipients);
                     }).catch(invalid => { // invalid here represents the response from server
-                        this.uiAlertsService.clearAlerts();
                         if (invalid) {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "Failed to create contact"
-                            });
+                            this.uiAlertsService.danger("Failed to create contact");
                         } else {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "There are missing or invalid fields required for save. See the fields indicated below."
-                            });
+                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
                         }
                     }).finally(() => this.vm.contactSaving.value = false);
             }

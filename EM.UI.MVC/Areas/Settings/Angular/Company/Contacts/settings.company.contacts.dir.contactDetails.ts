@@ -1,5 +1,5 @@
 ﻿namespace settings.company.contacts.directives {
-    (function () {
+    (() => {
 
         angular.module("settings.company.contacts").directive("disableAnimate", function ($animate) {
             return function (scope, element) {
@@ -11,7 +11,7 @@
             .directive("settingsCompanyContactsDirectivesContactDetails", () => {
                 return {
                     restrict: 'E',
-                    templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.createContact.html",
+                    templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.contactDetails.html",
                     scope: true,
                     bindToController: {
                         allowParticipant: "=?",
@@ -67,6 +67,7 @@
                 "$q",
                 "profileState",
                 "uiAlertsService",
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
             ];
 
             constructor(
@@ -75,6 +76,7 @@
                 private readonly $q: ng.IQService,
                 private readonly profileState: ProfileState,
                 private readonly uiAlertsService: uic.UiAlertsService,
+                public enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider, // in html
             ) {
                 this.vm = {
                     actionList: [],
@@ -143,11 +145,14 @@
 
             private getEquityHolders(searchTerm: string) {
                 this.equityHoldersResource?.$cancelRequest();
-                this.equityHoldersResource = this.companyContactService.getEquityHolders().query({ term: searchTerm });
-                return this.equityHoldersResource.$promise;
+                this.equityHoldersResource = this.companyContactService.getEquityHolders()
+                    .query({ term: searchTerm });
+                const promise = this.equityHoldersResource.$promise;
+                return promise;
             }
 
             private onSelectEquityHolder($item: EquityHolderSlice, $model, $label, $event: Event) {
+                this.uiAlertsService.clearAlerts();
                 if ($item.isLinkedToCompanyContact) {
                     this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
                 }
