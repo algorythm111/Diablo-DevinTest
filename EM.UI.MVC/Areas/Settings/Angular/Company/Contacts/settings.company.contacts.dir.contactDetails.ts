@@ -1,12 +1,5 @@
 ﻿namespace settings.company.contacts.directives {
     (() => {
-
-        angular.module("settings.company.contacts").directive("disableAnimate", function ($animate) {
-            return function (scope, element) {
-                $animate.enabled(false, element);
-            };
-        });
-
         angular.module("settings.company.contacts")
             .directive("settingsCompanyContactsDirectivesContactDetails", () => {
                 return {

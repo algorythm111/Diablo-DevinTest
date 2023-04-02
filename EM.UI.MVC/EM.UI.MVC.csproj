@@ -523,6 +523,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.drtv.disable-animate.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
