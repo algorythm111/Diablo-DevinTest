@@ -38,9 +38,9 @@ namespace EM.BusinessLogic.CompanyContacts
         }
 
         [Transaction]
-        public ValidationResult Validate(IEquityHolderRepository equityHolderRepository, ICompanyContactRepository companyContactRepository)
+        public ValidationResult Validate(ICompanyContactRepository companyContactRepository)
         {
-            var validator = new EquityHolderCompanyContactValidator(equityHolderRepository, companyContactRepository);
+            var validator = new EquityHolderCompanyContactValidator(companyContactRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

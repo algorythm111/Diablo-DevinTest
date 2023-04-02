@@ -49,7 +49,7 @@ namespace EM.Services.Services
         {
             if (!companyContact.IsValid)
             {
-                var validationResult = companyContact.Validate(_equityHolderRepository, _companyContactRepository);
+                var validationResult = companyContact.Validate(_companyContactRepository);
                 if (!validationResult.IsValid)
                 {
                     return CompanyContactSaveResult.Error(validationResult);
@@ -140,7 +140,7 @@ namespace EM.Services.Services
         {
             if (!companyContact.IsValid)
             {
-                var validtionResult = companyContact.Validate(_equityHolderRepository, _companyContactRepository);
+                var validtionResult = companyContact.Validate(_companyContactRepository);
                 if (!validtionResult.IsValid)
                 {
                     return CompanyContactSaveResult.Error(validtionResult);

@@ -1,4 +1,6 @@
-﻿namespace EM.DTO.Companies
+﻿using System;
+
+namespace EM.DTO.Companies
 {
     public class EquityHolderSliceDTO
     {

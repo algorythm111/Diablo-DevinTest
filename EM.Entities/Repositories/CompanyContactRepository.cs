@@ -308,6 +308,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public bool EquityHolderExists(int companyId, int equityHolderId)
+        {
+            return _oracleContext.EMS_EQUITYHOLDERS
+                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
+        }
+
+        [Transaction]
         public ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);

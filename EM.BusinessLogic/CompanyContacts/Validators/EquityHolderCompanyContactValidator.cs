@@ -1,16 +1,15 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
-using System;
 
 namespace EM.BusinessLogic.CompanyContacts.Validators
 {
     public class EquityHolderCompanyContactValidator : AbstractValidator<EquityHolderCompanyContact>
     {
-        public EquityHolderCompanyContactValidator(IEquityHolderRepository equityHolderRepo, ICompanyContactRepository companyContactRepo)
+        public EquityHolderCompanyContactValidator(ICompanyContactRepository companyContactRepo)
         {
             // If equity holder contact, verify equity holder exists. Everything else is derived from equity holder.
             RuleFor(x => x)
-                .Must(x => equityHolderRepo.FindById(x.EquityHolderId, x.CompanyId, DateTime.Now) != null)
+                .Must(x => companyContactRepo.EquityHolderExists(x.CompanyId, x.EquityHolderId))
                 .WithMessage("Participant not found.");
 
             RuleFor(x => x)

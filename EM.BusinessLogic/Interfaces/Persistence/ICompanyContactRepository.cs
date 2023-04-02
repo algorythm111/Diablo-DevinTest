@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteContact(int companyId, int companyContactId);
         ICompanyContact GetContact(int companyId, int id);
         bool ContactExists(int companyId, int equityHolderId);
+        bool EquityHolderExists(int companyId, int equityHolderId);
         ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact);
         EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact);
         Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default);
