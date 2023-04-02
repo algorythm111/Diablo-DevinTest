@@ -10,12 +10,16 @@
             private companyContactGatewaySvc: CompanyContactGateway
         ) { }
 
-        public updateContact(contactDto: dtos.ICompanyContactDto) {
+        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+            return this.companyContactGatewaySvc.getCompanyContacts(pageSize, pageNum, filters, sort);
+        }
+
+        public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto> {
             return this.companyContactGatewaySvc.updateContact(contactDto)
                 .then(dto => dto.value);
         }
 
-        public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort) {
+        public getContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
             return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
         }
 

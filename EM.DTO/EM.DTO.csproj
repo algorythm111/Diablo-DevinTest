@@ -161,6 +161,7 @@
     <Compile Include="Communications\NotificationStatusDTO.cs" />
     <Compile Include="Brokers\BrokerPartnerDTO.cs" />
     <Compile Include="Communications\NotificationTemplateDTO.cs" />
+    <Compile Include="Companies\CompanyContactListDTO.cs" />
     <Compile Include="Companies\CompanyContactDTO.cs" />
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />

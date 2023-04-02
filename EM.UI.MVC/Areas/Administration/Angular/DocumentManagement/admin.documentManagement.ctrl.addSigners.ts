@@ -152,8 +152,8 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
-                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
+            private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
+                return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort);
             }
 
             //NEW CONTACT FORM call backs

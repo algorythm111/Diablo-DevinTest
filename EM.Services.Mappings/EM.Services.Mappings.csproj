@@ -563,6 +563,7 @@
     <Compile Include="ToDTO\Companies\Enums\ToMarketPriceEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCompanyContactListDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyContactDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEquityHolderSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />

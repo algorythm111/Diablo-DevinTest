@@ -22,6 +22,7 @@ namespace EM.DTO.Companies
         public string CompanyName { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
+        public string DisplayName { get; set; }
         public DateTime LastModifiedDate { get; set; }
         public string EquityHolderCode { get; set; }
         public int? ContactInfoId { get; set; }

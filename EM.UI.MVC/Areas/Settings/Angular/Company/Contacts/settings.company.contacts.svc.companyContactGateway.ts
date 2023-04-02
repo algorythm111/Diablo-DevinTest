@@ -11,13 +11,32 @@
             private $resource: ng.resource.IResourceService,
         ) { }
 
+        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+            const url = "/em/api/companycontacts";
+            const params = {
+                pageSize: pageSize,
+                page: pageNum,
+                filters: filters,
+                sort: sort
+            };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
+            return resource.query().$promise;
+        }
+
         public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<ISaveResultOfT<dtos.ICompanyContactDto>> {
             return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                 .update(contactDto)
                 .$promise;
         }
 
-        public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort) {
+        /**
+         * @deprecated Use CompanyContactGateway.getCompanyContacts
+         * @param pageSize
+         * @param pageNum
+         * @param filters
+         * @param sort
+         */
+        public getContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
             return this.gatewaySvc
                 .createResourceWithParams("/em/api/companycontacts/contacts", {
                     pageSize: pageSize,
@@ -70,11 +89,10 @@
                 .$promise;
         }
 
-        public deleteContact(id: number) {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
-                .delete()
-                .$promise;
+        public deleteContact(id: number): ng.IPromise<ISaveResult> {
+            const url = "/em/api/companycontacts/:id";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resource.delete().$promise;
         }
 
         public getContact(id: number) {

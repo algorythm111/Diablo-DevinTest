@@ -15,8 +15,6 @@
         selectedContacts: contacts.ICompanyContactVM[],
         serverFilters: ng.IPromise<uic.types.IListPageServerFilter[]>,
         spinnerStatus: { active: boolean },
-        jobTitlePromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>,
-        distributionGroupsPromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>,
     }
 
     interface ICompanyContactControllerScope extends ng.IScope {

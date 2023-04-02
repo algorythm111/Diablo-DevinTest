@@ -25,20 +25,52 @@ namespace EM.Services.Controllers
     [RoutePrefix("companycontacts")]
     public class CompanyContactController : BaseController
     {
-        private readonly ILookupRepository _lookupRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly ICompanyContactService _companyContactService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public CompanyContactController(ILookupRepository lookupRepository,
+        public CompanyContactController(
             IEquityHolderRepository equityHolderRepository,
             ICompanyContactService companyContactService)
         {
-            _lookupRepository = lookupRepository;
             _equityHolderRepository = equityHolderRepository;
             _companyContactService = companyContactService;
+        }
+
+        /// <summary>
+        /// Get company contacts list.
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(MetaData<IList<CompanyContactListDTO>>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
+        {
+            var filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            var sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
+            var (pageData, filterCount) = await _companyContactService.GetContactsAsync(
+                SessionVars.CompanyID, pageSize, page, filterDict, sortDto, cancellationToken);
+            return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
+        }
+
+        /// <summary>
+        /// Get company contact.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{id:int}")]
+        [ResponseType(typeof(CompanyContactListDTO))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetCompanyContact(int id, CancellationToken cancellationToken)
+        {
+            var result = await _companyContactService.GetCompanyContactAsync(
+                SessionVars.CompanyID, id, cancellationToken);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -49,6 +81,7 @@ namespace EM.Services.Controllers
         [Route("contacts")]
         [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
@@ -96,14 +129,15 @@ namespace EM.Services.Controllers
         /// 
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("contacts/{id:int}")]
+        [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteCompanyContact(int id)
+        public async Task<HttpResponseMessage> DeleteCompanyContact(int id, CancellationToken cancellationToken)
         {
-            var result = _companyContactService.DeleteContact(SessionVars.CompanyID, id);
+            var result = await _companyContactService.DeleteContact(SessionVars.CompanyID, id, cancellationToken);
             var response = Request.CreateResponse(result);
             return response;
         }

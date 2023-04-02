@@ -42,8 +42,8 @@
             this.uiAlertsService.clearAlerts();
         }
 
-        private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
-            return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
+        private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
+            return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort, this.listVm);
         }
 
         private createContact() {
@@ -88,32 +88,19 @@
                 if (!promises.length) return;
 
                 this.uiAlertsService.info("Deleting contacts...");
-                this.$q.all(promises).then(results => {
-                    let successfulCount = 0;
-                    let warnings: string[] = [];
-                    let index = 0;
-                    results.forEach(result => {
-                        if (result.successfulWithWarnings) {
-                            if (warnings.indexOf(result.warnings[0]) === -1) {
-                                warnings = warnings.concat(result.warnings[0]);
-                            }
-                            this.listVm.selectedContacts.splice(index, 1);
-                            index--;
-                        } else if (result.successful) {
-                            successfulCount++;
-                        }
-                        index++;
-                    });
+                this.$q.all(promises).then(saveResult => {
+                    const deletedIds = saveResult.map(x => x.createdIds).reduce((a, b) => a.concat(b), []);
+                    const notDeletedIds = idsToDelete.filter(x => deletedIds.indexOf(x) < 0);
+                    idsShouldNotBeDeleted.push(...notDeletedIds);
 
-                    if (successfulCount == promises.length) {
-                        this.uiAlertsService.success(`Successfully deleted ${successfulCount} contact(s)`);
+                    if (deletedIds.length) {
+                        this.uiAlertsService.success(`Successfully deleted ${deletedIds.length} contact(s)`);
                         this.refreshAfterDelCallback(idsShouldNotBeDeleted);
-                    } else if (warnings.length > 0) {
-                        this.uiAlertsService.danger("Error deleting some or all the contact(s). Please see the warnings below.");
+                    }
 
-                        warnings.forEach(warning => {
-                            this.uiAlertsService.warning(warning);
-                        });
+                    const errorMessages = saveResult.map(x => x.errors).reduce((a, b) => a.concat(b), []);
+                    if (errorMessages.length) {
+                        errorMessages.forEach(x => this.uiAlertsService.danger(x));
                     } else {
                         this.uiAlertsService.danger("Error deleting contact(s).");
                     }

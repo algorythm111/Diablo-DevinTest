@@ -15,8 +15,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         ContactInfoCompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact);
         EquityHolderCompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact);
+        [Obsolete]
         (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
-        ISaveResult DeleteContact(int companyId, int companyContactId);
+        Task<(int totalCount, IList<CompanyContactList> pageData)> GetContactsAsync(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
+        Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default);
         ICompanyContact GetContact(int companyId, int id);
         bool ContactExists(int companyId, int equityHolderId);
         bool EquityHolderExists(int companyId, int equityHolderId);

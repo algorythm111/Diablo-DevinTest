@@ -128,11 +128,34 @@ namespace EM.Services.Services
         }
 
         [Transaction]
+        public async Task<CompanyContactListDTO> GetCompanyContactAsync(int companyId, int id, CancellationToken cancellationToken = default)
+        {
+            var filters = new Dictionary<string, List<string>>
+            {
+                { "id", new List<string>() { id.ToString() } }
+            };
+            var (pageData, _) = await GetContactsAsync
+                (companyId, 1, 1, filters, new SortDTO(), cancellationToken);
+
+            var contact = pageData?.FirstOrDefault();
+            return contact;
+        }
+
+        [Obsolete]
+        [Transaction]
         public (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             (int totalData, List<ICompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (pageData.Select(c => c.ToDto(this, companyTitles)).ToList(), totalData);
+        }
+
+        [Transaction]
+        public async Task<(IList<CompanyContactListDTO> pageData, int filterCount)> GetContactsAsync(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
+        {
+            var (totalData, pageData) = await _companyContactRepository.GetContactsAsync(companyID, pageSize, page, filters, sort, cancellationToken);
+            var dto = AutoMapper.Mapper.Map<IList<CompanyContactListDTO>>(pageData);
+            return (dto, totalData);
         }
 
         [Transaction]
@@ -208,9 +231,9 @@ namespace EM.Services.Services
         }
 
         [Transaction]
-        public ISaveResult DeleteContact(int companyId, int companyContactId)
+        public async Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default)
         {
-            return _companyContactRepository.DeleteContact(companyId, companyContactId);
+            return await _companyContactRepository.DeleteContact(companyId, companyContactId, cancellationToken);
         }
 
         [Transaction]

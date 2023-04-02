@@ -1819,7 +1819,7 @@ namespace EM.Entities.Repositories
                 .AndDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
-                .AndDecimalFilter(x => x.EntityLinkId, filters)
+                .AndNumberExactFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
             var filterQuery = data.Where(pred);
