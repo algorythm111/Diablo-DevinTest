@@ -1,15 +1,23 @@
 ﻿namespace settings.company {
     class CompanyContactListController implements ng.IController {
-        listVm: contacts.ICompanyContactListVM = null;
-        vm: {
-            actionList: uic.types.ICallbackAction[];
-            detailrelativeurl: string;
-        };
-        actions: {
-            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
-            refreshAfterDelFn: (fn: () => void) => void;
-        };
-        refreshAfterDelCallback: () => void;
+        public readonly listVm: contacts.ICompanyContactListVM = null;
+        public readonly detailrelativeurl = "/em/Settings/Company/CompanyContactDetails/";
+        public readonly actionList: uic.types.ICallbackAction[] = [
+            {
+                action: this.createContact.bind(this),
+                disabled: false,
+                displayName: "NEW CONTACT",
+                safeForReadOnly: false,
+            },
+            {
+                action: this.deleteSelectedContacts.bind(this),
+                disabled: () => !this.listVm.selectedContacts?.length,
+                displayName: "DELETE SELECTED",
+                safeForReadOnly: false,
+            }
+        ];
+
+        private refreshAfterDelCallback: (idsShouldNotBeDeleted?: number[]) => void;
 
         static readonly $inject = [
             "settings.company.contacts.contactListControllerService",
@@ -28,30 +36,8 @@
             private readonly contactService: settings.company.contacts.CompanyContactService,
             private readonly $q: ng.IQService,
         ) {
-
-            this.actions = {
-                dataPager: this.dataPager.bind(this),
-                refreshAfterDelFn: this.refreshAfterDelFn.bind(this),
-            }
-
-            this.vm = {
-                actionList: [
-                    {
-                        action: this.createContact.bind(this),
-                        disabled: false,
-                        displayName: "NEW CONTACT",
-                        safeForReadOnly: false,
-                    },
-                    {
-                        action: this.deleteSelectedContacts.bind(this),
-                        disabled: () => !this.listVm.selectedContacts?.length,
-                        displayName: "DELETE SELECTED",
-                        safeForReadOnly: false,
-                    }
-                ],
-                detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
-            };
-
+            (this.$scope as any).refreshAfterDelFn = this.refreshAfterDelFn.bind(this);
+            (this.$scope as any).dataPager = this.dataPager.bind(this);
             this.listVm = this.contactListControllerService.getViewModel();
             this.uiAlertsService.clearAlerts();
         }
@@ -61,7 +47,7 @@
         }
 
         private createContact() {
-            window.location.href = this.vm.detailrelativeurl;
+            window.location.href = this.detailrelativeurl;
         }
 
         private refreshAfterDelFn(fn: () => void) {
@@ -69,19 +55,36 @@
         }
 
         private deleteSelectedContacts() {
-            let message = "Deleting contact(s) cannot be undone. Continue?";
-            let okText = "Delete";
+            if (!this.listVm.selectedContacts?.length) return;
 
-            if (this.listVm.selectedContacts.some(x => x.isLinkedToPackageEnvelope)) {
-                message = "Some of selected contacts are linked to a document package or envelope, and thus cannot be deleted. Deselect the Active flag to disable the record.";
-                okText = "Delete eligible contacts only";
+            const idsToDelete = this.listVm.selectedContacts
+                .filter(x => !x.isLinkedToPackageEnvelope)
+                .map(x => x.id);
+
+            const idsShouldNotBeDeleted = this.listVm.selectedContacts
+                .filter(x => x.isLinkedToPackageEnvelope)
+                .map(x => x.id)
+
+            let confirmData: IConfirmFactoryData;
+
+            if (!idsToDelete.length) {
+                confirmData = {
+                    text: `All selected contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
+                    ok: "OK",
+                };
+            } else if (idsShouldNotBeDeleted.length) {
+                confirmData = {
+                    text: `Some of selected contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
+                    ok: idsToDelete.length == 1 ? `Delete ${idsToDelete.length} contact` : `Delete ${idsToDelete.length} contacts`,
+                }
+            } else {
+                confirmData = {
+                    text: "Deleting contact(s) cannot be undone. Continue?",
+                }
             }
 
-            this.$confirm({ text: message, ok: okText }, { size: 'sm' }).then(() => {
-                const promises = this.listVm.selectedContacts
-                    .filter(x => !x.isLinkedToPackageEnvelope)
-                    .map(x => this.contactService.deleteContact(x.id));
-
+            this.$confirm(confirmData, { size: 'sm' }).then(() => {
+                const promises = idsToDelete.map(x => this.contactService.deleteContact(x));
                 if (!promises.length) return;
 
                 this.uiAlertsService.info("Deleting contacts...");
@@ -104,6 +107,7 @@
 
                     if (successfulCount == promises.length) {
                         this.uiAlertsService.success(`Successfully deleted ${successfulCount} contact(s)`);
+                        this.refreshAfterDelCallback(idsShouldNotBeDeleted);
                     } else if (warnings.length > 0) {
                         this.uiAlertsService.danger("Error deleting some or all the contact(s). Please see the warnings below.");
 
@@ -116,14 +120,12 @@
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                }).finally(() => {
-                    this.refreshAfterDelCallback();
                 });
             });
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company")
             .controller("settings.company.contactListController", CompanyContactListController);
     })()
