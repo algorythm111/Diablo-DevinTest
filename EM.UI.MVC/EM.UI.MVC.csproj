@@ -739,8 +739,6 @@
     <Content Include="Areas\Administration\Content\longshares.css" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
     <Content Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.tmpl.list.html" />
-    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.ctrl.warningForDeleteContact.js" />
-    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.modal.warningForDeleteContact.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />

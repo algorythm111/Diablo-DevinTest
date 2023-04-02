@@ -1,6 +1,9 @@
 ﻿namespace settings.company {
     (function () {
         class CompanyContactDetailsController implements ng.IController {
+
+            private isLoading: boolean;
+
             vm: {
                 form: ng.IFormController;
                 title: string;
@@ -37,13 +40,13 @@
                         {
                             displayName: "SAVE",
                             action: this.save.bind(this),
-                            disabled: false,
+                            disabled: () => this.isLoading || this.vm.saving.value || this.detailsVm?.loading,
                             safeForReadOnly: false,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this),
-                            disabled: false,
+                            disabled: () => this.isLoading || this.vm.saving.value || this.detailsVm?.loading,
                             safeForReadOnly: false,
                         },
                         {
@@ -60,18 +63,19 @@
                 }
 
                 const contactId: number = parseInt($window.location.pathname.split('/').pop());
+                this.isLoading = true;
                 if (isNaN(contactId) || contactId <= 0) {
                     this.contactDetailControllerService.getBlankContactVm()
                         .then(detailVm => {
                             this.detailsVm = detailVm;
                             this.updateTitle();
-                        });
+                        }).finally(() => this.isLoading = false);
                 } else {
                     this.contactDetailControllerService.getExistingContactVm(contactId)
                         .then(detailVm => {
                             this.detailsVm = detailVm;
                             this.updateTitle();
-                        });
+                        }).finally(() => this.isLoading = false);
                 }
 
                 this.uiAlertsService.clearAlerts();

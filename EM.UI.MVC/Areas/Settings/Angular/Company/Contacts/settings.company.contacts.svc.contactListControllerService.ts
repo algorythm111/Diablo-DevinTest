@@ -8,7 +8,6 @@ namespace settings.company.contacts {
             "$q",
             "$filter",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            "$uibModal",
             "$confirm",
         ];
 
@@ -18,8 +17,6 @@ namespace settings.company.contacts {
             private $q: ng.IQService,
             private $filter: ng.IFilterService,
             private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $confirm: any
         ) { }
 
         public getViewModel(): ICompanyContactListVM {
@@ -72,7 +69,7 @@ namespace settings.company.contacts {
         public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort, vm: ICompanyContactListVM) {
             this.uiAlertsService.clearAlerts();
             vm.spinnerStatus.active = true;
-            let filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :
+            const filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :
                 {
                     displayName: filters["displayName"],
                     equityHolderCode: filters["equityHolderCode"],
@@ -99,7 +96,7 @@ namespace settings.company.contacts {
                 }
             }
 
-            let promise = this.$q.all([vm.jobTitlePromise, vm.distributionGroupsPromise])
+            const promise = this.$q.all([vm.jobTitlePromise, vm.distributionGroupsPromise])
                 .then(p => {
                     return this.contactService.getContacts(pageSize, pageNum, filter, sort)
                         .then(res => {
@@ -150,88 +147,9 @@ namespace settings.company.contacts {
 
             return vm;
         }
-
-        public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
-            let contactsLinkedToPackageEnvelope: number[] = [];
-            this.$confirm({ text: 'Deleting contact(s) cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
-
-                listVm.selectedContacts.forEach(contact => {
-                    if (contact.isLinkedToPackageEnvelope === true) {
-                        contactsLinkedToPackageEnvelope.push(contact.id);
-                    }
-                });
-
-                if (contactsLinkedToPackageEnvelope.length > 0) {
-                    this.$uibModal.open({
-                        templateUrl:
-                            '/em/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.modal.warningForDeleteContact.html',
-                        controller: 'settingsCompanyContactsValidationDeleteWarningCtrl',
-                        controllerAs: 'ctrl',
-                        size: 'sm'
-                    });
-                } else {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert({ type: "info", message: "Deleting selected contact.." });
-                    let promises = [];
-                    let selectContactsCount = listVm.selectedContacts.length;
-                    listVm.selectedContacts.forEach(contact => {
-                        promises.push(this.contactService.deleteContact(contact.id));
-                    });
-
-                    this.$q.all(promises)
-                        .then(results => {
-                            let successfulCount = 0;
-                            let warnings: string[] = [];
-                            let index = 0;
-                            results.forEach(result => {
-                                if (result.successfulWithWarnings) {
-                                    if (warnings.indexOf(result.warnings[0]) === -1) {
-                                        warnings = warnings.concat(result.warnings[0]);
-                                    }
-                                    listVm.selectedContacts.splice(index, 1);
-                                    index--;
-                                } else if (result.successful) {
-                                    successfulCount++;
-                                }
-                                index++;
-                            });
-
-                            if (successfulCount == selectContactsCount) {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({ type: "success", message: successfulCount + " Contact(s) deleted successfully" });
-
-                            } else if (warnings.length > 0) {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({
-                                    type: 'danger',
-                                    message: 'Error deleting some or all the contact(s). Please see the warnings below.'
-                                });
-
-                                warnings.forEach(warning => {
-                                    this.uiAlertsService.addNewAlert({
-                                        type: 'warning',
-                                        message: warning
-                                    });
-                                });
-                            } else {
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert({
-                                    type: 'danger',
-                                    message: 'Error deleting contact(s).'
-                                });
-                            }
-                        }).catch(err => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(err);
-                        }).finally(() => {
-                            refreshAfterDelCallback();
-                        });
-                }
-            });
-        }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactListControllerService", CompanyContactListControllerService);
     })();
