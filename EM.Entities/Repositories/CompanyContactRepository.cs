@@ -192,6 +192,7 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = x.EQUITYHOLDERCODE,
                     EmailAddress = x.EMAILADDRESS,
                     Title = lookupSelector.Invoke(x, LookupCategory.JobTitle, DateTime.Now),
+                    DateOfBirth = x.DATEOFBIRTH,
                     IsLinkedToCompanyContact = _oracleContext.COMPANY_CONTACT
                         .Any(c => c.EQUITYHOLDERID == x.EQUITYHOLDERID),
                 })

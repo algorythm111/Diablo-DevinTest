@@ -12,6 +12,7 @@
         public string DisplayName { get; set; }
         public string EquityHolderCode { get; set; }
         public string Title { get; set; }
+        public DateTime? DateOfBirth { get; set; }
         public bool IsLinkedToCompanyContact { get; set; }
     }
 }
