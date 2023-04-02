@@ -676,7 +676,7 @@
       <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
       <Name>EM.DTO</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Repos\Diablo\\EM.Entities\EM.Entities.csproj">
+    <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
       <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
       <Name>EM.Entities</Name>
     </ProjectReference>
