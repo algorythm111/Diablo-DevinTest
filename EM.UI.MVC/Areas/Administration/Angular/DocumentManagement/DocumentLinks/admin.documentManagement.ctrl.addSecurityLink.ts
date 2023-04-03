@@ -1,17 +1,19 @@
 namespace admin.documentManagement {
 
-    @Inject(
-        "$uibModalInstance",
-        "docMgmtSvc",
-        "uiGridConstants",
-        "packageLinks",
-        "packageName",
-    )
     class DocumentManagementAddSecurityController implements ng.IController {
 
         spinner: boolean;
         selectedRows: [];
         gridOptions: uiGrid.IGridOptions;
+        excludedIds: Array<number>;
+
+        static readonly $inject = [
+            "$uibModalInstance",
+            "docMgmtSvc",
+            "uiGridConstants",
+            "packageLinks",
+            "packageName",
+        ];
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
@@ -20,6 +22,8 @@ namespace admin.documentManagement {
             private readonly packageLinks: Array<any>,
             private readonly packageName: string,
         ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
+
             this.gridOptions = {
                 columnDefs: [
                     {

@@ -14,6 +14,8 @@
             message: string;
             performedBy: string;
             timeStamp: string | Date;
+            notificationQueueId: number;
+            notificationTemplateCode: string;
         }
 
         class EnvelopeDetailController implements ng.IController {
@@ -57,13 +59,11 @@
                 private uiAlertsService: uic.UiAlertsService,
                 private $window: ng.IWindowService,
             ) {
-                const envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId).then(r => {
-                    r.data.createdDate = new Date(r.data.createdDate);
-                    r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
-                    r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
-                    this.vm.envelopeDetails = r.data;
-                    this.entityUrl = this.getEntityUrl();
-                });
+                const envelopeDetailPromise = documentEnvelopeService.getEnvelopeDetails(params.envelopeId)
+                    .then(r => {
+                        this.vm.envelopeDetails = r.data;
+                        this.entityUrl = this.getEntityUrl(this.vm.envelopeDetails);
+                    });
 
                 const docPromise = documentEnvelopeService.getEnvelopeDocuments(params.envelopeId)
                     .then(r => {
@@ -98,10 +98,13 @@
                                     break;
                                 }
                                 case documentEnvelopes.EnvelopeRecipientStatus.Released: {
-                                    statusVm = d.signerRole == recipients.SignerRole.Signer ? "Needs to Sign" :
-                                        d.signerRole == recipients.SignerRole.Approver ? "Needs to Approve" :
-                                            d.signerRole == recipients.SignerRole.CarbonCopy ? "Sent Copy" :
-                                                null;
+                                    statusVm = d.signerRole == recipients.SignerRole.Signer
+                                        ? "Needs to Sign"
+                                        : d.signerRole == recipients.SignerRole.Approver
+                                            ? "Needs to Approve"
+                                            : d.signerRole == recipients.SignerRole.CarbonCopy
+                                                ? "Sent Copy"
+                                                : null;
                                     break;
                                 }
                                 case documentEnvelopes.EnvelopeRecipientStatus.Viewed: {
@@ -137,6 +140,8 @@
                                     : d.eventTypeDetail.description,
                                 message: d.message,
                                 performedBy: d.performedBy,
+                                notificationQueueId: d.notificationQueueId,
+                                notificationTemplateCode: d.notificationTemplateCode,
                                 timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
                             } as IEnvelopeDetailEventVM;
                         });
@@ -148,6 +153,7 @@
                                 x => event.eventType === x.eventType
                                     && event.message === x.message
                                     && event.performedBy === x.performedBy
+                                    && event.notificationQueueId === x.notificationQueueId
                                     && angular.isDate(event.timeStamp)
                                     && angular.isDate(x.timeStamp)
                                     && Math.abs(event.timeStamp.getTime() - x.timeStamp.getTime()) < 10 * 60 * 1000
@@ -279,13 +285,15 @@
                                 type: "string",
                                 filter: { type: "select" },
                                 visible: true,
-                                width: 250
+                                width: 250,
+                                cellTooltip: (row, col) => row.entity.notificationTemplateCode,
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("message").name,
                                 displayName: "DETAILS",
                                 type: "string",
-                                visible: true
+                                visible: true,
+                                cellTooltip: true,
                             },
                             {
                                 field: nameOfChain(this.vm).prop("envelopeEvents").prop(0).prop("performedBy").name,
@@ -371,10 +379,10 @@
                 }
             }
 
-            private getEntityUrl() {
-                const recipientLinkType = this.vm.envelopeDetails?.linkTypeDetail?.enum;
-                const entityId = this.vm.envelopeDetails?.entityId;
-                const awardType = this.vm.envelopeDetails?.awardType;
+            private getEntityUrl(model: documentEnvelopes.IEnvelopeDetailDto) {
+                const recipientLinkType = model?.linkTypeDetail?.enum;
+                const entityId = model?.entityId;
+                const awardType = model?.awardType;
                 switch (recipientLinkType) {
                     case recipients.RecipientLinkType.CompanyContact:
                         return `/em/Settings/Company/CompanyContactDetails/${entityId}`;
@@ -390,9 +398,11 @@
                     case recipients.RecipientLinkType.RsEvent:
                         return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
                     case recipients.RecipientLinkType.PIURepurchase:
+                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/PiuRepurchaseEvent`;
+                    case recipients.RecipientLinkType.SeedCapitalIssue:
+                        return `/em/Administration/Transactions/SeedCapital#/Details/${entityId}/Profile`;
                     case recipients.RecipientLinkType.Plan:
                     case recipients.RecipientLinkType.Security:
-                    case recipients.RecipientLinkType.SeedCapitalIssue:
                     case recipients.RecipientLinkType.DistributionGroup:
                     case recipients.RecipientLinkType.GrantPackageCode:
                         return null;

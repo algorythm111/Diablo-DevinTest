@@ -27855,10 +27855,14 @@ h1 {
 }
 
 .icon-btn {
+  border: none;
+  background-color: transparent;
   opacity: 0.75;
+  padding: 0;
 }
 .icon-btn[disabled] {
   cursor: default;
+  color: #8392a5;
 }
 .icon-btn:not([disabled]):hover {
   opacity: 1;
@@ -30544,10 +30548,14 @@ button[class~=btn-lg] + ul[class~=actions-dropdown-menu] {
 }
 
 .icon-btn {
+  border: none;
+  background-color: transparent;
   opacity: 0.75;
+  padding: 0;
 }
 .icon-btn[disabled] {
   cursor: default;
+  color: #8392a5;
 }
 .icon-btn:not([disabled]):hover {
   opacity: 1;
@@ -32408,7 +32416,6 @@ h1 {
   border-right: #fcf3f3;
   border-bottom: #fcf3f3;
   border-top: #fcf3f3;
-  white-space: pre-wrap;
   box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 

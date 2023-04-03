@@ -37,12 +37,14 @@
                         {
                             displayName: "SAVE",
                             action: this.save.bind(this),
-                            disabled: false
+                            disabled: false,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this),
-                            disabled: false
+                            disabled: false,
+                            safeForReadOnly: false,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",

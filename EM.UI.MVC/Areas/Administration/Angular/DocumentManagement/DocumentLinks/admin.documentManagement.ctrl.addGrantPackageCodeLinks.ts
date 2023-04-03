@@ -1,15 +1,5 @@
 ﻿namespace admin.documentManagement {
 
-    @Inject(
-        "$uibModalInstance",
-        "settings.utilities.lookups.services.lookupService",
-        "docMgmtSvc",
-        "uiAlertsService",
-        "validationService",
-        "packageType",
-        "packageLinks",
-        "packageName",
-    )
     class DocumentManagementAddGrantPackageCodeController implements ng.IController {
 
         newCodeActionList: uic.types.ICallbackAction[];
@@ -19,8 +9,19 @@
         newLookupCategoryValue: settings.utilities.lookups.services.ILookupCategoryValueDto;
         isNewGrantPackageCode: boolean = false;
         lookupDetailForm: ng.IFormController = null;
-
+        excludedIds: Array<number>;
         selectRows: (data: any[]) => void;
+
+        static readonly $inject = [
+            "$uibModalInstance",
+            "settings.utilities.lookups.services.lookupService",
+            "docMgmtSvc",
+            "uiAlertsService",
+            "validationService",
+            "packageType",
+            "packageLinks",
+            "packageName",
+        ];
 
         constructor(
             private readonly $uibModalInstance: any,
@@ -32,6 +33,7 @@
             private readonly packageLinks: Array<any>,
             private readonly packageName: string
         ) {
+            this.excludedIds = this.packageLinks.map(x => x.entityId);
             this.newCodeActionList = [
                 {
                     displayName: "SAVE",
@@ -70,7 +72,7 @@
                 .finally(() => this.spinner = false)
                 .then(results => {
                     this.gridOptions.data = results.data?.map(x => {
-                        x.isLinkedToThisPackage = !!packageLinks?.some(y => y.entityId === x.id);
+                        x.isLinkedToThisPackage = this.excludedIds.indexOf(x.id) >= 0;
                         x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
                         if (x.isLinkedToThisPackage) {
                             x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';
@@ -105,7 +107,7 @@
                         .finally(() => this.spinner = false)
                         .then(results => {
                             this.gridOptions.data = results.data?.map(x => {
-                                x.isLinkedToThisPackage = !!this.packageLinks?.some(y => y.entityId === x.id);
+                                x.isLinkedToThisPackage = this.excludedIds.indexOf(x.id) >= 0;
                                 x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
                                 if (x.isLinkedToThisPackage) {
                                     x.packageName = this.packageName ? `${this.packageName} (this package)` : '(this package)';

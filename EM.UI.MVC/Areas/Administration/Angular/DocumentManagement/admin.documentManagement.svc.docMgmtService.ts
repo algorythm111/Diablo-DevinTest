@@ -1,7 +1,8 @@
 ﻿namespace admin.documentManagement {
 
-    @Inject("docMgmtGatewaySvc")
     export class DocumentManagementService {
+
+        static readonly $inject = ["docMgmtGatewaySvc"];
 
         constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
 
