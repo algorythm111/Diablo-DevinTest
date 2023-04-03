@@ -1604,8 +1604,8 @@
                         if (!result?.successful) throw result;
                         this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
                     }).catch(result => {
-                        const message = result?.errors[0] ?? "Error sending reminder notifications."
-                        this.alertService.danger(message);
+                        this.alertService.clearAlerts();
+                        this.alertService.createErrorAlert(result);
                     }).finally(() => model.spinnerstatus.active = false);
             }
 
