@@ -2,18 +2,12 @@
 
     const controller = ($timeout: ng.ITimeoutService, uiGridConstants: uiGrid.IUiGridConstants, $scope: any): void => {
 
-            //const vm = this;
             const vm = $scope.vm;
 
             vm.$onInit = (): void => {
 
-                vm.gridOptions = $scope.options;
+                vm.gridOptions = vm.options;
 
-                vm.enableCheckboxRemoved = $scope.enableCheckboxRemoved;
-                vm.noRowClick = $scope.noRowClick;
-                vm.refreshAfterDelFn = $scope.refreshAfterDelFn;
-                vm.saveChangesFn = $scope.saveChangesFn;
-                vm.selectRows = $scope.selectRows;
                 vm.gridOptions.selectionRowHeaderWidth = 80;
                 vm.gridOptions.rowHeight = 40;
                 vm.gridOptions.enableRowSelection = true;
@@ -137,13 +131,15 @@
                         }
 
                         gridApi.selection.on.rowSelectionChanged($scope,
-                            function() {
+                            () => {
                                 vm.selectedRows = gridApi.selection.getSelectedRows();
                             });
+
                         gridApi.selection.on.rowSelectionChangedBatch($scope,
-                            function() {
+                            () => {
                                 vm.selectedRows = gridApi.selection.getSelectedRows();
                             });
+
                         // load values for select type filters
                         $scope.gridApi.core.on.rowsRendered($scope,
                             function() {
@@ -219,9 +215,9 @@
             }
 
 
-            function filterSelected(term, value, row, column) {
+            function filterSelected(term, value, row, column): boolean {
                 return term === value;
-            };
+            }
 
             // date filter functions
             function checkStart(term, value, row, column) {
@@ -252,6 +248,7 @@
     uicModule.directive("simpleListPage",
         (): ng.IDirective<ng.IScope> => {
             return {
+                bindToController: true,
                 restrict: 'EA',
                 scope: {
                     options: "=options",
