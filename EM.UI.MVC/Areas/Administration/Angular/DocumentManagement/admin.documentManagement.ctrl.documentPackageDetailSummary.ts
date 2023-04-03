@@ -1596,6 +1596,8 @@
 
             private resendNotifications(model: LinkedRecipientSummaryVM) {
                 const envelopeIds = model.selectedrows.filter(x => !!x.envelopeId).map(x => x.envelopeId);
+                if (!envelopeIds.length) return;
+                this.alertService.clearAlerts();
                 model.spinnerstatus.active = true;
                 this.documentEnvelopeService.remind(envelopeIds)
                     .then(result => {
