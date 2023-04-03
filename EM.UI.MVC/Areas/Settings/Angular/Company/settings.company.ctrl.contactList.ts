@@ -43,7 +43,7 @@
         }
 
         private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
-            return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort, this.listVm);
+            return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort);
         }
 
         private createContact() {
@@ -84,25 +84,32 @@
             }
 
             this.$confirm(confirmData, { size: 'sm' }).then(() => {
-                const promises = idsToDelete.map(x => this.contactService.deleteContact(x));
-                if (!promises.length) return;
+                if (!idsToDelete.length) return;
 
                 this.uiAlertsService.info("Deleting contacts...");
-                this.$q.all(promises).then(saveResult => {
-                    const deletedIds = saveResult.map(x => x.createdIds).reduce((a, b) => a.concat(b), []);
+                const promises = idsToDelete.map(x => this.contactService.deleteContact(x));
+                this.$q.all(promises).then(saveResults => {
+                    this.uiAlertsService.clearAlerts();
+
+                    const deletedIds = saveResults.map(x => x.createdIds).reduce((acc, ids) => acc.concat(ids), []);
                     const notDeletedIds = idsToDelete.filter(x => deletedIds.indexOf(x) < 0);
                     idsShouldNotBeDeleted.push(...notDeletedIds);
 
-                    if (deletedIds.length) {
-                        this.uiAlertsService.success(`Successfully deleted ${deletedIds.length} contact(s)`);
-                        this.refreshAfterDelCallback(idsShouldNotBeDeleted);
-                    }
+                    // update the list to remove deleted items
+                    this.refreshAfterDelCallback(idsShouldNotBeDeleted);
 
-                    const errorMessages = saveResult.map(x => x.errors).reduce((a, b) => a.concat(b), []);
-                    if (errorMessages.length) {
-                        errorMessages.forEach(x => this.uiAlertsService.danger(x));
+                    // show alerts
+                    if (deletedIds.length && !idsShouldNotBeDeleted.length) {
+                        this.uiAlertsService.success(`Successfully deleted ${deletedIds.length} contact(s)`);
+                    } else if (deletedIds.length && idsShouldNotBeDeleted.length) {
+                        this.uiAlertsService.warning(`Successfully deleted ${deletedIds.length} contact(s), ${idsShouldNotBeDeleted.length} of selected records was/were not deleted.`);
                     } else {
-                        this.uiAlertsService.danger("Error deleting contact(s).");
+                        const errorMessages = saveResults.map(x => x.errors).reduce((a, b) => a.concat(b), []);
+                        if (errorMessages.length) {
+                            errorMessages.forEach(x => this.uiAlertsService.danger(x));
+                        } else {
+                            this.uiAlertsService.danger("Error deleting contact(s).");
+                        }
                     }
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();

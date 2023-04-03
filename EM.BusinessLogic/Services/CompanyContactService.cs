@@ -135,7 +135,7 @@ namespace EM.Services.Services
                 { "id", new List<string>() { id.ToString() } }
             };
             var (pageData, _) = await GetContactsAsync
-                (companyId, 1, 1, filters, new SortDTO(), cancellationToken);
+                (companyId, 1, 1, filters, null, cancellationToken);
 
             var contact = pageData?.FirstOrDefault();
             return contact;
