@@ -721,7 +721,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 Id = 5,
                                 FileName = "test.docx",
                                 Name = "test",
-                                DocumentIndex = 1
+                                DocumentIndex = 1,
+                                Data = new byte[]{0x0},
                             }
                         },
                         Status = PackageStatus.Released
@@ -760,7 +761,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 Id = 5,
                                 FileName = "test.docx",
                                 Name = "test",
-                                DocumentIndex = 1
+                                DocumentIndex = 1,
+                                Data = new byte[]{0x0},
                             }
                         },
                         Status = PackageStatus.Released
@@ -799,7 +801,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 Id = 5,
                                 FileName = "test.docx",
                                 Name = "test",
-                                DocumentIndex = 1
+                                DocumentIndex = 1,
+                                Data = new byte[]{0x0},
                             }
                         }
                     }
