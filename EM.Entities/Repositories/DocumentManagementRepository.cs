@@ -7259,6 +7259,8 @@ namespace EM.Entities.Repositories
                     RecipientDynamicType = x.QueueItem.RECIPIENTDYNAMICTYPE,
                     Status = x.QueueItem.STATUS,
                     StatusDateTime = x.QueueItem.STATUSDATETIME,
+                    UserId = x.QueueItem.USERID.HasValue ? x.QueueItem.USERID.Value : 0,
+                    RoleId = x.QueueItem.ROLEID.HasValue ? x.QueueItem.ROLEID.Value : 0,
                 });
 
             return query;
