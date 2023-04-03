@@ -9,16 +9,12 @@ namespace uic {
 
         constructor(private readonly $localStorage: LocalStorageService) { }
 
-        get hasActions(): boolean {
-            return this.actionList?.length > 0;
-        }
-
         get isActionsButtonDisabled() {
             return !this.actionList || !this.actionList.some(x => !this.isHide(x));
         }
 
         $onInit(): void {
-            if (angular.isUndefined(this.actionList) || this.actionList?.length === 0) {
+            if (!angular.isArray(this.actionList)) {
                 return;
             }
 

@@ -1,25 +1,25 @@
 ﻿<div ng-if="vm.actionList.length > 0">
     <div class="pull-right text-right">
-        <button ng-show="vm.isSingleAction"
+        <button ng-show="vm.actionList.length == 1"
                 ng-if="!vm.isHide(vm.actionList[0])"
                 class="btn btn-primary"
                 ng-click="vm.actionList[0].action()"
                 ng-disabled="vm.isDisabled(vm.actionList[0])">
-                {{ vm.actionList[0].displayName }}
+            {{vm.actionList[0].displayName}}
         </button>
-        <div class="dropdown" ng-show="vm.hasActions">
+        <div class="dropdown" ng-show="vm.actionList.length != 1">
             <button type="button" ng-disabled="vm.isActionsButtonDisabled" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
-                {{ vm.actionMenuName || 'Actions' }}
+                {{vm.actionMenuName || 'Actions'}}
                 <span class="caret"></span>
             </button>
             <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">
-                <li ng-repeat="(i, actionObj) in vm.actionList">
+                <li ng-repeat="(i,actionObj) in vm.actionList">
                     <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" ng-click="actionObj.action()">
-                        {{ actionObj.displayName }}
+                        {{actionObj.displayName}}
                     </a>
                     <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left"
-                       title="{{ actionObj.title }}" ng-style="vm.isDisabled(actionObj) ? { cursor: 'not-allowed', opacity: '0.5 '} : {}">
-                        {{ actionObj.displayName }}
+                       title="{{actionObj.title}}" ng-style="vm.isDisabled(actionObj) ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
+                        {{actionObj.displayName}}
                     </a>
                 </li>
             </ul>
