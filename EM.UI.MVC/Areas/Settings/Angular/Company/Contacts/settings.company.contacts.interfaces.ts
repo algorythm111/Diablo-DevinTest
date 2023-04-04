@@ -36,7 +36,7 @@
         distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
     }
 
-    export interface IContact {
+    export interface ICompanyContact {
         firstName: string;
         middleName: string;
         lastName: string;
@@ -56,7 +56,7 @@
     }
 
     export interface IContactDetailVM {
-        contact: IContact;
+        contact: ICompanyContact;
         participantFilterPromise: ng.IPromise<void>;
         fetchingParticipants: boolean;
         participants: dtos.IEquityHolderDto[];

@@ -47,7 +47,7 @@
                     isActive: true,
                     distributionGroups: [],
                     authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
-                } as IContact,
+                } as ICompanyContact,
                 distributionGroups: [],
                 fetchingParticipants: false,
                 isNewContact: true,

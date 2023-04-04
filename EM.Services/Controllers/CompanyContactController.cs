@@ -92,7 +92,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Update an existing company contact
+        /// Update an existing company contact.
         /// </summary>
         /// <param name="dto"></param>
         /// <param name="cancellationToken"></param>

@@ -8,7 +8,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
     /// <summary>
     /// 
     /// </summary>
-    public class FromCompanyContactListDTOProfile : Profile
+    public class FromCompanyContactDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration

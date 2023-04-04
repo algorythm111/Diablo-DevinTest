@@ -8,7 +8,7 @@ namespace EM.Services.Mappings.ToDTO.Companies
     /// <summary>
     /// <see cref="CompanyContact"/> to <see cref="CompanyContactDTO"/>
     /// </summary>
-    public class ToCompanyContactListDTOProfile : Profile
+    public class ToCompanyContactDTOProfile : Profile
     {
         /// <inheritdoc />
         [Trace]

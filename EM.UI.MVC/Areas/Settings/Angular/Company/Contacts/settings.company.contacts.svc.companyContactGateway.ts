@@ -23,13 +23,13 @@
             return resource.query().$promise;
         }
 
-        public getContact(id: number): ng.IPromise<IContact> {
+        public getContact(id: number): ng.IPromise<ICompanyContact> {
             const url = "/em/api/companycontacts/:id";
             const resourse = this.gatewaySvc.createResourceWithParams(url, { id: id });
             return resourse.query().$promise;
         }
 
-        public createContact(contact: IContact): ng.IPromise<ISaveResult> {
+        public createContact(contact: ICompanyContact): ng.IPromise<ISaveResult> {
             const url = "/em/api/companycontacts";
             const resourse = this.gatewaySvc.createResourceWithParams(url);
             return resourse.set(contact).$promise;
@@ -41,7 +41,7 @@
             return resource.delete().$promise;
         }
 
-        public updateContact(contact: IContact): ng.IPromise<ISaveResult> {
+        public updateContact(contact: ICompanyContact): ng.IPromise<ISaveResult> {
             const url = "/em/api/companycontacts/:id";
             const resourse = this.gatewaySvc.createResourceWithParams(url, { id: contact.id });
             return resourse.update(contact).$promise;

@@ -24,7 +24,7 @@
             forceActive: uic.types.IBindable<boolean>;
             saving: uic.types.IBindable<boolean>;
             contactFormCallback: (form: ng.IFormController) => void;
-            contact: IContact;
+            contact: ICompanyContact;
             equityHolderSearch;
             // Form
             contactForm: ng.IFormController;
@@ -148,7 +148,7 @@
                     this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
                 }
 
-                this.contact = {} as IContact;
+                this.contact = {} as ICompanyContact;
                 this.contact.isActive = true;
                 this.contact.firstName = $item.firstName;
                 this.contact.lastName = $item.lastName;
@@ -161,7 +161,7 @@
             }
 
             private clearEquityHolder() {
-                this.contact = {} as IContact;
+                this.contact = {} as ICompanyContact;
                 this.equityHolderSearch = null;
                 this.uiAlertsService.clearAlerts();
             }

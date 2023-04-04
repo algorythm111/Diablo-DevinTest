@@ -18,12 +18,12 @@
             return this.companyContactGatewaySvc.getContact(id);
         }
 
-        public createContact(contact: settings.company.contacts.IContact) {
+        public createContact(contact: settings.company.contacts.ICompanyContact) {
             if (!contact.jobTitle?.id) contact.jobTitle = null;
             return this.companyContactGatewaySvc.createContact(contact);
         }
 
-        public updateContact(contact: IContact) {
+        public updateContact(contact: ICompanyContact) {
             if (!contact.jobTitle?.id) contact.jobTitle = null;
             return this.companyContactGatewaySvc.updateContact(contact);
         }

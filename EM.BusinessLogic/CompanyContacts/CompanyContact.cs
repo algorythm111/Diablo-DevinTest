@@ -1,15 +1,15 @@
-﻿using EM.BusinessLogic.Lookup;
+﻿using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Lookup;
 using EM.DTO.Documents.Enums;
 using System;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
-    public class CompanyContact
+    public class CompanyContact : BaseEntity
     {
         public bool IsActive { get; set; }
         public bool IsLinkedToPackageEnvelope { get; set; }
-        public int Id { get; set; }
         public int CompanyId { get; set; }
         public int? ContactInfoId { get; set; }
         public int? EquityHolderId { get; set; }
