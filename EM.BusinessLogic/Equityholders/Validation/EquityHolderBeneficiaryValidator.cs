@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.Lookup.Id).NotEmpty().Unless(x => x.Lookup == null);
 
             RuleFor(x => x.Contact)
-                .SetValidator(new ContactInfoCompanyContactValidator())
+                .SetValidator(new CompanyContactValidator(null)) // TODO null!!!
                 .When(x => x.Contact != null && (x.Contact.IsActive || x.Contact.Id != default));
         }
     }

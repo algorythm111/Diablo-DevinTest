@@ -955,8 +955,11 @@
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
                         if (result.source === recipients.SignerSource.EquityHolder) {
+                            const toAdd = result.participantSigners?.filter(
+                                x => !this.vm.package.recipients.some(r => r.entityId == x.id
+                                    && r.type === recipients.SignerSource.EquityHolder)) ?? [];
                             const promises = [];
-                            angular.forEach(result.participantSigners, (value, key) => {
+                            angular.forEach(toAdd, (value, key) => {
                                 const addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 promises.push(addressPromise);
                                 addressPromise.then((addressResult) => {
@@ -989,7 +992,10 @@
                             this.$q.all(promises).finally(() => this.isLoadingRecipients = false);
                         }
                         else if (result.source === recipients.SignerSource.CompanyContact) {
-                            angular.forEach(result.contactSigners, (value, key) => {
+                            const toAdd = result.contactSigners?.filter(
+                                x => !this.vm.package.recipients.some(r => r.entityId == x.id
+                                    && r.type == recipients.SignerSource.CompanyContact)) ?? [];
+                            angular.forEach(toAdd, (value, key) => {
                                 const newSigner = {
                                     firstName: value.firstName,
                                     lastName: value.lastName,

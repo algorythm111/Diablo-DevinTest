@@ -69,7 +69,7 @@
                 private readonly $q: ng.IQService,
                 private readonly profileState: ProfileState,
                 private readonly uiAlertsService: uic.UiAlertsService,
-                public enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider, // in html
+                public readonly enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider, // in html
             ) {
                 this.vm = {
                     actionList: [],
@@ -100,11 +100,16 @@
             }
 
             public get isEquityHolderContact() {
-                return this.contact?.participant !== null
+                return !!this.contact?.equityHolderId;
             }
 
             public get isExternalContact() {
                 return this.contact && !this.isEquityHolderContact;
+            }
+
+            public get showEquityHolderPanel() {
+                return this.allowParticipant.value
+                    && (!this.contact.id || (!!this.contact.id && !!this.contact.equityHolderId));
             }
 
             public $onInit() {
@@ -143,40 +148,22 @@
                     this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
                 }
 
-                this.contact = this.getBlankCompanyContact();
-
+                this.contact = {} as IContact;
+                this.contact.isActive = true;
                 this.contact.firstName = $item.firstName;
                 this.contact.lastName = $item.lastName;
                 this.contact.email = $item.emailAddress;
                 this.contact.phone = $item.phone;
-                this.contact.title = this.vm.titles.find(t => t.value == $item.title);
-                this.contact.participant = { id: $item.id } as dtos.IEquityHolderDto;
+                this.contact.jobTitle = this.vm.titles.find(t => t.value == $item.title);
+                this.contact.equityHolderId = $item.id;
                 this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
-                this.contact.company = this.profileState.storage.companyName;
+                this.contact.companyName = this.profileState.storage.companyName;
             }
 
             private clearEquityHolder() {
-                this.contact = this.getBlankCompanyContact();
+                this.contact = {} as IContact;
                 this.equityHolderSearch = null;
                 this.uiAlertsService.clearAlerts();
-            }
-
-            private getBlankCompanyContact() {
-                return {
-                    firstName: null,
-                    lastName: null,
-                    company: null,
-                    email: null,
-                    phone: null,
-                    cellPhone: null,
-                    isActive: true,
-                    distributionGroups: [],
-                    title: null,
-                    participant: null,
-                    id: null,
-                    authType: null,
-                    isLinkedToPackageEnvelope: false
-                } as IContact;
             }
         }
     })();

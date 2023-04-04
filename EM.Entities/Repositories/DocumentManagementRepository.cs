@@ -7238,7 +7238,7 @@ namespace EM.Entities.Repositories
                         LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
                         Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
                         Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                        AuthType = authTypeTranslator.Invoke(c.COMPANY_CONTACT.RecipientAuthType),
+                        AuthType = c.COMPANY_CONTACT.RecipientAuthType,
                     }
                 }).ToList();
         }

@@ -227,7 +227,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
-                config.AddProfile(new ToCompanyContactDTOProfile());
                 config.AddProfile(new ToEquityHolderSliceDTOProfile());
                 config.AddProfile(new ToCompanyContactListDTOProfile());
 
@@ -746,7 +745,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new FromDecimalizationSettingsDTOProfile());
-                config.AddProfile(new FromCompanyContactDtoProfile());
+                config.AddProfile(new FromCompanyContactListDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

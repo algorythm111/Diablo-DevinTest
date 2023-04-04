@@ -14,13 +14,18 @@
             return this.companyContactGatewaySvc.getCompanyContacts(pageSize, pageNum, filters, sort);
         }
 
-        public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto> {
-            return this.companyContactGatewaySvc.updateContact(contactDto)
-                .then(dto => dto.value);
+        public getContact(id: number) {
+            return this.companyContactGatewaySvc.getContact(id);
         }
 
-        public getContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
-            return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
+        public createContact(contact: settings.company.contacts.IContact) {
+            if (!contact.jobTitle?.id) contact.jobTitle = null;
+            return this.companyContactGatewaySvc.createContact(contact);
+        }
+
+        public updateContact(contact: IContact) {
+            if (!contact.jobTitle?.id) contact.jobTitle = null;
+            return this.companyContactGatewaySvc.updateContact(contact);
         }
 
         public getJobTitles() {
@@ -35,29 +40,8 @@
             return this.companyContactGatewaySvc.getEquityHolders();
         }
 
-        public getEquityHolder(id: number) {
-            return this.companyContactGatewaySvc.getEquityHolder(id)
-                .then(eqh => {
-                    eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")";
-                    return eqh;
-                });
-        }
-
-        public getCompany(id: number) {
-            return this.companyContactGatewaySvc.getCompany(id);
-        }
-
-        public createContact(contact: settings.company.dtos.ICompanyContactDto) {
-            return this.companyContactGatewaySvc.createContact(contact)
-                .then(c => c.value);
-        }
-
         public deleteContact(id: number) {
             return this.companyContactGatewaySvc.deleteContact(id);
-        }
-
-        public getContact(id: number) {
-            return this.companyContactGatewaySvc.getContact(id);
         }
     }
 

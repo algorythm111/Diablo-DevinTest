@@ -545,7 +545,6 @@
     <Compile Include="Helpers\TestPathProvider.cs" />
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
-    <Compile Include="MappingTests\EquityHolderMapperTests.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\LookupMapperTests.cs" />

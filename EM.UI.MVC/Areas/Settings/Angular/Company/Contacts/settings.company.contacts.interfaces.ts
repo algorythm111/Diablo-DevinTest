@@ -38,19 +38,21 @@
 
     export interface IContact {
         firstName: string;
+        middleName: string;
         lastName: string;
-        company: string;
+        displayName: string;
+        equityHolderCode: string;
+        companyName: string;
         email: string;
         phone: string;
-        cellPhone: string;
         isActive: boolean;
         distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
-        title: settings.utilities.lookups.services.ILookupValueDto;
-        participant: dtos.IEquityHolderDto;
+        jobTitle: settings.utilities.lookups.services.ILookupValueDto;
+        equityHolderId?: number;
         id: number;
         authType: admin.documentManagement.recipients.AuthenticationType;
         isLinkedToPackageEnvelope: boolean;
-
+        dateOfBirth?: Date;
     }
 
     export interface IContactDetailVM {

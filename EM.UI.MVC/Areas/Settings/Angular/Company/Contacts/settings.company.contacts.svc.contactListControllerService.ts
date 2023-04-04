@@ -4,22 +4,17 @@ namespace settings.company.contacts {
 
         static readonly $inject = [
             "settings.company.contacts.contactService",
-            "uiAlertsService",
             "$q",
             "$filter",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            "$confirm",
             "uiGridConstants",
         ];
 
         constructor(
             private contactService: CompanyContactService,
-            private uiAlertsService: uic.UiAlertsService,
             private $q: ng.IQService,
             private $filter: ng.IFilterService,
             private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $confirm: IConfirmFactory,
             private uiGridConstants: uiGrid.IUiGridConstants,
         ) { }
 

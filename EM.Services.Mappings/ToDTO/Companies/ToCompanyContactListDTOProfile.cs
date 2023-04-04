@@ -6,7 +6,7 @@ using NewRelic.Api.Agent;
 namespace EM.Services.Mappings.ToDTO.Companies
 {
     /// <summary>
-    /// <see cref="CompanyContactList"/> to <see cref="CompanyContactListDTO"/>
+    /// <see cref="CompanyContact"/> to <see cref="CompanyContactDTO"/>
     /// </summary>
     public class ToCompanyContactListDTOProfile : Profile
     {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.ToDTO.Companies
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<CompanyContactList, CompanyContactListDTO>();
+            Mapper.CreateMap<CompanyContact, CompanyContactDTO>();
         }
     }
 }

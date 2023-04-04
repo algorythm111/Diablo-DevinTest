@@ -2454,7 +2454,7 @@ namespace EM.BusinessLogic.Services
                     RecipientRole = r.RecipientRole,
                     RecipientType = r.RecipientType,
                     SignOrder = r.SignOrder,
-                    RecipientAuth = TranslateRecipientAuth(b?.Contact.AuthType),
+                    RecipientAuth = b == null ? default : b.Contact.AuthType,
                     SmsPhone = b?.Contact.Phone,
                     LastName = b?.Contact.LastName,
                     FirstName = b?.Contact.FirstName,

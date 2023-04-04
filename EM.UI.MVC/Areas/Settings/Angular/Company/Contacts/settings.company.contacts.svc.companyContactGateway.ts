@@ -23,29 +23,28 @@
             return resource.query().$promise;
         }
 
-        public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<ISaveResultOfT<dtos.ICompanyContactDto>> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
-                .update(contactDto)
-                .$promise;
+        public getContact(id: number): ng.IPromise<IContact> {
+            const url = "/em/api/companycontacts/:id";
+            const resourse = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resourse.query().$promise;
         }
 
-        /**
-         * @deprecated Use CompanyContactGateway.getCompanyContacts
-         * @param pageSize
-         * @param pageNum
-         * @param filters
-         * @param sort
-         */
-        public getContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/companycontacts/contacts", {
-                    pageSize: pageSize,
-                    page: pageNum,
-                    filters: filters,
-                    sort: sort
-                })
-                .query()
-                .$promise;
+        public createContact(contact: IContact): ng.IPromise<ISaveResult> {
+            const url = "/em/api/companycontacts";
+            const resourse = this.gatewaySvc.createResourceWithParams(url);
+            return resourse.set(contact).$promise;
+        }
+
+        public deleteContact(id: number): ng.IPromise<ISaveResult> {
+            const url = "/em/api/companycontacts/:id";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resource.delete().$promise;
+        }
+
+        public updateContact(contact: IContact): ng.IPromise<ISaveResult> {
+            const url = "/em/api/companycontacts/:id";
+            const resourse = this.gatewaySvc.createResourceWithParams(url, { id: contact.id });
+            return resourse.update(contact).$promise;
         }
 
         public getJobTitles() {
@@ -64,42 +63,11 @@
         }
 
         public getEquityHolders() {
-            const url = '/em/api/companycontacts/participants';
+            const url = '/em/api/companycontacts/equityholders';
             var action = this.gatewaySvc.defaultAction();
             action.cancellable = true;
             action.isArray = true;
             return this.$resource(url, {}, { query: action });
-        }
-
-        public getEquityHolder(id: number) {
-            return this.gatewaySvc.createResourceWithParams("/em/api/equityHolder/" + id, { asOfDate: new Date() })
-                .query()
-                .$promise;
-        }
-
-        public getCompany(id: number) {
-            return this.gatewaySvc.createResourceWithParams("/em/api/company/" + id)
-                .query()
-                .$promise;
-        }
-
-        public createContact(contact: settings.company.dtos.ICompanyContactDto) {
-            return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
-                .set(contact)
-                .$promise;
-        }
-
-        public deleteContact(id: number): ng.IPromise<ISaveResult> {
-            const url = "/em/api/companycontacts/:id";
-            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
-            return resource.delete().$promise;
-        }
-
-        public getContact(id: number) {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
-                .query()
-                .$promise;
         }
     }
 

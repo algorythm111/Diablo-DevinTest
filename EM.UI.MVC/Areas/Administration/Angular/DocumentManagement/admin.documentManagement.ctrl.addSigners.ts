@@ -30,10 +30,7 @@
                 "$uibModalInstance",
                 "settings.company.contacts.contactListControllerService",
                 "settings.company.contacts.contactDetailControllerService",
-                "settings.company.contacts.contactService",
-                "$q",
                 "uiAlertsService",
-                "validationService",
                 "packageType",
                 'maxCount',
             ];
@@ -42,10 +39,7 @@
                 private $uibModalInstance: any,
                 private contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
                 private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
-                private contactService: settings.company.contacts.CompanyContactService,
-                private $q: ng.IQService,
                 private uiAlertsService: uic.UiAlertsService,
-                private validationService: any,
                 public packageType: string, // 'packageType' is used in the template
                 public maxCount: number
             ) {
@@ -88,13 +82,7 @@
 
                 this.listVm = this.contactListControllerService.getViewModel();
 
-                //datafetch for distribution groups
-                const distributionGroupsPromise = this.contactService.getDistributionGroups()
-                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
-                this.$q.all([distributionGroupsPromise])
-                    .finally(() => this.vm.loading = false);
-
-                this.contactDetailControllerService.getBlankContactVm()
+                this.contactDetailControllerService.getContactDetailVM()
                     .then(detailVm => {
                         this.detailsVm = detailVm;
                     });
@@ -165,23 +153,23 @@
                 this.vm.contactSaving.value = true;
 
                 return this.contactDetailControllerService
-                    .save(this.detailsVm, this.validationService, this.vm.contactForm)
-                    .then(contact => {
-                        this.detailsVm.contact = contact;
-                        //Close modal
-                        const recipients: IAddSignerResult = {
+                    .save(this.detailsVm, this.vm.contactForm)
+                    .then(result => {
+                        if (!result.successful) throw result;
+                        const id = result.createdIds[0];
+                        if (!id) throw result;
+                        this.detailsVm.contact.id = id;
+                        const recipients = {
                             source: this.vm.addSignerSource,
-                            participantSigners: null,
-                            contactSigners: null,
-                            distributionGroup: null,
                             newContact: this.detailsVm.contact
-                        };
+                        } as IAddSignerResult;
                         this.$uibModalInstance.close(recipients);
-                    }).catch(invalid => { // invalid here represents the response from server
-                        if (invalid) {
-                            this.uiAlertsService.danger("Failed to create contact");
+                    }).catch(err => {
+                        if (err == null) {
+                            //this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
                         } else {
-                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
                         }
                     }).finally(() => this.vm.contactSaving.value = false);
             }

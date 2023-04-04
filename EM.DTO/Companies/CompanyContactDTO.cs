@@ -1,33 +1,31 @@
-﻿using System;
+﻿using EM.DTO.Documents.Enums;
+using EM.DTO.Lookup;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.DTO.Companies
 {
-
-    /// <summary>
-    /// Company Contact (Dummy dto until implementation to create/get contacts
-    /// </summary>
     public class CompanyContactDTO
     {
         public int Id { get; set; }
-        public int? EquityHolderId { get; set; }
-        public int? JobTitleId { get; set; }
-        public List<int> DistributionGroupIds { get; set; }
-        public string Email { get; set; }
-        public string Phone { get; set; }
-        public bool Active { get; set; } // TODO rename to IsActive to match name of CompanyContact.IsActive
-        public string CompanyName { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-        public string DisplayName { get; set; }
-        public DateTime LastModifiedDate { get; set; }
-        public string EquityHolderCode { get; set; }
-        public int? ContactInfoId { get; set; }
-        public int CompanyId { get; set; }
-        public string AuthType { get; set; }
+        public bool IsActive { get; set; }
         public bool IsLinkedToPackageEnvelope { get; set; }
+        public int? EquityHolderId { get; set; }
+        public IList<LookupValueDTO> DistributionGroups { get; set; }
+        public LookupValueDTO JobTitle { get; set; }
+        public string CompanyName { get; set; }
+        public string DisplayName { get; set; }
+        public string Email { get; set; }
+        public string EquityHolderCode { get; set; }
+        public string FirstName { get; set; }
+        public string MiddleName { get; set; }
+        public string LastName { get; set; }
+        public string Phone { get; set; }
+        public DateTime? DateOfBirth { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public RecipientAuth AuthType { get; set; }
     }
 }

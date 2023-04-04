@@ -13,17 +13,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface ICompanyContactRepository
     {
-        ContactInfoCompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact);
-        EquityHolderCompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact);
-        [Obsolete]
-        (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
-        Task<(int totalCount, IList<CompanyContactList> pageData)> GetContactsAsync(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
+        bool IsEquityHolderContactExists(int companyId, int equityHolderId);
+        bool IsValidDistributionGroupIds(int companyId, List<int> lookupIds);
+        bool IsValidEquityHolderId(int companyId, int equityHolderId);
+        bool IsValidJobTitleId(int companyId, int lookupId);
+        Task<(int totalCount, IList<CompanyContact> pageData)> GetCompanyContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
+        Task<ISaveResult> CreateCompanyContact(CompanyContact companyContact, int companyId, int userId, CancellationToken cancellationToken);
         Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default);
-        ICompanyContact GetContact(int companyId, int id);
-        bool ContactExists(int companyId, int equityHolderId);
-        bool EquityHolderExists(int companyId, int equityHolderId);
-        ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact);
-        EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact);
+        Task<ISaveResult> UpdateCompanyContact(CompanyContact companyContact, int companyId, int userId, CancellationToken cancellationToken);
         Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default);
     }
 }

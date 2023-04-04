@@ -3,7 +3,7 @@
         <div class="card-heading">Contact Information</div>
         <div class="card-body">
             <!--Row 1-->
-            <fieldset ng-if="contactDetailControl.allowParticipant.value && (!(contactDetailControl.contact.id > 0) || (contactDetailControl.contact.id > 0 && contactDetailControl.contact.participant))">
+            <fieldset ng-if="contactDetailControl.showEquityHolderPanel">
                 <div class="row">
                     <div class="col-md-8 col-lg-6" ng-if="contactDetailControl.isNewContact">
                         <div class="form form-group">
@@ -49,7 +49,7 @@
                                 <input class="form-control input-sm"
                                        id="equityHolderCode"
                                        name="equityHolderCode"
-                                       ng-model="contactDetailControl.contact.participant.equityHolderCode"
+                                       ng-model="contactDetailControl.contact.equityHolderCode"
                                        disabled />
                                 <span class="input-group-btn">
                                     <a class="btn btn-lg btn-secondary"
@@ -199,7 +199,7 @@
                                    id="contactDetailsCompany"
                                    name="contactDetailsCompany"
                                    maxlength="255"
-                                   ng-model="contactDetailControl.contact.company"
+                                   ng-model="contactDetailControl.contact.companyName"
                                    ng-disabled="contactDetailControl.isEquityHolderContact" />
                         </div>
                     </div>
@@ -210,7 +210,7 @@
                                     id="contactDetailsTitle"
                                     name="contactDetailsTitle"
                                     ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
-                                    ng-model="contactDetailControl.contact.title"
+                                    ng-model="contactDetailControl.contact.jobTitle"
                                     ng-disabled="contactDetailControl.isEquityHolderContact"></select>
                         </div>
                     </div>
