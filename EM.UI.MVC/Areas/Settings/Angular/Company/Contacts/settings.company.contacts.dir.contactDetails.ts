@@ -109,6 +109,7 @@
 
             public get showEquityHolderPanel() {
                 return this.allowParticipant.value
+                    && this.contact
                     && (!this.contact.id || (!!this.contact.id && !!this.contact.equityHolderId));
             }
 

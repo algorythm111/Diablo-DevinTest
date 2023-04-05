@@ -69,17 +69,17 @@
 
             if (!idsToDelete.length) {
                 confirmData = {
-                    text: `All selected contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
+                    text: `All selected company contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
                     ok: "OK",
                 };
             } else if (idsShouldNotBeDeleted.length) {
                 confirmData = {
-                    text: `Some of selected contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
+                    text: `Some of selected company contacts (${idsShouldNotBeDeleted.length}) are linked to a document package or envelope, and thus cannot be deleted. To disable the record, go to Contact Details page and deselect the Active checkbox.`,
                     ok: idsToDelete.length == 1 ? `Delete ${idsToDelete.length} contact` : `Delete ${idsToDelete.length} contacts`,
                 }
             } else {
                 confirmData = {
-                    text: "Deleting contact(s) cannot be undone. Continue?",
+                    text: "Deleting company contact(s) cannot be undone. Continue?",
                 }
             }
 
@@ -99,16 +99,24 @@
                     this.refreshAfterDelCallback(idsShouldNotBeDeleted);
 
                     // show alerts
-                    if (deletedIds.length && !idsShouldNotBeDeleted.length) {
-                        this.uiAlertsService.success(`Successfully deleted ${deletedIds.length} contact(s)`);
-                    } else if (deletedIds.length && idsShouldNotBeDeleted.length) {
-                        this.uiAlertsService.warning(`Successfully deleted ${deletedIds.length} contact(s), ${idsShouldNotBeDeleted.length} of selected records was/were not deleted.`);
+                    if (deletedIds.length) {
+                        const successMessage = deletedIds.length === 1
+                            ? `Successfully deleted ${deletedIds.length} company contact`
+                            : `Successfully deleted ${deletedIds.length} company contacts`;
+                        if (!idsShouldNotBeDeleted.length) {
+                            this.uiAlertsService.success(successMessage + ".");
+                        } else {
+                            const warnMessage = idsShouldNotBeDeleted.length === 1
+                                ? `, ${idsShouldNotBeDeleted.length} of selected records was not deleted.`
+                                : `, ${idsShouldNotBeDeleted.length} of selected records were not deleted.`;
+                            this.uiAlertsService.warning(successMessage + warnMessage);
+                        }
                     } else {
                         const errorMessages = saveResults.map(x => x.errors).reduce((a, b) => a.concat(b), []);
                         if (errorMessages.length) {
                             errorMessages.forEach(x => this.uiAlertsService.danger(x));
                         } else {
-                            this.uiAlertsService.danger("Error deleting contact(s).");
+                            this.uiAlertsService.danger("Error deleting company contact(s).");
                         }
                     }
                 }).catch(err => {
