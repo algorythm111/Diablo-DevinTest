@@ -116,9 +116,10 @@ namespace EM.Entities.Repositories
 
                 return importData;
             }
-            catch
+            catch (Exception ex)
             {
                 // Deserialization issue. Delete the cache and recreate it.
+                Log.Warning(ex, "Error deserializing cached import data");
                 return recreateImportDataCache();
             }
 
