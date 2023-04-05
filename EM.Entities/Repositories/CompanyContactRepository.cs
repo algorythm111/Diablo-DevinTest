@@ -55,7 +55,6 @@ namespace EM.Entities.Repositories
             {
                 ID = _oracleContext.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
                 COMPANYID = companyId,
-                JOBTITLELOOKUPVALUEID = companyContact.JobTitle?.Id,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 LASTMODIFIEDUSERID = userId,
             };
@@ -69,6 +68,7 @@ namespace EM.Entities.Repositories
             {
                 contact.COMPANYNAME = companyContact.CompanyName;
                 contact.RecipientAuthType = companyContact.AuthType;
+                contact.JOBTITLELOOKUPVALUEID = companyContact.JobTitle?.Id;
                 contact.ContactInfo = new BS__EMS_CONTACT_INFO()
                 {
                     CONTACTINFOID = _oracleContext.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
@@ -328,40 +328,6 @@ namespace EM.Entities.Repositories
             var pageData = await query.ToListAsync(cancellationToken);
 
             return (totalCount, pageData);
-        }
-
-        [Transaction]
-        public bool IsEquityHolderContactExists(int companyId, int equityHolderId)
-        {
-            return _oracleContext.COMPANY_CONTACT
-                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
-        }
-
-        [Transaction]
-        public bool IsValidEquityHolderId(int companyId, int equityHolderId)
-        {
-            return _oracleContext.EMS_EQUITYHOLDERS
-                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
-        }
-
-        [Transaction]
-        public bool IsValidJobTitleId(int companyId, int lookupId)
-        {
-            return _oracleContext.BS__LOOKUP_VALUES
-                .Any(x => x.COMPANYID == companyId
-                       && x.LOOKUPID == lookupId
-                       && x.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle);
-        }
-
-        [Transaction]
-        public bool IsValidDistributionGroupIds(int companyId, List<int> lookupIds)
-        {
-            var entities = _oracleContext.BS__LOOKUP_VALUES
-                .Where(x => x.COMPANYID == companyId
-                         && lookupIds.Contains((int)x.LOOKUPID)
-                         && x.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup);
-
-            return entities.Count() == lookupIds.Count;
         }
     }
 }

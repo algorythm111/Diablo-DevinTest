@@ -1,27 +1,27 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Documents.Enums;
 using EM.Utilities;
 using FluentValidation;
-using System.Linq;
 
 namespace EM.BusinessLogic.CompanyContacts.Validators
 {
     public class CompanyContactValidator : AbstractValidator<CompanyContact>
     {
-        public CompanyContactValidator(ICompanyContactRepository companyContactRepo)
+        public CompanyContactValidator(IEquityHolderValidationRepository validationRepo)
         {
             RuleFor(x => x.DistributionGroups)
-                .Must((x, v) => companyContactRepo.IsValidDistributionGroupIds(x.CompanyId, v.Select(l => (int)l.Id).ToList()));
+                .Must((x, v) => validationRepo.IsValidDistributionGroups(x.CompanyId, v));
 
             When(x => x.EquityHolderId.HasValue, () =>
             {
                 // If equity holder contact, verify equity holder exists. Everything else is derived from equity holder.
                 RuleFor(x => x)
-                    .Must(x => companyContactRepo.IsValidEquityHolderId(x.CompanyId, x.EquityHolderId.Value))
+                    .Must(x => validationRepo.Exists(x.EquityHolderId.Value, x.CompanyId))
                     .WithMessage("Participant not found.");
 
                 RuleFor(x => x)
-                    .Must(x => !companyContactRepo.IsEquityHolderContactExists(x.CompanyId, x.EquityHolderId.Value))
+                    .Must(x => !validationRepo.IsEquityHolderContactExists(x.CompanyId, x.EquityHolderId.Value))
                     .When(x => x.Id == default)
                     .WithMessage("Participant may not be linked to multiple company contacts.");
             }).Otherwise(() =>
@@ -58,10 +58,9 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
                     .WithMessage("Participant Portal is not a valid selection for contact.");
 
                 RuleFor(x => x.JobTitle)
-                    .Must((x, v) => companyContactRepo.IsValidJobTitleId(x.CompanyId, v.Id))
+                    .Must((x, v) => validationRepo.IsValidJobTitle(x.CompanyId, v))
                     .When(x => x.JobTitle != null);
             });
-
         }
     }
 }
