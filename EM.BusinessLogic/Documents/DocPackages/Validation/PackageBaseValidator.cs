@@ -86,6 +86,13 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .Unless(x => x.Recipients == null)
                 .WithMessage("There is no recipient with a signing role added to the package. Add a signer or make sure all recipients are Participant Portal users.");
 
+            RuleFor(x => x.Recipients)
+                .Must(r => !r.OfType<CompanyContactRecipient>().GroupBy(x => x.CompanyContactId).Any(x => x.Count() > 1))
+                .WithMessage("Company contact recipients may not duplicate.")
+                .Must(r => !r.OfType<EquityHolderRecipient>().GroupBy(x => x.EquityHolderId).Any(x => x.Count() > 1))
+                .WithMessage("Participant recipients may not duplicate.")
+                .Unless(x => x.Recipients == null);
+
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
             {
