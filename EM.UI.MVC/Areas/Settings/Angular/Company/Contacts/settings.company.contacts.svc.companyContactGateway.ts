@@ -62,12 +62,9 @@
 
         }
 
-        public getEquityHolders() {
+        public getEquityHolders(searchTerm: string): ng.IHttpPromise<EquityHolderSlice[]> {
             const url = '/em/api/companycontacts/equityholders';
-            var action = this.gatewaySvc.defaultAction();
-            action.cancellable = true;
-            action.isArray = true;
-            return this.$resource(url, {}, { query: action });
+            return this.gatewaySvc.createResourceWithParams(url, null, true).query({ term: searchTerm }).$promise;
         }
     }
 

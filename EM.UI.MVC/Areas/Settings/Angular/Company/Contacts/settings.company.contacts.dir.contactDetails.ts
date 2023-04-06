@@ -51,9 +51,6 @@
                 exit: () => void; // dead?
             };
 
-            public isExistingContact: boolean;
-            private equityHoldersResource: ng.resource.IResourceArray<ng.resource.IResource<any>>;
-
             static readonly $inject = [
                 "$scope",
                 "settings.company.contacts.contactService",
@@ -90,7 +87,7 @@
                     save: null,
                 };
 
-                ($scope as any).getEquityHolders = this.getEquityHolders.bind(this);
+                ($scope as any).getEquityHolders = this.companyContactService.getEquityHolders.bind(this.companyContactService);
                 ($scope as any).onSelectEquityHolder = this.onSelectEquityHolder.bind(this);
                 ($scope as any).clearEquityHolder = this.clearEquityHolder.bind(this);
             }
@@ -116,7 +113,10 @@
             public $onInit() {
                 // Perform Data Fetches
                 const jobTitlePromise = this.companyContactService.getJobTitles()
-                    .then(results => this.vm.titles = results.data.lookupValues);
+                    .then(results => {
+                        this.vm.titles = results.data.lookupValues;
+                        this.vm.titles.unshift({ id: 0, value: "" });
+                    });
                 const distributionGroupsPromise = this.companyContactService.getDistributionGroups()
                     .then(results => this.vm.distributionGroups = results.data.lookupValues);
                 const profileStatePromise = this.profileState.reload(false);
@@ -129,18 +129,7 @@
                 });
 
                 this.$q.all([jobTitlePromise, distributionGroupsPromise, profileStatePromise])
-                    .finally(() => {
-                        this.vm.loading = false;
-                        this.vm.titles.unshift({ id: 0, value: "" });
-                    });
-            }
-
-            private getEquityHolders(searchTerm: string) {
-                this.equityHoldersResource?.$cancelRequest();
-                this.equityHoldersResource = this.companyContactService.getEquityHolders()
-                    .query({ term: searchTerm });
-                const promise = this.equityHoldersResource.$promise;
-                return promise;
+                    .finally(() => this.vm.loading = false);
             }
 
             private onSelectEquityHolder($item: EquityHolderSlice, $model, $label, $event: Event) {
@@ -149,22 +138,29 @@
                     this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
                 }
 
-                this.contact = {} as ICompanyContact;
-                this.contact.isActive = true;
-                this.contact.firstName = $item.firstName;
-                this.contact.lastName = $item.lastName;
-                this.contact.email = $item.emailAddress;
-                this.contact.phone = $item.phone;
-                this.contact.jobTitle = this.vm.titles.find(t => t.value == $item.title);
-                this.contact.equityHolderId = $item.id;
-                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
-                this.contact.companyName = this.profileState.storage.companyName;
+                this.contact = {
+                    isActive: true,
+                    firstName: $item.firstName,
+                    lastName: $item.lastName,
+                    email: $item.emailAddress,
+                    phone: $item.phone,
+                    jobTitle: this.vm.titles.find(t => t.value == $item.title),
+                    equityHolderId: $item.id,
+                    authType: admin.documentManagement.recipients.AuthenticationType.Portal,
+                    companyName: this.profileState.storage.companyName,
+                    middleName: $item.middleName,
+                    dateOfBirth: $item.dateOfBirth,
+                } as ICompanyContact;
             }
 
             private clearEquityHolder() {
-                this.contact = {} as ICompanyContact;
                 this.equityHolderSearch = null;
                 this.uiAlertsService.clearAlerts();
+                this.contact = {
+                    isActive: true,
+                    jobTitle: { id: 0, value: "" },
+                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+                } as ICompanyContact;
             }
         }
     })();

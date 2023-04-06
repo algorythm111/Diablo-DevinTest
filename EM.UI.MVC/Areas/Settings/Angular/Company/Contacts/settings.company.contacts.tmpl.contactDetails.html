@@ -14,7 +14,7 @@
                                        name="equityHolderSearch"
                                        type="search"
                                        autocomplete="off"
-                                       placeholder="Start typing name, e-mail or participant ID..."
+                                       placeholder="Start typing name, email or participant ID..."
                                        ng-model="contactDetailControl.equityHolderSearch"
                                        ng-disabled="contactDetailControl.isExistingContact"
                                        typeahead-template-url="eh-typeahead-match.html"
@@ -28,17 +28,20 @@
                                        typeahead-on-select="onSelectEquityHolder($item, $model, $label, $event)"
                                        uib-typeahead="equityHolder as equityHolder.displayName for equityHolder in getEquityHolders($viewValue)" />
                                 <span class="input-group-btn">
-                                    <button class="btn btn-secondary" ng-if="loadingEquityHolders" style="margin-top: 0; height: 40px">
-                                        <i class="ri-lg ri-loader-4-line ri-spin"></i>
-                                    </button>
-                                    <button class="btn btn-secondary" ng-if="!loadingEquityHolders" style="margin-top: 0; height: 40px" ng-click="clearEquityHolder()">
-                                        <i class="ri-lg ri-close-line"></i>
+                                    <button class="btn btn-secondary" ng-switch="loadingEquityHolders" style="margin-top: 0; height: 40px" ng-click="clearEquityHolder()" disable-animate>
+                                        <i ng-switch-when="true" class="ri-lg ri-loader-4-line ri-spin"></i>
+                                        <i ng-switch-default class="ri-lg ri-close-line"></i>
                                     </button>
                                 </span>
                             </div>
-                            <small class="help-block">
-                                <a href="/em/Administration/Participants/Index">Participants</a>
-                                with an empty <i>First Name</i>, <i>Last Name</i> or <i>Email Address</i> are excluded from the search.
+                            <small ng-switch="noResults && !!contactDetailControl.equityHolderSearch" class="help-block">
+                                <span ng-switch-when="true">
+                                    No <a href="/em/Administration/Participants/Index">participants</a> found for this search criteria.
+                                </span>
+                                <span ng-switch-default>
+                                    <a href="/em/Administration/Participants/Index">Participants</a>
+                                    with an empty <i>First Name</i>, <i>Last Name</i> or <i>Email Address</i> are excluded from the search.
+                                </span>
                             </small>
                         </div>
                     </div>
@@ -139,7 +142,7 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="form form-group" ng-switch="contactDetailControl.isExternalContact">
+                        <div class="form form-group" ng-switch="contactDetailControl.isExternalContact" disable-animate>
                             <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
                             <input ng-switch-default
                                    type="tel"
@@ -149,7 +152,6 @@
                                    ng-model="contactDetailControl.contact.phone"
                                    ng-disabled="contactDetailControl.isEquityHolderContact"
                                    element-modifier="inputValModifier"
-                                   disable-animate
                                    ui-us-phone-number-mask />
                             <input ng-switch-when="true"
                                    type="tel"
@@ -160,7 +162,6 @@
                                    ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
                                    element-modifier="inputValModifier"
                                    title="{{contactDetailControl.contact.phone}}"
-                                   disable-animate
                                    tel-input>
                         </div>
                     </div>
