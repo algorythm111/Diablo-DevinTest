@@ -407,6 +407,7 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.profile.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\index.d.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.ts" />
@@ -1063,7 +1064,6 @@
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.contact.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.employment.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.profile.html" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.profile.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.tax.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.newtransaction.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.order.js" />

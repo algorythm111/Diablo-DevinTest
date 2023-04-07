@@ -68,7 +68,8 @@
                         uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert(alert);
                         me.spinner.active = false;
-                        me.refreshAfterDelDirFn();                                                
+                        me.refreshAfterDelDirFn();    
+                        $state.reload();
                     },
                     function(err) {
                         uiAlertsService.clearAlerts(alert);
