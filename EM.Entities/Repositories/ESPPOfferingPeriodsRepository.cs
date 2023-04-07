@@ -36,12 +36,15 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
+        private readonly ICompanyRepository _companyRepository;
 
-        public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository) : base(dbContext)
+        public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
+            ICompanyRepository companyRepository) : base(dbContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _esppPlanRepository = esppPlansRepository;
+            _companyRepository = companyRepository;
         }
 
         [Transaction]
@@ -3802,18 +3805,23 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
+        public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType, int companyId)
         {
             decimal marketPrice = 0;
             var translator = new SecurityEnumTranslator();
             var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
             var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
+            string[] forESPPMarketPriceTransType = {"EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS"};
+            var isPublicCompany = _companyRepository.IsPublicCompany(companyId);
+            var isSetFMVWithDBJobEnabled = _companyRepository.IsSetFMVWithDBJobEnabled(companyId);
+            var isInforNonESPP = isPublicCompany && isSetFMVWithDBJobEnabled && forESPPMarketPriceTransType.Contains(marketPriceTransType);
             var parameters = new[]
             {
+
                 new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
                 new OracleParameter("InStockOptionPlanId", OracleDbType.Decimal).Value = esppPlanId,
                 new OracleParameter("InFMVType", OracleDbType.Varchar2).Value = marketPriceTransType,
-                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = 1
+                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = isInforNonESPP ?  0 : 1
             };
 
             try
@@ -3884,7 +3892,7 @@ namespace EM.Entities.Repositories
                 purchasePeriod.SharesPurchased = entity.SharesPurchased;
                 //purchasePeriod.PurchaseTotal = entity.PurchaseTotal; // entity.SharesPurchased * entity.PurchasePrice;
                 purchasePeriod.PurchasePrice = entity.PurchasePrice;
-                purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE");
+                purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE", companyId);
 
                 purchasePeriod.PurchaseTotal = 0;
                 var PurchasesTotal = context.Database.SqlQuery<decimal?>("select sum(transactionamountus) from espp_employee_transaction where transactiontypecode = 'PURCHASE' and purchaseperiodid = " + entity.Id.ToInt()).FirstOrDefault();
