@@ -42,6 +42,8 @@ namespace EM.Services.Controllers
     {
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly PhysicalFileProvider _operation;
+        private readonly string _basePath;
+        private readonly string _rootFolder;
         /// <summary>
         /// 
         /// </summary>
@@ -49,16 +51,12 @@ namespace EM.Services.Controllers
         {
             _fileManagerRepository = fileManagerRepository;
             _operation = new PhysicalFileProvider();
-            SetRootFolder();
-        }
 
-        private void SetRootFolder()
-        {
             //var companyId = SessionVars.CompanyID;
             var companyId = 113651;
-            var basePath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
-            var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            _operation.RootFolder(Path.Combine(basePath, rootFolder));
+            _basePath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+            _rootFolder = _fileManagerRepository.GetRootFolder(companyId);
+            _operation.RootFolder(Path.Combine(_basePath, _rootFolder));
         }
 
         /// <summary>
@@ -110,38 +108,50 @@ namespace EM.Services.Controllers
             return null;
         }
 
-        //// uploads the file(s) into a specified path
-        //[Route("Upload")]
-        //public IActionResult Upload(string path, IList<IFormFile> uploadFiles, string action)
-        //{
-        //    FileManagerResponse uploadResponse;
-        //    foreach (var file in uploadFiles)
-        //    {
-        //        var folders = (file.FileName).Split('/');
-        //        // checking the folder upload
-        //        if (folders.Length > 1)
-        //        {
-        //            for (var i = 0; i < folders.Length - 1; i++)
-        //            {
-        //                string newDirectoryPath = Path.Combine(this.basePath + path, folders[i]);
-        //                if (!Directory.Exists(newDirectoryPath))
-        //                {
-        //                    this.operation.ToCamelCase(this.operation.Create(path, folders[i]));
-        //                }
-        //                path += folders[i] + "/";
-        //            }
-        //        }
-        //    }
-        //    uploadResponse = operation.Upload(path, uploadFiles, action, null);
-        //    if (uploadResponse.Error != null)
-        //    {
-        //        Response.Clear();
-        //        Response.ContentType = "application/json; charset=utf-8";
-        //        Response.StatusCode = Convert.ToInt32(uploadResponse.Error.Code);
-        //        Response.HttpContext.Features.Get<IHttpResponseFeature>().ReasonPhrase = uploadResponse.Error.Message;
-        //    }
-        //    return Content("");
-        //}
+        // uploads the file(s) into a specified path
+        [HttpPost]
+        [Route("Upload")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage Upload()
+        {
+            var path = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Path)];
+            var action = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Action)];
+            var uploadFiles = HttpContext.Current.Request.Files;
+            FileManagerResponse uploadResponse;
+            for (int fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
+            {
+                var file = uploadFiles[fileIndex];
+                var folders = (file.FileName).Split('/');
+                // checking the folder upload
+                if (folders.Length > 1)
+                {
+                    for (var i = 0; i < folders.Length - 1; i++)
+                    {
+                        string newDirectoryPath = Path.Combine(this._basePath + path, folders[i]);
+                        if (!Directory.Exists(newDirectoryPath))
+                        {
+                            this._operation.ToCamelCase(this._operation.Create(path, folders[i]));
+                        }
+                        path += folders[i] + "/";
+                    }
+                }
+            }
+
+            IList<HttpPostedFileBase> files = new List<HttpPostedFileBase>();
+            for (var i = 0; i < uploadFiles.Count; i++)
+            {
+                files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
+            }
+            uploadResponse = _operation.Upload(path, files, action, null);
+            //if (uploadResponse.Error != null)
+            //{
+            //    Response.Clear();
+            //    Response.ContentType = "application/json; charset=utf-8";
+            //    Response.StatusCode = Convert.ToInt32(uploadResponse.Error.Code);
+            //    Response.HttpContext.Features.Get<IHttpResponseFeature>().ReasonPhrase = uploadResponse.Error.Message;
+            //}
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }
 
         //// downloads the selected file(s) and folder(s)
         //[Route("Download")]

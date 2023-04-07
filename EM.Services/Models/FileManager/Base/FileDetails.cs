@@ -1,4 +1,6 @@
-﻿using System;
+﻿#define EJ2_DNX
+
+using System;
 
 namespace Syncfusion.EJ2.FileManager.Base
 {

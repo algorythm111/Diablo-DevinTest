@@ -1,4 +1,7 @@
-﻿using Newtonsoft.Json;
+﻿#define EJ2_DNX
+
+#if EJ2_DNX
+using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
@@ -6,9 +9,11 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
+#else
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Net.Http.Headers;
+#endif
 
 namespace Syncfusion.EJ2.FileManager.Base
 {
@@ -30,14 +35,14 @@ namespace Syncfusion.EJ2.FileManager.Base
 
         FileManagerResponse Search(string path, string searchString, bool showHiddenItems, bool caseSensitive, params FileManagerDirectoryContent[] data);
 
-        FileStreamResult Download(string path, string[] names, params FileManagerDirectoryContent[] data);
+        //FileStreamResult Download(string path, string[] names, params FileManagerDirectoryContent[] data);
 #if EJ2_DNX
             FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data);
 #else
         FileManagerResponse Upload(string path, IList<IFormFile> uploadFiles, string action, params FileManagerDirectoryContent[] data);
 #endif
 
-        FileStreamResult GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data);
+        //FileStreamResult GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data);
       
     }
 

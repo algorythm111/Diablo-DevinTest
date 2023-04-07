@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿#define EJ2_DNX
+
+using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
@@ -11,7 +13,7 @@ using Syncfusion.EJ2.FileManager.Base;
 
 #if EJ2_DNX
 using System.Web.Mvc;
-using System.IO.Packaging;
+//using System.IO.Packaging;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
@@ -2017,10 +2019,10 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             });
         }
 
-        FileStreamResult FileProviderBase.Download(string path, string[] names, params FileManagerDirectoryContent[] data)
-        {
-            throw new NotImplementedException();
-        }
+        //FileStreamResult FileProviderBase.Download(string path, string[] names, params FileManagerDirectoryContent[] data)
+        //{
+        //    throw new NotImplementedException();
+        //}
 
         private bool CheckChild(string path)
         {
