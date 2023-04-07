@@ -586,6 +586,10 @@ namespace EM.Services
 
             #endregion
 
+            #region File Manger
+            collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
+            #endregion
+
             return collection.BuildServiceProvider(true);
         }
     }

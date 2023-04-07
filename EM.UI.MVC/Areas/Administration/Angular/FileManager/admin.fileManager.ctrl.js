@@ -8,15 +8,15 @@
         var me = this;
 
         console.log('file manager controller');
-        let hostUrl = 'https://ej2-aspcore-service.azurewebsites.net/';
+        let hostUrl = 'http://localhost/EM/api/filemanager/';
         // initialize File Manager component
         let filemanagerInstance = new ej.filemanager.FileManager({
             ajaxSettings: {
 
-                url: hostUrl + 'api/FileManager/FileOperations',
-                getImageUrl: hostUrl + 'api/FileManager/GetImage',
-                uploadUrl: hostUrl + 'api/FileManager/Upload',
-                downloadUrl: hostUrl + 'api/FileManager/Download'
+                url: hostUrl + 'FileOperations',
+                getImageUrl: hostUrl + 'GetImage',
+                uploadUrl: hostUrl + 'Upload',
+                downloadUrl: hostUrl + 'Download'
             },
             //toolbarSettings: { items: ['NewFolder', 'Upload', 'SortBy', 'Refresh', 'View', 'Details', 'Cut', 'Copy', 'Delete', 'Download', 'Rename'] },
             //// path: '/Pictures/Employees'

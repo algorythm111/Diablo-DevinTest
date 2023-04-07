@@ -761,6 +761,7 @@
     <Compile Include="Interfaces\Persistence\IDocumentManagementNotificationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\INotificationEventRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IFileManagerRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
