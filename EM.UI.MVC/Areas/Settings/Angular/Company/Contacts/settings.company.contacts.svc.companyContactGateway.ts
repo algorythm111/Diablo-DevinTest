@@ -1,15 +1,9 @@
 ﻿namespace settings.company.contacts {
     export class CompanyContactGateway {
 
-        static readonly $inject = [
-            "gatewaySvc",
-            '$resource',
-        ];
+        static readonly $inject = ["gatewaySvc"];
 
-        constructor(
-            private gatewaySvc: GatewayService,
-            private $resource: ng.resource.IResourceService,
-        ) { }
+        constructor(private gatewaySvc: GatewayService) { }
 
         public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
             const url = "/em/api/companycontacts";

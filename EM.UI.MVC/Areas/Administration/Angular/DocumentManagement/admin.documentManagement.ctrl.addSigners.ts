@@ -26,6 +26,9 @@
                 contactFormFn: (form: ng.IFormController) => void;
             };
 
+            public readonly excludedEquityHolderIds = this.getExcludedIds(recipients.SignerSource.EquityHolder);
+            private readonly excludedCompanyContactIds = this.getExcludedIds(recipients.SignerSource.CompanyContact);
+
             public static readonly $inject = [
                 "$uibModalInstance",
                 "settings.company.contacts.contactListControllerService",
@@ -33,6 +36,7 @@
                 "uiAlertsService",
                 "packageType",
                 'maxCount',
+                'packageRecipients',
             ];
 
             constructor(
@@ -41,7 +45,8 @@
                 private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
                 private uiAlertsService: uic.UiAlertsService,
                 public packageType: string, // 'packageType' is used in the template
-                public maxCount: number
+                public maxCount: number,
+                readonly packageRecipients: recipients.ISigner[],
             ) {
                 this.actions = {
                     dataPager: this.dataPager.bind(this),
@@ -97,6 +102,11 @@
                 this.vm.participantSelectedRows = [];
             }
 
+            private getExcludedIds(signerType: recipients.SignerSource) {
+                return (this.packageRecipients || [])
+                    .filter(x => x.type === signerType)
+                    .map(x => x.entityId);
+            }
 
             private addSelectedEquityholders() {
                 const recipients: IAddSignerResult = {
@@ -141,7 +151,15 @@
 
             //CONTACT LIST DEFINITIONS
             private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
-                return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort);
+                return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort)
+                    .then(x => {
+                        x.data?.forEach(item => {
+                            if (this.excludedCompanyContactIds.indexOf(item.id) > -1) {
+                                item.isCheckboxRemoved = true;
+                            }
+                        });
+                        return x;
+                    });
             }
 
             //NEW CONTACT FORM call backs

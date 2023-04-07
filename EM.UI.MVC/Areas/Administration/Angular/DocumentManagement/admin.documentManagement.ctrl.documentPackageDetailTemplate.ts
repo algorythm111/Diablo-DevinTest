@@ -948,6 +948,7 @@
                     resolve: {
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
+                        packageRecipients: () => this.vm.package.recipients,
                     }
                 });
 

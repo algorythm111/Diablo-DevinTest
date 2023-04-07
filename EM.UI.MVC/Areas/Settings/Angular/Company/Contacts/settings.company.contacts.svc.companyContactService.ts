@@ -10,7 +10,7 @@
             private companyContactGatewaySvc: CompanyContactGateway
         ) { }
 
-        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort): ng.IPromise<DataResponse<any[]>> {
             return this.companyContactGatewaySvc.getCompanyContacts(pageSize, pageNum, filters, sort);
         }
 
