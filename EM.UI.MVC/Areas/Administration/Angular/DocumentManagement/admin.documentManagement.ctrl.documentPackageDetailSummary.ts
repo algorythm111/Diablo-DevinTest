@@ -92,6 +92,9 @@
                     .then(p => {
                         this.vm.package = p.data;
                         this.addListViewModel();
+                    }).catch(result => {
+                        this.alertService.clearAlerts();
+                        this.alertService.danger(result.data.exceptionMessage);
                     }).finally(() => this.vm.loading = false);
             }
 
