@@ -928,3 +928,8 @@ div[id="reports.audit"] {
     padding-bottom: 4px;
     margin-bottom: 20px;
 }
+
+@media (min-width: 768px) {
+.col-sm-3.piu-repurchase-details {
+    width: 50%;
+}}
