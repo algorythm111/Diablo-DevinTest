@@ -1,4 +1,5 @@
 ﻿#define EJ2_DNX
+#define SyncfusionFramework4_0
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -9,6 +10,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Syncfusion.EJ2.FileManager.Base;
+using System.IO.Packaging;
 
 
 #if EJ2_DNX

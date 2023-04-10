@@ -153,13 +153,15 @@ namespace EM.Services.Controllers
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
-        //// downloads the selected file(s) and folder(s)
-        //[Route("Download")]
-        //public IActionResult Download(string downloadInput)
-        //{
-        //    FileManagerDirectoryContent args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
-        //    return operation.Download(args.Path, args.Names, args.Data);
-        //}
+        // downloads the selected file(s) and folder(s)
+        [HttpPost]
+        [Route("Download")]
+        public void Download()
+        {
+            var downloadInput = HttpContext.Current.Request.Form["downloadInput"];
+            FileManagerDirectoryContent args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
+            _operation.Download(args.Path, args.Names, args.Data);
+        }
 
         //// gets the image(s) from the given path
         //[Route("GetImage")]
