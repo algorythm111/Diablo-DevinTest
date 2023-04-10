@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'callingDataPagerFn' | 'onclickfunc';
         type LinkedRecipientSummaryVM = Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>;
 
@@ -19,15 +19,9 @@
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 subsidiaries: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
-                callingLinkedEquityHolderDataPagerCallback: () => void;
-                callingLinkedGrantDataPagerCallback: () => void;
-                callingLinkedPlansDataPagerCallback: () => void;
-                callingLinkedGrantPackageCodesDataPagerCallback: () => void;
-                callingLinkedDistributionGroupDataPagerCallback: () => void;
-                callingLinkedTransactionDataPagerCallback: () => void;
-                callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: () => void;
-                callingLinkedNoneDataPagerCallback: () => void;
             };
+
+            private gridApi: uiGrid.IGridApi;
 
             public static readonly $inject = [
                 "setActions",
@@ -62,8 +56,8 @@
                 private $scope: ng.IScope,
                 private grantEnumProvider: admin.grants.services.IEnumDetailProvider
             ) {
-
                 setActions([]);
+
                 this.vm = {
                     package: null,
                     loading: true,
@@ -73,28 +67,26 @@
                     subsidiaries: null,
 
                     linkedEquityHolder: null,
-                    callingLinkedEquityHolderDataPagerCallback: null,
                     linkedGrants: null,
-                    callingLinkedGrantDataPagerCallback: null,
                     linkedPlans: null,
-                    callingLinkedPlansDataPagerCallback: null,
                     linkedGrantPackageCodes: null,
-                    callingLinkedGrantPackageCodesDataPagerCallback: null,
                     linkedDistributionGroups: null,
-                    callingLinkedDistributionGroupDataPagerCallback: null,
                     linkedTransactions: null,
-                    callingLinkedTransactionDataPagerCallback: null,
                     linkedSeedCapitalAcceptanceGrantPackageCodes: null,
-                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null,
                     linkedNones: null,
-                    callingLinkedNoneDataPagerCallback: null
                 };
+
+                (this.$scope as any).onRegisterApi = this.onRegisterApi.bind(this);
 
                 documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => {
                         this.vm.package = p.data;
                         this.addListViewModel();
                     }).finally(() => this.vm.loading = false);
+            }
+
+            private onRegisterApi(gridApi: uiGrid.IGridApi) {
+                this.gridApi = gridApi;
             }
 
             private isReleaseEnvelopeActionDisabled(model: LinkedRecipientSummaryVM) {
@@ -1603,6 +1595,7 @@
                     .then(result => {
                         if (!result?.successful) throw result;
                         this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
+                        this.gridApi?.selection.clearSelectedRows();
                     }).catch(result => {
                         this.alertService.clearAlerts();
                         this.alertService.createErrorAlert(result);
