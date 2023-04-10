@@ -143,18 +143,19 @@ namespace EM.Entities.Repositories
         {
             if (searchTerm == null) searchTerm = string.Empty;
 
-            var searchPredicate = PredicateBuilder.False<EMS_EQUITYHOLDER>();
+            var searchPredicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
             foreach (var term in searchTerm.Split(' ', ',').Select(x => x.Trim().ToUpper()))
             {
-                searchPredicate = searchPredicate
+                var pred = PredicateBuilder.False<EMS_EQUITYHOLDER>()
                     .Or(x => x.FIRSTNAME.ToUpper().Contains(term))
                     .Or(x => x.LASTNAME.ToUpper().Contains(term))
                     .Or(x => x.EQUITYHOLDERCODE.ToUpper().Contains(term))
                     .Or(x => x.EMAILADDRESS.ToUpper().Contains(term));
                 if (int.TryParse(term, out int id))
                 {
-                    searchPredicate = searchPredicate.Or(x => x.EQUITYHOLDERID == id);
+                    pred = pred.Or(x => x.EQUITYHOLDERID == id);
                 }
+                searchPredicate = searchPredicate.And(pred);
             }
 
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>()
