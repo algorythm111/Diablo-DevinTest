@@ -710,9 +710,7 @@ namespace EM.BusinessLogic.Services
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            if(package == null)
-                throw new InvalidOperationException("The package you are attempting to view no longer exists.");
-            return this.CreateDto(package);
+            return package != null ? this.CreateDto(package) : null;
         }
 
         [Transaction]
