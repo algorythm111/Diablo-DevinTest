@@ -30,6 +30,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Syncfusion.EJ2.FileManager.PhysicalFileProvider;
 using Syncfusion.EJ2.FileManager.Base;
+using System.IO.Pipes;
 
 namespace EM.Services.Controllers
 {
@@ -103,7 +104,7 @@ namespace EM.Services.Controllers
                     return this._operation.ToCamelCase(this._operation.Search(args.Path, args.SearchString, args.ShowHiddenItems, args.CaseSensitive));
                 case "rename":
                     // renames a file or folder.
-                    return this._operation.ToCamelCase(this._operation.Rename(args.Path, args.Name, args.NewName, false, args.ShowFileExtension, args.Data));
+                    return this._operation.ToCamelCase(this._operation.Rename(args.Path, args.Name, args.NewName, false, true, args.Data));
             }
             return null;
         }
@@ -156,18 +157,33 @@ namespace EM.Services.Controllers
         // downloads the selected file(s) and folder(s)
         [HttpPost]
         [Route("Download")]
-        public void Download()
+        public HttpResponseMessage Download()
         {
             var downloadInput = HttpContext.Current.Request.Form["downloadInput"];
             FileManagerDirectoryContent args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
-            _operation.Download(args.Path, args.Names, args.Data);
+            var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
+
+            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
+            response.Content = new StreamContent(fileStreamResult.FileStream);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+            return response;
         }
 
-        //// gets the image(s) from the given path
-        //[Route("GetImage")]
-        //public IActionResult GetImage(FileManagerDirectoryContent args)
-        //{
-        //    return this.operation.GetImage(args.Path, args.Id, false, null, null);
-        //}
+        // gets the image(s) from the given path
+        [HttpGet]
+        [Route("GetImage")]
+        public HttpResponseMessage GetImage([FromUri] FileManagerDirectoryContent args)
+        {
+            var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
+
+            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
+            response.Content = new StreamContent(fileStreamResult.FileStream);
+            //response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            //response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+            return response;
+        }
     }
 }

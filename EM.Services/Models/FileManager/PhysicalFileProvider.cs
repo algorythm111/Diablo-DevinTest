@@ -1,5 +1,4 @@
 ﻿#define EJ2_DNX
-#define SyncfusionFramework4_0
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -1147,7 +1146,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
             }
         }
-      
+
         protected virtual ImageSize FindRatio(ImageSize originalSize, ImageSize targetSize)
         {
             var aspectRatio = (float)originalSize.Width / (float)originalSize.Height;
