@@ -61,55 +61,80 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// file operations
         /// </summary>
         /// <param name="args"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("FileOperations")]
+        [ResponseType(typeof(FileManagerResponse))]
         [Transaction(Web = true)]
-        public object FileOperations([FromBody] FileManagerDirectoryContent args)
+        public HttpResponseMessage FileOperations([FromBody] FileManagerDirectoryContent args)
         {
+            return FileOperationsHandler(args);
+        }
+
+        private HttpResponseMessage FileOperationsHandler(FileManagerDirectoryContent args)
+        {
+
             if (args.Action == "delete" || args.Action == "rename")
             {
                 if ((args.TargetPath == null) && (args.Path == ""))
                 {
-                    FileManagerResponse response = new FileManagerResponse();
-                    response.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
-                    return this._operation.ToCamelCase(response);
+                    return Request.CreateErrorResponse(HttpStatusCode.Unauthorized,
+                        "Restricted to modify the root folder.");
                 }
             }
+
+            var fileManagerResponse = new FileManagerResponse();
+
             switch (args.Action)
             {
                 case "read":
                     // reads the file(s) or folder(s) from the given path.
-                    return this._operation.ToCamelCase(this._operation.GetFiles(args.Path, args.ShowHiddenItems));
+                    fileManagerResponse = _operation.GetFiles(args.Path, args.ShowHiddenItems);
+                    break;
                 case "delete":
                     // deletes the selected file(s) or folder(s) from the given path.
-                    return this._operation.ToCamelCase(this._operation.Delete(args.Path, args.Names));
+                    fileManagerResponse = _operation.Delete(args.Path, args.Names);
+                    break;
                 case "copy":
                     // copies the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    return this._operation.ToCamelCase(this._operation.Copy(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData));
+                    fileManagerResponse = _operation.Copy(args.Path, args.TargetPath, args.Names,
+                        args.RenameFiles, args.TargetData);
+                    break;
                 case "move":
                     // cuts the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    return this._operation.ToCamelCase(this._operation.Move(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData));
+                    fileManagerResponse = _operation.Move(args.Path, args.TargetPath, args.Names,
+                        args.RenameFiles, args.TargetData);
+                    break;
                 case "details":
                     // gets the details of the selected file(s) or folder(s).
-                    return this._operation.ToCamelCase(this._operation.Details(args.Path, args.Names, args.Data));
+                    fileManagerResponse = _operation.Details(args.Path, args.Names, args.Data);
+                    break;
                 case "create":
                     // creates a new folder in a given path.
-                    return this._operation.ToCamelCase(this._operation.Create(args.Path, args.Name));
+                    fileManagerResponse = _operation.Create(args.Path, args.Name);
+                    break;
                 case "search":
                     // gets the list of file(s) or folder(s) from a given path based on the searched key string.
-                    return this._operation.ToCamelCase(this._operation.Search(args.Path, args.SearchString, args.ShowHiddenItems, args.CaseSensitive));
+                    fileManagerResponse = _operation.Search(args.Path, args.SearchString,
+                        args.ShowHiddenItems, args.CaseSensitive);
+                    break;
                 case "rename":
                     // renames a file or folder.
-                    return this._operation.ToCamelCase(this._operation.Rename(args.Path, args.Name, args.NewName, false, true, args.Data));
+                    fileManagerResponse = _operation.Rename(args.Path, args.Name, args.NewName, false, true,
+                        args.Data);
+                    break;
             }
-            return null;
+
+            return Request.CreateResponse(HttpStatusCode.OK, fileManagerResponse);
         }
 
-        // uploads the file(s) into a specified path
+        /// <summary>
+        /// uploads the file(s) into a specified path
+        /// </summary>
+        /// <returns></returns>
         [HttpPost]
         [Route("Upload")]
         [Transaction(Web = true)]
@@ -118,8 +143,12 @@ namespace EM.Services.Controllers
             var path = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Path)];
             var action = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Action)];
             var uploadFiles = HttpContext.Current.Request.Files;
-            FileManagerResponse uploadResponse;
-            for (int fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
+            return UploadHandler(uploadFiles, path, action);
+        }
+
+        private HttpResponseMessage UploadHandler(HttpFileCollection uploadFiles, string path, string action)
+        {
+            for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
             {
                 var file = uploadFiles[fileIndex];
                 var folders = (file.FileName).Split('/');
@@ -128,42 +157,48 @@ namespace EM.Services.Controllers
                 {
                     for (var i = 0; i < folders.Length - 1; i++)
                     {
-                        string newDirectoryPath = Path.Combine(this._basePath + path, folders[i]);
+                        var newDirectoryPath = Path.Combine(_basePath + path, folders[i]);
                         if (!Directory.Exists(newDirectoryPath))
                         {
-                            this._operation.ToCamelCase(this._operation.Create(path, folders[i]));
+                            _operation.ToCamelCase(_operation.Create(path, folders[i]));
                         }
+
                         path += folders[i] + "/";
                     }
                 }
             }
 
-            IList<HttpPostedFileBase> files = new List<HttpPostedFileBase>();
+            var files = new List<HttpPostedFileBase>();
             for (var i = 0; i < uploadFiles.Count; i++)
             {
                 files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
             }
-            uploadResponse = _operation.Upload(path, files, action, null);
-            //if (uploadResponse.Error != null)
-            //{
-            //    Response.Clear();
-            //    Response.ContentType = "application/json; charset=utf-8";
-            //    Response.StatusCode = Convert.ToInt32(uploadResponse.Error.Code);
-            //    Response.HttpContext.Features.Get<IHttpResponseFeature>().ReasonPhrase = uploadResponse.Error.Message;
-            //}
+
+            var uploadResponse = _operation.Upload(path, files, action, null);
+            if (uploadResponse.Error != null)
+                return Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code), uploadResponse.Error.Message);
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
-        // downloads the selected file(s) and folder(s)
+        /// <summary>
+        /// downloads the selected file(s) and folder(s)
+        /// </summary>
+        /// <returns></returns>
         [HttpPost]
         [Route("Download")]
+        [Transaction(Web = true)]
         public HttpResponseMessage Download()
         {
             var downloadInput = HttpContext.Current.Request.Form["downloadInput"];
-            FileManagerDirectoryContent args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
+            return DownloadHandler(downloadInput);
+        }
+
+        private HttpResponseMessage DownloadHandler(string downloadInput)
+        {
+            var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
             var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
 
-            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
             response.Content = new StreamContent(fileStreamResult.FileStream);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
             response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
@@ -171,17 +206,25 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        // gets the image(s) from the given path
+
+        /// <summary>
+        /// gets the image(s) from the given path
+        /// </summary>
+        /// <param name="args"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("GetImage")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetImage([FromUri] FileManagerDirectoryContent args)
         {
-            var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
+            return GetImageHandler(args);
+        }
 
-            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
+        private HttpResponseMessage GetImageHandler(FileManagerDirectoryContent args)
+        {
+            var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
             response.Content = new StreamContent(fileStreamResult.FileStream);
-            //response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-            //response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
             return response;
         }
