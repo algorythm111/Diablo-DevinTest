@@ -224,6 +224,7 @@
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToEquityHolderRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToDynamicRecipientProfile.cs" />
     <Compile Include="FromDTO\Documents\FromRecipientDTO\ToRecipientBase.cs" />
+    <Compile Include="FromDTO\Documents\FromReleaseSubmissionItemDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderBeneficiaryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderGroupMemberDTOProfile.cs" />
@@ -606,6 +607,7 @@
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeEventTypeEnumProfile.cs" />
     <Compile Include="ToDTO\Documents\ToGrantPackageCodeDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToPlanSliceDTOProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromReleasePackagesDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToSecurityTransactionSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToSecuritySliceDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToReleaseQueueItemDTOProfile.cs" />

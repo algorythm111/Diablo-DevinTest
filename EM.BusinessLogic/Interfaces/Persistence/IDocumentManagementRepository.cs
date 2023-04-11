@@ -270,7 +270,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
         bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType);
         List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
-        Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission model, CancellationToken cancellationToken = default);
+        ISaveResult AddReleaseSubmission(ReleaseSubmission model);
         ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
         ReleaseQueueItem GetFirstEnvelopeReleaseItem();
         ISaveResult DeleteEnvelopeReleaseQueue(int id);

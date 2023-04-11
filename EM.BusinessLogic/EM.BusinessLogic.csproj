@@ -624,6 +624,7 @@
     <Compile Include="Documents\DocPackages\CertificateRepresentationPackage.cs" />
     <Compile Include="Documents\DocPackages\PackageOptions.cs" />
     <Compile Include="Documents\DocPackages\ReleaseQueueItem.cs" />
+    <Compile Include="Documents\DocPackages\ReleasePackages.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmissionItem.cs" />
     <Compile Include="Documents\DocPackages\ReleaseSubmission.cs" />
     <Compile Include="Documents\DocPackages\StandAlonePackage.cs" />
