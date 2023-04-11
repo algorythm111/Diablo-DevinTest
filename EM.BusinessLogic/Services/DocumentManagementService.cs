@@ -710,7 +710,7 @@ namespace EM.BusinessLogic.Services
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            return this.CreateDto(package);
+            return package != null ? this.CreateDto(package) : null;
         }
 
         [Transaction]
