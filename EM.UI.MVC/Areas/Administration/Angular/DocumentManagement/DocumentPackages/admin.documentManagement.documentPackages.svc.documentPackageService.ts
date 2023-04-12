@@ -22,7 +22,7 @@
             promise.then(response => {
                 this.setAdditionalFields(response.data);
                 defer.resolve(response);
-            })
+            }).catch(e => defer.reject(e));
             return defer.promise;
         }
 

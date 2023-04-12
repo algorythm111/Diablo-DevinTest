@@ -143,7 +143,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(package);
+            return package == null ? Request.CreateResponse(HttpStatusCode.NotFound) : Request.CreateResponseMessage(package);
         }
 
         /// <summary>

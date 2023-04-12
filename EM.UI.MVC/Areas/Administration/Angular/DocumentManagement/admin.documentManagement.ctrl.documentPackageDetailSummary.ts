@@ -92,6 +92,11 @@
                     .then(p => {
                         this.vm.package = p.data;
                         this.addListViewModel();
+                    }).catch(result => {
+                        if (result.status === 404) {
+                            this.alertService.clearAlerts();
+                            this.alertService.danger("This package does not exist.");
+                        }
                     }).finally(() => this.vm.loading = false);
             }
 
