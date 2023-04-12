@@ -216,9 +216,15 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(statusCode, saveResult);
         }
 
+        /// <summary>
+        /// Starts processing all envelope releases of selected packages.
+        /// The actual release will happen in background after returning from this method.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("package/release")]
-        [ResponseType(typeof(ISaveResult))]
+        [ResponseType(typeof(void))]
         [Transaction(Web = true)]
         public HttpResponseMessage ReleasePackages(ReleasePackagesDTO dto)
         {
