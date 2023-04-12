@@ -1432,6 +1432,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedNoneEnvelopes(companyId, packageId);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopesOld(int companyId,
             int packageId,
@@ -1505,6 +1506,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopesOld(int companyId,
             int packageId,
@@ -1577,6 +1579,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopesOld(int companyId,
             int packageId,
@@ -1856,6 +1859,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedDistributionGroupEnvelopesOld(int companyID,
             int packageId,
@@ -1916,6 +1920,7 @@ namespace EM.BusinessLogic.Services
             }).ToList(), filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopesOld(int companyId,
             int packageId,
@@ -2072,6 +2077,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopesOld(int companyId, int packageId)
         {
@@ -2489,6 +2495,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsOld(int companyId, int packageId, int equityHolderId)
         {
@@ -2554,6 +2561,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedNoneEnvelopeValidations(companyId, packageId);
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
@@ -2572,6 +2580,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
@@ -2609,6 +2618,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidationsOld(int companyId, int packageId, int companyContactId)
         {
@@ -2630,6 +2640,7 @@ namespace EM.BusinessLogic.Services
                 new List<Validator<LinkedDistributionGroupEnvelopeRecipientQuery>>());
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidationsOld(int companyId, int packageId, int transactionId, RecipientLinkType linkType)
         {
@@ -2648,6 +2659,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(int companyId, int packageId, int securityIssuanceId)
         {
@@ -2666,6 +2678,7 @@ namespace EM.BusinessLogic.Services
                 this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidationsOld(int companyId, int packageId)
         {
@@ -6060,14 +6073,20 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         [Transaction]
-        public void ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
+        public ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
         {
             var package = GetPackageSummary(companyId, packageId);
 
             if (package == null)
             {
                 _logger.LogError("Error releasing package {packageId} of company {companyId}: package not found.", packageId, companyId);
-                throw new InvalidOperationException("Package not found.");
+                return ResultErrorFactory.GetErrorResult("Package not found.");
+            }
+
+            if (!package.LinkedType.HasValue)
+            {
+                _logger.LogError("Error releasing package {packageId} of company {companyId}: invalid LinkedType.", packageId, companyId);
+                return ResultErrorFactory.GetErrorResult("Invalid link type.");
             }
 
             var links = GetLinkedRecipientEnvelopes(companyId, packageId, package.LinkedType);
@@ -6079,7 +6098,7 @@ namespace EM.BusinessLogic.Services
                 PackageId = packageId,
                 RoleId = roleId,
                 UserId = userId,
-                RecipientDynamicType = package.LinkedType.Value, // TODO null?
+                RecipientDynamicType = package.LinkedType.Value,
                 Items = items,
             };
 
@@ -6088,8 +6107,10 @@ namespace EM.BusinessLogic.Services
             if (!result.Successful)
             {
                 _logger.LogError("Error releasing package {packageId} of company {companyId}", packageId, companyId);
-                throw new InvalidOperationException("Error releasing package.");
+                throw new InvalidOperationException("Error releasing package."); // throw so that the job restarts
             }
+
+            return result;
         }
 
         [Trace]
