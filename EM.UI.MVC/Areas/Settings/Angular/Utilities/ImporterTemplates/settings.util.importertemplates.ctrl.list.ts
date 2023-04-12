@@ -15,7 +15,7 @@
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 150,
-                cellTemplate: "<div style=\"text-transform: capitalize\"></div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 filter: { type: 'select' }
             },
             {
@@ -31,7 +31,7 @@
                 displayName: "file name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div style=\"text-transform: capitalize\"></div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 150
             },
             {
