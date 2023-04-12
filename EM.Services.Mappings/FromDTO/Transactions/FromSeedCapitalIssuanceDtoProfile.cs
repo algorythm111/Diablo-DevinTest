@@ -21,6 +21,8 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalIssuanceDto, SeedCapitalIssuance>()
+                .ForMember(source => source.GrantPackageCode,
+                    config => config.ResolveUsing(dto => dto.GrantPkgCode))
                 .ForMember(source => source.FractionalSharePayoutMethod,
                     config => config.ResolveUsing(dto => dto.FractionalSharePayoutMethod.ToFractionalPayoutMethodType()))
                 .ForMember(source => source.InterestPaymentMethod,
