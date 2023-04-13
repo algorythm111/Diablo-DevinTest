@@ -38,13 +38,11 @@ namespace EM.Services.Controllers
     /// Api's required for FileManager
     /// </summary>
     [RoutePrefix("FileManager")]
-    [AllowAnonymous]
     public class FileManagerController : BaseController
     {
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly PhysicalFileProvider _operation;
         private readonly string _basePath;
-        private readonly string _rootFolder;
         /// <summary>
         /// 
         /// </summary>
@@ -52,12 +50,13 @@ namespace EM.Services.Controllers
         {
             _fileManagerRepository = fileManagerRepository;
             _operation = new PhysicalFileProvider();
-
-            //var companyId = SessionVars.CompanyID;
-            var companyId = 113651;
             _basePath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
-            _rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            _operation.RootFolder(Path.Combine(_basePath, _rootFolder));
+        }
+
+        private void SetRootFolder(int companyId)
+        {
+            var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
+            _operation.RootFolder(Path.Combine(_basePath, rootFolder));
         }
 
         /// <summary>
@@ -71,10 +70,10 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage FileOperations([FromBody] FileManagerDirectoryContent args)
         {
-            return FileOperationsHandler(args);
+            return FileOperationsHandler(SessionVars.CompanyID, args);
         }
 
-        private HttpResponseMessage FileOperationsHandler(FileManagerDirectoryContent args)
+        private HttpResponseMessage FileOperationsHandler(int companyId, FileManagerDirectoryContent args)
         {
 
             if (args.Action == "delete" || args.Action == "rename")
@@ -85,6 +84,8 @@ namespace EM.Services.Controllers
                         "Restricted to modify the root folder.");
                 }
             }
+
+            SetRootFolder(companyId);
 
             var fileManagerResponse = new FileManagerResponse();
 
@@ -143,11 +144,12 @@ namespace EM.Services.Controllers
             var path = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Path)];
             var action = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Action)];
             var uploadFiles = HttpContext.Current.Request.Files;
-            return UploadHandler(uploadFiles, path, action);
+            return UploadHandler(SessionVars.CompanyID, uploadFiles, path, action);
         }
 
-        private HttpResponseMessage UploadHandler(HttpFileCollection uploadFiles, string path, string action)
+        private HttpResponseMessage UploadHandler(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
+            SetRootFolder(companyId);
             for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
             {
                 var file = uploadFiles[fileIndex];
@@ -184,17 +186,17 @@ namespace EM.Services.Controllers
         /// downloads the selected file(s) and folder(s)
         /// </summary>
         /// <returns></returns>
-        [HttpPost]
+        [HttpGet]
         [Route("Download")]
         [Transaction(Web = true)]
-        public HttpResponseMessage Download()
+        public HttpResponseMessage Download([FromUri] string downloadInput)
         {
-            var downloadInput = HttpContext.Current.Request.Form["downloadInput"];
-            return DownloadHandler(downloadInput);
+            return DownloadHandler(SessionVars.CompanyID, downloadInput);
         }
 
-        private HttpResponseMessage DownloadHandler(string downloadInput)
+        private HttpResponseMessage DownloadHandler(int companyId, string downloadInput)
         {
+            SetRootFolder(companyId);
             var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
             var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
 
@@ -209,24 +211,26 @@ namespace EM.Services.Controllers
 
         /// <summary>
         /// gets the image(s) from the given path
+        /// We are not releasing this endpoint in the first release. If time permits, we will take a look.
         /// </summary>
         /// <param name="args"></param>
         /// <returns></returns>
-        [HttpGet]
-        [Route("GetImage")]
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetImage([FromUri] FileManagerDirectoryContent args)
-        {
-            return GetImageHandler(args);
-        }
+        //[HttpGet]
+        //[Route("GetImage")]
+        //[Transaction(Web = true)]
+        //[AllowAnonymous]
+        //public HttpResponseMessage GetImage([FromUri] FileManagerDirectoryContent args)
+        //{
+        //    return GetImageHandler(args);
+        //}
 
-        private HttpResponseMessage GetImageHandler(FileManagerDirectoryContent args)
-        {
-            var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
-            var response = new HttpResponseMessage(HttpStatusCode.OK);
-            response.Content = new StreamContent(fileStreamResult.FileStream);
-            response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
-            return response;
-        }
+        //private HttpResponseMessage GetImageHandler(FileManagerDirectoryContent args)
+        //{
+        //    var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
+        //    var response = new HttpResponseMessage(HttpStatusCode.OK);
+        //    response.Content = new StreamContent(fileStreamResult.FileStream);
+        //    response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+        //    return response;
+        //}
     }
 }
