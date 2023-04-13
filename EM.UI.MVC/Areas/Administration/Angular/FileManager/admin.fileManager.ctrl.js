@@ -35,9 +35,8 @@
         filemanagerInstance.appendTo('#filemanager');
 
         function downloadHanlder(beforeDownloadEventArgs) {
-            var downloadInput = JSON.stringify(beforeDownloadEventArgs.data)
-            var donwloadDocument = gatewaySvc.createResourceWithParams("/EM/api/filemanager/Download", { downloadInput: downloadInput }, false, false, true);
-            var promise = donwloadDocument.query().$promise;
+            var downloadRequest = gatewaySvc.createResourceWithParams("/EM/api/filemanager/Download", {}, false, false, true);
+            var promise = downloadRequest.set(beforeDownloadEventArgs.data).$promise;
             promise.then((data) => {
                 var headers = data.headers;
                 var fileName = headers["content-disposition"].split("=").splice(-1)[0];

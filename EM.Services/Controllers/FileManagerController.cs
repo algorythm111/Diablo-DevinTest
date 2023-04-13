@@ -186,19 +186,18 @@ namespace EM.Services.Controllers
         /// downloads the selected file(s) and folder(s)
         /// </summary>
         /// <returns></returns>
-        [HttpGet]
+        [HttpPost]
         [Route("Download")]
         [Transaction(Web = true)]
-        public HttpResponseMessage Download([FromUri] string downloadInput)
+        public HttpResponseMessage Download([FromBody] FileManagerDirectoryContent request)
         {
-            return DownloadHandler(SessionVars.CompanyID, downloadInput);
+            return DownloadHandler(SessionVars.CompanyID, request);
         }
 
-        private HttpResponseMessage DownloadHandler(int companyId, string downloadInput)
+        private HttpResponseMessage DownloadHandler(int companyId, FileManagerDirectoryContent request)
         {
             SetRootFolder(companyId);
-            var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
-            var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
+            var fileStreamResult = _operation.Download(request.Path, request.Names, request.Data);
 
             var response = new HttpResponseMessage(HttpStatusCode.OK);
             response.Content = new StreamContent(fileStreamResult.FileStream);
