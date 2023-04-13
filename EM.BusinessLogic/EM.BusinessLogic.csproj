@@ -752,6 +752,7 @@
     <Compile Include="Equityholders\Validation\EquityHolderBeneficiaryValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
+    <Compile Include="Features\FileManagerFeature.cs" />
     <Compile Include="Features\InvestorLinkingFeature.cs" />
     <Compile Include="Features\NotificationFeature.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
