@@ -5,11 +5,76 @@
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
 
-
-
-
 <div id="admin.comms">
     <div ng-controller="commsHeaderController as headerCtrl">
-        <div id="filemanager"></div>
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <!-- TODO: Make disabled gray classes-->
+                        <a style="color: gray">Participant Communications</a>
+                    </h1>
+                </div>
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="headerCtrl.commsSvc.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        @if (Model.Contains("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY"))
+                        {
+                            <li role="presentation">
+                                <a href="#" role="tab" ui-sref-opts="{ reload: true }" ui-sref="DocumentLibrary" ui-sref-active="tab-title-active">Document Library</a>
+                            </li>
+                        }
+
+                        @if (Model.Contains("ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER"))
+                        {
+                            <li role="presentation">
+                                <a href="#" role="tab" ui-sref="NotificationCenter" ui-sref-active="tab-title-active">Notification Center</a>
+                            </li>
+                        }
+
+                        @if (Model.Contains("ADMINISTRATION.COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS"))
+                        {
+                            <li role="presentation">
+                                <a href="#" role="tab" ui-sref="OnlineGrantCommunications" ui-sref-active="tab-title-active">Online Grant Communications</a>
+                            </li>
+                        }
+
+                        @if (Model.Contains("ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION"))
+                        {
+                            <li role="presentation">
+                                <a href="#" role="tab" ui-sref="PreclearanceAttestation" ui-sref-active="tab-title-active">Preclearance</a>
+                            </li>
+                        }
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="container-fluid container-fluid-padded static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.commsSvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
     </div>
 </div>
