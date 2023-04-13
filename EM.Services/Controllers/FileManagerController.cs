@@ -191,38 +191,21 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Download([FromUri] string downloadInput)
         {
-            try
-            {
-                return DownloadHandler(SessionVars.CompanyID, downloadInput);
-            }
-            catch (Exception ex)
-            {
-                //Todo use logger
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex);
-            }
-
+            return DownloadHandler(SessionVars.CompanyID, downloadInput);
         }
 
         private HttpResponseMessage DownloadHandler(int companyId, string downloadInput)
         {
-            try
-            {
-                SetRootFolder(companyId);
-                var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
-                var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
+            SetRootFolder(companyId);
+            var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
+            var fileStreamResult = _operation.Download(args.Path, args.Names, args.Data);
 
-                var response = new HttpResponseMessage(HttpStatusCode.OK);
-                response.Content = new StreamContent(fileStreamResult.FileStream);
-                response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-                response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
-                response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                //Todo use logger
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex);
-            }
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            response.Content = new StreamContent(fileStreamResult.FileStream);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+            return response;
         }
 
 
