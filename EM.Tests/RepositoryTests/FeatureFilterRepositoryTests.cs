@@ -67,7 +67,7 @@ namespace EM.Tests.RepositoryTests
         [InlineData(nameof(FeatureFilterKey.InvestorViewAccessibleMenus), nameof(FeatureFilterKey.InvestorViewAccessibleMenus), FeatureFilterKey.InvestorViewAccessibleMenus)]
         [InlineData(nameof(FeatureFilterKey.ProfitInterestUnitsAccessibleMenus), nameof(FeatureFilterKey.ProfitInterestUnitsAccessibleMenus), FeatureFilterKey.ProfitInterestUnitsAccessibleMenus)]
         [Trait("TestCategory", "UnitTest")]
-        public void GetFilteredAccessibleMenus_Should_JoinLookupTable(string filterKey1, string filterKey2, FeatureFilterKey inputKeyForMenuFilter)
+        public void GetFilteredAccessibleMenus_Should_JoinFilteredMenus(string filterKey1, string filterKey2, FeatureFilterKey inputKeyForMenuFilter)
         {
             // Arrange
             var route1 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 1, ROUTE = "Route1" };

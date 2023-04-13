@@ -3,29 +3,30 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using NewRelic.Api.Agent;
 
-namespace EM.BusinessLogic.Features;
-
-public class FileManagerFeature : BaseFeature
+namespace EM.BusinessLogic.Features
 {
-    private readonly IFeatureRepository _featureRepository;
-    public FileManagerFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
+    public class FileManagerFeature : BaseFeature
     {
-        _featureRepository = featureRepository;
-    }
-
-    public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
-    {
-        if (this.IsFeatureEnabled(companyId))
+        private readonly IFeatureRepository _featureRepository;
+        public FileManagerFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
         {
-            return accessibleMenus;
+            _featureRepository = featureRepository;
         }
-        return base.FilterAccessibleMenus(FeatureFilterKey.FileManagerAccessibleMenus, accessibleMenus);
-    }
 
-    [Trace]
-    private bool IsFeatureEnabled(int companyId)
-    {
-        IsFeatureEnabledResult fileManagerFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FileManager, companyId);
-        return fileManagerFeatureEnabled.Enabled;
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        {
+            if (this.IsFeatureEnabled(companyId))
+            {
+                return accessibleMenus;
+            }
+            return base.FilterAccessibleMenus(FeatureFilterKey.FileManagerAccessibleMenus, accessibleMenus);
+        }
+
+        [Trace]
+        private bool IsFeatureEnabled(int companyId)
+        {
+            IsFeatureEnabledResult fileManagerFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FileManager, companyId);
+            return fileManagerFeatureEnabled.Enabled;
+        }
     }
 }
