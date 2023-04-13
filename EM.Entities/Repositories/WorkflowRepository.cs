@@ -18,7 +18,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
+using EM.BusinessLogic.CapControls.Common;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -99,31 +99,28 @@ namespace EM.Entities.Repositories
             Importer.IMP_ERRORLOG_CACHE cache = context.IMP_ERRORLOG_CACHE
                 .SingleOrDefault(c => c.RUNLOGID == runlogId);
 
-            BinaryFormatter bf = new BinaryFormatter();
-
             if (cache == null)
             {
                 return createAndCacheImportData();
             }
 
-            using (MemoryStream ms = new MemoryStream(cache.ERRORCACHE))
+
+            try
             {
-                try
+                var importData = SerializerHelper.BinaryDeserialize<ImportData>(cache.ERRORCACHE);
+                
+                if (importData.DataRows == null)
                 {
-                    ImportData importData = bf.Deserialize(ms) as ImportData;
-
-                    if (importData.DataRows == null)
-                    {
-                        return recreateImportDataCache();
-                    }
-
-                    return importData;
-                }
-                catch
-                {
-                    // Deserialization issue. Delete the cache and recreate it.
                     return recreateImportDataCache();
                 }
+
+                return importData;
+            }
+            catch (Exception ex)
+            {
+                // Deserialization issue. Delete the cache and recreate it.
+                Log.Warning(ex, "Error deserializing cached import data");
+                return recreateImportDataCache();
             }
 
             // Local function which deletes the import data cache record and recreates it
@@ -142,12 +139,12 @@ namespace EM.Entities.Repositories
 
                 using (var ms = new MemoryStream())
                 {
-                    bf.Serialize(ms, importData);
+                    var serializedImportData = SerializerHelper.BinarySerialize(importData);
 
                     cache = new Importer.IMP_ERRORLOG_CACHE()
                     {
                         RUNLOGID = runlogId,
-                        ERRORCACHE = ms.ToArray()
+                        ERRORCACHE = serializedImportData
                     };
 
                     context.IMP_ERRORLOG_CACHE.Add(cache);
