@@ -5,7 +5,9 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Workflow;
 using EM.Tests.Helpers;
 using Microsoft.Owin.Testing;
 using Newtonsoft.Json;
@@ -95,6 +97,36 @@ namespace EM.Tests.RepositoryTests
             {
                 Assert.Equal(true, true);
             }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ImportDataSerializationTest()
+        {
+            var importData = new ImportData
+            {
+                DataRows = new List<ImportDataRow>
+                {
+                    new ImportDataRow
+                    {
+                        Values = new List<string> { "Test Value" },
+                        Errors = new List<List<string>> { new List<string> { "Test Error" } }
+                    }
+                },
+                Headings = new List<string> { "Test Heading" },
+                ErrorColumns = new List<string> { "Test Error Column" }
+            };
+
+            var importDataSerialized = SerializerHelper.BinarySerialize(importData);
+            var importDataDeserialized = SerializerHelper.BinaryDeserialize<ImportData>(importDataSerialized);
+            
+            Assert.NotNull(importDataDeserialized);
+            Assert.NotEmpty(importDataDeserialized.DataRows);
+            Assert.Equal(importData.DataRows[0].Values, importDataDeserialized.DataRows[0].Values);
+            Assert.NotEmpty(importDataDeserialized.DataRows[0].Errors);
+            Assert.Equal(importData.DataRows[0].Errors[0], importDataDeserialized.DataRows[0].Errors[0]);
+            Assert.Equal(importData.Headings, importDataDeserialized.Headings);
+            Assert.Equal(importData.ErrorColumns, importDataDeserialized.ErrorColumns);
         }
     }
 }
