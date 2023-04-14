@@ -54,7 +54,7 @@
     width:100%;
     display: block;
     height: 81px;
-    background: #F5F5F5;
+    background: #f8f9fa;
     z-index:1000;
 }
 
@@ -64,7 +64,7 @@
     float: left;
     width: 223px;
     height: 74px;
-    background: url(/images/logo-certent-pg-header-bgF5F5F5.jpg) no-repeat center;
+    background: url(/EM/content/assets/certent/trans-background.png) no-repeat center;
 }
 
 /*ul*/.easi-ph-secondary-nav {
@@ -84,14 +84,20 @@
 
 
 .easi-ph-secondary-nav .easi-nav-link {
-    color:#884012;
+    color:#0690e9;
     font-size:14px;
     text-decoration: underline;
 }
 
 .easi-nav-link-nounderline {
-    color:#884012;
+    color:#0690e9;
     font-size:14px;
+}
+
+.btn-link {
+    font-weight: 400;
+    color: #0690e9;
+    border-radius: 0;
 }
 
 .easi-ph-company-name {
