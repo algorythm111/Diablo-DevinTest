@@ -134,6 +134,9 @@
                                         <dt>Signer Name:</dt>
                                         <dd>{{'[[SIGNATURE_NAME_' + signer.recipientIndex + ']]'}}</dd>
 
+                                        <dt>Text Field:</dt>
+                                        <dd>{{'[[TEXT_FIELD_' + signer.recipientIndex + ']]'}}</dd>
+
                                         <dt>Accept Button:</dt>
                                         <dd>{{'[[ACCEPT_' + signer.recipientIndex + ']]'}}</dd>
 
@@ -145,11 +148,11 @@
                         </div>
                         <div class="col-sm-4">
                             <button class="glyphicon glyphicon-trash pull-right icon-btn"
-                                  name="signerDelete-{{::$index}}"
-                                  id="signerDelete-{{::$index}}"
-                                  ng-click="ctrl.actions.deleteSigner(signer)"
-                                  ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"
-                                  disable-for-readonly></button>
+                                    name="signerDelete-{{::$index}}"
+                                    id="signerDelete-{{::$index}}"
+                                    ng-click="ctrl.actions.deleteSigner(signer)"
+                                    ng-if="!ctrl.vm.isPackageReleased && (!signer.isPlaceHolderSigner || signer.isBeneficiary)"
+                                    disable-for-readonly></button>
                         </div>
                     </div>
                 </div>
