@@ -212,6 +212,24 @@ namespace EM.BusinessLogic.Services
             return await _documentManagementRepository.GetPlans(companyId, cancellationToken);
         }
 
+        [Transaction]
+        public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
+            int companyId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDto,
+            CancellationToken cancellationToken = default)
+        {
+            return await _documentManagementRepository.GetSecurityTransactions(
+                companyId,
+                pageSize,
+                page,
+                filters,
+                sortDto,
+                cancellationToken);
+        }
+
         #region link
         [Transaction]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
@@ -297,29 +315,6 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
-        public List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues)
-        {
-            List<PackageLinkRecipientQuery<SecurityTransaction>> usedLinksList = new List<PackageLinkRecipientQuery<SecurityTransaction>>();
-            List<string> notAllowedLinks = new List<string>();
-            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.CertificateRepresentation)
-            {
-                usedLinksList = _documentManagementRepository.GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(companyId, packageId);
-            }
-
-            foreach (var link in usedLinksList)
-            {
-                foreach (var newLink in securityIssues)
-                {
-                    if (link.LinkedItemQuery.Id == newLink.Id)
-                    {
-                        notAllowedLinks.Add(link.LinkedItemQuery.CertificateNumber.ToString());
-                    }
-                }
-            }
-
-            return notAllowedLinks;
-        }
         #endregion
 
         #region recipient
@@ -715,7 +710,7 @@ namespace EM.BusinessLogic.Services
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            return this.CreateDto(package);
+            return package != null ? this.CreateDto(package) : null;
         }
 
         [Transaction]
@@ -2120,6 +2115,7 @@ namespace EM.BusinessLogic.Services
             var roleId = model.RoleId;
             var packageId = model.PackageId;
             var recipientDynamicType = model.RecipientDynamicType;
+            var packageType = model.PackageType;
 
             switch (recipientDynamicType)
             {
@@ -2138,6 +2134,14 @@ namespace EM.BusinessLogic.Services
                     return await ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, equityHoldes);
 
                 case RecipientDynamicType.LinkedGrantPackageCodes:
+                    if (packageType == PackageType.SeedCapitalAcceptance)
+                    {
+                        var seeds = new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
+                        {
+                            new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                        };
+                        return await ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, seeds);
+                    }
                     var grantPackageCodes = new List<LinkedGrantPackageCodeEnvelopeDTO>()
                     {
                         new LinkedGrantPackageCodeEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
@@ -2157,13 +2161,6 @@ namespace EM.BusinessLogic.Services
                         new LinkedPlanEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
                     };
                     return await ReleasePlanEnvelopes(companyId, userId, roleId, packageId, plans);
-
-                case RecipientDynamicType.LinkedSeedCapitalIssues:
-                    var seeds = new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
-                    {
-                        new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
-                    };
-                    return await ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, seeds);
 
                 case RecipientDynamicType.LinkedTransactions:
                     var transactions = new List<LinkedTransactionEnvelopeDTO>()
@@ -5817,13 +5814,16 @@ namespace EM.BusinessLogic.Services
                     toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
                 }
 
-                if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+                if (recipient.RecipientType == RecipientType.Dynamic && recipient.RecipientLinkType != RecipientLinkType.Beneficiary)
                 {
-                    _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
-                }
-                if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                {
-                    _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
+                    if (packageType == PackageType.GrantAcceptance)
+                    {
+                        _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
+                    }
+                    else if (packageType == PackageType.SeedCapitalAcceptance)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
+                    }
                 }
             }
             QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
