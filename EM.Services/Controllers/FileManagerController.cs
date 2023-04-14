@@ -40,6 +40,8 @@ namespace EM.Services.Controllers
     [RoutePrefix("FileManager")]
     public class FileManagerController : BaseController
     {
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerController>();
+
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly PhysicalFileProvider _operation;
         private readonly string _basePath;
@@ -55,8 +57,18 @@ namespace EM.Services.Controllers
 
         private void SetRootFolder(int companyId)
         {
-            var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            _operation.RootFolder(Path.Combine(_basePath, rootFolder));
+            try
+            {
+                log.Debug("setting root folder.");
+                var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
+                _operation.RootFolder(Path.Combine(_basePath, rootFolder));
+                log.Debug("successfully set root folded.");
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Failed to set file manager root folder.");
+            }
+
         }
 
         /// <summary>
@@ -191,20 +203,33 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Download([FromBody] FileManagerDirectoryContent request)
         {
+            log.Debug("Starting download.");
             return DownloadHandler(SessionVars.CompanyID, request);
         }
 
         private HttpResponseMessage DownloadHandler(int companyId, FileManagerDirectoryContent request)
         {
-            SetRootFolder(companyId);
-            var fileStreamResult = _operation.Download(request.Path, request.Names, request.Data);
+            try
+            {
+                SetRootFolder(companyId);
+                log.Debug("Retrieving file stream.");
+                var fileStreamResult = _operation.Download(request.Path, request.Names, request.Data);
+                //Todo for troubleshooting purposes only.
+                log.Debug($"file stream retrieved successfully. File Name: {fileStreamResult?.FileDownloadName}, Length {fileStreamResult?.FileStream.Length}, Type {fileStreamResult?.ContentType}");
+                var response = new HttpResponseMessage(HttpStatusCode.OK);
+                response.Content = new StreamContent(fileStreamResult.FileStream);
+                response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+                response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+                log.Debug("downloaded successfully.");
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "The File Manager failed to download the file.");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex);
+            }
 
-            var response = new HttpResponseMessage(HttpStatusCode.OK);
-            response.Content = new StreamContent(fileStreamResult.FileStream);
-            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-            response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
-            response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
-            return response;
         }
 
 
