@@ -99,10 +99,16 @@
     }
 
     public get isReadOnly() {
+        if (!this.storage) return false;
+
         if (this.storage.securityLevel <= 1) return true;
 
-        const ctx = currentContext.get();
-        return ctx && angular.isArray(this.storage.readOnlyMenusPerRole)
+        const ctx = currentContext
+            && angular.isFunction(currentContext.get)
+            && currentContext.get();
+
+        return ctx
+            && angular.isArray(this.storage.readOnlyMenusPerRole)
             && this.storage.readOnlyMenusPerRole.indexOf(ctx) > -1;
     }
 
