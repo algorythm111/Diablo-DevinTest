@@ -9,12 +9,10 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Syncfusion.EJ2.FileManager.Base;
-using System.IO.Packaging;
 
 
 #if EJ2_DNX
 using System.Web.Mvc;
-//using System.IO.Packaging;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
