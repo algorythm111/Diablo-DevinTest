@@ -1109,7 +1109,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
 
@@ -1452,7 +1452,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
 
@@ -1515,7 +1515,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                             }
                             catch (Exception)
                             {
-                                return null;
+                                throw;
                             }
                         }
                         else
@@ -1531,7 +1531,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     }
                     catch (Exception)
                     {
-                        return null;
+                        throw;
                     }
                 }
                 if (File.Exists(tempPath))
@@ -1542,7 +1542,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
         protected FileStreamResult DownloadFolder(string path, string[] names, int count)
@@ -1641,7 +1641,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
 

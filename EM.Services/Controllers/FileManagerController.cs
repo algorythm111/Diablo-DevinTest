@@ -59,10 +59,8 @@ namespace EM.Services.Controllers
         {
             try
             {
-                log.Debug("setting root folder.");
                 var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
                 _operation.RootFolder(Path.Combine(_basePath, rootFolder));
-                log.Debug("successfully set root folded.");
             }
             catch (Exception ex)
             {
@@ -203,7 +201,6 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Download([FromBody] FileManagerDirectoryContent request)
         {
-            log.Debug("Starting download.");
             return DownloadHandler(SessionVars.CompanyID, request);
         }
 
@@ -212,16 +209,12 @@ namespace EM.Services.Controllers
             try
             {
                 SetRootFolder(companyId);
-                log.Debug("Retrieving file stream.");
                 var fileStreamResult = _operation.Download(request.Path, request.Names, request.Data);
-                //Todo for troubleshooting purposes only.
-                log.Debug($"file stream retrieved successfully. File Name: {fileStreamResult?.FileDownloadName}, Length {fileStreamResult?.FileStream.Length}, Type {fileStreamResult?.ContentType}");
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
                 response.Content = new StreamContent(fileStreamResult.FileStream);
                 response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
                 response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
                 response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
-                log.Debug("downloaded successfully.");
                 return response;
             }
             catch (Exception ex)
