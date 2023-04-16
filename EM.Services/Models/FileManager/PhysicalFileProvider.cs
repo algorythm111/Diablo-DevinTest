@@ -1,4 +1,5 @@
 ﻿#define EJ2_DNX
+#define SyncfusionFramework4_5
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
