@@ -980,6 +980,22 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(saveResult);
         }
 
+
+        /// <summary>
+        /// Send signature reminder notifications for envelopes.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("envelopes/remind")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage EnqueueReminderNotifications([FromBody] EnqueueReminderNotificationsDTO dto)
+        {
+            var result = _documentManagementService.EnqueueReminderNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+
         /// <summary>
         /// Get list of documents for current company
         /// </summary>
