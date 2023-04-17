@@ -15,8 +15,6 @@
         selectedContacts: contacts.ICompanyContactVM[],
         serverFilters: ng.IPromise<uic.types.IListPageServerFilter[]>,
         spinnerStatus: { active: boolean },
-        jobTitlePromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>,
-        distributionGroupsPromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>,
     }
 
     interface ICompanyContactControllerScope extends ng.IScope {
@@ -38,25 +36,27 @@
         distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
     }
 
-    export interface IContact {
+    export interface ICompanyContact {
         firstName: string;
+        middleName: string;
         lastName: string;
-        company: string;
+        displayName: string;
+        equityHolderCode: string;
+        companyName: string;
         email: string;
         phone: string;
-        cellPhone: string;
         isActive: boolean;
         distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
-        title: settings.utilities.lookups.services.ILookupValueDto;
-        participant: dtos.IEquityHolderDto;
+        jobTitle: settings.utilities.lookups.services.ILookupValueDto;
+        equityHolderId?: number;
         id: number;
         authType: admin.documentManagement.recipients.AuthenticationType;
         isLinkedToPackageEnvelope: boolean;
-
+        dateOfBirth?: Date;
     }
 
     export interface IContactDetailVM {
-        contact: IContact;
+        contact: ICompanyContact;
         participantFilterPromise: ng.IPromise<void>;
         fetchingParticipants: boolean;
         participants: dtos.IEquityHolderDto[];

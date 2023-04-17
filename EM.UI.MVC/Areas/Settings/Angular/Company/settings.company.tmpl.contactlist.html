@@ -3,15 +3,15 @@
         <form-alert class="borderless"></form-alert>
     </div>
     <list-page name="Contacts"
-               datapager="ctrl.actions.dataPager"
-               actionlist="ctrl.vm.actionList"
+               datapager="dataPager"
+               actionlist="ctrl.actionList"
                columndefs="ctrl.listVm.columnDefs"
-               detailrelativeurl="ctrl.vm.detailrelativeurl"
+               detailrelativeurl="ctrl.detailrelativeurl"
                selectedrows="ctrl.listVm.selectedContacts"
                spinnerstatus="ctrl.listVm.spinnerStatus"
                enableserverfiltering="'true'"
                serverfilterpromise="ctrl.listVm.serverFilters"
-               refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
+               refreshAfterDelFn="refreshAfterDelFn(theDirFn)"
                forceserverfilter="'true'">
     </list-page>
 </div>

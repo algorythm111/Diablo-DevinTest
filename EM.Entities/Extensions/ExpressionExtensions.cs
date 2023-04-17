@@ -9,7 +9,7 @@ namespace EM.Entities.Extensions
 {
     internal static class ExpressionExtensions
     {
-        public static Expression<Func<T, bool>> AndDecimalFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, decimal>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndNumberExactFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, decimal>> selector, Dictionary<string, List<string>> filters)
         {
             return exp.And(DecimalFilter(selector, filters));
         }

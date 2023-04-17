@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
@@ -24,7 +25,7 @@ namespace EM.BusinessLogic.Merge
     public class MergeContext
     {
         public Lazy<Company> Company { get; private set; }
-        public Lazy<CompanyContactDTO> CompanyContact { get; private set; }
+        public Lazy<CompanyContact> CompanyContact { get; private set; }
         public Lazy<EquityHolder> EquityHolder { get; private set; }
         public Lazy<IAward> Award { get; private set; }
         public Lazy<IStockOption> StockOption { get; private set; }
@@ -61,7 +62,7 @@ namespace EM.BusinessLogic.Merge
 
             Award = new Lazy<IAward>(GetAward);
             Company = new Lazy<Company>(GetCompany);
-            CompanyContact = new Lazy<CompanyContactDTO>(GetCompanyContact);
+            CompanyContact = new Lazy<CompanyContact>(GetCompanyContact);
             DocumentEnvelope = new Lazy<EnvelopeDetailDTO>(GetDocumentEnvelope);
             EnvelopeRecipients = new Lazy<List<EnvelopeRecipient>>(GetEnvelopeRecipients);
             DocumentPackage = new Lazy<PackageDetailDTO>(GetDocumentPackage);
@@ -453,9 +454,9 @@ namespace EM.BusinessLogic.Merge
         }
 
         [Trace]
-        private CompanyContactDTO GetCompanyContact()
+        private CompanyContact GetCompanyContact()
         {
-            var entity = companyContactService.GetContact(CompanyId, CompanyContactId);
+            var entity = companyContactService.GetCompanyContact(CompanyId, CompanyContactId).Result;
             ThrowIfNull(entity, CompanyId);
             return entity;
         }
