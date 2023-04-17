@@ -227,6 +227,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+                config.AddProfile(new ToEquityHolderSliceDTOProfile());
                 config.AddProfile(new ToCompanyContactDTOProfile());
 
                 //capcontrols
@@ -744,7 +745,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new FromDecimalizationSettingsDTOProfile());
-                config.AddProfile(new FromCompanyContactDtoProfile());
+                config.AddProfile(new FromCompanyContactDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());
@@ -1025,6 +1026,8 @@ namespace EM.Services.Mappings
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromEnvelopeEventDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromReleasePackagesDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromReleaseSubmissionItemDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToBeneficiaryLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());

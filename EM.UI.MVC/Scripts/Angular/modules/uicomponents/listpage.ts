@@ -657,6 +657,10 @@
                     vm.actions = completeActionList(vm.actions);
                     $scope.actionlist = vm.actions;
                 });
+
+                if (angular.isFunction(vm.onRegisterApi) && angular.isFunction(vm.onRegisterApi())) {
+                    vm.onRegisterApi()(gridApi);
+                }
             };
 
             // doing this to make sure filter is configured at the end of the render

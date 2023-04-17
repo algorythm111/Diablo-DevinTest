@@ -7,7 +7,7 @@
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox"
                                id="isActive-{{$index}}"
-                               ng-model="item.contact.active">
+                               ng-model="item.contact.isActive">
                         <label class="control-label text-uppercase" for="isActive-{{$index}}">{{item.lookup.value}}</label>
                     </div>
                 </div>
@@ -28,7 +28,7 @@
                     </div>
                 </div>
             </div>
-            <fieldset ng-disabled="!item.contact.active">
+            <fieldset ng-disabled="!item.contact.isActive">
                 <div class="row">
                     <div class="col-sm-5">
                         <div class="form form-group">
@@ -39,7 +39,7 @@
                                    element-modifier="inputValModifier"
                                    ng-model="item.contact.firstName"
                                    maxlength="50"
-                                   ng-required="item.contact.active" />
+                                   ng-required="item.contact.isActive" />
                         </div>
                     </div>
                     <div class="col-sm-5">
@@ -51,7 +51,7 @@
                                    element-modifier="inputValModifier"
                                    maxlength="50"
                                    ng-model="item.contact.lastName"
-                                   ng-required="item.contact.active" />
+                                   ng-required="item.contact.isActive" />
                         </div>
                     </div>
                     <div ng-if="false" class="col-sm-2">
@@ -73,7 +73,7 @@
                                    class="form-control input-sm"
                                    maxlength="120"
                                    element-modifier="inputValModifier"
-                                   ng-required="item.contact.active"
+                                   ng-required="item.contact.isActive"
                                    ng-model="item.contact.email" />
                         </div>
                     </div>
@@ -86,8 +86,8 @@
                                    element-modifier="inputValModifier"
                                    title="{{item.contact.phone}}"
                                    ng-model="item.contact.phone"
-                                   ng-required="item.contact.active && item.contact.authType === 'SmsTwoFactor'"
-                                   ng-disabled="!item.contact.active"
+                                   ng-required="item.contact.isActive && item.contact.authType === 'SmsTwoFactor'"
+                                   ng-disabled="!item.contact.isActive"
                                    tel-input />
                         </div>
                     </div>
@@ -99,7 +99,7 @@
                                     ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailLookup.AuthenticationLookup | beneficiaryAuthFilter:item"
                                     ng-model="item.contact.authType"
                                     element-modifier="inputValModifier"
-                                    ng-required="item.contact.active"></select>
+                                    ng-required="item.contact.isActive"></select>
                         </div>
                     </div>
                 </div>

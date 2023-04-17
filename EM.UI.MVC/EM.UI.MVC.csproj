@@ -414,6 +414,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
@@ -565,6 +566,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.drtv.disable-animate.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
@@ -781,8 +783,6 @@
     <Content Include="Areas\Administration\Content\longshares.css" />
     <Content Include="Areas\Reports\JQWidgets\BAMLCSS.css" />
     <Content Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.tmpl.list.html" />
-    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.ctrl.warningForDeleteContact.js" />
-    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.modal.warningForDeleteContact.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
@@ -2348,7 +2348,7 @@
     <Content Include="Areas\Administration\Views\DocumentManagement\Index.cshtml" />
     <Content Include="Areas\Settings\Views\Company\CompanyContactDetails.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.ts" />
-    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
+    <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.contactDetails.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.types.ts" />
     <Content Include="Areas\Administration\Views\DocumentManagement\DocumentPackageDetails.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.userGroups.scss" />

@@ -6,92 +6,48 @@
         static readonly $inject = [
             "settings.company.contacts.contactService",
             "$q",
-            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            "validationService",
         ];
 
         constructor(
             private companyContactService: CompanyContactService,
             private $q: ng.IQService,
-            private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider
+            private validationService: ValidationService
         ) {
             const nullDefer = $q.defer<any>();
             nullDefer.resolve(null);
             this.nullPromise = nullDefer.promise;
         }
 
-        update(vm: IContactDetailVM, validationService: any, contactForm: angular.IFormController): angular.IPromise<IContact> {
-            validationService.setFormDirty(contactForm);
+        save(vm: IContactDetailVM, contactForm: ng.IFormController) {
+            this.validationService.setFormDirty(contactForm);
             if (contactForm.$invalid) {
-                var defer = this.$q.defer<IContact>();
+                var defer = this.$q.defer<ISaveResult>();
                 defer.reject(null);
                 return defer.promise;
             }
 
-            return this.companyContactService.updateContact(this.mapContactToDto(vm.contact))
-                .then(dto => this.getContactBase(dto, vm.titles, vm.distributionGroups));
+            return this.companyContactService.createContact(vm.contact);
         }
 
-        getBlankContactVm(): ng.IPromise<IContactDetailVM> {
-            let vm: IContactDetailVM = {
+        update(vm: IContactDetailVM, contactForm: angular.IFormController) {
+            this.validationService.setFormDirty(contactForm);
+            if (contactForm.$invalid) {
+                var defer = this.$q.defer<ISaveResult>();
+                defer.reject(null);
+                return defer.promise;
+            }
+
+            return this.companyContactService.updateContact(vm.contact);
+        }
+
+        getContactDetailVM(id?: number): ng.IPromise<IContactDetailVM> {
+            const vm: IContactDetailVM = {
                 contact: {
-                    company: null,
-                    distributionGroups: [],
-                    email: null,
-                    firstName: null,
-                    id: null,
                     isActive: true,
-                    lastName: null,
-                    participant: null,
-                    phone: null,
-                    cellPhone: null,
-                    title: null,
-                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
-                    isLinkedToPackageEnvelope: false
-                },
-                distributionGroups: [],
-                fetchingParticipants: false,
-                isNewContact: true,
-                isopen: false,
-                loading: true,
-                participantFilter: null,
-                participantFilterPromise: null,
-                participants: [],
-                titles: [],
-                contactForm: null
-            };
-            let jobTitlePromise = this.companyContactService.getJobTitles();
-            let distributionGroupsPromise = this.companyContactService.getDistributionGroups();
-
-            return this.$q.all([jobTitlePromise, distributionGroupsPromise])
-                .then(jd => {
-                    vm.titles = jd[0].data.lookupValues;
-                    vm.distributionGroups = jd[1].data.lookupValues;
-                    vm.titles.unshift({ id: 0, value: "" });
-                    if (vm.contact.title === null || vm.contact.title === undefined) {
-                        vm.contact.title = vm.titles.find(jt => jt.id === 0);
-                    }
-                    return vm;
-                })
-                .finally(() => vm.loading = false);
-        }
-
-        getExistingContactVm(id: number): ng.IPromise<IContactDetailVM> {
-            let vm: IContactDetailVM = {
-                contact: {
-                    company: null,
                     distributionGroups: [],
-                    email: null,
-                    firstName: null,
-                    id: null,
-                    isActive: false,
-                    lastName: null,
-                    participant: null,
-                    phone: null,
-                    cellPhone: null,
-                    title: null,
                     authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
-                    isLinkedToPackageEnvelope: false
-                },
+                } as ICompanyContact,
                 distributionGroups: [],
                 fetchingParticipants: false,
                 isNewContact: true,
@@ -103,96 +59,30 @@
                 titles: [],
                 contactForm: null
             };
-            let jobTitlePromise = this.companyContactService.getJobTitles();
-            let distributionGroupsPromise = this.companyContactService.getDistributionGroups();
-            let loadContactPromise = this.getContact(id, jobTitlePromise, distributionGroupsPromise);
 
-            return this.$q.all([jobTitlePromise, distributionGroupsPromise, loadContactPromise])
-                .then(jdc => {
-                    vm.titles = jdc[0].data.lookupValues;
-                    vm.distributionGroups = jdc[1].data.lookupValues;
-                    vm.contact = jdc[2];
-                    vm.titles.unshift({ id: 0, value: "" });
-                    if (vm.contact.title === null || vm.contact.title === undefined) {
-                        vm.contact.title = vm.titles.find(jt => jt.id === 0);
-                    }
-                    return vm;
-                }).finally(() => {
-                    vm.loading = false;
-                });
-        }
+            const promises = [
+                this.companyContactService.getJobTitles(),
+                this.companyContactService.getDistributionGroups(),
+            ];
 
-        save(vm: IContactDetailVM,
-            validationService: any,
-            contactForm: ng.IFormController): ng.IPromise<IContact> {
-
-            validationService.setFormDirty(contactForm);
-            if (contactForm.$invalid) {
-                var defer = this.$q.defer<IContact>();
-                defer.reject(null);
-                return defer.promise;
+            if (id) {
+                promises.push(this.companyContactService.getContact(id));
             }
 
-            var newContact: dtos.ICompanyContactDto = this.mapContactToDto(vm.contact);
-
-            return this.companyContactService.createContact(newContact)
-                .then(dto => this.getContactBase(dto, vm.titles, vm.distributionGroups));
-        }
-
-        getContact(id: number, jobTitlesPromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>, distributionGroupsPromise: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>) {
-            let contactPromise = this.companyContactService.getContact(id);
-
-            return this.$q.all([contactPromise, jobTitlesPromise, distributionGroupsPromise,])
-                .then(p => this.getContactBase(p[0].data, p[1].data.lookupValues, p[2].data.lookupValues));
-        }
-
-        getContactBase(contactDto: dtos.ICompanyContactDto, jobTitles: settings.utilities.lookups.services.ILookupValueDto[], distributionGroups: settings.utilities.lookups.services.ILookupValueDto[]): ng.IPromise<IContact> {
-            let eqhPromise = contactDto.equityHolderId > 0 ? this.companyContactService.getEquityHolder(contactDto.equityHolderId) : this.nullPromise;
-
-            return eqhPromise.then(eqh => {
-                let contact: IContact = {
-                    company: contactDto.companyName,
-                    distributionGroups: contactDto.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),
-                    email: contactDto.email,
-                    firstName: contactDto.firstName,
-                    id: contactDto.id,
-                    isActive: contactDto.active,
-                    lastName: contactDto.lastName,
-                    participant: eqh,
-                    phone: contactDto.phone,
-                    cellPhone: contactDto.cellPhone,
-                    title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
-                    authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType].enum,
-                    isLinkedToPackageEnvelope: contactDto.isLinkedToPackageEnvelope
-                };
-
-                return contact;
-            })
-        }
-
-        mapContactToDto(contact: IContact): dtos.ICompanyContactDto {
-            return {
-                firstName: contact.firstName,
-                lastName: contact.lastName,
-                companyName: contact.company,
-                email: contact.email,
-                phone: contact.phone,
-                cellPhone: contact.cellPhone,
-                active: contact.isActive,
-                distributionGroupIds: contact.distributionGroups.map(dg => dg.id),
-                equityHolderId: contact.participant?.id,
-                equityHolderCode: contact.participant?.equityHolderCode,
-                id: contact.id,
-                jobTitleId: contact.title?.id,
-                lastModifiedDate: null,
-                authType: contact.authType,
-                authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType],
-                isLinkedToPackageEnvelope: null
-            };
+            return this.$q.all(promises).then(jdc => {
+                vm.titles = jdc[0].data.lookupValues;
+                vm.titles.unshift({ id: 0, value: "" });
+                if (!vm.contact.jobTitle) {
+                    vm.contact.jobTitle = vm.titles.find(jt => jt.id === 0);
+                }
+                vm.distributionGroups = jdc[1].data.lookupValues;
+                if (id) vm.contact = jdc[2];
+                return vm;
+            }).finally(() => vm.loading = false);
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactDetailControllerService", ContactDetailControllerService);
     })();

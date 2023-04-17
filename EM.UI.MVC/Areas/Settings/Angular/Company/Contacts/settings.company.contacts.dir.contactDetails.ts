@@ -1,11 +1,10 @@
 ﻿namespace settings.company.contacts.directives {
-    (function () {
-
+    (() => {
         angular.module("settings.company.contacts")
             .directive("settingsCompanyContactsDirectivesContactDetails", () => {
                 return {
                     restrict: 'E',
-                    templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.createContact.html",
+                    templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.contactDetails.html",
                     scope: true,
                     bindToController: {
                         allowParticipant: "=?",
@@ -14,16 +13,7 @@
                         contact: "=",
                         contactFormCallback: "=",
                     },
-                    controller: [
-                        "$scope",
-                        "settings.company.contacts.contactService",
-                        "$q",
-                        "$timeout",
-                        "$window",
-                        "admin.documentmanagement.contactinfo.enumDetailLookup",
-                        ($scope, companyContactService, $q, $timeout, $window, enumDetailProvider) =>
-                            new CompanyContactDetailsController($scope, companyContactService, $q, $timeout, $window, enumDetailProvider)
-                    ],
+                    controller: CompanyContactDetailsController,
                     controllerAs: "contactDetailControl"
                 }
             });
@@ -33,9 +23,9 @@
             allowParticipant: uic.types.IBindable<boolean>;
             forceActive: uic.types.IBindable<boolean>;
             saving: uic.types.IBindable<boolean>;
-            contactFormCallback: (form: ng.IFormController) => void = null;
-            contact: IContact = null;
-
+            contactFormCallback: (form: ng.IFormController) => void;
+            contact: ICompanyContact;
+            equityHolderSearch;
             // Form
             contactForm: ng.IFormController;
 
@@ -57,24 +47,27 @@
             // Actions
             actions: {
                 contactFormFn: (form: ng.IFormController) => void;
-                save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
-                exit: () => void;
-                filterParticipants: () => void;
-                selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
-                openParticipant: () => void;
-                onTitleChange: () => void;
+                save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>; // dead?
+                exit: () => void; // dead?
             };
-            $onInit: () => void;
+
+            static readonly $inject = [
+                "$scope",
+                "settings.company.contacts.contactService",
+                "$q",
+                "profileState",
+                "uiAlertsService",
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
+            ];
 
             constructor(
-                $scope: ng.IScope,
-                private companyContactService: settings.company.contacts.CompanyContactService,
-                private $q: ng.IQService,
-                private $timeout: ng.ITimeoutService,
-                private $window: ng.IWindowService,
-                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider
+                private readonly $scope: ng.IScope,
+                private readonly companyContactService: settings.company.contacts.CompanyContactService,
+                private readonly $q: ng.IQService,
+                private readonly profileState: ProfileState,
+                private readonly uiAlertsService: uic.UiAlertsService,
+                public readonly enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider, // in html
             ) {
-
                 this.vm = {
                     actionList: [],
                     allowParticipants: false,
@@ -91,106 +84,83 @@
                 this.actions = {
                     contactFormFn: null,
                     exit: null,
-                    filterParticipants: this.filterParticipants.bind(this),
                     save: null,
-                    selectParticipant: this.selectParticipant.bind(this),
-                    openParticipant: this.openParticipant.bind(this),
-                    onTitleChange: this.onTitleChange.bind(this)
                 };
 
+                ($scope as any).getEquityHolders = this.companyContactService.getEquityHolders.bind(this.companyContactService);
+                ($scope as any).onSelectEquityHolder = this.onSelectEquityHolder.bind(this);
+                ($scope as any).clearEquityHolder = this.clearEquityHolder.bind(this);
+            }
+
+            public get isNewContact() {
+                return !this.contact?.id;
+            }
+
+            public get isEquityHolderContact() {
+                return !!this.contact?.equityHolderId;
+            }
+
+            public get isExternalContact() {
+                return this.contact && !this.isEquityHolderContact;
+            }
+
+            public get showEquityHolderPanel() {
+                return this.allowParticipant.value
+                    && this.contact
+                    && (!this.contact.id || (!!this.contact.id && !!this.contact.equityHolderId));
+            }
+
+            public $onInit() {
                 // Perform Data Fetches
-                let jobTitlePromise = companyContactService.getJobTitles()
-                    .then(results => this.vm.titles = results.data.lookupValues);
-                let distributionGroupsPromise = companyContactService.getDistributionGroups()
-                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
-
-                this.$onInit = () => {
-                    let listener: () => void;
-                    listener = $scope.$watch(() => this.contactForm, () => {
-                        this.contactFormCallback(this.contactForm);
-                        listener();
-                    });
-                    $q.all([jobTitlePromise, distributionGroupsPromise])
-                        .finally(() => {
-                            this.vm.loading = false;
-                            this.vm.titles.unshift({ id: 0, value: "" });
-                        });
-                };
-            }
-
-            filterParticipants = (): void => {
-                if (this.vm.participantFilterPromise) {
-                    this.$timeout.cancel(this.vm.participantFilterPromise);
-                }
-
-                this.vm.participantFilterPromise = this.$timeout(() => {
-                    this.vm.fetchingParticipants = true;
-                    this.companyContactService.getEquityHolders(this.vm.participantFilter)
-                        .then(eqhs => {
-                            this.vm.participantFilterPromise = null;
-                            this.vm.participants = eqhs;
-                        })
-                        .finally(() => {
-                            this.vm.fetchingParticipants = false;
-                        });
-                }, 1000);
-            }
-
-            selectParticipant = (part: settings.company.dtos.IEquityHolderDto): void => {
-                this.contact = this.createBlankContact();
-                this.vm.isopen = false;
-                this.vm.loading = true;
-                this.contact.participant = part;
-                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
-
-                let company = this.companyContactService.getCompany(part.companyId)
-                    .then((results => this.contact.company = results.companyName));
-                let equityHolderInfo = this.companyContactService.getEquityHolder(part.id)
+                const jobTitlePromise = this.companyContactService.getJobTitles()
                     .then(results => {
-                        this.contact.firstName = results.firstName;
-                        this.contact.lastName = results.lastName;
-                        this.contact.email = results.emailAddress;
-                        if (results.residentialAddress !== null) {
-                            this.contact.phone = results.residentialAddress.cellPhone;
-                        }
-                        this.contact.title = this.vm.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
+                        this.vm.titles = results.data.lookupValues;
+                        this.vm.titles.unshift({ id: 0, value: "" });
                     });
+                const distributionGroupsPromise = this.companyContactService.getDistributionGroups()
+                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
+                const profileStatePromise = this.profileState.reload(false);
 
-                this.$q.all([company, equityHolderInfo])
-                    .finally(() => {
-                        this.vm.loading = false;
-                        this.vm.isopen = false;
-                    });
+                const listener = this.$scope.$watch(() => this.contactForm, () => {
+                    if (angular.isFunction(this.contactFormCallback)) {
+                        this.contactFormCallback(this.contactForm);
+                    }
+                    listener();
+                });
+
+                this.$q.all([jobTitlePromise, distributionGroupsPromise, profileStatePromise])
+                    .finally(() => this.vm.loading = false);
             }
 
-            createBlankContact = (): IContact => {
-                return {
-                    firstName: null,
-                    lastName: null,
-                    company: null,
-                    email: null,
-                    phone: null,
-                    cellPhone: null,
+            private onSelectEquityHolder($item: EquityHolderSlice, $model, $label, $event: Event) {
+                this.uiAlertsService.clearAlerts();
+                if ($item.isLinkedToCompanyContact) {
+                    this.uiAlertsService.warning("Participant may not be linked to multiple company contacts.");
+                }
+
+                this.contact = {
                     isActive: true,
-                    distributionGroups: [],
-                    title: null,
-                    participant: null,
-                    id: null,
+                    firstName: $item.firstName,
+                    lastName: $item.lastName,
+                    email: $item.emailAddress,
+                    phone: $item.phone,
+                    jobTitle: this.vm.titles.find(t => t.value == $item.title),
+                    equityHolderId: $item.id,
+                    authType: admin.documentManagement.recipients.AuthenticationType.Portal,
+                    companyName: this.profileState.storage.companyName,
+                    middleName: $item.middleName,
+                    dateOfBirth: $item.dateOfBirth,
+                } as ICompanyContact;
+            }
+
+            private clearEquityHolder() {
+                this.equityHolderSearch = null;
+                this.uiAlertsService.clearAlerts();
+                this.contact = {
+                    isActive: true,
+                    jobTitle: { id: 0, value: "" },
                     authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
-                    isLinkedToPackageEnvelope: false
-                };
-            }
-
-            openParticipant(): void {
-                if (this.contact.participant?.id > 0) {
-                    this.$window.open("/em/Administration/Participants/Detail/" + this.contact.participant.id, "_blank");
-                }
-            }
-
-            onTitleChange(): void {
-                if (this.contact.title.id === 0) {
-                    this.contact.title = null;
-                }
+                } as ICompanyContact;
             }
         }
     })();

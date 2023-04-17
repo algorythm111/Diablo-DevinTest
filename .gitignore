@@ -246,6 +246,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
 
+# Espp offer period area files converted to be ignored until area is fully converted
 # ESPP
 # Dispositions
 /EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/admin.ESPPDispositions.module.js
@@ -403,6 +404,8 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 
+/EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
+
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/listpage.js
@@ -414,6 +417,8 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
+
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
 # Login - Account Settings
 /EM.UI.MVC/Scripts/Angular/modules/account/account.module.js
@@ -443,12 +448,16 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.rsDocuments.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
+/EM.Tests/Files/MergeTags-merged.docx
 
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
 
 **/uicomponents/validation.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
 
 # Reports
 /EM.UI.MVC/Areas/Reports/Angular/reports.module.js
@@ -476,3 +485,4 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.Tests/Files/MergeTags-merged.docx
 
 /EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
+
