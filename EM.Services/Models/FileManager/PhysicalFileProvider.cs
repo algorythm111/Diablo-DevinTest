@@ -146,7 +146,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
         }
 
@@ -231,7 +231,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
         }
         public virtual FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data)
@@ -426,7 +426,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 }
                                 else
                                 {
-                                    throw e;
+                                    throw;
                                 }
                             }
                         }
@@ -690,7 +690,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 }
                                 else
                                 {
-                                    throw e;
+                                    throw;
                                 }
                             }
                         }
@@ -903,7 +903,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 }
                                 else
                                 {
-                                    throw e;
+                                    throw;
                                 }
                             }
                         }
@@ -1073,7 +1073,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
         }
         protected virtual string WildcardToRegex(string pattern)
@@ -1512,12 +1512,12 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 }
                                 catch (Exception)
                                 {
-                                    return null;
+                                    throw;
                                 }
                             }
                             else
                             {
-                                throw new ArgumentNullException("name should not be null");
+                                throw new ArgumentNullException("Name should not be null");
                             }
                         }
                     }
@@ -1529,7 +1529,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     }
                     catch (Exception)
                     {
-                        return null;
+                        throw;
                     }
                 }
                 if (File.Exists(tempPath))
@@ -1540,113 +1540,85 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
         protected FileStreamResult DownloadFolder(string path, string[] names, int count)
         {
             try
             {
-                if (!String.IsNullOrEmpty(path))
+                if (!string.IsNullOrEmpty(path))
                 {
                     path = Path.GetDirectoryName(path);
                 }
+
                 FileStreamResult fileStreamResult;
+
                 // create a temp.Zip file initially 
-                string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
-                String fullPath;
+                var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
+
                 if (File.Exists(tempPath))
                 {
                     File.Delete(tempPath);
                 }
-                //if (names.Length == 1)
-                //{
-                //    fullPath = Path.Combine(contentRootPath + path, names[0]);
-                //    fullPath = fullPath.Replace("../", "");
-                //    DirectoryInfo directoryName = new DirectoryInfo(fullPath);
 
-                //    using (FileStream zipToOpen = new FileStream(tempPath, FileMode.OpenOrCreate))
-                //    {
-                //        using (ZipArchive archive = new ZipArchive(zipToOpen, ZipArchiveMode.Create))
-                //        {
-                //            archive.CreateEntryFromFile(fullPath, directoryName.Name);
-                //        }
-                //    }
-
-                //    FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                //    fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                //    fileStreamResult.FileDownloadName = directoryName.Name + ".zip";
-                //}
-                //else
-                //{
-                string currentDirectory;
-                ZipArchiveEntry zipEntry;
-                using (FileStream zipToOpen = new FileStream(tempPath, FileMode.OpenOrCreate))
+                using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+                using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
                 {
-                    using (ZipArchive archive = new ZipArchive(zipToOpen, ZipArchiveMode.Create))
+                    foreach (var name in names)
                     {
-                        for (int i = 0; i < names.Length; i++)
+                        var currentDirectory = Path.Combine((contentRootPath + path), name);
+                        currentDirectory = currentDirectory.Replace("../", "");
+
+                        if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
                         {
-                            currentDirectory = Path.Combine((contentRootPath + path), names[i]);
-                            currentDirectory = currentDirectory.Replace("../", "");
-                            if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
+                            // create directory entry
+                            var entry = archive.CreateEntry(name + "/", CompressionLevel.Fastest);
+
+                            foreach (var filePath in Directory.GetFiles(currentDirectory, "*.*", SearchOption.AllDirectories))
                             {
-                                string[] files = Directory.GetFiles(currentDirectory, "*.*", SearchOption.AllDirectories);
-                                if (files.Length == 0)
+                                var fileEntry = archive.CreateEntry(name + filePath.Substring(currentDirectory.Length), CompressionLevel.Fastest);
+                                using (var fileStream = new FileStream(filePath, FileMode.Open))
+                                using (var entryStream = fileEntry.Open())
                                 {
-                                    zipEntry = archive.CreateEntry(names[i] + "/");
-                                }
-                                else
-                                {
-                                    foreach (string filePath in files)
-                                    {
-                                        zipEntry = archive.CreateEntry(names[i] + "/" + Path.GetFileName(filePath));
-                                        using (FileStream streamWriter = new FileStream(zipEntry.FullName, FileMode.Create))
-                                        {
-                                            using (FileStream streamReader = File.OpenRead(filePath))
-                                            {
-                                                streamReader.CopyTo(streamWriter);
-                                            }
-                                        }
-                                    }
-                                }
-                                foreach (string directoryPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
-                                {
-                                    if (Directory.GetFiles(directoryPath).Length == 0)
-                                    {
-                                        zipEntry = archive.CreateEntry(names[i] + "/" + directoryPath.Substring(currentDirectory.Length) + "/");
-                                    }
+                                    fileStream.CopyTo(entryStream);
                                 }
                             }
-                            else
+
+                            foreach (var dirPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
                             {
-                                zipEntry = archive.CreateEntry(names[i]);
-                                using (FileStream streamWriter = new FileStream(zipEntry.FullName, FileMode.Create))
-                                {
-                                    using (FileStream streamReader = File.OpenRead(currentDirectory))
-                                    {
-                                        streamReader.CopyTo(streamWriter);
-                                    }
-                                }
+                                var dirEntry = archive.CreateEntry(name + dirPath.Substring(currentDirectory.Length) + "/", CompressionLevel.Fastest);
+                            }
+                        }
+                        else
+                        {
+                            // create file entry
+                            var fileEntry = archive.CreateEntry(name, CompressionLevel.Fastest);
+                            using (var fileStream = new FileStream(currentDirectory, FileMode.Open))
+                            using (var entryStream = fileEntry.Open())
+                            {
+                                fileStream.CopyTo(entryStream);
                             }
                         }
                     }
                 }
-                FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+
+                var fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
                 fileStreamResult = new FileStreamResult(fileStreamInput, "application/force-download");
-                fileStreamResult.FileDownloadName = "folders.zip";
-                //}
+                fileStreamResult.FileDownloadName = names.Length == 1 ? names[0] + ".zip" : "folders.zip";
+
                 if (File.Exists(tempPath))
-                {
                     File.Delete(tempPath);
-                }
+
                 return fileStreamResult;
             }
             catch (Exception)
             {
-                return null;
+                throw;
             }
         }
+
+
 
 #endif
         private string DirectoryRename(string newPath)
@@ -1701,7 +1673,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                         }
                         else
                         {
-                            throw e;
+                            throw;
                         }
                     }
                 }
@@ -1726,7 +1698,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                         }
                         else
                         {
-                            throw e;
+                            throw;
                         }
                     }
                 }
@@ -1752,7 +1724,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
                 else
                 {
-                    throw e;
+                    throw;
                 }
             }
         }
@@ -1780,7 +1752,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                         }
                         else
                         {
-                            throw e;
+                            throw;
                         }
                     }
                 }
@@ -1803,7 +1775,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
                 else
                 {
-                    throw e;
+                    throw;
                 }
 
             }
@@ -1837,7 +1809,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception e)
             {
-                throw e;
+                throw;
             }
         }
         protected virtual AccessPermission GetPermission(string location, string name, bool isFile)
@@ -2045,7 +2017,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
                 else
                 {
-                    throw e;
+                    throw;
                 }
             }
             return hasChild;
@@ -2067,7 +2039,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
                 else
                 {
-                    throw e;
+                    throw;
                 }
             }
             return hasAcceess;
@@ -2089,7 +2061,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             {
                 if (e.GetType().Name != "UnauthorizedAccessException")
                 {
-                    throw e;
+                    throw;
                 }
             }
             return size;
@@ -2111,7 +2083,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             {
                 if (e.GetType().Name != "UnauthorizedAccessException")
                 {
-                    throw e;
+                    throw;
                 }
             }
             return files;
@@ -2133,7 +2105,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             {
                 if (e.GetType().Name != "UnauthorizedAccessException")
                 {
-                    throw e;
+                    throw;
                 }
             }
             return files;
