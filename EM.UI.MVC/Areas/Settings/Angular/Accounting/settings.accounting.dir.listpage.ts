@@ -51,31 +51,16 @@
         init: (grid: uic.UiGrid, $scope: ng.IScope) => void;
     }
 
-    interface AccountingListPageController {
-        dirFunctionExporter: {
-            exportSelected: () => any;
-        }
-        gridApi: uic.UiGridApi;
-        gridHeightStyle: string | undefined;
-        gridOptions: AccountingListPageGridOptions;
-        onclickfunc: () => (entity: any) => void;
-        rowActionFn: () => void;
-        safeForReadOnly: boolean;
-        saveChangesFn: (entity: any, oldValue: any, columnDef: uic.UiGridColumnDef) => void;
-        selectedRows: any[];
-    }
-
-
-
     const controller = function ($scope: IAccountingListPageScope, $timeout: ng.ITimeoutService,
         uiGridConstants: uiGrid.IUiGridConstants, $localStorage: ngStorage.StorageService) {
 
-        const vm = this as AccountingListPageController;
+        const vm = this;
 
         this.$onInit = () => {
-            vm.gridHeightStyle = !!$scope.gridHeightStyle ? $scope.gridHeightStyle : undefined;
-            vm.gridOptions = $scope.options;
-            vm.saveChangesFn = $scope.saveChangesFn;
+            const scope= $scope.vm;
+            vm.gridHeightStyle = !!scope.gridHeightStyle ? scope.gridHeightStyle : undefined;
+            vm.gridOptions = scope.options;
+            vm.saveChangesFn = scope.saveChangesFn;
 
             vm.gridOptions.enableFiltering = true;
             vm.gridOptions.enableRowSelection = true;
@@ -259,6 +244,7 @@
                 ],
                 controllerAs: "vm",
                 restrict: "EA",
+                bindToController: true,
                 scope: {
                     dirFunctionExporter: "=?dirfunctionexporter",
                     gridClass: "@?gridclass",
