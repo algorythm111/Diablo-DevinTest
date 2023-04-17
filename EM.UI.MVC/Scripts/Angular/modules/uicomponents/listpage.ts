@@ -895,7 +895,7 @@
             }
 
             // essentially the constructor for ui-grid that fires onces its done intializing to do any post wire-up
-            vm.gridOptions.onRegisterApi = function (gridApi) {
+            vm.gridOptions.onRegisterApi = function (gridApi: uiGrid.IGridApi) {
                 $scope.gridApi = gridApi;
                 $scope.gridApi.core.on.sortChanged($scope, function (grid, sort) {
                     vm.sortChanged(grid, sort);
@@ -1158,6 +1158,9 @@
                     vm.actions = completeActionList(vm.actions);
                 });
 
+                if (angular.isFunction(vm.onRegisterApi) && angular.isFunction(vm.onRegisterApi())) {
+                    vm.onRegisterApi()(gridApi);
+                }
             }
 
 
@@ -1632,6 +1635,7 @@
                 onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
                 forceserverfilter: '@?forceserverfilter',  // force grid to use data from data pager and use filters from server.
                 hideHeader: '@?hideheader', // hide header row
+                onRegisterApi: '&?onregisterapi', // ui grid api callback
             },
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',
