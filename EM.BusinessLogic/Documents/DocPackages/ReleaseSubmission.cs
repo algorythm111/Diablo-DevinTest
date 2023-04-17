@@ -11,7 +11,6 @@ namespace EM.BusinessLogic.Documents.DocPackages
         public int RoleId { get; set; }
         public int PackageId { get; set; }
         public RecipientDynamicType RecipientDynamicType { get; set; }
-        public string Url { get; set; }
         public List<ReleaseSubmissionItem> Items { get; set; } = new List<ReleaseSubmissionItem>();
     }
 }

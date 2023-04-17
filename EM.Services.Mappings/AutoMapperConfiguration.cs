@@ -1026,6 +1026,8 @@ namespace EM.Services.Mappings
                 //document management
                 config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromEnvelopeEventDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromReleasePackagesDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromReleaseSubmissionItemDTOProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToBeneficiaryLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToCompanyContactLinkProfile());

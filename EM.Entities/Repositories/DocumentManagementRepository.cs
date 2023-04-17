@@ -1393,6 +1393,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
+        [Trace]
         private IQueryable<PackageDTO> GetPackagesQuery(int companyId, bool includeDeleted)
         {
             IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, includeDeleted);
@@ -1406,13 +1407,26 @@ namespace EM.Entities.Repositories
                     Id = x.DOCUMENTPACKAGEID,
                     LastModDateTime = x.LASTMODDATETIME,
                     LastModUserId = (int?)x.LASTMODUSERID,
-                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Any() ?
-                        x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType : (RecipientDynamicType?)null,
+                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS
+                        .OfType<DocumentPackageRecipientDynamic>()
+                        .Any(r => r.RecipientDynamicType != RecipientDynamicType.LinkedBeneficiary)
+                            ? x.DOCUMENT_PACKAGE_RECIPIENTS
+                                .OfType<DocumentPackageRecipientDynamic>()
+                                .FirstOrDefault(r => r.RecipientDynamicType != RecipientDynamicType.LinkedBeneficiary)
+                                .RecipientDynamicType
+                            : (RecipientDynamicType?)null,
                     Name = x.NAME,
                     PackageType = packageTypeSelector.Invoke(x),
-                    PublicToParticipantPortal = x is DocumentPackageDistribution ? (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y" : (bool?)null,
-                    Status = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE <= DateTimeOffset.Now ? PackageStatus.Released : PackageStatus.PendingRelease :
-                        x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided) ? PackageStatus.Released : PackageStatus.PendingRelease,
+                    PublicToParticipantPortal = x is DocumentPackageDistribution
+                        ? (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
+                        : (bool?)null,
+                    Status = x is DocumentPackageExtended
+                        ? (x as DocumentPackageExtended).EFFECTIVEDATE <= DateTimeOffset.Now
+                            ? PackageStatus.Released
+                            : PackageStatus.PendingRelease
+                        : x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided)
+                            ? PackageStatus.Released
+                            : PackageStatus.PendingRelease,
                     TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                     TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                     TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -7109,15 +7123,16 @@ namespace EM.Entities.Repositories
         private Expression<Func<string, bool>> StringIsNullOrWhitespace() => x => x == null || x.Trim() == string.Empty;
         #endregion
 
-        public async Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default)
+        [Transaction]
+        public ISaveResult AddReleaseSubmission(ReleaseSubmission releaseSubmission)
         {
             var result = new SaveResult();
 
             // check if the package exists
             // TODO move into transaction?
-            var packageExists = await _documentManagementDal
+            var packageExists = _documentManagementDal
                 .GetPackages(releaseSubmission.CompanyId, false)
-                .AnyAsync(x => x.DOCUMENTPACKAGEID == releaseSubmission.PackageId, cancellationToken);
+                .Any(x => x.DOCUMENTPACKAGEID == releaseSubmission.PackageId);
 
             if (!packageExists)
             {
@@ -7147,7 +7162,7 @@ namespace EM.Entities.Repositories
                     var toDelete = existing.Where(x => x.STATUS != QueueStatus.InProgress
                                                     || x.STATUSDATETIME < queueItemTimeout);
                     context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.RemoveRange(toDelete);
-                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                    result.RecordsChanged += context.SaveChanges();
 
                     // add new items and re-add deleted items
                     var entities = items
@@ -7168,7 +7183,7 @@ namespace EM.Entities.Repositories
 
                     // add entities, save changes and commit
                     var created = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.AddRange(entities);
-                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                    result.RecordsChanged += context.SaveChanges();
                     result.CreatedIds.AddRange(created.Select(x => x.ID));
                     transaction.Commit();
                 }
