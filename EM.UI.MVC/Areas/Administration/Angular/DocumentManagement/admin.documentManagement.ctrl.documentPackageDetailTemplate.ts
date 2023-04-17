@@ -411,6 +411,7 @@
                     var exceededLimitAlert = false;
                     var invalidFileAlert = false;
                     var invalidFilesLength = false;
+                    var invalidFileSize = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
@@ -422,6 +423,10 @@
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
                         if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
+                            if (!file.size) {
+                                invalidFileSize = true;
+                                continue;
+                            }
                             const document: IDocument = {
                                 fileName: file.name,
                                 name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
@@ -454,6 +459,9 @@
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
+                    }
+                    if (invalidFileSize) {
+                        this.uiAlertsService.addWarning("Some files were not accepted. Document may not be empty.");
                     }
                     $scope.$apply();
                 });
