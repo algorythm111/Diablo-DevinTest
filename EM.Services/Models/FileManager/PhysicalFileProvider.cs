@@ -1,5 +1,4 @@
 ﻿#define EJ2_DNX
-#define SyncfusionFramework4_5
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -1500,16 +1499,19 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                         {
                             try
                             {
-                                using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
+                                using (FileStream zipToOpen = new FileStream(tempPath, FileMode.Create))
                                 {
-                                    currentDirectory = Path.Combine((contentRootPath + path), names[i]);
-                                    currentDirectory = currentDirectory.Replace("../", "");
+                                    using (archive = new ZipArchive(zipToOpen, ZipArchiveMode.Update))
+                                    {
+                                        currentDirectory = Path.Combine((contentRootPath + path), names[i]);
+                                        currentDirectory = currentDirectory.Replace("../", "");
 
 #if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i]);
+            zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i]);
 #else
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i], CompressionLevel.Fastest);
+                                        zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i], CompressionLevel.Fastest);
 #endif
+                                    }
                                 }
                             }
                             catch (Exception)
@@ -1566,11 +1568,11 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     fullPath = fullPath.Replace("../", "");
                     DirectoryInfo directoryName = new DirectoryInfo(fullPath);
 
-#if SyncfusionFramework4_5
-                    ZipFile.CreateFromDirectory(fullPath, tempPath);
-#else
-                    ZipFile.CreateFromDirectory(fullPath, tempPath, CompressionLevel.Fastest, true);
-#endif
+                    using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+                    using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
+                    {
+                        archive.CreateEntryFromFile(fullPath, directoryName.Name);
+                    }
                     FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
                     fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
                     fileStreamResult.FileDownloadName = directoryName.Name + ".zip";
@@ -1579,8 +1581,8 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 {
                     string currentDirectory;
                     ZipArchiveEntry zipEntry;
-                    ZipArchive archive;
-                    using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
+                    using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+                    using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
                     {
                         for (int i = 0; i < names.Length; i++)
                         {
@@ -1597,34 +1599,30 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 {
                                     foreach (string filePath in files)
                                     {
-#if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(filePath, names[i] + filePath.Substring(currentDirectory.Length));
-#else
-                                        zipEntry = archive.CreateEntryFromFile(filePath, names[i] + filePath.Substring(currentDirectory.Length), CompressionLevel.Fastest);
-#endif
-
+                                        zipEntry = archive.CreateEntry(names[i] + filePath.Substring(currentDirectory.Length));
+                                        using (var entryStream = zipEntry.Open())
+                                        using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                        {
+                                            fileStream.CopyTo(entryStream);
+                                        }
                                     }
                                 }
                                 foreach (string filePath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
                                 {
                                     if (Directory.GetFiles(filePath).Length == 0)
                                     {
-#if SyncfusionFramework4_5
-                                            zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, filePath), filePath.Substring(path.Length));
-#else
                                         zipEntry = archive.CreateEntry(names[i] + filePath.Substring(currentDirectory.Length) + "/");
-#endif
                                     }
                                 }
                             }
                             else
                             {
-#if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i]);
-#else
-                                zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i], CompressionLevel.Fastest);
-#endif
-
+                                zipEntry = archive.CreateEntry(names[i]);
+                                using (var entryStream = zipEntry.Open())
+                                using (var fileStream = new FileStream(currentDirectory, FileMode.Open, FileAccess.Read))
+                                {
+                                    fileStream.CopyTo(entryStream);
+                                }
                             }
                         }
                     }
@@ -1640,7 +1638,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                throw;
+                return null;
             }
         }
 
