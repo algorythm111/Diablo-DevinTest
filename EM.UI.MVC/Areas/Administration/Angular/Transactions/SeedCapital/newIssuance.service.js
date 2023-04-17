@@ -198,7 +198,7 @@
                     equityHolderId: participant.id,
                     errorInfo: null,
                     grantActionSetupCode: model.grantActionSetupCode,
-                    grantPkgCode: model.grantPackageCode,
+                    grantPackageCode: model.grantPackageCode,
                     interestPaymentMethod: isSecurityTypeSafe ? null : model.securityIssued.interestPaymentMethod,
                     interestRate: isSecurityTypeSafe ? null : participant.interestRate,
                     interestRateVariesOverTime: isSecurityTypeSafe

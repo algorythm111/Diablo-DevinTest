@@ -54,7 +54,7 @@ namespace EM.DTO.Securities
         public int?            GrantActionChangedUserId                { get; set; }
         public int?            GrantActionSetupCode                    { get; set; }
         public int?            GrantActionStatusCode                   { get; set; }
-        public int?            GrantPkgCode                            { get; set; }
+        public int?            GrantPackageCode                        { get; set; }
         public string          GrantStatusChangeName                   { get; set; }
         public int             Id                                      { get; set; }
         public decimal?        InterestAccruedToDate                   { get; set; }
