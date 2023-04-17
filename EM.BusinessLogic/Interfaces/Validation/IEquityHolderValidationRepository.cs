@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Lookup;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {
@@ -10,5 +12,8 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsTerminationDateBeforeCancellationDateForGrant(EquityHolder equityHolder);
         bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder);
         bool IsTerminationDateBeforeRepurchaseDateForGrant(EquityHolder equityHolder);
+        bool IsEquityHolderContactExists(int companyId, int equityHolderId);
+        bool IsValidDistributionGroups(int companyId, IEnumerable<LookupValueDomain> lookups);
+        bool IsValidJobTitle(int companyId, LookupValueDomain lookup);
     }
 }

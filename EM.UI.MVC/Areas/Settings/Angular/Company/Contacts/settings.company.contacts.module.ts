@@ -4,7 +4,8 @@
             "gateway",
             "uic",
             "ui.utils.masks",
-            "admin.documentmanagement.contactinfo"
+            "admin.documentmanagement.contactinfo",
+            "ui.bootstrap"
         ]);
 
     angular.module("settings.company.contacts")

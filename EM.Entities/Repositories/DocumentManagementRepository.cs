@@ -1833,7 +1833,7 @@ namespace EM.Entities.Repositories
                 .AndDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
-                .AndDecimalFilter(x => x.EntityLinkId, filters)
+                .AndNumberExactFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
             var filterQuery = data.Where(pred);
@@ -2273,6 +2273,54 @@ namespace EM.Entities.Repositories
                     SmsPhone = entity.recipient.SMSPHONE
                 };
             }
+        }
+
+        [Transaction]
+        public IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(decimal envelopeId, int companyId)
+        {
+            var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
+
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, bool>> predicate =
+                x => x.DOCUMENTENVELOPEID == envelopeId
+                  && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
+                  && !(x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
+                  && (x.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Released
+                   || x.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.WaitingForOthers);
+
+            var linksQuery = context.DOCUMENT_ENVELOPE_RCPT_LINKS.AsExpandable()
+                .Where(x => predicate.Invoke(x.DOCUMENT_ENVELOPE_RECIPIENT));
+
+            var query = context.DOCUMENT_ENVELOPE_RECIPIENTS.AsExpandable()
+                .Where(predicate)
+                .Where(x => x.RecipientStatus == RecipientStatus.Released || x.RecipientStatus == RecipientStatus.Viewed)
+                .Where(x => x.RecipientRole == RecipientRole.Signer)
+                .LeftJoin(linksQuery,
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    l => l.DOCUMENTENVELOPERECIPIENTID,
+                    (recipient, link) => new { recipient, link })
+                .Select(entity => new EnvelopeRecipient()
+                {
+                    Email = entity.recipient.EMAIL,
+                    EntityId = (int?)entity.link.ENTITYLINKID,
+                    EnvelopeId = (int)entity.recipient.DOCUMENTENVELOPEID,
+                    ExternalId = entity.recipient.EXTERNALID,
+                    FirstName = entity.recipient.FIRSTNAME,
+                    Id = (int)entity.recipient.DOCUMENTENVELOPERECIPIENTID,
+                    LastName = entity.recipient.LASTNAME,
+                    RecipientAuth = entity.recipient.RecipientAuth,
+                    RecipientIndex = (int)entity.recipient.RECIPIENTINDEX,
+                    RecipientLinkType = entity.link.RecipientLinkType,
+                    RecipientRole = entity.recipient.RecipientRole,
+                    RecipientStatus = entity.recipient.RecipientStatus,
+                    RecipientType = entity.recipient.RecipientType,
+                    SignOrder = (int)entity.recipient.SIGNORDER,
+                    SmsPhone = entity.recipient.SMSPHONE,
+                    PackageId = (int)entity.recipient.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
+                    PackageType = packageTypeSelector.Invoke(entity.recipient.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+                });
+
+            var result = query.ToList();
+            return result;
         }
 
         [Transaction]
@@ -7255,7 +7303,7 @@ namespace EM.Entities.Repositories
                         LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
                         Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
                         Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                        AuthType = authTypeTranslator.Invoke(c.COMPANY_CONTACT.RecipientAuthType),
+                        AuthType = c.COMPANY_CONTACT.RecipientAuthType,
                     }
                 }).ToList();
         }

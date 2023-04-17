@@ -221,8 +221,8 @@ class GatewayService {
   defaultResourceActions() {
     const defaults = {
       query: this.defaultAction()
-    };
-    return defaults as any;
+      };
+      return defaults as ng.resource.IActionHash;
   }
 
   defaultAction() {
@@ -230,7 +230,7 @@ class GatewayService {
       method: 'GET',
       isArray: false,
       headers: this.defaultHeaderAuth()
-    } as any;
+    } as ng.resource.IActionDescriptor;
   }
 
   defaultHeaderAuth() {

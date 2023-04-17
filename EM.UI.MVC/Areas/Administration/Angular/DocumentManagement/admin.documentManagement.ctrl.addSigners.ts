@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
@@ -26,28 +26,27 @@
                 contactFormFn: (form: ng.IFormController) => void;
             };
 
+            public readonly excludedEquityHolderIds = this.getExcludedIds(recipients.SignerSource.EquityHolder);
+            private readonly excludedCompanyContactIds = this.getExcludedIds(recipients.SignerSource.CompanyContact);
+
             public static readonly $inject = [
                 "$uibModalInstance",
                 "settings.company.contacts.contactListControllerService",
                 "settings.company.contacts.contactDetailControllerService",
-                "settings.company.contacts.contactService",
-                "$q",
                 "uiAlertsService",
-                "validationService",
                 "packageType",
                 'maxCount',
+                'packageRecipients',
             ];
 
             constructor(
                 private $uibModalInstance: any,
                 private contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
                 private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
-                private contactService: settings.company.contacts.CompanyContactService,
-                private $q: ng.IQService,
                 private uiAlertsService: uic.UiAlertsService,
-                private validationService: any,
                 public packageType: string, // 'packageType' is used in the template
-                public maxCount: number
+                public maxCount: number,
+                readonly packageRecipients: recipients.ISigner[],
             ) {
                 this.actions = {
                     dataPager: this.dataPager.bind(this),
@@ -88,13 +87,7 @@
 
                 this.listVm = this.contactListControllerService.getViewModel();
 
-                //datafetch for distribution groups
-                let distributionGroupsPromise = this.contactService.getDistributionGroups()
-                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
-                this.$q.all([distributionGroupsPromise])
-                    .finally(() => this.vm.loading = false);
-
-                this.contactDetailControllerService.getBlankContactVm()
+                this.contactDetailControllerService.getContactDetailVM()
                     .then(detailVm => {
                         this.detailsVm = detailVm;
                     });
@@ -109,9 +102,14 @@
                 this.vm.participantSelectedRows = [];
             }
 
+            private getExcludedIds(signerType: recipients.SignerSource) {
+                return (this.packageRecipients || [])
+                    .filter(x => x.type === signerType)
+                    .map(x => x.entityId);
+            }
 
             private addSelectedEquityholders() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: this.vm.participantSelectedRows,
                     contactSigners: null,
@@ -122,7 +120,7 @@
             };
 
             private addSelectedCompanyContacts() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: this.listVm.selectedContacts,
@@ -133,7 +131,7 @@
             };
 
             private addDistributionGroup() {
-                let recipients: IAddSignerResult = {
+                const recipients: IAddSignerResult = {
                     source: this.vm.addSignerSource,
                     participantSigners: null,
                     contactSigners: null,
@@ -152,8 +150,16 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
-                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
+            private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
+                return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort)
+                    .then(x => {
+                        x.data?.forEach(item => {
+                            if (this.excludedCompanyContactIds.indexOf(item.id) > -1) {
+                                item.isCheckboxRemoved = true;
+                            }
+                        });
+                        return x;
+                    });
             }
 
             //NEW CONTACT FORM call backs
@@ -162,42 +168,26 @@
             }
 
             saveContact() {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Saving..."
-                });
                 this.vm.contactSaving.value = true;
 
-                return this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.contactForm)
-                    .then(contact => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            type: "success",
-                            message: "Created Contact"
-                        });
-                        this.detailsVm.contact = contact;
-                        //Close modal
-                        let recipients: IAddSignerResult = {
+                return this.contactDetailControllerService
+                    .save(this.detailsVm, this.vm.contactForm)
+                    .then(result => {
+                        if (!result.successful) throw result;
+                        const id = result.createdIds[0];
+                        if (!id) throw result;
+                        this.detailsVm.contact.id = id;
+                        const recipients = {
                             source: this.vm.addSignerSource,
-                            participantSigners: null,
-                            contactSigners: null,
-                            distributionGroup: null,
                             newContact: this.detailsVm.contact
-                        };
+                        } as IAddSignerResult;
                         this.$uibModalInstance.close(recipients);
-                    }).catch(invalid => { // invalid here represents the response from server
-                        this.uiAlertsService.clearAlerts();
-                        if (invalid) {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "Failed to create contact"
-                            });
+                    }).catch(err => {
+                        if (err == null) {
+                            //this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
                         } else {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "There are missing or invalid fields required for save. See the fields indicated below."
-                            });
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
                         }
                     }).finally(() => this.vm.contactSaving.value = false);
             }

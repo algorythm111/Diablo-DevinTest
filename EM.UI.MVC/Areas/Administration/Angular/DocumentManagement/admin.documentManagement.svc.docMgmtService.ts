@@ -92,14 +92,8 @@
             return promise;
         }
 
-        // TODO to be removed
-        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
-            return promise;
-        }
-
-        public searchParticipants(pageSize: number, pageNum: number, asOfDate, filters) {
-            var promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
+        public searchParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters) {
+            const promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
 

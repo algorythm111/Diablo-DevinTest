@@ -7,6 +7,6 @@ namespace EM.BusinessLogic.Equityholders
     public class EquityHolderBeneficiary : BaseEntity
     {
         public LookupValueDomain Lookup { get; set; } = new LookupValueDomain();
-        public ContactInfoCompanyContact Contact { get; set; } = new ContactInfoCompanyContact();
+        public CompanyContact Contact { get; set; } = new CompanyContact();
     }
 }

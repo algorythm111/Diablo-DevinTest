@@ -182,6 +182,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         void EnqueuePackageRelease(ReleasePackages model);
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
+        ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId);
+        void EnqueueReminderNotificationsJob(int envelopeId, int companyId);
         ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId);
     }
 }
