@@ -1,5 +1,4 @@
 ﻿#define EJ2_DNX
-#define SyncfusionFramework4_5
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -1491,35 +1490,35 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     }
                     string currentDirectory;
                     ZipArchiveEntry zipEntry;
-                    ZipArchive archive;
-                    for (int i = 0; i < names.Count(); i++)
+                    using (var archive = new ZipArchive(new FileStream(tempPath, FileMode.Create), ZipArchiveMode.Create))
                     {
-                        fullPath = Path.Combine((contentRootPath + path), names[i]);
-                        fullPath = fullPath.Replace("../", "");
-                        if (!string.IsNullOrEmpty(fullPath))
+                        for (int i = 0; i < names.Count(); i++)
                         {
-                            try
+                            fullPath = Path.Combine((contentRootPath + path), names[i]);
+                            fullPath = fullPath.Replace("../", "");
+                            if (!string.IsNullOrEmpty(fullPath))
                             {
-                                using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
+                                try
                                 {
                                     currentDirectory = Path.Combine((contentRootPath + path), names[i]);
                                     currentDirectory = currentDirectory.Replace("../", "");
 
-#if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i]);
-#else
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i], CompressionLevel.Fastest);
-#endif
+                                    zipEntry = archive.CreateEntry(names[i], CompressionLevel.Fastest);
+                                    using (var fileStream = new FileStream(Path.Combine(this.contentRootPath, currentDirectory), FileMode.Open, FileAccess.Read))
+                                    using (var entryStream = zipEntry.Open())
+                                    {
+                                        fileStream.CopyTo(entryStream);
+                                    }
+                                }
+                                catch (Exception)
+                                {
+                                    return null;
                                 }
                             }
-                            catch (Exception)
+                            else
                             {
-                                throw;
+                                throw new ArgumentNullException("name should not be null");
                             }
-                        }
-                        else
-                        {
-                            throw new ArgumentNullException("name should not be null");
                         }
                     }
                     try
@@ -1530,7 +1529,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     }
                     catch (Exception)
                     {
-                        throw;
+                        return null;
                     }
                 }
                 if (File.Exists(tempPath))
@@ -1541,7 +1540,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                throw;
+                return null;
             }
         }
         protected FileStreamResult DownloadFolder(string path, string[] names, int count)
@@ -1553,34 +1552,38 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     path = Path.GetDirectoryName(path);
                 }
                 FileStreamResult fileStreamResult;
-                // create a temp.Zip file intially 
+                // create a temp.Zip file initially 
                 string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
                 String fullPath;
                 if (File.Exists(tempPath))
                 {
                     File.Delete(tempPath);
                 }
-                if (names.Length == 1)
-                {
-                    fullPath = Path.Combine(contentRootPath + path, names[0]);
-                    fullPath = fullPath.Replace("../", "");
-                    DirectoryInfo directoryName = new DirectoryInfo(fullPath);
+                //if (names.Length == 1)
+                //{
+                //    fullPath = Path.Combine(contentRootPath + path, names[0]);
+                //    fullPath = fullPath.Replace("../", "");
+                //    DirectoryInfo directoryName = new DirectoryInfo(fullPath);
 
-#if SyncfusionFramework4_5
-                    ZipFile.CreateFromDirectory(fullPath, tempPath);
-#else
-                    ZipFile.CreateFromDirectory(fullPath, tempPath, CompressionLevel.Fastest, true);
-#endif
-                    FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                    fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                    fileStreamResult.FileDownloadName = directoryName.Name + ".zip";
-                }
-                else
+                //    using (FileStream zipToOpen = new FileStream(tempPath, FileMode.OpenOrCreate))
+                //    {
+                //        using (ZipArchive archive = new ZipArchive(zipToOpen, ZipArchiveMode.Create))
+                //        {
+                //            archive.CreateEntryFromFile(fullPath, directoryName.Name);
+                //        }
+                //    }
+
+                //    FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+                //    fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
+                //    fileStreamResult.FileDownloadName = directoryName.Name + ".zip";
+                //}
+                //else
+                //{
+                string currentDirectory;
+                ZipArchiveEntry zipEntry;
+                using (FileStream zipToOpen = new FileStream(tempPath, FileMode.OpenOrCreate))
                 {
-                    string currentDirectory;
-                    ZipArchiveEntry zipEntry;
-                    ZipArchive archive;
-                    using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
+                    using (ZipArchive archive = new ZipArchive(zipToOpen, ZipArchiveMode.Create))
                     {
                         for (int i = 0; i < names.Length; i++)
                         {
@@ -1597,41 +1600,42 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 {
                                     foreach (string filePath in files)
                                     {
-#if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(filePath, names[i] + filePath.Substring(currentDirectory.Length));
-#else
-                                        zipEntry = archive.CreateEntryFromFile(filePath, names[i] + filePath.Substring(currentDirectory.Length), CompressionLevel.Fastest);
-#endif
-
+                                        zipEntry = archive.CreateEntry(names[i] + "/" + Path.GetFileName(filePath));
+                                        using (FileStream streamWriter = new FileStream(zipEntry.FullName, FileMode.Create))
+                                        {
+                                            using (FileStream streamReader = File.OpenRead(filePath))
+                                            {
+                                                streamReader.CopyTo(streamWriter);
+                                            }
+                                        }
                                     }
                                 }
-                                foreach (string filePath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
+                                foreach (string directoryPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
                                 {
-                                    if (Directory.GetFiles(filePath).Length == 0)
+                                    if (Directory.GetFiles(directoryPath).Length == 0)
                                     {
-#if SyncfusionFramework4_5
-                                            zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, filePath), filePath.Substring(path.Length));
-#else
-                                        zipEntry = archive.CreateEntry(names[i] + filePath.Substring(currentDirectory.Length) + "/");
-#endif
+                                        zipEntry = archive.CreateEntry(names[i] + "/" + directoryPath.Substring(currentDirectory.Length) + "/");
                                     }
                                 }
                             }
                             else
                             {
-#if SyncfusionFramework4_5
-                                    zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i]);
-#else
-                                zipEntry = archive.CreateEntryFromFile(Path.Combine(this.contentRootPath, currentDirectory), names[i], CompressionLevel.Fastest);
-#endif
-
+                                zipEntry = archive.CreateEntry(names[i]);
+                                using (FileStream streamWriter = new FileStream(zipEntry.FullName, FileMode.Create))
+                                {
+                                    using (FileStream streamReader = File.OpenRead(currentDirectory))
+                                    {
+                                        streamReader.CopyTo(streamWriter);
+                                    }
+                                }
                             }
                         }
                     }
-                    FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                    fileStreamResult = new FileStreamResult(fileStreamInput, "application/force-download");
-                    fileStreamResult.FileDownloadName = "folders.zip";
                 }
+                FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+                fileStreamResult = new FileStreamResult(fileStreamInput, "application/force-download");
+                fileStreamResult.FileDownloadName = "folders.zip";
+                //}
                 if (File.Exists(tempPath))
                 {
                     File.Delete(tempPath);
@@ -1640,7 +1644,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             catch (Exception)
             {
-                throw;
+                return null;
             }
         }
 
