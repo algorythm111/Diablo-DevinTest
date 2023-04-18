@@ -12,11 +12,9 @@
             saveResults: util.interfaces.ISaveResult[]
             dontDeleteIds: number[];
         };
-        actions: {
-            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: uic.types.ISort) => documentPackages.IPackageDto[];
-            refreshAfterDelFn: (fn: () => void) => void;
-            reloadData: (idsNotToDelete: number[]) => void;
-        }
+
+        private gridApi: uiGrid.IGridApi;
+        private reloadData: (idsNotToDelete: number[]) => void;
 
         public static readonly $inject = [
             "admin.documentManagement.documentPackages.documentPackageService",
@@ -27,6 +25,7 @@
             "uiAlertsService",
             "$window",
             "deleteService",
+            "$scope",
         ];
 
         constructor(
@@ -37,7 +36,8 @@
             private $state: IStateService,
             private uiAlertsService: uic.UiAlertsService,
             private $window: ng.IWindowService,
-            private deleteService: util.interfaces.IDeleteService
+            private deleteService: util.interfaces.IDeleteService,
+            private readonly $scope,
         ) {
             currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
 
@@ -107,7 +107,8 @@
                 },
                 saveResults: null,
                 dontDeleteIds: null
-            }
+            };
+
             defer.resolve([
                 {
                     id: "packageTypeDetails.description",
@@ -123,14 +124,13 @@
                 }
             ]);
 
-            this.actions = {
-                dataPager: this.dataPager.bind(this),
-                refreshAfterDelFn: this.attachReloadFunction.bind(this),
-                reloadData: null
-            };
+            this.$scope.dataPager = this.dataPager.bind(this);
+            this.$scope.dataTransformer = this.dataTransformer.bind(this);
+            this.$scope.refreshAfterDelFn = this.attachReloadFunction.bind(this);
+            this.$scope.onRegisterApi = this.onRegisterApi.bind(this);
         }
 
-        public dataTransformer(data: documentPackages.IPackageDto[]) {
+        private dataTransformer(data: documentPackages.IPackageDto[]) {
             return data.map(x => {
                 const packageDto = { ...x };
                 if (packageDto.publicToParticipantPortal && !packageDto.linkedTypeDetails) {
@@ -140,7 +140,7 @@
             });
         }
 
-        dataPager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        private dataPager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
             // list page requires data property. Assumes data is coming directly from server without any data manipulation.
             this.vm.spinnerStatus.active = true;
             this.uiAlertsService.clearAlerts();
@@ -256,7 +256,12 @@
             this.uiAlertsService.info(message);
             this.vm.spinnerStatus.active = true;
             return this.documentPackageService.releasePackages(ids)
-                .then(x => this.uiAlertsService.success("Package releases are being processed."))
+                .then(x => {
+                    if (!x.successful) throw x;
+                    const message = x.messages[0];
+                    if (message) this.uiAlertsService.success(message);
+                    this.gridApi?.selection.clearSelectedRows();
+                })
                 .catch(x => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(x);
@@ -271,7 +276,7 @@
                 "sm",
                 this.vm.selectedPackages,
                 "package(s)..",
-                { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
+                { reloadData: () => this.reloadData(this.vm.dontDeleteIds) },
                 true,
                 this.uiAlertsService,
                 this.deletePackage.bind(this),
@@ -303,7 +308,11 @@
         }
 
         private attachReloadFunction(fn: () => void): void {
-            this.actions.reloadData = fn;
+            this.reloadData = fn;
+        }
+
+        private onRegisterApi(gridApi: uiGrid.IGridApi) {
+            this.gridApi = gridApi;
         }
 
         private isReleasablePackage(packageBase: documentPackages.IPackageDto) {

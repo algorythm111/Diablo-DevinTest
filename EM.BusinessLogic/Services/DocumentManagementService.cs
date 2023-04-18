@@ -2895,46 +2895,39 @@ namespace EM.BusinessLogic.Services
         {
             if (envelopeIds == null) throw new ArgumentNullException(nameof(envelopeIds));
 
-            var hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"]?.ToBoolean() == true;
+            int queuedCount = 0;
+            int failedCount = 0;
+            var result = new DocumentManagementSaveResult() { Successful = true };
 
-            if (!hangfireProcessing)
-            {
-                foreach (var envelopeId in envelopeIds)
-                {
-                    EnqueueReminderNotificationsJob(envelopeId, companyId);
-                }
-                return new DocumentManagementSaveResult() { Successful = true };
-            }
-
-            _logger.LogInformation("Enqueuing reminder notification jobs...", envelopeIds, companyId, userId);
-
-            var backgroundJobIdentifiers = new List<string>();
             foreach (var envelopeId in envelopeIds)
             {
-                var id = BackgroundJob.Enqueue<IDocumentManagementService>(
-                    x => x.EnqueueReminderNotificationsJob(envelopeId, companyId));
-                backgroundJobIdentifiers.Add(id);
+                var recipients = _documentManagementRepository
+                    .GetEnvelopeRecipientsToRemind(envelopeId, companyId);
+
+                var toNotify = recipients
+                    .Select(x => GetNotificationInfo(x.PackageType, x))
+                    .ToList();
+
+                _logger.LogInformation("Queueing {Count} reminder recipient notifications for envelope {envelopeId} of company {companyId}...", toNotify.Count, envelopeId, companyId);
+
+                var queueIds = QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
+
+                queuedCount += queueIds.Count;
+                failedCount += toNotify.Count - queueIds.Count;
+
+                result.CreatedIds.AddRange(queueIds);
             }
 
-            _logger.LogInformation("Enqueued reminder notification jobs.",
-                backgroundJobIdentifiers, envelopeIds, companyId, userId);
+            if (queuedCount > 0 || failedCount == 0)
+            {
+                result.Messages.Add($"Reminder communications are being processed for {queuedCount} signers.");
+            }
+            if (failedCount > 0)
+            {
+                result.Errors.Add($"Reminder communications failed to process for {failedCount} signers.");
+            }
 
-            return new DocumentManagementSaveResult() { Successful = true };
-        }
-
-        [Transaction]
-        public void EnqueueReminderNotificationsJob(int envelopeId, int companyId)
-        {
-            var recipients = _documentManagementRepository
-                .GetEnvelopeRecipientsToRemind(envelopeId, companyId);
-
-            var toNotify = recipients
-                .Select(x => GetNotificationInfo(x.PackageType, x))
-                .ToList();
-
-            _logger.LogInformation("Queueing reminder recipient notifications...", envelopeId, companyId, toNotify);
-
-            QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
+            return result;
         }
 
         [Transaction]
@@ -5899,47 +5892,49 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private void QueueEnvelopeRecipientNotification(
+        private IList<int> QueueEnvelopeRecipientNotification(
             decimal companyId,
             decimal envelopeId,
             List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos)
         {
-            if (notificationInfos.Any())
+            var queueNotificationResult = _notificationRepository.QueueNotification(companyId, notificationInfos, true);
+            foreach (var (entityId, queueid, successful) in queueNotificationResult)
             {
-                foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, notificationInfos, true))
-                {
-                    if (successful)
+                var envelopeEvent = successful
+                    ? new EnvelopeEvent()
                     {
-                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
-                        {
-                            CompanyId = companyId,
-                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = envelopeId,
-                            EnvelopeRecipientId = entityId,
-                            EventType = EnvelopeEventType.NotificationQueueIdCreated,
-                            IsValid = true,
-                            NotificationQueueId = queueid,
-                            PerformedBy = null,
-                            TimeStamp = DateTimeOffset.Now
-                        }, companyId, null, null);
+                        CompanyId = companyId,
+                        EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = entityId,
+                        EventType = EnvelopeEventType.NotificationQueueIdCreated,
+                        IsValid = true,
+                        NotificationQueueId = queueid,
+                        PerformedBy = null,
+                        TimeStamp = DateTimeOffset.Now
                     }
-                    else
+                    : new EnvelopeEvent()
                     {
-                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
-                        {
-                            CompanyId = companyId,
-                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = envelopeId,
-                            EnvelopeRecipientId = entityId,
-                            EventType = EnvelopeEventType.RecipientError,
-                            IsValid = true,
-                            MessageType = EnvelopeMessageType.NotificationQueueError,
-                            PerformedBy = null,
-                            TimeStamp = DateTimeOffset.Now
-                        }, companyId, null, null);
-                    }
-                }
+                        CompanyId = companyId,
+                        EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = entityId,
+                        EventType = EnvelopeEventType.RecipientError,
+                        IsValid = true,
+                        MessageType = EnvelopeMessageType.NotificationQueueError,
+                        PerformedBy = null,
+                        TimeStamp = DateTimeOffset.Now
+                    };
+
+                this.CreateEnvelopeEvent(envelopeId, envelopeEvent, companyId, null, null);
             }
+
+            var createdIds = queueNotificationResult
+                .Where(x => x.queueid.HasValue)
+                .Select(x => (int)x.queueid.Value)
+                .ToList();
+
+            return createdIds;
         }
 
         [Trace]
@@ -6211,23 +6206,24 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public void EnqueuePackageRelease(ReleasePackages model)
+        public ISaveResult EnqueuePackageRelease(ReleasePackages model)
         {
             if (model == null) throw new ArgumentNullException(nameof(model));
-            var hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"]?.ToBoolean() == true;
 
+            var result = new DocumentManagementSaveResult();
+            var jobIds = new List<string>();
             foreach (var id in model.PackageIds)
             {
-                if (hangfireProcessing)
-                {
-                    BackgroundJob.Enqueue<IDocumentManagementService>(
-                        x => x.ReleasePackageJob(id, model.CompanyId, model.UserId, model.RoleId));
-                }
-                else
-                {
-                    ReleasePackageJob(id, model.CompanyId, model.UserId, model.RoleId);
-                }
+                var jobId = BackgroundJob.Enqueue<IDocumentManagementService>(
+                    x => x.ReleasePackageJob(id, model.CompanyId, model.UserId, model.RoleId));
+                jobIds.Add(jobId);
             }
+
+            result.Messages.Add($"Releases are being processed for {jobIds.Count} document package(s).");
+            result.RecordsChanged = jobIds.Count;
+            result.Successful = true;
+
+            return result;
         }
 
         [Transaction]
