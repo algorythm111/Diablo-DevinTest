@@ -601,17 +601,6 @@
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
-    <Compile Include="Models\FileManager\Base\AccessDetails.cs" />
-    <Compile Include="Models\FileManager\Base\AccessPermission.cs" />
-    <Compile Include="Models\FileManager\Base\ErrorDetails.cs" />
-    <Compile Include="Models\FileManager\Base\FileDetails.cs" />
-    <Compile Include="Models\FileManager\Base\FileManagerDirectoryContent.cs" />
-    <Compile Include="Models\FileManager\Base\FileManagerParams.cs" />
-    <Compile Include="Models\FileManager\Base\FileManagerResponse.cs" />
-    <Compile Include="Models\FileManager\Base\FileProviderBase.cs" />
-    <Compile Include="Models\FileManager\Base\ImageSize.cs" />
-    <Compile Include="Models\FileManager\Base\PhysicalFileProviderBase.cs" />
-    <Compile Include="Models\FileManager\PhysicalFileProvider.cs" />
     <Compile Include="OracleBindByNameConnectionWrapper.cs" />
     <Compile Include="Models\Currency.cs" />
     <Compile Include="Models\CurrencyRate.cs" />

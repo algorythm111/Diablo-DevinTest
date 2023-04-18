@@ -41,32 +41,15 @@ namespace EM.Services.Controllers
     public class FileManagerController : BaseController
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerController>();
-
-        private readonly IFileManagerRepository _fileManagerRepository;
-        private readonly PhysicalFileProvider _operation;
+        private readonly IFileManagerService _fileManagerService;
         private readonly string _basePath;
         /// <summary>
         /// 
         /// </summary>
-        public FileManagerController(IFileManagerRepository fileManagerRepository)
+        public FileManagerController(IFileManagerService fileManagerService)
         {
-            _fileManagerRepository = fileManagerRepository;
-            _operation = new PhysicalFileProvider();
+            _fileManagerService = fileManagerService;
             _basePath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
-        }
-
-        private void SetRootFolder(int companyId)
-        {
-            try
-            {
-                var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-                _operation.RootFolder(Path.Combine(_basePath, rootFolder));
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "Failed to set file manager root folder.");
-            }
-
         }
 
         /// <summary>
@@ -95,49 +78,7 @@ namespace EM.Services.Controllers
                 }
             }
 
-            SetRootFolder(companyId);
-
-            var fileManagerResponse = new FileManagerResponse();
-
-            switch (args.Action)
-            {
-                case "read":
-                    // reads the file(s) or folder(s) from the given path.
-                    fileManagerResponse = _operation.GetFiles(args.Path, args.ShowHiddenItems);
-                    break;
-                case "delete":
-                    // deletes the selected file(s) or folder(s) from the given path.
-                    fileManagerResponse = _operation.Delete(args.Path, args.Names);
-                    break;
-                case "copy":
-                    // copies the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    fileManagerResponse = _operation.Copy(args.Path, args.TargetPath, args.Names,
-                        args.RenameFiles, args.TargetData);
-                    break;
-                case "move":
-                    // cuts the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    fileManagerResponse = _operation.Move(args.Path, args.TargetPath, args.Names,
-                        args.RenameFiles, args.TargetData);
-                    break;
-                case "details":
-                    // gets the details of the selected file(s) or folder(s).
-                    fileManagerResponse = _operation.Details(args.Path, args.Names, args.Data);
-                    break;
-                case "create":
-                    // creates a new folder in a given path.
-                    fileManagerResponse = _operation.Create(args.Path, args.Name);
-                    break;
-                case "search":
-                    // gets the list of file(s) or folder(s) from a given path based on the searched key string.
-                    fileManagerResponse = _operation.Search(args.Path, args.SearchString,
-                        args.ShowHiddenItems, args.CaseSensitive);
-                    break;
-                case "rename":
-                    // renames a file or folder.
-                    fileManagerResponse = _operation.Rename(args.Path, args.Name, args.NewName, false, true,
-                        args.Data);
-                    break;
-            }
+            var fileManagerResponse = _fileManagerService.FileOperations(companyId, _basePath, args);
 
             return Request.CreateResponse(HttpStatusCode.OK, fileManagerResponse);
         }
@@ -159,26 +100,25 @@ namespace EM.Services.Controllers
 
         private HttpResponseMessage UploadHandler(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
-            SetRootFolder(companyId);
-            for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
-            {
-                var file = uploadFiles[fileIndex];
-                var folders = (file.FileName).Split('/');
-                // checking the folder upload
-                if (folders.Length > 1)
-                {
-                    for (var i = 0; i < folders.Length - 1; i++)
-                    {
-                        var newDirectoryPath = Path.Combine(_basePath + path, folders[i]);
-                        if (!Directory.Exists(newDirectoryPath))
-                        {
-                            _operation.ToCamelCase(_operation.Create(path, folders[i]));
-                        }
+            //for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
+            //{
+            //    var file = uploadFiles[fileIndex];
+            //    var folders = (file.FileName).Split('/');
+            //    // checking the folder upload
+            //    if (folders.Length > 1)
+            //    {
+            //        for (var i = 0; i < folders.Length - 1; i++)
+            //        {
+            //            var newDirectoryPath = Path.Combine(_basePath + path, folders[i]);
+            //            if (!Directory.Exists(newDirectoryPath))
+            //            {
+            //                _operation.ToCamelCase(_operation.Create(path, folders[i]));
+            //            }
 
-                        path += folders[i] + "/";
-                    }
-                }
-            }
+            //            path += folders[i] + "/";
+            //        }
+            //    }
+            //}
 
             var files = new List<HttpPostedFileBase>();
             for (var i = 0; i < uploadFiles.Count; i++)
@@ -186,7 +126,7 @@ namespace EM.Services.Controllers
                 files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
             }
 
-            var uploadResponse = _operation.Upload(path, files, action, null);
+            var uploadResponse = _fileManagerService.Upload(companyId, _basePath, uploadFiles, path, action);
             if (uploadResponse.Error != null)
                 return Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code), uploadResponse.Error.Message);
             return new HttpResponseMessage(HttpStatusCode.NoContent);
@@ -208,13 +148,13 @@ namespace EM.Services.Controllers
         {
             try
             {
-                SetRootFolder(companyId);
-                var fileStreamResult = _operation.Download(request.Path, request.Names, request.Data);
+                
+                var (stream, fileDownloadName) = _fileManagerService.Download(companyId,_basePath,request);
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
-                response.Content = new StreamContent(fileStreamResult.FileStream);
+                response.Content = new StreamContent(stream);
                 response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-                response.Content.Headers.ContentDisposition.FileName = fileStreamResult.FileDownloadName;
-                response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
+                response.Content.Headers.ContentDisposition.FileName = fileDownloadName;
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue("APPLICATION/octet-stream");
                 return response;
             }
             catch (Exception ex)

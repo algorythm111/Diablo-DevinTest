@@ -12,7 +12,7 @@ using Syncfusion.EJ2.FileManager.Base;
 
 
 #if EJ2_DNX
-using System.Web.Mvc;
+//using System.Web.Mvc;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
@@ -1084,7 +1084,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                        + "$";
         }
 
-        public virtual FileStreamResult GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data)
+        public virtual FileStream GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data)
         {
             try
             {
@@ -1101,9 +1101,9 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
 #endif
 
-                FileStream fileStreamInput = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                return fileStreamResult;
+                return new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                //FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
+                //return fileStreamResult;
             }
             catch (Exception)
             {
@@ -1418,7 +1418,7 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
 
 #else
 
-        public virtual FileStreamResult Download(string path, string[] names, params FileManagerDirectoryContent[] data)
+        public virtual (FileStream, string) Download(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
             try
             {
@@ -1454,168 +1454,135 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
         }
 
-        private FileStreamResult fileStreamResult;
-        protected virtual FileStreamResult DownloadFile(string path, string[] names = null)
+        protected virtual (FileStream, string) DownloadFile(string path, string[] names = null)
         {
-            try
+            path = Path.GetDirectoryName(path);
+            var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
+            string fullPath;
+            FileStream responseFileStream = null;
+            var fileDownloadName = string.Empty;
+            if (names == null || names.Length == 0)
             {
-                path = Path.GetDirectoryName(path);
-                string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
-                String fullPath;
-                if (names == null || names.Length == 0)
-                {
-                    fullPath = (contentRootPath + path);
-                    fullPath = fullPath.Replace("../", "");
-                    byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
-                    FileStream fileStreamInput = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                    fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                }
-                else if (names.Length == 1)
-                {
-                    fullPath = Path.Combine(contentRootPath + path, names[0]);
-                    fullPath = fullPath.Replace("../", "");
-                    FileStream fileStreamInput = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                    fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                    fileStreamResult.FileDownloadName = names[0];
-                }
-                else if (names.Length > 1)
-                {
-                    string fileName = Guid.NewGuid().ToString() + "temp.zip";
-                    string newFileName = fileName.Substring(36);
-                    tempPath = Path.Combine(Path.GetTempPath(), newFileName);
-                    tempPath = tempPath.Replace("../", "");
-                    if (System.IO.File.Exists(tempPath))
-                    {
-                        System.IO.File.Delete(tempPath);
-                    }
-                    string currentDirectory;
-                    ZipArchiveEntry zipEntry;
-                    using (var archive = new ZipArchive(new FileStream(tempPath, FileMode.Create), ZipArchiveMode.Create))
-                    {
-                        for (int i = 0; i < names.Count(); i++)
-                        {
-                            fullPath = Path.Combine((contentRootPath + path), names[i]);
-                            fullPath = fullPath.Replace("../", "");
-                            if (!string.IsNullOrEmpty(fullPath))
-                            {
-                                try
-                                {
-                                    currentDirectory = Path.Combine((contentRootPath + path), names[i]);
-                                    currentDirectory = currentDirectory.Replace("../", "");
-
-                                    zipEntry = archive.CreateEntry(names[i], CompressionLevel.Fastest);
-                                    using (var fileStream = new FileStream(Path.Combine(this.contentRootPath, currentDirectory), FileMode.Open, FileAccess.Read))
-                                    using (var entryStream = zipEntry.Open())
-                                    {
-                                        fileStream.CopyTo(entryStream);
-                                    }
-                                }
-                                catch (Exception)
-                                {
-                                    throw;
-                                }
-                            }
-                            else
-                            {
-                                throw new ArgumentNullException("Name should not be null");
-                            }
-                        }
-                    }
-                    try
-                    {
-                        FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                        fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                        fileStreamResult.FileDownloadName = "files.zip";
-                    }
-                    catch (Exception)
-                    {
-                        throw;
-                    }
-                }
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
-                return fileStreamResult;
+                fullPath = (contentRootPath + path);
+                fullPath = fullPath.Replace("../", "");
+                var bytes = File.ReadAllBytes(fullPath);
+                responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
             }
-            catch (Exception)
+            else if (names.Length == 1)
             {
-                throw;
+                fullPath = Path.Combine(contentRootPath + path, names[0]);
+                fullPath = fullPath.Replace("../", "");
+                responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                fileDownloadName = names[0];
             }
-        }
-        protected FileStreamResult DownloadFolder(string path, string[] names, int count)
-        {
-            try
+            else if (names.Length > 1)
             {
-                if (!string.IsNullOrEmpty(path))
-                {
-                    path = Path.GetDirectoryName(path);
-                }
-
-                FileStreamResult fileStreamResult;
-
-                // create a temp.Zip file initially 
-                var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
-
+                var fileName = Guid.NewGuid().ToString() + "temp.zip";
+                var newFileName = fileName.Substring(36);
+                tempPath = Path.Combine(Path.GetTempPath(), newFileName);
+                tempPath = tempPath.Replace("../", "");
                 if (File.Exists(tempPath))
                 {
                     File.Delete(tempPath);
                 }
 
-                using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
-                using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
+                using (var archive = new ZipArchive(new FileStream(tempPath, FileMode.Create), ZipArchiveMode.Create))
                 {
-                    foreach (var name in names)
+                    for (var i = 0; i < names.Count(); i++)
                     {
-                        var currentDirectory = Path.Combine((contentRootPath + path), name);
-                        currentDirectory = currentDirectory.Replace("../", "");
-
-                        if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
+                        fullPath = Path.Combine((contentRootPath + path), names[i]);
+                        fullPath = fullPath.Replace("../", "");
+                        if (!string.IsNullOrEmpty(fullPath))
                         {
-                            // create directory entry
-                            var entry = archive.CreateEntry(name + "/", CompressionLevel.Fastest);
+                            var currentDirectory = Path.Combine((contentRootPath + path), names[i]);
+                            currentDirectory = currentDirectory.Replace("../", "");
 
-                            foreach (var filePath in Directory.GetFiles(currentDirectory, "*.*", SearchOption.AllDirectories))
+                            var zipEntry = archive.CreateEntry(names[i], CompressionLevel.Fastest);
+                            using (var fileStream = new FileStream(Path.Combine(this.contentRootPath, currentDirectory), FileMode.Open, FileAccess.Read))
+                            using (var entryStream = zipEntry.Open())
                             {
-                                var fileEntry = archive.CreateEntry(name + filePath.Substring(currentDirectory.Length), CompressionLevel.Fastest);
-                                using (var fileStream = new FileStream(filePath, FileMode.Open))
-                                using (var entryStream = fileEntry.Open())
-                                {
-                                    fileStream.CopyTo(entryStream);
-                                }
-                            }
-
-                            foreach (var dirPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
-                            {
-                                var dirEntry = archive.CreateEntry(name + dirPath.Substring(currentDirectory.Length) + "/", CompressionLevel.Fastest);
+                                fileStream.CopyTo(entryStream);
                             }
                         }
                         else
                         {
-                            // create file entry
-                            var fileEntry = archive.CreateEntry(name, CompressionLevel.Fastest);
-                            using (var fileStream = new FileStream(currentDirectory, FileMode.Open))
+                            throw new ArgumentNullException("Name should not be null");
+                        }
+                    }
+                }
+
+                responseFileStream = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+                fileDownloadName = "files.zip";
+            }
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+            return (responseFileStream, fileDownloadName);
+        }
+        protected (FileStream, string) DownloadFolder(string path, string[] names, int count)
+        {
+            if (!string.IsNullOrEmpty(path))
+            {
+                path = Path.GetDirectoryName(path);
+            }
+
+            // create a temp.Zip file initially 
+            var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
+
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+
+            using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
+            {
+                foreach (var name in names)
+                {
+                    var currentDirectory = Path.Combine((contentRootPath + path), name);
+                    currentDirectory = currentDirectory.Replace("../", "");
+
+                    if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
+                    {
+                        // create directory entry
+                        var entry = archive.CreateEntry(name + "/", CompressionLevel.Fastest);
+
+                        foreach (var filePath in Directory.GetFiles(currentDirectory, "*.*", SearchOption.AllDirectories))
+                        {
+                            var fileEntry = archive.CreateEntry(name + filePath.Substring(currentDirectory.Length), CompressionLevel.Fastest);
+                            using (var fileStream = new FileStream(filePath, FileMode.Open))
                             using (var entryStream = fileEntry.Open())
                             {
                                 fileStream.CopyTo(entryStream);
                             }
                         }
+
+                        foreach (var dirPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
+                        {
+                            var dirEntry = archive.CreateEntry(name + dirPath.Substring(currentDirectory.Length) + "/", CompressionLevel.Fastest);
+                        }
+                    }
+                    else
+                    {
+                        // create file entry
+                        var fileEntry = archive.CreateEntry(name, CompressionLevel.Fastest);
+                        using (var fileStream = new FileStream(currentDirectory, FileMode.Open))
+                        using (var entryStream = fileEntry.Open())
+                        {
+                            fileStream.CopyTo(entryStream);
+                        }
                     }
                 }
-
-                var fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                fileStreamResult = new FileStreamResult(fileStreamInput, "application/force-download");
-                fileStreamResult.FileDownloadName = names.Length == 1 ? names[0] + ".zip" : "folders.zip";
-
-                if (File.Exists(tempPath))
-                    File.Delete(tempPath);
-
-                return fileStreamResult;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+
+            var responseFileStream = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+            var fileDownloadName = names.Length == 1 ? names[0] + ".zip" : "folders.zip";
+
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
+
+            return (responseFileStream, fileDownloadName);
         }
 
 

@@ -756,6 +756,17 @@
     <Compile Include="Features\InvestorLinkingFeature.cs" />
     <Compile Include="Features\NotificationFeature.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
+    <Compile Include="FileManager\Base\AccessDetails.cs" />
+    <Compile Include="FileManager\Base\AccessPermission.cs" />
+    <Compile Include="FileManager\Base\ErrorDetails.cs" />
+    <Compile Include="FileManager\Base\FileDetails.cs" />
+    <Compile Include="FileManager\Base\FileManagerDirectoryContent.cs" />
+    <Compile Include="FileManager\Base\FileManagerParams.cs" />
+    <Compile Include="FileManager\Base\FileManagerResponse.cs" />
+    <Compile Include="FileManager\Base\FileProviderBase.cs" />
+    <Compile Include="FileManager\Base\ImageSize.cs" />
+    <Compile Include="FileManager\Base\PhysicalFileProviderBase.cs" />
+    <Compile Include="FileManager\PhysicalFileProvider.cs" />
     <Compile Include="Helpers\MathHelper.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
@@ -768,6 +779,7 @@
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IConvertSeriesResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
+    <Compile Include="Interfaces\Services\IFileManagerService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
@@ -1097,6 +1109,7 @@
     <Compile Include="Interfaces\Services\INotificationService.cs" />
     <Compile Include="Securities\InterestRateSchedule.cs" />
     <Compile Include="Interfaces\Services\IMergeService.cs" />
+    <Compile Include="Services\FileManagerService.cs" />
     <Compile Include="Services\MergeService.cs" />
     <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Transactions\Queries\SeedCapitalIssuanceQuery.cs" />
