@@ -1,31 +1,18 @@
-﻿#define EJ2_DNX
-
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Syncfusion.EJ2.FileManager.Base;
-
-
-#if EJ2_DNX
-//using System.Web.Mvc;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Drawing.Drawing2D;
 using System.Web;
-#else
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Net.Http.Headers;
-#endif
+using EM.BusinessLogic.FileManager.Base;
 
-namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
+namespace EM.BusinessLogic.FileManager
 {
-    public class PhysicalFileProvider : PhysicalFileProviderBase
+    public class PhysicalFileProvider : IPhysicalFileProviderBase
     {
         protected string contentRootPath;
         protected string[] allowedExtension = new string[] { "*" };
@@ -48,14 +35,12 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 this.hostPath = Path.DirectorySeparatorChar + this.hostName + Path.DirectorySeparatorChar + contentRootPath.Substring((contentRootPath.ToLower().IndexOf(this.hostName) + this.hostName.Length + 1));
             }
         }
-
         public void SetRules(AccessDetails details)
         {
             this.AccessDetails = details;
             DirectoryInfo root = new DirectoryInfo(this.contentRootPath);
             this.rootName = root.Name;
         }
-
         public virtual FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse readResponse = new FileManagerResponse();
@@ -102,7 +87,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return readResponse;
             }
         }
-
         protected virtual IEnumerable<FileManagerDirectoryContent> ReadFiles(DirectoryInfo directory, string[] extensions, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
             try
@@ -149,7 +133,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 throw;
             }
         }
-
         protected string GetRelativePath(string rootPath, string fullPath)
         {
             if (!String.IsNullOrEmpty(rootPath) && !String.IsNullOrEmpty(fullPath))
@@ -187,8 +170,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             return String.Empty;
         }
-
-
         protected virtual IEnumerable<FileManagerDirectoryContent> ReadDirectories(DirectoryInfo directory, string[] extensions, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse readDirectory = new FileManagerResponse();
@@ -378,7 +359,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return getDetailResponse;
             }
         }
-
         public virtual FileManagerResponse Delete(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse DeleteResponse = new FileManagerResponse();
@@ -468,7 +448,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return DeleteResponse;
             }
         }
-
         public virtual FileManagerResponse Rename(string path, string name, string newName, bool replace = false, bool showFileExtension = true, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse renameResponse = new FileManagerResponse();
@@ -549,7 +528,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return renameResponse;
             }
         }
-
         public virtual FileManagerResponse Copy(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse copyResponse = new FileManagerResponse();
@@ -744,7 +722,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return copyResponse;
             }
         }
-
         public virtual FileManagerResponse Move(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse moveResponse = new FileManagerResponse();
@@ -958,7 +935,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return moveResponse;
             }
         }
-
         public virtual FileManagerResponse Search(string path, string searchString, bool showHiddenItems = false, bool caseSensitive = false, params FileManagerDirectoryContent[] data)
         {
             FileManagerResponse searchResponse = new FileManagerResponse();
@@ -1055,7 +1031,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return searchResponse;
             }
         }
-
         protected String byteConversion(long fileSize)
         {
             try
@@ -1083,7 +1058,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                               .Replace(@"\?", ".")
                        + "$";
         }
-
         public virtual FileStream GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data)
         {
             try
@@ -1093,25 +1067,21 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                     return null;
                 String fullPath = (contentRootPath + path);
                 fullPath = fullPath.Replace("../", "");
-#if EJ2_DNX
+
                 if (allowCompress)
                 {
                     size = new ImageSize { Height = 14, Width = 16 };
                     CompressImage(fullPath, size);
                 }
-#endif
+
 
                 return new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                //FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                //return fileStreamResult;
             }
             catch (Exception)
             {
                 throw;
             }
         }
-
-#if EJ2_DNX
         protected virtual void CompressImage(string path, ImageSize targetSize)
         {
             using (var image = Image.FromStream(System.IO.File.OpenRead(path)))
@@ -1144,7 +1114,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
             }
         }
-
         protected virtual ImageSize FindRatio(ImageSize originalSize, ImageSize targetSize)
         {
             var aspectRatio = (float)originalSize.Width / (float)originalSize.Height;
@@ -1174,12 +1143,8 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 Height = Math.Max(height, 1)
             };
         }
-#endif
-#if EJ2_DNX
         public virtual FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data)
-#else
-        public virtual FileManagerResponse Upload(string path, IList<IFormFile> uploadFiles, string action, params FileManagerDirectoryContent[] data)
-#endif
+
         {
             FileManagerResponse uploadResponse = new FileManagerResponse();
             try
@@ -1192,37 +1157,23 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
 
                 List<string> existFiles = new List<string>();
-#if EJ2_DNX
+
                 foreach (System.Web.HttpPostedFileBase file in uploadFiles)
-#else
-                foreach (IFormFile file in uploadFiles)
-#endif
+
                 {
                     if (uploadFiles != null)
                     {
-#if EJ2_DNX
+
                         var name = System.IO.Path.GetFileName(file.FileName);
                         var fullName = Path.Combine((this.contentRootPath + path), name);
-#else
-                        var name = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Trim().ToString();
-                        string[] folders = name.Split('/');
-                        string fileName = folders[folders.Length - 1];
-                        var fullName = Path.Combine((this.contentRootPath + path), fileName);
-                        fullName = fullName.Replace("../", "");
-#endif
+
                         if (action == "save")
                         {
                             if (!System.IO.File.Exists(fullName))
                             {
-#if !EJ2_DNX
-                                using (FileStream fs = System.IO.File.Create(fullName))
-                                {
-                                    file.CopyTo(fs);
-                                    fs.Flush();
-                                }
-#else
+
                                 file.SaveAs(fullName);
-#endif
+
                             }
                             else
                             {
@@ -1249,15 +1200,9 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                             {
                                 System.IO.File.Delete(fullName);
                             }
-#if !EJ2_DNX
-                            using (FileStream fs = System.IO.File.Create(fullName))
-                            {
-                                file.CopyTo(fs);
-                                fs.Flush();
-                            }
-#else
+
                             file.SaveAs(fullName);
-#endif
+
                         }
                         else if (action == "keepboth")
                         {
@@ -1271,15 +1216,9 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                                 fileCount++;
                             }
                             newName = newName + (fileCount > 0 ? "(" + fileCount.ToString() + ")" : "") + Path.GetExtension(name);
-#if !EJ2_DNX
-                            using (FileStream fs = System.IO.File.Create(newName))
-                            {
-                                file.CopyTo(fs);
-                                fs.Flush();
-                            }
-#else
+
                             file.SaveAs(newName);
-#endif
+
                         }
                     }
                 }
@@ -1304,120 +1243,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 return uploadResponse;
             }
         }
-#if SyncfusionFramework4_0
-        public virtual void Download(string path, string[] names, params FileManagerDirectoryContent[] data)
-        {
-            try
-            {
-                string physicalPath = GetPath(path);
-                String extension;
-                int count = 0;
-                for (var i = 0; i < names.Length; i++)
-                {
-                    bool IsFile = !IsDirectory(physicalPath, names[i]);
-                    AccessPermission FilePermission = GetPermission(physicalPath, names[i], IsFile);
-                    if (FilePermission != null && (!FilePermission.Read || !FilePermission.Download))
-                     throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path + names[i]) + "' is not accessible. You need permission to perform the download action.");
-
-                    extension = Path.GetExtension(names[i]);
-                    if (extension != "")
-                    {
-                        count++;
-                    }
-                }
-                if (names.Length > 1)
-                    DownloadZip(path, names);
-
-                if (count == names.Length)
-                {
-                    DownloadFile(path, names);
-                }
-
-            }
-            catch (Exception)
-            {
-
-            }
-        }
-
-        private FileStreamResult fileStreamResult;
-        protected virtual void DownloadFile(string path, string[] names = null)
-        {
-
-            if (!string.IsNullOrEmpty(path))
-            {
-                try
-                {
-                    path = (Path.Combine(contentRootPath + path, names[0]));
-                    HttpResponse response = HttpContext.Current.Response;
-                    response.Buffer = true;
-                    response.Clear();
-                    response.ContentType = "APPLICATION/octet-stream";
-                    string extension = System.IO.Path.GetExtension(path);
-                    response.AddHeader("content-disposition", string.Format("attachment; filename = \"{0}\"", System.IO.Path.GetFileName(path)));
-                    response.WriteFile(path);
-                    response.Flush();
-                    response.End();
-                }
-                catch (Exception ex) { throw ex; }
-            }
-            else throw new ArgumentNullException("name should not be null");
-
-        }
-
-        protected virtual void DownloadZip(string path, string[] names)
-        {
-            HttpResponse response = HttpContext.Current.Response;
-            string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
-
-            for (int i = 0; i < names.Count(); i++)
-            {
-                string fullPath = Path.Combine(contentRootPath + path, names[0]);
-                if (!string.IsNullOrEmpty(fullPath))
-                {
-                    try
-                    {
-                        var physicalPath = Path.Combine(contentRootPath + path, names[0]);
-                        AddFileToZip(tempPath, physicalPath);
-                    }
-                    catch (Exception ex) { throw ex; }
-                }
-                else throw new ArgumentNullException("name should not be null");
-            }
-            try
-            {
-                System.Net.WebClient net = new System.Net.WebClient();
-                response.ClearHeaders();
-                response.Clear();
-                response.Expires = 0;
-                response.Buffer = true;
-                response.AddHeader("Content-Disposition", "Attachment;FileName=Files.zip");
-                response.ContentType = "application/zip";
-                response.BinaryWrite(net.DownloadData(tempPath));
-                response.End();
-                if (System.IO.File.Exists(tempPath))
-                    System.IO.File.Delete(tempPath);
-            }
-            catch (Exception ex) { throw ex; }
-        }
-
-        protected virtual void AddFileToZip(string zipFileName, string fileToAdd)
-        {
-            using (Package zip = System.IO.Packaging.Package.Open(zipFileName, FileMode.OpenOrCreate))
-            {
-                string destFilename = ".\\" + Path.GetFileName(fileToAdd);
-                Uri uri = PackUriHelper.CreatePartUri(new Uri(destFilename, UriKind.Relative));
-                if (zip.PartExists(uri))
-                    zip.DeletePart(uri);
-                PackagePart pkgPart = zip.CreatePart(uri, System.Net.Mime.MediaTypeNames.Application.Zip, CompressionOption.Normal);
-                Byte[] bites = System.IO.File.ReadAllBytes(fileToAdd);
-                pkgPart.GetStream().Write(bites, 0, bites.Length);
-                zip.Close();
-            }
-        }
-
-#else
-
         public virtual (FileStream, string) Download(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
             try
@@ -1453,7 +1278,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 throw;
             }
         }
-
         protected virtual (FileStream, string) DownloadFile(string path, string[] names = null)
         {
             path = Path.GetDirectoryName(path);
@@ -1584,10 +1408,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
 
             return (responseFileStream, fileDownloadName);
         }
-
-
-
-#endif
         private string DirectoryRename(string newPath)
         {
             int directoryCount = 0;
@@ -1598,7 +1418,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             newPath = newPath + (directoryCount > 0 ? "(" + directoryCount.ToString() + ")" : "");
             return newPath;
         }
-
         private string FileRename(string newPath, string fileName)
         {
             int name = newPath.LastIndexOf(".");
@@ -1614,8 +1433,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             newPath = newPath + (fileCount > 0 ? "(" + fileCount.ToString() + ")" : "") + Path.GetExtension(fileName);
             return newPath;
         }
-
-
         private string DirectoryCopy(string sourceDirName, string destDirName)
         {
             string result = String.Empty;
@@ -1695,8 +1512,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
                 }
             }
         }
-
-
         protected virtual string DeleteDirectory(string path)
         {
             try
@@ -1946,27 +1761,6 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             }
             return hasPermission;
         }
-//        public string ToCamelCase(FileManagerResponse userData)
-//        {
-//            return JsonConvert.SerializeObject(userData, new JsonSerializerSettings
-//            {
-//#if EJ2_DNX
-//                ContractResolver = new CamelCasePropertyNamesContractResolver()
-
-//#else
-//                ContractResolver = new DefaultContractResolver
-//                {
-//                    NamingStrategy = new CamelCaseNamingStrategy()
-//                }
-//#endif
-//            });
-//        }
-
-        //FileStreamResult FileProviderBase.Download(string path, string[] names, params FileManagerDirectoryContent[] data)
-        //{
-        //    throw new NotImplementedException();
-        //}
-
         private bool CheckChild(string path)
         {
             bool hasChild;
@@ -2082,6 +1876,5 @@ namespace Syncfusion.EJ2.FileManager.PhysicalFileProvider
             int index = path.LastIndexOf("/");
             return path.Substring(index + 1);
         }
-
     }
 }

@@ -1,10 +1,4 @@
-﻿#define EJ2_DNX
-
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Syncfusion.EJ2.FileManager.Base
+﻿namespace EM.BusinessLogic.FileManager.Base
 {
     public class AccessPermission
     {
@@ -14,6 +8,6 @@ namespace Syncfusion.EJ2.FileManager.Base
         public bool WriteContents = true;
         public bool Read = true;
         public bool Upload = true;
-        public string Message = String.Empty;
+        public string Message = string.Empty;
     }
 }

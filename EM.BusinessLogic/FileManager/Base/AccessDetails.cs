@@ -1,13 +1,6 @@
-﻿#define EJ2_DNX
+﻿using System.Collections.Generic;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-#if EJ2_DNX
-using System.Web;
-#endif
-
-namespace Syncfusion.EJ2.FileManager.Base
+namespace EM.BusinessLogic.FileManager.Base
 {
     public class AccessDetails
     {

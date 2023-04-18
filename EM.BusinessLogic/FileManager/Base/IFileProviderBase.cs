@@ -1,23 +1,9 @@
-﻿#define EJ2_DNX
-
-#if EJ2_DNX
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Text.RegularExpressions;
-#else
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Net.Http.Headers;
-#endif
 
-namespace Syncfusion.EJ2.FileManager.Base
+namespace EM.BusinessLogic.FileManager.Base
 {
-    public interface FileProviderBase
+    public interface IFileProviderBase
     {
 
         FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data);
@@ -35,15 +21,10 @@ namespace Syncfusion.EJ2.FileManager.Base
 
         FileManagerResponse Search(string path, string searchString, bool showHiddenItems, bool caseSensitive, params FileManagerDirectoryContent[] data);
 
-        //FileStreamResult Download(string path, string[] names, params FileManagerDirectoryContent[] data);
-#if EJ2_DNX
-            FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data);
-#else
-        FileManagerResponse Upload(string path, IList<IFormFile> uploadFiles, string action, params FileManagerDirectoryContent[] data);
-#endif
+        FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data);
 
-        //FileStreamResult GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data);
-      
+        (FileStream, string) Download(string path, string[] names, params FileManagerDirectoryContent[] data);
+
     }
 
 }

@@ -1,36 +1,15 @@
-﻿using System;
+﻿using EM.BusinessLogic.FileManager.Base;
+using EM.BusinessLogic.Interfaces.Services;
+using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using AutoMapper;
-using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO;
-using EM.DTO.Communications;
-using EM.Entities.Helpers;
-using EM.Entities.Results;
-using EM.Services.Helpers;
-using Newtonsoft.Json;
-using EM.BusinessLogic.Communications.Validation;
-using EM.BusinessLogic.DomainServices;
-using System.Configuration;
-using EM.DTO.Common;
-using EM.Utilities.Extensions;
-using EM.DTO.Workflow;
-using NewRelic.Api.Agent;
-using EM.BusinessLogic.Interfaces.Services;
-using System.Threading;
-using System.Threading.Tasks;
-using Syncfusion.EJ2.FileManager.PhysicalFileProvider;
-using Syncfusion.EJ2.FileManager.Base;
-using System.IO.Pipes;
 
 namespace EM.Services.Controllers
 {
@@ -100,26 +79,6 @@ namespace EM.Services.Controllers
 
         private HttpResponseMessage UploadHandler(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
-            //for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
-            //{
-            //    var file = uploadFiles[fileIndex];
-            //    var folders = (file.FileName).Split('/');
-            //    // checking the folder upload
-            //    if (folders.Length > 1)
-            //    {
-            //        for (var i = 0; i < folders.Length - 1; i++)
-            //        {
-            //            var newDirectoryPath = Path.Combine(_basePath + path, folders[i]);
-            //            if (!Directory.Exists(newDirectoryPath))
-            //            {
-            //                _operation.ToCamelCase(_operation.Create(path, folders[i]));
-            //            }
-
-            //            path += folders[i] + "/";
-            //        }
-            //    }
-            //}
-
             var files = new List<HttpPostedFileBase>();
             for (var i = 0; i < uploadFiles.Count; i++)
             {
@@ -148,8 +107,8 @@ namespace EM.Services.Controllers
         {
             try
             {
-                
-                var (stream, fileDownloadName) = _fileManagerService.Download(companyId,_basePath,request);
+
+                var (stream, fileDownloadName) = _fileManagerService.Download(companyId, _basePath, request);
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
                 response.Content = new StreamContent(stream);
                 response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
@@ -164,30 +123,5 @@ namespace EM.Services.Controllers
             }
 
         }
-
-
-        /// <summary>
-        /// gets the image(s) from the given path
-        /// We are not releasing this endpoint in the first release. If time permits, we will take a look.
-        /// </summary>
-        /// <param name="args"></param>
-        /// <returns></returns>
-        //[HttpGet]
-        //[Route("GetImage")]
-        //[Transaction(Web = true)]
-        //[AllowAnonymous]
-        //public HttpResponseMessage GetImage([FromUri] FileManagerDirectoryContent args)
-        //{
-        //    return GetImageHandler(args);
-        //}
-
-        //private HttpResponseMessage GetImageHandler(FileManagerDirectoryContent args)
-        //{
-        //    var fileStreamResult = _operation.GetImage(args.Path, args.Id, false, null, null);
-        //    var response = new HttpResponseMessage(HttpStatusCode.OK);
-        //    response.Content = new StreamContent(fileStreamResult.FileStream);
-        //    response.Content.Headers.ContentType = new MediaTypeHeaderValue(fileStreamResult.ContentType);
-        //    return response;
-        //}
     }
 }

@@ -1,11 +1,6 @@
-﻿#define EJ2_DNX
+﻿using System;
 
-using System;
-using System.Collections.Generic;
-//using Microsoft.AspNetCore.Http;
-
-
-namespace Syncfusion.EJ2.FileManager.Base
+namespace EM.BusinessLogic.FileManager.Base
 {
     public class FileManagerDirectoryContent
     {

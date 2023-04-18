@@ -763,9 +763,9 @@
     <Compile Include="FileManager\Base\FileManagerDirectoryContent.cs" />
     <Compile Include="FileManager\Base\FileManagerParams.cs" />
     <Compile Include="FileManager\Base\FileManagerResponse.cs" />
-    <Compile Include="FileManager\Base\FileProviderBase.cs" />
+    <Compile Include="FileManager\Base\IFileProviderBase.cs" />
     <Compile Include="FileManager\Base\ImageSize.cs" />
-    <Compile Include="FileManager\Base\PhysicalFileProviderBase.cs" />
+    <Compile Include="FileManager\Base\IPhysicalFileProviderBase.cs" />
     <Compile Include="FileManager\PhysicalFileProvider.cs" />
     <Compile Include="Helpers\MathHelper.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />

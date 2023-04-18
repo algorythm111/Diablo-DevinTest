@@ -1,8 +1,6 @@
-﻿#define EJ2_DNX
+﻿using System;
 
-using System;
-
-namespace Syncfusion.EJ2.FileManager.Base
+namespace EM.BusinessLogic.FileManager.Base
 {
     public class FileDetails
     {

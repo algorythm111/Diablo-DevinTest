@@ -92,7 +92,8 @@ using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
-using Syncfusion.EJ2.FileManager.PhysicalFileProvider;
+using EM.BusinessLogic.FileManager;
+using EM.BusinessLogic.FileManager.Base;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -590,7 +591,7 @@ namespace EM.Services
 
             #region File Manger
 
-            collection.AddScoped<PhysicalFileProvider>();
+            collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
             #endregion
