@@ -1599,7 +1599,8 @@
                 this.documentEnvelopeService.remind(envelopeIds)
                     .then(result => {
                         if (!result?.successful) throw result;
-                        this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
+                        const message = result.messages[0];
+                        if (message) this.alertService.success(message);
                         this.gridApi?.selection.clearSelectedRows();
                     }).catch(result => {
                         this.alertService.clearAlerts();
