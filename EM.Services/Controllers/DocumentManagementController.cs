@@ -224,7 +224,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("package/release")]
-        [ResponseType(typeof(void))]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public HttpResponseMessage ReleasePackages(ReleasePackagesDTO dto)
         {
@@ -232,8 +232,8 @@ namespace EM.Services.Controllers
             model.CompanyId = SessionVars.CompanyID;
             model.UserId = SessionVars.UserID;
             model.RoleId = SessionVars.RoleID;
-            _documentManagementService.EnqueuePackageRelease(model);
-            return Request.CreateResponse(HttpStatusCode.Accepted);
+            var result = _documentManagementService.EnqueuePackageRelease(model);
+            return Request.CreateResponse(HttpStatusCode.Accepted, result);
         }
 
         /// <summary>
