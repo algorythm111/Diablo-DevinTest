@@ -414,6 +414,9 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.dropdown.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.multi.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.searchAndAdd.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.ts" />
@@ -1862,7 +1865,6 @@
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountService.js" />
     <Content Include="Areas\Administration\Content\grants.css" />
     <Content Include="Areas\Administration\Content\participants.css" />
-    <Content Include="Areas\Reports\Angular\reports.dir.searchAndAdd.js" />
     <Content Include="Areas\Reports\Content\quicklook1.png" />
     <Content Include="Areas\Reports\Content\quicklook2.png" />
     <Content Include="Areas\Reports\Content\reports.min.css">
@@ -1993,8 +1995,6 @@
     <Content Include="Areas\Reports\Angular\reports.ctrl.quickLook.js" />
     <Content Include="Areas\Reports\Angular\reports.ctrl.recent.js" />
     <Content Include="Areas\Reports\Angular\reports.ctrl.searchAndAdd.js" />
-    <Content Include="Areas\Reports\Angular\reports.dir.filter.multi.js" />
-    <Content Include="Areas\Reports\Angular\reports.dir.filter.dropdown.js" />
     <Content Include="Areas\Reports\Angular\reports.modal.quickLook.html" />
     <Content Include="Areas\Reports\Angular\reports.modal.searchAndAdd.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.module.ts" />
