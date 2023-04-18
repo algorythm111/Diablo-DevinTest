@@ -452,16 +452,16 @@
                         }
                     }
                     if (invalidFilesLength) {
-                        this.uiAlertsService.addDanger("The total number of documents may not exceed 10. Some documents were not attached.");
+                        this.uiAlertsService.addDanger("The total number of documents should not exceed 10. Some documents were not attached.");
                     }
                     if (exceededLimitAlert) {
-                        this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
+                        this.uiAlertsService.addDanger("Total size of all document templates should not exceed 20 megabytes (MB)");
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
                     }
                     if (invalidFileSize) {
-                        this.uiAlertsService.addWarning("Some files were not accepted. Document may not be empty.");
+                        this.uiAlertsService.addWarning("Some files were not accepted. Document should not be empty.");
                     }
                     $scope.$apply();
                 });
