@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         class DocumentPackageDetailTemplateController implements ng.IController {
             existingPlaceholderSigner: recipients.ISigner = null;
             readonly participantSignerFirstName = "PARTICIPANT SIGNER";
@@ -7,8 +7,6 @@
             readonly exerciseParticipantSignerFirstName = "EXERCISE PARTICIPANT SIGNER";
             readonly transactionParticipantSignerFirstName = "TRANSACTION PARTICIPANT SIGNER";
             vm: {
-                acceptedTypes: string[],
-                mergeTypes: string[],
                 hasSigners: boolean,
                 package: documentPackages.IPackageDetailDto,
                 detailsSection: { open: boolean, show?: boolean },
@@ -73,19 +71,23 @@
 
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
-            public isModalOpening = false;
             public beneficiaries: Array<{ id: number, value: string }>;
             public selectedBeneficiaries: Array<{ id: number, value: string }>;
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
-            public readonly documentsMaxLength = 10;
-            public readonly signersMaxLength = 10;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
-            public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+
+            private readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+            private readonly viewingIds: number[] = [];
+            private readonly downloadingIds: number[] = [];
+            private readonly documentsMaxLength = 10;
+            private readonly totalDocSizeInMegabytes = 20; // 20MB
+            private readonly signersMaxLength = 10;
+            private readonly acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
+            private readonly mergeTypes = ["htm", "html", "doc", "docx"];
 
             private isDirty = false;
-            private viewingIds: number[] = [];
-            private downloadingIds: number[] = [];
+            private isModalOpening = false;
 
             // Injection notation needed for proper minification
             public static $inject: string[] = [
@@ -124,19 +126,18 @@
                 private recipientsEnumDetailProvider: recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
                 private $localStorage: LocalStorageService,
-                // docpackagesEnumDetailProvider is used by html
-                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
+                public docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider, // in html
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.DocumentPackageService,
                 uiGridConstants: uiGrid.IUiGridConstants,
-                private $stateParams: { packageType: documentPackages.PackageType },
+                readonly $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService
             ) {
-                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
+                const formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 uiAlertsService.clearAlerts();
 
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL");
@@ -181,8 +182,6 @@
 
                 this.vm = {
                     linkDescriptionMessage: "Document(s) will visible to all participant portal users",
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
-                    mergeTypes: ["htm", "html", "doc", "docx"],
                     hasSigners: $stateParams.packageType === documentPackages.PackageType.StandAlone,
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
@@ -403,18 +402,20 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
-                this.acceptFileTypes = this.vm.acceptedTypes.map(x => `.${x}`).join();
+                this.acceptFileTypes = this.acceptedTypes.map(x => `.${x}`).join();
 
                 this.$scope.$on('docsUploaded', (event, files: FileList) => {
                     this.uiAlertsService.clearAlerts();
-                    var documentsAggregateSize = 0;
-                    var exceededLimitAlert = false;
-                    var invalidFileAlert = false;
-                    var invalidFilesLength = false;
-                    var invalidFileSize = false;
-                    angular.forEach(this.vm.package.documents, (value, key) => {
-                        documentsAggregateSize = documentsAggregateSize + value.contentLength;
-                    });
+
+                    let invalidFilesLength = false;
+                    let invalidFileType = false;
+                    let invalidFileSize = false;
+                    let invalidHtmlSize = false;
+                    let invalidTotalSize = false;
+
+                    let documentsAggregateSize = this.vm.package.documents.reduce(
+                        (size, document) => size + document.contentLength, 0);
+
                     for (var i = 0; i < files.length; i++) {
                         if (this.vm.package.documents.length == this.documentsMaxLength) {
                             invalidFilesLength = true;
@@ -422,46 +423,57 @@
                         }
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
-                        if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
-                            if (!file.size) {
-                                invalidFileSize = true;
-                                continue;
-                            }
-                            const document: IDocument = {
-                                fileName: file.name,
-                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
-                                categoryId: null,
-                                fileData: file,
-                                useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
-                                documentIndex: 0,
-                                contentLength: file.size,
-                                contentType: file.type
-                            };
-                            documentsAggregateSize = documentsAggregateSize + document.contentLength;
-                            //restricting to 20MB i.e. 20000000 in KB
-                            if (documentsAggregateSize <= 20000000) {
-                                this.vm.package.documents.push(document);
-                                this.isDirty = true;
-                            } else {
-                                exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - document.contentLength;
-                            }
+                        if (!extension || this.acceptedTypes.indexOf(extension.toLowerCase()) < 0) {
+                            invalidFileType = true;
+                            continue;
                         }
-                        else {
-                            invalidFileAlert = true;
+                        if (!file.size) {
+                            invalidFileSize = true;
+                            continue;
                         }
+                        if (file.type === "text/html" && file.size > 1024 * 1024) {
+                            invalidHtmlSize = true;
+                            continue;
+                        }
+                        if (documentsAggregateSize + file.size > this.totalDocSizeInMegabytes * 1000 * 1000) { // 1024 * 1024?
+                            invalidTotalSize = true;
+                            continue;
+                        }
+
+                        const document: IDocument = {
+                            fileName: file.name,
+                            name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
+                            categoryId: null,
+                            fileData: file,
+                            useMergeTags: this.mergeTypes.indexOf(extension.toLowerCase()) > -1,
+                            documentIndex: 0,
+                            contentLength: file.size,
+                            contentType: file.type
+                        };
+                        this.vm.package.documents.push(document);
+                        documentsAggregateSize = documentsAggregateSize + document.contentLength;
                     }
-                    if (invalidFilesLength) {
-                        this.uiAlertsService.addDanger("The total number of documents should not exceed 10. Some documents were not attached.");
-                    }
-                    if (exceededLimitAlert) {
-                        this.uiAlertsService.addDanger("Total size of all document templates should not exceed 20 megabytes (MB)");
-                    }
-                    if (invalidFileAlert) {
-                        this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
-                    }
-                    if (invalidFileSize) {
-                        this.uiAlertsService.addWarning("Some files were not accepted. Document should not be empty.");
+
+                    if (invalidFilesLength || invalidFileType || invalidFileSize || invalidTotalSize) {
+                        const messages = ["Some files were not accepted."];
+                        if (invalidFilesLength) {
+                            messages.push(`The total number of documents should not exceed ${this.documentsMaxLength}.`);
+                        }
+                        if (invalidFileType) {
+                            const types = this.acceptedTypes.join(", ");
+                            messages.push(`Allowed file types: ${types}.`);
+                        }
+                        if (invalidFileSize) {
+                            messages.push("Document should not be empty.");
+                        }
+                        if (invalidHtmlSize) {
+                            messages.push(`HTML file size should not exceed 1 megabyte (MB).`)
+                        }
+                        if (invalidTotalSize) {
+                            messages.push(`Total size of all documents should not exceed ${this.totalDocSizeInMegabytes} megabytes (MB).`);
+                        }
+                        const message = messages.join(" ");
+                        this.uiAlertsService.addWarning(message);
                     }
                     $scope.$apply();
                 });
