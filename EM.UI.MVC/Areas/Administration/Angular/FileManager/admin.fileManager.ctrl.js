@@ -11,6 +11,10 @@
         var host = $location.host();
         var hostUrl = protocol + "://" + host + "/EM/api/filemanager/";
 
+        //Todo Move key to config file.
+        // Registering Syncfusion license key
+        ej.base.registerLicense('ORg4AjUWIQA/Gnt2VFhhQlJBfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hSn5Xd0JiW3tXdHdXQGdV');
+
         // initialize File Manager component
         let filemanagerInstance = new ej.filemanager.FileManager({
             ajaxSettings: {
