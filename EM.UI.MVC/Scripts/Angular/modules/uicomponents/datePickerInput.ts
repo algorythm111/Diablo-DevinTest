@@ -3,13 +3,12 @@
      * Date picker input (<date-picker-input>) directive.
      */
     const directiveController = function($localStorage: ngStorage.StorageService): void {
-        this.altInputFormats = ["M/d/yyyy", "shortDate"];
+        this.altInputFormats = ["M/d/yyyy", "MM/d/yyyy", "M/dd/yyyy", "shortDate"];
         this.dateOptions = { showWeeks: false };
         this.isOpened = false;
         this.userDateFormat = "";
 
-        this.$onInit = (): void => {        
-
+        this.$onInit = (): void => {
             this.userDateFormat = angular.isDefined($localStorage?.companyDateFormat)
                 ? $localStorage.companyDateFormat.toLowerCase().replace("mm", "MM")
                 : "MM/dd/yyyy";

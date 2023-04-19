@@ -56,7 +56,7 @@
     class DatePickerInlineEditDirectiveController implements ng.IController {
         public readonly dateOptions: { showWeeks?: boolean };
 
-        public altInputFormats = ["M/d/yyyy", "shortDate"];
+        public altInputFormats = ["M/d/yyyy", "MM/d/yyyy", "M/dd/yyyy", "shortDate"];
         public dateModel: Date | undefined;
         public inputId: string | undefined;
         public inputName: string | undefined;
