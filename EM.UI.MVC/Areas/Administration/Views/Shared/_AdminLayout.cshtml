@@ -5,6 +5,7 @@
 
 @section AddStyles {
     @RenderSection("AddStyles", required: false)
+    @Styles.Render("~/Content/css/syncfusion")
     @Styles.Render("~/Administration/css")
 }
 @section AddHeadScripts {
@@ -12,6 +13,7 @@
 }
 @section AddScripts {
     @Scripts.Render("~/bundles/js/Administration/")
+    @Scripts.Render("~/bundles/js/syncfusion")
     @RenderSection("AddScripts", required: false)
 }
 

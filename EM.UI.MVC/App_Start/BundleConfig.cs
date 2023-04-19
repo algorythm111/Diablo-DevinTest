@@ -198,7 +198,6 @@ namespace EM.UI.MVC
                 .Include("~/Areas/AdminHeader/Angular/AdminHeader.module.js")
                 .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js"));
 
-
             BundleTable.EnableOptimizations = true;
 #if DEBUG
             // force minification even in debug mode

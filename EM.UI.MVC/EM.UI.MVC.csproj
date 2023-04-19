@@ -415,6 +415,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
       <DependentUpon>documentManagement.scss</DependentUpon>
@@ -423,6 +424,8 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
+    <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.js" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
@@ -3494,6 +3497,7 @@
     <Compile Include="Areas\Administration\Controllers\ESPPProvidersController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPOfferingPeriodsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPTransactionsController.cs" />
+    <Compile Include="Areas\Administration\Controllers\FileManagerController.cs" />
     <Compile Include="Areas\Administration\Controllers\GrantsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ParticipantsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPNotificationsController.cs" />
