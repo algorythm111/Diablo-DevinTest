@@ -194,7 +194,7 @@
             private datapager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
                 const parsedFilter = this.getFilter(filters);
                 const parsedSort = this.getSort(sort);
-                let promise = this.documentPackageService.getDocumentLibraryList(pageSize, pageNum, parsedFilter, parsedSort);
+                const promise = this.documentPackageService.getDocumentLibraryList(pageSize, pageNum, parsedFilter, parsedSort);
                 return promise;
             }
 
@@ -347,8 +347,8 @@
             }
 
             private downloadSelected() {
-                var selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
-                var ids = selectedRows.map(x => x.id);
+                const selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
+                const ids = selectedRows.map(x => x.id);
 
                 selectedRows.forEach(x => x.isDownloading = true);
                 this.downloadContent(ids).finally(() => {

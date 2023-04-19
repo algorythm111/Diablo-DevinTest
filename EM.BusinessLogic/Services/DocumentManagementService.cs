@@ -2891,40 +2891,33 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId)
+        public ISaveResult EnqueueReminderNotifications(List<int> packageIds, List<int> envelopeIds, int companyId, int userId, int roleId)
         {
-            if (envelopeIds == null) throw new ArgumentNullException(nameof(envelopeIds));
+            if (packageIds == null && envelopeIds == null) throw new ArgumentNullException();
 
-            int queuedCount = 0;
-            int failedCount = 0;
-            var result = new DocumentManagementSaveResult() { Successful = true };
+            var result = new DocumentManagementSaveResult();
+            var failedCount = 0;
+            var recipientsGroup = _documentManagementRepository
+                .GetEnvelopeRecipientsToRemind(packageIds, envelopeIds, companyId)
+                .GroupBy(x => x.EnvelopeId);
 
-            foreach (var envelopeId in envelopeIds)
+            foreach (var recipients in recipientsGroup)
             {
-                var recipients = _documentManagementRepository
-                    .GetEnvelopeRecipientsToRemind(envelopeId, companyId);
-
                 var toNotify = recipients
                     .Select(x => GetNotificationInfo(x.PackageType, x))
                     .ToList();
 
-                _logger.LogInformation("Queueing {Count} reminder recipient notifications for envelope {envelopeId} of company {companyId}...", toNotify.Count, envelopeId, companyId);
-
-                var queueIds = QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
-
-                queuedCount += queueIds.Count;
-                failedCount += toNotify.Count - queueIds.Count;
-
+                var queueIds = QueueEnvelopeRecipientNotification(companyId, recipients.Key, toNotify);
                 result.CreatedIds.AddRange(queueIds);
+                failedCount += toNotify.Count - queueIds.Count;
             }
 
-            if (queuedCount > 0 || failedCount == 0)
-            {
-                result.Messages.Add($"Reminder communications are being processed for {queuedCount} signers.");
-            }
+            result.Successful = result.CreatedIds.Any();
+            result.Messages.Add($"Reminder communications are being processed for {result.CreatedIds.Count} signer(s).");
+
             if (failedCount > 0)
             {
-                result.Errors.Add($"Reminder communications failed to process for {failedCount} signers.");
+                result.Errors.Add($"Reminder communications failed to process for {failedCount} signer(s).");
             }
 
             return result;
@@ -6123,20 +6116,20 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         [Transaction]
-        public ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
+        public void ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
         {
             var package = GetPackageSummary(companyId, packageId);
 
             if (package == null)
             {
                 _logger.LogError("Error releasing package {packageId} of company {companyId}: package not found.", packageId, companyId);
-                return ResultErrorFactory.GetErrorResult("Package not found.");
+                return;
             }
 
             if (!package.LinkedType.HasValue)
             {
                 _logger.LogError("Error releasing package {packageId} of company {companyId}: invalid LinkedType.", packageId, companyId);
-                return ResultErrorFactory.GetErrorResult("Invalid link type.");
+                return;
             }
 
             var links = GetLinkedRecipientEnvelopes(companyId, packageId, package.LinkedType);
@@ -6159,8 +6152,6 @@ namespace EM.BusinessLogic.Services
                 _logger.LogError("Error releasing package {packageId} of company {companyId}", packageId, companyId);
                 throw new InvalidOperationException("Error releasing package."); // throw so that the job restarts
             }
-
-            return result;
         }
 
         [Trace]
@@ -6201,21 +6192,22 @@ namespace EM.BusinessLogic.Services
                     return GetLinkedNoneEnvelopes(companyId, packageId)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
                 default:
-                    throw new ArgumentException("This recipient dynamic type is not supported", nameof(recipientDynamicType));
+                    throw new ArgumentException("Unsupported recipient dynamic type.", nameof(recipientDynamicType));
             }
         }
 
         [Transaction]
-        public ISaveResult EnqueuePackageRelease(ReleasePackages model)
+        public ISaveResult EnqueuePackageRelease(IEnumerable<int> packageIds, int companyId, int userId, int roleId)
         {
-            if (model == null) throw new ArgumentNullException(nameof(model));
+            if (packageIds == null) throw new ArgumentNullException(nameof(packageIds));
 
             var result = new DocumentManagementSaveResult();
             var jobIds = new List<string>();
-            foreach (var id in model.PackageIds)
+
+            foreach (var packageId in packageIds)
             {
                 var jobId = BackgroundJob.Enqueue<IDocumentManagementService>(
-                    x => x.ReleasePackageJob(id, model.CompanyId, model.UserId, model.RoleId));
+                    x => x.ReleasePackageJob(packageId, companyId, userId, roleId));
                 jobIds.Add(jobId);
             }
 
@@ -6240,6 +6232,9 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        /// <summary>
+        /// Recuring job to process envelope releases.
+        /// </summary>
         [Transaction]
         public void ProcessEnvelopeReleaseQueue()
         {

@@ -24,13 +24,19 @@
             return resource.set().$promise;
         }
 
-        public releasePackages(ids: number[]): ng.IPromise<ISaveResult> {
+        public releasePackages(packageIds: number[]): ng.IPromise<ISaveResult> {
             const url = "/em/api/documentmanagement/package/release";
             const resource = this.gatewaySvc.createResource(url);
-            return resource.set({ packageIds: ids }).$promise;
+            return resource.set(packageIds).$promise;
         }
 
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
+        public remindPackages(packageIds: number[]): ng.IPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/packages/remind";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.set(packageIds).$promise;
+        }
+
+        public getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
             const url = "/em/api/documentmanagement/packages";
             const params = {
                 pageSize: pageSize,
@@ -42,7 +48,7 @@
             return resource.query().$promise;
         }
 
-        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
+        public getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
             const url = "/em/api/documentmanagement/documentList";
             const params = {
                 pageSize: pageSize,
