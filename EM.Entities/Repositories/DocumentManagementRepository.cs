@@ -2594,7 +2594,7 @@ namespace EM.Entities.Repositories
                     Subsidiary = entity.SubsidiaryCode != null ? entity.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE : null,
                     TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(entity.EMS_EQUITYHOLDER, DateTime.Now),
                     QueueStatus = queueStatusSelector.Invoke(entity.EMS_EQUITYHOLDER),
-                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER)
+                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)
                 });
             var query = this.FilterAndSort(q1, filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -2731,7 +2731,7 @@ namespace EM.Entities.Repositories
                         erl,
                         0),
                 QueueStatus = queueStatusSelector.Invoke(so, rs),
-                Beneficiaries = beneficiarySelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Beneficiaries = beneficiarySelector.Invoke(so.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Concat(rs.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)),
             };
         }
 
@@ -2893,7 +2893,7 @@ namespace EM.Entities.Repositories
                         0),
                 SequenceNumber = (so != null ? so.BS__EMS_STOCK_OPTION_PLAN : rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
                 QueueStatus = queueStatusSelector.Invoke(so, rs),
-                Beneficiaries = beneficiarySelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Beneficiaries = beneficiarySelector.Invoke(so.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Concat(rs.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)),
             };
         }
 
@@ -3006,7 +3006,7 @@ namespace EM.Entities.Repositories
                         erl,
                         0),
                 QueueStatus = queueStatusSelector.Invoke(so, rs),
-                Beneficiaries = beneficiarySelector.Invoke(so != null ? so.EMS_EQUITYHOLDER : rs.EMS_EQUITYHOLDER),
+                Beneficiaries = beneficiarySelector.Invoke(rs.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS.Concat(so.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)),
             };
         }
 
@@ -3217,7 +3217,9 @@ namespace EM.Entities.Repositories
                 GrantId = (int)(exercise != null ? exercise.BS__EMS_OPTION_GRANT.GRANTID : rstax != null ? rstax.EMS_RS_AWARD.RSAWARDID : piu.EMS_RS_AWARD.RSAWARDID),
                 PackageId = (int)(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID),
                 QueueStatus = queueStatusSeelctor.Invoke(exercise, rstax, piu),
-                Beneficiaries = beneficiarySelector.Invoke(exercise != null ? exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER : rstax != null ? rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER : piu.EMS_RS_AWARD.EMS_EQUITYHOLDER),
+                Beneficiaries = beneficiarySelector.Invoke(exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS
+                                                            .Concat(rstax.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)
+                                                            .Concat(piu.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS)),
             };
         }
 
@@ -3481,7 +3483,7 @@ namespace EM.Entities.Repositories
                 TransactionType = exerTransactionTypeTranslator.Invoke(exercise),
                 GrantId = (int)(exercise.BS__EMS_OPTION_GRANT.GRANTID),
                 PackageId = (int)(prl != null ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID),
-                Beneficiaries = beneficiarySelector.Invoke(exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER),
+                Beneficiaries = beneficiarySelector.Invoke(exercise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS),
             };
         }
 
@@ -3542,7 +3544,7 @@ namespace EM.Entities.Repositories
                     IssueDate = entity.ISSUEDATE,
                     SecurityName = entity.EmsSeedCapital.SecurityName,
                     QueueStatus = queueStatusSelector.Invoke(entity),
-                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER),
+                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER.EQUITYHOLDER_COMPANY_CONTACTS),
                 });
 
             var query = this.FilterAndSort(q1.AsNoTracking(), filters, sortDTO);
@@ -7282,12 +7284,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
+        private Expression<Func<IEnumerable<EQUITYHOLDER_COMPANY_CONTACT>, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
-            var authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
-
             //TODO must select into business object, not DTO object!!!
-            return x => x.EQUITYHOLDER_COMPANY_CONTACTS
+            return (ecc) => ecc
                 .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
                 .Select(c => new EquityHolderBeneficiaryDTO()
                 {
