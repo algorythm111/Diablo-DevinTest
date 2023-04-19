@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Documents.Validation
             RuleFor(x => x.ContentLength)
                 .LessThanOrEqualTo(1024 * 1024)
                 .When(x => x.ContentType == "text/html")
-                .WithMessage("HTML file size should not exceed 1MB.");
+                .WithMessage("HTML file size should not exceed 1 MiB.");
         }
     }
 }
