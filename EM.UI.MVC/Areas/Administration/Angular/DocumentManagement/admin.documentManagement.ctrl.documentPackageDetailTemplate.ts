@@ -454,7 +454,7 @@
                         documentsAggregateSize = documentsAggregateSize + document.contentLength;
                     }
 
-                    if (invalidFilesLength || invalidFileType || invalidFileSize || invalidTotalSize) {
+                    if (invalidFilesLength || invalidFileType || invalidFileSize || invalidHtmlSize || invalidTotalSize) {
                         const messages = ["Some files were not accepted."];
                         if (invalidFilesLength) {
                             messages.push(`The total number of documents should not exceed ${this.documentsMaxLength}.`);
@@ -467,7 +467,7 @@
                             messages.push("Document should not be empty.");
                         }
                         if (invalidHtmlSize) {
-                            messages.push(`HTML file size should not exceed 1 megabyte (MB).`)
+                            messages.push(`HTML file size should not exceed 1 mebibyte (MiB).`)
                         }
                         if (invalidTotalSize) {
                             messages.push(`Total size of all documents should not exceed ${this.totalDocSizeInMegabytes} megabytes (MB).`);
