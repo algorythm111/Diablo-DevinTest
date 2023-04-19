@@ -431,11 +431,11 @@
                             invalidFileSize = true;
                             continue;
                         }
-                        if (file.type === "text/html" && file.size > 1024 * 1024) {
+                        if (file.type === "text/html" && file.size > 1000 * 1000) {
                             invalidHtmlSize = true;
                             continue;
                         }
-                        if (documentsAggregateSize + file.size > this.totalDocSizeInMegabytes * 1000 * 1000) { // 1024 * 1024?
+                        if (documentsAggregateSize + file.size > this.totalDocSizeInMegabytes * 1000 * 1000) {
                             invalidTotalSize = true;
                             continue;
                         }
@@ -467,7 +467,7 @@
                             messages.push("Document should not be empty.");
                         }
                         if (invalidHtmlSize) {
-                            messages.push(`HTML file size should not exceed 1 mebibyte (MiB).`)
+                            messages.push(`HTML file size should not exceed 1 megabyte (MB).`)
                         }
                         if (invalidTotalSize) {
                             messages.push(`Total size of all documents should not exceed ${this.totalDocSizeInMegabytes} megabytes (MB).`);
