@@ -640,6 +640,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteLinks(List<int> ids, int companyId)
         {
+            if (ids == null) throw new ArgumentNullException(nameof(ids));
+
             IQueryable<DOCUMENT_PKG_RCPT_LINK> entities = context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(x => ids.Contains((int)x.DOCUMENTPKGRCPTLINKID)
                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
@@ -2276,12 +2278,15 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(decimal envelopeId, int companyId)
+        public IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(List<int> packageIds, List<int> envelopeIds, int companyId)
         {
+            packageIds = packageIds ?? new List<int>();
+            envelopeIds = envelopeIds ?? new List<int>();
+
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
 
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, bool>> predicate =
-                x => x.DOCUMENTENVELOPEID == envelopeId
+                x => (envelopeIds.Contains((int)x.DOCUMENTENVELOPEID) || packageIds.Contains((int)x.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID))
                   && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
                   && !(x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
                   && (x.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Released

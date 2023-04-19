@@ -179,11 +179,10 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int v1, int v2);
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
         ISaveResult EnqueueEnvelopeRelease(ReleaseSubmission releaseSubmission);
-        void EnqueuePackageRelease(ReleasePackages model);
+        ISaveResult EnqueuePackageRelease(IEnumerable<int> packageIds, int companyId, int userId, int roleId);
+        ISaveResult EnqueueReminderNotifications(List<int> packageIds, List<int> envelopeIds, int companyId, int userId, int roleId);
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
-        ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId);
-        void EnqueueReminderNotificationsJob(int envelopeId, int companyId);
-        ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId);
+        void ReleasePackageJob(int packageId, int companyId, int userId, int roleId);
     }
 }

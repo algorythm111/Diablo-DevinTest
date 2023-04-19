@@ -422,6 +422,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
       <DependentUpon>documentManagement.scss</DependentUpon>
@@ -431,6 +432,8 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Content\Styles\ui-grid-custom\edit\less\edit.less" />
+    <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.js" />
     <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
     <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
     <Content Include="Content\Styles\ui-grid-custom\exporter\less\exporter.less" />
@@ -2578,6 +2581,7 @@
     <Compile Include="Areas\Administration\Controllers\ESPPProvidersController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPOfferingPeriodsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPTransactionsController.cs" />
+    <Compile Include="Areas\Administration\Controllers\FileManagerController.cs" />
     <Compile Include="Areas\Administration\Controllers\GrantsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ParticipantsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPNotificationsController.cs" />

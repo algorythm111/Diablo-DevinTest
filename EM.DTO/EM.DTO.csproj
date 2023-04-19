@@ -189,7 +189,6 @@
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\Packages\ReleasePackagesDTO.cs" />
     <Compile Include="Documents\ReleaseSubmissionItemDTO.cs" />
-    <Compile Include="Documents\Envelopes\ResendNotificationsDTO.cs" />
     <Compile Include="Documents\SecurityTransactionSliceDTO.cs" />
     <Compile Include="Documents\GrantPackageCodeDTO.cs" />
     <Compile Include="Documents\PlanSliceDTO.cs" />

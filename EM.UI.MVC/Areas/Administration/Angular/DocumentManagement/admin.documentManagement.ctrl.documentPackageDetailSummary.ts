@@ -1594,12 +1594,17 @@
             private resendNotifications(model: LinkedRecipientSummaryVM) {
                 const envelopeIds = model.selectedrows.filter(x => !!x.envelopeId).map(x => x.envelopeId);
                 if (!envelopeIds.length) return;
+                const message = envelopeIds.length === 1
+                    ? `Sending reminder communications for ${envelopeIds.length} envelope...`
+                    : `Sending reminder communications for ${envelopeIds.length} envelopes...`;
                 this.alertService.clearAlerts();
                 model.spinnerstatus.active = true;
                 this.documentEnvelopeService.remind(envelopeIds)
-                    .then(result => {
-                        if (!result?.successful) throw result;
-                        this.alertService.success("Reminder communications are being processed for selected eligible envelopes.");
+                    .then(saveResult => {
+                        if (!saveResult?.successful) throw saveResult;
+                        this.alertService.clearAlerts();
+                        if (saveResult.messages[0]) this.alertService.addSuccess(saveResult.messages[0]);
+                        if (saveResult.errors[0]) this.alertService.addDanger(saveResult.errors[0]);
                         this.gridApi?.selection.clearSelectedRows();
                     }).catch(result => {
                         this.alertService.clearAlerts();

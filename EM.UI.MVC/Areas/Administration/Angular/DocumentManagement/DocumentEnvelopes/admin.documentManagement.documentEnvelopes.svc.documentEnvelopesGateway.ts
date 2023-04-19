@@ -293,10 +293,10 @@
         remind(envelopeIds: number[]): IPromise<ISaveResult> {
             const url = "/em/api/documentmanagement/envelopes/remind";
             const resource = this.gatewaySvc.createResourceWithParams(url);
-            return resource.set({ envelopeIds: envelopeIds }).$promise;
+            return resource.set(envelopeIds).$promise;
         }
     }
-    (function () {
+    (() => {
         angular.module("admin.documentManagement.documentEnvelopes")
             .service("admin.documentManagement.documentEnvelopes.documentEnvelopeGateway", DocumentEnvelopeGateway);
     })();
