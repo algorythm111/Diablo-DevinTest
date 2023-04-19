@@ -16,7 +16,7 @@
         ej.base.registerLicense('ORg4AjUWIQA/Gnt2VFhhQlJBfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hSn5Xd0JiW3tXdHdXQGdV');
 
         // initialize File Manager component
-        let filemanagerInstance = new ej.filemanager.FileManager({
+        var filemanagerInstance = new ej.filemanager.FileManager({
             ajaxSettings: {
                 url: hostUrl + 'FileOperations',
                 uploadUrl: hostUrl + 'Upload',
@@ -25,7 +25,7 @@
             showThumbnail: false,
             beforeSend: (args) => {
                 args.ajaxSettings.beforeSend = function (args) {
-                    let authHeader = gatewaySvc.defaultHeaderAuth();
+                    var authHeader = gatewaySvc.defaultHeaderAuth();
                     args.httpRequest.setRequestHeader('Authorization', authHeader.Authorization);
                 };
             },
