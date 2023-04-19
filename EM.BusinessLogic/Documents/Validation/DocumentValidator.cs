@@ -35,9 +35,9 @@ namespace EM.BusinessLogic.Documents.Validation
 
             // HTML to PDF converter is having troubles converting big files
             RuleFor(x => x.ContentLength)
-                .LessThanOrEqualTo(1024 * 1024)
+                .LessThanOrEqualTo(1000 * 1000)
                 .When(x => x.ContentType == "text/html")
-                .WithMessage("HTML file size should not exceed 1 MiB.");
+                .WithMessage("HTML file size should not exceed 1 MB.");
         }
     }
 }
