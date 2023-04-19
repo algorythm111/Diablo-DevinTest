@@ -1058,7 +1058,7 @@ namespace EM.BusinessLogic.FileManager
                               .Replace(@"\?", ".")
                        + "$";
         }
-        public virtual FileStream GetImage(string path, string id, bool allowCompress, ImageSize size, params FileManagerDirectoryContent[] data)
+        public virtual FileStream GetImage(string path, string id, bool allowCompress, Size size, params FileManagerDirectoryContent[] data)
         {
             try
             {
@@ -1070,7 +1070,7 @@ namespace EM.BusinessLogic.FileManager
 
                 if (allowCompress)
                 {
-                    size = new ImageSize { Height = 14, Width = 16 };
+                    size = new Size { Height = 14, Width = 16 };
                     CompressImage(fullPath, size);
                 }
 
@@ -1082,11 +1082,11 @@ namespace EM.BusinessLogic.FileManager
                 throw;
             }
         }
-        protected virtual void CompressImage(string path, ImageSize targetSize)
+        protected virtual void CompressImage(string path, Size targetSize)
         {
             using (var image = Image.FromStream(System.IO.File.OpenRead(path)))
             {
-                var originalSize = new ImageSize { Height = image.Height, Width = image.Width };
+                var originalSize = new Size { Height = image.Height, Width = image.Width };
                 var size = FindRatio(originalSize, targetSize);
                 using (var thumbnail = new Bitmap(size.Width, size.Height))
                 {
@@ -1114,7 +1114,7 @@ namespace EM.BusinessLogic.FileManager
                 }
             }
         }
-        protected virtual ImageSize FindRatio(ImageSize originalSize, ImageSize targetSize)
+        protected virtual Size FindRatio(Size originalSize, Size targetSize)
         {
             var aspectRatio = (float)originalSize.Width / (float)originalSize.Height;
             var width = targetSize.Width;
@@ -1137,7 +1137,7 @@ namespace EM.BusinessLogic.FileManager
                 height = originalSize.Height;
             }
 
-            return new ImageSize
+            return new Size
             {
                 Width = Math.Max(width, 1),
                 Height = Math.Max(height, 1)
