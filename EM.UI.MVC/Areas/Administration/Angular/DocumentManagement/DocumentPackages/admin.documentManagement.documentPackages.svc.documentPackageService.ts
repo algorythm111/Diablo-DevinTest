@@ -44,8 +44,12 @@
             return this.gateway.clonePackage(id);
         }
 
-        public releasePackages(ids: number[]) {
-            return this.gateway.releasePackages(ids);
+        public releasePackages(packageIds: number[]) {
+            return this.gateway.releasePackages(packageIds);
+        }
+
+        public remindPackages(packageIds: number[]) {
+            return this.gateway.remindPackages(packageIds);
         }
 
         public getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort) {

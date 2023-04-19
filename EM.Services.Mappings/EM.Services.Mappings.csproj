@@ -608,7 +608,6 @@
     <Compile Include="ToDTO\Documents\Enums\ToEnvelopeEventTypeEnumProfile.cs" />
     <Compile Include="ToDTO\Documents\ToGrantPackageCodeDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToPlanSliceDTOProfile.cs" />
-    <Compile Include="FromDTO\Documents\FromReleasePackagesDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToSecurityTransactionSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToSecuritySliceDTOProfile.cs" />
     <Compile Include="ToDTO\Documents\ToReleaseQueueItemDTOProfile.cs" />

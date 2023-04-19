@@ -96,6 +96,12 @@
                         safeForReadOnly: false,
                     },
                     {
+                        action: this.resendNotifications.bind(this),
+                        disabled: () => !this.vm.selectedPackages?.some(x => x.totalReleased),
+                        displayName: "RESEND NOTIFICATIONS",
+                        safeForReadOnly: false,
+                    },
+                    {
                         action: this.deleteSelected.bind(this),
                         disabled: () => !this.vm.selectedPackages?.length,
                         displayName: "DELETE SELECTED",
@@ -267,6 +273,27 @@
                     this.uiAlertsService.createErrorAlert(x);
                 })
                 .finally(() => this.vm.spinnerStatus.active = false);
+        }
+
+        private resendNotifications() {
+            const packageIds = this.vm.selectedPackages?.filter(x => x.totalReleased).map(x => x.id);
+            if (!packageIds?.length) return;
+            const message = packageIds.length === 1
+                ? `Sending reminder communications for ${packageIds.length} package...`
+                : `Sending reminder communications for ${packageIds.length} packages...`;
+            this.uiAlertsService.info(message);
+            this.vm.spinnerStatus.active = true;
+            return this.documentPackageService.remindPackages(packageIds)
+                .then(saveResult => {
+                    if (!saveResult?.successful) throw saveResult;
+                    this.uiAlertsService.clearAlerts();
+                    if (saveResult.messages[0]) this.uiAlertsService.addSuccess(saveResult.messages[0]);
+                    if (saveResult.errors[0]) this.uiAlertsService.addDanger(saveResult.errors[0]);
+                    this.gridApi?.selection.clearSelectedRows();
+                }).catch(x => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(x);
+                }).finally(() => this.vm.spinnerStatus.active = false);
         }
 
         private deleteSelected(): void {

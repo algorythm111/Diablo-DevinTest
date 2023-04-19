@@ -115,13 +115,6 @@
             return resource.query().$promise;
         }
 
-        // TODO To be removed!
-        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(securityIssues).$promise;
-        }
-
         public getPptOptions(): ng.IPromise<any> {
             const url = '/EM/api/equityholder/options';
             const resource = this.gatewaySvc.createResource(url);
@@ -164,7 +157,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.documentManagement')
             .service('docMgmtGatewaySvc', DocumentManagementGateway);
     })();
