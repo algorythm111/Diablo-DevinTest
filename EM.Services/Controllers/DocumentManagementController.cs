@@ -143,7 +143,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
-            return Request.CreateResponseMessage(package);
+            return package == null ? Request.CreateResponse(HttpStatusCode.NotFound) : Request.CreateResponseMessage(package);
         }
 
         /// <summary>
@@ -191,16 +191,16 @@ namespace EM.Services.Controllers
         /// Adds envelope release to the release queue.
         /// </summary>
         /// <param name="id"></param>
-        /// <param name="links"></param>
+        /// <param name="dto"></param>
         /// <param name="recipientDynamicType"></param>
-        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("package/{id:int}/release")]
-        [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> ReleaseEnvelopes(int id, List<ReleaseSubmissionItem> links, [FromUri] RecipientDynamicType recipientDynamicType, CancellationToken cancellationToken)
+        public HttpResponseMessage ReleaseEnvelopes(int id, IList<ReleaseSubmissionItemDTO> dto, [FromUri] RecipientDynamicType recipientDynamicType)
         {
+            var links = Mapper.Map<List<ReleaseSubmissionItem>>(dto);
             var model = new ReleaseSubmission()
             {
                 CompanyId = SessionVars.CompanyID,
@@ -211,9 +211,29 @@ namespace EM.Services.Controllers
                 Items = links,
             };
 
-            var saveResult = await _documentManagementService.QueueEnvelopeRelease(model, cancellationToken);
-            var code = saveResult.Successful ? HttpStatusCode.Accepted : HttpStatusCode.InternalServerError;
-            return Request.CreateResponse(code, saveResult);
+            var saveResult = _documentManagementService.EnqueueEnvelopeRelease(model);
+            var statusCode = saveResult.Successful ? HttpStatusCode.Accepted : HttpStatusCode.InternalServerError;
+            return Request.CreateResponse(statusCode, saveResult);
+        }
+
+        /// <summary>
+        /// Starts processing all envelope releases of selected packages.
+        /// The actual release will happen in background after returning from this method.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("package/release")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ReleasePackages(ReleasePackagesDTO dto)
+        {
+            var model = Mapper.Map<ReleasePackages>(dto);
+            model.CompanyId = SessionVars.CompanyID;
+            model.UserId = SessionVars.UserID;
+            model.RoleId = SessionVars.RoleID;
+            var result = _documentManagementService.EnqueuePackageRelease(model);
+            return Request.CreateResponse(HttpStatusCode.Accepted, result);
         }
 
         /// <summary>
@@ -978,6 +998,22 @@ namespace EM.Services.Controllers
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponseMessage(saveResult);
+        }
+
+
+        /// <summary>
+        /// Send signature reminder notifications for envelopes.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("envelopes/remind")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage EnqueueReminderNotifications([FromBody] EnqueueReminderNotificationsDTO dto)
+        {
+            var result = _documentManagementService.EnqueueReminderNotifications(dto.EnvelopeIds, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>

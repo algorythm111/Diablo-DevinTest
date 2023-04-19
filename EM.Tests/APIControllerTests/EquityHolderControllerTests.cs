@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using EM.DTO;
+﻿using EM.DTO;
 using EM.DTO.Equityholders;
 using EM.Services.Controllers;
-using EM.Services.Mappings;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
-using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
 using Xunit;
 
 namespace EM.Tests.APIControllerTests

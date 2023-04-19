@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x).Must(x => ValidateTerminationWithRepurchase(repo, x)).WithMessage("Termination date cannot be prior to any repurchase as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
 
-            RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator());
+            RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
         }
 
 

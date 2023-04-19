@@ -1,13 +1,9 @@
-﻿using EM.BusinessLogic.Transactions.Queries;
-using EM.DTO.Common;
+﻿using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using LinqKit;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime;
-using System.Runtime.InteropServices.ComTypes;
 
 namespace EM.Entities.Extensions
 {
@@ -15,6 +11,9 @@ namespace EM.Entities.Extensions
     {
         public static IOrderedQueryable<T> Sort<T, TSelect>(this IOrderedQueryable<T> query, Expression<Func<T, TSelect>> selector, SortDTO sortDTO)
         {
+            // TODO simplify to:
+            //return query.Sort(selector, selector, sortDTO);
+
             if (!(selector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{selector}' does not refer to a method");
@@ -46,6 +45,8 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
+            // TODO simplify to:
+            //return query.Sort(propName, valueSelector, sortDTO);
             bool sortBy = propName == sortDTO?.SortColumn;
             return sortDTO?.SortDescending ?? false ?
                 query.ThenByDescending(x => sortBy ? valueSelector.Invoke(x) : default) :
@@ -59,8 +60,9 @@ namespace EM.Entities.Extensions
                 throw new ArgumentException($"Expression '{selector}' does not refer to a method");
             }
 
-            string propName = me.Member.Name.FormatCamelCase();
-            return descending ? query.ThenByDescending(selector) : query.ThenBy(selector);
+            return descending
+                ? query.ThenByDescending(selector)
+                : query.ThenBy(selector);
         }
 
         public static IOrderedQueryable<T> Sort<T, TSelect>(this IOrderedQueryable<T> query, Expression<Func<T, TSelect>> selector, bool include, bool descending)
@@ -71,7 +73,9 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            return descending ? query.ThenByDescending(x => include ? selector.Invoke(x) : default) : query.ThenBy(x => include ? selector.Invoke(x) : default);
+            return descending
+                ? query.ThenByDescending(x => include ? selector.Invoke(x) : default)
+                : query.ThenBy(x => include ? selector.Invoke(x) : default);
         }
 
         public static IOrderedQueryable<T> Sort<T, TSelect>(

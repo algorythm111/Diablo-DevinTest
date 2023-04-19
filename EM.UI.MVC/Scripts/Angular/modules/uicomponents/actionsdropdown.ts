@@ -8,6 +8,15 @@ namespace uic {
         disabledBtnClass: string;
 
         constructor(private readonly $localStorage: LocalStorageService) {
+            if (angular.isArray(this.actionList)) {
+                this.actionList.forEach((action) => {
+                    action.displayName = action.displayName.toUpperCase();
+
+                    if (!angular.isDefined(action.title)) {
+                        action.title = "";
+                    }
+                });
+            }
         }
 
         isDisabled(action: uic.types.ICallbackAction) {

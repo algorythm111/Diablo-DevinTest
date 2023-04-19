@@ -5700,7 +5700,7 @@ namespace EM.Entities.Repositories
 
                                 Beneficiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
                                 {
-                                    Contact = new ContactInfoCompanyContact()
+                                    Contact = new CompanyContact()
                                     {
                                         AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
                                         ContactInfoId = (int)x1.COMPANY_CONTACT.CONTACTINFOID,

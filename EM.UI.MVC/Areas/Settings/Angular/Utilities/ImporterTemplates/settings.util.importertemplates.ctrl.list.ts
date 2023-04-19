@@ -11,41 +11,43 @@
         vm.gridOptions.columnDefs = [
             {
                 field: "type",
-                displayName: "TEMPLATE TYPE",
+                displayName: "template type",
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 150,
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 filter: { type: 'select' }
             },
             {
                 field: "templateName",
-                displayName: "TEMPLATE NAME",
+                displayName: "template name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 320
             },
             {
                 field: "fileName",
-                displayName: "FILE NAME",
+                displayName: "file name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 150
             },
             {
                 field: "abstract",
-                displayName: "ABSTRACT",
+                displayName: "abstract",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: no-wrap\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: no-wrap text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
             },
             {
                 field: 'action',
-                displayName: 'ACTION',
+                displayName: 'action',
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 cellTemplate:
-                    '<button ng-click="grid.appScope.rowActionFn()" class="btn btn-primary input-sm">Download</button>',
+                    '<button ng-click="grid.appScope.rowActionFn()" style="text-transform: capitalize" class="btn btn-primary input-sm">Download</button>',
                 enableFiltering: false,
                 width: 100
             }

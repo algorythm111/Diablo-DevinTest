@@ -187,7 +187,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
                 .Include("~/Content/LegacyStyles/treasure-overlay-spinner-legacy.css")
-                .Include("~/Content/legacy.min.css")
+                .Include("~/Content/legacy.css")
                 .Include("~/Content/assets/easi/css/legacy.css")
                 .Include("~/Content/assets/easi/css/navsearch.css")
                 .Include("~/Content/font-awesome.css")

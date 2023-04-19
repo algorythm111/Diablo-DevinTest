@@ -702,7 +702,7 @@
       <Name>EM.NCalc</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
-      <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
+      <Project>{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}</Project>
       <Name>EM.Services.Mappings</Name>
     </ProjectReference>
   </ItemGroup>

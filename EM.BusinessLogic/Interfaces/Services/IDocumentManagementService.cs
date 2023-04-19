@@ -10,8 +10,7 @@ using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
-using EM.DTO.Securities;
-using EM.DTO.Transactions;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -87,29 +86,66 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreateEnvelopeEvent(decimal envelopeId, EnvelopeEvent envelopeEvent, decimal companyId, decimal? userId = null, decimal? roleId = null);
         (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId, decimal envelopeId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
         List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId);
+
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+
         (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedDistributionGroupEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedDistributionGroupEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidationsOld(int companyId, int packageId, int companyContactId);
+
         (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopes(int companyId, int id, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopesOld(int companyId, int id, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidationsOld(int companyId, int packageId, int transactionId, RecipientLinkType linkType);
+
         (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int companyId, int id, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(int companyId, int id, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(int companyId, int packageId, int securityIssuanceId);
+
         (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopes(int companyId, int packageId);
+
+        [Obsolete]
         (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopesOld(int companyId, int packageId);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidationsOld(int companyId, int packageId);
+
         Task<ISaveResult> ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantEnvelopeDTO> linkedAwards);
         Task<ISaveResult> ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         Task<ISaveResult> ReleasePlanEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedPlanEnvelopeDTO> linkedPlans);
@@ -132,15 +168,21 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType stockOption);
+
+        [Obsolete]
         List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsOld(int companyId, int packageId, int equityHolderId);
+
         List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int v1, int v2);
         List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int v1, int v2);
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
-        Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default);
+        ISaveResult EnqueueEnvelopeRelease(ReleaseSubmission releaseSubmission);
+        ISaveResult EnqueuePackageRelease(ReleasePackages model);
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
+        ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId);
+        ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId);
     }
 }

@@ -1,6 +1,9 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
+using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
 
@@ -11,7 +14,7 @@ namespace EM.Entities.Repositories.Validation
         public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
-        
+
         [Transaction]
         public bool Exists(int equityHolderID, int companyId)
         {
@@ -21,7 +24,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsUniqueTaxId(string taxId, int companyId, int equityHolderId)
         {
-            var count = context.Database.SqlQuery<int>("select count(*) from ems_equityholder where companyid = :company and taxid = crypt(:taxid) and equityholderid != :equityHolderId", companyId,taxId, equityHolderId).FirstOrDefault();
+            var count = context.Database.SqlQuery<int>("select count(*) from ems_equityholder where companyid = :company and taxid = crypt(:taxid) and equityholderid != :equityHolderId", companyId, taxId, equityHolderId).FirstOrDefault();
             return count == 0;
         }
 
@@ -107,11 +110,42 @@ namespace EM.Entities.Repositories.Validation
                 a.EMS_RS_AWARD.EQUITYHOLDERID == equityHolder.Id &&
                 a.EVENTSCHEDULEDDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate &&
                 a.EMS_RS_AWARD.EMS_RS_AWARD_TERM_ACTION.Any(b =>
-                    b.TERMINATIONTYPELOOKUPID == (int) terminationType && b.TERMINATIONACTION != "V"));
+                    b.TERMINATIONTYPELOOKUPID == (int)terminationType && b.TERMINATIONACTION != "V"));
 
             if (eventResult) return false;
 
             return true;
+        }
+
+        [Transaction]
+        public bool IsEquityHolderContactExists(int companyId, int equityHolderId)
+        {
+            return context.COMPANY_CONTACT
+                .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
+        }
+
+        [Transaction]
+        public bool IsValidJobTitle(int companyId, LookupValueDomain lookup)
+        {
+            return IsValidLookupIds(companyId, (int)LookupCategory.JobTitle, lookup.Id);
+        }
+
+        [Transaction]
+        public bool IsValidDistributionGroups(int companyId, IEnumerable<LookupValueDomain> lookups)
+        {
+            var ids = lookups.Select(l => l.Id).ToArray();
+            return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
+        }
+
+        [Trace]
+        private bool IsValidLookupIds(int companyId, int lookupCategory, params int[] lookupIds)
+        {
+            var entities = context.BS__LOOKUP_VALUES
+                .Count(x => x.COMPANYID == companyId
+                         && x.LOOKUPCATEGORYID == lookupCategory
+                         && lookupIds.Contains((int)x.LOOKUPID));
+
+            return entities == lookupIds.Length;
         }
     }
 }

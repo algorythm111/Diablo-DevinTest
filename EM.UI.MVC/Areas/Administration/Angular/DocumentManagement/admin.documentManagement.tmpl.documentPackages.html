@@ -1,6 +1,6 @@
 ﻿<div ui-view="packageLibMain" class="documentPackageList tabbedList">
     <list-page name="Document Packages"
-               datapager="ctrl.actions.dataPager"
+               datapager="dataPager"
                actionlist="ctrl.vm.actionList"
                columndefs="ctrl.vm.columndefs"
                detailrelativeurl="ctrl.vm.detailRelativeUrl"
@@ -8,8 +8,8 @@
                spinnerstatus="ctrl.vm.spinnerStatus"
                enableserverfiltering="'true'"
                serverfilterpromise="ctrl.vm.filterOptions"
-               refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
-               datatransformer="ctrl.dataTransformer"
-               >
+               refreshAfterDelFn="refreshAfterDelFn(theDirFn)"
+               datatransformer="dataTransformer"
+               onregisterapi="onRegisterApi">
     </list-page>
 </div>

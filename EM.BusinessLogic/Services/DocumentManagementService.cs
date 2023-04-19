@@ -38,6 +38,7 @@ using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -710,7 +711,7 @@ namespace EM.BusinessLogic.Services
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            return this.CreateDto(package);
+            return package != null ? this.CreateDto(package) : null;
         }
 
         [Transaction]
@@ -1431,6 +1432,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedNoneEnvelopes(companyId, packageId);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopesOld(int companyId,
             int packageId,
@@ -1504,6 +1506,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopesOld(int companyId,
             int packageId,
@@ -1576,6 +1579,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopesOld(int companyId,
             int packageId,
@@ -1855,6 +1859,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedDistributionGroupEnvelopesOld(int companyID,
             int packageId,
@@ -1915,6 +1920,7 @@ namespace EM.BusinessLogic.Services
             }).ToList(), filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopesOld(int companyId,
             int packageId,
@@ -2071,6 +2077,7 @@ namespace EM.BusinessLogic.Services
             return (dtos, filterCount);
         }
 
+        [Obsolete]
         [Transaction]
         public (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopesOld(int companyId, int packageId)
         {
@@ -2115,6 +2122,7 @@ namespace EM.BusinessLogic.Services
             var roleId = model.RoleId;
             var packageId = model.PackageId;
             var recipientDynamicType = model.RecipientDynamicType;
+            var packageType = model.PackageType;
 
             switch (recipientDynamicType)
             {
@@ -2133,6 +2141,14 @@ namespace EM.BusinessLogic.Services
                     return await ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId, equityHoldes);
 
                 case RecipientDynamicType.LinkedGrantPackageCodes:
+                    if (packageType == PackageType.SeedCapitalAcceptance)
+                    {
+                        var seeds = new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
+                        {
+                            new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
+                        };
+                        return await ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, seeds);
+                    }
                     var grantPackageCodes = new List<LinkedGrantPackageCodeEnvelopeDTO>()
                     {
                         new LinkedGrantPackageCodeEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
@@ -2152,13 +2168,6 @@ namespace EM.BusinessLogic.Services
                         new LinkedPlanEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
                     };
                     return await ReleasePlanEnvelopes(companyId, userId, roleId, packageId, plans);
-
-                case RecipientDynamicType.LinkedSeedCapitalIssues:
-                    var seeds = new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
-                    {
-                        new LinkedSeedCapitalIssuanceEnvelopeDTO() { EntityId = model.EntityId, LinkType = model.LinkType }
-                    };
-                    return await ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId, seeds);
 
                 case RecipientDynamicType.LinkedTransactions:
                     var transactions = new List<LinkedTransactionEnvelopeDTO>()
@@ -2454,7 +2463,7 @@ namespace EM.BusinessLogic.Services
                     RecipientRole = r.RecipientRole,
                     RecipientType = r.RecipientType,
                     SignOrder = r.SignOrder,
-                    RecipientAuth = TranslateRecipientAuth(b?.Contact.AuthType),
+                    RecipientAuth = b == null ? default : b.Contact.AuthType,
                     SmsPhone = b?.Contact.Phone,
                     LastName = b?.Contact.LastName,
                     FirstName = b?.Contact.FirstName,
@@ -2486,6 +2495,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsOld(int companyId, int packageId, int equityHolderId)
         {
@@ -2551,6 +2561,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedNoneEnvelopeValidations(companyId, packageId);
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
@@ -2569,6 +2580,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
@@ -2606,6 +2618,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidationsOld(int companyId, int packageId, int companyContactId)
         {
@@ -2627,6 +2640,7 @@ namespace EM.BusinessLogic.Services
                 new List<Validator<LinkedDistributionGroupEnvelopeRecipientQuery>>());
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidationsOld(int companyId, int packageId, int transactionId, RecipientLinkType linkType)
         {
@@ -2645,6 +2659,7 @@ namespace EM.BusinessLogic.Services
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(int companyId, int packageId, int securityIssuanceId)
         {
@@ -2663,6 +2678,7 @@ namespace EM.BusinessLogic.Services
                 this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType));
         }
 
+        [Obsolete]
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidationsOld(int companyId, int packageId)
         {
@@ -2872,6 +2888,46 @@ namespace EM.BusinessLogic.Services
             var voidTask = _envelopeSerivce.VoidEnvelopeAsync(envelopeId, userMessage);
             voidTask.ConfigureAwait(false);
             voidTask.GetAwaiter().GetResult();
+        }
+
+        [Transaction]
+        public ISaveResult EnqueueReminderNotifications(IEnumerable<int> envelopeIds, int companyId, int userId)
+        {
+            if (envelopeIds == null) throw new ArgumentNullException(nameof(envelopeIds));
+
+            int queuedCount = 0;
+            int failedCount = 0;
+            var result = new DocumentManagementSaveResult() { Successful = true };
+
+            foreach (var envelopeId in envelopeIds)
+            {
+                var recipients = _documentManagementRepository
+                    .GetEnvelopeRecipientsToRemind(envelopeId, companyId);
+
+                var toNotify = recipients
+                    .Select(x => GetNotificationInfo(x.PackageType, x))
+                    .ToList();
+
+                _logger.LogInformation("Queueing {Count} reminder recipient notifications for envelope {envelopeId} of company {companyId}...", toNotify.Count, envelopeId, companyId);
+
+                var queueIds = QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
+
+                queuedCount += queueIds.Count;
+                failedCount += toNotify.Count - queueIds.Count;
+
+                result.CreatedIds.AddRange(queueIds);
+            }
+
+            if (queuedCount > 0 || failedCount == 0)
+            {
+                result.Messages.Add($"Reminder communications are being processed for {queuedCount} signers.");
+            }
+            if (failedCount > 0)
+            {
+                result.Errors.Add($"Reminder communications failed to process for {failedCount} signers.");
+            }
+
+            return result;
         }
 
         [Transaction]
@@ -5787,85 +5843,98 @@ namespace EM.BusinessLogic.Services
 
                 if (packageType != PackageType.ExerciseAgreement)
                 {
-                    var portal = recipient.RecipientAuth == RecipientAuth.Portal;
-                    var viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
-                    NotificationTypeCode typeCode;
-
-                    if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtGrantAcceptSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    else
-                    {
-                        typeCode = portal
-                            ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal
-                            : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
-                    }
-                    toNotify.Add((typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    var info = GetNotificationInfo(packageType, recipient);
+                    toNotify.Add(info);
                 }
 
-                if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+                if (recipient.RecipientType == RecipientType.Dynamic && recipient.RecipientLinkType != RecipientLinkType.Beneficiary)
                 {
-                    _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
-                }
-                if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
-                {
-                    _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
+                    if (packageType == PackageType.GrantAcceptance)
+                    {
+                        _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
+                    }
+                    else if (packageType == PackageType.SeedCapitalAcceptance)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
+                    }
                 }
             }
             QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
         }
 
         [Trace]
-        private void QueueEnvelopeRecipientNotification(
+        private (NotificationTypeCode, NotificationQueueType, decimal) GetNotificationInfo(PackageType packageType, EnvelopeRecipient recipient)
+        {
+            var portal = recipient.RecipientAuth == RecipientAuth.Portal;
+            var viewer = recipient.RecipientRole == RecipientRole.CarbonCopy;
+            NotificationTypeCode typeCode;
+
+            if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtGrantAcceptSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+            else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+            else
+            {
+                typeCode = portal
+                    ? viewer ? NotificationTypeCode.DocMgmtViewerPortal : NotificationTypeCode.DocMgmtSignerPortal
+                    : viewer ? NotificationTypeCode.DocMgmtViewerExternal : NotificationTypeCode.DocMgmtSignerExternal;
+            }
+
+            return (typeCode, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id);
+        }
+
+        [Trace]
+        private IList<int> QueueEnvelopeRecipientNotification(
             decimal companyId,
             decimal envelopeId,
             List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos)
         {
-            if (notificationInfos.Any())
+            var queueNotificationResult = _notificationRepository.QueueNotification(companyId, notificationInfos, true);
+            foreach (var (entityId, queueid, successful) in queueNotificationResult)
             {
-                foreach (var (entityId, queueid, successful) in _notificationRepository.QueueNotification(companyId, notificationInfos, true))
-                {
-                    if (successful)
+                var envelopeEvent = successful
+                    ? new EnvelopeEvent()
                     {
-                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
-                        {
-                            CompanyId = companyId,
-                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = envelopeId,
-                            EnvelopeRecipientId = entityId,
-                            EventType = EnvelopeEventType.NotificationQueueIdCreated,
-                            IsValid = true,
-                            NotificationQueueId = queueid,
-                            PerformedBy = null,
-                            TimeStamp = DateTimeOffset.Now
-                        }, companyId, null, null);
+                        CompanyId = companyId,
+                        EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = entityId,
+                        EventType = EnvelopeEventType.NotificationQueueIdCreated,
+                        IsValid = true,
+                        NotificationQueueId = queueid,
+                        PerformedBy = null,
+                        TimeStamp = DateTimeOffset.Now
                     }
-                    else
+                    : new EnvelopeEvent()
                     {
-                        this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
-                        {
-                            CompanyId = companyId,
-                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                            EnvelopeId = envelopeId,
-                            EnvelopeRecipientId = entityId,
-                            EventType = EnvelopeEventType.RecipientError,
-                            IsValid = true,
-                            MessageType = EnvelopeMessageType.NotificationQueueError,
-                            PerformedBy = null,
-                            TimeStamp = DateTimeOffset.Now
-                        }, companyId, null, null);
-                    }
-                }
+                        CompanyId = companyId,
+                        EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                        EnvelopeId = envelopeId,
+                        EnvelopeRecipientId = entityId,
+                        EventType = EnvelopeEventType.RecipientError,
+                        IsValid = true,
+                        MessageType = EnvelopeMessageType.NotificationQueueError,
+                        PerformedBy = null,
+                        TimeStamp = DateTimeOffset.Now
+                    };
+
+                this.CreateEnvelopeEvent(envelopeId, envelopeEvent, companyId, null, null);
             }
+
+            var createdIds = queueNotificationResult
+                .Where(x => x.queueid.HasValue)
+                .Select(x => (int)x.queueid.Value)
+                .ToList();
+
+            return createdIds;
         }
 
         [Trace]
@@ -6054,14 +6123,118 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         [Transaction]
-        public async Task<ISaveResult> QueueEnvelopeRelease(ReleaseSubmission model, CancellationToken cancellationToken = default)
+        public ISaveResult ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
         {
-            var result = await _documentManagementRepository.AddReleaseSubmission(model, cancellationToken);
+            var package = GetPackageSummary(companyId, packageId);
+
+            if (package == null)
+            {
+                _logger.LogError("Error releasing package {packageId} of company {companyId}: package not found.", packageId, companyId);
+                return ResultErrorFactory.GetErrorResult("Package not found.");
+            }
+
+            if (!package.LinkedType.HasValue)
+            {
+                _logger.LogError("Error releasing package {packageId} of company {companyId}: invalid LinkedType.", packageId, companyId);
+                return ResultErrorFactory.GetErrorResult("Invalid link type.");
+            }
+
+            var links = GetLinkedRecipientEnvelopes(companyId, packageId, package.LinkedType);
+            var items = links.Select(x => new ReleaseSubmissionItem() { EntityId = x.EntityId, LinkType = x.LinkType }).ToList();
+
+            var releaseSubmission = new ReleaseSubmission()
+            {
+                CompanyId = companyId,
+                PackageId = packageId,
+                RoleId = roleId,
+                UserId = userId,
+                RecipientDynamicType = package.LinkedType.Value,
+                Items = items,
+            };
+
+            var result = EnqueueEnvelopeRelease(releaseSubmission);
+
+            if (!result.Successful)
+            {
+                _logger.LogError("Error releasing package {packageId} of company {companyId}", packageId, companyId);
+                throw new InvalidOperationException("Error releasing package."); // throw so that the job restarts
+            }
+
+            return result;
+        }
+
+        [Trace]
+        private List<LinkedRecipientEnvelopeDTO> GetLinkedRecipientEnvelopes(int companyId, int packageId, RecipientDynamicType? recipientDynamicType)
+        {
+            var filters = new Dictionary<string, List<string>>()
+            {
+                {"status", new List<string>(){ EnvelopeStatus.Pending.ToString() } }
+            };
+
+            switch (recipientDynamicType)
+            {
+                case RecipientDynamicType.LinkedEquityHolders:
+                    return GetLinkedEquityHoldersEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedGrants:
+                    return GetLinkedAwardEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedPlans:
+                    return GetLinkedPlanEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedSeedCapitalIssues:
+                    return GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedGrantPackageCodes:
+                    return GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedDistributionGroups:
+                    return GetLinkedDistributionGroupEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedSecurities:
+                    return GetPackageLinkedSecurities(companyId, packageId)
+                        .Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedSecurityIssues:
+                    return GetPackageLinkedSecurityIssues(companyId, packageId)
+                        .Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedNone:
+                    return GetLinkedNoneEnvelopes(companyId, packageId)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                default:
+                    throw new ArgumentException("This recipient dynamic type is not supported", nameof(recipientDynamicType));
+            }
+        }
+
+        [Transaction]
+        public ISaveResult EnqueuePackageRelease(ReleasePackages model)
+        {
+            if (model == null) throw new ArgumentNullException(nameof(model));
+
+            var result = new DocumentManagementSaveResult();
+            var jobIds = new List<string>();
+            foreach (var id in model.PackageIds)
+            {
+                var jobId = BackgroundJob.Enqueue<IDocumentManagementService>(
+                    x => x.ReleasePackageJob(id, model.CompanyId, model.UserId, model.RoleId));
+                jobIds.Add(jobId);
+            }
+
+            result.Messages.Add($"Releases are being processed for {jobIds.Count} document package(s).");
+            result.RecordsChanged = jobIds.Count;
+            result.Successful = true;
+
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult EnqueueEnvelopeRelease(ReleaseSubmission model)
+        {
+            var result = _documentManagementRepository.AddReleaseSubmission(model);
 
             if (result.Successful)
             {
                 var jobId = $"{nameof(IDocumentManagementService)}.{nameof(ProcessEnvelopeReleaseQueue)}";
-                Hangfire.RecurringJob.Trigger(jobId);
+                RecurringJob.Trigger(jobId);
             }
 
             return result;

@@ -6,7 +6,6 @@
             "admin.documentManagement.documentPackages.documentPackageGateway",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            "admin.documentManagement.documentEnvelopes.enumProvider",
             "$q",
         ];
 
@@ -14,27 +13,26 @@
             private gateway: DocumentPackageGateway,
             private enumDetailLookup: IEnumDetailsProvider,
             private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
-            private envelopeDetailLookup: documentEnvelopes.IEnumProvider,
             private $q: ng.IQService
         ) { }
 
-        getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
-            let defer = this.$q.defer<ng.IHttpResponse<IPackageDto>>();
-            let promise = this.gateway.getPackageSummary(packageId);
+        public getPackageSummary(packageId: number) {
+            const defer = this.$q.defer<ng.IHttpResponse<IPackageDto>>();
+            const promise = this.gateway.getPackageSummary(packageId);
             promise.then(response => {
                 this.setAdditionalFields(response.data);
                 defer.resolve(response);
-            })
+            }).catch(e => defer.reject(e));
             return defer.promise;
         }
 
-        deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
+        public deletePackage(id: number) {
             return this.gateway.deletePackage(id);
         }
 
-        getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
-            let defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
-            let promise = this.gateway.getPackages(pageSize, page, filter, sort);
+        public getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort) {
+            const defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
+            const promise = this.gateway.getPackages(pageSize, page, filter, sort);
             promise.then(r => {
                 r.data.forEach(d => this.setAdditionalFields(d));
                 defer.resolve(r);
@@ -42,13 +40,16 @@
             return defer.promise;
         }
 
-        clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
+        public clonePackage(id: number) {
             return this.gateway.clonePackage(id);
         }
 
-        getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
-            var promise = this.gateway.getDocumentLibraryList(pageSize, page, filter, sort);
-            return promise;
+        public releasePackages(ids: number[]) {
+            return this.gateway.releasePackages(ids);
+        }
+
+        public getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort) {
+            return this.gateway.getDocumentLibraryList(pageSize, page, filter, sort);
         }
 
         private setAdditionalFields(packageDto: IPackageDto) {
@@ -60,7 +61,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module("admin.documentManagement.documentPackages")
             .service("admin.documentManagement.documentPackages.documentPackageService", DocumentPackageService);
     })();

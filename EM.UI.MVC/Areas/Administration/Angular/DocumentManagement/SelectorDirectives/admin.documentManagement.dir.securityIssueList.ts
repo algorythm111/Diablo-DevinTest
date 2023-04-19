@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement.selectorDirectives {
-    (function () {
+    (() => {
         angular.module('admin.documentManagement.selectorDirectives')
             .directive('securityIssueSelectorList', [() => {
                 return {
@@ -35,16 +35,18 @@
             ) {
                 this.$scope.dataPager = this.dataPager.bind(this);
 
-                const formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 this.columnDefs =
                     [
                         { field: "registeredOwner.displayName", displayName: "NAME", visible: true },
                         { field: "registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
-                        { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
+                        {
+                            field: "certificateNumber",
+                            displayName: "CERTIFICATE NUMBER",
+                            visible: true,
+                            cellTemplate: '<div class="ui-grid-cell-contents"><a ng-href="/em/Administration/Transactions/Index#/Transactions/SecurityTransactions/{{row.entity.id}}/Details">{{COL_FIELD CUSTOM_FILTERS}}</a></div>',
+                        },
                         { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
                         { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-                        { field: "sharePrice", displayName: "ISSUE PRICE", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
-                        { field: "sharesIssued", displayName: "SHARES ISSUED", type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
                         { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
                         { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
                         {
@@ -73,11 +75,11 @@
                 this.$scope.serverFilters = defer.promise;
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+            private dataPager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
                 return this.directiveService.getSecurityTransactions(pageSize, pageNum, filters, sort)
                     .then(results => {
                         results.data.forEach(x => {
-                            x.isLinkedToThisPackage = !x.packageId && !!this.$scope.packageLinks?.some(y => y.entityId === x.id);
+                            x.isLinkedToThisPackage = !!this.$scope.packageLinks?.some(y => y.entityId === x.id);
                             x.isCheckboxRemoved = !!x.packageId || x.isLinkedToThisPackage;
                             if (x.isLinkedToThisPackage) {
                                 x.packageName = this.$scope.packageName ? `${this.$scope.packageName} (this package)` : '(this package)';

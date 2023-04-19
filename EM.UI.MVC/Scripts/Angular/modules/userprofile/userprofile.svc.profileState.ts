@@ -98,6 +98,20 @@
         this.storage = this.$localStorage[ProfileState.userProfileLocal] as UserProfileLocalStorage;
     }
 
+    public get isReadOnly() {
+        if (!this.storage) return false;
+
+        if (this.storage.securityLevel <= 1) return true;
+
+        const ctx = currentContext
+            && angular.isFunction(currentContext.get)
+            && currentContext.get();
+
+        return ctx
+            && angular.isArray(this.storage.readOnlyMenusPerRole)
+            && this.storage.readOnlyMenusPerRole.indexOf(ctx) > -1;
+    }
+
     public clear() {
         // must not save sensitive information to local storage!
         //this.suid = "";

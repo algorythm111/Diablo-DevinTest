@@ -22,6 +22,9 @@
         getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
             let p = this.gateway.getEnvelopeDetails(envelopeId);
             p.then(r => {
+                r.data.createdDate = new Date(r.data.createdDate);
+                r.data.releaseDate = r.data.releaseDate == null ? null : new Date(r.data.releaseDate);
+                r.data.statusDate = r.data.statusDate == null ? null : new Date(r.data.statusDate);
                 r.data.envelopeStatusDetail = this.documentEnvelopeEnumProvider.envelopeStatus[r.data.envelopeStatus];
                 r.data.linkTypeDetail = this.recipientEnumDetailLookup.RecipientLinkType[r.data.linkType];
             });
@@ -206,6 +209,10 @@
 
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
             return this.gateway.voidEnvelopes(packageId, userMessage, envelopeIds);
+        }
+
+        remind(envelopeIds: number[]) {
+            return this.gateway.remind(envelopeIds); 
         }
     }
 

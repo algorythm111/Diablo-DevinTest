@@ -4,55 +4,58 @@
 
         static readonly $inject = ["gatewaySvc"];
 
-        constructor(private gatewaySvc: any) { }
+        constructor(private readonly gatewaySvc: GatewayService) { }
 
-        getPackageSummary(id: number): angular.IHttpPromise<IPackageDto> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/documentmanagement/packages/" + id + "/summary")
-                .query()
-                .$promise;
+        public getPackageSummary(id: number): angular.IHttpPromise<IPackageDto> {
+            const url = "/em/api/documentmanagement/packages/:id/summary";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resource.query().$promise;
         }
 
-        deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/documentmanagement/packages/" + id)
-                .delete()
-                .$promise;
+        public deletePackage(id: number): ng.IPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/packages/:id";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resource.delete().$promise;
         }
 
-        clonePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/documentmanagement/packages/" + id + "/clone")
-                .set()
-                .$promise;
+        public clonePackage(id: number): ng.IPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/packages/:id/clone";
+            const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resource.set().$promise;
+        }
+
+        public releasePackages(ids: number[]): ng.IPromise<ISaveResult> {
+            const url = "/em/api/documentmanagement/package/release";
+            const resource = this.gatewaySvc.createResource(url);
+            return resource.set({ packageIds: ids }).$promise;
         }
 
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: uic.types.ISort): angular.IHttpPromise<IPackageDto[]> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/documentmanagement/packages", {
-                    pageSize: pageSize,
-                    page: page,
-                    filters: filter,
-                    sort: sort
-                })
-                .query()
-                .$promise;
+            const url = "/em/api/documentmanagement/packages";
+            const params = {
+                pageSize: pageSize,
+                page: page,
+                filters: filter,
+                sort: sort
+            };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
+            return resource.query().$promise;
         }
 
         getDocumentLibraryList(pageSize: number, page: number, filter: IEnvelopeDocumentLibraryFilter, sort: uic.types.ISort): angular.IHttpPromise<IEnvelopeDocumentLibraryDto[]> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/documentmanagement/documentList", {
-                    pageSize: pageSize,
-                    page: page,
-                    filters: filter,
-                    sort: sort
-                })
-                .query()
-                .$promise;
+            const url = "/em/api/documentmanagement/documentList";
+            const params = {
+                pageSize: pageSize,
+                page: page,
+                filters: filter,
+                sort: sort
+            };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
+            return resource.query().$promise;
         }
     }
 
-    (function () {
+    (() => {
         angular.module("admin.documentManagement.documentPackages")
             .service("admin.documentManagement.documentPackages.documentPackageGateway", DocumentPackageGateway);
     })();
