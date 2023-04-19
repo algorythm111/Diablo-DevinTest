@@ -23,13 +23,13 @@
                 downloadUrl: hostUrl + 'Download'
             },
             showThumbnail: false,
-            beforeSend: (args) => {
+            beforeSend: function (args) {
                 args.ajaxSettings.beforeSend = function (args) {
                     var authHeader = gatewaySvc.defaultHeaderAuth();
                     args.httpRequest.setRequestHeader('Authorization', authHeader.Authorization);
                 };
             },
-            beforeDownload: (args) => {
+            beforeDownload: function (args) {
                 args.cancel = true;
                 downloadHanlder(args);
             }
@@ -41,7 +41,7 @@
         function downloadHanlder(beforeDownloadEventArgs) {
             var downloadRequest = gatewaySvc.createResourceWithParams("/EM/api/filemanager/Download", {}, false, false, true);
             var promise = downloadRequest.set(beforeDownloadEventArgs.data).$promise;
-            promise.then((data) => {
+            promise.then(function (data) {
                 var headers = data.headers;
                 var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                 var contentType = headers["content-type"];
