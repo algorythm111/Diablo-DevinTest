@@ -345,6 +345,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleContext.WithMockData(x => x.DOCUMENT_PKG_RCPT_LINKS, new List<DOCUMENT_PKG_RCPT_LINK>());
 
                 documentManagementDal.GetQueueStatusEquityHolder(packageId).Returns(x => (QueueStatus?)null);
+                
 
                 documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.EquityHolder,
                     Arg.Any<IQueryable<DocumentPackageRecipientLinkEquityHolder>>(),
@@ -362,6 +363,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -473,6 +475,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -544,6 +547,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -649,6 +653,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -722,6 +727,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -829,6 +835,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -902,6 +909,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,
@@ -1130,6 +1138,7 @@ namespace EM.Tests.EntityTests.Repositories
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal,
                     transactionDal: transactionDal);
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.WhenForAnyArgs(x => x.GetStockOptionExerciseDynamicRecipientValidations(companyId, packageId)).DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetRsTaxableEventDynamicRecipientValidations(companyId, packageId)).DoNotCallBase();
                 uut.WhenForAnyArgs(x => x.GetStockRepurchaseDynamicRecipientValidations(companyId, packageId)).DoNotCallBase();
@@ -1298,6 +1307,7 @@ namespace EM.Tests.EntityTests.Repositories
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
                 // the validation tests will be accurate for getting envelope status
+                uut.GetBeneficiarySelector().Returns(x => expected.Beneficiaries);
                 uut.GetEnvelopeStatusSelector(companyId, packageId,
                     dynValidations,
                     staticValidations,

@@ -7281,8 +7281,8 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
+        [Transaction]
+        internal virtual Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
             //TODO must select into business object, not DTO object!!!
             return eh => context.EMS_EQUITYHOLDERS
