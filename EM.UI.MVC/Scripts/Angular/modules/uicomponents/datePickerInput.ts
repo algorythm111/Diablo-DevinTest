@@ -3,7 +3,7 @@
      * Date picker input (<date-picker-input>) directive.
      */
     const directiveController = function($localStorage: ngStorage.StorageService): void {
-        this.altInputFormats = ["M/d/yyyy", "MM/d/yyyy", "M/dd/yyyy", "shortDate"];
+        this.altInputFormats = ["M/d/yyyy", "M/dd/yyyy", "MM/d/yyyy", "MM/dd/yyyy"];
         this.dateOptions = { showWeeks: false };
         this.isOpened = false;
         this.userDateFormat = "";
