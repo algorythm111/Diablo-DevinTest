@@ -1224,11 +1224,6 @@ namespace EM.Entities.Repositories
                 };
 
 
-            var awardFiltersFor100PercentReq = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join segment in segmentForAwardFilters on new { award.COMPANYID, award.VESTINGSCHEDULEID } equals
-                    new { segment.COMPANYID, segment.VESTINGSCHEDULEID }
-                where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate
-                select new { award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING };
 
 
             var vestingschedule = from schedule in (from schedule in mainSchedule
@@ -1364,7 +1359,6 @@ namespace EM.Entities.Repositories
 
             var awards =
                 from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                 join perfSchedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals perfSchedule.PERFSCHEDULEID
                 join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
@@ -3966,28 +3960,18 @@ namespace EM.Entities.Repositories
                                              MaxVestDate = grp.Max(a => a.VESTDATE)
                                          };
 
-            var awardFiltersFor100PercentReq = from award in awards
-                                               join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals new
-                                               {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                                               where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
-                                                   award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
-                                               select new
-                                               {
-                                                   award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.VESTINGSCHEDULEID, award.STATUS
-                                               };
 
             var count = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                         join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                          join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
                          join repurchase in context.EMS_STOCK_REPURCHASES on new {A = award.RSAWARDID, B = segment.VESTDATE} equals new {A = repurchase.RSAWARDID, B = repurchase.VESTDATE} into repurchaseJoin
                          from r in repurchaseJoin.DefaultIfEmpty()
-                         join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)filteredAward.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
+                         join taxEvent in context.EMS_RS_TAXABLE_EVENTS on new {A = (decimal?)award.RSAWARDID, B = segment.VESTDATE} equals new {A = taxEvent.RSAWARDID, B = taxEvent.EVENTSCHEDULEDDATE} into taxEventJoin
                          from t in taxEventJoin.DefaultIfEmpty()
-                         where r == null && t == null && filteredAward.STATUS.Equals("A")
+                         where r == null && t == null && award.STATUS.Equals("A")
                          select new
                          {
-                             Id = (int)filteredAward.RSAWARDID,
-                             AwardNumber = filteredAward.AWARDNUMBER,
+                             Id = (int)award.RSAWARDID,
+                             AwardNumber = award.AWARDNUMBER,
                              EventDate = segment.VESTDATE
                          }).Count();
 
@@ -4116,21 +4100,7 @@ namespace EM.Entities.Repositories
                                              MaxVestDate = grp.Max(a => a.VESTDATE)
                                          };
 
-            var awardFiltersFor100PercentReq = from award in awardsEntity
-                                               join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
-                                                   new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                                               where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
-                                                   award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= DateTime.Today
-                                               select new
-                                               {
-                                                   award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING, award.STOCKOPTIONPLANID,
-                                                   award.VESTINGSCHEDULEID, award.EQUITYHOLDERID, award.STATUS, award.RESTRICTEDSTOCKTYPECODE,
-                                                   award.COMPANYID, award.AWARDDATE, award.SHARESORUNITSISSUED
-                                               };
-
-
             var entities = (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                            join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                             join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                             join segment in vsSegments on new {A = award.RSAWARDID, B = award.VESTINGSCHEDULEID} equals new
                             {A = segment.RSAWARDID, B = segment.VESTINGSCHEDULEID}
@@ -4151,16 +4121,16 @@ namespace EM.Entities.Repositories
                                 AwardNumber = award.AWARDNUMBER,
                                 EquityholderId = (int) award.EQUITYHOLDERID,
                                 EquityholderCode = equityholder.EQUITYHOLDERCODE,
-                                Name = filteredAward.EQUITYHOLDERID.HasValue
-                                    ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) filteredAward.EQUITYHOLDERID, "H",
-                                        filteredAward.COMPANYID,
+                                Name = award.EQUITYHOLDERID.HasValue
+                                    ? OracleFunctions.F_EMS_EQUITYHOLDER_NAME((int) award.EQUITYHOLDERID, "H",
+                                        award.COMPANYID,
                                         null)
                                     : null,
-                                AwardType = filteredAward.RESTRICTEDSTOCKTYPECODE,
-                                RestrictedStockTypeCode = filteredAward.RESTRICTEDSTOCKTYPECODE,
-                                AwardDate = filteredAward.AWARDDATE,
-                                SharesGranted = filteredAward.SHARESORUNITSISSUED *
-                                                OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, filteredAward.AWARDDATE,
+                                AwardType = award.RESTRICTEDSTOCKTYPECODE,
+                                RestrictedStockTypeCode = award.RESTRICTEDSTOCKTYPECODE,
+                                AwardDate = award.AWARDDATE,
+                                SharesGranted = award.SHARESORUNITSISSUED *
+                                                OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE,
                                                     (DateTime) segment.VESTDATE),
                                 EventDate = segment.VESTDATE,
                                 NumberOfEventShares = segment.ModifiedSharesVested,
