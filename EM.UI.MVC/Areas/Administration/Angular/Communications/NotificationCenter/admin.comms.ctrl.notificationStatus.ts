@@ -63,9 +63,9 @@
                 { field: "isManualEmail", displayName: "MANUAL EMAIL", visible: false },
                 { field: "templateName", displayName: "TEMPLATE NAME", visible: true },
                 { field: "status", displayName: "EMAIL STATUS", visible: true, filter: { type: this.uiGridConstants.filter.SELECT } },
-                { field: "sendAfter", displayName: "SEND AFTER", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: "queueTimeStamp", displayName: "QUEUED AT", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: "lastModifiedDate", displayName: "STATUS UPDATED AT", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+                { field: "sendAfter", displayName: "SEND AFTER", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: "queueTimeStamp", displayName: "QUEUED AT", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: "lastModifiedDate", displayName: "STATUS UPDATED AT", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
             ] as uiGrid.IColumnDef[];
         }
 
