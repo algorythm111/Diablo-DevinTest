@@ -9,6 +9,7 @@
                 disabled: () => this.spinnerStatus.active
                     || !this.selectedItems?.length
                     || !this.selectedItems.every(x => x.status === 'Failed'),
+                safeForReadOnly: false,
             }
         ];
 
@@ -36,7 +37,7 @@
             this.columnDefs = this.getColumnDefs();
             this.dataPager = this.getDataPager.bind(this);
 
-            var defer = this.$q.defer();
+            const defer = this.$q.defer();
             this.serverFilters = defer.promise;
             defer.resolve(this.getServerFilters());
         }
@@ -62,9 +63,9 @@
                 { field: "isManualEmail", displayName: "MANUAL EMAIL", visible: false },
                 { field: "templateName", displayName: "TEMPLATE NAME", visible: true },
                 { field: "status", displayName: "EMAIL STATUS", visible: true, filter: { type: this.uiGridConstants.filter.SELECT } },
-                { field: "sendAfter", displayName: "SEND AFTER", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: "queueTimeStamp", displayName: "QUEUED AT", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: "lastModifiedDate", displayName: "STATUS UPDATED AT", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+                { field: "sendAfter", displayName: "SEND AFTER", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: "queueTimeStamp", displayName: "QUEUED AT", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: "lastModifiedDate", displayName: "STATUS UPDATED AT", visible: true, cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
             ] as uiGrid.IColumnDef[];
         }
 
@@ -86,7 +87,7 @@
             ];
         }
 
-        private getDataPager(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        private getDataPager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
             const promise = this.notificationService.getNotificationLog(pageSize, pageNum, filters, sort)
                 .then(response => {
                     response.data.forEach(item => {
@@ -106,7 +107,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.comms').controller('notificationStatusController', NotificationStatusController);
     })();
 }
