@@ -73,7 +73,7 @@
         return getPromise;
     }
 
-    public getNotificationLog(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+    public getNotificationLog(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort): ng.IPromise<DataResponse<any[]>> {
         const params = { page: pageNum, pageSize: pageSize, filters: filters, sort: sort };
         const resource = this.gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notificationstatus', params);
         const promise = resource.query().$promise;
