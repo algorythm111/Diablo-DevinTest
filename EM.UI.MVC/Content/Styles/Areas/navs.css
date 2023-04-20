@@ -135,12 +135,12 @@
   content: "\eefb";
 }
 
-.navbar-nav > li > ul > li.ri-filemanager > a:before {
-    content: "\f115";
+.navbar-nav > li > ul > li.ri-file > a:before {
+  content: "\f0b1";
 }
 
 .navbar-nav > li > ul > li.ri-notifications > a:before {
-    content: "\eefb";
+  content: "\eefb";
 }
 
 .navbar-nav > li > ul > li.ri-espp > a:before {

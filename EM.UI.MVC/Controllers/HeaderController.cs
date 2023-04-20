@@ -504,7 +504,7 @@ namespace EM.UI.MVC.Controllers
 
             var fileManager = new NavigationLinkViewModel
             {
-                Caption = "FILEMANAGER",
+                Caption = "FILE MANAGER",
                 SortOrder = 5,
                 IsVisible = whiteList.Contains("ADMINISTRATION.FILEMANAGER"),
                 Area = "Administration",
