@@ -345,7 +345,6 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleContext.WithMockData(x => x.DOCUMENT_PKG_RCPT_LINKS, new List<DOCUMENT_PKG_RCPT_LINK>());
 
                 documentManagementDal.GetQueueStatusEquityHolder(packageId).Returns(x => (QueueStatus?)null);
-                
 
                 documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.EquityHolder,
                     Arg.Any<IQueryable<DocumentPackageRecipientLinkEquityHolder>>(),
