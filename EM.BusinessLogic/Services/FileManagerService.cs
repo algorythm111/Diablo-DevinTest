@@ -25,7 +25,10 @@ namespace EM.BusinessLogic.Services
         {
             _basePath = basePath;
             var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            _physicalFileProvider.RootFolder(Path.Combine(_basePath, rootFolder));
+            var path = Path.Combine(_basePath, rootFolder);
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+            _physicalFileProvider.RootFolder(path);
         }
 
         [Transaction]

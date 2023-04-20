@@ -2599,7 +2599,7 @@ namespace EM.Entities.Repositories
                     Subsidiary = entity.SubsidiaryCode != null ? entity.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE : null,
                     TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(entity.EMS_EQUITYHOLDER, DateTime.Now),
                     QueueStatus = queueStatusSelector.Invoke(entity.EMS_EQUITYHOLDER),
-                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER)
+                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER),
                 });
             var query = this.FilterAndSort(q1, filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -7286,13 +7286,13 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
+        [Transaction]
+        internal virtual Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
-            var authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
-
             //TODO must select into business object, not DTO object!!!
-            return x => x.EQUITYHOLDER_COMPANY_CONTACTS
+            return eh => context.EMS_EQUITYHOLDERS
+                .Where(eh1 => eh1.EQUITYHOLDERID == eh.EQUITYHOLDERID)
+                .SelectMany(eh2 => eh2.EQUITYHOLDER_COMPANY_CONTACTS)
                 .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
                 .Select(c => new EquityHolderBeneficiaryDTO()
                 {
