@@ -135,7 +135,7 @@
   content: "\eefb";
 }
 
-.navbar-nav > li > ul > li.ri-filemanager > a:before {
+.navbar-nav > li > ul > li.ri-file > a:before {
   content: "\f0b1";
 }
 
