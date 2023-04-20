@@ -25,12 +25,12 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = (CPSUB)AwardRepository.GetPerformanceRestrictedAward(companyId, id);
 
                 result = reload.Delete(AwardRepository, companyId, userId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var records = Database.EMS_RS_AWARDS.Count(x => x.RSAWARDID == id);
                 Assert.Equal(0, records);

@@ -25,7 +25,7 @@ namespace EM.Tests.MappingTests
                 Console.WriteLine(ex.Message);
                 success = false;
             }
-            Assert.Equal(true, success);
+            Assert.True(success);
         }
 
 

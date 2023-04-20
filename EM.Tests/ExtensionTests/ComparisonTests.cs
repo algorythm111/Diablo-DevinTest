@@ -15,7 +15,7 @@ namespace EM.Tests.ExtensionTests
         {
             var eqh = new EquityHolder();
             bool isDefault = eqh.FirstName.IsDefaultValue();
-            Assert.Equal(true,isDefault);
+            Assert.True(isDefault);
         }
 
         [Fact]
@@ -25,7 +25,7 @@ namespace EM.Tests.ExtensionTests
             var eqh = new EquityHolder();
             eqh.FirstName = "foo";
             bool isDefault = eqh.FirstName.IsDefaultValue();
-            Assert.Equal(false, isDefault);
+            Assert.False(isDefault);
         }
 
         [Fact]
@@ -35,7 +35,7 @@ namespace EM.Tests.ExtensionTests
             var eqh = new EquityHolder();
             bool isDefault = eqh.IsDefaultValue();
             // this class doesn't have a proper comparer so this should be false
-            Assert.Equal(false, isDefault);
+            Assert.False(isDefault);
         }
 
         [Fact]
@@ -45,8 +45,8 @@ namespace EM.Tests.ExtensionTests
             var class1 = new UserSessionDTO() { LoginId = "id1"};
             var class2 = new UserSessionDTO() { LoginId = "id1" }; 
             var class3 = new UserSessionDTO() { LoginId = "id3" }; 
-            Assert.Equal(true, class1.PublicInstancePropertiesEqual(class2));
-            Assert.Equal(false, class1.PublicInstancePropertiesEqual(class3));
+            Assert.True(class1.PublicInstancePropertiesEqual(class2));
+            Assert.False(class1.PublicInstancePropertiesEqual(class3));
         }
 
 

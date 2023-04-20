@@ -35,7 +35,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             // with our test environment that tokengenerator calls (engr/abcc) this should be false
-            Assert.Equal(false, result.Data.Length > 20);
+            Assert.False(result.Data.Length > 20);
         }
 
         [Fact(Skip = "Ignore")]
@@ -54,12 +54,12 @@ namespace EM.Tests.APIControllerTests
 
             Assert.NotNull(result.Data);
             var plans = result.Data;
-            Assert.Equal(true, plans.Any(x => x.PlanName == "RSA Reg"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "RSA - Exp. at Vest"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "Employee Plan"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "RSU"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "PSU 2015"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "Ax - Kelly"));
+            Assert.Contains(plans, x => x.PlanName == "RSA Reg");
+            Assert.Contains(plans, x => x.PlanName == "RSA - Exp. at Vest");
+            Assert.Contains(plans, x => x.PlanName == "Employee Plan");
+            Assert.Contains(plans, x => x.PlanName == "RSU");
+            Assert.Contains(plans, x => x.PlanName == "PSU 2015");
+            Assert.Contains(plans, x => x.PlanName == "Ax - Kelly");
 
         }
 

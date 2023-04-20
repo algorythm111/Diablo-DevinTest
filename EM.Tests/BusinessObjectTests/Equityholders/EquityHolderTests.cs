@@ -79,7 +79,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
                 result = newModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
                 equityHolderId = result.CreatedIds.First();
                 Assert.Equal(newId, equityHolderId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the entity to make sure all is well
                 var reloaded = EquityHolderRepository.FindById(equityHolderId, companyId, newModel.AsOfDate);
@@ -120,16 +120,16 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             {
                 // create the new person
                 var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 equityHolderId = result.CreatedIds.First();
                 termModel.Id = equityHolderId;
                 // term them
                 result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true,result.Successful);
+                Assert.True(result.Successful);
                 rehiredModel.Id = equityHolderId;
                 // rehire them
                 result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the entity to make sure all is well
                 var reloaded = EquityHolderRepository.FindById(equityHolderId, companyId, rehiredModel.AsOfDate);
@@ -179,7 +179,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             {
                 // create the new person
                 var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 equityHolderId = result.CreatedIds.First();
                 termModel.Id = equityHolderId;
                 rehiredModel.Id = equityHolderId;
@@ -188,16 +188,16 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
                 // term them
                 result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // rehire them
                 result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // term them again!
                 result = termedAgainModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // bring them back again!
                 result = raisedFromTheDeadModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the entity to make sure all is well
                 var reloaded = EquityHolderRepository.FindById(equityHolderId, companyId, raisedFromTheDeadModel.AsOfDate);

@@ -38,10 +38,10 @@ namespace EM.Tests.RepositoryTests
 
             sec = UserRepository.GetRoleAccessLevel(route, role);          
 
-            Assert.Equal(false, sec.CanHttpGet);
-            Assert.Equal(false, sec.CanHttpDelete);
-            Assert.Equal(false, sec.CanHttpPut);
-            Assert.Equal(true, sec.CanHttpPost);
+            Assert.False(sec.CanHttpGet);
+            Assert.False(sec.CanHttpDelete);
+            Assert.False(sec.CanHttpPut);
+            Assert.True(sec.CanHttpPost);
 
         }
 
@@ -57,7 +57,7 @@ namespace EM.Tests.RepositoryTests
             setup.CleanupSession(suid);
 
             // brittle when test data changes
-            Assert.Equal(true, roles.Count >= 16);
+            Assert.True(roles.Count >= 16);
             
         }
 
@@ -181,7 +181,7 @@ namespace EM.Tests.RepositoryTests
             var sessions = Database.BS__EMS_WEB_SITE_SESSIONS.Where(x => x.SUID == suid).ToList();
             setup.CleanupSession(suid);
 
-            Assert.Equal(0,sessions.Count);
+            Assert.Empty(sessions);
         }
 
         [Fact]
@@ -204,7 +204,7 @@ namespace EM.Tests.RepositoryTests
 
             var role = UserRepository.GetRoleById(roleId);
 
-            Assert.Equal(null, role.Name);
+            Assert.Null(role.Name);
         }
 
         [Fact]
@@ -327,7 +327,7 @@ namespace EM.Tests.RepositoryTests
             byte[] dummyData = new byte[5];
     
             var success = UserRepository.SaveRefreshToken(dummyToken, dummyData, DateTime.Now, DateTime.Now.AddSeconds(10));
-            Assert.Equal(true,success);
+            Assert.True(success);
 
             var existing = Database.EMS_OAUTH_REFRESH_TOKENS.FirstOrDefault(x => x.TOKENID == dummyToken);
             if (existing != null)
@@ -345,14 +345,14 @@ namespace EM.Tests.RepositoryTests
             byte[] dummyData = new byte[5];
 
             var success = UserRepository.SaveRefreshToken(dummyToken, dummyData, DateTime.Now, DateTime.Now.AddSeconds(10));
-            Assert.Equal(true, success);
+            Assert.True(success);
             success = UserRepository.SaveRefreshToken(dummyToken, dummyData, DateTime.Now, DateTime.Now.AddSeconds(10));
-            Assert.Equal(true, success);
+            Assert.True(success);
             success = UserRepository.SaveRefreshToken(dummyToken, dummyData, DateTime.Now, DateTime.Now.AddSeconds(10));
-            Assert.Equal(true, success);
+            Assert.True(success);
 
             var existing = Database.EMS_OAUTH_REFRESH_TOKENS.Where(x => x.TOKENID == dummyToken).ToList();
-            Assert.Equal(1,existing.Count);
+            Assert.Single(existing);
 
             foreach (var token in existing)
             {
@@ -391,7 +391,7 @@ namespace EM.Tests.RepositoryTests
 
             UserRepository.SaveRefreshToken(dummyToken, dummyData, DateTime.Now, DateTime.Now.AddSeconds(10));
             var token = UserRepository.RetrieveRefreshToken("hahahahaIdontexist");
-            Assert.Equal(null,token);
+            Assert.Null(token);
 
 
             var existing = Database.EMS_OAUTH_REFRESH_TOKENS.FirstOrDefault(x => x.TOKENID == dummyToken);
@@ -413,12 +413,12 @@ namespace EM.Tests.RepositoryTests
 
             // make sure data is wiped, but session is still present
             var success = UserRepository.ResetUserRole(suid);
-            Assert.Equal(true,success);
+            Assert.True(success);
 
             var existing = Database.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
             Assert.NotNull(existing);
 
-            Assert.Equal(null,existing.ROLEID);
+            Assert.Null(existing.ROLEID);
             Assert.Equal(0,existing.COMPANYID);
 
             setup.CleanupSession(suid);
@@ -429,7 +429,7 @@ namespace EM.Tests.RepositoryTests
         public void ResetUserRoleFailTest()
         {
             var success = UserRepository.ResetUserRole("garbage");
-            Assert.Equal(false, success);
+            Assert.False(success);
         }
 
         [Fact]
@@ -441,7 +441,7 @@ namespace EM.Tests.RepositoryTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             var success = UserRepository.AssignRoleToUser(suid, roleId);
-            Assert.Equal(true,success);
+            Assert.True(success);
 
             setup.CleanupSession(suid);
         }
@@ -451,7 +451,7 @@ namespace EM.Tests.RepositoryTests
         public void AssignRoleToUserFailTest()
         {
             var success = UserRepository.AssignRoleToUser("garbagesuid",3);
-            Assert.Equal(false, success);
+            Assert.False(success);
         }
 
         [Fact]
@@ -464,8 +464,8 @@ namespace EM.Tests.RepositoryTests
 
             var session = UserRepository.FindUserSessionDetailBySUID(suid);
             Assert.NotNull(session);
-            Assert.Equal(true,session.Id > 0);
-            Assert.Equal(false,session.IsEmployeeOnly);
+            Assert.True(session.Id > 0);
+            Assert.False(session.IsEmployeeOnly);
             Assert.Equal(suid,session.SUID);
 
             setup.CleanupSession(suid);
@@ -480,7 +480,7 @@ namespace EM.Tests.RepositoryTests
             var ids = UserRepository.GetAvailableProxyEquityHolderIds(proxyCompanyId).ToList();
 
             Assert.NotEmpty(ids);
-            Assert.Equal(true,ids.Count > 2300); // this will break with prod data. need a test company!
+            Assert.True(ids.Count > 2300); // this will break with prod data. need a test company!
         }
 
         [Fact(Skip = "Ignore")]
@@ -495,7 +495,7 @@ namespace EM.Tests.RepositoryTests
             var ids = UserRepository.GetAvailableProxyEquityHolderIdsByBroker(companyId, proxyCompanyId, userId);
 
             // brittle due to using existing data
-            Assert.Equal(true,ids.Count > 24);
+            Assert.True(ids.Count > 24);
 
         }
 
@@ -509,7 +509,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 152507; // airbnb
 
             bool success = UserRepository.AssignCompanyToUser(suid, companyId);
-            Assert.Equal(true,success);
+            Assert.True(success);
 
             var existing = Database.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
             Assert.NotNull(existing);
@@ -523,7 +523,7 @@ namespace EM.Tests.RepositoryTests
         public void AssignCompanyToUserFailTest()
         {
             bool success = UserRepository.AssignCompanyToUser("garbagesuid", 106371);
-            Assert.Equal(false, success);
+            Assert.False(success);
         }
 
         [Fact]
@@ -551,7 +551,7 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
 
             var isSso = UserRepository.CheckSSO(loginId);
-            Assert.Equal(true, isSso);
+            Assert.True(isSso);
         }
 
         [Fact]
@@ -567,7 +567,7 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
             
             var isSso = UserRepository.CheckSSO(loginId);
-            Assert.Equal(false, isSso);
+            Assert.False(isSso);
 
             entity = Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == loginId);
             Assert.NotNull(entity);
@@ -588,7 +588,7 @@ namespace EM.Tests.RepositoryTests
 
             var companies = UserRepository.GetAvailableCompanies(userId, roleId);
             Assert.NotEmpty(companies);
-            Assert.Equal(true, companies.Count > count); 
+            Assert.True(companies.Count > count); 
 
             setup.CleanupSession(suid);
         }
@@ -615,7 +615,7 @@ namespace EM.Tests.RepositoryTests
 
             var companies = UserRepository.GetAvailableProxyCompaniesBySUID(suid, companyId);
             Assert.NotEmpty(companies);
-            Assert.Equal(true,companies.Count > 400);
+            Assert.True(companies.Count > 400);
 
             setup.CleanupSession(suid);
         }
@@ -628,7 +628,7 @@ namespace EM.Tests.RepositoryTests
             var loginId = "JDOE155";
             var userId = setup.GetUserId(loginId);
             bool isEmployeeOnly = UserRepository.CheckEmployeeOnlyRole(userId);
-            Assert.Equal(true, isEmployeeOnly);
+            Assert.True(isEmployeeOnly);
 
         }
 
@@ -640,7 +640,7 @@ namespace EM.Tests.RepositoryTests
             var loginId = "TAUTOMATION";
             var userId = setup.GetUserId(loginId);
             bool isEmployeeOnly = UserRepository.CheckEmployeeOnlyRole(userId);
-            Assert.Equal(false, isEmployeeOnly);
+            Assert.False(isEmployeeOnly);
 
         }
 
@@ -652,7 +652,7 @@ namespace EM.Tests.RepositoryTests
             var loginId = "ENGR";
             var userId = setup.GetUserId(loginId);
             bool isEmployeeOnly = UserRepository.CheckEmployeeOnlyRole(userId);
-            Assert.Equal(false, isEmployeeOnly);
+            Assert.False(isEmployeeOnly);
 
         }
 
@@ -665,7 +665,7 @@ namespace EM.Tests.RepositoryTests
             string loginId = "ENGR";
             var userId = setup.GetUserId(loginId);
             var isLegacy = UserRepository.ShouldUseLegacyPortal(userId, companyId);
-            Assert.Equal(true,isLegacy);
+            Assert.True(isLegacy);
         }
           
         [Fact]
@@ -677,7 +677,7 @@ namespace EM.Tests.RepositoryTests
             string loginId = "ENGR";
             var userId = setup.GetUserId(loginId);
             var isLegacy = UserRepository.ShouldUseLegacyPortal(userId, companyId);
-            Assert.Equal(false, isLegacy);
+            Assert.False(isLegacy);
         }
 
         [Fact]
@@ -689,7 +689,7 @@ namespace EM.Tests.RepositoryTests
             string loginId = "POGDEN";
             var userId = setup.GetUserId(loginId);
             var isLegacy = UserRepository.ShouldUseLegacyPortal(userId, companyId);
-            Assert.Equal(true, isLegacy);
+            Assert.True(isLegacy);
         }
 
         [Fact]
@@ -701,7 +701,7 @@ namespace EM.Tests.RepositoryTests
             string loginId = "BSWANSON9";
             var userId = setup.GetUserId(loginId);
             var isLegacy = UserRepository.ShouldUseLegacyPortal(userId, companyId);
-            Assert.Equal(false, isLegacy);
+            Assert.False(isLegacy);
         }
 
         [Fact]
@@ -769,7 +769,7 @@ namespace EM.Tests.RepositoryTests
             string token = "testToken";
 
             var hasBeenUsed = UserRepository.HasSAMLTokenBeenUsed(token);
-            Assert.Equal(false,hasBeenUsed);
+            Assert.False(hasBeenUsed);
         }
 
         [Fact]
@@ -785,7 +785,7 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
 
             var hasBeenUsed = UserRepository.HasSAMLTokenBeenUsed(token);
-            Assert.Equal(true, hasBeenUsed);
+            Assert.True(hasBeenUsed);
 
             Database.EMS_SSO_TOKEN_TRACKING.Remove(newToken);
             Database.SaveChanges();
@@ -805,7 +805,7 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
 
             var tokens = Database.EMS_SSO_TOKEN_TRACKING.Where(x => x.UNIQUETOKEN == token).ToList();
-            Assert.Equal(1,tokens.Count);
+            Assert.Single(tokens);
 
             Database.EMS_SSO_TOKEN_TRACKING.Remove(newToken);
             Database.SaveChanges();
@@ -876,7 +876,7 @@ namespace EM.Tests.RepositoryTests
 
             bool isVerified = UserRepository.VerifySSOCompanyRelation(providerId, companyId);
 
-            Assert.Equal(true, isVerified);
+            Assert.True(isVerified);
         }
 
         [Fact]
@@ -888,7 +888,7 @@ namespace EM.Tests.RepositoryTests
 
             bool isVerified = UserRepository.VerifySSOCompanyRelation(providerId, companyId);
 
-            Assert.Equal(false, isVerified);
+            Assert.False(isVerified);
         }
 
 
@@ -901,7 +901,7 @@ namespace EM.Tests.RepositoryTests
 
             bool isVerified = UserRepository.VerifySSOUserRelation(loginId, providerCompanyId);
 
-            Assert.Equal(true, isVerified);
+            Assert.True(isVerified);
         }
 
         [Fact]
@@ -913,7 +913,7 @@ namespace EM.Tests.RepositoryTests
 
             bool isVerified = UserRepository.VerifySSOUserRelation(loginId, providerCompanyId);
 
-            Assert.Equal(false, isVerified);
+            Assert.False(isVerified);
         }
 
         [Fact]
@@ -1240,7 +1240,7 @@ namespace EM.Tests.RepositoryTests
             Database.Entry(workflowItem).Reload();
             Assert.NotNull(workflowItem);
             Assert.NotNull(workflowItem.HASBEENREAD);
-            Assert.Equal(true,workflowItem.HASBEENREAD == "Y");
+            Assert.True(workflowItem.HASBEENREAD == "Y");
 
             Database.EMS_WORKFLOW_EMAILS.Remove(entity);
             Database.SaveChanges();
@@ -1335,7 +1335,7 @@ namespace EM.Tests.RepositoryTests
 
             var user = Database.BS__EMS_USERS.First(a => a.USERID == entity.USERID);
 
-            Assert.Equal(user.ACCOUNTDISABLED, "N");
+            Assert.Equal("N", user.ACCOUNTDISABLED);
 
         }
 
@@ -1368,7 +1368,7 @@ namespace EM.Tests.RepositoryTests
 
             var user = Database.BS__EMS_USERS.First(a => a.USERID == entity.USERID);
 
-            Assert.Equal(user.ACCOUNTDISABLED, "Y");
+            Assert.Equal("Y", user.ACCOUNTDISABLED);
 
             //reset data
             simpleUserAccounts = new List<SimpleUserAccount>
@@ -1421,8 +1421,8 @@ namespace EM.Tests.RepositoryTests
 
             if (firstUserRessult != null)
             {
-                Assert.Equal(firstUserRessult.PasswordModifiedDate, null);
-                Assert.Equal(firstUserRessult.PasswordMustChange, UserAccountsYesNo.Yes);
+                Assert.Null(firstUserRessult.PasswordModifiedDate);
+                Assert.Equal(UserAccountsYesNo.Yes, firstUserRessult.PasswordMustChange);
             }
 
         }

@@ -1303,7 +1303,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     data.EquityHolder = eqhData;
                     data.CompanyContactQuery = new CompanyContactQuery()
                     {
-                        RecipientAuth = defaultAuth.HasValue ? defaultAuth.Value : default,
+                        RecipientAuth = defaultAuth ?? default,
                         CompanyContactInfoQuery = companyContactInfoQuery,
                         EquityHolderQuery = equityHolderQuery,
                         Id = 3456
@@ -1317,22 +1317,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     CompanyContactInfoQuery companyContactInfoQuery)
                 {
                     expected.EquityHolderCode = equityHolderQuery?.EquityHolderCode;
-                    expected.FirstName = equityHolderQuery != null ? equityHolderQuery.FirstName :
-                        companyContactInfoQuery != null ? companyContactInfoQuery.FirstName :
-                        null;
-                    expected.MiddleName = equityHolderQuery != null ? equityHolderQuery.MiddleName :
-                        null;
-                    expected.LastName = equityHolderQuery != null ? equityHolderQuery.LastName :
-                        companyContactInfoQuery != null ? companyContactInfoQuery.LastName :
-                        null;
+                    expected.FirstName = equityHolderQuery != null
+                        ? equityHolderQuery.FirstName
+                        : companyContactInfoQuery?.FirstName;
+                    expected.MiddleName = equityHolderQuery?.MiddleName;
+                    expected.LastName = equityHolderQuery != null
+                        ? equityHolderQuery.LastName
+                        : companyContactInfoQuery?.LastName;
                     expected.LinkType = data.PackageRecipientLink.LinkType;
                     expected.CompanyContactId = data.CompanyContactQuery.Id;
-                    expected.CompanyName = equityHolderQuery != null ? equityHolderQuery.CompanyName :
-                        companyContactInfoQuery != null ? companyContactInfoQuery.CompanyName :
-                        null;
-                    expected.Title = equityHolderQuery != null ? equityHolderQuery.JobTitle :
-                        companyContactInfoQuery != null ? companyContactInfoQuery.Title :
-                        null;
+                    expected.CompanyName = equityHolderQuery != null
+                        ? equityHolderQuery.CompanyName
+                        : companyContactInfoQuery?.CompanyName;
+                    expected.Title = equityHolderQuery != null
+                        ? equityHolderQuery.JobTitle
+                        : companyContactInfoQuery?.Title;
                 }
             }
 
@@ -1573,7 +1572,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         saveResult.Successful.Returns(true);
                         saveResult.Warnings.Returns(new List<string>());
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         saveResult.Successful.Returns(false);
                     }
@@ -5149,7 +5148,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(envelopeRecipient);
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope.Id, Arg.Is<EnvelopeDocument>(x => x.DocId == doc.DocId), doc)
                     .Returns(new EnvelopeDocument());
-                
+
                 communicationRepository.GetDocumentMergeInfo(Arg.Any<int>()).Returns(new BusinessLogic.Communications.DocumentMergeInfo()
                 {
                     BeginMarker = "[[",

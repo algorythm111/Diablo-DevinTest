@@ -24,12 +24,12 @@ namespace EM.Tests.RepositoryTests
             var plans = PlanRepository.GetPlans(companyId);
 
             // if staged changes, this test will break
-            Assert.Equal(true, plans.Any(x=>x.PlanName == "RSA Reg"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "RSA - Exp. at Vest"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "Employee Plan"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "RSU"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "PSU 2015"));
-            Assert.Equal(true, plans.Any(x => x.PlanName == "Ax - Kelly"));
+            Assert.Contains(plans, x =>x.PlanName == "RSA Reg");
+            Assert.Contains(plans, x => x.PlanName == "RSA - Exp. at Vest");
+            Assert.Contains(plans, x => x.PlanName == "Employee Plan");
+            Assert.Contains(plans, x => x.PlanName == "RSU");
+            Assert.Contains(plans, x => x.PlanName == "PSU 2015");
+            Assert.Contains(plans, x => x.PlanName == "Ax - Kelly");
 
         }
 
@@ -52,13 +52,13 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(ExpenseAllocation.StraightLine,plan.PreAdoptionExpenseAllocation);
             Assert.Equal(ExpenseAllocation.StraightLine, plan.PostAdoptionExpenseAllocationNonPerformanceAwards);
             Assert.Equal(ExpenseAllocation.StraightLine, plan.PostAdoptionExpenseAllocationPerformanceAwards);
-            Assert.Equal(false,plan.UseDividendsInPricing);
-            Assert.Equal(true,plan.ParticipateInEarnings);
+            Assert.False(plan.UseDividendsInPricing);
+            Assert.True(plan.ParticipateInEarnings);
             Assert.Equal(GrantActionSetup.None,plan.DefaultGrantActionSetup);
-            Assert.Equal(false,plan.CalculateVolatilityDynamically);
+            Assert.False(plan.CalculateVolatilityDynamically);
             Assert.Equal(ReleaseTermType.OnTermination,plan.ReleaseTerm.ReleaseTermType);
-            Assert.Equal(false,plan.UseSalePriceToCalcTaxableCompForSellAll);
-            Assert.Equal(false, plan.UseSalePriceToCalcTaxableCompForSellToCover);
+            Assert.False(plan.UseSalePriceToCalcTaxableCompForSellAll);
+            Assert.False(plan.UseSalePriceToCalcTaxableCompForSellToCover);
         }
 
         [Fact]
@@ -70,11 +70,11 @@ namespace EM.Tests.RepositoryTests
 
             var rules = PlanRepository.GetPlanOptionGrantNamingRules(planId, companyId);
             Assert.NotEmpty(rules);
-            Assert.Equal(true,rules.Any(x=>x.AwardType == AwardType.ISO));
-            Assert.Equal(true, rules.Any(x => x.AwardType == AwardType.PNQ));
-            Assert.Equal(true, rules.Any(x => x.AwardType == AwardType.SSAR));
-            Assert.Equal(true, rules.Any(x => x.AwardType == AwardType.CSAR));
-            Assert.Equal(true, rules.Any(x => x.AwardType == AwardType.NQSO));
+            Assert.Contains(rules, x =>x.AwardType == AwardType.ISO);
+            Assert.Contains(rules, x => x.AwardType == AwardType.PNQ);
+            Assert.Contains(rules, x => x.AwardType == AwardType.SSAR);
+            Assert.Contains(rules, x => x.AwardType == AwardType.CSAR);
+            Assert.Contains(rules, x => x.AwardType == AwardType.NQSO);
 
         }
 
@@ -87,14 +87,14 @@ namespace EM.Tests.RepositoryTests
 
             var provisions = PlanRepository.GetPlanProvisions(planId, companyId);
             Assert.NotEmpty(provisions);
-            Assert.Equal(true, provisions.Any(x => x.AwardType == AwardType.ISO));
-            Assert.Equal(true, provisions.Any(x => x.AwardType == AwardType.PNQ));
-            Assert.Equal(true, provisions.Any(x => x.AwardType == AwardType.SSAR));
-            Assert.Equal(true, provisions.Any(x => x.AwardType == AwardType.CSAR));
-            Assert.Equal(true, provisions.Any(x => x.AwardType == AwardType.NQSO));
-            Assert.Equal(true, provisions.FirstOrDefault(x=>x.AwardType == AwardType.NQSO).RequireExerciseApproval);
-            Assert.Equal(true, provisions.FirstOrDefault(x => x.AwardType == AwardType.ISO).AllowEarlyExercise);
-            Assert.Equal(false, provisions.FirstOrDefault(x => x.AwardType == AwardType.NQSO).AllowEarlyExercise);
+            Assert.Contains(provisions, x => x.AwardType == AwardType.ISO);
+            Assert.Contains(provisions, x => x.AwardType == AwardType.PNQ);
+            Assert.Contains(provisions, x => x.AwardType == AwardType.SSAR);
+            Assert.Contains(provisions, x => x.AwardType == AwardType.CSAR);
+            Assert.Contains(provisions, x => x.AwardType == AwardType.NQSO);
+            Assert.True(provisions.FirstOrDefault(x=>x.AwardType == AwardType.NQSO).RequireExerciseApproval);
+            Assert.True(provisions.FirstOrDefault(x => x.AwardType == AwardType.ISO).AllowEarlyExercise);
+            Assert.False(provisions.FirstOrDefault(x => x.AwardType == AwardType.NQSO).AllowEarlyExercise);
         }
 
         [Fact]
@@ -107,8 +107,8 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetFairMarketValueDefinitions(planId, companyId);
             Assert.NotEmpty(defs);
             //Assert.Equal(10,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.FairMarketValueType.FairMarketValueCategory == FairMarketValueCategory.Options));
-            Assert.Equal(true, defs.Any(x => x.FairMarketValueType.FairMarketValueCategory == FairMarketValueCategory.RestrictedStock));
+            Assert.Contains(defs, x => x.FairMarketValueType.FairMarketValueCategory == FairMarketValueCategory.Options);
+            Assert.Contains(defs, x => x.FairMarketValueType.FairMarketValueCategory == FairMarketValueCategory.RestrictedStock);
         }
 
         [Fact]
@@ -121,7 +121,7 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetRoundingRuleDefinitions(companyId, planId);
             Assert.NotEmpty(defs);
             //Assert.Equal(13,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.RoundingPurpose == "Vesting"));
+            Assert.Contains(defs, x => x.RoundingPurpose == "Vesting");
         }
 
         [Fact]
@@ -136,22 +136,22 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             Assert.NotEmpty(defs);
             Assert.Equal(16,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Performance Based" && x.AwardType == AwardType.CPSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Cash Payout Time Based" && x.AwardType == AwardType.CRSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSS));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.PSS));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.PSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Vesting w/ Deferral" && x.AwardType == AwardType.PSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSA));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.RSA));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSP));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.RSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSU/ DSU -  Retirement Eligibility Date" && x.AwardType == AwardType.RSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date" && x.AwardType == AwardType.RSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date" && x.AwardType == AwardType.RSU));
-            Assert.Equal(true, defs.Any(x => x.TaxEvent == "Vesting w/ Deferral" && x.AwardType == AwardType.RSU));
+            Assert.Contains(defs, x => x.TaxEvent == "Cash Payout Performance Based" && x.AwardType == AwardType.CPSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Cash Payout Time Based" && x.AwardType == AwardType.CRSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSS);
+            Assert.Contains(defs, x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.PSS);
+            Assert.Contains(defs, x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.PSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Vesting w/ Deferral" && x.AwardType == AwardType.PSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSA);
+            Assert.Contains(defs, x => x.TaxEvent == "RSA, PSS, RSP 83(b) Election" && x.AwardType == AwardType.RSA);
+            Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSP);
+            Assert.Contains(defs, x => x.TaxEvent == "Deferred Release" && x.AwardType == AwardType.RSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.RSU);
+            Assert.Contains(defs, x => x.TaxEvent == "RSU/ DSU -  Retirement Eligibility Date" && x.AwardType == AwardType.RSU);
+            Assert.Contains(defs, x => x.TaxEvent == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date" && x.AwardType == AwardType.RSU);
+            Assert.Contains(defs, x => x.TaxEvent == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date" && x.AwardType == AwardType.RSU);
+            Assert.Contains(defs, x => x.TaxEvent == "Vesting w/ Deferral" && x.AwardType == AwardType.RSU);
         }
 
         [Fact]
@@ -166,10 +166,10 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetPlanDividendEquivalentConfigurations(planId, companyId);
             Assert.NotEmpty(defs);
             //Assert.Equal(4,defs.Count);
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.CPSU));
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.CRSU));
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.PSU));
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.RSU));
+            Assert.Contains(defs, x => x.AwardType == AwardType.CPSU);
+            Assert.Contains(defs, x => x.AwardType == AwardType.CRSU);
+            Assert.Contains(defs, x => x.AwardType == AwardType.PSU);
+            Assert.Contains(defs, x => x.AwardType == AwardType.RSU);
         }
 
         [Fact(Skip = "Ignore")]
@@ -219,9 +219,9 @@ namespace EM.Tests.RepositoryTests
             var defs = PlanRepository.GetPlanReserveShareParameters(planId, companyId);
             Assert.NotEmpty(defs);
             Assert.Equal(3, defs.Count);
-            Assert.Equal(true,defs.Any(x=>x.AwardType == AwardType.ISO));
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.PSU));
-            Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.RSA));
+            Assert.Contains(defs, x =>x.AwardType == AwardType.ISO);
+            Assert.Contains(defs, x => x.AwardType == AwardType.PSU);
+            Assert.Contains(defs, x => x.AwardType == AwardType.RSA);
         }
 
         [Fact]
@@ -235,7 +235,7 @@ namespace EM.Tests.RepositoryTests
 
             var defs = PlanRepository.GetPlanReserveShares(planId, companyId);
             Assert.NotEmpty(defs);
-            Assert.Equal(1, defs.Count);
+            Assert.Single(defs);
         }
 
         [Fact(Skip = "Ignore")]
@@ -531,7 +531,7 @@ namespace EM.Tests.RepositoryTests
 
             var result = PlanRepository.CreatePlan(plan, companyId, 0);
 
-            Assert.Equal(true,result.Successful);
+            Assert.True(result.Successful);
             Assert.Equal(0,result.Errors.Count);
 
             // remove the test plan
@@ -553,8 +553,5 @@ namespace EM.Tests.RepositoryTests
             int factoredShares = PlanRepository.GetFactoredShares(grantDate, planId, shares, optionType);
             Assert.Equal(0, factoredShares);
         }
-
-
-
     }
 }

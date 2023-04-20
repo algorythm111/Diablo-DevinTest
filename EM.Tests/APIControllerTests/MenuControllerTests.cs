@@ -60,10 +60,10 @@ namespace EM.Tests.APIControllerTests
             { ControllerContext = context };
             var result = controller.GetMenuStructure().Content.ReadAsAsync<MetaData<List<MenuItemDTO>>>().Result.Data;
 
-            Assert.Equal(true, result.Any(x => x.Caption == "Maintenance"));
-            Assert.Equal(true, result.Any(x => x.Caption == "Transactions"));
-            Assert.Equal(true, result.Any(x => x.Caption == "Reports"));
-            Assert.Equal(true, result.Any(x => x.Caption == "Participants"));
+            Assert.Contains(result, x => x.Caption == "Maintenance");
+            Assert.Contains(result, x => x.Caption == "Transactions");
+            Assert.Contains(result, x => x.Caption == "Reports");
+            Assert.Contains(result, x => x.Caption == "Participants");
 
             setup.CleanupSession(suid);
         }
@@ -87,8 +87,8 @@ namespace EM.Tests.APIControllerTests
                 @"https://system.na3.netsuite.com/pages/partners/singlesignon.jsp?pid=3434883&pacct=3434883&a=";
             setup.CleanupSession(suid);
 
-            Assert.Equal(true, response.Contains(expectedlink));
-            Assert.Equal(true, response.Contains(landingUrl));
+            Assert.Contains(expectedlink, response);
+            Assert.Contains(landingUrl, response);
 
         }
 
@@ -110,8 +110,8 @@ namespace EM.Tests.APIControllerTests
             string expectedlink = @"https://system.na3.netsuite.com/pages/partners/singlesignon.jsp?pid=3434883&pacct=3434883&a=";
             setup.CleanupSession(suid);
 
-            Assert.Equal(true, response.Contains(expectedlink));
-            Assert.Equal(true, response.Contains(landingUrl));
+            Assert.Contains(expectedlink, response);
+            Assert.Contains(landingUrl, response);
         }
 
         [Fact(Skip = "Ignore")]
@@ -128,7 +128,7 @@ namespace EM.Tests.APIControllerTests
             { ControllerContext = context };
             var response = controller.GetHelpLink();
             string expectedlink = @"http://help.easiadmin.com/document.php?v=";
-            Assert.Equal(true, response.Contains(expectedlink));
+            Assert.Contains(expectedlink, response);
 
             setup.CleanupSession(suid);
         }
@@ -162,7 +162,7 @@ namespace EM.Tests.APIControllerTests
 
             Assert.NotNull(helpLink);
             Assert.NotNull(netsuiteLink);
-            Assert.True(netsuiteLink.Route.ToLower().StartsWith(expectedlink));
+            Assert.StartsWith(expectedlink, netsuiteLink.Route.ToLower());
 
             setup.CleanupSession(suid);
         }

@@ -62,7 +62,7 @@ namespace EM.Tests.RepositoryTests
 
             var lots = EsppDispositionsRepository.GetPurchaseLots(companyId, eqhId, dispositionDt, dispositionId);
 
-            Assert.Equal(0, lots.Count);
+            Assert.Empty(lots);
         }
 
         [Fact]

@@ -41,7 +41,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             // with our test environment that tokengenerator calls (engr/abcc) this should be true
-            Assert.Equal(true,result.Data.Length > 20);
+            Assert.True(result.Data.Length > 20);
 
             // cleanup
             Database.Entry(security).Reload();
@@ -66,7 +66,7 @@ namespace EM.Tests.APIControllerTests
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;
             setup.CleanupSession(suid);
 
-            Assert.Equal(false, result.Data.Length > 20);
+            Assert.False(result.Data.Length > 20);
 
         }
 
