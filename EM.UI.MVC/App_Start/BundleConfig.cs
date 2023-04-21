@@ -19,6 +19,11 @@ namespace EM.UI.MVC
                  "~/Scripts/jquery.validate*")
             );
 
+            bundles.Add(new ScriptBundle("~/bundles/bootstrap").Include(
+                "~/Content/node_modules/bootstrap/dist/js/bootstrap.js",
+                "~/Scripts/respond.js")
+            );
+
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
                 .Include("~/Content/node_modules/angular/angular.js")
