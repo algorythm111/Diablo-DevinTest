@@ -1,0 +1,66 @@
+@import "../../../Content/Styles/_bootstrapvariables.scss";
+
+.filemanager-static-view-container {
+    margin-top: 9rem;
+}
+
+.isw-filemanager {
+    .e-control, .e-input, .e-lib, .e-list-text, .e-tbar-btn-text, .e-textbox {
+        font-family: $font-family-serif !important;
+    }
+
+    /* 
+     * .e-hover is applied to certain cells(?) when the user hovers
+     * over an icon in "large icons" view mode (?)
+     */
+    .e-hover {
+        background-color: $isw-background-light-gray !important;
+    }
+
+    /* .e-grid is the file manager grid in "Details" view mode */
+    .e-grid {
+        td {
+            &.e-active {
+                background-color: $isw-state-blue-lighter !important;
+            }
+        }
+
+        tr {
+            /* Not sure what the difference is between focus and focused */
+            &.e-focus,
+            &.e-focused {
+                background-color: $isw-state-blue-lighter !important;
+                border: $isw-line-gray !important;
+            }
+        }
+
+        &.e-gridhover {
+            tr {
+                &.e-row:not(.e-disable-gridhover):not(.e-editedrow):not(.e-detailrow):hover {
+                    .e-rowcell:not(.e-cellselectionbackground):not(.e-active):not(.e-updatedtd):not(.e-indentcell) {
+                        background-color: $isw-background-light-gray !important;
+                        color: $isw-primary;
+                    }
+                }
+            }
+        }
+    }
+
+    /* .e-large-icons is the file manager grid in "Large Icons" view mode */
+    .e-large-icons {
+        &.e-large-icon {
+            &.e-active {
+                background-color: $isw-state-blue-lighter !important;
+            }
+
+            &.e-focus {
+                background-color: $isw-state-blue-lighter !important;
+                border-color: $isw-line-gray !important;
+            }
+
+            &.e-hover {
+                background-color: $isw-state-blue-lighter !important;
+            }
+        }
+    }
+}
