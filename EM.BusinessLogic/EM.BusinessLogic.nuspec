@@ -21,7 +21,7 @@
       <dependency id="Newtonsoft.Json" version="13.0.1" />
       <dependency id="RestSharp" version="106.15.0" />
       <dependency id="Sendgrid" version="9.10.0" />
-      <dependency id="Serilog" version="2.9.0" />
+      <dependency id="Serilog" version="2.11.0" />
     </dependencies>
   </metadata>
   <files>

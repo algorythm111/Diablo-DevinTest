@@ -1,0 +1,48 @@
+﻿/* isw primary */
+/* isw secondary */
+/* isw neutrals */
+/* isw utility */
+.filemanager-static-view-container {
+  margin-top: 9rem;
+}
+
+.isw-filemanager {
+  /* 
+   * .e-hover is applied to certain cells(?) when the user hovers
+   * over an icon in "large icons" view mode (?)
+   */
+  /* .e-grid is the file manager grid in "Details" view mode */
+  /* .e-large-icons is the file manager grid in "Large Icons" view mode */
+}
+.isw-filemanager .e-control, .isw-filemanager .e-input, .isw-filemanager .e-lib, .isw-filemanager .e-list-text, .isw-filemanager .e-tbar-btn-text, .isw-filemanager .e-textbox {
+  font-family: "Inter", sans-serif !important;
+}
+.isw-filemanager .e-hover {
+  background-color: #f8f9fa !important;
+}
+.isw-filemanager .e-grid td.e-active {
+  background-color: #e8f4fc !important;
+}
+.isw-filemanager .e-grid tr {
+  /* Not sure what the difference is between focus and focused */
+}
+.isw-filemanager .e-grid tr.e-focus, .isw-filemanager .e-grid tr.e-focused {
+  background-color: #e8f4fc !important;
+  border: #dee1ea !important;
+}
+.isw-filemanager .e-grid.e-gridhover tr.e-row:not(.e-disable-gridhover):not(.e-editedrow):not(.e-detailrow):hover .e-rowcell:not(.e-cellselectionbackground):not(.e-active):not(.e-updatedtd):not(.e-indentcell) {
+  background-color: #f8f9fa !important;
+  color: #001737;
+}
+.isw-filemanager .e-large-icons.e-large-icon.e-active {
+  background-color: #e8f4fc !important;
+}
+.isw-filemanager .e-large-icons.e-large-icon.e-focus {
+  background-color: #e8f4fc !important;
+  border-color: #dee1ea !important;
+}
+.isw-filemanager .e-large-icons.e-large-icon.e-hover {
+  background-color: #e8f4fc !important;
+}
+
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Projects/Azure-DevOps/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Projects/Azure-DevOps/Diablo/EM.UI.MVC/Areas/Administration/Content/fileManager.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;;;AAGJ;AAKI;AAAA;AAAA;AAAA;AAQA;AA6BA;;AAzCA;EACI;;AAOJ;EACI;;AAMI;EACI;;AAIR;AACI;;AACA;EAEI;EACA;;AAOI;EACI;EACA,ODxBV;;ACkCF;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI%22%7D */

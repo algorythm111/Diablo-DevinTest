@@ -32,7 +32,9 @@
             beforeDownload: function (args) {
                 args.cancel = true;
                 downloadHanlder(args);
-            }
+            },
+            cssClass: 'isw-filemanager',
+            height: '500px'
         });
 
         // render initialized File Manager
