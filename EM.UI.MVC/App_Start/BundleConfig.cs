@@ -43,8 +43,8 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
                     
                     /* 
-                     * original ui-grid exporter module with customized logic in the 
-                     * defaultExporterFieldCallback function in the uiGridExporterService
+                     * original ui-grid core module with customized logic on line #624
+                     * in the repositionMenu function
                      */
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
                     
