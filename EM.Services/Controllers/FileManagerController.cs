@@ -79,16 +79,17 @@ namespace EM.Services.Controllers
 
         private HttpResponseMessage UploadHandler(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
-            var files = new List<HttpPostedFileBase>();
-            for (var i = 0; i < uploadFiles.Count; i++)
-            {
-                files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
-            }
+            //var files = new List<HttpPostedFileBase>();
+            //for (var i = 0; i < uploadFiles.Count; i++)
+            //{
+            //    files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
+            //}
 
             var uploadResponse = _fileManagerService.Upload(companyId, _basePath, uploadFiles, path, action);
-            if (uploadResponse.Error != null)
-                return Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code), uploadResponse.Error.Message);
-            return new HttpResponseMessage(HttpStatusCode.NoContent);
+            return uploadResponse.Error != null
+                ? Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code),
+                    uploadResponse.Error.Message)
+                : new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
         /// <summary>
