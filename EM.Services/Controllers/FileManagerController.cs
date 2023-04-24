@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
         public FileManagerController(IFileManagerService fileManagerService)
         {
             _fileManagerService = fileManagerService;
-            _basePath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+            _basePath = ConfigurationManager.AppSettings["File_Manager_Root_Dir"];
         }
 
         /// <summary>
