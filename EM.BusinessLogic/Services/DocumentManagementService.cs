@@ -6132,7 +6132,7 @@ namespace EM.BusinessLogic.Services
                 return;
             }
 
-            var links = GetLinkedRecipientEnvelopes(companyId, packageId, package.LinkedType);
+            var links = GetLinkedRecipientEnvelopes(companyId, packageId, package.PackageType, package.LinkedType);
             var items = links.Select(x => new ReleaseSubmissionItem() { EntityId = x.EntityId, LinkType = x.LinkType }).ToList();
 
             var releaseSubmission = new ReleaseSubmission()
@@ -6155,7 +6155,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private List<LinkedRecipientEnvelopeDTO> GetLinkedRecipientEnvelopes(int companyId, int packageId, RecipientDynamicType? recipientDynamicType)
+        private List<LinkedRecipientEnvelopeDTO> GetLinkedRecipientEnvelopes(int companyId, int packageId, PackageType packageType, RecipientDynamicType? recipientDynamicType)
         {
             var filters = new Dictionary<string, List<string>>()
             {
@@ -6177,6 +6177,11 @@ namespace EM.BusinessLogic.Services
                     return GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
                 case RecipientDynamicType.LinkedGrantPackageCodes:
+                    if (packageType == PackageType.SeedCapitalAcceptance)
+                    {
+                        return GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                            .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                    }
                     return GetLinkedGrantPackageCodeEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
                 case RecipientDynamicType.LinkedDistributionGroups:
