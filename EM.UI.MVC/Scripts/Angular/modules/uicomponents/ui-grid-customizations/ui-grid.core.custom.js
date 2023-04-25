@@ -3775,7 +3775,8 @@ function uiGridDirective($window, gridUtil, uiGridConstants) {
             row: 'Row'
           },
           selectAll: 'Select All',
-          displayName: 'Row Selection Checkbox'
+          displayName: ''
+          //displayName: 'Row Selection Checkbox'
         },
         menu: {
           text: 'Choose Columns:'
