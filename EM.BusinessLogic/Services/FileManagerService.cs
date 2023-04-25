@@ -63,7 +63,10 @@ namespace EM.BusinessLogic.Services
                     return _physicalFileProvider.Rename(args.Path, args.Name, args.NewName, false, true, args.Data);
             }
 
-            return null;
+            return new FileManagerResponse
+            {
+                Error = new ErrorDetails { Code = "400", Message = "Invalid action." }
+            };
         }
 
         [Transaction]
