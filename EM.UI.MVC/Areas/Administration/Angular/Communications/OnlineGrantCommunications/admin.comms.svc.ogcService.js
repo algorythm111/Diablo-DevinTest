@@ -122,6 +122,7 @@
                 case 'CPSU':
                 case 'CPSUM':
                 case 'CPSUB':
+                case 'PIU':
                     return me.resetPerformanceRestrictedAwardStatus(grantId);
                 case 'PNQ':
                     return me.resetPerfStockOptionStatus(grantId);
