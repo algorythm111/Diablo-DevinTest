@@ -760,6 +760,7 @@
     <Compile Include="FileManager\Base\FileManagerDirectoryContent.cs" />
     <Compile Include="FileManager\Base\FileManagerParams.cs" />
     <Compile Include="FileManager\Base\FileManagerResponse.cs" />
+    <Compile Include="FileManager\Base\FileOperation.cs" />
     <Compile Include="FileManager\Base\IFileProviderBase.cs" />
     <Compile Include="FileManager\Base\IPhysicalFileProviderBase.cs" />
     <Compile Include="FileManager\PhysicalFileProvider.cs" />
