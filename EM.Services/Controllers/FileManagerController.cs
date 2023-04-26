@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Services;
 using NewRelic.Api.Agent;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Net;
 using System.Net.Http;
@@ -42,23 +41,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage FileOperations([FromBody] FileManagerDirectoryContent args)
         {
-            return FileOperationsHandler(SessionVars.CompanyID, args);
-        }
-
-        private HttpResponseMessage FileOperationsHandler(int companyId, FileManagerDirectoryContent args)
-        {
-
-            if (args.Action == "delete" || args.Action == "rename")
-            {
-                if ((args.TargetPath == null) && (args.Path == ""))
-                {
-                    return Request.CreateErrorResponse(HttpStatusCode.Unauthorized,
-                        "Restricted to modify the root folder.");
-                }
-            }
-
-            var fileManagerResponse = _fileManagerService.FileOperations(companyId, _basePath, args);
-
+            var fileManagerResponse = _fileManagerService.FileOperations(SessionVars.CompanyID, _basePath, args);
             return Request.CreateResponse(HttpStatusCode.OK, fileManagerResponse);
         }
 
@@ -74,22 +57,11 @@ namespace EM.Services.Controllers
             var path = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Path)];
             var action = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Action)];
             var uploadFiles = HttpContext.Current.Request.Files;
-            return UploadHandler(SessionVars.CompanyID, uploadFiles, path, action);
-        }
 
-        private HttpResponseMessage UploadHandler(int companyId, HttpFileCollection uploadFiles, string path, string action)
-        {
-            //var files = new List<HttpPostedFileBase>();
-            //for (var i = 0; i < uploadFiles.Count; i++)
-            //{
-            //    files.Add(new HttpPostedFileWrapper(uploadFiles[i]));
-            //}
-
-            var uploadResponse = _fileManagerService.Upload(companyId, _basePath, uploadFiles, path, action);
-            return uploadResponse.Error != null
-                ? Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code),
-                    uploadResponse.Error.Message)
-                : new HttpResponseMessage(HttpStatusCode.NoContent);
+            var uploadResponse = _fileManagerService.Upload(SessionVars.CompanyID, _basePath, uploadFiles, path, action);
+            if (uploadResponse.Error != null)
+                return Request.CreateErrorResponse((HttpStatusCode)Convert.ToInt32(uploadResponse.Error.Code), uploadResponse.Error.Message);
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
         /// <summary>
@@ -101,15 +73,10 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Download([FromBody] FileManagerDirectoryContent request)
         {
-            return DownloadHandler(SessionVars.CompanyID, request);
-        }
-
-        private HttpResponseMessage DownloadHandler(int companyId, FileManagerDirectoryContent request)
-        {
             try
             {
 
-                var (stream, fileDownloadName) = _fileManagerService.Download(companyId, _basePath, request);
+                var (stream, fileDownloadName) = _fileManagerService.Download(SessionVars.CompanyID, _basePath, request);
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
                 response.Content = new StreamContent(stream);
                 response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
@@ -119,10 +86,10 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "The File Manager failed to download the file.");
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex);
-            }
 
+                log.Error(ex, "The File Manager failed to download the file.");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
         }
     }
 }
