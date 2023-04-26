@@ -11,241 +11,186 @@ namespace EM.Tests.BusinessLogicTests.Services
     {
         public class FileOperations
         {
+            private const int CompanyId = 101;
+            private const string BasePath = "\\engSpl4";
+            private const string RootFolder = "CompanyFolder";
 
-            [Fact]
-            public void Read_Should_Return_Expected_Result()
+            private readonly FileManagerDirectoryContent _args;
+            private readonly FileManagerResponse _expectedResult;
+            private readonly IPhysicalFileProviderBase _physicalFileProvider;
+            private readonly FileManagerService _fileManagerService;
+
+            public FileOperations()
             {
-                // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                var args = new FileManagerDirectoryContent { Action = "read", Path = "Files", ShowHiddenItems = false };
-                const string rootFolder = "CompanyFolder";
-                var expectedResult = new FileManagerResponse
-                {
-                    Files = new[] { new FileManagerDirectoryContent { Name = "file1.txt", IsFile = true }, new FileManagerDirectoryContent { Name = "file2.txt", IsFile = true } }
-                };
+                _args = new FileManagerDirectoryContent();
+                _expectedResult = new FileManagerResponse();
 
+                _physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
 
                 var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(RootFolder);
 
-                // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.GetFiles(Arg.Any<string>(), Arg.Any<bool>()).Returns(expectedResult);
+                _fileManagerService = new FileManagerService(fileManagerRepository, _physicalFileProvider);
 
-
-                // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
-
-                // Assert
-                Assert.Equal(expectedResult, result);
             }
 
             [Fact]
-            public void Delete_Should_Return_Expected_Result()
+            public void Read_Returns_Valid_Files_Or_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                var args = new FileManagerDirectoryContent { Action = "delete", Path = "Files", Names = new[] { "file1.txt", "file2.txt" } };
-                const string rootFolder = "CompanyFolder";
-                var expectedResult = new FileManagerResponse
-                {
-                    Files = new[]
-                    {
-                        new FileManagerDirectoryContent
-                        {
-                            Action = "delete",
-                            Name = "file1.txt"
-                        },
-                        new FileManagerDirectoryContent
-                        {
-                            Action = "delete",
-                            Name = "file2.txt"
-                        }
-                    }
-                };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "read";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.Delete(Arg.Any<string>(), Arg.Any<string[]>()).Returns(expectedResult);
-
+                _physicalFileProvider.GetFiles(Arg.Any<string>(), Arg.Any<bool>()).Returns(_expectedResult);
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expectedResult, result);
+                Assert.Equal(_expectedResult, result);
             }
 
             [Fact]
-            public void Invalid_Action_Should_Return_Error()
+            public void Delete_Deletes_Selected_Files_Or_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                const string rootFolder = "CompanyFolder";
-                var args = new FileManagerDirectoryContent { Action = "invalid_action" };
-                var expectedResponse = new FileManagerResponse
-                {
-                    Error = new ErrorDetails { Code = "400", Message = "Invalid action." }
-                };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "delete";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
+                _physicalFileProvider.Delete(Arg.Any<string>(), Arg.Any<string[]>()).Returns(_expectedResult);
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expectedResponse.Error.Code, result.Error.Code);
-                Assert.Equal(expectedResponse.Error.Message, result.Error.Message);
+                Assert.Equal(_expectedResult, result);
             }
 
             [Fact]
-            public void Delete_Should_Return_Error_When_TargetPath_Is_Null_And_Path_Is_Empty()
+            public void Copy_Copies_Selected_Files_Or_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                const string rootFolder = "CompanyFolder";
-                var args = new FileManagerDirectoryContent { Action = "delete", TargetPath = null, Path = "" };
-                var expected = new FileManagerResponse { Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." } };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "copy";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.Delete(Arg.Any<string>(), Arg.Any<string[]>()).Returns(expected);
+                _physicalFileProvider
+                    .Copy(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>(), Arg.Any<string[]>(),
+                        Arg.Any<FileManagerDirectoryContent>(), Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
+
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expected.Error.Code, result.Error.Code);
-                Assert.Equal(expected.Error.Message, result.Error.Message);
+                Assert.Equal(_expectedResult, result);
             }
 
             [Fact]
-            public void Delete_File_Without_Name_Should_Return_Error()
+            public void Move_Moves_Selected_Files_Or_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                const string rootFolder = "CompanyFolder";
-                var args = new FileManagerDirectoryContent
-                {
-                    Action = "delete",
-                    Path = "/Documents/",
-                    TargetPath = "",
-                    Names = new string[] { }
-                };
-                var expected = new FileManagerResponse { Error = new ErrorDetails { Code = "400", Message = "File name(s) not provided." } };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "move";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.Delete(Arg.Any<string>(), Arg.Any<string[]>()).Returns(expected);
+                _physicalFileProvider
+                    .Move(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string[]>(), Arg.Any<string[]>(),
+                        Arg.Any<FileManagerDirectoryContent>(), Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expected.Error.Code, result.Error.Code);
-                Assert.Equal(expected.Error.Message, result.Error.Message);
+                Assert.Equal(_expectedResult, result);
             }
 
             [Fact]
-            public void Rename_File_Without_New_Name_Should_Return_Error()
+            public void Details_Details_Selected_Files_Or_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                const string rootFolder = "CompanyFolder";
-                var args = new FileManagerDirectoryContent
-                {
-                    Action = "rename",
-                    Path = "/Documents/",
-                    TargetPath = "",
-                    Names = new string[] { "file.txt" },
-                    NewName = ""
-                };
-                var expected = new FileManagerResponse { Error = new ErrorDetails { Code = "400", Message = "New file name not provided." } };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "details";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.Rename(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(),
-                    Arg.Any<bool>(), Arg.Any<FileManagerDirectoryContent[]>()).Returns(expected);
+                _physicalFileProvider
+                    .Details(Arg.Any<string>(), Arg.Any<string[]>(), Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expected.Error.Code, result.Error.Code);
-                Assert.Equal(expected.Error.Message, result.Error.Message);
+                Assert.Equal(_expectedResult, result);
             }
 
             [Fact]
-            public void Folder_Without_Name_Should_Return_Error()
+            public void Create_Creates_A_New_Folder()
             {
                 // Arrange
-                var companyId = 101;
-                var basePath = "\\engspl4";
-                const string rootFolder = "CompanyFolder";
-                var args = new FileManagerDirectoryContent
-                {
-                    Action = "create",
-                    Path = "/Documents/",
-                    Name = ""
-                };
-                var expected = new FileManagerResponse { Error = new ErrorDetails { Code = "400", Message = "Folder name not provided." } };
-
-
-                var fileManagerRepository = Substitute.For<IFileManagerRepository>();
-                var physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
-                var fileManagerService = CreateUUT(fileManagerRepository, physicalFileProvider);
+                _args.Action = "create";
 
                 // Mock
-                fileManagerRepository.GetRootFolder(Arg.Any<int>()).Returns(rootFolder);
-                physicalFileProvider.Create(Arg.Any<string>(), Arg.Any<string>()).Returns(expected);
+                _physicalFileProvider
+                    .Create(Arg.Any<string>(), Arg.Any<string>())
+                    .Returns(_expectedResult);
 
                 // Act
-                var result = fileManagerService.FileOperations(companyId, basePath, args);
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
 
                 // Assert
-                Assert.Equal(expected.Error.Code, result.Error.Code);
-                Assert.Equal(expected.Error.Message, result.Error.Message);
+                Assert.Equal(_expectedResult, result);
+            }
+
+            [Fact]
+            public void Search_Returns_List_Of_Files_Or_Folder()
+            {
+                // Arrange
+                _args.Action = "search";
+
+                // Mock
+                _physicalFileProvider
+                    .Search(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
+
+                // Act
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+
+                // Assert
+                Assert.Equal(_expectedResult, result);
+            }
+
+            [Fact]
+            public void Rename_Renames_A_File_Or_Folder()
+            {
+                // Arrange
+                _args.Action = "rename";
+
+                // Mock
+                _physicalFileProvider
+                    .Rename(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
+
+                // Act
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+
+                // Assert
+                Assert.Equal(_expectedResult, result);
+            }
+
+            [Fact]
+            public void Invalid_Action_Returns_Error()
+            {
+                // Arrange
+                _args.Action = "invalid_action";
+                _expectedResult.Error = new ErrorDetails { Code = "400", Message = "Invalid action." };
+
+                // Act
+                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+
+                // Assert
+                Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
+                Assert.Equal(_expectedResult.Error.Message, result.Error.Message);
             }
         }
-
-        private static FileManagerService CreateUUT(IFileManagerRepository fileManagerRepository,
-            IPhysicalFileProviderBase physicalFileProvider)
-        {
-            return new FileManagerService(fileManagerRepository, physicalFileProvider);
-        }
-
     }
 }
