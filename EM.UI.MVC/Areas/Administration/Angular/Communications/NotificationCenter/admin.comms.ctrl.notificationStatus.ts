@@ -9,6 +9,7 @@
                 disabled: () => this.spinnerStatus.active
                     || !this.selectedItems?.length
                     || !this.selectedItems.every(x => x.status === 'Failed'),
+                safeForReadOnly: false,
             }
         ];
 
@@ -36,7 +37,7 @@
             this.columnDefs = this.getColumnDefs();
             this.dataPager = this.getDataPager.bind(this);
 
-            var defer = this.$q.defer();
+            const defer = this.$q.defer();
             this.serverFilters = defer.promise;
             defer.resolve(this.getServerFilters());
         }
@@ -86,7 +87,7 @@
             ];
         }
 
-        private getDataPager(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        private getDataPager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
             const promise = this.notificationService.getNotificationLog(pageSize, pageNum, filters, sort)
                 .then(response => {
                     response.data.forEach(item => {
@@ -106,7 +107,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.comms').controller('notificationStatusController', NotificationStatusController);
     })();
 }
