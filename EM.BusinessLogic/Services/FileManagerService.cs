@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public FileManagerResponse FileOperations(int companyId, string basePath, FileManagerDirectoryContent args)
         {
-            if (args.Action is FileOperation.Delete or FileOperation.Rename
+            if ((args.Action == FileOperation.Delete || args.Action == FileOperation.Rename)
                 && string.IsNullOrEmpty(args.TargetPath) && string.IsNullOrEmpty(args.Path))
             {
                 return new FileManagerResponse
@@ -41,37 +41,42 @@ namespace EM.BusinessLogic.Services
 
             SetRootFolder(companyId, basePath);
 
-            return args.Action switch
+            switch (args.Action)
             {
-                FileOperation.Read =>
+                case FileOperation.Read:
                     // reads the file(s) or folder(s) from the given path.
-                    _physicalFileProvider.GetFiles(args.Path, args.ShowHiddenItems),
-                FileOperation.Delete =>
+                    return _physicalFileProvider.GetFiles(args.Path, args.ShowHiddenItems);
+                case FileOperation.Delete:
                     // deletes the selected file(s) or folder(s) from the given path.
-                    _physicalFileProvider.Delete(args.Path, args.Names),
-                FileOperation.Copy =>
+                    return _physicalFileProvider.Delete(args.Path, args.Names);
+                case FileOperation.Copy:
                     // copies the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    _physicalFileProvider.Copy(args.Path, args.TargetPath, args.Names, args.RenameFiles,
-                        args.TargetData),
-                FileOperation.Move =>
+                    return _physicalFileProvider.Copy(args.Path, args.TargetPath, args.Names, args.RenameFiles,
+                        args.TargetData);
+                case FileOperation.Move:
                     // cuts the selected file(s) or folder(s) from a path and then pastes them into a given target path.
-                    _physicalFileProvider.Move(args.Path, args.TargetPath, args.Names, args.RenameFiles,
-                        args.TargetData),
-                FileOperation.Details =>
+                    return _physicalFileProvider.Move(args.Path, args.TargetPath, args.Names, args.RenameFiles,
+                        args.TargetData);
+                case FileOperation.Details:
                     // gets the details of the selected file(s) or folder(s).
-                    _physicalFileProvider.Details(args.Path, args.Names, args.Data),
-                FileOperation.Create =>
+                    return _physicalFileProvider.Details(args.Path, args.Names, args.Data);
+                case FileOperation.Create:
                     // creates a new folder in a given path.
-                    _physicalFileProvider.Create(args.Path, args.Name),
-                FileOperation.Search =>
+                    return _physicalFileProvider.Create(args.Path, args.Name);
+                case FileOperation.Search:
                     // gets the list of file(s) or folder(s) from a given path based on the searched key string.
-                    _physicalFileProvider.Search(args.Path, args.SearchString, args.ShowHiddenItems,
-                        args.CaseSensitive),
-                FileOperation.Rename =>
+                    return _physicalFileProvider.Search(args.Path, args.SearchString, args.ShowHiddenItems,
+                        args.CaseSensitive);
+                case FileOperation.Rename:
                     // renames a file or folder.
-                    _physicalFileProvider.Rename(args.Path, args.Name, args.NewName, false, true, args.Data),
-                _ => new FileManagerResponse { Error = new ErrorDetails { Code = "400", Message = "Invalid action." } }
-            };
+                    return _physicalFileProvider.Rename(args.Path, args.Name, args.NewName, false, true, args.Data);
+
+                default:
+                    return new FileManagerResponse
+                    {
+                        Error = new ErrorDetails { Code = "400", Message = "Invalid action." }
+                    };
+            }
         }
 
         [Transaction]
