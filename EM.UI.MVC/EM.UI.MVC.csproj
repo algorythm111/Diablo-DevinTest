@@ -426,6 +426,7 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
+    <Content Include="Areas\Administration\Content\material.css" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.js" />
@@ -533,6 +534,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.drtv.disable-animate.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
+    <Content Include="Scripts\FileManager\ej2.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
     <Content Include="Scripts\jquery-3.6.0.slim.js" />

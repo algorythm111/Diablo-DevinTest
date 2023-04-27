@@ -70,10 +70,10 @@
       "sourceMap": true
     }
   },
-  {
-    "outputFile": "Content/bower_components/angular-ui-grid/ui-grid.es5.js",
-    "inputFile": "Content/bower_components/angular-ui-grid/ui-grid.js"
-  },
+  //{
+  //  "outputFile": "Content/bower_components/angular-ui-grid/ui-grid.es5.js",
+  //  "inputFile": "Content/bower_components/angular-ui-grid/ui-grid.js"
+  //},
   {
     "outputFile": "Content/Styles/Areas/Login/login.css",
     "inputFile": "Content/Styles/Areas/Login/login.scss"

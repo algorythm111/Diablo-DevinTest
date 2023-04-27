@@ -86,7 +86,7 @@ namespace EM.BusinessLogic.Services
             for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
             {
                 var file = uploadFiles[fileIndex];
-                var folders = (file.FileName).Split('/');
+                var folders = file.FileName.Split('/');
                 // checking the folder upload
                 if (folders.Length > 1)
                 {
@@ -98,7 +98,7 @@ namespace EM.BusinessLogic.Services
                             _physicalFileProvider.Create(path, folders[i]);
                         }
 
-                        path += folders[i] + "/";
+                        path += $"{folders[i]}/";
                     }
                 }
             }
