@@ -1,11 +1,10 @@
 ﻿using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
-using EM.DTO.Documents.Enums;
-using Newtonsoft.Json;
 using NSubstitute;
-using System.IO;
-using System.Xml.Linq;
+using System;
+using System.Reflection;
+using System.Web;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Services
@@ -235,6 +234,28 @@ namespace EM.Tests.BusinessLogicTests.Services
                 // Assert
                 Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
                 Assert.Equal(_expectedResult.Error.Message, result.Error.Message);
+            }
+
+            [Fact]
+            public void Upload_Uploads_Files_Or_Folder()
+            {
+                // Arrange
+                var httpFileCollection = (HttpFileCollection)Activator.CreateInstance(typeof(HttpFileCollection),
+                    BindingFlags.NonPublic | BindingFlags.Instance,
+                    null,
+                    new object[] { },
+                    null);
+
+                // Mock
+                _physicalFileProvider.Upload(Arg.Any<string>(), Arg.Any<HttpFileCollection>(), Arg.Any<string>(),
+                        Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
+
+                // Act
+                var result = _fileManagerService.Upload(CompanyId, BasePath, httpFileCollection, _args.Path, _args.Action);
+
+                // Assert
+                Assert.Equal(_expectedResult, result);
             }
         }
     }
