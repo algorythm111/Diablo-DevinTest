@@ -1143,7 +1143,7 @@ namespace EM.BusinessLogic.FileManager
                 Height = Math.Max(height, 1)
             };
         }
-        public virtual FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data)
+        public virtual FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
 
         {
             FileManagerResponse uploadResponse = new FileManagerResponse();
@@ -1158,9 +1158,9 @@ namespace EM.BusinessLogic.FileManager
 
                 List<string> existFiles = new List<string>();
 
-                foreach (System.Web.HttpPostedFileBase file in uploadFiles)
-
+                for (int idx = 0; idx < uploadFiles.Count; idx++)
                 {
+                    var file = uploadFiles[idx];
                     if (uploadFiles != null)
                     {
 

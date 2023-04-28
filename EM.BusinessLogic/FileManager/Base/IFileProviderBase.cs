@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.IO;
+﻿using System.IO;
+using System.Web;
 
 namespace EM.BusinessLogic.FileManager.Base
 {
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.FileManager.Base
 
         FileManagerResponse Search(string path, string searchString, bool showHiddenItems, bool caseSensitive, params FileManagerDirectoryContent[] data);
 
-        FileManagerResponse Upload(string path, IList<System.Web.HttpPostedFileBase> uploadFiles, string action, params FileManagerDirectoryContent[] data);
+        FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data);
 
         (FileStream, string) Download(string path, string[] names, params FileManagerDirectoryContent[] data);
 
