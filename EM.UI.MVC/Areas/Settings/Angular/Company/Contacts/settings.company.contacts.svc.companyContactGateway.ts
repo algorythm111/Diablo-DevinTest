@@ -5,7 +5,7 @@
 
         constructor(private gatewaySvc: GatewayService) { }
 
-        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort): ng.IPromise<DataResponse<any[]>> {
             const url = "/em/api/companycontacts";
             const params = {
                 pageSize: pageSize,
@@ -41,14 +41,14 @@
             return resourse.update(contact).$promise;
         }
 
-        public getJobTitles() {
+        public getJobTitles(): ng.IPromise<any> {
             return this.gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/7")
                 .query()
                 .$promise;
         }
 
-        public getDistributionGroups() {
+        public getDistributionGroups(): ng.IPromise<any> {
             return this.gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/36")
                 .query()
@@ -62,7 +62,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.companyContactGatewaySvc", CompanyContactGateway);
     })();
