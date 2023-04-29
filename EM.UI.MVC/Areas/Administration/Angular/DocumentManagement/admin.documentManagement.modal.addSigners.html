@@ -12,6 +12,7 @@
                        id="particpantSignerSelection"
                        name="particpantSignerSelection"
                        ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
                        value="EquityHolder">
                 <label class="control-label" for="particpantSignerSelection">Participant</label>
             </div>
@@ -20,6 +21,7 @@
                        id="companyContactSignerSelection"
                        name="companyContactSignerSelection"
                        ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
                        value="CompanyContact">
                 <label class="control-label" for="companyContactSignerSelection">Company Contact</label>
             </div>
@@ -29,6 +31,7 @@
                        id="distributionGroupSelection"
                        name="distributionGroupSelection"
                        ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
                        value="DistributionGroup">
                 <label class="control-label" for="distributionGroupSelection">Distribution Group</label>
             </div>
@@ -37,6 +40,7 @@
                        id="newContactSelection"
                        name="newContactSelection"
                        ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
                        value="NewContact">
                 <label class="control-label" for="newContactSelection">New Company Contact</label>
             </div>
@@ -75,7 +79,7 @@
                    selectedrows="ctrl.selectedDistributionGroups"
                    excludeexport="'true'"
                    disablefilterpicker="true"
-                   disableColumnChooser="true"
+                   disablecolumnchooser="true"
                    rowselectionlimit="1">
         </list-page>
     </div>

@@ -41,24 +41,16 @@
             return resourse.update(contact).$promise;
         }
 
-        public getJobTitles(): ng.IPromise<any> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/lookup/category/7")
-                .query()
-                .$promise;
-        }
-
-        public getDistributionGroups(): ng.IPromise<any> {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/lookup/category/36")
-                .query()
-                .$promise;
-
+        public getLookupValue(id: number): ng.IPromise<any> {
+            const url = "/em/api/lookup/category/:id";
+            const resourse = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resourse.query().$promise;
         }
 
         public getEquityHolders(searchTerm: string): ng.IHttpPromise<EquityHolderSlice[]> {
             const url = '/em/api/companycontacts/equityholders';
-            return this.gatewaySvc.createResourceWithParams(url, null, true).query({ term: searchTerm }).$promise;
+            const resourse = this.gatewaySvc.createResourceWithParams(url, null, true);
+            return resourse.query({ term: searchTerm }).$promise;
         }
     }
 

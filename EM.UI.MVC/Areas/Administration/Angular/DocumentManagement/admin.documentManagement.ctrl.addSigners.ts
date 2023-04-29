@@ -90,6 +90,17 @@
                 return this.packageType === documentPackages.PackageType.Signature;
             }
 
+            public onSignerSourceChange() {
+                this.selectedEquityholders?.splice(0, this.selectedEquityholders.length);
+                this.selectedDistributionGroups?.splice(0, this.selectedDistributionGroups.length);
+
+                this.listVm?.selectedContacts?.splice(0, this.listVm?.selectedContacts.length);
+            }
+
+            public closeModal(result?: IAddSignerResult) {
+                this.$uibModalInstance.close(result);
+            }
+
             private getExcludedIds(signerType: recipients.SignerSource) {
                 return (this.packageRecipients || [])
                     .filter(x => x.type === signerType)
@@ -115,10 +126,6 @@
                     source: this.signerSource,
                     distributionGroup: this.selectedDistributionGroups[0],
                 });
-            }
-
-            public closeModal(result?: IAddSignerResult) {
-                this.$uibModalInstance.close(result);
             }
 
             private contactListDataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
