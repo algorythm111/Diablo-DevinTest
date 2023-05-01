@@ -41,7 +41,7 @@
             return resourse.update(contact).$promise;
         }
 
-        public getLookupValue(id: number): ng.IPromise<any> {
+        public getLookupValue(id: number): ng.IPromise<DataResponse<any>> {
             const url = "/em/api/lookup/category/:id";
             const resourse = this.gatewaySvc.createResourceWithParams(url, { id: id });
             return resourse.query().$promise;

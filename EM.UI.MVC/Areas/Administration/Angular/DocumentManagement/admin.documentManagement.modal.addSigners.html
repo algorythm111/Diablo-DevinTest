@@ -99,11 +99,13 @@
                 <form-alert class="borderless"></form-alert>
             </div>
         </div>
-        <settings-company-contacts-directives-contact-details allow-participant="{value: false}"
-                                                              force-active="{value: true}"
-                                                              contact="ctrl.detailsVm.contact"
-                                                              contact-form-callback="contactFormFn"
-                                                              saving="ctrl.contactSaving">
-        </settings-company-contacts-directives-contact-details>
+        <company-contact-details allow-participant="false"
+                                 force-active="true"
+                                 contact="ctrl.contact"
+                                 contact-form-callback="contactFormFn"
+                                 job-titles="ctrl.packageOptions.jobTitles"
+                                 distribution-groups="ctrl.packageOptions.distributionGroups"
+                                 saving="ctrl.contactSaving">
+        </company-contact-details>
     </div>
 </div>

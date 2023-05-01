@@ -44,4 +44,11 @@
         type: 'Beneficiary';
         lookupValue: settings.utilities.lookups.services.ILookupValueDto;
     }
+
+    interface PackageOptions {
+        beneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
+        categories: { [key: number]: string; }[];
+        jobTitles: settings.utilities.lookups.services.ILookupValueDto[];
+        distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
+    }
 }

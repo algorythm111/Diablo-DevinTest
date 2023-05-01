@@ -71,8 +71,9 @@
 
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
-            public beneficiaries: Array<{ id: number, value: string }>;
-            public selectedBeneficiaries: Array<{ id: number, value: string }>;
+            public packageOptions: PackageOptions;
+            public beneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
+            public selectedBeneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
@@ -524,35 +525,34 @@
                     this.updateRecipientsIndex();
                 });
 
-                this.docMgmtSvc.getPackageOptions().then((result) => {
-                    this.vm.categoryOptions = result.data.categories;
-                    this.beneficiaries = result.data.beneficiaries;
-                });
+                const promises = [];
+                promises.push(this.docMgmtSvc.getPackageOptions());
 
-                if (existingPackage === null) {
-                    if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
-                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                if (existingPackage) {
+                    promises.push(docMgmtSvc.getPackageTemplate(existingPackage.id));
+                    promises.push(documentPackageService.getPackageSummary(existingPackage.id));
+                }
+
+                $q.all(promises).finally(() => this.vm.loading = false).then(x => {
+                    this.vm.categoryOptions = x[0].categories;
+                    this.beneficiaries = x[0].beneficiaries;
+                    this.packageOptions = x[0];
+
+                    if (x[1] && x[2]) {
+                        this.vm.package = x[1].data;
+                        this.existingPackage = x[2].data;
+                        this.initiateExistingPackage();
+
+                        this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
+                        if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
+                    } else {
+                        if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
                     }
-                    this.vm.loading = false;
-                }
-                else {
-                    const packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
-                        .then(p => this.vm.package = p.data);
-
-                    const packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
-                        .then(r => this.existingPackage = r.data);
-
-                    this.vm.loading = true;
-                    $q.all([packagePromise, packageSummaryPromise])
-                        .finally(() => {
-                            this.vm.loading = false;
-                            this.initiateExistingPackage();
-                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
-                            if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
-                                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
-                            }
-                        });
-                }
+                });
 
                 setActions(this.vm.actionList);
                 this.watchStateChange();
@@ -620,6 +620,7 @@
             private get getRecipientsLength() {
                 return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
             }
+
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -969,6 +970,7 @@
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
                         packageRecipients: () => this.vm.package.recipients,
+                        packageOptions: () => this.packageOptions,
                     }
                 });
 
