@@ -47,7 +47,7 @@
             } as settings.company.contacts.ICompanyContact;
             public contactForm: IFormController;
             public signerSource = recipients.SignerSource.EquityHolder;
-            public readonly contactSaving: { value: boolean } = { value: false };
+            public readonly contactSaving: uic.types.IBindable<boolean> = { value: false };
             public readonly selectedEquityholders: any[];
             public readonly selectedDistributionGroups: any[];
 
