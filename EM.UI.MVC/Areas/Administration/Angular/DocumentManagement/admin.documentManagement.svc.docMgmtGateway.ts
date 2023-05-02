@@ -127,7 +127,7 @@
             return resource.query().$promise;
         }
 
-        public getParticipantAddress(equityHolderId: number, asOfDate, addressType): ng.IPromise<any> {
+        public getParticipantAddress(equityHolderId: number, asOfDate: Date, addressType): ng.IPromise<any> {
             const parsedDate = asOfDate.toJSON().slice(0, 10);
             const url = '/EM/api/equityholder/:id/address';
             const params = { id: equityHolderId, asOfDate: parsedDate, addressType: addressType };

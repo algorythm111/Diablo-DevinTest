@@ -97,11 +97,11 @@ namespace settings.company.contacts {
                 return [
                     {
                         id: "distributionGroups",
-                        value: p[0].data.lookupValues.map(lv => lv.value)
+                        value: p[0].map(lv => lv.value)
                     },
                     {
                         id: "jobTitle",
-                        value: p[1].data.lookupValues.map(lv => lv.value)
+                        value: p[1].map(lv => lv.value)
                     },
                     {
                         id: "isActive",

@@ -18,7 +18,7 @@
             return this.companyContactGatewaySvc.getContact(id);
         }
 
-        public createContact(contact: settings.company.contacts.ICompanyContact) {
+        public createContact(contact: ICompanyContact) {
             if (!contact.jobTitle?.id) contact.jobTitle = null;
             return this.companyContactGatewaySvc.createContact(contact);
         }
@@ -28,12 +28,12 @@
             return this.companyContactGatewaySvc.updateContact(contact);
         }
 
-        public getJobTitles() {
-            return this.companyContactGatewaySvc.getJobTitles();
+        public getJobTitles(): ng.IPromise<settings.utilities.lookups.services.ILookupValueDto[]> {
+            return this.companyContactGatewaySvc.getLookupValue(7).then(x => x.data.lookupValues);
         }
 
-        public getDistributionGroups() {
-            return this.companyContactGatewaySvc.getDistributionGroups();
+        public getDistributionGroups(): ng.IPromise<settings.utilities.lookups.services.ILookupValueDto[]> {
+            return this.companyContactGatewaySvc.getLookupValue(36).then(x => x.data.lookupValues);
         }
 
         public getEquityHolders(searchTerm: string) {
@@ -45,7 +45,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.contactService", CompanyContactService);
     })();

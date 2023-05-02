@@ -1,105 +1,105 @@
 ﻿namespace admin.documentManagement {
     (() => {
         class DocumentManagementAddSignersController implements ng.IController {
-            listVm: settings.company.contacts.ICompanyContactListVM = null;
-            vm: {
-                contactListActionList: uic.types.ICallbackAction[],
-                newContactActionList: uic.types.ICallbackAction[],
-                addSignerSource: recipients.SignerSource,
-                participantSelectedRows: [],
-                distributionGroups: settings.utilities.lookups.services.ILookupValueDto[],
-                selectedDistributionGroup: settings.utilities.lookups.services.ILookupValueDto,
-                loading: boolean,
-                contactForm: ng.IFormController,
-                contactSaving: uic.types.IBindable<boolean>,
-                maxCount: number,
-            };
-            detailsVm: settings.company.contacts.IContactDetailVM;
-            actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
-                addSelectedCompanyContacts: () => void,
-                onSignerSourceSelectionChange: () => void,
-                addSelectedEquityholders: () => void,
-                closeModal: () => void,
-                addDistributionGroup: () => void,
-                onDistributionGroupSelect: (distributionGroup: settings.utilities.lookups.services.ILookupValueDto) => void,
-                contactFormFn: (form: ng.IFormController) => void;
-            };
+            public contactsActionList: uic.types.ICallbackAction[] = [
+                {
+                    displayName: "ADD SELECTED",
+                    action: this.addSelectedCompanyContacts.bind(this),
+                    disabled: () => !this.listVm?.selectedContacts?.length
+                        || this.listVm?.selectedContacts?.length > this.maxCount
+                }
+            ];
+
+            public distributionGroupsActionList: uic.types.ICallbackAction[] = [
+                {
+                    displayName: "ADD SELECTED",
+                    action: this.addDistributionGroup.bind(this),
+                    disabled: () => !this.selectedDistributionGroups?.length,
+                }
+            ];
+
+            public newContactActionList: uic.types.ICallbackAction[] = [
+                {
+                    displayName: "SAVE AND ADD",
+                    action: this.saveContact.bind(this),
+                    disabled: () => this.contactSaving?.value,
+                    safeForReadOnly: false,
+                }
+            ];
+
+            public distributionGroupsColumnDefs: uiGrid.IColumnDef[] = [
+                {
+                    displayName: "Name",
+                    field: "value",
+                    visible: true,
+                },
+                {
+                    displayName: "Description",
+                    field: "description",
+                    visible: true,
+                },
+            ];
+
+            public listVm: settings.company.contacts.ICompanyContactListVM;
+            public contact = {
+                isActive: true,
+                authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+            } as settings.company.contacts.ICompanyContact;
+            public contactForm: IFormController;
+            public signerSource = recipients.SignerSource.EquityHolder;
+            public readonly contactSaving: uic.types.IBindable<boolean> = { value: false };
+            public readonly selectedEquityholders: any[];
+            public readonly selectedDistributionGroups: any[];
 
             public readonly excludedEquityHolderIds = this.getExcludedIds(recipients.SignerSource.EquityHolder);
             private readonly excludedCompanyContactIds = this.getExcludedIds(recipients.SignerSource.CompanyContact);
 
             public static readonly $inject = [
+                "maxCount",
+                "packageOptions",
+                "packageType",
+                "packageRecipients",
                 "$uibModalInstance",
                 "settings.company.contacts.contactListControllerService",
-                "settings.company.contacts.contactDetailControllerService",
+                "settings.company.contacts.contactService",
                 "uiAlertsService",
-                "packageType",
-                'maxCount',
-                'packageRecipients',
+                "$scope",
+                "validationService",
             ];
 
             constructor(
-                private $uibModalInstance: any,
-                private contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
-                private contactDetailControllerService: settings.company.contacts.ContactDetailControllerService,
-                private uiAlertsService: uic.UiAlertsService,
-                public packageType: string, // 'packageType' is used in the template
-                public maxCount: number,
-                readonly packageRecipients: recipients.ISigner[],
+                public readonly maxCount: number, // used in html
+                public readonly packageOptions: PackageOptions[], // used in html
+                private readonly packageType: documentPackages.PackageType,
+                private readonly packageRecipients: recipients.ISigner[],
+                private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+                private readonly contactListControllerService: settings.company.contacts.CompanyContactListControllerService,
+                private readonly contactService: settings.company.contacts.CompanyContactService,
+                private readonly uiAlertsService: uic.UiAlertsService,
+                private readonly $scope: ng.IScope,
+                private readonly validationService: ValidationService,
             ) {
-                this.actions = {
-                    dataPager: this.dataPager.bind(this),
-                    addSelectedCompanyContacts: this.addSelectedCompanyContacts.bind(this),
-                    onSignerSourceSelectionChange: this.onSignerSourceSelectionChange.bind(this),
-                    addSelectedEquityholders: this.addSelectedEquityholders.bind(this),
-                    closeModal: this.closeModal.bind(this),
-                    addDistributionGroup: this.addDistributionGroup.bind(this),
-                    onDistributionGroupSelect: this.onDistributionGroupSelect.bind(this),
-                    contactFormFn: this.contactFormCallback.bind(this)
-                }
-
-                this.vm = {
-                    contactListActionList: [
-                        {
-                            displayName: "ADD SELECTED",
-                            action: this.actions.addSelectedCompanyContacts,
-                            disabled: () => !this.listVm.selectedContacts?.length || this.listVm.selectedContacts?.length > this.maxCount
-                        }
-                    ],
-                    newContactActionList: [
-                        {
-                            displayName: "SAVE AND ADD",
-                            action: this.saveContact.bind(this),
-                            disabled: () => this.vm.contactSaving?.value,
-                            safeForReadOnly: false,
-                        }
-                    ],
-                    addSignerSource: admin.documentManagement.recipients.SignerSource.EquityHolder,
-                    participantSelectedRows: [],
-                    distributionGroups: [],
-                    selectedDistributionGroup: null,
-                    loading: true,
-                    contactForm: null,
-                    contactSaving: { value: false },
-                    maxCount: this.maxCount
-                };
+                (this.$scope as any).contactListDataPager = this.contactListDataPager.bind(this);
+                (this.$scope as any).addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
+                (this.$scope as any).contactFormFn = this.contactFormCallback.bind(this);
+                (this.$scope as any).distributionGroupsDataSource = this.contactService.getDistributionGroups();
 
                 this.listVm = this.contactListControllerService.getViewModel();
-
-                this.contactDetailControllerService.getContactDetailVM()
-                    .then(detailVm => {
-                        this.detailsVm = detailVm;
-                    });
-
             }
 
-            public get isAddDistributionGroupDisabled() {
-                return !this.vm.selectedDistributionGroup;
+            public get isAddDistributionGroupRadioVisible() {
+                return this.packageType === documentPackages.PackageType.Signature;
             }
 
-            private onSignerSourceSelectionChange(value) {
-                this.vm.participantSelectedRows = [];
+            public onSignerSourceChange() {
+                this.selectedEquityholders?.splice(0, this.selectedEquityholders.length);
+                this.selectedDistributionGroups?.splice(0, this.selectedDistributionGroups.length);
+
+                this.listVm?.selectedContacts?.splice(0, this.listVm?.selectedContacts.length);
+            }
+
+            public closeModal(result?: IAddSignerResult) {
+                this.$uibModalInstance.close(result);
             }
 
             private getExcludedIds(signerType: recipients.SignerSource) {
@@ -109,48 +109,27 @@
             }
 
             private addSelectedEquityholders() {
-                const recipients: IAddSignerResult = {
-                    source: this.vm.addSignerSource,
-                    participantSigners: this.vm.participantSelectedRows,
-                    contactSigners: null,
-                    distributionGroup: null,
-                    newContact: null
-                };
-                this.$uibModalInstance.close(recipients);
-            };
+                this.closeModal({
+                    source: this.signerSource,
+                    participantSigners: this.selectedEquityholders,
+                });
+            }
 
             private addSelectedCompanyContacts() {
-                const recipients: IAddSignerResult = {
-                    source: this.vm.addSignerSource,
-                    participantSigners: null,
+                this.closeModal({
+                    source: this.signerSource,
                     contactSigners: this.listVm.selectedContacts,
-                    distributionGroup: null,
-                    newContact: null
-                };
-                this.$uibModalInstance.close(recipients);
-            };
+                });
+            }
 
             private addDistributionGroup() {
-                const recipients: IAddSignerResult = {
-                    source: this.vm.addSignerSource,
-                    participantSigners: null,
-                    contactSigners: null,
-                    distributionGroup: this.vm.selectedDistributionGroup,
-                    newContact: null
-                };
-                this.$uibModalInstance.close(recipients);
+                this.closeModal({
+                    source: this.signerSource,
+                    distributionGroup: this.selectedDistributionGroups[0],
+                });
             }
 
-            private closeModal() {
-                this.$uibModalInstance.close();
-            }
-
-            private onDistributionGroupSelect(distributionGroup) {
-                this.vm.selectedDistributionGroup = distributionGroup;
-            }
-
-            //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
+            private contactListDataPager(pageSize: number, pageNum: number, _: Date, filters: any, sort: uic.types.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, filters, sort)
                     .then(x => {
                         x.data?.forEach(item => {
@@ -162,34 +141,32 @@
                     });
             }
 
-            //NEW CONTACT FORM call backs
-            contactFormCallback(form: ng.IFormController) {
-                this.vm.contactForm = form;
+            private contactFormCallback(form: ng.IFormController) {
+                this.contactForm = form;
             }
 
             saveContact() {
-                this.vm.contactSaving.value = true;
+                this.validationService.setFormDirty(this.contactForm);
+                if (this.contactForm.$invalid) {
+                    return;
+                }
 
-                return this.contactDetailControllerService
-                    .save(this.detailsVm, this.vm.contactForm)
+                this.contactSaving.value = true;
+                this.contactService.createContact(this.contact)
+                    .finally(() => this.contactSaving.value = false)
                     .then(result => {
                         if (!result.successful) throw result;
                         const id = result.createdIds[0];
                         if (!id) throw result;
-                        this.detailsVm.contact.id = id;
-                        const recipients = {
-                            source: this.vm.addSignerSource,
-                            newContact: this.detailsVm.contact
-                        } as IAddSignerResult;
-                        this.$uibModalInstance.close(recipients);
+                        this.contact.id = id;
+                        this.closeModal({
+                            source: this.signerSource,
+                            newContact: this.contact
+                        });
                     }).catch(err => {
-                        if (err == null) {
-                            //this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
-                        } else {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(err);
-                        }
-                    }).finally(() => this.vm.contactSaving.value = false);
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
             }
         }
 

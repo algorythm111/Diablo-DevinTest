@@ -21,7 +21,6 @@
                 actionList: uic.types.ICallbackAction[],
                 attachmentType: recipients.AttachmentType,
                 title: string,
-                categoryOptions: any,
                 participantListGridOptions: uiGrid.IGridOptionsOf<any>,
                 grantListGridOptions: uiGrid.IGridOptionsOf<any>,
                 planListGridOptions: uiGrid.IGridOptionsOf<any>,
@@ -71,8 +70,8 @@
 
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
-            public beneficiaries: Array<{ id: number, value: string }>;
-            public selectedBeneficiaries: Array<{ id: number, value: string }>;
+            public packageOptions: PackageOptions;
+            public selectedBeneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
@@ -259,7 +258,6 @@
                     ],
                     attachmentType: null,
                     title: "New Document Package",
-                    categoryOptions: [],
                     participantListGridOptions: {
                         columnDefs: [
                             { field: "equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
@@ -524,35 +522,32 @@
                     this.updateRecipientsIndex();
                 });
 
-                this.docMgmtSvc.getPackageOptions().then((result) => {
-                    this.vm.categoryOptions = result.data.categories;
-                    this.beneficiaries = result.data.beneficiaries;
-                });
+                const promises = [];
+                promises.push(this.docMgmtSvc.getPackageOptions());
 
-                if (existingPackage === null) {
-                    if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
-                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                if (existingPackage) {
+                    promises.push(docMgmtSvc.getPackageTemplate(existingPackage.id));
+                    promises.push(documentPackageService.getPackageSummary(existingPackage.id));
+                }
+
+                $q.all(promises).finally(() => this.vm.loading = false).then(x => {
+                    this.packageOptions = x[0];
+
+                    if (x[1] && x[2]) {
+                        this.vm.package = x[1].data;
+                        this.existingPackage = x[2].data;
+                        this.initiateExistingPackage();
+
+                        this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
+                        if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
+                    } else {
+                        if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
                     }
-                    this.vm.loading = false;
-                }
-                else {
-                    const packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
-                        .then(p => this.vm.package = p.data);
-
-                    const packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
-                        .then(r => this.existingPackage = r.data);
-
-                    this.vm.loading = true;
-                    $q.all([packagePromise, packageSummaryPromise])
-                        .finally(() => {
-                            this.vm.loading = false;
-                            this.initiateExistingPackage();
-                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
-                            if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
-                                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
-                            }
-                        });
-                }
+                });
 
                 setActions(this.vm.actionList);
                 this.watchStateChange();
@@ -620,6 +615,7 @@
             private get getRecipientsLength() {
                 return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
             }
+
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -969,6 +965,7 @@
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
                         packageRecipients: () => this.vm.package.recipients,
+                        packageOptions: () => this.packageOptions,
                     }
                 });
 
@@ -1533,7 +1530,7 @@
                 this.vm.package.recipients
                     .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
                     .forEach(x => {
-                        const beneficiary = this.beneficiaries.find(b => b.id === x.entityId);
+                        const beneficiary = this.packageOptions.beneficiaries.find(b => b.id === x.entityId);
                         x.firstName = this.getBeneficiaryFirstName(rdt, beneficiary.value);
                     });
 
