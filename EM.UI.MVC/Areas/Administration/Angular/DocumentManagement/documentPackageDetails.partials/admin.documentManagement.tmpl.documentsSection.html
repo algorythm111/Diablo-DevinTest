@@ -73,7 +73,7 @@
                                 <select name="documentCategories" id="documentCategories" class="input-sm form-control"
                                         element-modifier="inputValModifier"
                                         ng-model="document.categoryId"
-                                        ng-options="key*1 as value for (key,value) in ctrl.vm.categoryOptions"
+                                        ng-options="key*1 as value for (key,value) in ctrl.packageOptions.categories"
                                         ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
                                         required></select>
                             </div>

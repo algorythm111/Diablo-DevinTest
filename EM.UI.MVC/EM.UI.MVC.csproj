@@ -2073,7 +2073,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />

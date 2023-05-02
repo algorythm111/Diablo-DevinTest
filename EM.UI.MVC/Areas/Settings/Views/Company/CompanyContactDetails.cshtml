@@ -16,11 +16,11 @@
                         <!-- TODO: Make disabled gray classes-->
                         <a href="/em/Settings/Company/Index#/Contacts/ContactList" class="disabled-gray">Company Contacts</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span class="ng-cloak">{{ctrl.vm.title}}</span>
+                        <span class="ng-cloak">{{ctrl.title}}</span>
                     </h1>
                 </div>
                 <div class="col-sm-2 pull-right text-right">
-                    <actions-dropdown action-list="ctrl.vm.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
             </div>
             <div class="row static-second-row">
@@ -32,11 +32,14 @@
         </div>
 
         <div class="container static-header-view-container">
-            <settings-company-contacts-directives-contact-details allow-participant="{value: true}"
-                                                                  force-active="{value: false}"
-                                                                  contact="ctrl.detailsVm.contact"
-                                                                  contact-form-callback="ctrl.actions.contactFormFn"
-                                                                  saving="ctrl.vm.saving"></settings-company-contacts-directives-contact-details>
+            <company-contact-details allow-participant="true"
+                                     force-active="false"
+                                     contact="ctrl.contact"
+                                     contact-form-callback="ctrl.contactFormFn"
+                                     job-titles="ctrl.jobTitles"
+                                     distribution-groups="ctrl.distributionGroups"
+                                     saving="ctrl.saving">
+            </company-contact-details>
         </div>
     </div>
 </div>

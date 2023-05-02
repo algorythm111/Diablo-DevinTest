@@ -5,7 +5,7 @@
 
         constructor(private gatewaySvc: GatewayService) { }
 
-        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) {
+        public getCompanyContacts(pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort): ng.IPromise<DataResponse<any[]>> {
             const url = "/em/api/companycontacts";
             const params = {
                 pageSize: pageSize,
@@ -41,28 +41,20 @@
             return resourse.update(contact).$promise;
         }
 
-        public getJobTitles() {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/lookup/category/7")
-                .query()
-                .$promise;
-        }
-
-        public getDistributionGroups() {
-            return this.gatewaySvc
-                .createResourceWithParams("/em/api/lookup/category/36")
-                .query()
-                .$promise;
-
+        public getLookupValue(id: number): ng.IPromise<DataResponse<any>> {
+            const url = "/em/api/lookup/category/:id";
+            const resourse = this.gatewaySvc.createResourceWithParams(url, { id: id });
+            return resourse.query().$promise;
         }
 
         public getEquityHolders(searchTerm: string): ng.IHttpPromise<EquityHolderSlice[]> {
             const url = '/em/api/companycontacts/equityholders';
-            return this.gatewaySvc.createResourceWithParams(url, null, true).query({ term: searchTerm }).$promise;
+            const resourse = this.gatewaySvc.createResourceWithParams(url, null, true);
+            return resourse.query({ term: searchTerm }).$promise;
         }
     }
 
-    (function () {
+    (() => {
         angular.module("settings.company.contacts")
             .service("settings.company.contacts.companyContactGatewaySvc", CompanyContactGateway);
     })();
