@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -14,50 +11,43 @@ namespace EM.BusinessLogic.FileManager
 {
     public class PhysicalFileProvider : IPhysicalFileProviderBase
     {
-        protected string contentRootPath;
-        protected string[] allowedExtension = new string[] { "*" };
-        AccessDetails AccessDetails = new AccessDetails();
-        private string rootName = string.Empty;
-        protected string hostPath;
-        protected string hostName;
-        private string accessMessage = string.Empty;
+        protected string ContentRootPath;
+        protected string[] AllowedExtension = new string[] { "*" };
+        protected AccessDetails AccessDetails = new AccessDetails();
+        protected string RootName = string.Empty;
+        protected string HostPath;
+        protected string HostName;
+        protected string AccessMessage = string.Empty;
 
-        public PhysicalFileProvider()
+        public void RootFolder(string folderName)
         {
-        }
+            if (string.IsNullOrEmpty(folderName))
+                throw new ArgumentNullException(nameof(folderName));
 
-        public void RootFolder(string name)
-        {
-            this.contentRootPath = name;
-            this.hostName = new Uri(contentRootPath).Host;
-            if (!string.IsNullOrEmpty(this.hostName))
+            ContentRootPath = folderName;
+            HostName = new Uri(ContentRootPath).Host;
+            if (!string.IsNullOrEmpty(HostName))
             {
-                this.hostPath = Path.DirectorySeparatorChar + this.hostName + Path.DirectorySeparatorChar + contentRootPath.Substring((contentRootPath.ToLower().IndexOf(this.hostName) + this.hostName.Length + 1));
+                HostPath = Path.DirectorySeparatorChar + HostName + Path.DirectorySeparatorChar +
+                           ContentRootPath.Substring(
+                               ContentRootPath.ToLower().IndexOf(HostName, StringComparison.Ordinal) + HostName.Length + 1);
             }
-        }
-        public void SetRules(AccessDetails details)
-        {
-            this.AccessDetails = details;
-            DirectoryInfo root = new DirectoryInfo(this.contentRootPath);
-            this.rootName = root.Name;
         }
         public virtual FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse readResponse = new FileManagerResponse();
+            var readResponse = new FileManagerResponse();
             try
             {
-                if (path == null)
-                {
-                    path = string.Empty;
-                }
-                String fullPath = (contentRootPath + path);
+                path ??= string.Empty;
+
+                var fullPath = ContentRootPath + path;
                 fullPath = fullPath.Replace("../", "");
-                DirectoryInfo directory = new DirectoryInfo(fullPath);
-                string[] extensions = this.allowedExtension;
-                FileManagerDirectoryContent cwd = new FileManagerDirectoryContent();
-                string rootPath = string.IsNullOrEmpty(this.hostPath) ? this.contentRootPath : new DirectoryInfo(this.hostPath).FullName;
-                string parentPath = string.IsNullOrEmpty(this.hostPath) ? directory.Parent.FullName : new DirectoryInfo(this.hostPath + (path != "/" ? path : "")).Parent.FullName;
-                cwd.Name = string.IsNullOrEmpty(this.hostPath) ? directory.Name : new DirectoryInfo(this.hostPath + path).Name;
+                var directory = new DirectoryInfo(fullPath);
+                var extensions = AllowedExtension;
+                var cwd = new FileManagerDirectoryContent();
+                var rootPath = string.IsNullOrEmpty(HostPath) ? ContentRootPath : new DirectoryInfo(HostPath).FullName;
+                var parentPath = string.IsNullOrEmpty(HostPath) ? directory.Parent.FullName : new DirectoryInfo(HostPath + (path != "/" ? path : "")).Parent.FullName;
+                cwd.Name = string.IsNullOrEmpty(this.HostPath) ? directory.Name : new DirectoryInfo(this.HostPath + path).Name;
                 cwd.Size = 0;
                 cwd.IsFile = false;
                 cwd.DateModified = directory.LastWriteTime;
@@ -66,11 +56,11 @@ namespace EM.BusinessLogic.FileManager
                 cwd.Type = directory.Extension;
                 cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
                 cwd.Permission = GetPathPermission(path);
-                readResponse.CWD = cwd;
-                if (!hasAccess(directory.FullName) || (cwd.Permission != null && !cwd.Permission.Read))
+                readResponse.Cwd = cwd;
+                if (!HasAccess(directory.FullName) || (cwd.Permission != null && !cwd.Permission.Read))
                 {
                     readResponse.Files = null;
-                    accessMessage = cwd.Permission.Message;
+                    AccessMessage = cwd.Permission.Message;
                     throw new UnauthorizedAccessException("'" + cwd.Name + "' is not accessible. You need permission to perform the read action.");
                 }
                 readResponse.Files = ReadDirectories(directory, extensions, showHiddenItems, data);
@@ -82,71 +72,64 @@ namespace EM.BusinessLogic.FileManager
                 ErrorDetails er = new ErrorDetails();
                 er.Message = e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 readResponse.Error = er;
                 return readResponse;
             }
         }
         protected virtual IEnumerable<FileManagerDirectoryContent> ReadFiles(DirectoryInfo directory, string[] extensions, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
-            try
+            var readFiles = new FileManagerResponse();
+            if (!showHiddenItems)
             {
-                FileManagerResponse readFiles = new FileManagerResponse();
-                if (!showHiddenItems)
-                {
-                    IEnumerable<FileManagerDirectoryContent> files = extensions.SelectMany(directory.GetFiles).Where(f => (f.Attributes & FileAttributes.Hidden) == 0)
-                            .Select(file => new FileManagerDirectoryContent
-                            {
-                                Name = file.Name,
-                                IsFile = true,
-                                Size = file.Length,
-                                DateModified = file.LastWriteTime,
-                                DateCreated = file.CreationTime,
-                                HasChild = false,
-                                Type = file.Extension,
-                                FilterPath = GetRelativePath(this.contentRootPath, directory.FullName),
-                                Permission = GetPermission(directory.FullName, file.Name, true)
-                            });
-                    readFiles.Files = files;
-                }
-                else
-                {
-                    IEnumerable<FileManagerDirectoryContent> files = extensions.SelectMany(directory.GetFiles)
-                            .Select(file => new FileManagerDirectoryContent
-                            {
-                                Name = file.Name,
-                                IsFile = true,
-                                Size = file.Length,
-                                DateModified = file.LastWriteTime,
-                                DateCreated = file.CreationTime,
-                                HasChild = false,
-                                Type = file.Extension,
-                                FilterPath = GetRelativePath(this.contentRootPath, directory.FullName),
-                                Permission = GetPermission(directory.FullName, file.Name, true)
-                            });
-                    readFiles.Files = (IEnumerable<FileManagerDirectoryContent>)files;
-                }
-                return readFiles.Files;
+                IEnumerable<FileManagerDirectoryContent> files = extensions.SelectMany(directory.GetFiles).Where(f => (f.Attributes & FileAttributes.Hidden) == 0)
+                    .Select(file => new FileManagerDirectoryContent
+                    {
+                        Name = file.Name,
+                        IsFile = true,
+                        Size = file.Length,
+                        DateModified = file.LastWriteTime,
+                        DateCreated = file.CreationTime,
+                        HasChild = false,
+                        Type = file.Extension,
+                        FilterPath = GetRelativePath(this.ContentRootPath, directory.FullName),
+                        Permission = GetPermission(directory.FullName, file.Name, true)
+                    });
+                readFiles.Files = files;
             }
-            catch (Exception e)
+            else
             {
-                throw;
+                IEnumerable<FileManagerDirectoryContent> files = extensions.SelectMany(directory.GetFiles)
+                    .Select(file => new FileManagerDirectoryContent
+                    {
+                        Name = file.Name,
+                        IsFile = true,
+                        Size = file.Length,
+                        DateModified = file.LastWriteTime,
+                        DateCreated = file.CreationTime,
+                        HasChild = false,
+                        Type = file.Extension,
+                        FilterPath = GetRelativePath(this.ContentRootPath, directory.FullName),
+                        Permission = GetPermission(directory.FullName, file.Name, true)
+                    });
+                readFiles.Files = files;
             }
+            return readFiles.Files;
         }
         protected string GetRelativePath(string rootPath, string fullPath)
         {
-            if (!String.IsNullOrEmpty(rootPath) && !String.IsNullOrEmpty(fullPath))
+            if (!string.IsNullOrEmpty(rootPath) && !string.IsNullOrEmpty(fullPath))
             {
                 DirectoryInfo rootDirectory;
-                if (!string.IsNullOrEmpty(this.hostName))
+                if (!string.IsNullOrEmpty(this.HostName))
                 {
-                    if (rootPath.Contains(this.hostName) || rootPath.ToLower().Contains(this.hostName) || rootPath.ToUpper().Contains(this.hostName))
+                    if (rootPath.Contains(this.HostName) || rootPath.ToLower().Contains(this.HostName) || rootPath.ToUpper().Contains(this.HostName))
                     {
-                        rootPath = rootPath.Substring(rootPath.IndexOf(this.hostName, StringComparison.CurrentCultureIgnoreCase) + this.hostName.Length);
+                        rootPath = rootPath.Substring(rootPath.IndexOf(this.HostName, StringComparison.CurrentCultureIgnoreCase) + this.HostName.Length);
                     }
-                    if (fullPath.Contains(this.hostName) || fullPath.ToLower().Contains(this.hostName) || fullPath.ToUpper().Contains(this.hostName))
+                    if (fullPath.Contains(this.HostName) || fullPath.ToLower().Contains(this.HostName) || fullPath.ToUpper().Contains(this.HostName))
                     {
-                        fullPath = fullPath.Substring(fullPath.IndexOf(this.hostName, StringComparison.CurrentCultureIgnoreCase) + this.hostName.Length);
+                        fullPath = fullPath.Substring(fullPath.IndexOf(this.HostName, StringComparison.CurrentCultureIgnoreCase) + this.HostName.Length);
                     }
                     rootDirectory = new DirectoryInfo(rootPath);
                     fullPath = new DirectoryInfo(fullPath).FullName;
@@ -168,33 +151,15 @@ namespace EM.BusinessLogic.FileManager
                     return Path.DirectorySeparatorChar + fullPath.Substring(rootPath.Length + 1);
                 }
             }
-            return String.Empty;
+            return string.Empty;
         }
         protected virtual IEnumerable<FileManagerDirectoryContent> ReadDirectories(DirectoryInfo directory, string[] extensions, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse readDirectory = new FileManagerResponse();
-            try
+            var readDirectory = new FileManagerResponse();
+            if (!showHiddenItems)
             {
-                if (!showHiddenItems)
-                {
-                    IEnumerable<FileManagerDirectoryContent> directories = directory.GetDirectories().Where(f => (f.Attributes & FileAttributes.Hidden) == 0)
-                            .Select(subDirectory => new FileManagerDirectoryContent
-                            {
-                                Name = subDirectory.Name,
-                                Size = 0,
-                                IsFile = false,
-                                DateModified = subDirectory.LastWriteTime,
-                                DateCreated = subDirectory.CreationTime,
-                                HasChild = CheckChild(subDirectory.FullName),
-                                Type = subDirectory.Extension,
-                                FilterPath = GetRelativePath(this.contentRootPath, directory.FullName),
-                                Permission = GetPermission(directory.FullName, subDirectory.Name, false)
-                            });
-                    readDirectory.Files = directories;
-                }
-                else
-                {
-                    IEnumerable<FileManagerDirectoryContent> directories = directory.GetDirectories().Select(subDirectory => new FileManagerDirectoryContent
+                IEnumerable<FileManagerDirectoryContent> directories = directory.GetDirectories().Where(f => (f.Attributes & FileAttributes.Hidden) == 0)
+                    .Select(subDirectory => new FileManagerDirectoryContent
                     {
                         Name = subDirectory.Name,
                         Size = 0,
@@ -203,39 +168,51 @@ namespace EM.BusinessLogic.FileManager
                         DateCreated = subDirectory.CreationTime,
                         HasChild = CheckChild(subDirectory.FullName),
                         Type = subDirectory.Extension,
-                        FilterPath = GetRelativePath(this.contentRootPath, directory.FullName),
+                        FilterPath = GetRelativePath(this.ContentRootPath, directory.FullName),
                         Permission = GetPermission(directory.FullName, subDirectory.Name, false)
                     });
-                    readDirectory.Files = directories;
-                }
-                return readDirectory.Files;
+                readDirectory.Files = directories;
             }
-            catch (Exception e)
+            else
             {
-                throw;
+                IEnumerable<FileManagerDirectoryContent> directories = directory.GetDirectories().Select(subDirectory => new FileManagerDirectoryContent
+                {
+                    Name = subDirectory.Name,
+                    Size = 0,
+                    IsFile = false,
+                    DateModified = subDirectory.LastWriteTime,
+                    DateCreated = subDirectory.CreationTime,
+                    HasChild = CheckChild(subDirectory.FullName),
+                    Type = subDirectory.Extension,
+                    FilterPath = GetRelativePath(this.ContentRootPath, directory.FullName),
+                    Permission = GetPermission(directory.FullName, subDirectory.Name, false)
+                });
+                readDirectory.Files = directories;
             }
+            return readDirectory.Files;
         }
         public virtual FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse createResponse = new FileManagerResponse();
+            var createResponse = new FileManagerResponse();
             try
             {
-                AccessPermission PathPermission = GetPathPermission(path);
-                if (PathPermission != null && (!PathPermission.Read || !PathPermission.WriteContents))
+
+                var pathPermission = GetPathPermission(path);
+                if (pathPermission != null && (!pathPermission.Read || !pathPermission.WriteContents))
                 {
-                    accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path) + "' is not accessible. You need permission to perform the writeContents action.");
+                    AccessMessage = pathPermission.Message;
+                    throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path) + "' is not accessible. You need permission to perform the writeContents action.");
                 }
 
-                string newDirectoryPath = Path.Combine(contentRootPath + path, name);
+                var newDirectoryPath = Path.Combine(ContentRootPath + path, name);
                 newDirectoryPath = newDirectoryPath.Replace("../", "");
 
                 bool directoryExist = Directory.Exists(newDirectoryPath);
 
                 if (directoryExist)
                 {
-                    DirectoryInfo exist = new DirectoryInfo(newDirectoryPath);
-                    ErrorDetails er = new ErrorDetails();
+                    var exist = new DirectoryInfo(newDirectoryPath);
+                    var er = new ErrorDetails();
                     er.Code = "400";
                     er.Message = "A file or folder with the name " + exist.Name.ToString() + " already exists.";
                     createResponse.Error = er;
@@ -243,65 +220,67 @@ namespace EM.BusinessLogic.FileManager
                     return createResponse;
                 }
 
-                string physicalPath = GetPath(path);
+                var physicalPath = GetPath(path);
                 Directory.CreateDirectory(newDirectoryPath);
-                DirectoryInfo directory = new DirectoryInfo(newDirectoryPath);
-                FileManagerDirectoryContent CreateData = new FileManagerDirectoryContent();
-                CreateData.Name = directory.Name;
-                CreateData.IsFile = false;
-                CreateData.Size = 0;
-                CreateData.DateModified = directory.LastWriteTime;
-                CreateData.DateCreated = directory.CreationTime;
-                CreateData.HasChild = CheckChild(directory.FullName);
-                CreateData.Type = directory.Extension;
-                CreateData.Permission = GetPermission(physicalPath, directory.Name, false);
-                FileManagerDirectoryContent[] newData = new FileManagerDirectoryContent[] { CreateData };
+                var directory = new DirectoryInfo(newDirectoryPath);
+                var createData = new FileManagerDirectoryContent();
+                createData.Name = directory.Name;
+                createData.IsFile = false;
+                createData.Size = 0;
+                createData.DateModified = directory.LastWriteTime;
+                createData.DateCreated = directory.CreationTime;
+                createData.HasChild = CheckChild(directory.FullName);
+                createData.Type = directory.Extension;
+                createData.Permission = GetPermission(physicalPath, directory.Name, false);
+                var newData = new FileManagerDirectoryContent[] { createData };
                 createResponse.Files = newData;
                 return createResponse;
             }
             catch (Exception e)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = e.Message.ToString();
+                var er = new ErrorDetails
+                {
+                    Message = e.Message
+                };
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if (er.Code == "401" && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 createResponse.Error = er;
                 return createResponse;
             }
         }
         public virtual FileManagerResponse Details(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse getDetailResponse = new FileManagerResponse();
-            FileDetails detailFiles = new FileDetails();
+            var getDetailResponse = new FileManagerResponse();
             try
             {
+                FileDetails detailFiles;
                 if (names.Length == 0 || names.Length == 1)
                 {
-                    if (path == null) { path = string.Empty; };
-                    string fullPath = "";
+                    path ??= string.Empty;
+                    string fullPath;
                     if (names.Length == 0)
                     {
-                        fullPath = (contentRootPath + path.Substring(0, path.Length - 1));
+                        fullPath = (ContentRootPath + path.Substring(0, path.Length - 1));
                     }
                     else if (string.IsNullOrEmpty(names[0]))
                     {
-                        fullPath = (contentRootPath + path);
+                        fullPath = (ContentRootPath + path);
                     }
                     else
                     {
-                        fullPath = Path.Combine(contentRootPath + path, names[0]);
+                        fullPath = Path.Combine(ContentRootPath + path, names[0]);
                         fullPath = fullPath.Replace("../", "");
                     }
-                    string physicalPath = GetPath(path);
-                    DirectoryInfo directory = new DirectoryInfo(fullPath);
-                    FileInfo info = new FileInfo(fullPath);
-                    FileDetails fileDetails = new FileDetails();
-                    DirectoryInfo baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(this.hostPath) ? this.contentRootPath : this.hostPath);
+                    var physicalPath = GetPath(path);
+                    var directory = new DirectoryInfo(fullPath);
+                    var info = new FileInfo(fullPath);
+                    var fileDetails = new FileDetails();
+                    var baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(this.HostPath) ? this.ContentRootPath : this.HostPath);
                     fileDetails.Name = info.Name == "" ? directory.Name : info.Name;
                     fileDetails.IsFile = (File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory;
-                    fileDetails.Size = (File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory ? byteConversion(info.Length).ToString() : byteConversion(GetDirectorySize(new DirectoryInfo(fullPath), 0)).ToString();
+                    fileDetails.Size = (File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory ? ByteConversion(info.Length).ToString() : ByteConversion(GetDirectorySize(new DirectoryInfo(fullPath), 0)).ToString();
                     fileDetails.Created = info.CreationTime;
-                    fileDetails.Location = GetRelativePath(string.IsNullOrEmpty(this.hostName) ? baseDirectory.Parent.FullName : baseDirectory.Parent.FullName + Path.DirectorySeparatorChar, info.FullName).Substring(1);
+                    fileDetails.Location = GetRelativePath(string.IsNullOrEmpty(this.HostName) ? baseDirectory.Parent.FullName : baseDirectory.Parent.FullName + Path.DirectorySeparatorChar, info.FullName).Substring(1);
                     fileDetails.Modified = info.LastWriteTime;
                     fileDetails.Permission = GetPermission(physicalPath, fileDetails.Name, fileDetails.IsFile);
                     detailFiles = fileDetails;
@@ -314,19 +293,19 @@ namespace EM.BusinessLogic.FileManager
                     string previousName = "";
                     FileDetails fileDetails = new FileDetails();
                     fileDetails.Size = "0";
-                    DirectoryInfo baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(this.hostPath) ? this.contentRootPath : this.hostPath);
+                    DirectoryInfo baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(this.HostPath) ? this.ContentRootPath : this.HostPath);
                     string parentPath = baseDirectory.Parent.FullName;
-                    string baseDirectoryParentPath = string.IsNullOrEmpty(this.hostName) ? parentPath : parentPath + Path.DirectorySeparatorChar;
+                    string baseDirectoryParentPath = string.IsNullOrEmpty(this.HostName) ? parentPath : parentPath + Path.DirectorySeparatorChar;
                     for (int i = 0; i < names.Length; i++)
                     {
                         string fullPath = "";
                         if (names[i] == null)
                         {
-                            fullPath = (contentRootPath + path);
+                            fullPath = (ContentRootPath + path);
                         }
                         else
                         {
-                            fullPath = Path.Combine(contentRootPath + path, names[i]);
+                            fullPath = Path.Combine(ContentRootPath + path, names[i]);
                             fullPath = fullPath.Replace("../", "");
                         }
                         FileInfo info = new FileInfo(fullPath);
@@ -343,7 +322,7 @@ namespace EM.BusinessLogic.FileManager
                             isVariousFolders = true;
                         }
                     }
-                    fileDetails.Size = byteConversion(long.Parse(fileDetails.Size)).ToString();
+                    fileDetails.Size = ByteConversion(long.Parse(fileDetails.Size)).ToString();
                     fileDetails.MultipleFiles = true;
                     detailFiles = fileDetails;
                 }
@@ -373,14 +352,14 @@ namespace EM.BusinessLogic.FileManager
                     AccessPermission permission = GetPermission(physicalPath, names[i], IsFile);
                     if (permission != null && (!permission.Read || !permission.Write))
                     {
-                        accessMessage = permission.Message;
-                        throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path + names[i]) + "' is not accessible.  you need permission to perform the write action.");
+                        AccessMessage = permission.Message;
+                        throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path + names[i]) + "' is not accessible.  you need permission to perform the write action.");
                     }
                 }
                 FileManagerDirectoryContent removingFile;
                 for (int i = 0; i < names.Length; i++)
                 {
-                    string fullPath = Path.Combine((contentRootPath + path), names[i]);
+                    string fullPath = Path.Combine((ContentRootPath + path), names[i]);
                     fullPath = fullPath.Replace("../", "");
                     DirectoryInfo directory = new DirectoryInfo(fullPath);
                     if (!string.IsNullOrEmpty(names[i]))
@@ -425,11 +404,11 @@ namespace EM.BusinessLogic.FileManager
                 DeleteResponse.Files = removedFiles;
                 if (result != String.Empty)
                 {
-                    string deniedPath = result.Substring(this.contentRootPath.Length);
+                    string deniedPath = result.Substring(this.ContentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
-                    er.Message = "'" + this.getFileNameFromPath(deniedPath) + "' is not accessible.  you need permission to perform the write action.";
+                    er.Message = "'" + this.GetFileNameFromPath(deniedPath) + "' is not accessible.  you need permission to perform the write action.";
                     er.Code = "401";
-                    if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                    if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                     DeleteResponse.Error = er;
                     return DeleteResponse;
                 }
@@ -443,7 +422,7 @@ namespace EM.BusinessLogic.FileManager
                 ErrorDetails er = new ErrorDetails();
                 er.Message = e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 DeleteResponse.Error = er;
                 return DeleteResponse;
             }
@@ -463,11 +442,11 @@ namespace EM.BusinessLogic.FileManager
                 AccessPermission permission = GetPermission(physicalPath, name, IsFile);
                 if (permission != null && (!permission.Read || !permission.Write))
                 {
-                    accessMessage = permission.Message;
+                    AccessMessage = permission.Message;
                     throw new UnauthorizedAccessException();
                 }
 
-                string tempPath = (contentRootPath + path);
+                string tempPath = (ContentRootPath + path);
                 tempPath = tempPath.Replace("../", "");
                 string oldPath = Path.Combine(tempPath, name);
                 string newPath = Path.Combine(tempPath, newName);
@@ -521,9 +500,9 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception e)
             {
                 ErrorDetails er = new ErrorDetails();
-                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.getFileNameFromPath(this.rootName + path + name) + "' is not accessible. You need permission to perform the write action." : e.Message.ToString();
+                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.GetFileNameFromPath(this.RootName + path + name) + "' is not accessible. You need permission to perform the write action." : e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 renameResponse.Error = er;
                 return renameResponse;
             }
@@ -545,15 +524,15 @@ namespace EM.BusinessLogic.FileManager
                     AccessPermission permission = GetPermission(physicalPath, names[i], IsFile);
                     if (permission != null && (!permission.Read || !permission.Copy))
                     {
-                        accessMessage = permission.Message;
-                        throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path + names[i]) + "' is not accessible. You need permission to perform the copy action.");
+                        AccessMessage = permission.Message;
+                        throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path + names[i]) + "' is not accessible. You need permission to perform the copy action.");
                     }
                 }
                 AccessPermission PathPermission = GetPathPermission(targetPath);
                 if (PathPermission != null && (!PathPermission.Read || !PathPermission.WriteContents))
                 {
-                    accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
+                    AccessMessage = PathPermission.Message;
+                    throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
                 }
 
 
@@ -574,16 +553,16 @@ namespace EM.BusinessLogic.FileManager
                     {
                         path = tempPath;
                     }
-                    string itemPath = Path.Combine(contentRootPath + path, names[i]);
+                    string itemPath = Path.Combine(ContentRootPath + path, names[i]);
                     itemPath = itemPath.Replace("../", "");
                     if (Directory.Exists(itemPath) || File.Exists(itemPath))
                     {
                         if ((File.GetAttributes(itemPath) & FileAttributes.Directory) == FileAttributes.Directory)
                         {
                             string directoryName = names[i];
-                            string oldPath = Path.Combine(contentRootPath + path, directoryName);
+                            string oldPath = Path.Combine(ContentRootPath + path, directoryName);
                             oldPath = oldPath.Replace("../", "");
-                            string newPath = Path.Combine(contentRootPath + targetPath, directoryName);
+                            string newPath = Path.Combine(ContentRootPath + targetPath, directoryName);
                             newPath = newPath.Replace("../", "");
                             bool exist = Directory.Exists(newPath);
                             if (exist)
@@ -619,9 +598,9 @@ namespace EM.BusinessLogic.FileManager
                         else
                         {
                             string fileName = names[i];
-                            string oldPath = Path.Combine(contentRootPath + path, fileName);
+                            string oldPath = Path.Combine(ContentRootPath + path, fileName);
                             oldPath = oldPath.Replace("../", "");
-                            string newPath = Path.Combine(contentRootPath + targetPath, fileName);
+                            string newPath = Path.Combine(ContentRootPath + targetPath, fileName);
                             newPath = newPath.Replace("../", "");
                             bool fileExist = System.IO.File.Exists(newPath);
                             try
@@ -681,9 +660,9 @@ namespace EM.BusinessLogic.FileManager
                 copyResponse.Files = copiedFiles;
                 if (result != String.Empty)
                 {
-                    string deniedPath = result.Substring(this.contentRootPath.Length);
+                    string deniedPath = result.Substring(this.ContentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
-                    er.Message = "'" + this.getFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform the copy action.";
+                    er.Message = "'" + this.GetFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform the copy action.";
                     er.Code = "401";
                     copyResponse.Error = er;
                     return copyResponse;
@@ -716,7 +695,7 @@ namespace EM.BusinessLogic.FileManager
                 ErrorDetails er = new ErrorDetails();
                 er.Message = e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 er.FileExists = copyResponse.Error?.FileExists;
                 copyResponse.Error = er;
                 return copyResponse;
@@ -739,15 +718,15 @@ namespace EM.BusinessLogic.FileManager
                     AccessPermission permission = GetPermission(physicalPath, names[i], IsFile);
                     if (permission != null && (!permission.Read || !permission.Write))
                     {
-                        accessMessage = permission.Message;
-                        throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path + names[i]) + "' is not accessible. You need permission to perform the write action.");
+                        AccessMessage = permission.Message;
+                        throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path + names[i]) + "' is not accessible. You need permission to perform the write action.");
                     }
                 }
                 AccessPermission PathPermission = GetPathPermission(targetPath);
                 if (PathPermission != null && (!PathPermission.Read || !PathPermission.WriteContents))
                 {
-                    accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
+                    AccessMessage = PathPermission.Message;
+                    throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
                 }
 
                 List<string> existFiles = new List<string>();
@@ -767,16 +746,16 @@ namespace EM.BusinessLogic.FileManager
                     {
                         path = tempPath;
                     }
-                    string itemPath = Path.Combine(contentRootPath + path, names[i]);
+                    string itemPath = Path.Combine(ContentRootPath + path, names[i]);
                     itemPath = itemPath.Replace("../", "");
                     if (Directory.Exists(itemPath) || File.Exists(itemPath))
                     {
                         if ((File.GetAttributes(itemPath) & FileAttributes.Directory) == FileAttributes.Directory)
                         {
                             string directoryName = names[i];
-                            string oldPath = Path.Combine(contentRootPath + path, directoryName);
+                            string oldPath = Path.Combine(ContentRootPath + path, directoryName);
                             oldPath = oldPath.Replace("../", "");
-                            string newPath = Path.Combine(contentRootPath + targetPath, directoryName);
+                            string newPath = Path.Combine(ContentRootPath + targetPath, directoryName);
                             newPath = newPath.Replace("../", "");
                             bool exist = Directory.Exists(newPath);
                             if (exist)
@@ -824,9 +803,9 @@ namespace EM.BusinessLogic.FileManager
                         else
                         {
                             string fileName = names[i];
-                            string oldPath = Path.Combine(contentRootPath + path, fileName);
+                            string oldPath = Path.Combine(ContentRootPath + path, fileName);
                             oldPath = oldPath.Replace("../", "");
-                            string newPath = Path.Combine(contentRootPath + targetPath, fileName);
+                            string newPath = Path.Combine(ContentRootPath + targetPath, fileName);
                             newPath = newPath.Replace("../", "");
                             bool fileExist = File.Exists(newPath);
                             try
@@ -893,9 +872,9 @@ namespace EM.BusinessLogic.FileManager
                 moveResponse.Files = movedFiles;
                 if (result != String.Empty)
                 {
-                    string deniedPath = result.Substring(this.contentRootPath.Length);
+                    string deniedPath = result.Substring(this.ContentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
-                    er.Message = "'" + this.getFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform this action.";
+                    er.Message = "'" + this.GetFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform this action.";
                     er.Code = "401";
                     moveResponse.Error = er;
                     return moveResponse;
@@ -930,7 +909,7 @@ namespace EM.BusinessLogic.FileManager
                     Code = e.Message.ToString().Contains("is not accessible. You need permission") ? "401" : "417",
                     FileExists = moveResponse.Error?.FileExists
                 };
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 moveResponse.Error = er;
                 return moveResponse;
             }
@@ -942,29 +921,29 @@ namespace EM.BusinessLogic.FileManager
             {
                 if (path == null) { path = string.Empty; };
                 string searchWord = searchString;
-                string searchPath = (this.contentRootPath + path);
-                DirectoryInfo directory = new DirectoryInfo(this.contentRootPath + path);
+                string searchPath = (this.ContentRootPath + path);
+                DirectoryInfo directory = new DirectoryInfo(this.ContentRootPath + path);
                 FileManagerDirectoryContent cwd = new FileManagerDirectoryContent();
                 cwd.Name = directory.Name;
                 cwd.Size = 0;
                 cwd.IsFile = false;
                 cwd.DateModified = directory.LastWriteTime;
                 cwd.DateCreated = directory.CreationTime;
-                string rootPath = string.IsNullOrEmpty(this.hostPath) ? this.contentRootPath : new DirectoryInfo(this.hostPath).FullName;
-                string parentPath = string.IsNullOrEmpty(this.hostPath) ? directory.Parent.FullName : new DirectoryInfo(this.hostPath + (path != "/" ? path : "")).Parent.FullName;
+                string rootPath = string.IsNullOrEmpty(this.HostPath) ? this.ContentRootPath : new DirectoryInfo(this.HostPath).FullName;
+                string parentPath = string.IsNullOrEmpty(this.HostPath) ? directory.Parent.FullName : new DirectoryInfo(this.HostPath + (path != "/" ? path : "")).Parent.FullName;
                 cwd.HasChild = CheckChild(directory.FullName);
                 cwd.Type = directory.Extension;
                 cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
                 cwd.Permission = GetPathPermission(path);
                 if (cwd.Permission != null && !cwd.Permission.Read)
                 {
-                    accessMessage = cwd.Permission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path) + "' is not accessible. You need permission to perform the read action.");
+                    AccessMessage = cwd.Permission.Message;
+                    throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path) + "' is not accessible. You need permission to perform the read action.");
                 }
-                searchResponse.CWD = cwd;
+                searchResponse.Cwd = cwd;
 
                 List<FileManagerDirectoryContent> foundedFiles = new List<FileManagerDirectoryContent>();
-                string[] extensions = this.allowedExtension;
+                string[] extensions = this.AllowedExtension;
                 DirectoryInfo searchDirectory = new DirectoryInfo(searchPath);
                 List<FileInfo> files = new List<FileInfo>();
                 List<DirectoryInfo> directories = new List<DirectoryInfo>();
@@ -976,8 +955,8 @@ namespace EM.BusinessLogic.FileManager
                         Where(item => new Regex(WildcardToRegex(searchString), (caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase)).IsMatch(item.Name));
                     foreach (FileInfo file in filteredFileList)
                     {
-                        FileManagerDirectoryContent fileDetails = GetFileDetails(Path.Combine(this.contentRootPath, file.DirectoryName, file.Name));
-                        bool hasPermission = parentsHavePermission(fileDetails);
+                        FileManagerDirectoryContent fileDetails = GetFileDetails(Path.Combine(this.ContentRootPath, file.DirectoryName, file.Name));
+                        bool hasPermission = ParentsHavePermission(fileDetails);
                         if (hasPermission)
                         {
                             foundedFiles.Add(fileDetails);
@@ -985,8 +964,8 @@ namespace EM.BusinessLogic.FileManager
                     }
                     foreach (DirectoryInfo dir in filteredDirectoryList)
                     {
-                        FileManagerDirectoryContent dirDetails = GetFileDetails(Path.Combine(this.contentRootPath, dir.FullName));
-                        bool hasPermission = parentsHavePermission(dirDetails);
+                        FileManagerDirectoryContent dirDetails = GetFileDetails(Path.Combine(this.ContentRootPath, dir.FullName));
+                        bool hasPermission = ParentsHavePermission(dirDetails);
                         if (hasPermission)
                         {
                             foundedFiles.Add(dirDetails);
@@ -1001,8 +980,8 @@ namespace EM.BusinessLogic.FileManager
                         Where(item => new Regex(WildcardToRegex(searchString), (caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase)).IsMatch(item.Name) && (item.Attributes & FileAttributes.Hidden) == 0);
                     foreach (FileInfo file in filteredFileList)
                     {
-                        FileManagerDirectoryContent fileDetails = GetFileDetails(Path.Combine(this.contentRootPath, file.DirectoryName, file.Name));
-                        bool hasPermission = parentsHavePermission(fileDetails);
+                        FileManagerDirectoryContent fileDetails = GetFileDetails(Path.Combine(this.ContentRootPath, file.DirectoryName, file.Name));
+                        bool hasPermission = ParentsHavePermission(fileDetails);
                         if (hasPermission)
                         {
                             foundedFiles.Add(fileDetails);
@@ -1010,8 +989,8 @@ namespace EM.BusinessLogic.FileManager
                     }
                     foreach (DirectoryInfo dir in filteredDirectoryList)
                     {
-                        FileManagerDirectoryContent dirDetails = GetFileDetails(Path.Combine(this.contentRootPath, dir.FullName));
-                        bool hasPermission = parentsHavePermission(dirDetails);
+                        FileManagerDirectoryContent dirDetails = GetFileDetails(Path.Combine(this.ContentRootPath, dir.FullName));
+                        bool hasPermission = ParentsHavePermission(dirDetails);
                         if (hasPermission)
                         {
                             foundedFiles.Add(dirDetails);
@@ -1026,12 +1005,12 @@ namespace EM.BusinessLogic.FileManager
                 ErrorDetails er = new ErrorDetails();
                 er.Message = e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 searchResponse.Error = er;
                 return searchResponse;
             }
         }
-        protected String byteConversion(long fileSize)
+        protected string ByteConversion(long fileSize)
         {
             try
             {
@@ -1058,91 +1037,6 @@ namespace EM.BusinessLogic.FileManager
                               .Replace(@"\?", ".")
                        + "$";
         }
-        public virtual FileStream GetImage(string path, string id, bool allowCompress, Size size, params FileManagerDirectoryContent[] data)
-        {
-            try
-            {
-                AccessPermission PathPermission = GetFilePermission(path);
-                if (PathPermission != null && !PathPermission.Read)
-                    return null;
-                String fullPath = (contentRootPath + path);
-                fullPath = fullPath.Replace("../", "");
-
-                if (allowCompress)
-                {
-                    size = new Size { Height = 14, Width = 16 };
-                    CompressImage(fullPath, size);
-                }
-
-
-                return new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-        protected virtual void CompressImage(string path, Size targetSize)
-        {
-            using (var image = Image.FromStream(System.IO.File.OpenRead(path)))
-            {
-                var originalSize = new Size { Height = image.Height, Width = image.Width };
-                var size = FindRatio(originalSize, targetSize);
-                using (var thumbnail = new Bitmap(size.Width, size.Height))
-                {
-                    using (var graphics = Graphics.FromImage(thumbnail))
-                    {
-                        graphics.CompositingMode = CompositingMode.SourceCopy;
-                        graphics.CompositingQuality = CompositingQuality.HighQuality;
-                        graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                        graphics.PixelOffsetMode = PixelOffsetMode.Default;
-                        graphics.InterpolationMode = InterpolationMode.Bicubic;
-                        graphics.DrawImage(image, 0, 0, thumbnail.Width, thumbnail.Height);
-                    }
-
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        thumbnail.Save(memoryStream, ImageFormat.Png);
-                        HttpResponse response = HttpContext.Current.Response;
-                        response.Buffer = true;
-                        response.Clear();
-                        response.ContentType = "image/png";
-                        response.BinaryWrite(memoryStream.ToArray());
-                        response.Flush();
-                        response.End();
-                    }
-                }
-            }
-        }
-        protected virtual Size FindRatio(Size originalSize, Size targetSize)
-        {
-            var aspectRatio = (float)originalSize.Width / (float)originalSize.Height;
-            var width = targetSize.Width;
-            var height = targetSize.Height;
-
-            if (originalSize.Width > targetSize.Width || originalSize.Height > targetSize.Height)
-            {
-                if (aspectRatio > 1)
-                {
-                    height = (int)(targetSize.Height / aspectRatio);
-                }
-                else
-                {
-                    width = (int)(targetSize.Width * aspectRatio);
-                }
-            }
-            else
-            {
-                width = originalSize.Width;
-                height = originalSize.Height;
-            }
-
-            return new Size
-            {
-                Width = Math.Max(width, 1),
-                Height = Math.Max(height, 1)
-            };
-        }
         public virtual FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
 
         {
@@ -1152,8 +1046,8 @@ namespace EM.BusinessLogic.FileManager
                 AccessPermission PathPermission = GetPathPermission(path);
                 if (PathPermission != null && (!PathPermission.Read || !PathPermission.Upload))
                 {
-                    accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(this.rootName + path) + "' is not accessible. You need permission to perform the upload action.");
+                    AccessMessage = PathPermission.Message;
+                    throw new UnauthorizedAccessException("'" + this.GetFileNameFromPath(this.RootName + path) + "' is not accessible. You need permission to perform the upload action.");
                 }
 
                 List<string> existFiles = new List<string>();
@@ -1165,7 +1059,7 @@ namespace EM.BusinessLogic.FileManager
                     {
 
                         var name = System.IO.Path.GetFileName(file.FileName);
-                        var fullName = Path.Combine((this.contentRootPath + path), name);
+                        var fullName = Path.Combine((this.ContentRootPath + path), name);
 
                         if (action == "save")
                         {
@@ -1236,9 +1130,9 @@ namespace EM.BusinessLogic.FileManager
             {
                 ErrorDetails er = new ErrorDetails();
 
-                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.getFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action." : e.Message.ToString();
+                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.GetFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action." : e.Message.ToString();
                 er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+                if ((er.Code == "401") && !string.IsNullOrEmpty(AccessMessage)) { er.Message = AccessMessage; }
                 uploadResponse.Error = er;
                 return uploadResponse;
             }
@@ -1255,9 +1149,9 @@ namespace EM.BusinessLogic.FileManager
                     bool IsFile = !IsDirectory(physicalPath, names[i]);
                     AccessPermission FilePermission = GetPermission(physicalPath, names[i], IsFile);
                     if (FilePermission != null && (!FilePermission.Read || !FilePermission.Download))
-                        throw new UnauthorizedAccessException("'" + this.rootName + path + names[i] + "' is not accessible. Access is denied.");
+                        throw new UnauthorizedAccessException("'" + this.RootName + path + names[i] + "' is not accessible. Access is denied.");
 
-                    fullPath = Path.Combine(contentRootPath + path, names[i]);
+                    fullPath = Path.Combine(ContentRootPath + path, names[i]);
                     fullPath = fullPath.Replace("../", "");
                     if ((File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory)
                     {
@@ -1287,14 +1181,14 @@ namespace EM.BusinessLogic.FileManager
             var fileDownloadName = string.Empty;
             if (names == null || names.Length == 0)
             {
-                fullPath = (contentRootPath + path);
+                fullPath = (ContentRootPath + path);
                 fullPath = fullPath.Replace("../", "");
                 var bytes = File.ReadAllBytes(fullPath);
                 responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
             }
             else if (names.Length == 1)
             {
-                fullPath = Path.Combine(contentRootPath + path, names[0]);
+                fullPath = Path.Combine(ContentRootPath + path, names[0]);
                 fullPath = fullPath.Replace("../", "");
                 responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
                 fileDownloadName = names[0];
@@ -1314,15 +1208,15 @@ namespace EM.BusinessLogic.FileManager
                 {
                     for (var i = 0; i < names.Count(); i++)
                     {
-                        fullPath = Path.Combine((contentRootPath + path), names[i]);
+                        fullPath = Path.Combine((ContentRootPath + path), names[i]);
                         fullPath = fullPath.Replace("../", "");
                         if (!string.IsNullOrEmpty(fullPath))
                         {
-                            var currentDirectory = Path.Combine((contentRootPath + path), names[i]);
+                            var currentDirectory = Path.Combine((ContentRootPath + path), names[i]);
                             currentDirectory = currentDirectory.Replace("../", "");
 
                             var zipEntry = archive.CreateEntry(names[i], CompressionLevel.Fastest);
-                            using (var fileStream = new FileStream(Path.Combine(this.contentRootPath, currentDirectory), FileMode.Open, FileAccess.Read))
+                            using (var fileStream = new FileStream(Path.Combine(this.ContentRootPath, currentDirectory), FileMode.Open, FileAccess.Read))
                             using (var entryStream = zipEntry.Open())
                             {
                                 fileStream.CopyTo(entryStream);
@@ -1364,7 +1258,7 @@ namespace EM.BusinessLogic.FileManager
             {
                 foreach (var name in names)
                 {
-                    var currentDirectory = Path.Combine((contentRootPath + path), name);
+                    var currentDirectory = Path.Combine((ContentRootPath + path), name);
                     currentDirectory = currentDirectory.Replace("../", "");
 
                     if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
@@ -1575,7 +1469,7 @@ namespace EM.BusinessLogic.FileManager
                 {
                     folderLength = detailPath.Directory.GetDirectories().Length;
                 }
-                string filterPath = GetRelativePath(this.contentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
+                string filterPath = GetRelativePath(this.ContentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
                 return new FileManagerDirectoryContent
                 {
                     Name = info.Name,
@@ -1672,7 +1566,7 @@ namespace EM.BusinessLogic.FileManager
         }
         protected virtual string GetPath(string path)
         {
-            String fullPath = (this.contentRootPath + path);
+            String fullPath = (this.ContentRootPath + path);
             fullPath = fullPath.Replace("../", "");
             DirectoryInfo directory = new DirectoryInfo(fullPath);
             return directory.FullName;
@@ -1702,12 +1596,6 @@ namespace EM.BusinessLogic.FileManager
         {
             string[] fileDetails = GetFolderDetails(path);
             return GetPermission(GetPath(fileDetails[0]), fileDetails[1], false);
-        }
-        protected virtual AccessPermission GetFilePermission(string path)
-        {
-            string parentPath = path.Substring(0, path.LastIndexOf("/") + 1);
-            string fileName = Path.GetFileName(path);
-            return GetPermission(GetPath(parentPath), fileName, true);
         }
         protected virtual bool IsDirectory(string path, string fileName)
         {
@@ -1739,7 +1627,7 @@ namespace EM.BusinessLogic.FileManager
             folderPermission.Message = string.IsNullOrEmpty(folderRule.Message) ? string.Empty : folderRule.Message;
             return folderPermission;
         }
-        protected virtual bool parentsHavePermission(FileManagerDirectoryContent fileDetails)
+        protected virtual bool ParentsHavePermission(FileManagerDirectoryContent fileDetails)
         {
             String parentPath = fileDetails.FilterPath.Replace(Path.DirectorySeparatorChar, '/');
             String[] parents = parentPath.Split('/');
@@ -1783,7 +1671,7 @@ namespace EM.BusinessLogic.FileManager
             }
             return hasChild;
         }
-        private bool hasAccess(string path)
+        private bool HasAccess(string path)
         {
             bool hasAcceess;
             try
@@ -1871,7 +1759,7 @@ namespace EM.BusinessLogic.FileManager
             }
             return files;
         }
-        private string getFileNameFromPath(string path)
+        private string GetFileNameFromPath(string path)
         {
             int index = path.LastIndexOf("/");
             return path.Substring(index + 1);

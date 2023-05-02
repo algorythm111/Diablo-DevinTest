@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.FileManager.Base;
+﻿using System;
+using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using NewRelic.Api.Agent;
@@ -11,6 +12,7 @@ namespace EM.BusinessLogic.Services
     {
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly IPhysicalFileProviderBase _physicalFileProvider;
+        private string _contentRootPath;
 
         public FileManagerService(IFileManagerRepository fileManagerRepository, IPhysicalFileProviderBase physicalFileProvider)
         {
@@ -22,9 +24,39 @@ namespace EM.BusinessLogic.Services
         {
             var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
             var path = Path.Combine(basePath, rootFolder);
+            _contentRootPath = path + Path.DirectorySeparatorChar;
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path);
-            _physicalFileProvider.RootFolder(path);
+            _physicalFileProvider.RootFolder(_contentRootPath);
+        }
+
+        private bool IsValidPath(FileManagerDirectoryContent args)
+        {
+
+            var path = Path.Combine(_contentRootPath + Path.DirectorySeparatorChar, args.Path);
+            var canonicalDestinationPath = Path.GetFullPath(path);
+
+            if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
+                return false;
+            if (args.Names != null)
+                foreach (var name in args.Names)
+                {
+                    path = Path.Combine(path + Path.DirectorySeparatorChar, name);
+                    canonicalDestinationPath = Path.GetFullPath(path);
+                    if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
+                        return false;
+                }
+
+            if (args.RenameFiles != null)
+                foreach (var name in args.RenameFiles)
+                {
+                    path = Path.Combine(path + Path.DirectorySeparatorChar, name);
+                    canonicalDestinationPath = Path.GetFullPath(path);
+                    if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
+                        return false;
+                }
+
+            return true;
         }
 
         [Transaction]
@@ -40,6 +72,11 @@ namespace EM.BusinessLogic.Services
             }
 
             SetRootFolder(companyId, basePath);
+            if (!IsValidPath(args))
+                return new FileManagerResponse
+                {
+                    Error = new ErrorDetails { Code = "401", Message = "Invalid Path." }
+                };
 
             switch (args.Action)
             {
