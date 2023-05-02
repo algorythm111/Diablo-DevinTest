@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.FileManager
             var readResponse = new FileManagerResponse();
             try
             {
-                path ??= string.Empty;
+                if (path == null) path = string.Empty;
 
                 var fullPath = ContentRootPath + path;
                 fullPath = fullPath.Replace("../", "");
@@ -256,7 +256,7 @@ namespace EM.BusinessLogic.FileManager
                 FileDetails detailFiles;
                 if (names.Length == 0 || names.Length == 1)
                 {
-                    path ??= string.Empty;
+                    if (path == null) path = string.Empty;
                     string fullPath;
                     if (names.Length == 0)
                     {

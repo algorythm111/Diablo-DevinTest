@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Services
         {
             var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
             var path = Path.Combine(basePath, rootFolder);
-            _contentRootPath = path + Path.DirectorySeparatorChar;
+            _contentRootPath = path;
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path);
             _physicalFileProvider.RootFolder(_contentRootPath);
@@ -32,8 +32,8 @@ namespace EM.BusinessLogic.Services
 
         private bool IsValidPath(FileManagerDirectoryContent args)
         {
-
-            var path = Path.Combine(_contentRootPath + Path.DirectorySeparatorChar, args.Path);
+            var path = Path.Combine(_contentRootPath + Path.DirectorySeparatorChar,
+                args.Path == "/" ? string.Empty : args.Path);
             var canonicalDestinationPath = Path.GetFullPath(path);
 
             if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
