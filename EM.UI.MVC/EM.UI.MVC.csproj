@@ -415,7 +415,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
-    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
       <DependentUpon>documentManagement.scss</DependentUpon>

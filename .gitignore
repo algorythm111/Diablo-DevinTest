@@ -406,3 +406,4 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.ctrl.js
