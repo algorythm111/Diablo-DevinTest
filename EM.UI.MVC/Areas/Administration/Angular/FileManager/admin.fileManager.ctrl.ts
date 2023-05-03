@@ -29,7 +29,7 @@
                 showThumbnail: false,
                 beforeSend: (args) => {
                     args.ajaxSettings.beforeSend = (args) => {
-                        const authHeader = gatewaySvc.defaultHeaderAuth();
+                        const authHeader = this.gatewaySvc.defaultHeaderAuth();
                         args.httpRequest.setRequestHeader('Authorization', authHeader.Authorization);
                     };
                 },

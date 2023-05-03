@@ -429,7 +429,7 @@
     <Content Include="Areas\Administration\Content\material.css" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
-    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <Content Include="Areas\Administration\Content\fileManager.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
