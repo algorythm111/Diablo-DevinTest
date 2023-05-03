@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public class FileOperations
         {
             private const int CompanyId = 101;
-            private const string BasePath = "\\engSpl4";
+            private const string BasePath = "\\\\engSpl4";
             private const string RootFolder = "CompanyFolder";
 
             private readonly FileManagerDirectoryContent _args;
@@ -25,7 +25,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             public FileOperations()
             {
-                _args = new FileManagerDirectoryContent();
+                _args = new FileManagerDirectoryContent { Path = "/" };
                 _expectedResult = new FileManagerResponse();
 
                 _physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();

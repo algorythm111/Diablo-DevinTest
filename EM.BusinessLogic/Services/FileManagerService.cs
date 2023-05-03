@@ -12,7 +12,6 @@ namespace EM.BusinessLogic.Services
     {
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly IPhysicalFileProviderBase _physicalFileProvider;
-        private string _contentRootPath;
 
         public FileManagerService(IFileManagerRepository fileManagerRepository, IPhysicalFileProviderBase physicalFileProvider)
         {
@@ -20,43 +19,21 @@ namespace EM.BusinessLogic.Services
             _physicalFileProvider = physicalFileProvider;
         }
 
-        private void SetRootFolder(int companyId, string basePath)
+        private string SetRootFolder(int companyId, string basePath)
         {
             var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            var path = Path.Combine(basePath, rootFolder);
-            _contentRootPath = path;
-            if (!Directory.Exists(path))
-                Directory.CreateDirectory(path);
-            _physicalFileProvider.RootFolder(_contentRootPath);
+            var contentRootPath = Path.Combine(basePath, rootFolder);
+            _physicalFileProvider.RootFolder(contentRootPath);
+            return contentRootPath;
         }
 
-        private bool IsValidPath(FileManagerDirectoryContent args)
+        private bool IsValidPath(string contentRootPath, string pathToValidate)
         {
-            var path = Path.Combine(_contentRootPath + Path.DirectorySeparatorChar,
-                args.Path == "/" ? string.Empty : args.Path);
+            contentRootPath = contentRootPath + Path.DirectorySeparatorChar;
+            var path = contentRootPath + (pathToValidate == "/" ? string.Empty : pathToValidate);
             var canonicalDestinationPath = Path.GetFullPath(path);
 
-            if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
-                return false;
-            if (args.Names != null)
-                foreach (var name in args.Names)
-                {
-                    path = Path.Combine(path + Path.DirectorySeparatorChar, name);
-                    canonicalDestinationPath = Path.GetFullPath(path);
-                    if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
-                        return false;
-                }
-
-            if (args.RenameFiles != null)
-                foreach (var name in args.RenameFiles)
-                {
-                    path = Path.Combine(path + Path.DirectorySeparatorChar, name);
-                    canonicalDestinationPath = Path.GetFullPath(path);
-                    if (!canonicalDestinationPath.StartsWith(_contentRootPath, StringComparison.Ordinal))
-                        return false;
-                }
-
-            return true;
+            return canonicalDestinationPath.StartsWith(contentRootPath, StringComparison.Ordinal);
         }
 
         [Transaction]
@@ -71,8 +48,8 @@ namespace EM.BusinessLogic.Services
                 };
             }
 
-            SetRootFolder(companyId, basePath);
-            if (!IsValidPath(args))
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, args.Path))
                 return new FileManagerResponse
                 {
                     Error = new ErrorDetails { Code = "401", Message = "Invalid Path." }
@@ -119,7 +96,13 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public FileManagerResponse Upload(int companyId, string basePath, HttpFileCollection uploadFiles, string path, string action)
         {
-            SetRootFolder(companyId, basePath);
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, path))
+                return new FileManagerResponse
+                {
+                    Error = new ErrorDetails { Code = "401", Message = "Invalid Path." }
+                };
+
             for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
             {
                 var file = uploadFiles[fileIndex];
@@ -146,7 +129,9 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public (FileStream, string) Download(int companyId, string basePath, FileManagerDirectoryContent request)
         {
-            SetRootFolder(companyId, basePath);
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, request.Path))
+                throw new UnauthorizedAccessException("Invalid Path.");
             return _physicalFileProvider.Download(request.Path, request.Names, request.Data);
         }
     }

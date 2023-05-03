@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.FileManager.Base
     public interface IFileProviderBase
     {
 
-        FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data);
+        FileManagerResponse GetFiles(string path, bool showHiddenItems);
         FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data);
         FileManagerResponse Details(string path, string[] names, params FileManagerDirectoryContent[] data);
         FileManagerResponse Delete(string path, string[] names, params FileManagerDirectoryContent[] data);
