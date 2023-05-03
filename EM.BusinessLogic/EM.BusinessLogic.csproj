@@ -758,7 +758,6 @@
     <Compile Include="FileManager\Base\ErrorDetails.cs" />
     <Compile Include="FileManager\Base\FileDetails.cs" />
     <Compile Include="FileManager\Base\FileManagerDirectoryContent.cs" />
-    <Compile Include="FileManager\Base\FileManagerParams.cs" />
     <Compile Include="FileManager\Base\FileManagerResponse.cs" />
     <Compile Include="FileManager\Base\FileOperation.cs" />
     <Compile Include="FileManager\Base\IFileProviderBase.cs" />
