@@ -408,3 +408,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.ctrl.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.module.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerService.js
