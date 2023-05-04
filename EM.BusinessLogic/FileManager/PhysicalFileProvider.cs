@@ -75,19 +75,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while retrieving file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data)
@@ -138,19 +126,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while creating a folder.";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Details(string path, string[] names, params FileManagerDirectoryContent[] data)
@@ -237,19 +213,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while retrieving file(s) or Folder(s) details.";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Delete(string path, string[] names, params FileManagerDirectoryContent[] data)
@@ -334,19 +298,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while deleting file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Rename(string path, string name, string newName, bool replace = false, bool showFileExtension = true, params FileManagerDirectoryContent[] data)
@@ -422,19 +374,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while renaming file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Copy(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
@@ -623,19 +563,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while copying file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Move(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
@@ -841,19 +769,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while moving file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Search(string path, string searchString, bool showHiddenItems = false, bool caseSensitive = false, params FileManagerDirectoryContent[] data)
@@ -945,19 +861,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while searching file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
@@ -1052,19 +956,7 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while uploading file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
         public FileManagerResponse Download(string path, string[] names, params FileManagerDirectoryContent[] data)
@@ -1113,28 +1005,35 @@ namespace EM.BusinessLogic.FileManager
             catch (Exception ex)
             {
                 var msgTemplate = "File Manager: Error while downloading file(s) or Folder(s).";
-                log.Error(ex, msgTemplate);
-
-                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
-
-                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
-                {
-                    errorDetails.Code = 401;
-                    errorDetails.Message = ex.Message;
-                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
-                }
-
-                fileManagerResponse.Error = errorDetails;
-                return fileManagerResponse;
+                return ErrorHandle(ex, msgTemplate, fileManagerResponse);
             }
         }
+
         #endregion
 
+        private FileManagerResponse ErrorHandle(Exception ex, string msgTemplate, FileManagerResponse fileManagerResponse)
+        {
+            log.Error(ex, msgTemplate);
+
+            var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+            if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+            {
+                errorDetails.Code = 401;
+                errorDetails.Message = ex.Message;
+                if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+            }
+
+            fileManagerResponse.Error = errorDetails;
+            return fileManagerResponse;
+        }
         private byte[] FileStreamToByteArray(FileStream stream)
         {
-            using MemoryStream memoryStream = new MemoryStream();
-            stream.CopyTo(memoryStream);
-            return memoryStream.ToArray();
+            using (var memoryStream = new MemoryStream())
+            {
+                stream.CopyTo(memoryStream);
+                return memoryStream.ToArray();
+            }
         }
         private IEnumerable<FileManagerDirectoryContent> ReadFiles(DirectoryInfo directory, string[] extensions, bool showHiddenItems)
         {
