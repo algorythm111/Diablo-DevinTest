@@ -755,6 +755,7 @@
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="FileManager\Base\AccessDetails.cs" />
     <Compile Include="FileManager\Base\AccessPermission.cs" />
+    <Compile Include="FileManager\Base\AccessRule.cs" />
     <Compile Include="FileManager\Base\ErrorDetails.cs" />
     <Compile Include="FileManager\Base\FileDetails.cs" />
     <Compile Include="FileManager\Base\FileManagerDirectoryContent.cs" />
@@ -762,6 +763,7 @@
     <Compile Include="FileManager\Base\FileOperation.cs" />
     <Compile Include="FileManager\Base\IFileProviderBase.cs" />
     <Compile Include="FileManager\Base\IPhysicalFileProviderBase.cs" />
+    <Compile Include="FileManager\Base\Permission.cs" />
     <Compile Include="FileManager\PhysicalFileProvider.cs" />
     <Compile Include="Helpers\MathHelper.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />

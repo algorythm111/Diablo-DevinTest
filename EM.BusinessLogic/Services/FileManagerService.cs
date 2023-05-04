@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Services
             {
                 return new FileManagerResponse
                 {
-                    Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." }
+                    Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." }
                 };
             }
 
@@ -52,7 +52,7 @@ namespace EM.BusinessLogic.Services
             if (!IsValidPath(contentRootPath, args.Path))
                 return new FileManagerResponse
                 {
-                    Error = new ErrorDetails { Code = "401", Message = "Invalid Path." }
+                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
                 };
 
             switch (args.Action)
@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.Services
                 default:
                     return new FileManagerResponse
                     {
-                        Error = new ErrorDetails { Code = "400", Message = "Invalid action." }
+                        Error = new ErrorDetails { Code = 400, Message = "Invalid action." }
                     };
             }
         }
@@ -100,7 +100,7 @@ namespace EM.BusinessLogic.Services
             if (!IsValidPath(contentRootPath, path))
                 return new FileManagerResponse
                 {
-                    Error = new ErrorDetails { Code = "401", Message = "Invalid Path." }
+                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
                 };
 
             for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public (FileStream, string) Download(int companyId, string basePath, FileManagerDirectoryContent request)
+        public FileManagerResponse Download(int companyId, string basePath, FileManagerDirectoryContent request)
         {
             var contentRootPath = SetRootFolder(companyId, basePath);
             if (!IsValidPath(contentRootPath, request.Path))

@@ -5,13 +5,13 @@ namespace EM.BusinessLogic.FileManager.Base
 
     public class FileManagerResponse
     {
-        public FileManagerDirectoryContent Cwd { get; set; }
+        public FileManagerDirectoryContent CWD { get; set; }
+
         public IEnumerable<FileManagerDirectoryContent> Files { get; set; }
 
         public ErrorDetails Error { get; set; }
 
         public FileDetails Details { get; set; }
-
     }
 
 }

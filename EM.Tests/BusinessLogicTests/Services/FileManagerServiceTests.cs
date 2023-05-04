@@ -192,7 +192,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             {
                 // Arrange
                 _args.Action = "invalid_action";
-                _expectedResult.Error = new ErrorDetails { Code = "400", Message = "Invalid action." };
+                _expectedResult.Error = new ErrorDetails { Code = 400, Message = "Invalid action." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
@@ -209,7 +209,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _args.Action = FileOperation.Delete;
                 _args.TargetData = null;
                 _args.Path = string.Empty;
-                _expectedResult.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
+                _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
@@ -226,7 +226,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _args.Action = FileOperation.Rename;
                 _args.TargetData = null;
                 _args.Path = string.Empty;
-                _expectedResult.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
+                _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);

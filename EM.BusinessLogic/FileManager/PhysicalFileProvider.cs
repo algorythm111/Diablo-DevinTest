@@ -20,15 +20,14 @@ namespace EM.BusinessLogic.FileManager
         private string _accessMessage = string.Empty;
 
         #region Public APIs
-        public void RootFolder(string folderName)
+        public void RootFolder(string contentRootPath)
         {
-            if (string.IsNullOrEmpty(folderName))
-                throw new ArgumentNullException(nameof(folderName));
+            if (string.IsNullOrEmpty(contentRootPath))
+                throw new ArgumentNullException(nameof(contentRootPath));
 
-            if (!Directory.Exists(folderName))
-                Directory.CreateDirectory(folderName);
+            Directory.CreateDirectory(contentRootPath);
 
-            _contentRootPath = folderName;
+            _contentRootPath = contentRootPath;
             _hostName = new Uri(_contentRootPath).Host;
             if (!string.IsNullOrEmpty(_hostName))
             {
@@ -37,9 +36,9 @@ namespace EM.BusinessLogic.FileManager
                                _contentRootPath.ToLower().IndexOf(_hostName, StringComparison.Ordinal) + _hostName.Length + 1);
             }
         }
-        public virtual FileManagerResponse GetFiles(string path, bool showHiddenItems)
+        public FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
-            var readResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 if (path == null) path = string.Empty;
@@ -62,36 +61,38 @@ namespace EM.BusinessLogic.FileManager
                 cwd.Type = directory.Extension;
                 cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
                 cwd.Permission = GetPathPermission(path);
-                readResponse.Cwd = cwd;
+                fileManagerResponse.CWD = cwd;
                 if (!HasAccess(directory.FullName) || (cwd.Permission != null && !cwd.Permission.Read))
                 {
-                    readResponse.Files = null;
+                    fileManagerResponse.Files = null;
                     _accessMessage = cwd.Permission.Message;
                     throw new UnauthorizedAccessException("'" + cwd.Name + "' is not accessible. You need permission to perform the read action.");
                 }
-                readResponse.Files = ReadDirectories(directory, extensions, showHiddenItems);
-                readResponse.Files = readResponse.Files.Concat(ReadFiles(directory, extensions, showHiddenItems));
-                return readResponse;
+                fileManagerResponse.Files = ReadDirectories(directory, showHiddenItems);
+                fileManagerResponse.Files = fileManagerResponse.Files.Concat(ReadFiles(directory, extensions, showHiddenItems));
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
+                var msgTemplate = "File Manager: Error while retrieving file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
 
-                log.Error(e, "The file manager failed to get the files.");
-                var code = e.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                var message = code == "401" ? e.Message : "Something went wrong. Please try again after some time.";
-                if (code == "401" && !string.IsNullOrEmpty(_accessMessage)) { message = _accessMessage; }
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
 
-                readResponse.Error = new ErrorDetails
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
                 {
-                    Code = code,
-                    Message = message
-                };
-                return readResponse;
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Create(string path, string name, params FileManagerDirectoryContent[] data)
         {
-            var createResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
 
@@ -111,11 +112,11 @@ namespace EM.BusinessLogic.FileManager
                 {
                     var exist = new DirectoryInfo(newDirectoryPath);
                     var er = new ErrorDetails();
-                    er.Code = "400";
+                    er.Code = 400;
                     er.Message = "A file or folder with the name " + exist.Name.ToString() + " already exists.";
-                    createResponse.Error = er;
+                    fileManagerResponse.Error = er;
 
-                    return createResponse;
+                    return fileManagerResponse;
                 }
 
                 var physicalPath = GetPath(path);
@@ -131,24 +132,30 @@ namespace EM.BusinessLogic.FileManager
                 createData.Type = directory.Extension;
                 createData.Permission = GetPermission(physicalPath, directory.Name, false);
                 var newData = new FileManagerDirectoryContent[] { createData };
-                createResponse.Files = newData;
-                return createResponse;
+                fileManagerResponse.Files = newData;
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                var er = new ErrorDetails
+                var msgTemplate = "File Manager: Error while creating a folder.";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
                 {
-                    Message = e.Message
-                };
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if (er.Code == "401" && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                createResponse.Error = er;
-                return createResponse;
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Details(string path, string[] names, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Details(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
-            var getDetailResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 FileDetails detailFiles;
@@ -224,21 +231,30 @@ namespace EM.BusinessLogic.FileManager
                     fileDetails.MultipleFiles = true;
                     detailFiles = fileDetails;
                 }
-                getDetailResponse.Details = detailFiles;
-                return getDetailResponse;
+                fileManagerResponse.Details = detailFiles;
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                getDetailResponse.Error = er;
-                return getDetailResponse;
+                var msgTemplate = "File Manager: Error while retrieving file(s) or Folder(s) details.";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Delete(string path, string[] names, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Delete(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse DeleteResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             List<FileManagerDirectoryContent> removedFiles = new List<FileManagerDirectoryContent>();
             try
             {
@@ -299,35 +315,43 @@ namespace EM.BusinessLogic.FileManager
                         throw new ArgumentNullException("name should not be null");
                     }
                 }
-                DeleteResponse.Files = removedFiles;
+                fileManagerResponse.Files = removedFiles;
                 if (result != String.Empty)
                 {
                     string deniedPath = result.Substring(_contentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
                     er.Message = "'" + GetFileNameFromPath(deniedPath) + "' is not accessible.  you need permission to perform the write action.";
-                    er.Code = "401";
-                    if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                    DeleteResponse.Error = er;
-                    return DeleteResponse;
+                    er.Code = 401;
+                    if ((er.Code == 401) && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
+                    fileManagerResponse.Error = er;
+                    return fileManagerResponse;
                 }
                 else
                 {
-                    return DeleteResponse;
+                    return fileManagerResponse;
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                DeleteResponse.Error = er;
-                return DeleteResponse;
+                var msgTemplate = "File Manager: Error while deleting file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Rename(string path, string name, string newName, bool replace = false, bool showFileExtension = true, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Rename(string path, string name, string newName, bool replace = false, bool showFileExtension = true, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse renameResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 string physicalPath = GetPath(path);
@@ -358,10 +382,10 @@ namespace EM.BusinessLogic.FileManager
                     {
                         FileInfo exist = new FileInfo(newPath);
                         ErrorDetails er = new ErrorDetails();
-                        er.Code = "400";
+                        er.Code = 400;
                         er.Message = "Cannot rename " + exist.Name.ToString() + " to " + newName + ": destination already exists.";
-                        renameResponse.Error = er;
-                        return renameResponse;
+                        fileManagerResponse.Error = er;
+                        return fileManagerResponse;
                     }
                     info.MoveTo(newPath);
                 }
@@ -372,11 +396,11 @@ namespace EM.BusinessLogic.FileManager
                     {
                         DirectoryInfo exist = new DirectoryInfo(newPath);
                         ErrorDetails er = new ErrorDetails();
-                        er.Code = "400";
+                        er.Code = 400;
                         er.Message = "Cannot rename " + exist.Name.ToString() + " to " + newName + ": destination already exists.";
-                        renameResponse.Error = er;
+                        fileManagerResponse.Error = er;
 
-                        return renameResponse;
+                        return fileManagerResponse;
                     }
                     else if (oldPath.Equals(newPath, StringComparison.OrdinalIgnoreCase))
                     {
@@ -392,22 +416,30 @@ namespace EM.BusinessLogic.FileManager
                 FileManagerDirectoryContent[] addedData = new[]{
                         GetFileDetails(newPath)
                     };
-                renameResponse.Files = addedData;
-                return renameResponse;
+                fileManagerResponse.Files = addedData;
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + GetFileNameFromPath( path + name) + "' is not accessible. You need permission to perform the write action." : e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                renameResponse.Error = er;
-                return renameResponse;
+                var msgTemplate = "File Manager: Error while renaming file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Copy(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Copy(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse copyResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 string result = String.Empty;
@@ -423,14 +455,14 @@ namespace EM.BusinessLogic.FileManager
                     if (permission != null && (!permission.Read || !permission.Copy))
                     {
                         _accessMessage = permission.Message;
-                        throw new UnauthorizedAccessException("'" + GetFileNameFromPath( path + names[i]) + "' is not accessible. You need permission to perform the copy action.");
+                        throw new UnauthorizedAccessException("'" + GetFileNameFromPath(path + names[i]) + "' is not accessible. You need permission to perform the copy action.");
                     }
                 }
                 AccessPermission PathPermission = GetPathPermission(targetPath);
                 if (PathPermission != null && (!PathPermission.Read || !PathPermission.WriteContents))
                 {
                     _accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath( targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
+                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath(targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
                 }
 
 
@@ -555,28 +587,28 @@ namespace EM.BusinessLogic.FileManager
                         missingFiles.Add(names[i]);
                     }
                 }
-                copyResponse.Files = copiedFiles;
+                fileManagerResponse.Files = copiedFiles;
                 if (result != String.Empty)
                 {
                     string deniedPath = result.Substring(_contentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
                     er.Message = "'" + GetFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform the copy action.";
-                    er.Code = "401";
-                    copyResponse.Error = er;
-                    return copyResponse;
+                    er.Code = 401;
+                    fileManagerResponse.Error = er;
+                    return fileManagerResponse;
                 }
 
                 if (existFiles.Count > 0)
                 {
                     ErrorDetails er = new ErrorDetails();
                     er.FileExists = existFiles;
-                    er.Code = "400";
+                    er.Code = 400;
                     er.Message = "File Already Exists";
-                    copyResponse.Error = er;
+                    fileManagerResponse.Error = er;
                 }
                 if (missingFiles.Count == 0)
                 {
-                    return copyResponse;
+                    return fileManagerResponse;
                 }
                 else
                 {
@@ -588,20 +620,27 @@ namespace EM.BusinessLogic.FileManager
                     throw new FileNotFoundException(namelist + " not found in given location.");
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                er.FileExists = copyResponse.Error?.FileExists;
-                copyResponse.Error = er;
-                return copyResponse;
+                var msgTemplate = "File Manager: Error while copying file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Move(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Move(string path, string targetPath, string[] names, string[] renameFiles, FileManagerDirectoryContent targetData, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse moveResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 string result = String.Empty;
@@ -617,14 +656,14 @@ namespace EM.BusinessLogic.FileManager
                     if (permission != null && (!permission.Read || !permission.Write))
                     {
                         _accessMessage = permission.Message;
-                        throw new UnauthorizedAccessException("'" + GetFileNameFromPath( path + names[i]) + "' is not accessible. You need permission to perform the write action.");
+                        throw new UnauthorizedAccessException("'" + GetFileNameFromPath(path + names[i]) + "' is not accessible. You need permission to perform the write action.");
                     }
                 }
                 AccessPermission PathPermission = GetPathPermission(targetPath);
                 if (PathPermission != null && (!PathPermission.Read || !PathPermission.WriteContents))
                 {
                     _accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath( targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
+                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath(targetPath) + "' is not accessible. You need permission to perform the writeContents action.");
                 }
 
                 List<string> existFiles = new List<string>();
@@ -767,27 +806,27 @@ namespace EM.BusinessLogic.FileManager
                         missingFiles.Add(names[i]);
                     }
                 }
-                moveResponse.Files = movedFiles;
+                fileManagerResponse.Files = movedFiles;
                 if (result != String.Empty)
                 {
                     string deniedPath = result.Substring(_contentRootPath.Length);
                     ErrorDetails er = new ErrorDetails();
                     er.Message = "'" + GetFileNameFromPath(deniedPath) + "' is not accessible. You need permission to perform this action.";
-                    er.Code = "401";
-                    moveResponse.Error = er;
-                    return moveResponse;
+                    er.Code = 401;
+                    fileManagerResponse.Error = er;
+                    return fileManagerResponse;
                 }
                 if (existFiles.Count > 0)
                 {
                     ErrorDetails er = new ErrorDetails();
                     er.FileExists = existFiles;
-                    er.Code = "400";
+                    er.Code = 400;
                     er.Message = "File Already Exists";
-                    moveResponse.Error = er;
+                    fileManagerResponse.Error = er;
                 }
                 if (missingFiles.Count == 0)
                 {
-                    return moveResponse;
+                    return fileManagerResponse;
                 }
                 else
                 {
@@ -799,22 +838,27 @@ namespace EM.BusinessLogic.FileManager
                     throw new FileNotFoundException(namelist + " not found in given location.");
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails
+                var msgTemplate = "File Manager: Error while moving file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
                 {
-                    Message = e.Message.ToString(),
-                    Code = e.Message.ToString().Contains("is not accessible. You need permission") ? "401" : "417",
-                    FileExists = moveResponse.Error?.FileExists
-                };
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                moveResponse.Error = er;
-                return moveResponse;
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Search(string path, string searchString, bool showHiddenItems = false, bool caseSensitive = false, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Search(string path, string searchString, bool showHiddenItems = false, bool caseSensitive = false, params FileManagerDirectoryContent[] data)
         {
-            FileManagerResponse searchResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 if (path == null) { path = string.Empty; };
@@ -836,9 +880,9 @@ namespace EM.BusinessLogic.FileManager
                 if (cwd.Permission != null && !cwd.Permission.Read)
                 {
                     _accessMessage = cwd.Permission.Message;
-                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath( path) + "' is not accessible. You need permission to perform the read action.");
+                    throw new UnauthorizedAccessException("'" + GetFileNameFromPath(path) + "' is not accessible. You need permission to perform the read action.");
                 }
-                searchResponse.Cwd = cwd;
+                fileManagerResponse.CWD = cwd;
 
                 List<FileManagerDirectoryContent> foundedFiles = new List<FileManagerDirectoryContent>();
                 string[] extensions = _allowedExtension;
@@ -895,23 +939,31 @@ namespace EM.BusinessLogic.FileManager
                         }
                     }
                 }
-                searchResponse.Files = (IEnumerable<FileManagerDirectoryContent>)foundedFiles;
-                return searchResponse;
+                fileManagerResponse.Files = (IEnumerable<FileManagerDirectoryContent>)foundedFiles;
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
-                er.Message = e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                searchResponse.Error = er;
-                return searchResponse;
+                var msgTemplate = "File Manager: Error while searching file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
 
         {
-            FileManagerResponse uploadResponse = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 AccessPermission PathPermission = GetPathPermission(path);
@@ -954,9 +1006,9 @@ namespace EM.BusinessLogic.FileManager
                             else
                             {
                                 ErrorDetails er = new ErrorDetails();
-                                er.Code = "404";
+                                er.Code = 404;
                                 er.Message = "File not found.";
-                                uploadResponse.Error = er;
+                                fileManagerResponse.Error = er;
                             }
                         }
                         else if (action == "replace")
@@ -990,26 +1042,34 @@ namespace EM.BusinessLogic.FileManager
                 if (existFiles.Count != 0)
                 {
                     ErrorDetails er = new ErrorDetails();
-                    er.Code = "400";
+                    er.Code = 400;
                     er.Message = "File already exists.";
                     er.FileExists = existFiles;
-                    uploadResponse.Error = er;
+                    fileManagerResponse.Error = er;
                 }
-                return uploadResponse;
+                return fileManagerResponse;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                ErrorDetails er = new ErrorDetails();
+                var msgTemplate = "File Manager: Error while uploading file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
 
-                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + GetFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action." : e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(_accessMessage)) { er.Message = _accessMessage; }
-                uploadResponse.Error = er;
-                return uploadResponse;
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
-        public virtual (FileStream, string) Download(string path, string[] names, params FileManagerDirectoryContent[] data)
+        public FileManagerResponse Download(string path, string[] names, params FileManagerDirectoryContent[] data)
         {
+            var fileManagerResponse = new FileManagerResponse();
             try
             {
                 string physicalPath = GetPath(path);
@@ -1031,23 +1091,54 @@ namespace EM.BusinessLogic.FileManager
                 }
                 if (count == names.Length)
                 {
-                    return DownloadFile(path, names);
+                    var (stream, fileDownloadName) = DownloadFile(path, names);
+                    fileManagerResponse.Details = new FileDetails
+                    {
+                        Name = fileDownloadName,
+                        Content = FileStreamToByteArray(stream)
+                    };
+                    return fileManagerResponse;
                 }
                 else
                 {
-                    return DownloadFolder(path, names, count);
+                    var (stream, fileDownloadName) = DownloadFolder(path, names);
+                    fileManagerResponse.Details = new FileDetails
+                    {
+                        Name = fileDownloadName,
+                        Content = FileStreamToByteArray(stream)
+                    };
+                    return fileManagerResponse;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                var msgTemplate = "File Manager: Error while downloading file(s) or Folder(s).";
+                log.Error(ex, msgTemplate);
+
+                var errorDetails = new ErrorDetails { Code = 417, Message = msgTemplate };
+
+                if (ex.GetType().Name == nameof(UnauthorizedAccessException))
+                {
+                    errorDetails.Code = 401;
+                    errorDetails.Message = ex.Message;
+                    if (errorDetails.Code == 401 && !string.IsNullOrEmpty(_accessMessage)) errorDetails.Message = _accessMessage;
+                }
+
+                fileManagerResponse.Error = errorDetails;
+                return fileManagerResponse;
             }
         }
         #endregion
 
+        private byte[] FileStreamToByteArray(FileStream stream)
+        {
+            using MemoryStream memoryStream = new MemoryStream();
+            stream.CopyTo(memoryStream);
+            return memoryStream.ToArray();
+        }
         private IEnumerable<FileManagerDirectoryContent> ReadFiles(DirectoryInfo directory, string[] extensions, bool showHiddenItems)
         {
-            var readFiles = new FileManagerResponse();
+            var fileManagerResponse = new FileManagerResponse();
             if (!showHiddenItems)
             {
                 IEnumerable<FileManagerDirectoryContent> files = extensions.SelectMany(directory.GetFiles).Where(f => (f.Attributes & FileAttributes.Hidden) == 0)
@@ -1063,7 +1154,7 @@ namespace EM.BusinessLogic.FileManager
                         FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
                         Permission = GetPermission(directory.FullName, file.Name, true)
                     });
-                readFiles.Files = files;
+                fileManagerResponse.Files = files;
             }
             else
             {
@@ -1080,9 +1171,9 @@ namespace EM.BusinessLogic.FileManager
                         FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
                         Permission = GetPermission(directory.FullName, file.Name, true)
                     });
-                readFiles.Files = files;
+                fileManagerResponse.Files = files;
             }
-            return readFiles.Files;
+            return fileManagerResponse.Files;
         }
         private string GetRelativePath(string rootPath, string fullPath)
         {
@@ -1121,7 +1212,7 @@ namespace EM.BusinessLogic.FileManager
             }
             return string.Empty;
         }
-        private IEnumerable<FileManagerDirectoryContent> ReadDirectories(DirectoryInfo directory, string[] extensions, bool showHiddenItems)
+        private IEnumerable<FileManagerDirectoryContent> ReadDirectories(DirectoryInfo directory, bool showHiddenItems)
         {
             var readDirectory = new FileManagerResponse();
             if (!showHiddenItems)
@@ -1252,7 +1343,7 @@ namespace EM.BusinessLogic.FileManager
             }
             return (responseFileStream, fileDownloadName);
         }
-        private (FileStream, string) DownloadFolder(string path, string[] names, int count)
+        private (FileStream, string) DownloadFolder(string path, string[] names)
         {
             if (!string.IsNullOrEmpty(path))
             {

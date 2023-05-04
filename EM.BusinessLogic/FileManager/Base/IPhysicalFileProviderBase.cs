@@ -2,7 +2,7 @@
 {
     public interface IPhysicalFileProviderBase : IFileProviderBase
     {
-        void RootFolder(string folderName);
+        void RootFolder(string contentRootPath);
     }
 
 }
