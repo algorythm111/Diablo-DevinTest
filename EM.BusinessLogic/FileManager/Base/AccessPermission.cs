@@ -2,12 +2,12 @@
 {
     public class AccessPermission
     {
-        public bool Copy = true;
-        public bool Download = true;
-        public bool Write = true;
-        public bool WriteContents = true;
-        public bool Read = true;
-        public bool Upload = true;
-        public string Message = string.Empty;
+        public bool Copy { get; set; } = true;
+        public bool Download { get; set; } = true;
+        public bool Write { get; set; } = true;
+        public bool WriteContents { get; set; } = true;
+        public bool Read { get; set; } = true;
+        public bool Upload { get; set; } = true;
+        public string Message { get; set; }
     }
 }
