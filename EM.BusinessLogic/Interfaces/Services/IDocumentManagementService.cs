@@ -67,7 +67,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId);
         List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId);
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
-        Task<IList<LinkedBeneficiaryDTO>> GetPackageLinkedBeneficiaries(int companyId, int packageId, CancellationToken cancellationToken = default);
         LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId);
         List<SecurityIssueDetailLinkDTO> GetPackageLinkedSecurityIssues(int companyId, int packageId);

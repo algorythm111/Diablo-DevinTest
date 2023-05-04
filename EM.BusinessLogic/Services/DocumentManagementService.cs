@@ -587,6 +587,17 @@ namespace EM.BusinessLogic.Services
             foreach (var recipient in packageDetailDto.Recipients)
             {
                 recipient.Id = null;
+                if (recipient.DynamicType == RecipientDynamicType.LinkedBeneficiary.GetDescription())
+                {
+                    recipient.Links = new List<LinkDTO>()
+                    {
+                        new LinkDTO()
+                        {
+                            EntityId = recipient.EntityId,
+                            Type = RecipientLinkType.Beneficiary.GetDescription(),
+                        }
+                    };
+                }
             }
 
             return packageDetailDto;
@@ -998,29 +1009,6 @@ namespace EM.BusinessLogic.Services
                         Value = g.Value
                     }
                 }).ToList();
-
-            return dtos;
-        }
-
-        [Transaction]
-        public async Task<IList<LinkedBeneficiaryDTO>> GetPackageLinkedBeneficiaries
-            (int companyId, int packageId, CancellationToken cancellationToken = default)
-        {
-            var beneficiaryLinks = await _documentManagementRepository
-                .GetPackageLinkedBeneficiaries(companyId, packageId, cancellationToken);
-
-            var dtos = beneficiaryLinks.Select(x => new LinkedBeneficiaryDTO
-            {
-                RecipientId = x.RecipientId,
-                Id = x.LinkId,
-                Type = RecipientLinkType.Beneficiary.ToString(),
-                LookupValue = new LookupValueDTO()
-                {
-                    Description = x.Description,
-                    Id = x.Id,
-                    Value = x.Value
-                }
-            }).ToList();
 
             return dtos;
         }
@@ -5447,7 +5435,7 @@ namespace EM.BusinessLogic.Services
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
                     Id = dyn.PackageRecipientId,
-                    EntityId = dyn.PackageRecipientId,
+                    EntityId = dyn.BeneficiaryLookupId,
                     IsOptional = dyn.IsOptional,
                 },
                eqh => new RecipientQuery()
