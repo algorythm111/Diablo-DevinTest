@@ -1224,17 +1224,6 @@ namespace EM.Entities.Repositories
                 };
 
 
-            var awardFiltersFor100PercentReq = performanceEvent.Equals(PerformanceEventType.VestWithRelease) || performanceEvent.Equals(PerformanceEventType.CpsuPayoutWithRelease) ?
-                                               from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                               join segment in segmentForAwardFilters on new { award.COMPANYID, award.VESTINGSCHEDULEID } equals
-                                                   new { segment.COMPANYID, segment.VESTINGSCHEDULEID }
-                                               where (award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && (!award.PIUREQ100PCTVESTING.Equals("Y") || award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate) || !award.RESTRICTEDSTOCKTYPECODE.Equals("PIU"))
-                                               select new { award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING }
-                                               :
-                                               from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                               join segment in segmentForAwardFilters on new { award.COMPANYID, award.VESTINGSCHEDULEID } equals
-                                                   new { segment.COMPANYID, segment.VESTINGSCHEDULEID }
-                                               select new { award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING };
 
 
             var vestingschedule = from schedule in (from schedule in mainSchedule
@@ -1370,7 +1359,6 @@ namespace EM.Entities.Repositories
 
             var awards =
                 from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join filteredAward in awardFiltersFor100PercentReq on award.RSAWARDID equals filteredAward.RSAWARDID
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                 join perfSchedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals perfSchedule.PERFSCHEDULEID
                 join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
