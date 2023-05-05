@@ -699,7 +699,7 @@
                             value.isPlaceHolderSigner = true;
                             value.firstName = this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, value.entityId);
 
-                            const lookup = this.getbeneficiaryLookup(value.entityId);
+                            const lookup = this.getBeneficiaryLookup(value.entityId);
                             if (lookup) this.selectedBeneficiaries.push(lookup);
                         }
                     });
@@ -2052,11 +2052,11 @@
 
             private getBeneficiaryFirstName(dynamicType: recipients.RecipientDynamicType, lookupId: number) {
                 const name = this.getDynamicSignerFirstName(this.vm.package.packageType, dynamicType);
-                const lookupValue = this.getbeneficiaryLookup(lookupId).value;
+                const lookupValue = this.getBeneficiaryLookup(lookupId).value;
                 return `${lookupValue} of ${name}`;
             }
 
-            private getbeneficiaryLookup(lookupId: number) {
+            private getBeneficiaryLookup(lookupId: number) {
                 return this.packageOptions.beneficiaries.find(x => x.id == lookupId);
             }
         }
