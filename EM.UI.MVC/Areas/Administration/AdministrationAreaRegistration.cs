@@ -76,11 +76,17 @@ namespace EM.UI.MVC.Areas.Administration
                          .Include("~/Areas/Administration/Angular/ESPPNotifications/admin.esppNotifications.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPNotifications", "*.js", true)
                          .Include("~/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js")
-                .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true));
-            // CSS needed for this area
-            bundles.Add(new StyleBundle("~/Administration/css")
-                .IncludeDirectory("~/Areas/Administration/Content/", "*.css", true));
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/FileManager/admin.fileManager.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true));
 
+            // CSS needed for this area
+            bundles.Add(
+                new StyleBundle("~/Administration/css").IncludeDirectory("~/Areas/Administration/Content/", "*.css",
+                    true));
+
+            //File Manager JS
+            bundles.Add(new ScriptBundle("~/bundles/js/syncFusion").Include("~/Scripts/FileManager/ej2.js"));
         }
     }
 }

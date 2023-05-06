@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         angular.module('admin.documentManagement').directive('particpantSelectorList', [() => {
             var ddo: ng.IDirective = {
                 restrict: "E",
@@ -10,15 +10,7 @@
                     excludedIds: "=?"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.dir.participantList.html",
-                controller: [
-                    "$scope",
-                    "$state",
-                    "docMgmtSvc",
-                    "uiGridConstants",
-                    "$q",
-                    "gatewaySvc",
-                    ParticipantSelectorListDirective
-                ]
+                controller: ParticipantSelectorListDirective,
             };
             return ddo;
         }]);
@@ -40,13 +32,20 @@
 
         class ParticipantSelectorListDirective implements ng.IController {
 
+            static readonly $inject = [
+                "$scope",
+                "docMgmtSvc",
+                "uiGridConstants",
+                "$q",
+                "gatewaySvc",
+            ];
+
             constructor(
-                private $scope: IParticipantSelectorListDirectiveScope,
-                $state: any,
-                private docMgmtSvc: DocumentManagementService,
-                private uiGridConstants: any,
-                private $q: ng.IQService,
-                private gatewaySvc: any
+                private readonly $scope: IParticipantSelectorListDirectiveScope,
+                private readonly docMgmtSvc: DocumentManagementService,
+                readonly uiGridConstants: uiGrid.IUiGridConstants,
+                readonly $q: ng.IQService,
+                private readonly gatewaySvc: GatewayService
             ) {
 
                 this.$scope.participantColumnDefs = [
@@ -140,8 +139,8 @@
                     {
                         displayName: "Add Selected",
                         action: this.$scope.addSelectedEquityholders,
-                        disabled: () => !this.$scope.selectedRows?.length || this.$scope.rowselectionlimit == null ? false : this.$scope.selectedRows?.length > this.$scope.rowselectionlimit,
-                        safeForReadOnly: false
+                        disabled: () => !this.$scope.selectedRows?.length || (this.$scope.rowselectionlimit !== null && this.$scope.selectedRows?.length > this.$scope.rowselectionlimit),
+                        safeForReadOnly: false,
                     }
                 ];
             }

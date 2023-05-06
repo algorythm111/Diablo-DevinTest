@@ -502,6 +502,17 @@ namespace EM.UI.MVC.Controllers
                 ElementId = "analyticsNavLink"
             };
 
+            var fileManager = new NavigationLinkViewModel
+            {
+                Caption = "FILE MANAGER",
+                SortOrder = 5,
+                IsVisible = whiteList.Contains("ADMINISTRATION.FILEMANAGER"),
+                Area = "Administration",
+                Controller = "FileManager",
+                Action = "Index",
+                ElementId = "fileManagerNavLink"
+            };
+
             administration.SubLinks.Add(participants);
             administration.SubLinks.Add(esppOfferingPeriods);
             administration.SubLinks.Add(grants);
@@ -515,6 +526,7 @@ namespace EM.UI.MVC.Controllers
             administration.SubLinks.Add(providerList);
             administration.SubLinks.Add(documentManagement);
             administration.SubLinks.Add(analytics);
+            administration.SubLinks.Add(fileManager);
             //administration.SubLinks.Add(transferStatus);
 
             // Reports

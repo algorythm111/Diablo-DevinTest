@@ -13,6 +13,7 @@
         EnablePreClearance,
         ParticipantUserGrouping,
         EnableCapTableAnalytics,
-        InvestorFirmsEnabled
+        InvestorFirmsEnabled,
+        FileManager
     }
 }

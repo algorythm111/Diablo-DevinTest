@@ -112,7 +112,7 @@ namespace EM.Imports.PPTContacts.Services
             EquityHolderBeneficiary beneficiary = new EquityHolderBeneficiary()
             {
                 Lookup = new BusinessLogic.Lookup.LookupValueDomain() { Id = lookUpId },
-                Contact = new BusinessLogic.CompanyContacts.ContactInfoCompanyContact()
+                Contact = new BusinessLogic.CompanyContacts.CompanyContact()
                 {
                     FirstName = record.FirstName,
                     LastName = record.LastName,

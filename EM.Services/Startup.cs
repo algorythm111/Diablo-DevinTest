@@ -92,6 +92,8 @@ using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
+using EM.BusinessLogic.FileManager;
+using EM.BusinessLogic.FileManager.Base;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -394,6 +396,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
+            collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
@@ -556,9 +559,11 @@ namespace EM.Services
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
+            collection.AddScoped<ICompanyContactDal, CompanyContactDal>();
             collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+            collection.AddScoped<ILookupDal, LookupDal>();
 
             #region Imports
             collection.AddScoped<IHangfireJobs, HangfireJobManager>();
@@ -584,6 +589,13 @@ namespace EM.Services
             collection.AddScoped<IFeature, InvestorLinkingFeature>();
             collection.AddScoped<IInvestorFirmsRepository, InvestorFirmsRepository>();
 
+            #endregion
+
+            #region File Manger
+
+            collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
+            collection.AddScoped<IFileManagerService, FileManagerService>();
+            collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
             #endregion
 
             return collection.BuildServiceProvider(true);

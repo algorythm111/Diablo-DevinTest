@@ -165,6 +165,7 @@
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />
     <Compile Include="Companies\DecimalizationSettingsDTO.cs" />
+    <Compile Include="Companies\EquityHolderSliceDTO.cs" />
     <Compile Include="Companies\EsppColumnsSettingsDTO.cs" />
     <Compile Include="Companies\LabelInfoDTO.cs" />
     <Compile Include="Companies\ParticipantPortalSettingsDTO.cs" />
@@ -186,6 +187,8 @@
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
+    <Compile Include="Documents\Packages\ReleasePackagesDTO.cs" />
+    <Compile Include="Documents\ReleaseSubmissionItemDTO.cs" />
     <Compile Include="Documents\SecurityTransactionSliceDTO.cs" />
     <Compile Include="Documents\GrantPackageCodeDTO.cs" />
     <Compile Include="Documents\PlanSliceDTO.cs" />

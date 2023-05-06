@@ -640,6 +640,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteLinks(List<int> ids, int companyId)
         {
+            if (ids == null) throw new ArgumentNullException(nameof(ids));
+
             IQueryable<DOCUMENT_PKG_RCPT_LINK> entities = context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(x => ids.Contains((int)x.DOCUMENTPKGRCPTLINKID)
                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId);
@@ -1393,6 +1395,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
+        [Trace]
         private IQueryable<PackageDTO> GetPackagesQuery(int companyId, bool includeDeleted)
         {
             IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, includeDeleted);
@@ -1406,13 +1409,26 @@ namespace EM.Entities.Repositories
                     Id = x.DOCUMENTPACKAGEID,
                     LastModDateTime = x.LASTMODDATETIME,
                     LastModUserId = (int?)x.LASTMODUSERID,
-                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Any() ?
-                        x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType : (RecipientDynamicType?)null,
+                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS
+                        .OfType<DocumentPackageRecipientDynamic>()
+                        .Any(r => r.RecipientDynamicType != RecipientDynamicType.LinkedBeneficiary)
+                            ? x.DOCUMENT_PACKAGE_RECIPIENTS
+                                .OfType<DocumentPackageRecipientDynamic>()
+                                .FirstOrDefault(r => r.RecipientDynamicType != RecipientDynamicType.LinkedBeneficiary)
+                                .RecipientDynamicType
+                            : (RecipientDynamicType?)null,
                     Name = x.NAME,
                     PackageType = packageTypeSelector.Invoke(x),
-                    PublicToParticipantPortal = x is DocumentPackageDistribution ? (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y" : (bool?)null,
-                    Status = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE <= DateTimeOffset.Now ? PackageStatus.Released : PackageStatus.PendingRelease :
-                        x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided) ? PackageStatus.Released : PackageStatus.PendingRelease,
+                    PublicToParticipantPortal = x is DocumentPackageDistribution
+                        ? (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y"
+                        : (bool?)null,
+                    Status = x is DocumentPackageExtended
+                        ? (x as DocumentPackageExtended).EFFECTIVEDATE <= DateTimeOffset.Now
+                            ? PackageStatus.Released
+                            : PackageStatus.PendingRelease
+                        : x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided)
+                            ? PackageStatus.Released
+                            : PackageStatus.PendingRelease,
                     TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                     TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                     TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
@@ -1819,7 +1835,7 @@ namespace EM.Entities.Repositories
                 .AndDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
-                .AndDecimalFilter(x => x.EntityLinkId, filters)
+                .AndNumberExactFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
             var filterQuery = data.Where(pred);
@@ -2262,6 +2278,57 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(List<int> packageIds, List<int> envelopeIds, int companyId)
+        {
+            packageIds = packageIds ?? new List<int>();
+            envelopeIds = envelopeIds ?? new List<int>();
+
+            var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
+
+            Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, bool>> predicate =
+                x => (envelopeIds.Contains((int)x.DOCUMENTENVELOPEID) || packageIds.Contains((int)x.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID))
+                  && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId
+                  && !(x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
+                  && (x.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Released
+                   || x.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.WaitingForOthers);
+
+            var linksQuery = context.DOCUMENT_ENVELOPE_RCPT_LINKS.AsExpandable()
+                .Where(x => predicate.Invoke(x.DOCUMENT_ENVELOPE_RECIPIENT));
+
+            var query = context.DOCUMENT_ENVELOPE_RECIPIENTS.AsExpandable()
+                .Where(predicate)
+                .Where(x => x.RecipientStatus == RecipientStatus.Released || x.RecipientStatus == RecipientStatus.Viewed)
+                .Where(x => x.RecipientRole == RecipientRole.Signer)
+                .LeftJoin(linksQuery,
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    l => l.DOCUMENTENVELOPERECIPIENTID,
+                    (recipient, link) => new { recipient, link })
+                .Select(entity => new EnvelopeRecipient()
+                {
+                    Email = entity.recipient.EMAIL,
+                    EntityId = (int?)entity.link.ENTITYLINKID,
+                    EnvelopeId = (int)entity.recipient.DOCUMENTENVELOPEID,
+                    ExternalId = entity.recipient.EXTERNALID,
+                    FirstName = entity.recipient.FIRSTNAME,
+                    Id = (int)entity.recipient.DOCUMENTENVELOPERECIPIENTID,
+                    LastName = entity.recipient.LASTNAME,
+                    RecipientAuth = entity.recipient.RecipientAuth,
+                    RecipientIndex = (int)entity.recipient.RECIPIENTINDEX,
+                    RecipientLinkType = entity.link.RecipientLinkType,
+                    RecipientRole = entity.recipient.RecipientRole,
+                    RecipientStatus = entity.recipient.RecipientStatus,
+                    RecipientType = entity.recipient.RecipientType,
+                    SignOrder = (int)entity.recipient.SIGNORDER,
+                    SmsPhone = entity.recipient.SMSPHONE,
+                    PackageId = (int)entity.recipient.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
+                    PackageType = packageTypeSelector.Invoke(entity.recipient.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+                });
+
+            var result = query.ToList();
+            return result;
+        }
+
+        [Transaction]
         public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId)
         {
             var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
@@ -2532,7 +2599,7 @@ namespace EM.Entities.Repositories
                     Subsidiary = entity.SubsidiaryCode != null ? entity.SubsidiaryCode.BS__LOOKUP_VALUE.VALUE : null,
                     TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(entity.EMS_EQUITYHOLDER, DateTime.Now),
                     QueueStatus = queueStatusSelector.Invoke(entity.EMS_EQUITYHOLDER),
-                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER)
+                    Beneficiaries = beneficiarySelector.Invoke(entity.EMS_EQUITYHOLDER),
                 });
             var query = this.FilterAndSort(q1, filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -7061,15 +7128,16 @@ namespace EM.Entities.Repositories
         private Expression<Func<string, bool>> StringIsNullOrWhitespace() => x => x == null || x.Trim() == string.Empty;
         #endregion
 
-        public async Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission releaseSubmission, CancellationToken cancellationToken = default)
+        [Transaction]
+        public ISaveResult AddReleaseSubmission(ReleaseSubmission releaseSubmission)
         {
             var result = new SaveResult();
 
             // check if the package exists
             // TODO move into transaction?
-            var packageExists = await _documentManagementDal
+            var packageExists = _documentManagementDal
                 .GetPackages(releaseSubmission.CompanyId, false)
-                .AnyAsync(x => x.DOCUMENTPACKAGEID == releaseSubmission.PackageId, cancellationToken);
+                .Any(x => x.DOCUMENTPACKAGEID == releaseSubmission.PackageId);
 
             if (!packageExists)
             {
@@ -7099,7 +7167,7 @@ namespace EM.Entities.Repositories
                     var toDelete = existing.Where(x => x.STATUS != QueueStatus.InProgress
                                                     || x.STATUSDATETIME < queueItemTimeout);
                     context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.RemoveRange(toDelete);
-                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                    result.RecordsChanged += context.SaveChanges();
 
                     // add new items and re-add deleted items
                     var entities = items
@@ -7120,7 +7188,7 @@ namespace EM.Entities.Repositories
 
                     // add entities, save changes and commit
                     var created = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.AddRange(entities);
-                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                    result.RecordsChanged += context.SaveChanges();
                     result.CreatedIds.AddRange(created.Select(x => x.ID));
                     transaction.Commit();
                 }
@@ -7218,13 +7286,13 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
+        [Transaction]
+        internal virtual Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
-            var authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
-
             //TODO must select into business object, not DTO object!!!
-            return x => x.EQUITYHOLDER_COMPANY_CONTACTS
+            return eh => context.EMS_EQUITYHOLDERS
+                .Where(eh1 => eh1.EQUITYHOLDERID == eh.EQUITYHOLDERID)
+                .SelectMany(eh2 => eh2.EQUITYHOLDER_COMPANY_CONTACTS)
                 .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
                 .Select(c => new EquityHolderBeneficiaryDTO()
                 {
@@ -7240,7 +7308,7 @@ namespace EM.Entities.Repositories
                         LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
                         Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
                         Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                        AuthType = authTypeTranslator.Invoke(c.COMPANY_CONTACT.RecipientAuthType),
+                        AuthType = c.COMPANY_CONTACT.RecipientAuthType,
                     }
                 }).ToList();
         }

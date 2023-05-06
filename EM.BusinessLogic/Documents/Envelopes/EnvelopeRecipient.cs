@@ -33,5 +33,7 @@ namespace EM.BusinessLogic.Documents.Envelopes
         public int? EntityId { get; set; }
 
         public bool IsMissing { get; set; }
+        public int PackageId { get; set; }
+        public PackageType PackageType { get; set; }
     }
 }

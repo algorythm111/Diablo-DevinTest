@@ -1,6 +1,6 @@
 ﻿interface EquityHolderBeneficiary {
     lookup: settings.utilities.lookups.services.ILookupValueDto;
-    contact: settings.company.contacts.IContact;
+    contact: settings.company.contacts.ICompanyContact;
 }
 
 interface SaveEquityHolderResult extends ISaveResult {

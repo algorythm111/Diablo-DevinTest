@@ -191,14 +191,14 @@
                 ];
             }
 
-            private datapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
+            private datapager(pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) {
                 const parsedFilter = this.getFilter(filters);
                 const parsedSort = this.getSort(sort);
-                let promise = this.documentPackageService.getDocumentLibraryList(pageSize, pageNum, parsedFilter, parsedSort);
+                const promise = this.documentPackageService.getDocumentLibraryList(pageSize, pageNum, parsedFilter, parsedSort);
                 return promise;
             }
 
-            private getFilter(filter: any): documentPackages.IEnvelopeDocumentLibraryFilter {
+            private getFilter(filter: uic.types.IFilters): documentPackages.IEnvelopeDocumentLibraryFilter {
                 filter = filter || {};
 
                 let attachIdsFilters: string[] = filter[nameof<IEnvelopeDocumentLibraryDtoVm>('attachedTo')];
@@ -274,7 +274,7 @@
 
             private dataTransformer(data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] {
                 const transformedData = data.map(d => {
-                    let vm = {
+                    const vm = {
                         attachedTo: this.getAttachmentId(d),
                         category: d.category,
                         documentCode: d.documentCode,
@@ -296,7 +296,7 @@
                 return transformedData;
             }
 
-            private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
+            private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto) {
                 switch (dto.recipientLinkType) {
                     case null:
                     case void 0:
@@ -325,7 +325,7 @@
                 return deferred.promise;
             }
 
-            private onClickColFunc(row: IEnvelopeDocumentLibraryDtoVm, column: string): void {
+            private onClickColFunc(row: IEnvelopeDocumentLibraryDtoVm, column: string) {
                 switch (column) {
                     case DocumentListDirectiveController.downloadField:
                         this.downloadDocument(row);
@@ -347,8 +347,8 @@
             }
 
             private downloadSelected() {
-                var selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
-                var ids = selectedRows.map(x => x.id);
+                const selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
+                const ids = selectedRows.map(x => x.id);
 
                 selectedRows.forEach(x => x.isDownloading = true);
                 this.downloadContent(ids).finally(() => {
@@ -378,7 +378,7 @@
                     .finally(() => this.isViewing = row.isViewing = false);
             }
 
-            private openDocumentPackageDetailsPage(row: IEnvelopeDocumentLibraryDtoVm): void {
+            private openDocumentPackageDetailsPage(row: IEnvelopeDocumentLibraryDtoVm) {
                 // Not using ui.router because this page is under a ui view 
                 let newLocation = "/em/Administration/DocumentManagement/DocumentPackageDetails/";
 
@@ -392,7 +392,7 @@
                 this.$window.location.href = newLocation;
             }
 
-            private openNewDocumentPage(): void {
+            private openNewDocumentPage() {
                 // Not using ui.router because this page is under a ui view 
                 this.$window.location.href =
                     "/em/Administration/DocumentManagement/DocumentPackageDetails/#/DocumentPackageDetail/TemplateDetail?packageType="
