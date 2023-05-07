@@ -18,21 +18,28 @@
 <!-- #endregion Section Redefinitions -->
 
 <!-- #region BODY -->
-<div class="easi-page-header">
-    <!-- <div id="headerChannelPartnerLogo"></div> -->
-    <div id="headerCompanyLogo" class="easi-ph-company-logo"></div>
-        <ul id="headerNavLinks" class="easi-ph-secondary-nav">
-            <li class="easi-nav-item">
-                <a id="header-link-home" href="/EM/Home/index" class="headerlink easi-nav-link">Home</a>
-            </li>
-            <li class="easi-nav-item">
-                <a id="header-link-contact" href="http://go.certent.com/contact?suid=BB550425B8DA2D47B0C8A3DF02FAAA00" class="headerlink easi-nav-link">Contact Us</a>
-            </li>
-            <li class="easi-nav-item">
-                <a id="header-link-logout" href="/EM/Account/logout" class="headerlink easi-nav-link">Logout</a>
-            </li>
-        </ul>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="header-image-container">
+                <img alt="isw logo" class="img-responsive" id="headerCompanyLogo" src="@Url.Content("~/Content/assets/certent/trans-background.png")" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <ul id="headerNavLinks" class="easi-ph-secondary-nav">
+                <li class="easi-nav-item">
+                    <a id="header-link-home" href="@Url.Action("Index", "Home", new { Area = "" })" class="headerlink easi-nav-link">Home</a>
+                </li>
+                <li class="easi-nav-item">
+                    <a id="header-link-contact" href="http://go.certent.com/contact?suid=BB550425B8DA2D47B0C8A3DF02FAAA00" class="headerlink easi-nav-link">Contact Us</a>
+                </li>
+                <li class="easi-nav-item">
+                    <a id="header-link-logout" href="@Url.Action("Logout", "Account", new { Area = "" })" class="headerlink easi-nav-link">Logout</a>
+                </li>
+            </ul>
+        </div>
     </div>
+</div>
 
 @RenderBody()
 <!-- #endregion BODY -->

@@ -327,6 +327,7 @@ namespace EM.Tests
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
+            collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();

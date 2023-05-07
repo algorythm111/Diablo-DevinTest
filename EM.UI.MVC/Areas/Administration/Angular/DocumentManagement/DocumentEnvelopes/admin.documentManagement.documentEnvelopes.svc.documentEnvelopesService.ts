@@ -210,6 +210,10 @@
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): angular.IHttpPromise<ISaveResult> {
             return this.gateway.voidEnvelopes(packageId, userMessage, envelopeIds);
         }
+
+        remind(envelopeIds: number[]) {
+            return this.gateway.remind(envelopeIds); 
+        }
     }
 
     (function () {

@@ -63,7 +63,8 @@
                                     style="margin-top: 20px;"
                                     ng-click="ctrl.saveTemplate(templateForm)"
                                     ng-if="ctrl.isSaveButtonVisible"
-                                    ng-disabled="!ctrl.isChanged(templateForm)">
+                                    ng-disabled="!ctrl.isChanged(templateForm)"
+                                    disable-for-readonly>
                                 SAVE
                             </button>
                         </div>

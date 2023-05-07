@@ -2,9 +2,12 @@
 
     export class DocumentManagementService {
 
-        static readonly $inject = ["docMgmtGatewaySvc"];
+        static readonly $inject = ["docMgmtGatewaySvc", "gatewaySvc"];
 
-        constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
+        constructor(
+            private docMgmtGatewaySvc: DocumentManagementGateway,
+            private gatewaySvc: GatewayService,
+        ) { }
 
         public getSecurities() {
             return this.docMgmtGatewaySvc.getSecurities();
@@ -92,14 +95,8 @@
             return promise;
         }
 
-        // TODO to be removed
-        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues) {
-            var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
-            return promise;
-        }
-
-        public searchParticipants(pageSize: number, pageNum: number, asOfDate, filters) {
-            var promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
+        public searchParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: uic.types.IFilters) {
+            const promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
 
@@ -108,20 +105,19 @@
             return promise;
         }
 
-        public getPackageOptions() {
+        public getPackageOptions(): ng.IPromise<PackageOptions> {
             var promise = this.docMgmtGatewaySvc.getPackageOptions().then((result) => {
-                const beneficiaries = [];
-                for (const key in result.data.beneficiaries) {
-                    const value = result.data.beneficiaries[key];
-                    beneficiaries.push({ id: Number(key), value: value });
-                }
-                result.data.beneficiaries = beneficiaries;
-                return result;
+                return {
+                    beneficiaries: this.gatewaySvc.propToArray(result.data.beneficiaries),
+                    categories: result.data.categories,
+                    jobTitles: this.gatewaySvc.propToArray(result.data.jobTitles),
+                    distributionGroups: this.gatewaySvc.propToArray(result.data.distributionGroups),
+                } as PackageOptions;
             });
             return promise;
         }
 
-        public getParticipantAddress(equityHolderId, asOfDate, addressType) {
+        public getParticipantAddress(equityHolderId: number, asOfDate: Date, addressType) {
             var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
             return promise;
         }
@@ -147,7 +143,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.documentManagement').service('docMgmtSvc', DocumentManagementService);
     })();
 }

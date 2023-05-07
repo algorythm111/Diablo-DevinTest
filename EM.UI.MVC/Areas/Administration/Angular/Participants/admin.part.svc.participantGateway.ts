@@ -3,7 +3,7 @@
         .service("participantGatewaySvc", svcFn);
 
     svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
-    function svcFn($resource, gatewaySvc, $q: IQService) {
+    function svcFn($resource, gatewaySvc: GatewayService, $q: IQService) {
         var me = this;
 
         me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -562,10 +562,9 @@
         }
 
         me.deleteContact = function (id: number) {
-            return gatewaySvc
-                .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
-                .delete()
-                .$promise;
+            const url = "/em/api/companycontacts/:id";
+            const resourse = gatewaySvc.createResourceWithParams(url, { id: id });
+            return resourse.delete().$promise;
         }
     };
 

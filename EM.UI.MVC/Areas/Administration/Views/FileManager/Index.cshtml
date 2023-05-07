@@ -1,0 +1,29 @@
+﻿@{
+    ViewBag.Title = "File Manager";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.fileManager">
+    <div ng-controller="adminFileManagerController as ctrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <a class="disabled-gray">File Manager</a>
+                    </h1>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid filemanager-static-view-container">
+            <div class="card card-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div id="filemanager"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>

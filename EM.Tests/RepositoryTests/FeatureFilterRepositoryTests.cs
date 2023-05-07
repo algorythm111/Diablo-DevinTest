@@ -13,9 +13,10 @@ namespace EM.Tests.RepositoryTests
 {
     public class FeatureFilterRepositoryTests
     {
-        [Fact]
+        [Theory]
+        [InlineData(nameof(FeatureFilterKey.DocumentManagementLookupTable), nameof(FeatureFilterKey.DocumentManagementLookupTable), FeatureFilterKey.DocumentManagementLookupTable)]
         [Trait("TestCategory", "UnitTest")]
-        public void GetFilteredLookupTableCategories_Should_JoinLookupTable()
+        public void GetFilteredLookupTableCategories_Should_JoinLookupTable(string filterKey1, string filterKey2, FeatureFilterKey inputKeyForLookupFilter)
         {
             // Arrange
             var lookup1 = new BS__LOOKUP_CATEGORY() { LOOKUPCATEGORYID = 1, LOOKUPCATEGORY = "Cat1" };
@@ -25,12 +26,12 @@ namespace EM.Tests.RepositoryTests
 
             var featureFilter1 = new FEATURE_FILTER()
             {
-                KEY = nameof(FeatureFilterKey.DocumentManagementLookupTable),
+                KEY = filterKey1,
                 REFERENCEID = lookup1.LOOKUPCATEGORYID
             };
             var featureFilter2 = new FEATURE_FILTER()
             {
-                KEY = nameof(FeatureFilterKey.DocumentManagementLookupTable),
+                KEY = filterKey2,
                 REFERENCEID = lookup2.LOOKUPCATEGORYID
             };
             var featureFilter3 = new FEATURE_FILTER()
@@ -53,15 +54,20 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var uut = this.CreateUnitUnderTest(oracleContext);
-            List<string> result = uut.GetFilteredLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable);
+            List<string> result = uut.GetFilteredLookupTableCategories(inputKeyForLookupFilter);
 
             // Assert
             Assert.Collection(result, r => Assert.Equal(r, lookup1.LOOKUPCATEGORY), r => Assert.Equal(r, lookup2.LOOKUPCATEGORY));
         }
 
-        [Fact]
+        [Theory]
+        [InlineData(nameof(FeatureFilterKey.FileManagerAccessibleMenus), nameof(FeatureFilterKey.FileManagerAccessibleMenus), FeatureFilterKey.FileManagerAccessibleMenus)]
+        [InlineData(nameof(FeatureFilterKey.DocumentManagementAccessibleMenus), nameof(FeatureFilterKey.DocumentManagementAccessibleMenus), FeatureFilterKey.DocumentManagementAccessibleMenus)]
+        [InlineData(nameof(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced), nameof(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced), FeatureFilterKey.DocumentManagementAccessibleMenusReplaced)]
+        [InlineData(nameof(FeatureFilterKey.InvestorViewAccessibleMenus), nameof(FeatureFilterKey.InvestorViewAccessibleMenus), FeatureFilterKey.InvestorViewAccessibleMenus)]
+        [InlineData(nameof(FeatureFilterKey.ProfitInterestUnitsAccessibleMenus), nameof(FeatureFilterKey.ProfitInterestUnitsAccessibleMenus), FeatureFilterKey.ProfitInterestUnitsAccessibleMenus)]
         [Trait("TestCategory", "UnitTest")]
-        public void GetFilteredAccessibleMenus_Should_JoinLookupTable()
+        public void GetFilteredAccessibleMenus_Should_JoinFilteredMenus(string filterKey1, string filterKey2, FeatureFilterKey inputKeyForMenuFilter)
         {
             // Arrange
             var route1 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 1, ROUTE = "Route1" };
@@ -71,12 +77,12 @@ namespace EM.Tests.RepositoryTests
 
             var featureFilter1 = new FEATURE_FILTER()
             {
-                KEY = nameof(FeatureFilterKey.DocumentManagementAccessibleMenus),
+                KEY = filterKey1,
                 REFERENCEID = route1.ROUTEID
             };
             var featureFilter2 = new FEATURE_FILTER()
             {
-                KEY = nameof(FeatureFilterKey.DocumentManagementAccessibleMenus),
+                KEY = filterKey2,
                 REFERENCEID = route2.ROUTEID
             };
             var featureFilter3 = new FEATURE_FILTER()
@@ -99,7 +105,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var uut = this.CreateUnitUnderTest(oracleContext);
-            List<string> result = uut.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus);
+            List<string> result = uut.GetFilteredAccessibleMenus(inputKeyForMenuFilter);
 
             // Assert
             Assert.Collection(result, r => Assert.Equal(r, route1.ROUTE), r => Assert.Equal(r, route2.ROUTE));

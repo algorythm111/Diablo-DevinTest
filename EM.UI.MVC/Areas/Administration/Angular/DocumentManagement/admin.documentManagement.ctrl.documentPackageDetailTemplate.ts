@@ -1,5 +1,5 @@
 ﻿namespace admin.documentManagement {
-    (function () {
+    (() => {
         class DocumentPackageDetailTemplateController implements ng.IController {
             existingPlaceholderSigner: recipients.ISigner = null;
             readonly participantSignerFirstName = "PARTICIPANT SIGNER";
@@ -7,8 +7,6 @@
             readonly exerciseParticipantSignerFirstName = "EXERCISE PARTICIPANT SIGNER";
             readonly transactionParticipantSignerFirstName = "TRANSACTION PARTICIPANT SIGNER";
             vm: {
-                acceptedTypes: string[],
-                mergeTypes: string[],
                 hasSigners: boolean,
                 package: documentPackages.IPackageDetailDto,
                 detailsSection: { open: boolean, show?: boolean },
@@ -23,7 +21,6 @@
                 actionList: uic.types.ICallbackAction[],
                 attachmentType: recipients.AttachmentType,
                 title: string,
-                categoryOptions: any,
                 participantListGridOptions: uiGrid.IGridOptionsOf<any>,
                 grantListGridOptions: uiGrid.IGridOptionsOf<any>,
                 planListGridOptions: uiGrid.IGridOptionsOf<any>,
@@ -73,19 +70,23 @@
 
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
-            public isModalOpening = false;
-            public beneficiaries: Array<{ id: number, value: string }>;
-            public selectedBeneficiaries: Array<{ id: number, value: string }>;
+            public packageOptions: PackageOptions;
+            public selectedBeneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
-            public readonly documentsMaxLength = 10;
-            public readonly signersMaxLength = 10;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
-            public readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+
+            private readonly documentNameRegExpr = /[^A-Za-z0-9 _\\.\\-]/g;
+            private readonly viewingIds: number[] = [];
+            private readonly downloadingIds: number[] = [];
+            private readonly documentsMaxLength = 10;
+            private readonly totalDocSizeInMegabytes = 20; // 20MB
+            private readonly signersMaxLength = 10;
+            private readonly acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
+            private readonly mergeTypes = ["htm", "html", "doc", "docx"];
 
             private isDirty = false;
-            private viewingIds: number[] = [];
-            private downloadingIds: number[] = [];
+            private isModalOpening = false;
 
             // Injection notation needed for proper minification
             public static $inject: string[] = [
@@ -124,19 +125,18 @@
                 private recipientsEnumDetailProvider: recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
                 private $localStorage: LocalStorageService,
-                // docpackagesEnumDetailProvider is used by html
-                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
+                public docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider, // in html
                 setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.DocumentPackageService,
                 uiGridConstants: uiGrid.IUiGridConstants,
-                private $stateParams: { packageType: documentPackages.PackageType },
+                readonly $stateParams: { packageType: documentPackages.PackageType },
                 private documentEnvelopeService: documentEnvelopes.DocumentEnvelopeService,
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService
             ) {
-                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
+                const formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
                 uiAlertsService.clearAlerts();
 
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL");
@@ -181,8 +181,6 @@
 
                 this.vm = {
                     linkDescriptionMessage: "Document(s) will visible to all participant portal users",
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
-                    mergeTypes: ["htm", "html", "doc", "docx"],
                     hasSigners: $stateParams.packageType === documentPackages.PackageType.StandAlone,
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
@@ -260,7 +258,6 @@
                     ],
                     attachmentType: null,
                     title: "New Document Package",
-                    categoryOptions: [],
                     participantListGridOptions: {
                         columnDefs: [
                             { field: "equityHolder.displayName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
@@ -403,17 +400,20 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
-                this.acceptFileTypes = this.vm.acceptedTypes.map(x => `.${x}`).join();
+                this.acceptFileTypes = this.acceptedTypes.map(x => `.${x}`).join();
 
                 this.$scope.$on('docsUploaded', (event, files: FileList) => {
                     this.uiAlertsService.clearAlerts();
-                    var documentsAggregateSize = 0;
-                    var exceededLimitAlert = false;
-                    var invalidFileAlert = false;
-                    var invalidFilesLength = false;
-                    angular.forEach(this.vm.package.documents, (value, key) => {
-                        documentsAggregateSize = documentsAggregateSize + value.contentLength;
-                    });
+
+                    let invalidFilesLength = false;
+                    let invalidFileType = false;
+                    let invalidFileSize = false;
+                    let invalidHtmlSize = false;
+                    let invalidTotalSize = false;
+
+                    let documentsAggregateSize = this.vm.package.documents.reduce(
+                        (size, document) => size + document.contentLength, 0);
+
                     for (var i = 0; i < files.length; i++) {
                         if (this.vm.package.documents.length == this.documentsMaxLength) {
                             invalidFilesLength = true;
@@ -421,39 +421,57 @@
                         }
                         const file = files[i];
                         const extension = /(?:\.([^.]+))?$/.exec(file.name)[1];
-                        if (extension && this.vm.acceptedTypes.indexOf(extension.toLowerCase()) >= 0) {
-                            const document: IDocument = {
-                                fileName: file.name,
-                                name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
-                                categoryId: null,
-                                fileData: file,
-                                useMergeTags: this.vm.mergeTypes.indexOf(extension.toLowerCase()) > -1,
-                                documentIndex: 0,
-                                contentLength: file.size,
-                                contentType: file.type
-                            };
-                            documentsAggregateSize = documentsAggregateSize + document.contentLength;
-                            //restricting to 20MB i.e. 20000000 in KB
-                            if (documentsAggregateSize <= 20000000) {
-                                this.vm.package.documents.push(document);
-                                this.isDirty = true;
-                            } else {
-                                exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - document.contentLength;
-                            }
+                        if (!extension || this.acceptedTypes.indexOf(extension.toLowerCase()) < 0) {
+                            invalidFileType = true;
+                            continue;
                         }
-                        else {
-                            invalidFileAlert = true;
+                        if (!file.size) {
+                            invalidFileSize = true;
+                            continue;
                         }
+                        if (file.type === "text/html" && file.size > 1000 * 1000) {
+                            invalidHtmlSize = true;
+                            continue;
+                        }
+                        if (documentsAggregateSize + file.size > this.totalDocSizeInMegabytes * 1000 * 1000) {
+                            invalidTotalSize = true;
+                            continue;
+                        }
+
+                        const document: IDocument = {
+                            fileName: file.name,
+                            name: (file.name.substring(0, file.name.lastIndexOf('.')) || file.name)?.replace(this.documentNameRegExpr, '_')?.slice(0, this.documentNameMaxLength),
+                            categoryId: null,
+                            fileData: file,
+                            useMergeTags: this.mergeTypes.indexOf(extension.toLowerCase()) > -1,
+                            documentIndex: 0,
+                            contentLength: file.size,
+                            contentType: file.type
+                        };
+                        this.vm.package.documents.push(document);
+                        documentsAggregateSize = documentsAggregateSize + document.contentLength;
                     }
-                    if (invalidFilesLength) {
-                        this.uiAlertsService.addDanger("The total number of documents may not exceed 10. Some documents were not attached.");
-                    }
-                    if (exceededLimitAlert) {
-                        this.uiAlertsService.addDanger("Total size of all document templates may not exceed 20 megabytes (MB)");
-                    }
-                    if (invalidFileAlert) {
-                        this.uiAlertsService.addWarning("Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files.");
+
+                    if (invalidFilesLength || invalidFileType || invalidFileSize || invalidHtmlSize || invalidTotalSize) {
+                        const messages = ["Some files were not accepted."];
+                        if (invalidFilesLength) {
+                            messages.push(`The total number of documents should not exceed ${this.documentsMaxLength}.`);
+                        }
+                        if (invalidFileType) {
+                            const types = this.acceptedTypes.join(", ");
+                            messages.push(`Allowed file types: ${types}.`);
+                        }
+                        if (invalidFileSize) {
+                            messages.push("Document should not be empty.");
+                        }
+                        if (invalidHtmlSize) {
+                            messages.push(`HTML file size should not exceed 1 megabyte (MB).`)
+                        }
+                        if (invalidTotalSize) {
+                            messages.push(`Total size of all documents should not exceed ${this.totalDocSizeInMegabytes} megabytes (MB).`);
+                        }
+                        const message = messages.join(" ");
+                        this.uiAlertsService.addWarning(message);
                     }
                     $scope.$apply();
                 });
@@ -504,35 +522,32 @@
                     this.updateRecipientsIndex();
                 });
 
-                this.docMgmtSvc.getPackageOptions().then((result) => {
-                    this.vm.categoryOptions = result.data.categories;
-                    this.beneficiaries = result.data.beneficiaries;
-                });
+                const promises = [];
+                promises.push(this.docMgmtSvc.getPackageOptions());
 
-                if (existingPackage === null) {
-                    if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
-                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                if (existingPackage) {
+                    promises.push(docMgmtSvc.getPackageTemplate(existingPackage.id));
+                    promises.push(documentPackageService.getPackageSummary(existingPackage.id));
+                }
+
+                $q.all(promises).finally(() => this.vm.loading = false).then(x => {
+                    this.packageOptions = x[0];
+
+                    if (x[1] && x[2]) {
+                        this.vm.package = x[1].data;
+                        this.existingPackage = x[2].data;
+                        this.initiateExistingPackage();
+
+                        this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
+                        if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
+                    } else {
+                        if ($stateParams?.packageType && $stateParams.packageType === documentPackages.PackageType.StandAlone) {
+                            currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                        }
                     }
-                    this.vm.loading = false;
-                }
-                else {
-                    const packagePromise = docMgmtSvc.getPackageTemplate(existingPackage.id)
-                        .then(p => this.vm.package = p.data);
-
-                    const packageSummaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
-                        .then(r => this.existingPackage = r.data);
-
-                    this.vm.loading = true;
-                    $q.all([packagePromise, packageSummaryPromise])
-                        .finally(() => {
-                            this.vm.loading = false;
-                            this.initiateExistingPackage();
-                            this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== documentPackages.PackageType.Distribution;
-                            if (this.vm.package.packageType === documentPackages.PackageType.StandAlone) {
-                                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
-                            }
-                        });
-                }
+                });
 
                 setActions(this.vm.actionList);
                 this.watchStateChange();
@@ -600,6 +615,7 @@
             private get getRecipientsLength() {
                 return this.vm.attachmentType == recipients.AttachmentType.None ? this.vm.package.recipients.length - 1 : this.vm.package.recipients.length;
             }
+
             private get isExistingStandAlonePackage() {
                 return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
@@ -948,6 +964,8 @@
                     resolve: {
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
+                        packageRecipients: () => this.vm.package.recipients,
+                        packageOptions: () => this.packageOptions,
                     }
                 });
 
@@ -955,8 +973,11 @@
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
                         if (result.source === recipients.SignerSource.EquityHolder) {
+                            const toAdd = result.participantSigners?.filter(
+                                x => !this.vm.package.recipients.some(r => r.entityId == x.id
+                                    && r.type === recipients.SignerSource.EquityHolder)) ?? [];
                             const promises = [];
-                            angular.forEach(result.participantSigners, (value, key) => {
+                            angular.forEach(toAdd, (value, key) => {
                                 const addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 promises.push(addressPromise);
                                 addressPromise.then((addressResult) => {
@@ -989,7 +1010,10 @@
                             this.$q.all(promises).finally(() => this.isLoadingRecipients = false);
                         }
                         else if (result.source === recipients.SignerSource.CompanyContact) {
-                            angular.forEach(result.contactSigners, (value, key) => {
+                            const toAdd = result.contactSigners?.filter(
+                                x => !this.vm.package.recipients.some(r => r.entityId == x.id
+                                    && r.type == recipients.SignerSource.CompanyContact)) ?? [];
+                            angular.forEach(toAdd, (value, key) => {
                                 const newSigner = {
                                     firstName: value.firstName,
                                     lastName: value.lastName,
@@ -1506,7 +1530,7 @@
                 this.vm.package.recipients
                     .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
                     .forEach(x => {
-                        const beneficiary = this.beneficiaries.find(b => b.id === x.entityId);
+                        const beneficiary = this.packageOptions.beneficiaries.find(b => b.id === x.entityId);
                         x.firstName = this.getBeneficiaryFirstName(rdt, beneficiary.value);
                     });
 

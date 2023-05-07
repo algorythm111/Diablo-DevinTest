@@ -44,7 +44,7 @@
         }
 
         public isChanged(form: ng.IFormController) {
-            return form.$dirty || this.editor?.isDirty();
+            return form?.$dirty || this.editor?.isDirty();
         }
 
         public isActive(template: NotificationTemplate) {

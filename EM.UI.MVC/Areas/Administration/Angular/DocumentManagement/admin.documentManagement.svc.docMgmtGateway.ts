@@ -115,13 +115,6 @@
             return resource.query().$promise;
         }
 
-        // TODO To be removed!
-        public validateLinkedSecurityIssues(packageId: number, packageType, securityIssues): ng.IPromise<any> {
-            const url = '/em/api/documentmanagement/packages/:id/linkedSecurityIssues/Validate';
-            const params = { id: packageId, type: packageType };
-            return this.gatewaySvc.createResourceWithParams(url, params).set(securityIssues).$promise;
-        }
-
         public getPptOptions(): ng.IPromise<any> {
             const url = '/EM/api/equityholder/options';
             const resource = this.gatewaySvc.createResource(url);
@@ -134,7 +127,7 @@
             return resource.query().$promise;
         }
 
-        public getParticipantAddress(equityHolderId: number, asOfDate, addressType): ng.IPromise<any> {
+        public getParticipantAddress(equityHolderId: number, asOfDate: Date, addressType): ng.IPromise<any> {
             const parsedDate = asOfDate.toJSON().slice(0, 10);
             const url = '/EM/api/equityholder/:id/address';
             const params = { id: equityHolderId, asOfDate: parsedDate, addressType: addressType };
@@ -164,7 +157,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.documentManagement')
             .service('docMgmtGatewaySvc', DocumentManagementGateway);
     })();

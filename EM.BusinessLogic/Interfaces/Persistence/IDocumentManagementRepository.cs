@@ -116,6 +116,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="envelopeId"></param>
         /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(List<int> packageIds, List<int> envelopeIds, int companyId);
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId);
         /// <summary>
         /// Get recipients for envelope in company. To be used when envelope id comes from 
@@ -270,7 +271,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
         bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType);
         List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
-        Task<ISaveResult> AddReleaseSubmission(ReleaseSubmission model, CancellationToken cancellationToken = default);
+        ISaveResult AddReleaseSubmission(ReleaseSubmission model);
         ISaveResult SetEnvelopeReleaseQueueStatus(int id, QueueStatus queueStatus);
         ReleaseQueueItem GetFirstEnvelopeReleaseItem();
         ISaveResult DeleteEnvelopeReleaseQueue(int id);

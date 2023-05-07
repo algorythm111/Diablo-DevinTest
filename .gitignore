@@ -405,3 +405,4 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
 
 **/uicomponents/validation.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js

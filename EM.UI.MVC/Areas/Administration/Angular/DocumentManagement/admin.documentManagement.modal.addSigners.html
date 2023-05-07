@@ -1,5 +1,5 @@
 ﻿<div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.actions.closeModal()">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.closeModal()">
         <span aria-hidden="true">&times;</span>
     </button>
     <h3 class="modal-title">New Signer</h3>
@@ -8,83 +8,88 @@
     <div class="row">
         <div class="form form-group documentManagement-left-margin-padding">
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="ctrl.vm.addSignerSource" value="EquityHolder" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
+                <input type="radio"
+                       id="particpantSignerSelection"
+                       name="particpantSignerSelection"
+                       ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
+                       value="EquityHolder">
                 <label class="control-label" for="particpantSignerSelection">Participant</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="CompanyContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
+                <input type="radio"
+                       id="companyContactSignerSelection"
+                       name="companyContactSignerSelection"
+                       ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
+                       value="CompanyContact">
                 <label class="control-label" for="companyContactSignerSelection">Company Contact</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block-left-pad" ng-if="ctrl.packageType === 'Signature'">
-                <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="DistributionGroup" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
+            <div class="radio radio-primary documentManagement-display-inline-block-left-pad"
+                 ng-if="ctrl.isAddDistributionGroupRadioVisible">
+                <input type="radio"
+                       id="distributionGroupSelection"
+                       name="distributionGroupSelection"
+                       ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
+                       value="DistributionGroup">
                 <label class="control-label" for="distributionGroupSelection">Distribution Group</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="ctrl.vm.addSignerSource" value="NewContact" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
+                <input type="radio"
+                       id="newContactSelection"
+                       name="newContactSelection"
+                       ng-model="ctrl.signerSource"
+                       ng-change="ctrl.onSignerSourceChange()"
+                       value="NewContact">
                 <label class="control-label" for="newContactSelection">New Company Contact</label>
             </div>
         </div>
         <hr />
     </div>
-    <div id="docMgmt-participantsModalId" ng-if="ctrl.vm.addSignerSource === 'EquityHolder'">
-        <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows"
-                                  on-add-selected="ctrl.actions.addSelectedEquityholders()" 
-                                  rowselectionlimit="ctrl.vm.maxCount">
+    <div ng-if="ctrl.signerSource === 'EquityHolder'">
+        <particpant-selector-list selected-rows="ctrl.selectedEquityholders"
+                                  on-add-selected="addSelectedEquityholders()"
+                                  excluded-ids="ctrl.excludedEquityHolderIds"
+                                  rowselectionlimit="ctrl.maxCount">
         </particpant-selector-list>
     </div>
-    <div id="docMgmt-companyContactsModalId" ng-if="ctrl.vm.addSignerSource === 'CompanyContact'">
+    <div ng-if="ctrl.signerSource === 'CompanyContact'">
         <list-page name="Company Contacts"
-                   datapager="ctrl.actions.dataPager"
-                   actionlist="ctrl.vm.contactListActionList"
+                   datapager="contactListDataPager"
+                   actionlist="ctrl.contactsActionList"
                    columndefs="ctrl.listVm.columnDefs"
                    preventrowclick="true"
                    selectedrows="ctrl.listVm.selectedContacts"
                    spinnerstatus="ctrl.listVm.spinnerStatus"
                    enableserverfiltering="'true'"
+                   enablecheckboxremoved="true"
                    serverfilterpromise="ctrl.listVm.serverFilters"
-                   refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
                    forceserverfilter="'true'"
                    excludeexport="'true'"
-                   rowselectionlimit="ctrl.vm.maxCount">
+                   rowselectionlimit="ctrl.maxCount">
         </list-page>
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'DistributionGroup' && ctrl.packageType === 'Signature'">
-        <div class="card-heading">
-            Distribution Group
-            <div class="col-sm-2 pull-right text-right">
-                <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()" ng-disabled="ctrl.isAddDistributionGroupDisabled">
-                    ADD SELECTED
-                </button>
-            </div>
-        </div>
-        <div class="card-body">
-            Upon release, one envelope will be created for each member of the distribution group. Additional signer(s) will receive each envelope.
-            <br /><br /><br />
-            <treasure-overlay-spinner active="ctrl.vm.loading">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>Name</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr ng-repeat="distributionGroup in ctrl.vm.distributionGroups">
-                            <td> <input type="radio" name="groupName" ng-model="ctrl.vm.selectedDistributionGroup" ng-value="distributionGroup" ng-change="ctrl.actions.onDistributionGroupSelect(distributionGroup)" /></td>
-                            <td>{{distributionGroup.value}}</td>
-                            <td>{{distributionGroup.description}}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </treasure-overlay-spinner>
-        </div>
+    <div ng-if="ctrl.signerSource === 'DistributionGroup'">
+        <list-page name="Distribution Groups"
+                   datasourcepromise="distributionGroupsDataSource"
+                   actionlist="ctrl.distributionGroupsActionList"
+                   columndefs="ctrl.distributionGroupsColumnDefs"
+                   preventrowclick="true"
+                   selectedrows="ctrl.selectedDistributionGroups"
+                   excludeexport="'true'"
+                   disablefilterpicker="true"
+                   disablecolumnchooser="true"
+                   rowselectionlimit="1">
+        </list-page>
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'NewContact'">
+    <div ng-if="ctrl.signerSource === 'NewContact'">
         <div class="card-heading">
             Create New Company Contact
             <div class="col-sm-2 pull-right text-right">
-                <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                <actions-dropdown action-list="ctrl.newContactActionList"
+                                  action-menu-name="ACTIONS"
+                                  btn-sz-class="btn-lg"></actions-dropdown>
             </div>
         </div>
         <br /><br />
@@ -94,11 +99,13 @@
                 <form-alert class="borderless"></form-alert>
             </div>
         </div>
-        <settings-company-contacts-directives-contact-details allow-participant="{value: false}"
-                                                              force-active="{value: true}"
-                                                              contact="ctrl.detailsVm.contact"
-                                                              contact-form-callback="ctrl.actions.contactFormFn"
-                                                              saving="ctrl.vm.contactSaving">
-        </settings-company-contacts-directives-contact-details>
+        <company-contact-details allow-participant="false"
+                                 force-active="true"
+                                 contact="ctrl.contact"
+                                 contact-form-callback="contactFormFn"
+                                 job-titles="ctrl.packageOptions.jobTitles"
+                                 distribution-groups="ctrl.packageOptions.distributionGroups"
+                                 saving="ctrl.contactSaving">
+        </company-contact-details>
     </div>
 </div>

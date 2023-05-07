@@ -22,7 +22,7 @@ namespace EM.Entities.Results
         public SaveResult(int recordsChanged, params int[] createdIds)
         {
             RecordsChanged = recordsChanged;
-            createdIds.AddRange(createdIds);
+            CreatedIds.AddRange(createdIds);
         }
 
         public void Add(ISaveResult saveResult, bool includeCreatedIds = true)

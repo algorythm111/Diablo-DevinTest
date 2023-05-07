@@ -1,145 +1,136 @@
 ﻿namespace settings.company {
-    (function () {
+    (() => {
         class CompanyContactDetailsController implements ng.IController {
-            vm: {
-                form: ng.IFormController;
-                title: string;
-                actionList: uic.types.ICallbackAction[],
-                saving: uic.types.IBindable<boolean>
-            }
-            detailsVm: contacts.IContactDetailVM;
-            actions: {
-                contactFormFn: (form: ng.IFormController) => void;
-            }
+
+            public title: string;
+            public saving: uic.types.IBindable<boolean> = { value: false };
+            public contactFormFn = this.formCallback.bind(this);
+            public contact: settings.company.contacts.ICompanyContact;
+            public jobTitles: settings.utilities.lookups.services.ILookupValueDto[];
+            public distributionGroups: settings.utilities.lookups.services.ILookupValueDto[];
+
+            public actionList: uic.types.ICallbackAction[] = [
+                {
+                    displayName: "SAVE",
+                    action: this.save.bind(this),
+                    disabled: () => this.saving.value,
+                    safeForReadOnly: false,
+                },
+                {
+                    displayName: "SAVE & EXIT",
+                    action: this.saveAndExit.bind(this),
+                    disabled: () => this.saving.value,
+                    safeForReadOnly: false,
+                },
+                {
+                    displayName: "EXIT WITHOUT SAVING",
+                    action: this.exit.bind(this),
+                    disabled: false
+                }
+            ];
+
+            private form: ng.IFormController;
 
             static readonly $inject = [
                 "$window",
+                "$q",
                 "$localStorage",
-                "settings.company.contacts.contactDetailControllerService",
                 "uiAlertsService",
                 "validationService",
+                "settings.company.contacts.contactService",
             ];
 
             constructor(
-                private $window: ng.IWindowService,
-                $localStorage: any,
-                private contactDetailControllerService: contacts.ContactDetailControllerService,
-                private uiAlertsService: uic.UiAlertsService,
-                private validationService: any
+                private readonly $window: ng.IWindowService,
+                private readonly $q: ng.IQService,
+                $localStorage: LocalStorageService,
+                private readonly uiAlertsService: uic.UiAlertsService,
+                private readonly validationService: ValidationService,
+                private readonly companyContactService: contacts.CompanyContactService,
             ) {
                 if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
-                this.vm = {
-                    form: null,
-                    title: null,
-                    actionList: [
-                        {
-                            displayName: "SAVE",
-                            action: this.save.bind(this),
-                            disabled: false,
-                            safeForReadOnly: false,
-                        },
-                        {
-                            displayName: "SAVE & EXIT",
-                            action: this.saveAndExit.bind(this),
-                            disabled: false,
-                            safeForReadOnly: false,
-                        },
-                        {
-                            displayName: "EXIT WITHOUT SAVING",
-                            action: this.exit.bind(this),
-                            disabled: false
-                        }
-                    ],
-                    saving: { value: false }
-                };
-
-                this.actions = {
-                    contactFormFn: this.formCallback.bind(this)
-                }
-
-                let contactId: number = parseInt($window.location.pathname.split('/').pop());
-                if (isNaN(contactId) || contactId <= 0) {
-                    this.contactDetailControllerService.getBlankContactVm()
-                        .then(detailVm => {
-                            this.detailsVm = detailVm;
-                            this.updateTitle();
-                        });
-                } else {
-                    this.contactDetailControllerService.getExistingContactVm(contactId)
-                        .then(detailVm => {
-                            this.detailsVm = detailVm;
-                            this.updateTitle();
-                        });
-                }
 
                 this.uiAlertsService.clearAlerts();
-            }
+                const idFromUrl = parseInt(this.$window.location.pathname.split('/').pop());
 
-            save() {
-                this.uiAlertsService.info("Saving...");
-                this.vm.saving.value = true;
-                if (this.detailsVm.contact.id > 0) {
-                    let innerPromise = this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form);
-                    innerPromise.then(contact => {
-                        this.uiAlertsService.success("Updated Contact");
-                        this.detailsVm.contact = contact;
+                const promises = [];
+                promises.push(this.companyContactService.getJobTitles());
+                promises.push(this.companyContactService.getDistributionGroups());
+                if (idFromUrl) promises.push(this.companyContactService.getContact(idFromUrl));
+
+                this.saving.value = true;
+                this.$q.all(promises)
+                    .finally(() => this.saving.value = false)
+                    .then(x => {
+                        this.jobTitles = x[0];
+                        this.distributionGroups = x[1];
+                        if (x[2]) {
+                            // init existing contact
+                            this.contact = x[2];
+                        } else {
+                            // init new contact
+                            this.contact = {
+                                isActive: true,
+                                authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor,
+                            } as settings.company.contacts.ICompanyContact;
+                        }
                         this.updateTitle();
-                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
-                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
-                        }
-                    }).catch(invalid => { // invalid here represents the response from server
-                        if (invalid) {
-                            if (invalid.data && invalid.data.messages) {
-                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
-                            } else {
-                                this.uiAlertsService.danger("Failed to update contact");
-                            }
-                        } else {
-                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
-                        }
-                    }).finally(() => this.vm.saving.value = false);
-                    return innerPromise;
-                } else {
-                    let innerPromise = this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form);
-                    innerPromise.then(contact => {
-                        this.uiAlertsService.success("Created Contact");
-                        this.detailsVm.contact = contact;
-                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
-                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
-                        }
-                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
-                    }).catch(invalid => { // invalid here represents the response from server
-                        if (invalid) {
-                            if (invalid.data && invalid.data.messages) {
-                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
-                            } else {
-                                this.uiAlertsService.danger("Failed to create contact");
-                            }
-                        } else {
-                            this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
-                        }
-                    }).finally(() => this.vm.saving.value = false);
-                    return innerPromise;
-                }
+                    });
             }
 
-            saveAndExit() {
+            private save() {
+                this.validationService.setFormDirty(this.form);
+                if (this.form.$invalid) {
+                    this.uiAlertsService.danger("There are missing or invalid fields required for save. See the fields indicated below.");
+                    return;
+                }
+
+                this.uiAlertsService.clearAndSaving();
+                this.saving.value = true;
+                const promise = this.contact.id
+                    ? this.companyContactService.updateContact(this.contact)
+                        .then(result => {
+                            if (!result.successful) throw result;
+                            this.uiAlertsService.success("Company contact updated successfully.");
+                            this.companyContactService.getContact(this.contact.id).then(x => {
+                                this.contact = x;
+                                this.updateTitle();
+                            });
+                        })
+                    : this.companyContactService.createContact(this.contact)
+                        .then(result => {
+                            if (!result.successful) throw result;
+                            const id = result.createdIds[0];
+                            if (!id) throw result;
+                            this.uiAlertsService.success("Company contact created successfully.");
+                            this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + id;
+                        });
+
+                promise.catch(err => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                }).finally(() => this.saving.value = false);
+
+                return promise;
+            }
+
+            private saveAndExit() {
                 this.save().then(() => this.exit());
             }
 
-            exit() {
+            private exit() {
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
             }
 
-            formCallback(form: ng.IFormController) {
-                this.vm.form = form;
+            private formCallback(form: ng.IFormController) {
+                this.form = form;
             }
 
             private updateTitle() {
-                this.vm.title = (this.detailsVm?.contact?.id)
-                    ? this.detailsVm.contact.lastName + ", " + this.detailsVm.contact.firstName
+                this.title = (this.contact?.id)
+                    ? this.contact.lastName + ", " + this.contact.firstName
                     : "Create Company Contact";
             }
         }

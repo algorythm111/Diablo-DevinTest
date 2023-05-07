@@ -2116,11 +2116,13 @@ namespace EM.Entities.Repositories
 
                     if (asOfDate <= earliestAsOfDate)
                     {
+                        var newEquityHolderDataEntity = context.Entry(firstEntity).CurrentValues.Clone().ToObject() as EMS_EQUITYHOLDER_DATA;
                         context.EMS_EQUITYHOLDER_DATA.Remove(firstEntity);
                         context.SaveChanges();
 
-                        firstEntity.ASOFDATE = asOfDate;
-                        context.EMS_EQUITYHOLDER_DATA.Add(firstEntity);
+                        newEquityHolderDataEntity.ASOFDATE = asOfDate;
+                        context.EMS_EQUITYHOLDER_DATA.Add(newEquityHolderDataEntity);
+                        firstEntity = newEquityHolderDataEntity;
                     }
                     else
                     {
@@ -5700,7 +5702,7 @@ namespace EM.Entities.Repositories
 
                                 Beneficiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
                                 {
-                                    Contact = new ContactInfoCompanyContact()
+                                    Contact = new CompanyContact()
                                     {
                                         AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
                                         ContactInfoId = (int)x1.COMPANY_CONTACT.CONTACTINFOID,

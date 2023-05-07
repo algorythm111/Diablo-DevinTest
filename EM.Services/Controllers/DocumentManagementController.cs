@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Certent.EM.Correlation.Abstractions;
-using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
@@ -12,8 +11,6 @@ using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
-using EM.DTO.Securities;
-using EM.DTO.Transactions;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -45,9 +42,10 @@ namespace EM.Services.Controllers
         private readonly ICorrelationService _correlationService;
 
         /// <summary>
-        /// ctor for DI
+        /// Creates an instance of <see cref="DocumentManagementController"/>.
         /// </summary>
-        public DocumentManagementController(IDocumentManagementService documentManagementService,
+        public DocumentManagementController(
+            IDocumentManagementService documentManagementService,
             IFileService fileService,
             ILogger<DocumentManagementController> logger,
             HttpConfiguration httpConfiguration,
@@ -66,7 +64,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("package/options")]
-        [ResponseType(typeof(PackageOptions))]
+        [ResponseType(typeof(MetaData<PackageOptions>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetPackageOptions()
         {
@@ -191,16 +189,16 @@ namespace EM.Services.Controllers
         /// Adds envelope release to the release queue.
         /// </summary>
         /// <param name="id"></param>
-        /// <param name="links"></param>
+        /// <param name="dto"></param>
         /// <param name="recipientDynamicType"></param>
-        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("package/{id:int}/release")]
-        [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> ReleaseEnvelopes(int id, List<ReleaseSubmissionItem> links, [FromUri] RecipientDynamicType recipientDynamicType, CancellationToken cancellationToken)
+        public HttpResponseMessage ReleaseEnvelopes(int id, IList<ReleaseSubmissionItemDTO> dto, [FromUri] RecipientDynamicType recipientDynamicType)
         {
+            var links = Mapper.Map<List<ReleaseSubmissionItem>>(dto);
             var model = new ReleaseSubmission()
             {
                 CompanyId = SessionVars.CompanyID,
@@ -211,9 +209,25 @@ namespace EM.Services.Controllers
                 Items = links,
             };
 
-            var saveResult = await _documentManagementService.QueueEnvelopeRelease(model, cancellationToken);
-            var code = saveResult.Successful ? HttpStatusCode.Accepted : HttpStatusCode.InternalServerError;
-            return Request.CreateResponse(code, saveResult);
+            var saveResult = _documentManagementService.EnqueueEnvelopeRelease(model);
+            var statusCode = saveResult.Successful ? HttpStatusCode.Accepted : HttpStatusCode.InternalServerError;
+            return Request.CreateResponse(statusCode, saveResult);
+        }
+
+        /// <summary>
+        /// Starts processing all envelope releases of selected packages.
+        /// The actual release will happen in background after returning from this method.
+        /// </summary>
+        /// <param name="packageIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("package/release")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ReleasePackages(IList<int> packageIds)
+        {
+            var result = _documentManagementService.EnqueuePackageRelease(packageIds, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(HttpStatusCode.Accepted, result);
         }
 
         /// <summary>
@@ -980,6 +994,37 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(saveResult);
         }
 
+
+        /// <summary>
+        /// Send signature reminder notifications for packages.
+        /// </summary>
+        /// <param name="packageIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/remind")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage EnqueuePackageReminderNotifications(List<int> packageIds)
+        {
+            var result = _documentManagementService.EnqueueReminderNotifications(packageIds, null, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(HttpStatusCode.Accepted, result);
+        }
+
+        /// <summary>
+        /// Send signature reminder notifications for envelopes.
+        /// </summary>
+        /// <param name="envelopeIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("envelopes/remind")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage EnqueueReminderNotifications(List<int> envelopeIds)
+        {
+            var result = _documentManagementService.EnqueueReminderNotifications(null, envelopeIds, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(HttpStatusCode.Accepted, result);
+        }
+
         /// <summary>
         /// Get list of documents for current company
         /// </summary>
@@ -1009,7 +1054,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("securities")]
-        [ResponseType(typeof(MetaData<List<SecuritySliceDTO>>))]
+        [ResponseType(typeof(MetaData<IList<SecuritySliceDTO>>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetSecurities(CancellationToken cancellationToken)
         {
@@ -1026,7 +1071,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("gpc")]
-        [ResponseType(typeof(MetaData<List<GrantPackageCodeDTO>>))]
+        [ResponseType(typeof(MetaData<IList<GrantPackageCodeDTO>>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GrantPackageCodes([FromUri] PackageType packageType, CancellationToken cancellationToken)
         {
@@ -1042,7 +1087,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("plans")]
-        [ResponseType(typeof(MetaData<List<PlanSliceDTO>>))]
+        [ResponseType(typeof(MetaData<IList<PlanSliceDTO>>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetPlans(CancellationToken cancellationToken)
         {

@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     'use strict';
 
     angular.module("admin.comms").controller("commsHeaderController", headerControlFunction);
