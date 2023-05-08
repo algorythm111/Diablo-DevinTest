@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.DTO.Accounting.RechargeDetails;
 using NewRelic.Api.Agent;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {

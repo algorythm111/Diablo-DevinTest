@@ -2,7 +2,6 @@
 using EM.BusinessLogic.ESPP.Enums;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.ESPP.Enums
 {    /// <summary>
