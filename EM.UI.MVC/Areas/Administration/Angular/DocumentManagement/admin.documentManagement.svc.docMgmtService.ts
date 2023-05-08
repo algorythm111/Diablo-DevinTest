@@ -2,12 +2,9 @@
 
     export class DocumentManagementService {
 
-        static readonly $inject = ["docMgmtGatewaySvc", "gatewaySvc"];
+        static readonly $inject = ["docMgmtGatewaySvc"];
 
-        constructor(
-            private docMgmtGatewaySvc: DocumentManagementGateway,
-            private gatewaySvc: GatewayService,
-        ) { }
+        constructor(private docMgmtGatewaySvc: DocumentManagementGateway) { }
 
         public getSecurities() {
             return this.docMgmtGatewaySvc.getSecurities();
@@ -51,11 +48,6 @@
 
         public getLinkedGrantPackageCodes(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
-            return promise;
-        }
-
-        public getLinkedBeneficiaries(packageId: number) {
-            var promise = this.docMgmtGatewaySvc.getLinkedBeneficiaries(packageId);
             return promise;
         }
 
@@ -108,10 +100,10 @@
         public getPackageOptions(): ng.IPromise<PackageOptions> {
             var promise = this.docMgmtGatewaySvc.getPackageOptions().then((result) => {
                 return {
-                    beneficiaries: this.gatewaySvc.propToArray(result.data.beneficiaries),
+                    beneficiaries: this.keyValueToArray(result.data.beneficiaries),
                     categories: result.data.categories,
-                    jobTitles: this.gatewaySvc.propToArray(result.data.jobTitles),
-                    distributionGroups: this.gatewaySvc.propToArray(result.data.distributionGroups),
+                    jobTitles: this.keyValueToArray(result.data.jobTitles),
+                    distributionGroups: this.keyValueToArray(result.data.distributionGroups),
                 } as PackageOptions;
             });
             return promise;
@@ -140,6 +132,10 @@
         public deleteLinks(ids: number[]) {
             var promise = this.docMgmtGatewaySvc.deleteLinks(ids)
             return promise;
+        }
+
+        private keyValueToArray(obj: { [key: number]: string }) {
+            return Object.keys(obj).map((key) => { return { id: Number(key), value: obj[key] } });
         }
     }
 

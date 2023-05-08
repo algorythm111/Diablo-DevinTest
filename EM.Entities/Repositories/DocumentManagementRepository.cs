@@ -897,27 +897,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries
-            (int companyId, int packageId, CancellationToken cancellationToken = default)
-        {
-            var query = this.context.DOCUMENT_PKG_RCPT_LINKS
-                .OfType<DocumentPackageRecipientLinkBeneficiary>()
-                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
-                         && x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
-                .Select(x => new LookupRecipientLinkQuery()
-                {
-                    Id = (int)x.LOOKUPID,
-                    LinkId = (int)x.DOCUMENTPKGRCPTLINKID,
-                    Value = x.LOOKUP_VALUE.VALUE,
-                    Description = x.LOOKUP_VALUE.DESCRIPTION,
-                    RecipientId = (int)x.DOCUMENTPACKAGERECIPIENTID,
-                });
-
-            var result = await query.ToListAsync(cancellationToken);
-            return result;
-        }
-
-        [Transaction]
         public bool PlanLinkExists(int companyId)
         {
             var links = context.DOCUMENT_PACKAGES
