@@ -6696,6 +6696,12 @@ namespace EM.Entities.Repositories
             Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> staticEmailSelector = this.GetStaticRecipientEmailSelector();
 
+            Expression<Func<T, decimal, string>> beneficiaryEmailSelector =
+                (t, id) => beneficiariesSelector.Invoke(t)
+                               .Where(c => c.LOOKUPID == id)
+                               .Select(c => c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper())
+                               .FirstOrDefault();
+
             var packageRecipientsQuery = _documentManagementDal.GetPackages(companyId, true)
                  .AsNoTracking()
                  .AsExpandable()
@@ -6704,6 +6710,8 @@ namespace EM.Entities.Repositories
 
             var packageRecipientEmails = packageRecipientsQuery
                  .Select(staticEmailSelector)
+                 .Where(x => !string.IsNullOrEmpty(x.Trim()))
+                 .Select(x => x.ToUpper())
                  .ToList();
 
             var allBeneficiaryIds = packageRecipientsQuery
@@ -6722,16 +6730,17 @@ namespace EM.Entities.Repositories
                  .ToList();
 
             Expression<Func<T, bool>> dupeEmailValidator = x => true;
-            foreach (string email in packageRecipientEmails.Where(x => !string.IsNullOrWhiteSpace(x)))
+            foreach (string email in packageRecipientEmails)
             {
-                Expression<Func<T, bool>> inner = x => email.ToUpper() != emailSelector.Invoke(x).ToUpper() && dupeEmailValidator.Invoke(x);
+                Expression<Func<T, bool>> inner = x => email != emailSelector.Invoke(x).ToUpper() && dupeEmailValidator.Invoke(x);
                 dupeEmailValidator = inner.Expand();
             }
 
-            Expression<Func<T, IEnumerable<string>>> allEmailsQuery = x => packageRecipientEmails
+            Expression<Func<T, IQueryable<string>>> allEmailsQuery = x => packageRecipientEmails
                 .Concat(beneficiariesSelector.Invoke(x)
                     .Where(x1 => allBeneficiaryIds.Contains(x1.LOOKUPID))
-                    .Select(x1 => x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS));
+                    .Select(x1 => x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper()))
+                .AsQueryable();
 
             var dynamicValidationList = new List<DynamicValidationContainer<T>>()
             {
@@ -6829,14 +6838,9 @@ namespace EM.Entities.Repositories
             var dupeBeneficiaryEmailValidators = allBeneficiaryIds
                 .Select(id => new DynamicValidationContainer<T>()
                 {
-                    IsValid = (x, dpr) => allEmailsQuery.Invoke(x).Count(
-                        c => beneficiariesSelector.Invoke(x)
-                                .Where(t => t.LOOKUPID == id)
-                                .Select(t => t.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper()).Contains(c.ToUpper())) == 1
-                        && beneficiariesSelector.Invoke(x)
-                                .Where(t => t.LOOKUPID == id)
-                                .Select(t => t.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper())
-                                .All(a => a != emailSelector.Invoke(x).ToUpper()),
+                    IsValid = (x, dpr) => beneficiaryEmailSelector.Invoke(x, id) == null
+                        || (allEmailsQuery.Invoke(x).Count(e => beneficiaryEmailSelector.Invoke(x, id) == e) == 1
+                           && beneficiaryEmailSelector.Invoke(x, id) != emailSelector.Invoke(x).ToUpper()),
                     Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = displayNameSelector.Invoke(x),
