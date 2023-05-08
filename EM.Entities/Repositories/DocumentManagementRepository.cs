@@ -5939,7 +5939,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_EQUITYHOLDER>> GetEquityHolderDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+            var beneficiarySelector = this.GetBaneficiariesSelector();
             return new List<DynamicValidationContainer<EMS_EQUITYHOLDER>>()
             {
                 new DynamicValidationContainer<EMS_EQUITYHOLDER>()
@@ -5971,7 +5971,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetStockOptionDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, BS__EMS_OPTION_GRANT>> grantSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+            var beneficiarySelector = this.GetBaneficiariesSelector();
 
             return new List<DynamicValidationContainer<T>>()
             {
@@ -6032,7 +6032,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetRsAwardDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, EMS_RS_AWARD>> awardSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+            var beneficiarySelector = this.GetBaneficiariesSelector();
 
             return new List<DynamicValidationContainer<T>>()
             {
@@ -6092,7 +6092,7 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+            var beneficiarySelector = this.GetBaneficiariesSelector();
 
             return this.GetGeneralDynamicRecipientValidations<T>(
                 companyId,
@@ -6101,7 +6101,7 @@ namespace EM.Entities.Repositories
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.LASTNAME : ccSelector.Invoke(x).ContactInfo.LASTNAME,
                 x => ccSelector.Invoke(x).EquityHolder != null ? ccSelector.Invoke(x).EquityHolder.EMAILADDRESS : ccSelector.Invoke(x).ContactInfo.EMAILADDRESS,
                 x => ccSelector.Invoke(x).EquityHolder != null ? eqhDisplayName.Invoke(ccSelector.Invoke(x).EquityHolder) : ciDisplayNameSelector.Invoke(ccSelector.Invoke(x).ContactInfo),
-                x => context.BS__LOOKUP_VALUES.Take(0)
+                x => ccSelector.Invoke(x).EquityHolder.EQUITYHOLDER_COMPANY_CONTACTS.Take(0).AsQueryable() // TODO 
                 );
         }
 
@@ -6133,7 +6133,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>> GetSeedCapitalSecurityIssueDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiaryIdsSelector();
+            var beneficiarySelector = this.GetBaneficiariesSelector();
 
             return new List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>>()
             {
@@ -6196,7 +6196,7 @@ namespace EM.Entities.Repositories
             Expression<Func<T, string>> lastNameSelector,
             Expression<Func<T, string>> emailSelector,
             Expression<Func<T, string>> displayNameSelector,
-            Expression<Func<T, IEnumerable<BS__LOOKUP_VALUE>>> beneficiariesSelector
+            Expression<Func<T, IQueryable<EQUITYHOLDER_COMPANY_CONTACT>>> beneficiariesSelector
             )
         {
             Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
@@ -6215,7 +6215,14 @@ namespace EM.Entities.Repositories
                  .Select(staticEmailSelector)
                  .ToList();
 
-            var requiredBeneficiaries = packageRecipientsQuery
+            var allBeneficiaryIds = packageRecipientsQuery
+                 .OfType<DocumentPackageRecipientDynamic>()
+                 .SelectMany(e => e.DOCUMENT_PKG_RCPT_LINKS)
+                 .OfType<DocumentPackageRecipientLinkBeneficiary>()
+                 .Select(x => x.LOOKUPID)
+                 .ToList();
+
+            var requiredBeneficiaryIds = packageRecipientsQuery
                  .OfType<DocumentPackageRecipientDynamic>()
                  .Where(e => e.OPTIONAL != "Y")
                  .SelectMany(e => e.DOCUMENT_PKG_RCPT_LINKS)
@@ -6229,6 +6236,11 @@ namespace EM.Entities.Repositories
                 Expression<Func<T, bool>> inner = x => email.ToUpper() != emailSelector.Invoke(x).ToUpper() && dupeEmailValidator.Invoke(x);
                 dupeEmailValidator = inner.Expand();
             }
+
+            Expression<Func<T, IEnumerable<string>>> allEmailsQuery = x => packageRecipientEmails
+                .Concat(beneficiariesSelector.Invoke(x)
+                    .Where(x1 => allBeneficiaryIds.Contains(x1.LOOKUPID))
+                    .Select(x1 => x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS));
 
             var dynamicValidationList = new List<DynamicValidationContainer<T>>()
             {
@@ -6305,23 +6317,54 @@ namespace EM.Entities.Repositories
                     }
                 },
             };
-            List<DynamicValidationContainer<T>> dynamicBeneficiariesValidationList = requiredBeneficiaries.Select(requiredBeneficiaryId => new DynamicValidationContainer<T>()
-            {
-                IsValid = (x, dpr) => beneficiariesSelector.Invoke(x).Any(t => t.LOOKUPID == requiredBeneficiaryId),
-                Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
-                {
-                    DisplayName = displayNameSelector.Invoke(x),
-                    RecipientIndex = (int)dpr.RECIPIENTINDEX,
-                    RecipientRole = dpr.RecipientRole,
-                    SignOrder = (int)dpr.SIGNORDER,
-                    ValidationMessage = F_CONCAT.Invoke(
-                        "Missing required contact: ",
-                        context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == requiredBeneficiaryId).VALUE
-                                ),
-                }
-            }).ToList();
 
-            return dynamicValidationList.Concat(dynamicBeneficiariesValidationList).ToList();
+            var missingBeneficiaryValidations = requiredBeneficiaryIds
+                .Select(id => new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => beneficiariesSelector.Invoke(x).Any(t => t.LOOKUPID == id),
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke(
+                            "Missing required contact: ",
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == id).VALUE
+                        ),
+                    }
+                });
+
+            var dupeBeneficiaryEmailValidators = allBeneficiaryIds
+                .Select(id => new DynamicValidationContainer<T>()
+                {
+                    IsValid = (x, dpr) => allEmailsQuery.Invoke(x).Count(
+                        c => beneficiariesSelector.Invoke(x)
+                                .Where(t => t.LOOKUPID == id)
+                                .Select(t => t.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper()).Contains(c.ToUpper())) == 1
+                        && beneficiariesSelector.Invoke(x)
+                                .Where(t => t.LOOKUPID == id)
+                                .Select(t => t.COMPANY_CONTACT.ContactInfo.EMAILADDRESS.ToUpper())
+                                .All(a => a != emailSelector.Invoke(x).ToUpper()),
+                    Select = (x, dpr) => new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke(
+                            "Duplicate contact email: ",
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(l => l.LOOKUPID == id).VALUE
+                        ),
+                    }
+                });
+
+            var validaionList = dynamicValidationList
+                .Concat(missingBeneficiaryValidations)
+                .Concat(dupeBeneficiaryEmailValidators)
+                .ToList();
+
+            return validaionList;
         }
 
         [Trace]
@@ -6614,9 +6657,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IEnumerable<BS__LOOKUP_VALUE>>> GetBaneficiaryIdsSelector()
+        private Expression<Func<EMS_EQUITYHOLDER, IQueryable<EQUITYHOLDER_COMPANY_CONTACT>>> GetBaneficiariesSelector()
         {
-            return x => x.EQUITYHOLDER_COMPANY_CONTACTS.Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y").Select(c => c.LOOKUP_VALUE);
+            return x => x.EQUITYHOLDER_COMPANY_CONTACTS
+                         .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
+                         .AsQueryable();
         }
 
         [Trace]
