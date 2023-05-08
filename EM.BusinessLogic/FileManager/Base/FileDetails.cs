@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace EM.BusinessLogic.FileManager.Base
 {
@@ -18,7 +19,7 @@ namespace EM.BusinessLogic.FileManager.Base
 
         public bool MultipleFiles { get; set; }
 
-        public byte[] Content { get; set; }
+        public FileStream Content { get; set; }
 
         public AccessPermission Permission { get; set; }
     }
