@@ -26,6 +26,7 @@
                         uploadUrl: hostUrl + 'Upload',
                         downloadUrl: hostUrl + 'Download'
                     },
+                    uploadSettings: { minFilesize: 0, maxFileSize: 1e+8 },
                     view: 'Details',
                     showThumbnail: false,
                     beforeSend: (args) => {
