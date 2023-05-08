@@ -33,7 +33,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -51,7 +51,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 var validator = new OptionExerciseValidator(TransactionValidationRepository);
                 var valResult = validator.Validate(reload);
                 Assert.False(valResult.IsValid);
-                Assert.True(valResult.Errors.Any(x => x.ErrorMessage == "Settled exercises cannot be altered"));
+                Assert.Contains(valResult.Errors, x => x.ErrorMessage == "Settled exercises cannot be altered");
 
 
             }
@@ -82,7 +82,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2021, 5, 5));

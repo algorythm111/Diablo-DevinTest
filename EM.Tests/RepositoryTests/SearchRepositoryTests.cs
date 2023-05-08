@@ -15,7 +15,7 @@ namespace EM.Tests.RepositoryTests
 
             var results = SearchRepository.SearchRestrictedAwards(companyId, searchText, null);
             Assert.NotEmpty(results);
-            Assert.True(results.Any(x=>x.Id == expectedId));
+            Assert.Contains(results, x =>x.Id == expectedId);
             
         }
 
@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
 
             var results = SearchRepository.SearchOptions(companyId, searchText, null);
             Assert.NotEmpty(results);
-            Assert.True(results.Any(x => x.Id == expectedId));
+            Assert.Contains(results, x => x.Id == expectedId);
         }
 
         [Fact]
@@ -42,7 +42,7 @@ namespace EM.Tests.RepositoryTests
 
             var results = SearchRepository.SearchEquityholders(companyId, searchText, null);
             Assert.NotEmpty(results);
-            Assert.True(results.Any(x => x.Id == expectedId));
+            Assert.Contains(results, x => x.Id == expectedId);
         }
 
         [Fact]
@@ -56,7 +56,7 @@ namespace EM.Tests.RepositoryTests
 
             var results = SearchRepository.SearchReports(companyId, searchText, null, roleId, userId);
             Assert.NotEmpty(results);
-            Assert.True(results.Any(x=>x.Id == "ACCT_ENTRIES_LIAB_AWRD"));
+            Assert.Contains(results, x =>x.Id == "ACCT_ENTRIES_LIAB_AWRD");
         }
 
     }

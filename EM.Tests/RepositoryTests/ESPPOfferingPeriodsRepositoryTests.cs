@@ -25,7 +25,7 @@ namespace EM.Tests.RepositoryTests
         {
             var offeringPeriods = EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsList(_companyId);
             Assert.True(offeringPeriods.Count != 0);
-            Assert.True(offeringPeriods.Any(x => x.Plan.PlanName == "ESPP Test Plan"));
+            Assert.Contains(offeringPeriods, x => x.Plan.PlanName == "ESPP Test Plan");
         }
 
         [Fact]
@@ -59,10 +59,10 @@ namespace EM.Tests.RepositoryTests
             var purchaseDate = new DateTime(2017, 6, 30);
             var purchasePeriods = EsppOfferingPeriodsRepository.GetPurchasePeriods(_companyId, _offeringPeriodId);
             Assert.True(purchasePeriods.Count != 0);
-            Assert.True(purchasePeriods.Any(x => x.PurchasePeriodNum == 1));
-            Assert.True(purchasePeriods.Any(x => x.PurchasePeriodNum == 2));
-            Assert.True(purchasePeriods.Any(x => x.BeginDate == beginDate));
-            Assert.True(purchasePeriods.Any(x => x.PurchaseDate == purchaseDate));
+            Assert.Contains(purchasePeriods, x => x.PurchasePeriodNum == 1);
+            Assert.Contains(purchasePeriods, x => x.PurchasePeriodNum == 2);
+            Assert.Contains(purchasePeriods, x => x.BeginDate == beginDate);
+            Assert.Contains(purchasePeriods, x => x.PurchaseDate == purchaseDate);
         }
 
         [Fact]
@@ -102,12 +102,12 @@ namespace EM.Tests.RepositoryTests
             var endDate = new DateTime(2016, 12, 31);
             var enrollmentPeriods = EsppOfferingPeriodsRepository.GetEnrollmentPeriods(_companyId, _offeringPeriodId);
             Assert.True(enrollmentPeriods.Count != 0);
-            Assert.True(enrollmentPeriods.Any(x => x.Description == "Initial Enrollment"));
-            Assert.True(enrollmentPeriods.Any(x => x.Prefix == "T"));
-            Assert.True(enrollmentPeriods.Any(x => x.BeginDate == beginDate));
-            Assert.True(enrollmentPeriods.Any(x => x.EndDate == endDate));
-            Assert.True(enrollmentPeriods.Any(x => x.EnrollmentNumber == 1));
-            Assert.True(enrollmentPeriods.Any(x => x.PurchasePeriodId == 40547));
+            Assert.Contains(enrollmentPeriods, x => x.Description == "Initial Enrollment");
+            Assert.Contains(enrollmentPeriods, x => x.Prefix == "T");
+            Assert.Contains(enrollmentPeriods, x => x.BeginDate == beginDate);
+            Assert.Contains(enrollmentPeriods, x => x.EndDate == endDate);
+            Assert.Contains(enrollmentPeriods, x => x.EnrollmentNumber == 1);
+            Assert.Contains(enrollmentPeriods, x => x.PurchasePeriodId == 40547);
         }
 
         [Fact(Skip = "Ignore")]
@@ -293,10 +293,10 @@ namespace EM.Tests.RepositoryTests
             var asOfDate = new DateTime(2017, 1, 1);
             var enrollments = EsppOfferingPeriodsRepository.GetOfferingPeriodEnrollments(_companyId, _offeringPeriodId, null);
             Assert.True(enrollments.Count != 0);
-            Assert.True(enrollments.Any(x => x.AsOfDate == asOfDate));
-            Assert.True(enrollments.Any(x => x.Equityholder.EquityHolderCode == "epicsaucefoofoo"));
-            Assert.True(enrollments.Any(x => x.OfferingPeriodId == _offeringPeriodId));
-            Assert.True(enrollments.Any(x => x.WithdrawDate == null));
+            Assert.Contains(enrollments, x => x.AsOfDate == asOfDate);
+            Assert.Contains(enrollments, x => x.Equityholder.EquityHolderCode == "epicsaucefoofoo");
+            Assert.Contains(enrollments, x => x.OfferingPeriodId == _offeringPeriodId);
+            Assert.Contains(enrollments, x => x.WithdrawDate == null);
         }
 
 
@@ -306,7 +306,7 @@ namespace EM.Tests.RepositoryTests
         {
             var eligibilities = EsppOfferingPeriodsRepository.GetOfferingPeriodEligibilities(_companyId, _offeringPeriodId);
             Assert.True(eligibilities.Count > 1);
-            Assert.True(eligibilities.Any(x => x.EligibilityStatus == ESPPEligibilityStatus.EligibleToEnroll));
+            Assert.Contains(eligibilities, x => x.EligibilityStatus == ESPPEligibilityStatus.EligibleToEnroll);
             //Assert.True(eligibilities.Any(x => x.EquityHolder.FirstName == "Epic"));
         }
 
@@ -392,9 +392,9 @@ namespace EM.Tests.RepositoryTests
             var contributions = EsppOfferingPeriodsRepository.GetPurchasePeriodContributions(_companyId,
                 purchasePeriodId,100,1,null,"Id",false);
             Assert.True(contributions.Any());
-            Assert.True(contributions.Any(x => x.Amount == 100));
-            Assert.True(contributions.Any(x => x.EsppContributionType == ESPPContributionType.LumpSum));
-            Assert.True(contributions.Any(x => x.ContributionDate == new DateTime(2017, 11, 7)));
+            Assert.Contains(contributions, x => x.Amount == 100);
+            Assert.Contains(contributions, x => x.EsppContributionType == ESPPContributionType.LumpSum);
+            Assert.Contains(contributions, x => x.ContributionDate == new DateTime(2017, 11, 7));
         }
 
         [Fact(Skip = "Ignore")]
