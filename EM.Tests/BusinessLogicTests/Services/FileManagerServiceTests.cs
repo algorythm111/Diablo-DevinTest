@@ -1,11 +1,10 @@
 ﻿using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
-using EM.DTO.Documents.Enums;
-using Newtonsoft.Json;
 using NSubstitute;
-using System.IO;
-using System.Xml.Linq;
+using System;
+using System.Reflection;
+using System.Web;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Services
@@ -16,7 +15,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public class FileOperations
         {
             private const int CompanyId = 101;
-            private const string BasePath = "\\engSpl4";
+            private const string BasePath = "\\\\engSpl4";
             private const string RootFolder = "CompanyFolder";
 
             private readonly FileManagerDirectoryContent _args;
@@ -26,7 +25,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             public FileOperations()
             {
-                _args = new FileManagerDirectoryContent();
+                _args = new FileManagerDirectoryContent { Path = "/" };
                 _expectedResult = new FileManagerResponse();
 
                 _physicalFileProvider = Substitute.For<IPhysicalFileProviderBase>();
@@ -193,7 +192,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             {
                 // Arrange
                 _args.Action = "invalid_action";
-                _expectedResult.Error = new ErrorDetails { Code = "400", Message = "Invalid action." };
+                _expectedResult.Error = new ErrorDetails { Code = 400, Message = "Invalid action." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
@@ -210,7 +209,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _args.Action = FileOperation.Delete;
                 _args.TargetData = null;
                 _args.Path = string.Empty;
-                _expectedResult.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
+                _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
@@ -227,7 +226,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _args.Action = FileOperation.Rename;
                 _args.TargetData = null;
                 _args.Path = string.Empty;
-                _expectedResult.Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." };
+                _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
                 var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
@@ -235,6 +234,28 @@ namespace EM.Tests.BusinessLogicTests.Services
                 // Assert
                 Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
                 Assert.Equal(_expectedResult.Error.Message, result.Error.Message);
+            }
+
+            [Fact]
+            public void Upload_Uploads_Files_Or_Folder()
+            {
+                // Arrange
+                var httpFileCollection = (HttpFileCollection)Activator.CreateInstance(typeof(HttpFileCollection),
+                    BindingFlags.NonPublic | BindingFlags.Instance,
+                    null,
+                    new object[] { },
+                    null);
+
+                // Mock
+                _physicalFileProvider.Upload(Arg.Any<string>(), Arg.Any<HttpFileCollection>(), Arg.Any<string>(),
+                        Arg.Any<FileManagerDirectoryContent[]>())
+                    .Returns(_expectedResult);
+
+                // Act
+                var result = _fileManagerService.Upload(CompanyId, BasePath, httpFileCollection, _args.Path, _args.Action);
+
+                // Assert
+                Assert.Equal(_expectedResult, result);
             }
         }
     }

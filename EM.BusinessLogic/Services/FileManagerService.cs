@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.FileManager.Base;
+﻿using System;
+using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using NewRelic.Api.Agent;
@@ -18,13 +19,21 @@ namespace EM.BusinessLogic.Services
             _physicalFileProvider = physicalFileProvider;
         }
 
-        private void SetRootFolder(int companyId, string basePath)
+        private string SetRootFolder(int companyId, string basePath)
         {
             var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            var path = Path.Combine(basePath, rootFolder);
-            if (!Directory.Exists(path))
-                Directory.CreateDirectory(path);
-            _physicalFileProvider.RootFolder(path);
+            var contentRootPath = Path.Combine(basePath, rootFolder);
+            _physicalFileProvider.RootFolder(contentRootPath);
+            return contentRootPath;
+        }
+
+        private bool IsValidPath(string contentRootPath, string pathToValidate)
+        {
+            contentRootPath = contentRootPath + Path.DirectorySeparatorChar;
+            var path = contentRootPath + (pathToValidate == "/" ? string.Empty : pathToValidate);
+            var canonicalDestinationPath = Path.GetFullPath(path);
+
+            return canonicalDestinationPath.StartsWith(contentRootPath, StringComparison.Ordinal);
         }
 
         [Transaction]
@@ -35,11 +44,16 @@ namespace EM.BusinessLogic.Services
             {
                 return new FileManagerResponse
                 {
-                    Error = new ErrorDetails { Code = "401", Message = "Restricted to modify the root folder." }
+                    Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." }
                 };
             }
 
-            SetRootFolder(companyId, basePath);
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, args.Path))
+                return new FileManagerResponse
+                {
+                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
+                };
 
             switch (args.Action)
             {
@@ -74,7 +88,7 @@ namespace EM.BusinessLogic.Services
                 default:
                     return new FileManagerResponse
                     {
-                        Error = new ErrorDetails { Code = "400", Message = "Invalid action." }
+                        Error = new ErrorDetails { Code = 400, Message = "Invalid action." }
                     };
             }
         }
@@ -82,7 +96,13 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public FileManagerResponse Upload(int companyId, string basePath, HttpFileCollection uploadFiles, string path, string action)
         {
-            SetRootFolder(companyId, basePath);
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, path))
+                return new FileManagerResponse
+                {
+                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
+                };
+
             for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
             {
                 var file = uploadFiles[fileIndex];
@@ -107,9 +127,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public (FileStream, string) Download(int companyId, string basePath, FileManagerDirectoryContent request)
+        public FileManagerResponse Download(int companyId, string basePath, FileManagerDirectoryContent request)
         {
-            SetRootFolder(companyId, basePath);
+            var contentRootPath = SetRootFolder(companyId, basePath);
+            if (!IsValidPath(contentRootPath, request.Path))
+                throw new UnauthorizedAccessException("Invalid Path.");
             return _physicalFileProvider.Download(request.Path, request.Names, request.Data);
         }
     }

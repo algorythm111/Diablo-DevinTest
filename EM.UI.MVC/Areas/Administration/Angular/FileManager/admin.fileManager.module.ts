@@ -1,0 +1,26 @@
+﻿(() => {
+
+    angular.module("admin.fileManager", [
+        "tokenmgmt",
+        "gateway",
+        "ngResource",
+        "ngAnimate",
+        "treasure-overlay-spinner",
+        "ui.router",
+        "ui.bootstrap",
+        "ngStorage",
+        "account",
+        "ngAria",
+        "util",
+        "checklist-model",
+        "jcs-autoValidate",
+        "uic",
+        "userprofile",
+        "angular-confirm"
+    ]);
+
+    angular.element(document).ready(() => {
+        angular.bootstrap(document.getElementById("admin.fileManager"), ["admin.fileManager"]);
+    });
+
+})();

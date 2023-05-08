@@ -1,4 +1,4 @@
-﻿<treasure-overlay-spinner active="!contactDetailControl.contact || contactDetailControl.vm.loading || contactDetailControl.saving.value">
+﻿<treasure-overlay-spinner active="contactDetailControl.saving.value">
     <div id="contactDetailsCard" class="card card-default">
         <div class="card-heading">Contact Information</div>
         <div class="card-body">
@@ -79,7 +79,7 @@
                                        id="contactDetailsIsActive"
                                        name="contactDetailsIsActive"
                                        ng-model="contactDetailControl.contact.isActive"
-                                       ng-disabled="contactDetailControl.forceActive.value" />
+                                       ng-disabled="contactDetailControl.forceActive" />
                                 <label class="control-label" for="contactDetailsIsActive">ACTIVE</label>
                             </div>
                         </div>
@@ -181,8 +181,8 @@
                     <div class="col-md-5">
                         <div class="form form-group height-100">
                             <label class="control-label">DISTRIBUTION GROUPS</label>
-                            <multiselect class="multiselect" ng-model="contactDetailControl.contact.distributionGroups"
-                                         options="distGroup.id as distGroup.value for distGroup in contactDetailControl.vm.distributionGroups"
+                            <multiselect class="multiselect dropup" ng-model="contactDetailControl.contact.distributionGroups"
+                                         options="distGroup.id as distGroup.value for distGroup in contactDetailControl.distributionGroups"
                                          header="-- Select Distribution Groups --"
                                          multiple="true"
                                          complex-models="true"
@@ -210,7 +210,7 @@
                             <select class="form-control input-sm"
                                     id="contactDetailsTitle"
                                     name="contactDetailsTitle"
-                                    ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
+                                    ng-options="title as title.value for title in contactDetailControl.jobTitles track by title.id"
                                     ng-model="contactDetailControl.contact.jobTitle"
                                     ng-disabled="contactDetailControl.isEquityHolderContact"></select>
                         </div>

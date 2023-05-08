@@ -405,6 +405,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.profile.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\index.d.ts" />
@@ -415,7 +417,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
-    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
       <DependentUpon>documentManagement.scss</DependentUpon>
@@ -429,7 +431,7 @@
     <Content Include="Areas\Administration\Content\material.css" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
-    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <Content Include="Areas\Administration\Content\fileManager.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
@@ -2153,7 +2155,6 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />

@@ -41,6 +41,9 @@ namespace EM.Entities.Brokers
 
         public decimal SORTORDER { get; set; }
 
+        [StringLength(1)]
+        public string ISSUPPORTED { get; set; }
+
         public virtual ICollection<EMS_FIX_BROKER_SESSION> EMS_FIX_BROKER_SESSION { get; set; }
 
         public virtual ICollection<EMS_STOCK_EXCHANGE_TICKERS> EMS_STOCK_EXCHANGE_TICKERS { get; set; }

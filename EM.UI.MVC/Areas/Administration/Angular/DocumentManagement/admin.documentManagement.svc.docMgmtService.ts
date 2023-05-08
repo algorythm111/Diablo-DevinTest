@@ -51,11 +51,6 @@
             return promise;
         }
 
-        public getLinkedBeneficiaries(packageId: number) {
-            var promise = this.docMgmtGatewaySvc.getLinkedBeneficiaries(packageId);
-            return promise;
-        }
-
         public getLinkedDistributionGroup(packageId: number) {
             var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
             return promise;
@@ -102,20 +97,19 @@
             return promise;
         }
 
-        public getPackageOptions() {
+        public getPackageOptions(): ng.IPromise<PackageOptions> {
             var promise = this.docMgmtGatewaySvc.getPackageOptions().then((result) => {
-                const beneficiaries = [];
-                for (const key in result.data.beneficiaries) {
-                    const value = result.data.beneficiaries[key];
-                    beneficiaries.push({ id: Number(key), value: value });
-                }
-                result.data.beneficiaries = beneficiaries;
-                return result;
+                return {
+                    beneficiaries: this.keyValueToArray(result.data.beneficiaries),
+                    categories: result.data.categories,
+                    jobTitles: this.keyValueToArray(result.data.jobTitles),
+                    distributionGroups: this.keyValueToArray(result.data.distributionGroups),
+                } as PackageOptions;
             });
             return promise;
         }
 
-        public getParticipantAddress(equityHolderId, asOfDate, addressType) {
+        public getParticipantAddress(equityHolderId: number, asOfDate: Date, addressType) {
             var promise = this.docMgmtGatewaySvc.getParticipantAddress(equityHolderId, asOfDate, addressType);
             return promise;
         }
@@ -139,9 +133,13 @@
             var promise = this.docMgmtGatewaySvc.deleteLinks(ids)
             return promise;
         }
+
+        private keyValueToArray(obj: { [key: number]: string }) {
+            return Object.keys(obj).map((key) => { return { id: Number(key), value: obj[key] } });
+        }
     }
 
-    (function () {
+    (() => {
         angular.module('admin.documentManagement').service('docMgmtSvc', DocumentManagementService);
     })();
 }

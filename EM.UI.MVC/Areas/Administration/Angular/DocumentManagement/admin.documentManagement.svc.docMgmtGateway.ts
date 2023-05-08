@@ -84,12 +84,6 @@
             return resource.query().$promise;
         }
 
-        public getLinkedBeneficiaries(packageId: number): ng.IPromise<PaginatedDataResponse<LinkedBeneficiary>> {
-            const url = "/em/api/documentmanagement/packages/:packageId/beneficiaries";
-            const resourse = this.gatewaySvc.createResourceWithParams(url, { packageId });
-            return resourse.query().$promise;
-        }
-
         public getLinkedDistributionGroup(packageId: number): ng.IPromise<any> {
             const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup";
             const resource = this.gatewaySvc.createResource(url);
@@ -127,7 +121,7 @@
             return resource.query().$promise;
         }
 
-        public getParticipantAddress(equityHolderId: number, asOfDate, addressType): ng.IPromise<any> {
+        public getParticipantAddress(equityHolderId: number, asOfDate: Date, addressType): ng.IPromise<any> {
             const parsedDate = asOfDate.toJSON().slice(0, 10);
             const url = '/EM/api/equityholder/:id/address';
             const params = { id: equityHolderId, asOfDate: parsedDate, addressType: addressType };

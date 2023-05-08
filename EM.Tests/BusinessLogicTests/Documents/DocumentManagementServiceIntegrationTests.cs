@@ -1,51 +1,25 @@
-﻿using Castle.DynamicProxy.Generators.Emitters.SimpleAST;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Plans.Enums;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
-using EM.Entities;
-using EM.Entities.Awards;
-using EM.Entities.Documents;
-using EM.Entities.Enums;
-using EM.Entities.Equityholders;
 using EM.Entities.Extensions;
-using EM.Entities.Functions;
-using EM.Entities.Users;
-using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentAssertions;
-using LinqKit;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json;
-using NSubstitute;
-using NSubstitute.ExceptionExtensions;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data.Entity;
-using System.Data.Entity.SqlServer;
-using System.Data.SqlTypes;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Net;
-using System.Numerics;
-using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
-using System.Web.Razor;
 using Xunit;
 using Xunit.Abstractions;
-using static EM.Entities.Repositories.DocumentManagementRepository;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -446,7 +420,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedEquityHoldersEnvelopesOld(companyId, 1000066, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,1000066, pageSize, page, filters, sortDto),
                 };
 
@@ -535,7 +508,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedGrantEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopesOld(companyId, 1000065, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopes(companyId,1000065, pageSize, page, filters, sortDto),
                     //(filters, sortDto) => this.Perf1(companyId, 1000065),
                     //(filters, sortDto) => this.Perf2(companyId, 1000065),
@@ -616,7 +588,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedGrantEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopesOld(companyId, 1000070, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopes(companyId,1000070, pageSize, page, filters, sortDto),
                 };
 
@@ -794,7 +765,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopesOld(companyId, 1000067, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopes(companyId,1000067, pageSize, page, filters, sortDto),
                 };
 
@@ -883,7 +853,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedTransactionEnvelopesOld(companyId, 1000083, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedTransactionEnvelopes(companyId,1000083, pageSize, page, filters, sortDto),
                 };
 
@@ -972,7 +941,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(companyId, 1000084, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId,1000084, pageSize, page, filters, sortDto),
                 };
 
@@ -1061,7 +1029,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedGrantEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopesOld(companyId, 1000069, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopes(companyId,1000069, pageSize, page, filters, sortDto),
                 };
 
@@ -1151,7 +1118,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedGrantEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopesOld(companyId, 1000083, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopes(companyId,1000083, pageSize, page, filters, sortDto),
                 };
 
@@ -1240,7 +1206,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<Dictionary<string, List<string>>, SortDTO, (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount)>>()
                 {
-                    (filters, sortDto) => this.DocumentManagementService.GetLinkedNoneEnvelopesOld(companyId, 1000085),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedNoneEnvelopes(companyId,1000085),
                 };
 
@@ -1381,7 +1346,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedEquityHolderEnvelopeValidationsOld(companyId, 1000066, 5684626),
                     () => this.DocumentManagementService.GetLinkedEquityHolderEnvelopeValidations(companyId, 1000066, 5684626),
                 };
 
@@ -1403,7 +1367,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
                     () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
                 };
 
@@ -1423,7 +1386,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedAwards = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
                     () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
                 };
 
@@ -1443,7 +1405,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedPlanEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
                     () => this.DocumentManagementService.GetLinkedPlanEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
                 };
 
@@ -1463,7 +1424,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
                     () => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
                 };
 
@@ -1481,7 +1441,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopeValidationsOld(companyId, 1000066, 1),
                     () => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopeValidations(companyId, 1000066, 1),
                 };
 
@@ -1502,7 +1461,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedTransactionEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
                     () => this.DocumentManagementService.GetLinkedTransactionEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
                 };
 
@@ -1520,7 +1478,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(companyId, 1000066, 1),
                     () => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(companyId, 1000066, 1),
                 };
 
@@ -1538,7 +1495,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = int.MaxValue;
             var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
                 {
-                    () => this.DocumentManagementService.GetLinkedNoneEnvelopeValidationsOld(companyId, 1000066),
                     () => this.DocumentManagementService.GetLinkedNoneEnvelopeValidations(companyId, 1000066),
                 };
 
