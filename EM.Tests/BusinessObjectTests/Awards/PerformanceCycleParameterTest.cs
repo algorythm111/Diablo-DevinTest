@@ -76,7 +76,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             var validation = perfcycle.Validate(AwardValidationRepository, 106371);
 
             // assert
-            Assert.Equal(true, validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
 
@@ -142,7 +142,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             var validation = perfcycle.Validate(AwardValidationRepository, 106371);
 
             // assert
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.True(validation.Errors.Count > 15); // at least 15 errors
         }
 }

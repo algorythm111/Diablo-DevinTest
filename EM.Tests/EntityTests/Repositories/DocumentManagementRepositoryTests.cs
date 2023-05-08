@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.DTO.Common;
 using EM.DTO.Documents;
@@ -11,7 +10,6 @@ using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
-using EM.Entities.Documents.Configurations;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
@@ -22,23 +20,14 @@ using EM.Entities.Repositories;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Tests.Helpers;
-using EM.Utilities.Extensions;
 using FluentAssertions;
-using LinqKit;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using NSubstitute;
-using OracleInternal.SqlAndPlsqlParser.LocalParsing;
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime.CompilerServices;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web.UI;
 using Xunit;
 
 namespace EM.Tests.EntityTests.Repositories
@@ -84,7 +73,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 // Assert
                 count.Should().Be(1);
-                data.Should().BeEquivalentTo(expected);
+                data.Single().Should().BeEquivalentTo(expected);
             }
 
             [Theory]
@@ -123,7 +112,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 // Assert
                 count.Should().Be(1);
-                data.Should().BeEquivalentTo(expected);
+                data.Single().Should().BeEquivalentTo(expected);
             }
 
             [Theory]
@@ -147,7 +136,7 @@ namespace EM.Tests.EntityTests.Repositories
                 {
                     result.Should().BeEquivalentTo(expected);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     throw;
                 }
@@ -378,7 +367,7 @@ namespace EM.Tests.EntityTests.Repositories
                 uut.GetStaticRecipientValidations().Returns(staticValidations);
 
                 // Act
-                (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) result = uut.GetEquityHolderEnvelopesByEquityHolder(companyId, packageId, pageSize, page, filters, sortDTO);
+                (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) = uut.GetEquityHolderEnvelopesByEquityHolder(companyId, packageId, pageSize, page, filters, sortDTO);
 
                 // Assert
                 selector.Should().NotBeNull();
@@ -424,10 +413,6 @@ namespace EM.Tests.EntityTests.Repositories
                 // Arrange
                 int companyId = 1;
                 int packageId = 2;
-                int pageSize = 3;
-                int page = 4;
-                Dictionary<string, List<string>> filters = null;
-                SortDTO sortDTO = null;
                 var dynValidations = new List<DocumentManagementRepository.DynamicValidationContainer<BS__EMS_OPTION_GRANT>>();
                 var staticValidations = new List<DocumentManagementRepository.StaticValidationContainer>();
 
@@ -1466,12 +1451,12 @@ namespace EM.Tests.EntityTests.Repositories
                     .Returns((x1, x2, x3) => status);
 
                 // Act
-                (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) results = uut.GetLinkedNoneEnvelopes(companyId, packageId);
+                (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) = uut.GetLinkedNoneEnvelopes(companyId, packageId);
 
                 // Assert
                 // Because we are doing a full outer join in memory (with concrete types), we get duplicate records.
                 // Verify all records are equivalent, and rely on db to do union as expected.
-                results.pageData.Should().AllBeEquivalentTo(new LinkedRecipientEnvelopeDTO()
+                pageData.Should().AllBeEquivalentTo(new LinkedRecipientEnvelopeDTO()
                 {
                     DisplayName = null,
                     EntityId = packageId,
@@ -1485,7 +1470,7 @@ namespace EM.Tests.EntityTests.Repositories
                     Status = EnvelopeStatus.Released,
                     StatusDate = statusDate
                 });
-                results.totalCount.Should().Be(2);
+                totalCount.Should().Be(2);
             }
 
             [Fact]

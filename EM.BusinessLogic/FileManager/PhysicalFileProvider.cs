@@ -515,10 +515,8 @@ namespace EM.BusinessLogic.FileManager
                                     result = newPath;
                                     break;
                                 }
-                                else
-                                {
-                                    throw;
-                                }
+
+                                throw;
                             }
                         }
                     }
@@ -722,10 +720,8 @@ namespace EM.BusinessLogic.FileManager
                                     result = newPath;
                                     break;
                                 }
-                                else
-                                {
-                                    throw;
-                                }
+
+                                throw;
                             }
                         }
                     }
@@ -964,43 +960,22 @@ namespace EM.BusinessLogic.FileManager
             var fileManagerResponse = new FileManagerResponse();
             try
             {
-                string physicalPath = GetPath(path);
-                String fullPath;
-                int count = 0;
-                for (int i = 0; i < names.Length; i++)
+                var physicalPath = GetPath(path);
+                var count = 0;
+                foreach (var name in names)
                 {
-                    bool IsFile = !IsDirectory(physicalPath, names[i]);
-                    AccessPermission FilePermission = GetPermission(physicalPath, names[i], IsFile);
-                    if (FilePermission != null && (!FilePermission.Read || !FilePermission.Download))
-                        throw new UnauthorizedAccessException("'" + path + names[i] + "' is not accessible. Access is denied.");
+                    var isFile = !IsDirectory(physicalPath, name);
+                    var filePermission = GetPermission(physicalPath, name, isFile);
+                    if (filePermission != null && (!filePermission.Read || !filePermission.Download))
+                        throw new UnauthorizedAccessException("'" + path + name + "' is not accessible. Access is denied.");
 
-                    fullPath = Path.Combine(_contentRootPath + path, names[i]);
+                    var fullPath = Path.Combine(_contentRootPath + path, name);
                     fullPath = fullPath.Replace("../", "");
                     if ((File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory)
-                    {
                         count++;
-                    }
                 }
-                if (count == names.Length)
-                {
-                    var (stream, fileDownloadName) = DownloadFile(path, names);
-                    fileManagerResponse.Details = new FileDetails
-                    {
-                        Name = fileDownloadName,
-                        Content = FileStreamToByteArray(stream)
-                    };
-                    return fileManagerResponse;
-                }
-                else
-                {
-                    var (stream, fileDownloadName) = DownloadFolder(path, names);
-                    fileManagerResponse.Details = new FileDetails
-                    {
-                        Name = fileDownloadName,
-                        Content = FileStreamToByteArray(stream)
-                    };
-                    return fileManagerResponse;
-                }
+                fileManagerResponse.Details = count == names.Length ? DownloadFile(path, names) : DownloadFolder(path, names);
+                return fileManagerResponse;
             }
             catch (Exception ex)
             {
@@ -1026,14 +1001,6 @@ namespace EM.BusinessLogic.FileManager
 
             fileManagerResponse.Error = errorDetails;
             return fileManagerResponse;
-        }
-        private byte[] FileStreamToByteArray(FileStream stream)
-        {
-            using (var memoryStream = new MemoryStream())
-            {
-                stream.CopyTo(memoryStream);
-                return memoryStream.ToArray();
-            }
         }
         private IEnumerable<FileManagerDirectoryContent> ReadFiles(DirectoryInfo directory, string[] extensions, bool showHiddenItems)
         {
@@ -1151,23 +1118,16 @@ namespace EM.BusinessLogic.FileManager
         }
         protected string ByteConversion(long fileSize)
         {
-            try
+            string[] index = { "B", "KB", "MB", "GB", "TB", "PB", "EB" }; //Longs run out around EB
+            if (fileSize == 0)
             {
-                string[] index = { "B", "KB", "MB", "GB", "TB", "PB", "EB" }; //Longs run out around EB
-                if (fileSize == 0)
-                {
-                    return "0 " + index[0];
-                }
+                return "0 " + index[0];
+            }
 
-                long bytes = Math.Abs(fileSize);
-                int loc = Convert.ToInt32(Math.Floor(Math.Log(bytes, 1024)));
-                double num = Math.Round(bytes / Math.Pow(1024, loc), 1);
-                return (Math.Sign(fileSize) * num).ToString() + " " + index[loc];
-            }
-            catch (Exception e)
-            {
-                throw;
-            }
+            long bytes = Math.Abs(fileSize);
+            int loc = Convert.ToInt32(Math.Floor(Math.Log(bytes, 1024)));
+            double num = Math.Round(bytes / Math.Pow(1024, loc), 1);
+            return (Math.Sign(fileSize) * num).ToString() + " " + index[loc];
         }
         private string WildcardToRegex(string pattern)
         {
@@ -1176,26 +1136,24 @@ namespace EM.BusinessLogic.FileManager
                               .Replace(@"\?", ".")
                        + "$";
         }
-        private (FileStream, string) DownloadFile(string path, string[] names = null)
+        private FileDetails DownloadFile(string path, string[] names = null)
         {
+            var fileDetails = new FileDetails();
             path = Path.GetDirectoryName(path);
             var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
             string fullPath;
-            FileStream responseFileStream = null;
-            var fileDownloadName = string.Empty;
             if (names == null || names.Length == 0)
             {
                 fullPath = (_contentRootPath + path);
                 fullPath = fullPath.Replace("../", "");
-                var bytes = File.ReadAllBytes(fullPath);
-                responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                fileDetails.Content = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
             }
             else if (names.Length == 1)
             {
                 fullPath = Path.Combine(_contentRootPath + path, names[0]);
                 fullPath = fullPath.Replace("../", "");
-                responseFileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
-                fileDownloadName = names[0];
+                fileDetails.Content = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                fileDetails.Name = names[0];
             }
             else if (names.Length > 1)
             {
@@ -1203,10 +1161,7 @@ namespace EM.BusinessLogic.FileManager
                 var newFileName = fileName.Substring(36);
                 tempPath = Path.Combine(Path.GetTempPath(), newFileName);
                 tempPath = tempPath.Replace("../", "");
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
+                File.Delete(tempPath);
 
                 using (var archive = new ZipArchive(new FileStream(tempPath, FileMode.Create), ZipArchiveMode.Create))
                 {
@@ -1233,16 +1188,14 @@ namespace EM.BusinessLogic.FileManager
                     }
                 }
 
-                responseFileStream = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                fileDownloadName = "files.zip";
+                fileDetails.Content = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+                fileDetails.Name = "files.zip";
             }
-            if (File.Exists(tempPath))
-            {
-                File.Delete(tempPath);
-            }
-            return (responseFileStream, fileDownloadName);
+
+            File.Delete(tempPath);
+            return fileDetails;
         }
-        private (FileStream, string) DownloadFolder(string path, string[] names)
+        private FileDetails DownloadFolder(string path, string[] names)
         {
             if (!string.IsNullOrEmpty(path))
             {
@@ -1252,10 +1205,7 @@ namespace EM.BusinessLogic.FileManager
             // create a temp.Zip file initially 
             var tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
 
-            if (File.Exists(tempPath))
-            {
-                File.Delete(tempPath);
-            }
+            File.Delete(tempPath);
 
             using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
             using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
@@ -1298,13 +1248,15 @@ namespace EM.BusinessLogic.FileManager
                 }
             }
 
-            var responseFileStream = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-            var fileDownloadName = names.Length == 1 ? names[0] + ".zip" : "folders.zip";
+            var fileDetails = new FileDetails
+            {
+                Content = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete),
+                Name = names.Length == 1 ? names[0] + ".zip" : "folders.zip"
+            };
 
-            if (File.Exists(tempPath))
-                File.Delete(tempPath);
+            File.Delete(tempPath);
 
-            return (responseFileStream, fileDownloadName);
+            return fileDetails;
         }
         private string DirectoryRename(string newPath)
         {
@@ -1353,10 +1305,8 @@ namespace EM.BusinessLogic.FileManager
                         {
                             return destDirName;
                         }
-                        else
-                        {
-                            throw;
-                        }
+
+                        throw;
                     }
                 }
 
@@ -1378,10 +1328,8 @@ namespace EM.BusinessLogic.FileManager
                         {
                             return file.FullName;
                         }
-                        else
-                        {
-                            throw;
-                        }
+
+                        throw;
                     }
                 }
                 foreach (DirectoryInfo direc in dirs)
@@ -1404,10 +1352,8 @@ namespace EM.BusinessLogic.FileManager
                 {
                     return sourceDirName;
                 }
-                else
-                {
-                    throw;
-                }
+
+                throw;
             }
         }
         private string DeleteDirectory(string path)
@@ -1430,10 +1376,8 @@ namespace EM.BusinessLogic.FileManager
                         {
                             return file;
                         }
-                        else
-                        {
-                            throw;
-                        }
+
+                        throw;
                     }
                 }
                 foreach (string dir in dirs)
@@ -1453,44 +1397,35 @@ namespace EM.BusinessLogic.FileManager
                 {
                     return path;
                 }
-                else
-                {
-                    throw;
-                }
+
+                throw;
 
             }
         }
         private FileManagerDirectoryContent GetFileDetails(string path)
         {
-            try
+            FileInfo info = new FileInfo(path);
+            FileAttributes attr = File.GetAttributes(path);
+            FileInfo detailPath = new FileInfo(info.FullName);
+            int folderLength = 0;
+            bool isFile = ((attr & FileAttributes.Directory) == FileAttributes.Directory) ? false : true;
+            if (!isFile)
             {
-                FileInfo info = new FileInfo(path);
-                FileAttributes attr = File.GetAttributes(path);
-                FileInfo detailPath = new FileInfo(info.FullName);
-                int folderLength = 0;
-                bool isFile = ((attr & FileAttributes.Directory) == FileAttributes.Directory) ? false : true;
-                if (!isFile)
-                {
-                    folderLength = detailPath.Directory.GetDirectories().Length;
-                }
-                string filterPath = GetRelativePath(_contentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
-                return new FileManagerDirectoryContent
-                {
-                    Name = info.Name,
-                    Size = isFile ? info.Length : 0,
-                    IsFile = isFile,
-                    DateModified = info.LastWriteTime,
-                    DateCreated = info.CreationTime,
-                    Type = info.Extension,
-                    HasChild = isFile ? false : (CheckChild(info.FullName)),
-                    FilterPath = filterPath,
-                    Permission = GetPermission(GetPath(filterPath), info.Name, isFile)
-                };
+                folderLength = detailPath.Directory.GetDirectories().Length;
             }
-            catch (Exception e)
+            string filterPath = GetRelativePath(_contentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
+            return new FileManagerDirectoryContent
             {
-                throw;
-            }
+                Name = info.Name,
+                Size = isFile ? info.Length : 0,
+                IsFile = isFile,
+                DateModified = info.LastWriteTime,
+                DateCreated = info.CreationTime,
+                Type = info.Extension,
+                HasChild = isFile ? false : (CheckChild(info.FullName)),
+                FilterPath = filterPath,
+                Permission = GetPermission(GetPath(filterPath), info.Name, isFile)
+            };
         }
         private AccessPermission GetPermission(string location, string name, bool isFile)
         {

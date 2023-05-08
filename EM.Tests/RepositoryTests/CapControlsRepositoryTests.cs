@@ -7,8 +7,6 @@ namespace EM.Tests.RepositoryTests
 {
     public class CapControlRepositoryTests : BaseTest
     {
-        private int companyId = 106371;
-
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetInvestorObjects()

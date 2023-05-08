@@ -84,12 +84,6 @@
             return resource.query().$promise;
         }
 
-        public getLinkedBeneficiaries(packageId: number): ng.IPromise<PaginatedDataResponse<LinkedBeneficiary>> {
-            const url = "/em/api/documentmanagement/packages/:packageId/beneficiaries";
-            const resourse = this.gatewaySvc.createResourceWithParams(url, { packageId });
-            return resourse.query().$promise;
-        }
-
         public getLinkedDistributionGroup(packageId: number): ng.IPromise<any> {
             const url = "/em/api/documentmanagement/packages/" + packageId + "/packageLinkedDistributionGroup";
             const resource = this.gatewaySvc.createResource(url);

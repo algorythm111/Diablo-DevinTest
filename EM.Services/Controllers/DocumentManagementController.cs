@@ -680,22 +680,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get list of beneficiaries linked to a package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("packages/{id:int}/beneficiaries")]
-        [ResponseType(typeof(IList<LookupValueDTO>))]
-        [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetPackageLinkedBeneficiaries(int id, CancellationToken cancellationToken)
-        {
-            var dto = await _documentManagementService.GetPackageLinkedBeneficiaries(this.SessionVars.CompanyID, id, cancellationToken);
-            return Request.CreateResponseMessage(dto);
-        }
-
-        /// <summary>
         /// Get list of distribution groups linked to package
         /// </summary>
         /// <param name="id"></param>
@@ -816,7 +800,6 @@ namespace EM.Services.Controllers
             HttpStatusCode statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
             return Request.CreateResponse(statusCode, saveResult);
         }
-
 
         /// <summary>
         /// Delete a Recipient

@@ -72,11 +72,11 @@ namespace EM.Services.Controllers
                 var uploadFiles = HttpContext.Current.Request.Files;
 
                 var basePath = ConfigurationManager.AppSettings[BasePathKey];
-                var uploadResponse =
+                var fileManagerResponse =
                     _fileManagerService.Upload(SessionVars.CompanyID, basePath, uploadFiles, path, action);
-                if (uploadResponse.Error != null)
-                    return Request.CreateErrorResponse((HttpStatusCode)uploadResponse.Error.Code,
-                        uploadResponse.Error.Message);
+                if (fileManagerResponse.Error != null)
+                    return Request.CreateErrorResponse((HttpStatusCode)fileManagerResponse.Error.Code,
+                        fileManagerResponse.Error.Message);
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
             }
             catch (Exception ex)
@@ -104,7 +104,7 @@ namespace EM.Services.Controllers
                     return Request.CreateErrorResponse((HttpStatusCode)fileManagerResponse.Error.Code,
                         fileManagerResponse.Error.Message);
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
-                response.Content = new ByteArrayContent(fileManagerResponse.Details.Content);
+                response.Content = new StreamContent(fileManagerResponse.Details.Content);
                 response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
                 response.Content.Headers.ContentDisposition.FileName = fileManagerResponse.Details.Name;
                 response.Content.Headers.ContentType = new MediaTypeHeaderValue("APPLICATION/octet-stream");

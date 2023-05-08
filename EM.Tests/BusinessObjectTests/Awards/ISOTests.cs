@@ -34,7 +34,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
 
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, result.CreatedIds.First());
@@ -56,7 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
                 Assert.Equal(award.VestingStartDate, reload.VestingStartDate);
                 Assert.Equal(award.VestingStopDate, reload.VestingStopDate);
                 Assert.Equal(award.VestingTemplateId, reload.VestingTemplateId);
-                Assert.Equal(true,reload.TaxAsNQSO);
+                Assert.True(reload.TaxAsNQSO);
 
 
             }
@@ -93,21 +93,21 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, id);
 
                 result = reload.AddDisqualifyingDisposition(isodd, companyId, userId, AwardRepository);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var dd = AwardRepository.GetISODisqualifyingDispositions(companyId, id);
 
                 result = reload.DeleteDisqualifyingDisposition(dd.First().Id, companyId, AwardRepository);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var ddReload = AwardRepository.GetISODisqualifyingDispositions(companyId, id);
 
-                Assert.Equal(0, ddReload.Count);
+                Assert.Empty(ddReload);
             }
             finally
             {
@@ -141,20 +141,20 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, id);
 
                 result = reload.AddDisqualifyingDisposition(isodd, companyId, userId, AwardRepository);
-                Assert.Equal(true,result.Successful);
+                Assert.True(result.Successful);
 
                 var dd = AwardRepository.GetISODisqualifyingDispositions(companyId, id);
-                Assert.Equal(1,dd.Count);
+                Assert.Single(dd);
                 Assert.NotEqual(isodd.ClientDispositionNumber, dd.First().ClientDispositionNumber);
                 Assert.Equal(isodd.MarketPriceOnDispositionDate, dd.First().MarketPriceOnDispositionDate);
                 Assert.Equal(isodd.Source, dd.First().Source);
                 Assert.Equal(isodd.TransactionAmount, dd.First().TransactionAmount);
-                Assert.Equal(null, dd.First().ExerciseDate); // null since not linked to a real exercise
+                Assert.Null(dd.First().ExerciseDate); // null since not linked to a real exercise
                 Assert.Equal(0, dd.First().FairMarketValueOnExercise); // 0 since not linked to a real exercise
                 Assert.Equal(isodd.SharesDisposed, dd.First().SharesDisposed);
                 Assert.NotEqual(0, dd.First().DispositionNumber);
@@ -193,15 +193,15 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, id);
 
                 result = reload.AddDisqualifyingDisposition(isodd, companyId, userId, AwardRepository);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var dd = AwardRepository.GetISODisqualifyingDispositions(companyId, id);
-                Assert.Equal(1, dd.Count);
+                Assert.Single(dd);
                 var isoddreload = dd.First();
 
                 isoddreload.SharesDisposed = 2;
@@ -211,16 +211,16 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
                 result = reload.UpdateDisqualifyingDisposition(isoddreload.Id, isoddreload, companyId, userId,
                     AwardRepository);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var ddreload = AwardRepository.GetISODisqualifyingDispositions(companyId, id);
-                Assert.Equal(1, dd.Count);
+                Assert.Single(dd);
 
 
                 Assert.Equal(isoddreload.ClientDispositionNumber, ddreload.First().ClientDispositionNumber);
                 Assert.Equal(isoddreload.MarketPriceOnDispositionDate, ddreload.First().MarketPriceOnDispositionDate);
                 Assert.Equal(isoddreload.Source, ddreload.First().Source);
                 Assert.Equal(isoddreload.TransactionAmount, ddreload.First().TransactionAmount);
-                Assert.Equal(null, ddreload.First().ExerciseDate); // null since not linked to a real exercise
+                Assert.Null(ddreload.First().ExerciseDate); // null since not linked to a real exercise
                 Assert.Equal(0, ddreload.First().FairMarketValueOnExercise); // 0 since not linked to a real exercise
                 Assert.Equal(isoddreload.SharesDisposed, ddreload.First().SharesDisposed);
                 Assert.Equal(isoddreload.DispositionNumber, ddreload.First().DispositionNumber);
@@ -250,16 +250,16 @@ namespace EM.Tests.BusinessObjectTests.Awards
             {
                 // validate pre-save
                 var result = validator.Validate(award);
-                Assert.Equal(true, result.IsValid);
+                Assert.True(result.IsValid);
 
                 // validate post-save
                 var save = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, save.Successful);
+                Assert.True(save.Successful);
                 var id = save.CreatedIds.First();
 
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, id);
                 result = validator.Validate(reload);
-                Assert.Equal(true, result.IsValid);
+                Assert.True(result.IsValid);
             }
             finally
             {
@@ -284,7 +284,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             {
                 var validator = new ISOValidator(AwardValidationRepository);
                 var result = validator.Validate(award);
-                Assert.Equal(false, result.IsValid);
+                Assert.False(result.IsValid);
                 Assert.Equal(1, result.Errors.Count);
                 Assert.Equal("ISO cannot be granted to a non-employee", result.Errors[0].ErrorMessage);
             }
@@ -315,16 +315,16 @@ namespace EM.Tests.BusinessObjectTests.Awards
             {
                 var validator = new ISOValidator(AwardValidationRepository);
                 var result = validator.Validate(award);
-                Assert.Equal(true, result.IsValid);
+                Assert.True(result.IsValid);
 
                 // validate post-save
                 var save = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, save.Successful);
+                Assert.True(save.Successful);
                 var id = save.CreatedIds.First();
 
                 var reload = (ISO)AwardRepository.GetStockOption(companyId, id);
                 result = validator.Validate(reload);
-                Assert.Equal(false, result.IsValid);
+                Assert.False(result.IsValid);
                 Assert.Equal("Some or all shares must be converted to NQSOs per IRS rule 422(d)", result.Errors[0].ErrorMessage);
                 // the above error is OK, as ISO's will rebalance themselves
             }

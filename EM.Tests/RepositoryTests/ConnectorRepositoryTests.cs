@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
 
             var transfers = ConnectorRepository.GetTransferJobs(companyId, connectorType, connectorInterfaceType, 100, 1);
             Assert.NotEmpty(transfers);
-            Assert.True(transfers.Any(x=>x.RunId == runId));
+            Assert.Contains(transfers, x =>x.RunId == runId);
 
         }
 
@@ -140,11 +140,11 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(filter.FilterCategory,reloadFilter.FilterCategory);
                 Assert.Equal(filter.FilterType, reloadFilter.FilterType);
                 Assert.Equal(filter.IsEnabled, reloadFilter.IsEnabled);
-                Assert.Equal(null, reloadFilter.StartDate);
-                Assert.Equal(null, reloadFilter.EndDate);
+                Assert.Null(reloadFilter.StartDate);
+                Assert.Null(reloadFilter.EndDate);
                 Assert.Equal(profile.ConnectorDataFilters.Count, reloadFilter.SelectedValues.Count);
-                Assert.True(reloadFilter.SelectedValues.Any(x => x == "moo"));
-                Assert.True(reloadFilter.SelectedValues.Any(x => x == "cow"));
+                Assert.Contains(reloadFilter.SelectedValues, x => x == "moo");
+                Assert.Contains(reloadFilter.SelectedValues, x => x == "cow");
 
             }
             finally

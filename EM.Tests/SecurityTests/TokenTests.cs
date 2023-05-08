@@ -46,7 +46,7 @@ namespace EM.Tests.SecurityTests
             var loginData = new TokenGenerator(Database).GenerateAll();
             var token = loginData["access_token"];
             Assert.NotEmpty(token);
-            Assert.Equal(true,token.Length > 50);
+            Assert.True(token.Length > 50);
         }
 
         [Fact]
