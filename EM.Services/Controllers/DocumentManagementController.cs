@@ -801,7 +801,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(statusCode, saveResult);
         }
 
-
         /// <summary>
         /// Delete a Recipient
         /// </summary>

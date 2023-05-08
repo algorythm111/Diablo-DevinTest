@@ -36,8 +36,8 @@ namespace EM.BusinessLogic.Documents.Envelopes.Validation
                 .WithMessage("Event message can only have 1000 characters.");
         }
 
-        [Transaction]
-        public static bool IsRecipientEvent(EnvelopeEventType envelopeEvent)
+        [Trace]
+        private static bool IsRecipientEvent(EnvelopeEventType envelopeEvent)
         {
             return envelopeEvent == EnvelopeEventType.RecipientApproved
                 || envelopeEvent == EnvelopeEventType.RecipientDeclined
