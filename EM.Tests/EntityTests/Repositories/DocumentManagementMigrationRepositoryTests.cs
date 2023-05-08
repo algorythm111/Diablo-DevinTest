@@ -819,8 +819,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .BeEquivalentTo(expected, o => o.RespectingRuntimeTypes()
                         // Expect datetime and datetimeoffset to be within a minute of now. Since this is a unit test, it should complete with milliseconds, 
                         // so a minute should be sufficient.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 60000)).WhenTypeIs<DateTime>()
-                        .Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, precision: 60000)).WhenTypeIs<DateTimeOffset>());
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: TimeSpan.FromMinutes(1))).WhenTypeIs<DateTime>()
+                        .Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, precision: TimeSpan.FromMinutes(1))).WhenTypeIs<DateTimeOffset>());
             }
 
             private void MigrateCompanies_Should_NotMigrate_UnsupportedDistributionPackages(Document documentBo,
@@ -1344,7 +1344,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .BeEquivalentTo(expectedGenerator(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
                         // Expect datetime and datetimeoffset to be within a minute of now. As functionality expands, the execution time will increase. This
                         // should be sufficient buffer.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, TimeSpan.FromMinutes(1))).When(x => x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
             }
 
             private void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
@@ -1755,7 +1755,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .BeEquivalentTo(expected(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
                         // Expect datetime and datetimeoffset to be within a 100ms of now. Since this is a unit test, it should complete with milliseconds, 
                         // so a minute should be sufficient.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: TimeSpan.FromMinutes(1))).When(x => x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
             }
 
             private void MigrateCompanies_Should_Not_Migrate_Unsupported_CertificateRepresentationPackages_Types(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
@@ -2480,10 +2480,10 @@ namespace EM.Tests.EntityTests.Repositories
                         },
                         o =>
                         {
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTime) && x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTime) && x.Path.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.Path.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
                             return o;
                         });
                     });
@@ -3443,10 +3443,10 @@ namespace EM.Tests.EntityTests.Repositories
                         },
                         o =>
                         {
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTime) && x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTime) && x.Path.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.Path.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, TimeSpan.FromMinutes(1))).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.Path.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
                             o.Excluding(ctx => ctx.DOCUMENT_ENVELOPES);
                             return o;
                         });

@@ -49,7 +49,7 @@ namespace EM.Tests.RepositoryTests
             }
             else
             {
-                Assert.Equal(true,true);
+                Assert.True(true);
             }
         }
 
@@ -72,7 +72,7 @@ namespace EM.Tests.RepositoryTests
             }
             else
             {
-                Assert.Equal(true, true);
+                Assert.True(true);
             }
         }
 
@@ -95,7 +95,7 @@ namespace EM.Tests.RepositoryTests
             }
             else
             {
-                Assert.Equal(true, true);
+                Assert.True(true);
             }
         }
 

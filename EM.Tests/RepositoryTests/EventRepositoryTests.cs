@@ -156,7 +156,6 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(options.EventTypes);
             Assert.True(options.EventTypes.Any());
             Assert.NotNull(options.PerformanceModel);
-            Assert.NotNull(options.PerformanceModel.Any());
             Assert.Equal(2, options.PerformanceModel.Count);
         }
 

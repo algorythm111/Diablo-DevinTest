@@ -22,7 +22,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
             var result = newTrans.Validate(TransactionValidationRepository);
             Assert.False(result.IsValid);
-            Assert.True(result.Errors.Any(x=>x.ErrorMessage == "Certificate numbers must be unique"));
+            Assert.Contains(result.Errors, x =>x.ErrorMessage == "Certificate numbers must be unique");
         }
 
         [Fact(Skip = "Ignore")]
@@ -38,7 +38,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
             var result = newTrans.Validate(TransactionValidationRepository);
             Assert.False(result.IsValid);
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Shares Issued' must be greater than or equal to '1'."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Shares Issued' must be greater than or equal to '1'.");
         }
 
     }

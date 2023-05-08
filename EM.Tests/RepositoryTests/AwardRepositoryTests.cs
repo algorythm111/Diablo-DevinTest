@@ -49,13 +49,13 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(24.11M, award.MarketPriceAtAward);
             Assert.Equal(9921905, award.VestingScheduleId);
             Assert.Equal(new DateTime(2014, 3, 5), award.VestingStartDate);
-            Assert.Equal(false, award.Opted83bElection);
-            Assert.Equal(false, award.ReleaseAtTermination);
+            Assert.False(award.Opted83bElection);
+            Assert.False(award.ReleaseAtTermination);
             Assert.Equal(GrantStatus.Active, award.GrantStatus);
             Assert.Equal("2", award.AwardNumber);
             Assert.Equal(72665, award.PlanId);
             Assert.Equal(EmployeeAwardAccountingMethod.Fixed, award.EmployeeAwardAccountingMethod);
-            Assert.Equal(true, award.AwardProcessingDefaults.Any());
+            Assert.True(award.AwardProcessingDefaults.Any());
             Assert.Equal(TransactionType.FullRSTax, award.AwardProcessingDefaults[0].TaxEvent);
             Assert.Equal(TransactionType._83bElection, award.AwardProcessingDefaults[1].TaxEvent);
         }
@@ -71,7 +71,7 @@ namespace EM.Tests.RepositoryTests
             var nonPerfAwardTypes = new[] { AwardType.RSA, AwardType.RSU, AwardType.RSP, AwardType.CRSU };
             var awards = AwardRepository.GetPerformanceRestrictedAwards(companyId, pageSize, pageNum);
             Assert.NotEmpty(awards);
-            Assert.False(awards.Any(x => nonPerfAwardTypes.Contains(x.AwardType)));
+            Assert.DoesNotContain(awards, x => nonPerfAwardTypes.Contains(x.AwardType));
         }
 
         [Fact(Skip = "Ignore")]
@@ -92,15 +92,15 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(5, award.MarketPriceAtAward);
             Assert.Equal(10484681, award.VestingScheduleId);
             Assert.Equal(new DateTime(2014, 2, 1), award.VestingStartDate);
-            Assert.Equal(false, award.Opted83bElection);
-            Assert.Equal(false, award.ReleaseAtTermination);
+            Assert.False(award.Opted83bElection);
+            Assert.False(award.ReleaseAtTermination);
             Assert.Equal(GrantStatus.Active, award.GrantStatus);
             Assert.Equal("811", award.AwardNumber);
             Assert.Equal(72716, award.PlanId);
             Assert.Equal(EmployeeAwardAccountingMethod.Fixed, award.EmployeeAwardAccountingMethod);
             Assert.Equal(0, award.MinimumPerformanceFactor);
             Assert.Equal(100, award.MaximumPerformanceFactor);
-            Assert.Equal(true, award.AwardProcessingDefaults.Any());
+            Assert.True(award.AwardProcessingDefaults.Any());
             Assert.Equal(TransactionType.FullRSTax, award.AwardProcessingDefaults[0].TaxEvent);
             Assert.Equal(AwardPaymentMethod.WithholdToCover, award.AwardProcessingDefaults[0].TaxPaymentMethod);
             Assert.Equal(ShareElectionMethod.SellRemaining, award.AwardProcessingDefaults[0].ShareElection);
@@ -115,7 +115,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(100, perfCycle.PercentSharesGranted);
             Assert.Equal(new DateTime(2014, 2, 1), perfCycle.CycleBeginDate);
             Assert.Equal(new DateTime(2015, 1, 31), perfCycle.CycleEndDate);
-            Assert.Equal(1, perfCycle.PerformanceMetricSegments.Count);
+            Assert.Single(perfCycle.PerformanceMetricSegments);
 
             var segment = perfCycle.PerformanceMetricSegments.Single();
             Assert.Equal(1, segment.MetricNumber);
@@ -141,7 +141,7 @@ namespace EM.Tests.RepositoryTests
             var awards = AwardRepository.GetStockOptions(companyId, pageSize, pageNum);
             Assert.NotEmpty(awards);
             var perfTypes = new[] { AwardType.PNQ };
-            Assert.False(awards.Any(x => perfTypes.Contains(x.AwardType)));
+            Assert.DoesNotContain(awards, x => perfTypes.Contains(x.AwardType));
         }
 
         [Fact]
@@ -230,7 +230,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(ExpenseStartType.GrantDate, option.ExpenseStartType);
             Assert.Equal(0, option.MinimumPerformanceFactor);
             Assert.Equal(200, option.MaximumPerformanceFactor);
-            Assert.Equal(1, option.PerformanceCycleSegments.Count);
+            Assert.Single(option.PerformanceCycleSegments);
 
             var perfCycle = option.PerformanceCycleSegments.Single();
             Assert.Equal(0, perfCycle.BankedSharesForCycle);
@@ -241,7 +241,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(100, perfCycle.PercentSharesGranted);
             Assert.Equal(new DateTime(2015, 1, 2), perfCycle.CycleBeginDate);
             Assert.Equal(new DateTime(2016, 1, 1), perfCycle.CycleEndDate);
-            Assert.Equal(1, perfCycle.PerformanceMetricSegments.Count);
+            Assert.Single(perfCycle.PerformanceMetricSegments);
 
             var segment = perfCycle.PerformanceMetricSegments.Single();
             Assert.Equal(1, segment.MetricNumber);
@@ -253,7 +253,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(100, segment.MetricTargetShares);
             Assert.Equal(100, segment.PercentOfCycleSegmentShares);
             Assert.Equal("1 year cliff", segment.MetricName);
-            Assert.Equal(null, segment.ProcessedDate);
+            Assert.Null(segment.ProcessedDate);
         }
 
         [Fact]
@@ -263,12 +263,12 @@ namespace EM.Tests.RepositoryTests
             int companyId = 153774; // Unit Test
             var options = AwardRepository.GetAwardOptions(companyId);
             Assert.NotNull(options);
-            Assert.True(options.GrantPackageCodes.Any(x => x.Value == "CODE"));
-            Assert.True(options.PerformanceSchedules.Any(x => x.CycleScheduleName == "Single Tranche Thingy"));
-            Assert.True(options.PerformanceSchedules.Any(x => x.CycleScheduleName == "Multitranche Perf Cycle"));
-            Assert.True(options.VestingTemplates.Any(x => x.ScheduleName == "1 Day Vest"));
-            Assert.True(options.VestingTemplates.Any(x => x.ScheduleName == "1 Year Cliff"));
-            Assert.True(options.VestingTemplates.Any(x => x.ScheduleName == "4 Year Vest"));
+            Assert.Contains(options.GrantPackageCodes, x => x.Value == "CODE");
+            Assert.Contains(options.PerformanceSchedules, x => x.CycleScheduleName == "Single Tranche Thingy");
+            Assert.Contains(options.PerformanceSchedules, x => x.CycleScheduleName == "Multitranche Perf Cycle");
+            Assert.Contains(options.VestingTemplates, x => x.ScheduleName == "1 Day Vest");
+            Assert.Contains(options.VestingTemplates, x => x.ScheduleName == "1 Year Cliff");
+            Assert.Contains(options.VestingTemplates, x => x.ScheduleName == "4 Year Vest");
 
         }
 
@@ -280,7 +280,7 @@ namespace EM.Tests.RepositoryTests
             int grantId = 6464479;
 
             var isodds = AwardRepository.GetISODisqualifyingDispositions(companyId, grantId);
-            Assert.Equal(1, isodds.Count);
+            Assert.Single(isodds);
             var iso = isodds.First();
             Assert.Equal(78, iso.ExerciseSequenceNumber);
             Assert.Equal(23, iso.MarketPriceOnDispositionDate);
@@ -327,14 +327,14 @@ namespace EM.Tests.RepositoryTests
             var templates = AwardRepository.GetVestingTemplates(companyId);
 
             Assert.NotEmpty(templates);
-            Assert.Equal(true, templates.Any(x => x.ScheduleName == "IAC"));
-            Assert.Equal(true, templates.Any(x => x.ScheduleName == "8 year"));
-            Assert.Equal(true, templates.Any(x => x.ScheduleName == "Immediate"));
+            Assert.Contains(templates, x => x.ScheduleName == "IAC");
+            Assert.Contains(templates, x => x.ScheduleName == "8 year");
+            Assert.Contains(templates, x => x.ScheduleName == "Immediate");
             var tester = templates.First(x => x.ScheduleName == "4 year cliff");
             Assert.NotEmpty(tester.VestingTemplateSegments);
             Assert.Equal("", tester.Description);
-            Assert.Equal(false, tester.IsDefault);
-            Assert.Equal(1, tester.VestingTemplateSegments.Count);
+            Assert.False(tester.IsDefault);
+            Assert.Single(tester.VestingTemplateSegments);
             var testSeg = tester.VestingTemplateSegments.Single();
             Assert.Equal(CommonDateType.Years, testSeg.PeriodicUnitType);
             Assert.Equal(4, testSeg.PeriodicUnits);
@@ -426,7 +426,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateStockOption(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetStockOption(companyId, result.CreatedIds.First());
@@ -661,11 +661,11 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateStockOption(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
                 updatedAward.Id = id;
                 result = AwardRepository.UpdateStockOption(companyId, userId, updatedAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetStockOption(companyId, id);
@@ -839,14 +839,14 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.Equal(award.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
                 Assert.Equal(award.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
-                Assert.Equal(false, reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
-                Assert.Equal(false, reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
                 Assert.Equal(award.GrantStatus, reload.GrantStatus);
                 Assert.Equal(award.SharesGranted, reload.SharesGranted);
                 Assert.Equal(award.AccountingCreateDate, reload.AccountingCreateDate);
@@ -1023,18 +1023,18 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
                 updatedAward.Id = id;
                 result = AwardRepository.UpdateRestrictedAward(companyId, userId, updatedAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // reload the originalAward and verify
                 var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
                 Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
-                Assert.Equal(false, reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
-                Assert.Equal(false, reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
                 Assert.Equal(updatedAward.GrantStatus, reload.GrantStatus);
                 Assert.Equal(updatedAward.SharesGranted, reload.SharesGranted);
                 Assert.Equal(updatedAward.AccountingCreateDate, reload.AccountingCreateDate);
@@ -2333,12 +2333,12 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetStockOption(companyId, id);
 
                 result = AwardRepository.CancelStockOption(companyId, id, userId, cancelDate, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 reload = AwardRepository.GetStockOption(companyId, id);
                 Assert.Equal(GrantStatus.Cancelled, reload.GrantStatus);
@@ -2370,13 +2370,13 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetRestrictedAward(companyId, id);
                 sharesToCancel = reload.ShareBalance;
 
                 result = AwardRepository.CancelRestrictedAward(companyId, id, roleId, userId, cancelDate, sharesToCancel, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 reload = AwardRepository.GetRestrictedAward(companyId, id);
                 Assert.Equal(GrantStatus.Cancelled, reload.GrantStatus);
@@ -2407,14 +2407,14 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetRestrictedAward(companyId, id);
                 sharesToCancel = reload.ShareBalance + 10000;
 
                 result = reload.Cancel(AwardRepository, companyId, userId, roleId, cancelDate, sharesToCancel);
-                Assert.Equal(false, result.Successful);
-                Assert.Equal(true, result.Errors.Any(x => x == "Cannot cancel more shares than originally awarded."));
+                Assert.False(result.Successful);
+                Assert.Contains(result.Errors, x => x == "Cannot cancel more shares than originally awarded.");
 
                 reload = AwardRepository.GetRestrictedAward(companyId, id);
                 Assert.Equal(GrantStatus.Pending, reload.GrantStatus);
@@ -2445,15 +2445,15 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetRestrictedAward(companyId, id);
                 reload.CancelledShares = reload.ShareBalance;
                 sharesToCancel = reload.ShareBalance;
 
                 result = reload.Cancel(AwardRepository, companyId, userId, roleId, cancelDate, sharesToCancel);
-                Assert.Equal(false, result.Successful);
-                Assert.Equal(true, result.Errors.Any(x => x == "All shares have already been cancelled."));
+                Assert.False(result.Successful);
+                Assert.Contains(result.Errors, x => x == "All shares have already been cancelled.");
 
                 reload = AwardRepository.GetRestrictedAward(companyId, id);
                 Assert.Equal(GrantStatus.Pending, reload.GrantStatus);
@@ -2482,19 +2482,19 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetStockOption(companyId, id);
                 var sharesToCancel = reload.ShareBalance;
 
                 result = AwardRepository.CancelStockOption(companyId, id, userId, cancelDate, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var details = AwardRepository.GetStockOptionCancellationDetails(companyId, id);
                 Assert.NotEmpty(details);
                 var detail = details.First();
                 Assert.Equal(sharesToCancel, detail.SharesCancelled);
-                Assert.Equal(true, detail.TransanctionNumber > 0);
+                Assert.True(detail.TransanctionNumber > 0);
                 Assert.Equal(CancellationReason.Termination, detail.CancellationReason);
                 Assert.Equal("", detail.Comment);
                 Assert.Equal(cancelDate, detail.EffectiveDate);
@@ -2524,20 +2524,20 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetRestrictedAward(companyId, id);
                 var sharesToCancel = reload.ShareBalance;
 
                 result = AwardRepository.CancelRestrictedAward(companyId, id, roleId, userId, cancelDate, sharesToCancel, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var details = AwardRepository.GetRestrictedAwardCancellationDetails(companyId, id);
                 Assert.NotEmpty(details);
                 var detail = details.First();
                 Assert.Equal(0, detail.DEUsCancelled);
                 Assert.Equal(sharesToCancel, detail.SharesCancelled);
-                Assert.Equal(true, detail.TransanctionNumber > 0);
+                Assert.True(detail.TransanctionNumber > 0);
                 Assert.Equal("", detail.Comment);
                 Assert.Equal(cancelDate, detail.EffectiveDate);
 
@@ -2565,7 +2565,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
 
                 var msg = AwardRepository.ManualISO422Adjustment(id, companyId, userId);
@@ -2597,11 +2597,11 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = awardOne.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int awardOneId = result.CreatedIds.First();
 
                 result = awardTwo.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int awardTwoId = result.CreatedIds.First();
 
                 // do the link
@@ -2640,11 +2640,11 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = awardOne.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int awardOneId = result.CreatedIds.First();
 
                 result = awardTwo.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int awardTwoId = result.CreatedIds.First();
 
                 // do the link
@@ -2681,12 +2681,12 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetStockOption(companyId, id);
 
                 result = AwardRepository.CancelStockOption(companyId, id, userId, cancelDate, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 reload = AwardRepository.GetStockOption(companyId, id);
 
@@ -2727,13 +2727,13 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
                 var reload = AwardRepository.GetRestrictedAward(companyId, id);
                 decimal sharesToCancel = reload.ShareBalance;
 
                 result = AwardRepository.CancelRestrictedAward(companyId, id, roleId, userId, cancelDate, sharesToCancel, reload.ShareBalance);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 reload = AwardRepository.GetRestrictedAward(companyId, id);
 
@@ -2765,8 +2765,8 @@ namespace EM.Tests.RepositoryTests
             var perfcycles = AwardRepository.GetPerformanceCycleParameters(companyId);
 
             Assert.True(perfcycles.Count == 2);
-            Assert.True(perfcycles.Any(x => x.CycleScheduleName == "Single Tranche Thingy"));
-            Assert.True(perfcycles.Any(x => x.PerformanceAwardType == PerformanceAwardType.Banking));
+            Assert.Contains(perfcycles, x => x.CycleScheduleName == "Single Tranche Thingy");
+            Assert.Contains(perfcycles, x => x.PerformanceAwardType == PerformanceAwardType.Banking);
 
             var doNotDeleteMe = AwardRepository.GetPerformanceCycleParameter(companyId, scheduleId);
             Assert.True(doNotDeleteMe.CycleScheduleName == "Single Tranche Thingy");
@@ -2774,7 +2774,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(doNotDeleteMe.ScheduleNumber == 6);
             Assert.True(doNotDeleteMe.UseGrantDateForCycleStartFlag == "Y");
             Assert.True(doNotDeleteMe.PerformanceCycleSegments[0].PerformanceMetricSegments.Count == 1);
-            Assert.Equal(true, doNotDeleteMe.IsAssignedToGrant);
+            Assert.True(doNotDeleteMe.IsAssignedToGrant);
         }
 
         [Fact]
@@ -2819,7 +2819,7 @@ namespace EM.Tests.RepositoryTests
             {
                 var result = AwardRepository.SavePerformanceCycleParameter(newPerfcycle, companyId, userId, true);
                 resultId = result.CreatedIds.First();
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // get back created performance cycle parameter
                 var perfcycle = AwardRepository.GetPerformanceCycleParameter(companyId, result.CreatedIds.First());
@@ -2889,11 +2889,11 @@ namespace EM.Tests.RepositoryTests
             {
                 var result = AwardRepository.SavePerformanceCycleParameter(newPerfcycle, companyId, userId, true);
                 resultId = result.CreatedIds.First();
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 //delete what is just created
                 var deleteResult = AwardRepository.DeletePerformanceCycleParameter(companyId, resultId);
-                Assert.Equal(true, deleteResult.Successful);
+                Assert.True(deleteResult.Successful);
             }
             finally
             {
@@ -2919,7 +2919,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.SavePerformanceCycleParameter(perfcycle, companyId, userId, false);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var updatedPerfcycle = AwardRepository.GetPerformanceCycleParameter(companyId, scheduleId);
 
                 Assert.True(updatedPerfcycle.CycleScheduleName == "Single Tranche Thingy");
@@ -2952,7 +2952,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 Assert.Equal(GrantStatus.Pending, award.GrantStatus);
                 var awardId = saveResult.CreatedIds.First();
 
@@ -2984,7 +2984,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 Assert.Equal(GrantStatus.Pending, award.GrantStatus);
                 var awardId = saveResult.CreatedIds.First();
 
@@ -3015,7 +3015,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = award.Save(AwardRepository, AwardValidationRepository,PlanRepository, userId, companyId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 Assert.Equal(GrantStatus.Pending, award.GrantStatus);
                 var awardId = saveResult.CreatedIds.First();
 
@@ -3046,7 +3046,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 Assert.Equal(GrantStatus.Pending, award.GrantStatus);
                 var awardId = saveResult.CreatedIds.First();
 
@@ -3082,11 +3082,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(award.VestingSchedules.Any());
             award.VestingSchedules.ForEach(schedule =>
             {
-                Assert.NotNull(schedule.Id);
-                Assert.NotNull(schedule.AwardId);
                 Assert.Equal(awardId, schedule.AwardId);
                 Assert.Equal(VestGrantType.RestrictedAwards, schedule.GrantType);
-                Assert.NotNull(schedule.VestingStart);
                 Assert.NotNull(schedule.VestingSegments);
                 Assert.True(schedule.VestingSegments.Any());
                 Assert.True(schedule.Shares > 0);
@@ -3115,11 +3112,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(award.VestingSchedules.Any());
             award.VestingSchedules.ForEach(schedule =>
             {
-                Assert.NotNull(schedule.Id);
-                Assert.NotNull(schedule.AwardId);
                 Assert.Equal(awardId, schedule.AwardId);
                 Assert.Equal(VestGrantType.PerformanceRestrictedAwards, schedule.GrantType);
-                Assert.NotNull(schedule.VestingStart);
                 Assert.NotNull(schedule.VestingSegments);
                 Assert.True(schedule.VestingSegments.Any());
                 Assert.True(schedule.Shares > 0);
@@ -3191,11 +3185,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(award.VestingSchedules.Any());
             award.VestingSchedules.ForEach(schedule =>
             {
-                Assert.NotNull(schedule.Id);
-                Assert.NotNull(schedule.AwardId);
                 Assert.Equal(awardId, schedule.AwardId);
                 Assert.Equal(VestGrantType.StockOptions, schedule.GrantType);
-                Assert.NotNull(schedule.VestingStart);
                 Assert.NotNull(schedule.VestingSegments);
                 Assert.True(schedule.VestingSegments.Any());
                 Assert.Equal(schedule.Shares, schedule.VestingSegments.Sum(a => a.Shares));
@@ -3227,11 +3218,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(award.VestingSchedules.Any());
             award.VestingSchedules.ForEach(schedule =>
             {
-                Assert.NotNull(schedule.Id);
-                Assert.NotNull(schedule.AwardId);
                 Assert.Equal(awardId, schedule.AwardId);
                 Assert.Equal(VestGrantType.PerformanceStockOptions, schedule.GrantType);
-                Assert.NotNull(schedule.VestingStart);
                 Assert.NotNull(schedule.VestingSegments);
                 Assert.True(schedule.VestingSegments.Any());
                 Assert.True(schedule.Shares > 0);
@@ -3309,7 +3297,7 @@ namespace EM.Tests.RepositoryTests
             {
 
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // create vesting scheudles
                 AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
 
@@ -3320,11 +3308,8 @@ namespace EM.Tests.RepositoryTests
                 Assert.True(reload.VestingSchedules.Any());
                 reload.VestingSchedules.ForEach(schedule =>
                 {
-                    Assert.NotNull(schedule.Id);
-                    Assert.NotNull(schedule.AwardId);
                     Assert.Equal(reload.Id, schedule.AwardId);
                     Assert.Equal(VestGrantType.RestrictedAwards, schedule.GrantType);
-                    Assert.NotNull(schedule.VestingStart);
                     Assert.NotNull(schedule.VestingSegments);
                     Assert.True(schedule.VestingSegments.Any());
                     Assert.True(schedule.Shares > 0);
@@ -3370,11 +3355,8 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(0, reload.VestingTemplateId);
                 reload.VestingSchedules.ForEach(schedule =>
                 {
-                    Assert.NotNull(schedule.Id);
-                    Assert.NotNull(schedule.AwardId);
                     Assert.Equal(reload.Id, schedule.AwardId);
                     Assert.Equal(VestGrantType.RestrictedAwards, schedule.GrantType);
-                    Assert.NotNull(schedule.VestingStart);
                     Assert.NotNull(schedule.VestingSegments);
                     Assert.True(schedule.VestingSegments.Any());
                     Assert.True(schedule.Shares > 0);
@@ -3463,7 +3445,7 @@ namespace EM.Tests.RepositoryTests
             {
 
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // create vesting scheudles
                 AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
 
@@ -3584,7 +3566,7 @@ namespace EM.Tests.RepositoryTests
             {
 
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 // create vesting scheudles
                 AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
 
@@ -3617,9 +3599,9 @@ namespace EM.Tests.RepositoryTests
                 reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.NotNull(reload.VestingSchedules);
                 Assert.True(reload.VestingSchedules.Any());
-                Assert.Equal(1, reload.VestingSchedules.Count);
+                Assert.Single(reload.VestingSchedules);
                 Assert.True(reload.VestingSchedules[0].VestingSegments.Any());
-                Assert.Equal(1, reload.VestingSchedules[0].VestingSegments.Count);
+                Assert.Single(reload.VestingSchedules[0].VestingSegments);
                 Assert.Equal(1000, reload.VestingSchedules[0].VestingSegments[0].Shares);
 
 
@@ -3682,17 +3664,17 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateStockOption(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardId = result.CreatedIds.First();
                 regrantAward.GrantIdModified = originalAwardId; // get the original award id
                 regrantAward.Id = 0; // set this id to 0 to treat it as a new grant
                 result = AwardRepository.CreateStockOption(companyId, userId, regrantAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardModel = AwardRepository.GetStockOption(companyId, originalAwardId);
                 var updatedAwardModel = AwardRepository.GetStockOption(companyId, result.CreatedIds.First());
 
-                Assert.Equal(originalAwardModel.AwardType, AwardType.NQSO);
-                Assert.Equal(updatedAwardModel.AwardType, AwardType.ISO);
+                Assert.Equal(AwardType.NQSO, originalAwardModel.AwardType);
+                Assert.Equal(AwardType.ISO, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
                 Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id);;
 
@@ -3734,17 +3716,17 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardId = result.CreatedIds.First();
                 regrantAward.GrantIdModified = originalAwardId; // get the original award id
                 regrantAward.Id = 0; // set this id to 0 to treat it as a new grant
                 result = AwardRepository.CreateRestrictedAward(companyId, userId, regrantAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardModel = AwardRepository.GetRestrictedAward(companyId, originalAwardId);
                 var updatedAwardModel = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
 
-                Assert.Equal(originalAwardModel.AwardType, AwardType.RSA);
-                Assert.Equal(updatedAwardModel.AwardType, AwardType.RSU);
+                Assert.Equal(AwardType.RSA, originalAwardModel.AwardType);
+                Assert.Equal(AwardType.RSU, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
                 Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id); ;
 
@@ -3784,17 +3766,17 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreateStockOption(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardId = result.CreatedIds.First();
                 regrantAward.GrantIdModified = originalAwardId; // get the original award id
                 regrantAward.Id = 0; // set this id to 0 to treat it as a new grant
                 result = AwardRepository.CreatePerformanceRestrictedAward(companyId, userId, regrantAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var originalAwardModel = AwardRepository.GetStockOption(companyId, originalAwardId);
                 var updatedAwardModel = AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
 
-                Assert.Equal(originalAwardModel.AwardType, AwardType.ISO);
-                Assert.Equal(updatedAwardModel.AwardType, AwardType.PSSM);
+                Assert.Equal(AwardType.ISO, originalAwardModel.AwardType);
+                Assert.Equal(AwardType.PSSM, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
                 Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id); ;
 
@@ -3809,7 +3791,6 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceStockOptionVestedEvents()
         {
-            var uid = "#generalperfrsdummy#";
             int companyId = 107092; // QA-Diablo Unit Test Only
 
             var options = AwardRepository.GetPerformanceStockOptionVestedEvents(companyId, 5, 1);
@@ -3822,7 +3803,6 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceStockOptionVestedEventsWithFilters()
         {
-            var uid = "#generalperfrsdummy#";
             int companyId = 107092; // QA-Diablo Unit Test Only
 
             var filters = new Dictionary<string, List<string>> {{"awardNumber", new List<string> {"02032015 0021 PNQ"}}};

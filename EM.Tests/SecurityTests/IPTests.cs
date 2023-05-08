@@ -21,7 +21,7 @@ namespace EM.Tests.SecurityTests
         {
             var validator = new IPValidator(UserRepository);
             bool result = validator.IPVerified("127.0.0.1","192.168.1.1", "127.0.0.1", 0, 0);
-            Assert.Equal(true,result);
+            Assert.True(result);
 
         }
 
@@ -31,7 +31,7 @@ namespace EM.Tests.SecurityTests
         {
             var validator = new IPValidator(UserRepository);
             bool result = validator.IPVerified("8.8.8.8", "127.0.0.1", "127.0.0.1", 0, 0);
-            Assert.Equal(true, result);
+            Assert.True(result);
 
         }
 
@@ -41,7 +41,7 @@ namespace EM.Tests.SecurityTests
         {
             var validator = new IPValidator(UserRepository);
             bool result = validator.IPVerified("127.0.0.1", "192.168.1.1", "::1", 0, 0);
-            Assert.Equal(false, result);
+            Assert.False(result);
         }
 
         [Fact]
@@ -66,7 +66,7 @@ namespace EM.Tests.SecurityTests
             Database.EMS_ALLOWABLE_LOGIN_IP_ADDR.Remove(entity);
             Database.SaveChanges();
 
-            Assert.Equal(true,success);
+            Assert.True(success);
         }
 
 
@@ -78,7 +78,7 @@ namespace EM.Tests.SecurityTests
             int roleId = 22; // SOA
             var validator = new IPValidator(UserRepository);
             var success = validator.IPWhitelisted("127.0.0.1", companyId, roleId);
-            Assert.Equal(true, success);
+            Assert.True(success);
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace EM.Tests.SecurityTests
             Database.EMS_ALLOWABLE_LOGIN_IP_ADDR.Remove(entity);
             Database.SaveChanges();
 
-            Assert.Equal(false, success);
+            Assert.False(success);
         }
 
     }

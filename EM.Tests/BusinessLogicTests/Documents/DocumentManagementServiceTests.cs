@@ -378,7 +378,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         saveResult.Successful.Returns(true);
                         saveResult.Warnings.Returns(new List<string>());
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         saveResult.Successful.Returns(false);
                     }
@@ -678,7 +678,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(envelopeRecipient);
                 documentManagementRepository.CreateEnvelopeDocument(companyId, userId, envelope.Id, Arg.Is<EnvelopeDocument>(x => x.DocId == doc.DocId), doc)
                     .Returns(new EnvelopeDocument());
-                
+
                 communicationRepository.GetDocumentMergeInfo(Arg.Any<int>()).Returns(new BusinessLogic.Communications.DocumentMergeInfo()
                 {
                     BeginMarker = "[[",
