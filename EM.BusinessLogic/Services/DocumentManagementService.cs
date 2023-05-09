@@ -2058,7 +2058,7 @@ namespace EM.BusinessLogic.Services
                 failedCount += toNotify.Count - queueIds.Count;
             }
 
-            result.Successful = result.CreatedIds.Any();
+            result.Successful = true;
             result.Messages.Add($"Reminder communications are being processed for {result.CreatedIds.Count} signer(s).");
 
             if (failedCount > 0)
