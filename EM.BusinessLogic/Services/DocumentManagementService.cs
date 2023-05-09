@@ -3975,6 +3975,9 @@ namespace EM.BusinessLogic.Services
                 case RecipientDynamicType.LinkedGrants:
                     return GetLinkedAwardEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedTransactions:
+                    return GetLinkedTransactionEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
                 case RecipientDynamicType.LinkedPlans:
                     return GetLinkedPlanEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
