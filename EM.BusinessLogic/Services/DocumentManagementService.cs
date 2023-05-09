@@ -3975,6 +3975,9 @@ namespace EM.BusinessLogic.Services
                 case RecipientDynamicType.LinkedGrants:
                     return GetLinkedAwardEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
+                case RecipientDynamicType.LinkedTransactions:
+                    return GetLinkedTransactionEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
+                        .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
                 case RecipientDynamicType.LinkedPlans:
                     return GetLinkedPlanEnvelopes(companyId, packageId, int.MaxValue, 1, filters, null)
                         .pageData.Cast<LinkedRecipientEnvelopeDTO>().ToList();
@@ -4096,48 +4099,6 @@ namespace EM.BusinessLogic.Services
             public decimal? EntityId { get; set; }
             public decimal Id { get; set; }
             public bool IsOptional { get; set; }
-        }
-
-        internal class LinkedRecipientQueryBase
-        {
-            public int? EnvelopeId { get; set; }
-            public int? EnvelopeSequenceNumber { get; set; }
-            public string EquityHolderCode { get; set; }
-            public string FirstName { get; set; }
-            public string LastName { get; set; }
-            public string MiddleName { get; set; }
-            public EnvelopeStatus Status { get; set; }
-            public DateTimeOffset? StatusDate { get; set; }
-            public RecipientLinkType LinkType { get; set; }
-        }
-
-        internal class LinkedAwardDtoQuery : LinkedRecipientQueryBase
-        {
-            public DateTime? GrantDate { get; set; }
-            public int GrantId { get; set; }
-            public string GrantNumber { get; set; }
-            public string GrantPackageCode { get; set; }
-            public GrantStatus GrantStatus { get; set; }
-            public string GrantType { get; set; }
-            public int PlanId { get; set; }
-            public string PlanName { get; set; }
-            public decimal? PlanSequenceNumber { get; set; }
-        }
-
-        internal class LinkedGrantPackageCodeDtoQuery : LinkedAwardDtoQuery
-        {
-        }
-
-        internal class LinkedSeedCapitalIssueDtoQuery : LinkedRecipientQueryBase
-        {
-            public int SeedCapitalIssuanceId { get; set; }
-            public string ConversionSecurityName { get; set; }
-            public string DebtIdNumber { get; set; }
-            public decimal DebtIssued { get; set; }
-            public GrantActionSetup GrantActionSetup { get; set; }
-            public string SecurityName { get; set; }
-            public DateTime IssueDate { get; set; }
-            public string GrantPackageCode { get; set; }
         }
 
         internal class ReleasePackageRecipientQuery
