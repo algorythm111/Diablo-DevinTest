@@ -6219,7 +6219,7 @@ namespace EM.Entities.Repositories
 
             var packageRecipientEmails = packageRecipientsQuery
                  .Select(staticEmailSelector)
-                 .Where(x => !string.IsNullOrEmpty(x.Trim()))
+                 .Where(x => x != null && !string.IsNullOrEmpty(x.Trim())) // null check is for unit tests only, not needed for LINK-to-Entities
                  .Select(x => x.ToUpper())
                  .ToList();
 
@@ -6596,7 +6596,6 @@ namespace EM.Entities.Repositories
             Expression<Func<TEntity, string>> entityEmailSelector)
             where TPrl : DOCUMENT_PKG_RCPT_LINK
         {
-            Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
             IQueryable<DOCUMENT_PACKAGE> package = _documentManagementDal.GetPackages(companyId, true).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
             IQueryable<DocumentPackageRecipientDynamic> dynamicRecipient = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>());
             var prls = dynamicRecipient.SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS.OfType<TPrl>())
