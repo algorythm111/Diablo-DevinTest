@@ -6219,7 +6219,7 @@ namespace EM.Entities.Repositories
 
             var packageRecipientEmails = packageRecipientsQuery
                  .Select(staticEmailSelector)
-                 .Where(x => x != null && !string.IsNullOrEmpty(x.Trim())) // null check is for unit tests only, not needed for LINK-to-Entities
+                 .Where(x => x != null && !string.IsNullOrEmpty(x.Trim())) // null check is for unit tests only, not needed for LINQ to Entities.
                  .Select(x => x.ToUpper())
                  .ToList();
 
