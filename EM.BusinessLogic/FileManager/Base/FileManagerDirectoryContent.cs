@@ -40,8 +40,6 @@ namespace EM.BusinessLogic.FileManager.Base
 
         public string[] RenameFiles { get; set; }
 
-        //public IList<IFormFile> UploadFiles { get; set; }
-
         public bool CaseSensitive { get; set; }
 
         public string SearchString { get; set; }

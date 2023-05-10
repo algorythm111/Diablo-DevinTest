@@ -24,7 +24,7 @@ namespace EM.Tests.BusinessObjectTests.Taxes
             var validation = validator.Validate(tax);
 
             // assert
-            Assert.Equal(true,validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0,validation.Errors.Count);
         }
 
@@ -44,9 +44,9 @@ namespace EM.Tests.BusinessObjectTests.Taxes
             var validation = validator.Validate(tax);
 
             // assert
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.Equal(1, validation.Errors.Count);
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "Blackout tax payment default required when default tax payment is Sell to Cover"));
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Blackout tax payment default required when default tax payment is Sell to Cover");
         }
 
         [Fact]
@@ -64,9 +64,9 @@ namespace EM.Tests.BusinessObjectTests.Taxes
             var validation = validator.Validate(tax);
 
             // assert
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.Equal(1, validation.Errors.Count);
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "Blackout tax payment default is selected, and the non-blackout tax payment default is missing"));
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Blackout tax payment default is selected, and the non-blackout tax payment default is missing");
         }
 
     }

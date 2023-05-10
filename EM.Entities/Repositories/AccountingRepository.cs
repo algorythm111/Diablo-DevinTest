@@ -3371,6 +3371,7 @@ namespace EM.Entities.Repositories
             accountingOptions.StockExchanges = stockExchangeOptionsList;
 
             accountingOptions.TickerStockExchanges = context.EMS_STOCK_EXCHANGES
+                .Where(x => x.ISSUPPORTED == "Y")
                 .OrderByDescending(x => x.USAEXCHANGEFLAG)
                 .ThenBy(x => x.SORTORDER)
                 .ThenBy(x => x.NAME)

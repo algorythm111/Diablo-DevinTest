@@ -43,7 +43,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -79,7 +79,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -87,7 +87,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
                 Assert.False(result.Successful);
-                Assert.True(result.Errors.Any(x => x == "The Exercise Date is null.  This is not allowed."));
+                Assert.Contains(result.Errors, x => x == "The Exercise Date is null.  This is not allowed.");
 
             }
             finally
@@ -115,7 +115,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
 
                 var sub = exerGen.GenerateBasicSubmission(-1, equityHolderId, new DateTime(2016, 5, 5));
 
@@ -154,7 +154,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -162,7 +162,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
                 var result = TransactionRepository.CreateExercise(companyId, userId, roleId, sub);
                 Assert.False(result.Successful);
-                Assert.True(result.Errors.Any(x => x == "If Share Election is Sell All, Grant Price Payment Methods must be from Sale Proceeds."));
+                Assert.Contains(result.Errors, x => x == "If Share Election is Sell All, Grant Price Payment Methods must be from Sale Proceeds.");
 
             }
             finally
@@ -191,7 +191,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -238,7 +238,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -281,7 +281,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));

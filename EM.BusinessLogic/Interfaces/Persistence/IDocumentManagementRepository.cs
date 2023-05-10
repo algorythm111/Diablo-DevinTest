@@ -60,7 +60,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
-        Task<IList<LookupRecipientLinkQuery>> GetPackageLinkedBeneficiaries(int companyId, int packageId, CancellationToken cancellationToken);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
@@ -139,36 +138,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopesOld<T>(int companyId,
-            int packageId,
-            Expression<Func<LinkedPlanRecipientEnvelopeQuery, T>> selector,
-            Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> sortAndFilter,
-            int page,
-            int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopesOld<T>(int companyId,
-            int packageId,
-            Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, T>> selector,
-            Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> sortAndFilter,
-            int page,
-            int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedDistributionGroupEnvelopesOld<T>(int companyId,
-            int packageId,
-            Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> sortAndFilter,
-            int page,
-            int pageSize);
-        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopesOld<T>(int companyId,
-            Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
-            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
-            int page,
-            int pageSize,
-            int packageId = 0);
-        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopesOld<T>(int companyId,
-            Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
-            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
-            int page,
-            int pageSize,
-            int packageId = 0);
         (int filterCount, List<T> envelopes) GetPackageLinkedTransactionEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
@@ -181,9 +150,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopesOld<T>(int companyId, int packageId,
-            Expression<Func<LinkedPackageRecipientQuery, T>> selector,
-            Func<IQueryable<LinkedPackageRecipientQuery>, IQueryable<LinkedPackageRecipientQuery>> sortAndFilter);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,

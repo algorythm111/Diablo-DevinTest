@@ -294,7 +294,7 @@ namespace EM.Tests.RepositoryTests
             var jobs = ReportRepository.GetBatchReportJobs(companyId, startDate, endDate);
             Assert.NotEmpty(jobs);
             // brittle due to existing data. using a range check 
-            Assert.Equal(true, jobs.Any());
+            Assert.True(jobs.Any());
 
         }
 
@@ -307,7 +307,7 @@ namespace EM.Tests.RepositoryTests
 
             var queueEntries = ReportRepository.GetAllBatchReports(companyId, roleId);
             Assert.NotEmpty(queueEntries);
-            Assert.Equal(queueEntries.Any(), true);
+            Assert.True(queueEntries.Any());
         }
 
         [Fact(Skip = "Ignore")]
@@ -319,7 +319,7 @@ namespace EM.Tests.RepositoryTests
 
             var queueEntries = ReportRepository.GetBatchQueue(companyId, roleId);
             Assert.NotEmpty(queueEntries);
-            Assert.Equal(queueEntries.Any(), true);
+            Assert.True(queueEntries.Any());
         }
 
 
@@ -332,7 +332,7 @@ namespace EM.Tests.RepositoryTests
 
             var queueEntries = ReportRepository.GetBatchQueue(companyId, roleId);
             Assert.NotEmpty(queueEntries);
-            Assert.Equal(queueEntries.Any(), true);
+            Assert.True(queueEntries.Any());
         }
 
         [Fact]
@@ -357,7 +357,7 @@ namespace EM.Tests.RepositoryTests
             var batchReportEntryId = 2268;
 
             var bre = ReportRepository.GetBatchReportEntryDetails(companyId, batchReportEntryId);
-            Assert.Equal(bre.Id, 2268);
+            Assert.Equal(2268, bre.Id);
             Assert.NotEmpty(bre.ReportName);
             Assert.NotEmpty(bre.ReportCode);
             Assert.NotEmpty(bre.PrintLayout);
@@ -373,7 +373,6 @@ namespace EM.Tests.RepositoryTests
 
             var schedule = ReportRepository.GetBatchReportSchedule(companyId, batchReportId);
             Assert.NotNull(schedule);
-            Assert.NotNull(schedule.Id);
         }
 
         [Fact]
@@ -400,11 +399,11 @@ namespace EM.Tests.RepositoryTests
 
             var reports = ReportRepository.GetAllAvailableReports(companyId, roleId, userId);
             Assert.NotEmpty(reports);
-            Assert.Equal(true,reports.Count > 370 && reports.Count < 500); // brittle due to existing data. using a range as a gut check
+            Assert.True(reports.Count > 370 && reports.Count < 500); // brittle due to existing data. using a range as a gut check
             var report = reports.FirstOrDefault(x => x.ReportCode == "APIC_FAS123_POOL");
             Assert.NotNull(report);
-            Assert.Equal(true,reports.Any(x => x.IsFavorite));
-            Assert.Equal(true, reports.Any(x => !x.IsFavorite));
+            Assert.Contains(reports, x => x.IsFavorite);
+            Assert.Contains(reports, x => !x.IsFavorite);
 
         }
 
@@ -421,7 +420,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(reports);
 
             // brittle due to existing data. using a range check 
-            Assert.Equal(true,reports.Count > 4 && reports.Count < 15);
+            Assert.True(reports.Count > 4 && reports.Count < 15);
         }
 
         // disabled until we can stage data for this
@@ -450,7 +449,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = ReportRepository.UpdateFavoriteReport(companyId, roleId, userId, reportCode,true);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
             }
             finally
             {
@@ -527,7 +526,7 @@ namespace EM.Tests.RepositoryTests
             var userId = setup.GetUserId("ENGR");
 
             var runReportResult = ReportRepository.RunStandardReport(suid, roleId, userId, companyId, ReportType.Standard, filterGraph, "html");
-            Assert.Equal(runReportResult.Successful, true);
+            Assert.True(runReportResult.Successful);
         }
 
         [Fact(Skip = "Ignore")]
@@ -541,7 +540,7 @@ namespace EM.Tests.RepositoryTests
             var userId = setup.GetUserId("ENGR");
 
             var runReportResult = ReportRepository.RunStandardReport(suid, roleId, userId, companyId, ReportType.Standard, filterGraph, "csv");
-            Assert.Equal(runReportResult.Successful, true);
+            Assert.True(runReportResult.Successful);
         }
 
         [Fact(Skip = "Ignore")]
@@ -555,7 +554,7 @@ namespace EM.Tests.RepositoryTests
             var userId = setup.GetUserId("ENGR");
 
             var runReportResult = ReportRepository.RunStandardReport(suid, roleId, userId, companyId, ReportType.Standard, filterGraph, "txt");
-            Assert.Equal(runReportResult.Successful, true);
+            Assert.True(runReportResult.Successful);
         }
 
         [Fact]
@@ -586,7 +585,7 @@ namespace EM.Tests.RepositoryTests
                         .FirstOrDefault().ToLong()
                 });
                 var result = ReportRepository.UpdateCategorizationOptions(companyId, reportCode, options);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
             }
             finally
             {

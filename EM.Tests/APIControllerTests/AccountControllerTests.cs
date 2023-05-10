@@ -124,14 +124,14 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             Assert.NotEmpty(result.Data);
-            Assert.Equal(true, result.Data.Any(x => x.Name == "Stock Option Admin"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "Accounting Anonymous"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "HR Admin"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "System Administrator"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "Reports Only"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "Attorney"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "ESPP Plan Admin"));
-            Assert.Equal(true, result.Data.Any(x => x.Name == "Broker Integrator"));
+            Assert.Contains(result.Data, x => x.Name == "Stock Option Admin");
+            Assert.Contains(result.Data, x => x.Name == "Accounting Anonymous");
+            Assert.Contains(result.Data, x => x.Name == "HR Admin");
+            Assert.Contains(result.Data, x => x.Name == "System Administrator");
+            Assert.Contains(result.Data, x => x.Name == "Reports Only");
+            Assert.Contains(result.Data, x => x.Name == "Attorney");
+            Assert.Contains(result.Data, x => x.Name == "ESPP Plan Admin");
+            Assert.Contains(result.Data, x => x.Name == "Broker Integrator");
         }
 
         [Fact]
@@ -161,7 +161,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             Assert.NotEmpty(result.Data);
-            Assert.Equal(true, result.Data.Count > 100);
+            Assert.True(result.Data.Count > 100);
         }
 
         [Fact]
@@ -253,7 +253,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
 
-            Assert.Equal(true, companies.Count >= 17); // might break when staged data changes
+            Assert.True(companies.Count >= 17); // might break when staged data changes
 
         }
 
@@ -273,7 +273,7 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var result = response.Content.ReadAsAsync<bool>().Result;
 
-            Assert.Equal(true, result);
+            Assert.True(result);
 
             using (var db = new OracleContext())
             {
@@ -306,7 +306,7 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var result = response.Content.ReadAsAsync<bool>().Result;
 
-            Assert.Equal(true, result);
+            Assert.True(result);
 
             using (var db = new OracleContext())
             {
@@ -341,7 +341,7 @@ namespace EM.Tests.APIControllerTests
 
             var reason = response.Content.ReadAsStringAsync().Result;
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal(true, reason.Contains("You do not have access to this role"));
+            Assert.Contains("You do not have access to this role", reason);
         }
 
         [Fact]
@@ -368,7 +368,7 @@ namespace EM.Tests.APIControllerTests
             var result = response.Content.ReadAsAsync<bool>().Result;
 
             // picking a company should still return us a role object to let us know other requirements
-            Assert.Equal(true, result);
+            Assert.True(result);
 
 
             using (var db = new OracleContext())
@@ -404,7 +404,7 @@ namespace EM.Tests.APIControllerTests
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             var reason = response.Content.ReadAsStringAsync().Result;
-            Assert.Equal(true, reason.Contains("You do not have access to this company."));
+            Assert.Contains("You do not have access to this company.", reason);
 
         }
 
@@ -425,7 +425,7 @@ namespace EM.Tests.APIControllerTests
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             var reason = response.Content.ReadAsStringAsync().Result;
-            Assert.Equal(true, reason.Contains("You do not have access to this company."));
+            Assert.Contains("You do not have access to this company.", reason);
         }
 
         [Fact(Skip = "Ignore")]
@@ -474,7 +474,7 @@ namespace EM.Tests.APIControllerTests
             var session = Database.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
             setup.CleanupSession(suid);
             Assert.NotNull(session);
-            Assert.Equal(true, session.LASTMODDATETIME > start);
+            Assert.True(session.LASTMODDATETIME > start);
 
         }
 
@@ -782,7 +782,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal(0, result.Data.Count);
+            Assert.Empty(result.Data);
         }
 
         [Fact]
@@ -814,7 +814,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal(0, result.Data.Count);
+            Assert.Empty(result.Data);
         }
 
         [Fact(Skip = "Ignore")]
@@ -898,7 +898,7 @@ namespace EM.Tests.APIControllerTests
 
             string result = controller.ResetPassword("Idontexisthahahahaha");
 
-            Assert.Equal(true, result.Contains("The Login ID you entered does not match any in our records."));
+            Assert.Contains("The Login ID you entered does not match any in our records.", result);
         }
 
         [Fact]
@@ -921,7 +921,7 @@ namespace EM.Tests.APIControllerTests
             entity.ALLOWPASSWORDRESETONPPTPORTAL = "Y";
             Database.SaveChanges();
 
-            Assert.Equal(true, result.Contains("Your password cannot be reset because your company doesn't allow it."));
+            Assert.Contains("Your password cannot be reset because your company doesn't allow it.", result);
         }
 
         [Fact]
@@ -935,7 +935,7 @@ namespace EM.Tests.APIControllerTests
 
             string result = controller.ResetPassword("KEVANS79");
 
-            Assert.Equal(true, result.Contains("Your password cannot be reset because we cannot determine which company you are associated with."));
+            Assert.Contains("Your password cannot be reset because we cannot determine which company you are associated with.", result);
         }
 
         [Fact]
@@ -1275,7 +1275,7 @@ namespace EM.Tests.APIControllerTests
             var result = response.Content.ReadAsAsync<bool>().Result;
 
             // assert
-            Assert.Equal(true, result);
+            Assert.True(result);
             Database.Entry(entity).Reload();
             Assert.NotNull(entity);
             Assert.Equal("Y", entity.HASBEENREAD);
@@ -1315,7 +1315,7 @@ namespace EM.Tests.APIControllerTests
 
                 var response = controller.CheckForUXFlag();
                 var result = response.Content.ReadAsAsync<bool>().Result;
-                Assert.Equal(true, result);
+                Assert.True(result);
 
                 Database.Entry(entry).Reload();
                 entry.USENEWUX = "Y";
@@ -1359,7 +1359,7 @@ namespace EM.Tests.APIControllerTests
 
                 var response = controller.CheckForUXFlag();
                 var result = response.Content.ReadAsAsync<bool>().Result;
-                Assert.Equal(false, result);
+                Assert.False(result);
 
                 Database.Entry(entry).Reload();
                 entry.USENEWUX = "Y";

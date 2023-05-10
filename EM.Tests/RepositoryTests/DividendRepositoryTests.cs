@@ -48,7 +48,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(DividendOrDividendEquivalent.DividendEquivalent, dividend.DividendOrDividendEquivalent);
             Assert.Equal(DividendEquivalentType.Stock, dividend.PaymentMethod);
             Assert.Equal(1.23m, dividend.PaymentAmountPerUnit);
-            Assert.Equal(1, dividend.Transactions.Count);
+            Assert.Single(dividend.Transactions);
         }
 
         [Fact]

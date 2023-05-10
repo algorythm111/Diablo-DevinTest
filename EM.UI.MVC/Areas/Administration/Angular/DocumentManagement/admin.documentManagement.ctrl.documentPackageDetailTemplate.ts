@@ -71,7 +71,7 @@
             public isLoadingLinks = false;
             public isLoadingRecipients = false;
             public packageOptions: PackageOptions;
-            public selectedBeneficiaries: settings.utilities.lookups.services.ILookupValueDto[];
+            public selectedBeneficiaries: settings.utilities.lookups.services.ILookupValueDto[] = [];
             public readonly acceptFileTypes: string;
             public readonly documentNameMaxLength = 200;
             public readonly documentNamePattern = "^[A-Za-z0-9 _\\.\\-]+$";
@@ -476,7 +476,7 @@
                     $scope.$apply();
                 });
 
-                this.$scope.$watch(() => this.selectedBeneficiaries, (newValue: Array<any>, oldValue: Array<any>, scope: ng.IScope) => {
+                this.$scope.$watch(() => this.selectedBeneficiaries, (newValue: settings.utilities.lookups.services.ILookupValueDto[], oldValue: settings.utilities.lookups.services.ILookupValueDto[], scope: ng.IScope) => {
                     if (!this.vm.package?.recipients?.length) return;
 
                     // remove deselected beneficiaries from recipients array
@@ -499,7 +499,7 @@
                         const newSigner = {
                             signOrder: this.getNextSignOrder(),
                             recipientIndex: this.getNextRecipientIndex(),
-                            firstName: this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, beneficiary.value),
+                            firstName: this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, beneficiary.id),
                             isPlaceHolderSigner: true,
                             role: recipients.SignerRole.Signer,
                             allowDynamicCarbonCopy: this.vm.package.packageType === documentPackages.PackageType.Signature,
@@ -674,6 +674,13 @@
                 this.vm.isPackageReleased = this.existingPackage.status === documentPackages.PackageStatus.Released;
 
                 if (this.vm.package.recipients.length > 0) {
+                    this.vm.newPlaceHolderSigner = this.vm.package.recipients.find(
+                        r => r.type === recipients.SignerSource.Dynamic
+                            && r.dynamicType !== recipients.RecipientDynamicType.LinkedDistributionGroups
+                            && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
+                    this.existingPlaceholderSigner = this.vm.package.recipients.find(
+                        r => r.type === recipients.SignerSource.Dynamic
+                            && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
                     this.vm.package.setSigningOrder = false;
                     angular.forEach(this.vm.package.recipients, (value, key) => {
                         if (this.vm.package.packageType === documentPackages.PackageType.Signature) {
@@ -684,6 +691,16 @@
                         }
                         if (value.signOrder !== 1) {
                             this.vm.package.setSigningOrder = true;
+                        }
+
+                        // init beneficiaries
+                        if (value.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary) {
+                            value.isBeneficiary = true;
+                            value.isPlaceHolderSigner = true;
+                            value.firstName = this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, value.entityId);
+
+                            const lookup = this.getBeneficiaryLookup(value.entityId);
+                            if (lookup) this.selectedBeneficiaries.push(lookup);
                         }
                     });
                 }
@@ -727,13 +744,6 @@
                     });
                 }
 
-                this.vm.newPlaceHolderSigner = this.vm.package.recipients.find(
-                    r => r.type === recipients.SignerSource.Dynamic
-                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedDistributionGroups
-                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
-                this.existingPlaceholderSigner = this.vm.package.recipients.find(
-                    r => r.type === recipients.SignerSource.Dynamic
-                        && r.dynamicType !== recipients.RecipientDynamicType.LinkedBeneficiary);
                 let promise = this.$q.resolve(null);
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
@@ -803,33 +813,7 @@
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
 
-                // init beneficiaries
-                let hasBeneficiaries = false;
-                let beneficiariesPromise;
-                this.vm.package.recipients
-                    .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
-                    .forEach(x => {
-                        hasBeneficiaries = true;
-                        x.isBeneficiary = true;
-                        x.isPlaceHolderSigner = true;
-                    });
-
-                if (hasBeneficiaries) {
-                    this.isLoadingRecipients = true;
-                    beneficiariesPromise = this.docMgmtSvc.getLinkedBeneficiaries(this.vm.package.id).then(x => {
-                        this.selectedBeneficiaries = x.data.map(r => r.lookupValue);
-                        x.data.forEach(r => {
-                            this.vm.package.recipients.forEach(p => {
-                                if (p.id === r.recipientId) {
-                                    p.firstName = this.getBeneficiaryFirstName(this.vm.newPlaceHolderSigner.dynamicType, r.lookupValue.value);
-                                    p.entityId = r.lookupValue.id;
-                                }
-                            });
-                        });
-                    }).finally(() => this.isLoadingRecipients = false);
-                }
-
-                return this.$q.all([promise, beneficiariesPromise]);
+                return promise;
             }
 
             private deleteDocument(file: IDocument) {
@@ -1530,8 +1514,7 @@
                 this.vm.package.recipients
                     .filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedBeneficiary)
                     .forEach(x => {
-                        const beneficiary = this.packageOptions.beneficiaries.find(b => b.id === x.entityId);
-                        x.firstName = this.getBeneficiaryFirstName(rdt, beneficiary.value);
+                        x.firstName = this.getBeneficiaryFirstName(rdt, x.entityId);
                     });
 
                 this.updateRecipientsIndex();
@@ -2067,9 +2050,14 @@
                 return null;
             }
 
-            private getBeneficiaryFirstName(dynamicType: recipients.RecipientDynamicType, lookupValue: string) {
+            private getBeneficiaryFirstName(dynamicType: recipients.RecipientDynamicType, lookupId: number) {
                 const name = this.getDynamicSignerFirstName(this.vm.package.packageType, dynamicType);
+                const lookupValue = this.getBeneficiaryLookup(lookupId).value;
                 return `${lookupValue} of ${name}`;
+            }
+
+            private getBeneficiaryLookup(lookupId: number) {
+                return this.packageOptions.beneficiaries.find(x => x.id == lookupId);
             }
         }
 

@@ -29,7 +29,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
                 var reload = AwardRepository.GetStockOption(companyId, awardId);
 
@@ -38,7 +38,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 var validator = new ExerciseSubmissionValidator(TransactionValidationRepository, EquityHolderRepository, AwardRepository);
                 var result = validator.Validate(sub);
                 Assert.False(result.IsValid);
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "Exercise is not allowed because this grant expired prior to the Exercise Date."));
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "Exercise is not allowed because this grant expired prior to the Exercise Date.");
 
             }
             finally
@@ -67,7 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
                 var reload = AwardRepository.GetStockOption(companyId, awardId);
 
@@ -78,7 +78,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
                 var result = validator.Validate(sub);
                 Assert.False(result.IsValid);
                 Assert.True(result.Errors.Count == 1);
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "Exercisable shares exceeded"));
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "Exercisable shares exceeded");
 
             }
             finally
