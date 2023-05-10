@@ -111,6 +111,7 @@ namespace EM.BusinessLogic.Services
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
         public const string TAG_SIGNATUREINITIAL = "SIGNATURE_INITIAL";
         public const string TAG_SIGNERNAME = "SIGNATURE_NAME";
+        public const string TAG_TEXTFIELD = "TEXT_FIELD";
         public const string TAG_ACCEPT = "ACCEPT";
         public const string TAG_DECLINE = "DECLINE";
 
@@ -3091,8 +3092,9 @@ namespace EM.BusinessLogic.Services
                 { TAG_SIGNDATE + "_" + index, tag?.TagDateSigned },
                 { TAG_SIGNATUREINITIAL + "_" + index, tag?.TagSignerInitials },
                 { TAG_SIGNERNAME + "_" + index, tag?.TagSignerName },
+                { TAG_TEXTFIELD + "_" + index, tag?.TagTextField },
                 { TAG_ACCEPT + "_" + index, tag?.TagAccept },
-                { TAG_DECLINE + "_" + index, tag?.TagDecline }
+                { TAG_DECLINE + "_" + index, tag?.TagDecline },
             };
 
             //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
@@ -3102,6 +3104,7 @@ namespace EM.BusinessLogic.Services
                 fieldDictionary.Add(TAG_SIGNDATE, tag?.TagDateSigned);
                 fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag?.TagSignerInitials);
                 fieldDictionary.Add(TAG_SIGNERNAME, tag?.TagSignerName);
+                fieldDictionary.Add(TAG_TEXTFIELD, tag?.TagTextField);
                 fieldDictionary.Add(TAG_ACCEPT, tag?.TagAccept);
                 fieldDictionary.Add(TAG_DECLINE, tag?.TagDecline);
             }
