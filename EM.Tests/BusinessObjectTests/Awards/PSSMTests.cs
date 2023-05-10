@@ -27,7 +27,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             try
             {
                 var result = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var reload = (PSSM)AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.Equal(award.GrantStatus, reload.GrantStatus);
@@ -74,16 +74,16 @@ namespace EM.Tests.BusinessObjectTests.Awards
             {
                 // validate pre-save
                 var result = validator.Validate(award);
-                Assert.Equal(true, result.IsValid);
+                Assert.True(result.IsValid);
 
                 // validate post-save
                 var save = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, save.Successful);
+                Assert.True(save.Successful);
                 var id = save.CreatedIds.First();
 
                 var reload = (PSSM)AwardRepository.GetPerformanceRestrictedAward(companyId, id);
                 result = validator.Validate(reload);
-                Assert.Equal(true, result.IsValid);
+                Assert.True(result.IsValid);
             }
             finally
             {

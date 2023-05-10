@@ -103,7 +103,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -120,7 +120,7 @@ namespace EM.Tests.RepositoryTests
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);
                 Assert.NotEmpty(reload.TaxItems);
-                Assert.True(reload.TaxItems.Any(x=>x.TaxItemName == "foo"));
+                Assert.Contains(reload.TaxItems, x =>x.TaxItemName == "foo");
                 
 
             }
@@ -151,7 +151,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -168,7 +168,7 @@ namespace EM.Tests.RepositoryTests
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);
                 Assert.NotEmpty(reload.TaxItems);
-                Assert.True(reload.TaxItems.Any(x => x.TaxItemName == "foo"));
+                Assert.Contains(reload.TaxItems, x => x.TaxItemName == "foo");
 
                 var delSeq = reload.TaxItems.FirstOrDefault(x => x.TaxItemName == "foo")?.SequenceNumber ?? 0;
                 var delResult = TransactionRepository.DeleteTaxItemFromExercise(companyId, exerciseId, delSeq, userId);
@@ -176,7 +176,7 @@ namespace EM.Tests.RepositoryTests
 
                 reload = TransactionRepository.GetExercise(companyId, exerciseId);
 
-                Assert.False(reload.TaxItems.Any(x => x.TaxItemName == "foo"));
+                Assert.DoesNotContain(reload.TaxItems, x => x.TaxItemName == "foo");
 
 
             }
@@ -207,7 +207,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2022, 5, 5));
@@ -252,7 +252,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -743,9 +743,9 @@ namespace EM.Tests.RepositoryTests
             var companyId = 106371;
             var warrants = TransactionRepository.GetWarrants(companyId);
             Assert.True(warrants.Count > 1);
-            Assert.True(warrants.Any(x => x.OwnerName == "John Doe"));
-            Assert.True(warrants.Any(x => x.UnderlyingSecurityId == 8798));
-            Assert.True(warrants.Any(x => x.NumberOfShares == 1500));
+            Assert.Contains(warrants, x => x.OwnerName == "John Doe");
+            Assert.Contains(warrants, x => x.UnderlyingSecurityId == 8798);
+            Assert.Contains(warrants, x => x.NumberOfShares == 1500);
         }
 
         [Fact(Skip = "Ignore")]
@@ -759,15 +759,15 @@ namespace EM.Tests.RepositoryTests
             var exerciseDate = new DateTime(2011, 3, 16);
             var warrant = TransactionRepository.GetWarrant(companyId, warrantId);
             Assert.NotNull(warrant);
-            Assert.Equal(warrant.WarrantNumber, 5);
-            Assert.Equal(warrant.UnderlyingSecurityId, 8798);
+            Assert.Equal(5, warrant.WarrantNumber);
+            Assert.Equal(8798, warrant.UnderlyingSecurityId);
             Assert.Equal(warrant.NumberOfShares, 1500);
             Assert.Equal(warrant.SharePrice, 1m);
             Assert.Equal(warrant.IssueDate, issueDate);
             Assert.Equal(warrant.ExpirationDate, expirationDate);
             Assert.Equal(warrant.ExerciseDate, exerciseDate);
-            Assert.Equal(warrant.CertificateNumber, "EASi124359");
-            Assert.Equal(warrant.OwnerName, "AA Capital Investors");
+            Assert.Equal("EASi124359", warrant.CertificateNumber);
+            Assert.Equal("AA Capital Investors", warrant.OwnerName);
         }
 
         [Fact]
@@ -894,7 +894,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -935,7 +935,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -979,7 +979,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var awardResult = award.Save(AwardRepository, AwardValidationRepository, PlanRepository, userId, companyId);
-                Assert.Equal(true, awardResult.Successful);
+                Assert.True(awardResult.Successful);
                 var awardId = awardResult.CreatedIds.First();
 
                 var sub = exerGen.GenerateBasicSubmission(awardId, equityHolderId, new DateTime(2016, 5, 5));
@@ -992,7 +992,7 @@ namespace EM.Tests.RepositoryTests
                 var pendingApprovals = TransactionRepository.GetPendingExerciseApprovals(companyId);
                 Assert.NotEmpty(pendingApprovals);
                 Assert.True(pendingApprovals.Any());
-                Assert.True(pendingApprovals.Any(x=>x.GrantNumber == award.AwardNumber));
+                Assert.Contains(pendingApprovals, x =>x.GrantNumber == award.AwardNumber);
 
             }
             finally

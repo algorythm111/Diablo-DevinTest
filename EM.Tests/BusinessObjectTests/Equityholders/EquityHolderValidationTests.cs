@@ -26,9 +26,9 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
             var validator = new EquityHolderCompanyInfoValidator();
             var result = validator.Validate(badCompanyInfo);
-            Assert.Equal(false, result.IsValid);
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Termination Date' must not be empty."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Status' must be equal to 'Terminated'."));
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Date' must not be empty.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Status' must be equal to 'Terminated'.");
         }
 
         [Fact]
@@ -43,9 +43,9 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
             var validator = new EquityHolderCompanyInfoValidator();
             var result = validator.Validate(badCompanyInfo);
-            Assert.Equal(false, result.IsValid);
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Termination Date' must not be empty."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Termination Type' must not be empty."));
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Date' must not be empty.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type' must not be empty.");
         }
 
         [Fact]
@@ -60,9 +60,9 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
             var validator = new EquityHolderCompanyInfoValidator();
             var result = validator.Validate(badCompanyInfo);
-            Assert.Equal(false, result.IsValid);
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Status' must be equal to 'Terminated'."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Termination Type' must not be empty."));
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Status' must be equal to 'Terminated'.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type' must not be empty.");
         }
 
         [Fact]
@@ -77,9 +77,9 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
             var validator = new EquityHolderCompanyInfoValidator();
             var result = validator.Validate(badCompanyInfo);
-            Assert.Equal(false, result.IsValid);
+            Assert.False(result.IsValid);
             string expectedErr = $"'Hire Date' must be less than '{badCompanyInfo.TerminationDate}'.";
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == expectedErr));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == expectedErr);
         }
 
         [Fact(Skip = "Ignore")]
@@ -112,7 +112,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var validator = new EquityHolderCompanyInfoValidator();
             var result = validator.Validate(badInfo);
             Assert.False(result.IsValid);
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "Named Executives Cannot Have Non-Employee Status"));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "Named Executives Cannot Have Non-Employee Status");
         }
 
         [Fact]
@@ -129,7 +129,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "Participant ID cannot exceed 25 characters."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "Participant ID cannot exceed 25 characters.");
         }
 
         [Fact]
@@ -145,7 +145,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Equity Holder Code' should not be empty."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Equity Holder Code' should not be empty.");
         }
 
         [Fact]
@@ -160,8 +160,8 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 2);
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'First Name' should not be empty."));
-            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Last Name' should not be empty."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'First Name' should not be empty.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Last Name' should not be empty.");
         }
     }
 }

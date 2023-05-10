@@ -92,10 +92,10 @@ namespace EM.Tests.RepositoryTests
             var asOfDate = new DateTime(2015, 12, 11);
             var volatilityRate = AccountingRepository.GetVolatilityRate(companyId, asOfDate);
             Assert.Equal(8798, volatilityRate.SecurityId);
-            Assert.Equal(false, volatilityRate.AllExpectedTerms);
+            Assert.False(volatilityRate.AllExpectedTerms);
             Assert.Equal(6.1.ToDecimal(), volatilityRate.ExpectedTerm);
             Assert.Equal(48.5.ToDecimal(), volatilityRate.Rate);
-            Assert.Equal(null, volatilityRate.StatisticalVolatilityRate);
+            Assert.Null(volatilityRate.StatisticalVolatilityRate);
         }
         
         [Fact]
@@ -158,7 +158,7 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 153774;
             var expectedPerfFactorsList = AccountingRepository.GetExpectedPerformanceFactorsList(companyId);
-            Assert.Equal(1, expectedPerfFactorsList.Count);
+            Assert.Single(expectedPerfFactorsList);
         }
 
         [Fact]
@@ -185,7 +185,7 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 106371;
             var performanceFlags = AccountingRepository.GetExpectedPerformanceFlagsList(companyId);
-            Assert.Equal(1, performanceFlags.Count);
+            Assert.Single(performanceFlags);
         }
 
         [Fact(Skip = "Ignore")]
@@ -199,7 +199,7 @@ namespace EM.Tests.RepositoryTests
             var asOfDate = new DateTime(2010, 12, 23);
             var performanceFlag = AccountingRepository.GetExpectedPerformanceFlag(companyId, performanceFlagId);
             Assert.Equal(35178, performanceFlag.Id);
-            Assert.Equal(null, performanceFlag.AwardNumber);
+            Assert.Null(performanceFlag.AwardNumber);
             Assert.Equal(72442, performanceFlag.PlanId);
             Assert.Equal("P", translator.TranslatePerformanceFlagType(performanceFlag.Flag));
             Assert.Equal(asOfDate, performanceFlag.AsOfDate);
@@ -224,7 +224,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 result = AccountingRepository.SaveForfeiturePercentage(percentage, true);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 Assert.Equal(1, result.RecordsChanged);
                 var newlyCreatedId = result.CreatedIds[0];
                 Assert.True(newlyCreatedId > 0);
@@ -235,7 +235,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(percentage.ExperienceGroup, newPercentage.ExperienceGroup);
                 // saving a duplicate should not succeed.
                 var result2 = AccountingRepository.SaveForfeiturePercentage(percentage, true);
-                Assert.Equal(false, result2.Successful);
+                Assert.False(result2.Successful);
                 Assert.Equal("Couldn't save record: The record you are trying to save already exists. You may only edit the existing record", result2.Errors[0]);
             }
             finally
@@ -481,7 +481,7 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 153774;
             var profile = AccountingRepository.GetPeerGroupProfile(companyId);
-            Assert.Equal(1, profile.Count);
+            Assert.Single(profile);
         }
 
         [Fact(Skip = "Ignore")]
@@ -498,7 +498,7 @@ namespace EM.Tests.RepositoryTests
             {
                 var result = AccountingRepository.AddProfileTicker(tickerSymbol, exchange, companyId, userId.Value);
                 var peerGroupProfile = AccountingRepository.GetPeerGroupProfile(companyId);
-                Assert.True(peerGroupProfile.Any(x => x.PeerGroupCalcTicker.TickerSymbol == "COH.XNYS"));
+                Assert.Contains(peerGroupProfile, x => x.PeerGroupCalcTicker.TickerSymbol == "COH.XNYS");
                 peerGroupTickerId =
                     peerGroupProfile.Where(x => x.PeerGroupCalcTicker.TickerSymbol == "COH.XNYS").Select(x => x.Id).FirstOrDefault();
                 Assert.NotNull(peerGroupTickerId);
@@ -530,7 +530,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, peerGroupProfile.Count);
             AccountingRepository.RemoveTicker(companyId, peerGroupTickerId.Value);
             var newPeerGroupProfile = AccountingRepository.GetPeerGroupProfile(companyId);
-            Assert.Equal(1, newPeerGroupProfile.Count);
+            Assert.Single(newPeerGroupProfile);
 
         }
 
@@ -798,7 +798,7 @@ namespace EM.Tests.RepositoryTests
             var prices = AccountingRepository.GetPeerGroupTickerPrices(peerGroupVolCalcId);
             Assert.NotNull(prices);
             Assert.True(prices.Count > 1);
-            Assert.True(prices.Any(x => x.TickerSymbol == "BA.XNYS"));
+            Assert.Contains(prices, x => x.TickerSymbol == "BA.XNYS");
         }
 
         private void StageAccountingDetails()

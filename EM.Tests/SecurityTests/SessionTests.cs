@@ -25,9 +25,9 @@ namespace EM.Tests.SecurityTests
             var sessionVars = enrichedId.CreateSessionValues();
 
             Assert.NotNull(sessionVars);
-            Assert.Equal(false, sessionVars.LoginID.Trim() == "");
-            Assert.Equal(false, sessionVars.SUID.Trim() == "");
-            Assert.Equal(false, sessionVars.SessionID == 0);
+            Assert.False(sessionVars.LoginID.Trim() == "");
+            Assert.False(sessionVars.SUID.Trim() == "");
+            Assert.False(sessionVars.SessionID == 0);
 
 
             setup.CleanupSession(suid);

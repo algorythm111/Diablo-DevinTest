@@ -458,7 +458,11 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
-
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.module.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerService.js
 # Reports
 /EM.UI.MVC/Areas/Reports/Angular/reports.module.js
 /EM.UI.MVC/Areas/Reports/Angular/reports.routes.js
@@ -472,8 +476,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js
 
-
-EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js

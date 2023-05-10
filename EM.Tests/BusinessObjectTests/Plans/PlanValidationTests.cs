@@ -24,7 +24,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var validation = plan.Validate();
 
             // assert
-            Assert.Equal(true, validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
 
@@ -47,12 +47,12 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var validation = plan.Validate();
 
             // assert
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.Equal(4, validation.Errors.Count);
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Name' must not be empty."));
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Security' must not be empty."));
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'."));
-            Assert.Equal(true, validation.Errors.Any(x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'."));
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Name' must not be empty.");
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Security' must not be empty.");
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'.");
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
         }
 
         [Fact]
@@ -78,7 +78,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var validator = new StockIncentivePlanValidator();
             var result = validator.Validate(plan);
 
-            Assert.Equal(false,result.IsValid);
+            Assert.False(result.IsValid);
 
         }
 
@@ -112,7 +112,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var validator = new StockIncentivePlanValidator();
             var result = validator.Validate(plan);
 
-            Assert.Equal(false, result.IsValid);
+            Assert.False(result.IsValid);
 
         }
 
@@ -129,7 +129,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             var validator = new ReserveSharesValidator();
             var result = validator.Validate(rs);
-            Assert.Equal(false,result.IsValid);
+            Assert.False(result.IsValid);
 
         }
 
@@ -169,7 +169,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             var validator = new ReserveSharesParameterValidator();
             var result = validator.Validate(rsp);
-            Assert.Equal(false, result.IsValid);
+            Assert.False(result.IsValid);
         }
 
         [Fact]
@@ -188,11 +188,11 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var validator = new GrantNamingRuleValidator();
             var result = validator.Validate(namingRule);
 
-            Assert.Equal(false, result.IsValid);
+            Assert.False(result.IsValid);
             Assert.Equal(3, result.Errors.Count);
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Next Number' must be greater than or equal to '0'."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Prefix' must be between 0 and 5 characters. You entered 9 characters."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Suffix' must be between 0 and 5 characters. You entered 9 characters."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Next Number' must be greater than or equal to '0'.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Prefix' must be between 0 and 5 characters. You entered 9 characters.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Suffix' must be between 0 and 5 characters. You entered 9 characters.");
         }
 
         [Fact(Skip = "Ignore")]
@@ -211,11 +211,11 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             var validator = new PlanProvisionValidator();
             var result = validator.Validate(provision);
-            Assert.Equal(false, result.IsValid);
+            Assert.False(result.IsValid);
             Assert.Equal(3, result.Errors.Count);
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Expiration Days' must be greater than or equal to '0'."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Expiration Months' must be greater than or equal to '0'."));
-            Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Expiration Years' must be greater than or equal to '0'."));
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Expiration Days' must be greater than or equal to '0'.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Expiration Months' must be greater than or equal to '0'.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Expiration Years' must be greater than or equal to '0'.");
         }
 
         private StockIncentivePlan MakeGoodPlan()

@@ -28,7 +28,7 @@ namespace EM.Tests.UtilityTests
                 File.Delete(path);
             }
 
-            Assert.Equal(true,exists);
+            Assert.True(exists);
 
         }
 

@@ -100,3 +100,4 @@ interface ValidationService {
 }
 
 declare var $uibModalInstance;
+declare var ej;

@@ -54,12 +54,12 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = CommunicationRepository.ResetStockOptionStatus(companyId, userId, grantId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 var grant = AwardRepository.GetStockOption(companyId, grantId);
                 Assert.Equal(GrantActionStatus.Pending, grant.GrantActionStatus);
                 var updateResult = CommunicationRepository.UpdateGrantActionStatusForOption(grantId, companyId,
                     specialInstructionsCode, actionStatusCode, userId);
-                Assert.Equal(true, updateResult.Successful);
+                Assert.True(updateResult.Successful);
                 grant = AwardRepository.GetStockOption(companyId, grantId);
                 Assert.Equal(GrantActionStatus.Accepted, grant.GrantActionStatus);
 
@@ -83,12 +83,12 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var saveResult = CommunicationRepository.ResetRestrictedAwardStatus(companyId, userId, grantId);
-                Assert.Equal(true, saveResult.Successful);
+                Assert.True(saveResult.Successful);
                 var grant = AwardRepository.GetRestrictedAward(companyId, grantId);
                 Assert.Equal(GrantActionStatus.Pending, grant.GrantActionStatus);
                 var updateResult = CommunicationRepository.UpdateGrantActionStatusForRs(grantId, companyId,
                     specialInstructionsCode, actionStatusCode, userId);
-                Assert.Equal(true, updateResult.Successful);
+                Assert.True(updateResult.Successful);
                 grant = AwardRepository.GetRestrictedAward(companyId, grantId);
                 Assert.Equal(GrantActionStatus.Accepted, grant.GrantActionStatus);
 
@@ -110,7 +110,6 @@ namespace EM.Tests.RepositoryTests
             {
                 var grantPackageResponse = CommunicationRepository.GetGrantPackageResponseForOption(companyId, grantId);
                 Assert.NotNull(grantPackageResponse);
-                Assert.NotNull(grantPackageResponse.GrantActionStatus);
                 Assert.NotNull(grantPackageResponse.GrantActionStatusChangedBy);
                 Assert.NotNull(grantPackageResponse.GrantActionStatusChangedByDate);
 
@@ -132,7 +131,6 @@ namespace EM.Tests.RepositoryTests
             {
                 var grantPackageResponse = CommunicationRepository.GetGrantPackageResponseForRs(companyId, grantId);
                 Assert.NotNull(grantPackageResponse);
-                Assert.NotNull(grantPackageResponse.GrantActionStatus);
                 Assert.NotNull(grantPackageResponse.GrantActionStatusChangedBy);
                 Assert.NotNull(grantPackageResponse.GrantActionStatusChangedByDate);
 

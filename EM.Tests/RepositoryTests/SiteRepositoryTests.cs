@@ -49,7 +49,7 @@ namespace EM.Tests.RepositoryTests
             var links = SiteRepository.SearchForLinks(suid, companyId, searchPrefix, 10);
             setup.CleanupSession(suid);
 
-            Assert.Equal(1,links.Count);
+            Assert.Single(links);
             Assert.Equal("Participant Detail: Buddy Holly(00123456): Active, Employee, Non-Director",links[0].NavigationText);
 
         }
@@ -76,7 +76,7 @@ namespace EM.Tests.RepositoryTests
         public void IsNameReservedTest()
         {
             var reserved = SiteRepository.IsNameReserved("www");
-            Assert.Equal(true,reserved);
+            Assert.True(reserved);
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace EM.Tests.RepositoryTests
         public void IsNameReservedFalseTest()
         {
             var reserved = SiteRepository.IsNameReserved("blahblahblah");
-            Assert.Equal(false, reserved);
+            Assert.False(reserved);
         }
 
  

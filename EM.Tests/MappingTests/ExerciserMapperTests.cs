@@ -29,7 +29,7 @@ namespace EM.Tests.MappingTests
             };
 
             var bo = Mapper.Map<FixOrder>(dto);
-            Assert.Equal(bo.OrderType, OrderType.NewOrder);
+            Assert.Equal(OrderType.NewOrder, bo.OrderType);
         }
 
         [Fact(Skip = "Ignore")]
@@ -47,7 +47,7 @@ namespace EM.Tests.MappingTests
             };
 
             var dto = Mapper.Map<FixOrderDTO>(bo);
-            Assert.Equal(dto.OrderType, "New Order");
+            Assert.Equal("New Order", dto.OrderType);
         }
     }
 }

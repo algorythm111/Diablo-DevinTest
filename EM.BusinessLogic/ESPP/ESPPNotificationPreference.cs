@@ -5,7 +5,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.ESPP.Validation;
 using NewRelic.Api.Agent;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {

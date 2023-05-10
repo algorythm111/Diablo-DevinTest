@@ -76,7 +76,7 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal("", equityHolder.ReferenceField);
             Assert.Equal("", equityHolder.Comments);
             Assert.Equal(new DateTime(1954, 1, 27), equityHolder.DateOfBirth);
-            Assert.Equal(null, equityHolder.RetirementEligibilityDate);
+            Assert.Null(equityHolder.RetirementEligibilityDate);
             Assert.Equal("", equityHolder.OwnerName);
             Assert.Equal("", equityHolder.EmailAddress);
             Assert.Equal(asOfDate, equityHolder.AsOfDate);
@@ -85,12 +85,12 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal("Active", equityHolder.EquityHolderCompanyInfo.Status);
             Assert.Equal("Hank Aaron", equityHolder.EquityHolderCompanyInfo.ExperienceGroup);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOfficer);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsDirector);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOfficer);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsDirector);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo.HireDate);
             Assert.Equal(new DateTime(2007, 10, 15), equityHolder.EquityHolderCompanyInfo.HireDate.Value);
 
