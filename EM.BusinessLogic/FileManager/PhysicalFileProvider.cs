@@ -15,8 +15,6 @@ namespace EM.BusinessLogic.FileManager
         private string _contentRootPath;
         private readonly string[] _allowedExtension = new string[] { "*" };
         private readonly AccessDetails _accessDetails = new AccessDetails();
-        private string _hostPath;
-        private string _hostName;
         private string _accessMessage = string.Empty;
 
         #region Public APIs
@@ -28,13 +26,6 @@ namespace EM.BusinessLogic.FileManager
             Directory.CreateDirectory(contentRootPath);
 
             _contentRootPath = contentRootPath;
-            _hostName = new Uri(_contentRootPath).Host;
-            if (!string.IsNullOrEmpty(_hostName))
-            {
-                _hostPath = Path.DirectorySeparatorChar + _hostName + Path.DirectorySeparatorChar +
-                           _contentRootPath.Substring(
-                               _contentRootPath.ToLower().IndexOf(_hostName, StringComparison.Ordinal) + _hostName.Length + 1);
-            }
         }
         public FileManagerResponse GetFiles(string path, bool showHiddenItems, params FileManagerDirectoryContent[] data)
         {
@@ -48,11 +39,9 @@ namespace EM.BusinessLogic.FileManager
                 var directory = new DirectoryInfo(fullPath);
                 var extensions = _allowedExtension;
                 var cwd = new FileManagerDirectoryContent();
-                var rootPath = string.IsNullOrEmpty(_hostPath) ? _contentRootPath : new DirectoryInfo(_hostPath).FullName;
-                var parentPath = string.IsNullOrEmpty(_hostPath)
-                    ? directory.Parent.FullName
-                    : new DirectoryInfo(_hostPath + (path != "/" ? path : "")).Parent.FullName;
-                cwd.Name = string.IsNullOrEmpty(_hostPath) ? directory.Name : new DirectoryInfo(_hostPath + path).Name;
+                var rootPath = _contentRootPath;
+                var parentPath = directory.Parent?.FullName;
+                cwd.Name = directory.Name;
                 cwd.Size = 0;
                 cwd.IsFile = false;
                 cwd.DateModified = directory.LastWriteTime;
@@ -156,12 +145,12 @@ namespace EM.BusinessLogic.FileManager
                     var directory = new DirectoryInfo(fullPath);
                     var info = new FileInfo(fullPath);
                     var fileDetails = new FileDetails();
-                    var baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(_hostPath) ? _contentRootPath : _hostPath);
+                    var baseDirectory = new DirectoryInfo(_contentRootPath);
                     fileDetails.Name = info.Name == "" ? directory.Name : info.Name;
                     fileDetails.IsFile = (File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory;
                     fileDetails.Size = (File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory ? ByteConversion(info.Length).ToString() : ByteConversion(GetDirectorySize(new DirectoryInfo(fullPath), 0)).ToString();
                     fileDetails.Created = info.CreationTime;
-                    fileDetails.Location = GetRelativePath(string.IsNullOrEmpty(_hostName) ? baseDirectory.Parent.FullName : baseDirectory.Parent.FullName + Path.DirectorySeparatorChar, info.FullName).Substring(1);
+                    fileDetails.Location = GetRelativePath(baseDirectory.Parent?.FullName, info.FullName).Substring(1);
                     fileDetails.Modified = info.LastWriteTime;
                     fileDetails.Permission = GetPermission(physicalPath, fileDetails.Name, fileDetails.IsFile);
                     detailFiles = fileDetails;
@@ -174,9 +163,9 @@ namespace EM.BusinessLogic.FileManager
                     string previousName = "";
                     FileDetails fileDetails = new FileDetails();
                     fileDetails.Size = "0";
-                    DirectoryInfo baseDirectory = new DirectoryInfo(string.IsNullOrEmpty(_hostPath) ? _contentRootPath : _hostPath);
-                    string parentPath = baseDirectory.Parent.FullName;
-                    string baseDirectoryParentPath = string.IsNullOrEmpty(_hostName) ? parentPath : parentPath + Path.DirectorySeparatorChar;
+                    DirectoryInfo baseDirectory = new DirectoryInfo(_contentRootPath);
+                    string parentPath = baseDirectory.Parent?.FullName;
+                    string baseDirectoryParentPath = parentPath;
                     for (int i = 0; i < names.Length; i++)
                     {
                         string fullPath = "";
@@ -783,8 +772,8 @@ namespace EM.BusinessLogic.FileManager
                 cwd.IsFile = false;
                 cwd.DateModified = directory.LastWriteTime;
                 cwd.DateCreated = directory.CreationTime;
-                string rootPath = string.IsNullOrEmpty(_hostPath) ? _contentRootPath : new DirectoryInfo(_hostPath).FullName;
-                string parentPath = string.IsNullOrEmpty(_hostPath) ? directory.Parent.FullName : new DirectoryInfo(_hostPath + (path != "/" ? path : "")).Parent.FullName;
+                string rootPath = _contentRootPath;
+                string parentPath = directory.Parent?.FullName;
                 cwd.HasChild = CheckChild(directory.FullName);
                 cwd.Type = directory.Extension;
                 cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
@@ -1045,25 +1034,8 @@ namespace EM.BusinessLogic.FileManager
         {
             if (!string.IsNullOrEmpty(rootPath) && !string.IsNullOrEmpty(fullPath))
             {
-                DirectoryInfo rootDirectory;
-                if (!string.IsNullOrEmpty(_hostName))
-                {
-                    if (rootPath.Contains(_hostName) || rootPath.ToLower().Contains(_hostName) || rootPath.ToUpper().Contains(_hostName))
-                    {
-                        rootPath = rootPath.Substring(rootPath.IndexOf(_hostName, StringComparison.CurrentCultureIgnoreCase) + _hostName.Length);
-                    }
-                    if (fullPath.Contains(_hostName) || fullPath.ToLower().Contains(_hostName) || fullPath.ToUpper().Contains(_hostName))
-                    {
-                        fullPath = fullPath.Substring(fullPath.IndexOf(_hostName, StringComparison.CurrentCultureIgnoreCase) + _hostName.Length);
-                    }
-                    rootDirectory = new DirectoryInfo(rootPath);
-                    fullPath = new DirectoryInfo(fullPath).FullName;
-                    rootPath = new DirectoryInfo(rootPath).FullName;
-                }
-                else
-                {
-                    rootDirectory = new DirectoryInfo(rootPath);
-                }
+                var rootDirectory = new DirectoryInfo(rootPath);
+                
                 if (rootDirectory.FullName.Substring(rootDirectory.FullName.Length - 1) == Path.DirectorySeparatorChar.ToString())
                 {
                     if (fullPath.Contains(rootDirectory.FullName))
