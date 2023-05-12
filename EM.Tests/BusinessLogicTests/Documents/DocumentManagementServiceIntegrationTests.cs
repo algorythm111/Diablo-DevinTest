@@ -364,7 +364,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "IntegrationTest")]
         public void ProcessEnvelopeRecipientStatusTest()
         {
-            this.DocumentManagementService.ProcessEnvelopeRecipientStatus(153323, 1000043, RecipientStatus.Viewed, 4102891, 2);
+            this.DocumentManagementService.ProcessEnvelopeRecipientStatus(153323, 1000043, 0, RecipientStatus.Viewed, 4102891, 2);
         }
 
         [Fact(Skip = "Dev Test")]

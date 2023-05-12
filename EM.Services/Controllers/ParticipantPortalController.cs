@@ -658,14 +658,14 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
         {
-            var status =
+            var status = 
                 dto.SigningResult == SigningResult.decline ? DTO.Documents.Enums.RecipientStatus.Declined :
                 (dto.SigningResult == SigningResult.error ? DTO.Documents.Enums.RecipientStatus.Error :
                 (dto.SigningResult == SigningResult.success ? DTO.Documents.Enums.RecipientStatus.Completed :
                 (dto.SigningResult == SigningResult.viewed ? DTO.Documents.Enums.RecipientStatus.Viewed :
                 (DTO.Documents.Enums.RecipientStatus?)null)));
             ISaveResult saveResult = status.HasValue
-                ? _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID)
+                ? _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, dto.EquityHolderId, status.Value, SessionVars.UserID, SessionVars.RoleID)
                 : new SaveResult();
             return Request.CreateResponse(saveResult);
         }

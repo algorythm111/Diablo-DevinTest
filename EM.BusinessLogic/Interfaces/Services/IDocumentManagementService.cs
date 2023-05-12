@@ -102,7 +102,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> ReleaseLinkedNoneEnvelopes(int companyId, int userId, int roleId, int packageId);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
-        ISaveResult ProcessEnvelopeRecipientStatus(decimal companyId, decimal envelopeRecipientId, RecipientStatus recipientStatus, decimal? userId, decimal? roleId);
+        ISaveResult ProcessEnvelopeRecipientStatus(int companyId, int envelopeRecipientId, int equityHolderId, RecipientStatus recipientStatus, int userId, int roleId);
         void ProcessEnvelopeWebhook(string requestBody);
         void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
