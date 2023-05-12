@@ -2314,6 +2314,7 @@ namespace EM.Entities.Repositories
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
 
             var query = GetEnvelopeRecipientDataContainers()
+                .AsExpandable()
                 .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId)
                 .Where(x => equityHolderSelector.Invoke(x).EQUITYHOLDERID == equityHolderId)
