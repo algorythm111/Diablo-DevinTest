@@ -15,13 +15,13 @@
 
         private gridApi: uiGrid.IGridApi;
         private reloadData: (idsNotToDelete: number[]) => void;
+        private callingDataPagerFn: () => void;
 
         public static readonly $inject = [
             "admin.documentManagement.documentPackages.documentPackageService",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$q",
-            "$state",
             "uiAlertsService",
             "$window",
             "deleteService",
@@ -33,7 +33,6 @@
             private enumDetailLookup: documentPackages.IEnumDetailsProvider,
             private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
             private $q: ng.IQService,
-            private $state: IStateService,
             private uiAlertsService: uic.UiAlertsService,
             private $window: ng.IWindowService,
             private deleteService: util.interfaces.IDeleteService,
@@ -85,25 +84,25 @@
                     },
                     {
                         action: this.cloneSelected.bind(this),
-                        disabled: () => !this.vm.selectedPackages?.length,
+                        disabled: () => this.vm.spinnerStatus.active || !this.vm.selectedPackages?.length,
                         displayName: "CLONE SELECTED",
                         safeForReadOnly: false,
                     },
                     {
                         action: this.releaseSelected.bind(this),
-                        disabled: () => !this.vm.selectedPackages?.some(this.isReleasablePackage),
+                        disabled: () => this.vm.spinnerStatus.active || !this.vm.selectedPackages?.some(this.isReleasablePackage),
                         displayName: "RELEASE SELECTED",
                         safeForReadOnly: false,
                     },
                     {
                         action: this.resendNotifications.bind(this),
-                        disabled: () => !this.vm.selectedPackages?.some(x => x.totalReleased),
+                        disabled: () => this.vm.spinnerStatus.active || !this.vm.selectedPackages?.some(x => x.totalReleased),
                         displayName: "RESEND NOTIFICATIONS",
                         safeForReadOnly: false,
                     },
                     {
                         action: this.deleteSelected.bind(this),
-                        disabled: () => !this.vm.selectedPackages?.length,
+                        disabled: () => this.vm.spinnerStatus.active || !this.vm.selectedPackages?.length,
                         displayName: "DELETE SELECTED",
                         safeForReadOnly: false,
                     }
@@ -132,6 +131,7 @@
 
             this.$scope.dataPager = this.dataPager.bind(this);
             this.$scope.dataTransformer = this.dataTransformer.bind(this);
+            this.$scope.callingDataPager = this.callingDataPager.bind(this);
             this.$scope.refreshAfterDelFn = this.attachReloadFunction.bind(this);
             this.$scope.onRegisterApi = this.onRegisterApi.bind(this);
         }
@@ -200,57 +200,32 @@
         }
 
         public cloneSelected(): void {
-            if (this.vm.selectedPackages.length > 0) {
-                let successCount = 0;
-                const errorList = [];
-                this.uiAlertsService.info("Cloning " + this.vm.selectedPackages.length + " package(s)...");
-                const packageCount = this.vm.selectedPackages.length;
-                let promise: IPromise<util.interfaces.ISaveResult> = null;
+            const packageCount = this.vm.selectedPackages?.length;
+            if (!packageCount) return;
 
-                this.vm.selectedPackages.forEach(x => {
-                    if (promise === null) {
-                        promise = this.documentPackageService.clonePackage(x.id);
-                        promise.then(result => {
-                            if (result.successful) {
-                                successCount++;
-                            } else {
-                                errorList.push(x.name);
-                            }
-                        })
-                            .catch(err => {
-                                errorList.push(x.name);
-                            });
-                    }
-                    else {
-                        promise = promise.finally(() => this.documentPackageService.clonePackage(x.id));
-                        promise.then(result => {
-                            if (result.successful) {
-                                successCount++;
-                            } else {
-                                errorList.push(x.name);
-                            }
-                        })
-                            .catch(err => {
-                                errorList.push(x.name);
-                            });
-                    }
-                });
+            const message = packageCount == 1
+                ? `Cloning ${packageCount} package...`
+                : `Cloning ${packageCount} packages...`
+            this.uiAlertsService.info(message);
+            this.vm.spinnerStatus.active = true;
+            let successCount = 0;
+            const failedPackageNames = [];
+            var promise = this.vm.selectedPackages.reduce(
+                (promise, x) => promise.then(() => this.documentPackageService.clonePackage(x.id)
+                    .then(result => {
+                        if (!result.successful) throw result;
+                        successCount++;
+                    }).catch(err => failedPackageNames.push(x.name))),
+                Promise.resolve());
 
-                promise.finally(() => {
-                    if (successCount === packageCount) {
-                        this.uiAlertsService.success("Successfully cloned package(s).");
-                        this.$state.reload();
-                    }
-                    else {
-                        let failString = "";
-                        errorList.forEach(name => {
-                            failString = failString + "'" + name + "', ";
-                        });
-                        this.uiAlertsService.warning("Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + ".");
-                    }
-                });
-
-            }
+            promise.finally(() => {
+                this.callingDataPagerFn(); // reloads and hides the spinner
+                if (failedPackageNames.length) {
+                    this.uiAlertsService.warning(`Not all packages successfully cloned. The following package(s) failed: ${failedPackageNames.join(", ")}.`);
+                } else {
+                    this.uiAlertsService.success(`Successfully cloned ${successCount} package(s).`);
+                }
+            });
         }
 
         private releaseSelected() {
@@ -332,6 +307,10 @@
                 }
             });
             return promise;
+        }
+
+        private callingDataPager(fn: () => void): void {
+            this.callingDataPagerFn = fn;
         }
 
         private attachReloadFunction(fn: () => void): void {
