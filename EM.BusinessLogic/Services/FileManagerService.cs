@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Services
             }
             catch(Exception ex) 
             {
-                log.Error(ex, "File Manager: Error occurred while setting the root folder.");
+                log.Error(ex, "File Manager: Error while setting the root folder.");
             }
         }
 

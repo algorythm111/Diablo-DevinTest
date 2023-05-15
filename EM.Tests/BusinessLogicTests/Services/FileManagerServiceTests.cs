@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
 using NSubstitute;
 using System;
-using System.Configuration;
 using System.Reflection;
 using System.Web;
 using Xunit;

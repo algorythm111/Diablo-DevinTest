@@ -47,7 +47,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
 
-                log.Error(ex, "File Manager: Error occurred while performing file operations.");
+                log.Error(ex, "File Manager: Error while performing file operations.");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError,
                     "Something went wrong. Please try again after some time.");
             }
@@ -78,7 +78,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
 
-                log.Error(ex, "The File Manager failed to upload the file.");
+                log.Error(ex, "File Manager: Error while uploading the file.");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
             }
         }
@@ -108,7 +108,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
 
-                log.Error(ex, "The File Manager failed to download the file.");
+                log.Error(ex, "File Manager: Error while downloading the file.");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
             }
         }
