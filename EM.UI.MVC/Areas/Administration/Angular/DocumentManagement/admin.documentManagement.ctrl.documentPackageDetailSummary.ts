@@ -1529,8 +1529,8 @@
                 const rowsToRelease = model.selectedrows.filter(x => !x.envelopeId);
                 const rowNum = rowsToRelease.length;
                 const message = rowNum === 1
-                    ? `Queueing ${rowNum} envelope release...`
-                    : `Queueing ${rowNum} envelope releases...`;
+                    ? `Processing ${rowNum} envelope release...`
+                    : `Processing ${rowNum} envelope releases...`;
                 this.alertService.info(message);
                 model.spinnerstatus.active = true;
 
@@ -1542,8 +1542,8 @@
                         }
                         const num = result.createdIds.length;
                         const message = num === 1
-                            ? `Queued ${num} envelope release.`
-                            : `Queued ${num} envelope releases.`;
+                            ? `Releases are being processed for ${num} envelope.`
+                            : `Releases are being processed for ${num} envelopes.`;
                         this.alertService.success(message);
 
                         model.callingDataPagerFn(); // this func hides the spinner
@@ -1597,7 +1597,7 @@
                 const message = envelopeIds.length === 1
                     ? `Sending reminder communications for ${envelopeIds.length} envelope...`
                     : `Sending reminder communications for ${envelopeIds.length} envelopes...`;
-                this.alertService.clearAlerts();
+                this.alertService.info(message);
                 model.spinnerstatus.active = true;
                 this.documentEnvelopeService.remind(envelopeIds)
                     .then(saveResult => {
