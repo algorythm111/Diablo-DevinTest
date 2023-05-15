@@ -6,8 +6,8 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IFileManagerService
     {
-        FileManagerResponse FileOperations(int companyId, string basePath, FileManagerDirectoryContent args);
-        FileManagerResponse Upload(int companyId, string basePath, HttpFileCollection uploadFiles, string path, string action);
-        FileManagerResponse Download(int companyId, string basePath, FileManagerDirectoryContent request);
+        FileManagerResponse FileOperations(int companyId, FileManagerDirectoryContent args);
+        FileManagerResponse Upload(int companyId, HttpFileCollection uploadFiles, string path, string action);
+        FileManagerResponse Download(int companyId, FileManagerDirectoryContent request);
     }
 }
