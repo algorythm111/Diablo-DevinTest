@@ -34,22 +34,20 @@ namespace EM.BusinessLogic.FileManager
             {
                 if (path == null) path = string.Empty;
 
-                var fullPath = _contentRootPath + path;
-                fullPath = fullPath.Replace("../", "");
+                var fullPath = GetAbsolutePath(_contentRootPath + path);
                 var directory = new DirectoryInfo(fullPath);
-                var extensions = _allowedExtension;
-                var cwd = new FileManagerDirectoryContent();
-                var rootPath = _contentRootPath;
-                var parentPath = directory.Parent?.FullName;
-                cwd.Name = directory.Name;
-                cwd.Size = 0;
-                cwd.IsFile = false;
-                cwd.DateModified = directory.LastWriteTime;
-                cwd.DateCreated = directory.CreationTime;
-                cwd.HasChild = CheckChild(directory.FullName);
-                cwd.Type = directory.Extension;
-                cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
-                cwd.Permission = GetPathPermission(path);
+                var cwd = new FileManagerDirectoryContent
+                {
+                    Name = directory.Name,
+                    Size = 0,
+                    IsFile = false,
+                    DateModified = directory.LastWriteTime,
+                    DateCreated = directory.CreationTime,
+                    HasChild = CheckChild(directory.FullName),
+                    Type = directory.Extension,
+                    FilterPath = GetRelativePath(_contentRootPath, directory.Parent?.FullName + Path.DirectorySeparatorChar),
+                    Permission = GetPathPermission(path)
+                };
                 fileManagerResponse.CWD = cwd;
                 if (!HasAccess(directory.FullName) || (cwd.Permission != null && !cwd.Permission.Read))
                 {
@@ -58,7 +56,7 @@ namespace EM.BusinessLogic.FileManager
                     throw new UnauthorizedAccessException("'" + cwd.Name + "' is not accessible. You need permission to perform the read action.");
                 }
                 fileManagerResponse.Files = ReadDirectories(directory, showHiddenItems);
-                fileManagerResponse.Files = fileManagerResponse.Files.Concat(ReadFiles(directory, extensions, showHiddenItems));
+                fileManagerResponse.Files = fileManagerResponse.Files.Concat(ReadFiles(directory, _allowedExtension, showHiddenItems));
                 return fileManagerResponse;
             }
             catch (Exception ex)
@@ -142,6 +140,7 @@ namespace EM.BusinessLogic.FileManager
                         fullPath = fullPath.Replace("../", "");
                     }
                     var physicalPath = GetPath(path);
+                    fullPath = GetAbsolutePath(fullPath);
                     var directory = new DirectoryInfo(fullPath);
                     var info = new FileInfo(fullPath);
                     var fileDetails = new FileDetails();
@@ -178,6 +177,8 @@ namespace EM.BusinessLogic.FileManager
                             fullPath = Path.Combine(_contentRootPath + path, names[i]);
                             fullPath = fullPath.Replace("../", "");
                         }
+
+                        fullPath = GetAbsolutePath(fullPath);
                         FileInfo info = new FileInfo(fullPath);
                         fileDetails.Name = previousName == "" ? previousName = data[i].Name : previousName = previousName + ", " + data[i].Name;
                         fileDetails.Size = (long.Parse(fileDetails.Size) + (((File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory) ? info.Length : GetDirectorySize(new DirectoryInfo(fullPath), 0))).ToString();
@@ -313,6 +314,8 @@ namespace EM.BusinessLogic.FileManager
                 tempPath = tempPath.Replace("../", "");
                 string oldPath = Path.Combine(tempPath, name);
                 string newPath = Path.Combine(tempPath, newName);
+                oldPath = GetAbsolutePath(oldPath);
+                newPath = GetAbsolutePath(newPath);
                 FileAttributes attr = File.GetAttributes(oldPath);
 
                 FileInfo info = new FileInfo(oldPath);
@@ -764,20 +767,21 @@ namespace EM.BusinessLogic.FileManager
             {
                 if (path == null) { path = string.Empty; };
                 string searchWord = searchString;
-                string searchPath = (_contentRootPath + path);
-                DirectoryInfo directory = new DirectoryInfo(_contentRootPath + path);
-                FileManagerDirectoryContent cwd = new FileManagerDirectoryContent();
-                cwd.Name = directory.Name;
-                cwd.Size = 0;
-                cwd.IsFile = false;
-                cwd.DateModified = directory.LastWriteTime;
-                cwd.DateCreated = directory.CreationTime;
-                string rootPath = _contentRootPath;
-                string parentPath = directory.Parent?.FullName;
-                cwd.HasChild = CheckChild(directory.FullName);
-                cwd.Type = directory.Extension;
-                cwd.FilterPath = GetRelativePath(rootPath, parentPath + Path.DirectorySeparatorChar);
-                cwd.Permission = GetPathPermission(path);
+                string searchPath = GetAbsolutePath(_contentRootPath + path);
+                var fullPath = GetAbsolutePath(_contentRootPath + path);
+                DirectoryInfo directory = new DirectoryInfo(fullPath);
+                FileManagerDirectoryContent cwd = new FileManagerDirectoryContent
+                {
+                    Name = directory.Name,
+                    Size = 0,
+                    IsFile = false,
+                    DateModified = directory.LastWriteTime,
+                    DateCreated = directory.CreationTime,
+                    HasChild = CheckChild(directory.FullName),
+                    Type = directory.Extension,
+                    FilterPath = GetRelativePath(_contentRootPath, directory.Parent?.FullName + Path.DirectorySeparatorChar),
+                    Permission = GetPathPermission(path)
+                };
                 if (cwd.Permission != null && !cwd.Permission.Read)
                 {
                     _accessMessage = cwd.Permission.Message;
@@ -787,7 +791,7 @@ namespace EM.BusinessLogic.FileManager
 
                 List<FileManagerDirectoryContent> foundedFiles = new List<FileManagerDirectoryContent>();
                 string[] extensions = _allowedExtension;
-                DirectoryInfo searchDirectory = new DirectoryInfo(searchPath);
+                DirectoryInfo searchDirectory = new DirectoryInfo(GetAbsolutePath(searchPath));
                 List<FileInfo> files = new List<FileInfo>();
                 List<DirectoryInfo> directories = new List<DirectoryInfo>();
                 if (showHiddenItems)
@@ -872,10 +876,10 @@ namespace EM.BusinessLogic.FileManager
 
                         var name = System.IO.Path.GetFileName(file.FileName);
                         var fullName = Path.Combine((_contentRootPath + path), name);
-
+                        fullName = GetAbsolutePath(fullName);
                         if (action == "save")
                         {
-                            if (!System.IO.File.Exists(fullName))
+                            if (!File.Exists(fullName))
                             {
 
                                 file.SaveAs(fullName);
@@ -888,9 +892,9 @@ namespace EM.BusinessLogic.FileManager
                         }
                         else if (action == "remove")
                         {
-                            if (System.IO.File.Exists(fullName))
+                            if (File.Exists(fullName))
                             {
-                                System.IO.File.Delete(fullName);
+                                File.Delete(fullName);
                             }
                             else
                             {
@@ -902,9 +906,9 @@ namespace EM.BusinessLogic.FileManager
                         }
                         else if (action == "replace")
                         {
-                            if (System.IO.File.Exists(fullName))
+                            if (File.Exists(fullName))
                             {
-                                System.IO.File.Delete(fullName);
+                                File.Delete(fullName);
                             }
 
                             file.SaveAs(fullName);
@@ -975,6 +979,19 @@ namespace EM.BusinessLogic.FileManager
 
         #endregion
 
+        public string GetAbsolutePath(string path)
+        {
+            path = path.Replace("../", "");
+            var absolutePath = Path.GetFullPath(path);
+
+            if (!(absolutePath + Path.DirectorySeparatorChar).StartsWith(_contentRootPath + Path.DirectorySeparatorChar,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UnauthorizedAccessException("Access to the specified path is not allowed.");
+            }
+
+            return absolutePath;
+        }
         private FileManagerResponse ErrorHandle(Exception ex, string msgTemplate, FileManagerResponse fileManagerResponse)
         {
             log.Error(ex, msgTemplate);
@@ -1035,7 +1052,7 @@ namespace EM.BusinessLogic.FileManager
             if (!string.IsNullOrEmpty(rootPath) && !string.IsNullOrEmpty(fullPath))
             {
                 var rootDirectory = new DirectoryInfo(rootPath);
-                
+
                 if (rootDirectory.FullName.Substring(rootDirectory.FullName.Length - 1) == Path.DirectorySeparatorChar.ToString())
                 {
                     if (fullPath.Contains(rootDirectory.FullName))
@@ -1376,6 +1393,7 @@ namespace EM.BusinessLogic.FileManager
         }
         private FileManagerDirectoryContent GetFileDetails(string path)
         {
+            path = GetAbsolutePath(path);
             FileInfo info = new FileInfo(path);
             FileAttributes attr = File.GetAttributes(path);
             FileInfo detailPath = new FileInfo(info.FullName);
@@ -1477,14 +1495,13 @@ namespace EM.BusinessLogic.FileManager
         }
         private string GetPath(string path)
         {
-            String fullPath = (_contentRootPath + path);
-            fullPath = fullPath.Replace("../", "");
-            DirectoryInfo directory = new DirectoryInfo(fullPath);
+            var fullPath = (_contentRootPath + path);
+            DirectoryInfo directory = new DirectoryInfo(GetAbsolutePath(fullPath));
             return directory.FullName;
         }
         private string GetValidPath(string path)
         {
-            DirectoryInfo directory = new DirectoryInfo(path);
+            DirectoryInfo directory = new DirectoryInfo(GetAbsolutePath(path));
             return directory.FullName;
         }
         private string GetFilePath(string path)
