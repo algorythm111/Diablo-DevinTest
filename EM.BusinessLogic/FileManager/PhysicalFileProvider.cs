@@ -1002,15 +1002,15 @@ namespace EM.BusinessLogic.FileManager
         public string SanitizePath(string path)
         {
             path = path.Replace("../", "");
-
             var absolutePath = Path.GetFullPath(path);
+
             if (!(absolutePath + Path.DirectorySeparatorChar).StartsWith(_contentRootPath + Path.DirectorySeparatorChar,
                     StringComparison.OrdinalIgnoreCase))
             {
                 throw new UnauthorizedAccessException("Access to the specified path is not allowed.");
             }
 
-            return path;
+            return absolutePath;
         }
         private FileManagerResponse ErrorHandle(Exception ex, string msgTemplate, FileManagerResponse fileManagerResponse)
         {
@@ -1166,10 +1166,10 @@ namespace EM.BusinessLogic.FileManager
             }
             else if (names.Length > 1)
             {
-                var fileName = Guid.NewGuid().ToString() + "temp.zip";
+                var fileName = Guid.NewGuid() + "temp.zip";
                 var newFileName = fileName.Substring(36);
                 tempPath = Path.Combine(Path.GetTempPath(), newFileName);
-                tempPath = SanitizePath(tempPath);
+                tempPath = tempPath.Replace("../", "");
                 File.Delete(tempPath);
 
                 using (var archive = new ZipArchive(new FileStream(tempPath, FileMode.Create), ZipArchiveMode.Create))
