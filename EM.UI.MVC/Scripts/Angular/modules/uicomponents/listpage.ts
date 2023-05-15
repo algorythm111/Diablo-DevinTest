@@ -36,6 +36,7 @@
 
         vm.sessionStorage = $sessionStorage[storagePrefix] as ngStorage.StorageService;
         vm.localStorage = $localStorage[pageSetting][storagePrefix] as UserProfileLocalStorage;
+        vm.useGridAlert = $scope.useGridAlert;
 
         $scope.data = []; // empty initial array for data
         let batchLoad = false;
