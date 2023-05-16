@@ -4,20 +4,26 @@
     </button>
     <h3 class="modal-title">Link Plan</h3>
 </div>
-<div class="">
-    <div class="card-heading" ng-if="ctrl.isExerciseAgreement">
-        Plans
-        <div class="col-sm-2 pull-right text-right">
-            <button type="button"
-                    class="input input-sm btn btn-primary"
-                    btn-sz-class="btn-lg"
-                    ng-click="ctrl.addSelectedPlans()"
-                    ng-disabled="ctrl.isAddSelectedDisabled">
-                ADD SELECTED
-            </button>
+<div class="modal-body">
+    <div class="title-bar" ng-if="ctrl.isExerciseAgreement">
+        <div class="container-fluid">
+            <div class="row ui-grid-header-row-container">
+                <div class="col-sm-9 pull-left row">
+                    <h1>Plans</h1>
+                </div>
+                <div class="col-sm-2 pull-right text-right row">
+                    <button type="button"
+                            class="input input-sm btn btn-primary"
+                            btn-sz-class="btn-lg"
+                            ng-click="ctrl.addSelectedPlans()"
+                            ng-disabled="ctrl.isAddSelectedDisabled">
+                        ADD SELECTED
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="card-body" ng-if="ctrl.isExerciseAgreement">
+    <div ng-if="ctrl.isExerciseAgreement">
         <treasure-overlay-spinner active="ctrl.spinner">
             <simple-list-page options="ctrl.gridOptions"
                               selected="ctrl.selectedRows"

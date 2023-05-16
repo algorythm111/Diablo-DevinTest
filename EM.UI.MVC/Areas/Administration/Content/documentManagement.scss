@@ -40,6 +40,27 @@
     line-height: normal;
 }
 
+.modal-add-link {
+    width: 95%;
+
+    .modal-body {
+        height: calc(100vh - 138px);
+    }
+
+    .custom-grid {
+        box-shadow: none;
+        height: calc(100vh - 230px);
+    }
+
+    .ui-grid-container {
+        padding: 0;
+    }
+
+    .title-bar {
+        border-bottom: none;
+    }
+}
+
 .envelopeDetail {
     actions-dropdown {
         button {
