@@ -323,7 +323,7 @@ namespace EM.Entities.Repositories
                 var p2 = PredicateBuilder.False<V_EMS_ALL_STATUS_AWARDS>();
                 foreach (var item in searchItems)
                 {
-                    p2 = p2.Or(x => x.GRANTNUMBER.ToLower() == item);
+                    p2 = p2.Or(x => x.GRANTNUMBER.ToLower().Contains(item));
                 }
                 predicate = predicate.And(p2);
             }
@@ -331,6 +331,7 @@ namespace EM.Entities.Repositories
             var entities = (from g in context.V_EMS_ALL_STATUS_AWARDS.AsExpandable().Where(predicate)
                             join h in context.EMS_EQUITYHOLDERS on g.EQUITYHOLDERID equals h.EQUITYHOLDERID
                             where h.COMPANYID == companyID
+                            orderby g.GRANTNUMBER
                             select new
                             {
                                 Id = g.GRANTID,
@@ -344,7 +345,7 @@ namespace EM.Entities.Repositories
             {
                 var sr = new SearchResult();
                 sr.Id = entity.Id.ToString();
-                sr.DisplayValue = $"{entity.GrantNumber} ({entity.GrantType}, {entity.Owner})";
+                sr.DisplayValue = $"{entity.GrantNumber} ({entity.GrantType}{((entity.GrantType?.Length>0 && entity.Owner?.Length>0)?", ":"")}{entity.Owner})";
                 results.Add(sr);
             }
 
@@ -371,7 +372,7 @@ namespace EM.Entities.Repositories
                 try
                 {
                     var decimalItem = Decimal.Parse(item);
-                    p2 = p2.Or(x => x.EXERCISESEQUENCENO == decimalItem);
+                    p2 = p2.Or(x => x.EXERCISESEQUENCENO.ToString().Contains(decimalItem.ToString()));
                 }
                 catch (Exception)
                 {
@@ -437,7 +438,7 @@ namespace EM.Entities.Repositories
             var entities = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicate)
                             join s in context.BS__EMS_SECURITIES on si.SECURITYID equals s.SECURITYID
                             join h in context.EMS_EQUITYHOLDERS on si.EQUITYHOLDERID equals h.EQUITYHOLDERID
-                            where h.COMPANYID == companyID
+                            //where h.COMPANYID == companyID
                             select new
                             {
                                 Id = si.SECURITYISSUEID,
@@ -462,11 +463,17 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<SearchResult> GetAllSecurities(int companyId, string searchText)
         {
-            var predicate = PredicateBuilder.True<BS__EMS_SECURITIES>()
-                                            .And(x => x.COMPANYID == companyId);
-            if(!string.IsNullOrEmpty(searchText)) predicate =  predicate.And(x => x.SECURITYNAME == searchText);
+            var searchWords = searchText.Split(',');
 
-            var entities = context.BS__EMS_SECURITIES.AsExpandable().Where(predicate).Select(s => new SearchResult
+            var predicateOuter = PredicateBuilder.True<BS__EMS_SECURITIES>()
+                                            .And(x => x.COMPANYID == companyId);
+
+            var predicateInner = PredicateBuilder.False<BS__EMS_SECURITIES>();
+
+            foreach (string keyword in searchWords)
+                if (!string.IsNullOrEmpty(keyword)) predicateInner = predicateInner.Or(x => x.SECURITYNAME.ToLower().Contains(keyword.ToLower()));
+
+            var entities = context.BS__EMS_SECURITIES.AsExpandable().Where(predicateOuter.And(predicateInner)).Select(s => new SearchResult
             {
                 Id = s.SECURITYID.ToString(),
                 DisplayValue = s.SECURITYNAME
