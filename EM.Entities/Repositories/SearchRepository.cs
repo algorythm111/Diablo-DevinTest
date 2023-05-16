@@ -438,7 +438,6 @@ namespace EM.Entities.Repositories
             var entities = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicate)
                             join s in context.BS__EMS_SECURITIES on si.SECURITYID equals s.SECURITYID
                             join h in context.EMS_EQUITYHOLDERS on si.EQUITYHOLDERID equals h.EQUITYHOLDERID
-                            //where h.COMPANYID == companyID
                             select new
                             {
                                 Id = si.SECURITYISSUEID,
