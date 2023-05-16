@@ -944,7 +944,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
@@ -1163,7 +1163,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
                     controller: 'adminDocMgmtAddEquityHolderLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         maxCount: maxCount,
                         packageLinks: () => this.vm.participantListGridOptions.data,
@@ -1212,7 +1212,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantLinks.html',
                     controller: 'adminDocMgmtAddGrantLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         maxCount: maxCount,
                         packageLinks: () => this.vm.grantListGridOptions.data,
@@ -1260,7 +1260,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addPlanLinks.html',
                     controller: 'adminDocMgmtAddPlanLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         packageLinks: () => this.vm.planListGridOptions.data,
                         packageType: () => this.vm.package.packageType,
@@ -1307,7 +1307,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addGrantPackageCodeLinks.html',
                     controller: 'adminDocMgmtAddGrantPackageCodeLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         packageLinks: () => this.vm.grantPackageCodeGridOptions.data,
                         packageType: () => this.vm.package.packageType,
@@ -1347,7 +1347,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityLinks.html',
                     controller: 'adminDocMgmtAddSecurityLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         packageLinks: () => this.vm.securityListGridOptions.data,
                         packageName: () => this.vm.package.name,
@@ -1391,7 +1391,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityIssueLinks.html',
                     controller: 'adminDocMgmtAddSecurityIssueLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         packageId: this.vm.package.id,
                         packageType: () => this.vm.package.packageType,
@@ -1444,7 +1444,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addTransactionDocumentLink.html',
                     controller: 'adminDocMgmtAddTransactionLinkController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'add-link',
                     resolve: {
                         maxCount: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null,
                         packageLinks: () => this.vm.transactionsListGridOptions.data,
