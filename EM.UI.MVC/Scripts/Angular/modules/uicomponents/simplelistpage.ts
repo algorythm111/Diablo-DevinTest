@@ -21,8 +21,6 @@
                     return value;
                 }
 
-                vm.rowActionFn = $scope.rowActionFn;
-
                 vm.gridOptions.columnDefs.forEach(function(columnDef) {
                     if (!columnDef.cellTemplate && columnDef.enableCellEdit && vm.gridOptions.enableCellEditOnFocus) {
                         columnDef
