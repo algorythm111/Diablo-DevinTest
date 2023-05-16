@@ -265,7 +265,6 @@
             else
                 this.allowedTypes = ["htm", "html", "doc", "docx", "pdf"];
 
-            /*this.searchComplete = false;*/
             this.participantSpinner = {
                 active: false
             };
