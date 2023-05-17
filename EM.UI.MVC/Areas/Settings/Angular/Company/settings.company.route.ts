@@ -68,7 +68,8 @@
                                 controller: "settings.company.contactListController as ctrl",
                                 templateUrl: `${templateBaseUrl}/settings.company.tmpl.contactlist.html`
                             }
-                        }
+                        },
+                        url: "/ContactList"
                     },
                     name: "Contacts.ContactList"
                 },
