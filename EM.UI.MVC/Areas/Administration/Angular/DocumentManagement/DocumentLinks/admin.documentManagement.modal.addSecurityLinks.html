@@ -4,24 +4,28 @@
     </button>
     <h3 class="modal-title">Link Security</h3>
 </div>
-<div class="">
-    <div class="card-heading">
-        Securities
-        <div class="col-sm-2 pull-right text-right">
-            <button type="button"
-                    class="input input-sm btn btn-primary" 
-                    btn-sz-class="btn-lg"
-                    ng-disabled="ctrl.addSelectedDisabled"
-                    ng-click="ctrl.addSelectedSecurities()">
-                ADD SELECTED
-            </button>
+<div class="modal-body">
+    <div class="title-bar">
+        <div class="container-fluid">
+            <div class="row ui-grid-header-row-container">
+                <div class="col-sm-9 pull-left row">
+                    <h1>Securities</h1>
+                </div>
+                <div class="col-sm-2 pull-right text-right">
+                    <button type="button"
+                            class="input input-sm btn btn-primary"
+                            btn-sz-class="btn-lg"
+                            ng-disabled="ctrl.addSelectedDisabled"
+                            ng-click="ctrl.addSelectedSecurities()">
+                        ADD SELECTED
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="card-body">
-        <treasure-overlay-spinner active='ctrl.spinner'>
-            <simple-list-page options="ctrl.gridOptions"
-                              selected="ctrl.selectedRows"
-                              enablecheckboxremoved="'true'"></simple-list-page>
-        </treasure-overlay-spinner>
-    </div>
+    <treasure-overlay-spinner active='ctrl.spinner'>
+        <simple-list-page options="ctrl.gridOptions"
+                          selected="ctrl.selectedRows"
+                          enablecheckboxremoved="'true'"></simple-list-page>
+    </treasure-overlay-spinner>
 </div>

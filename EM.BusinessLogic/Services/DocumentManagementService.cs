@@ -3876,7 +3876,7 @@ namespace EM.BusinessLogic.Services
         {
             const string copyString = " - Copy";
             int count = 2;
-            var packageNames = _documentManagementRepository.GetPackageNames(companyId).Where(x => x.Contains(name));
+            var packageNames = _documentManagementRepository.GetPackageNames(companyId);
             var nameCopy = name.Length + copyString.Length > 100
                                 ? name.Substring(0, name.Length - copyString.Length) + copyString
                                 : name + copyString;

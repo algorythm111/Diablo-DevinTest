@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Migrations
         Waiting = 1,
         Processing = 2,
         Completed = 3,
-        Error = 4
+        Error = 4,
+        CompletedWithError = 5
     }
 }

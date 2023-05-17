@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
@@ -10,6 +11,7 @@ namespace EM.BusinessLogic.Services
 {
     public class FileManagerService : IFileManagerService
     {
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly IFileManagerRepository _fileManagerRepository;
         private readonly IPhysicalFileProviderBase _physicalFileProvider;
 
@@ -19,25 +21,23 @@ namespace EM.BusinessLogic.Services
             _physicalFileProvider = physicalFileProvider;
         }
 
-        private string SetRootFolder(int companyId, string basePath)
+        private void SetRootFolder(int companyId)
         {
-            var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
-            var contentRootPath = Path.Combine(basePath, rootFolder);
-            _physicalFileProvider.RootFolder(contentRootPath);
-            return contentRootPath;
-        }
-
-        private bool IsValidPath(string contentRootPath, string pathToValidate)
-        {
-            contentRootPath = contentRootPath + Path.DirectorySeparatorChar;
-            var path = contentRootPath + (pathToValidate == "/" ? string.Empty : pathToValidate);
-            var canonicalDestinationPath = Path.GetFullPath(path);
-
-            return canonicalDestinationPath.StartsWith(contentRootPath, StringComparison.Ordinal);
+            try
+            {
+                var basePath = ConfigurationManager.AppSettings["File_Manager_Root_Dir"];
+                var rootFolder = _fileManagerRepository.GetRootFolder(companyId);
+                var contentRootPath = Path.Combine(basePath, rootFolder);
+                _physicalFileProvider.RootFolder(contentRootPath);
+            }
+            catch(Exception ex) 
+            {
+                log.Error(ex, "File Manager: Error while setting the root folder.");
+            }
         }
 
         [Transaction]
-        public FileManagerResponse FileOperations(int companyId, string basePath, FileManagerDirectoryContent args)
+        public FileManagerResponse FileOperations(int companyId, FileManagerDirectoryContent args)
         {
             if ((args.Action == FileOperation.Delete || args.Action == FileOperation.Rename)
                 && string.IsNullOrEmpty(args.TargetPath) && string.IsNullOrEmpty(args.Path))
@@ -48,12 +48,7 @@ namespace EM.BusinessLogic.Services
                 };
             }
 
-            var contentRootPath = SetRootFolder(companyId, basePath);
-            if (!IsValidPath(contentRootPath, args.Path))
-                return new FileManagerResponse
-                {
-                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
-                };
+            SetRootFolder(companyId);
 
             switch (args.Action)
             {
@@ -94,44 +89,16 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public FileManagerResponse Upload(int companyId, string basePath, HttpFileCollection uploadFiles, string path, string action)
+        public FileManagerResponse Upload(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
-            var contentRootPath = SetRootFolder(companyId, basePath);
-            if (!IsValidPath(contentRootPath, path))
-                return new FileManagerResponse
-                {
-                    Error = new ErrorDetails { Code = 401, Message = "Invalid Path." }
-                };
-
-            for (var fileIndex = 0; fileIndex < uploadFiles.Count; fileIndex++)
-            {
-                var file = uploadFiles[fileIndex];
-                var folders = file.FileName.Split('/');
-                // checking the folder upload
-                if (folders.Length > 1)
-                {
-                    for (var i = 0; i < folders.Length - 1; i++)
-                    {
-                        var newDirectoryPath = Path.Combine(basePath + path, folders[i]);
-                        if (!Directory.Exists(newDirectoryPath))
-                        {
-                            _physicalFileProvider.Create(path, folders[i]);
-                        }
-
-                        path += $"{folders[i]}/";
-                    }
-                }
-            }
-
+            SetRootFolder(companyId);
             return _physicalFileProvider.Upload(path, uploadFiles, action, null);
         }
 
         [Transaction]
-        public FileManagerResponse Download(int companyId, string basePath, FileManagerDirectoryContent request)
+        public FileManagerResponse Download(int companyId, FileManagerDirectoryContent request)
         {
-            var contentRootPath = SetRootFolder(companyId, basePath);
-            if (!IsValidPath(contentRootPath, request.Path))
-                throw new UnauthorizedAccessException("Invalid Path.");
+            SetRootFolder(companyId);
             return _physicalFileProvider.Download(request.Path, request.Names, request.Data);
         }
     }

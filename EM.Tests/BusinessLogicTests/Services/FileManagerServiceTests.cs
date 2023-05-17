@@ -15,7 +15,6 @@ namespace EM.Tests.BusinessLogicTests.Services
         public class FileOperations
         {
             private const int CompanyId = 101;
-            private const string BasePath = "\\\\engSpl4";
             private const string RootFolder = "CompanyFolder";
 
             private readonly FileManagerDirectoryContent _args;
@@ -47,7 +46,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _physicalFileProvider.GetFiles(Arg.Any<string>(), Arg.Any<bool>()).Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -65,7 +64,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _physicalFileProvider.Delete(Arg.Any<string>(), Arg.Any<string[]>()).Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -85,7 +84,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -104,7 +103,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -122,7 +121,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -140,7 +139,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -158,7 +157,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -181,7 +180,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
@@ -195,7 +194,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _expectedResult.Error = new ErrorDetails { Code = 400, Message = "Invalid action." };
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
@@ -212,7 +211,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
@@ -229,7 +228,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 _expectedResult.Error = new ErrorDetails { Code = 401, Message = "Restricted to modify the root folder." };
 
                 // Act
-                var result = _fileManagerService.FileOperations(CompanyId, BasePath, _args);
+                var result = _fileManagerService.FileOperations(CompanyId, _args);
 
                 // Assert
                 Assert.Equal(_expectedResult.Error.Code, result.Error.Code);
@@ -252,7 +251,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                     .Returns(_expectedResult);
 
                 // Act
-                var result = _fileManagerService.Upload(CompanyId, BasePath, httpFileCollection, _args.Path, _args.Action);
+                var result = _fileManagerService.Upload(CompanyId, httpFileCollection, _args.Path, _args.Action);
 
                 // Assert
                 Assert.Equal(_expectedResult, result);
