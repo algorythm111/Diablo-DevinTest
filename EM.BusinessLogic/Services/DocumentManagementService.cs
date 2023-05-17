@@ -2102,7 +2102,6 @@ namespace EM.BusinessLogic.Services
 
             try
             {
-                // TODO is this always true? Remove?
                 if (!Enum.IsDefined(typeof(RecipientStatus), recipientStatus))
                 {
                     _logger.LogError("Recipient status is not defined (Recipient ID: {EnvelopeRecipientId}, Status Integer Value: {StatusIntegerValue}).", envelopeRecipientId, (int)recipientStatus);
