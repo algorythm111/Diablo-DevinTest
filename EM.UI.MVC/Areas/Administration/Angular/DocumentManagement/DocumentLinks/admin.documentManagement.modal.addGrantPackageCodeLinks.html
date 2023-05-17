@@ -25,8 +25,10 @@
         <hr />
     </div>
     <div ng-show="!ctrl.isNewGrantPackageCode">
-        <div class="card-heading">
-            GRANT PACKAGE CODES
+        <div class="row modal-header-row-container">
+            <div class="col-sm-10">
+                <h1>Grant Package Codes</h1>
+            </div>
             <div class="col-sm-2 pull-right text-right">
                 <button type="button"
                         class="input input-sm btn btn-primary"
@@ -37,19 +39,17 @@
                 </button>
             </div>
         </div>
-        <div class="card-body">
-            <treasure-overlay-spinner active="ctrl.spinner">
-                <simple-list-page options="ctrl.gridOptions"
-                                  selected="ctrl.selectedRows"
-                                  enablecheckboxremoved="'true'"
-                                  select-rows="ctrl.selectRowsCallback(fn)"></simple-list-page>
-            </treasure-overlay-spinner>
-        </div>
+        <treasure-overlay-spinner active="ctrl.spinner">
+            <simple-list-page options="ctrl.gridOptions"
+                              selected="ctrl.selectedRows"
+                              enablecheckboxremoved="'true'"
+                              select-rows="ctrl.selectRowsCallback(fn)"></simple-list-page>
+        </treasure-overlay-spinner>
     </div>
     <div ng-show="ctrl.isNewGrantPackageCode">
         <div class="container" ng-form="ctrl.lookupDetailForm">
             <div class="card-heading">
-                CREATE NEW GRANT PACKAGE CODE
+                Create New Grant Package Code
                 <div class="col-sm-2 pull-right text-right">
                     <actions-dropdown action-list="ctrl.newCodeActionList"
                                       action-menu-name="ACTIONS"
