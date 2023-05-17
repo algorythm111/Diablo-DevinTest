@@ -5994,7 +5994,7 @@ namespace EM.Entities.Repositories
             {
                 ShareBalance = (x.SharesGranted - x.SharesVested.ToDecimal() - x.CancelledShares > 0) ? x.SharesGranted - x.SharesVested.ToDecimal() - x.CancelledShares : 0
             });
-            return ShareBalanceResult.ToList().First().ShareBalance ?? 0;
+            return ShareBalanceResult.Any() ? ShareBalanceResult.ToList().First().ShareBalance ?? 0 : 0;
         }
 
         [Trace]
