@@ -944,7 +944,7 @@
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
-                    size: 'add-link',
+                    size: 'add-signer',
                     resolve: {
                         maxCount: this.signersMaxLength - this.getRecipientsLength,
                         packageType: () => packageType,
