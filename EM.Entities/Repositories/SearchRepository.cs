@@ -323,7 +323,7 @@ namespace EM.Entities.Repositories
                 var p2 = PredicateBuilder.False<V_EMS_ALL_STATUS_AWARDS>();
                 foreach (var item in searchItems)
                 {
-                    p2 = p2.Or(x => x.GRANTNUMBER.ToLower().Contains(item));
+                    p2 = p2.Or(x => x.GRANTNUMBER.ToLower().Contains(item.Trim()));
                 }
                 predicate = predicate.And(p2);
             }
@@ -470,7 +470,20 @@ namespace EM.Entities.Repositories
             var predicateInner = PredicateBuilder.False<BS__EMS_SECURITIES>();
 
             foreach (string keyword in searchWords)
-                if (!string.IsNullOrEmpty(keyword)) predicateInner = predicateInner.Or(x => x.SECURITYNAME.ToLower().Contains(keyword.ToLower()));
+            {
+                var securitySplit = keyword.Split('-');
+                var security = (securitySplit[0] ?? "").Trim().ToLower();
+                var series = securitySplit.Length>1?securitySplit[1].Trim().ToLower():"";
+
+
+                if (!string.IsNullOrEmpty(security) && !string.IsNullOrEmpty(series))
+                    predicateInner =
+                        predicateInner.Or(x =>
+                            x.SECURITYNAME.ToLower().Contains(security) && x.SERIES.ToLower().Contains(series));
+                else if (!string.IsNullOrEmpty(security))
+                    predicateInner =
+                        predicateInner.Or(x => x.SECURITYNAME.ToLower().Contains(security));
+            }
 
             var entities = context.BS__EMS_SECURITIES.AsExpandable().Where(predicateOuter.And(predicateInner)).Select(s => new SearchResult
             {
