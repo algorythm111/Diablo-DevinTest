@@ -87,6 +87,7 @@
         }
 
         public closeModal() {
+            this.uiAlertsService.clearAlerts();
             this.$uibModalInstance.close();
         }
 
