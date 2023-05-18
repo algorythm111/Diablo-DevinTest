@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Services;
 using NewRelic.Api.Agent;
 using System;
-using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -20,7 +19,6 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerController>();
         private readonly IFileManagerService _fileManagerService;
-        private const string BasePathKey = "File_Manager_Root_Dir";
 
         /// <summary>
         /// 
@@ -28,7 +26,6 @@ namespace EM.Services.Controllers
         public FileManagerController(IFileManagerService fileManagerService)
         {
             _fileManagerService = fileManagerService;
-
         }
 
         /// <summary>
@@ -44,15 +41,15 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var basePath = ConfigurationManager.AppSettings[BasePathKey];
-                var fileManagerResponse = _fileManagerService.FileOperations(SessionVars.CompanyID, basePath, args);
+                var fileManagerResponse = _fileManagerService.FileOperations(SessionVars.CompanyID, args);
                 return Request.CreateResponse(HttpStatusCode.OK, fileManagerResponse);
             }
             catch (Exception ex)
             {
 
-                log.Error(ex, "The File Manager failed to perform the file operation.");
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+                log.Error(ex, "File Manager: Error while performing file operations.");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError,
+                    "Something went wrong. Please try again after some time.");
             }
         }
 
@@ -71,9 +68,8 @@ namespace EM.Services.Controllers
                 var action = HttpContext.Current.Request.Form[nameof(FileManagerDirectoryContent.Action)];
                 var uploadFiles = HttpContext.Current.Request.Files;
 
-                var basePath = ConfigurationManager.AppSettings[BasePathKey];
                 var fileManagerResponse =
-                    _fileManagerService.Upload(SessionVars.CompanyID, basePath, uploadFiles, path, action);
+                    _fileManagerService.Upload(SessionVars.CompanyID, uploadFiles, path, action);
                 if (fileManagerResponse.Error != null)
                     return Request.CreateErrorResponse((HttpStatusCode)fileManagerResponse.Error.Code,
                         fileManagerResponse.Error.Message);
@@ -82,7 +78,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
 
-                log.Error(ex, "The File Manager failed to upload the file.");
+                log.Error(ex, "File Manager: Error while uploading the file.");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
             }
         }
@@ -98,8 +94,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var basePath = ConfigurationManager.AppSettings[BasePathKey];
-                var fileManagerResponse = _fileManagerService.Download(SessionVars.CompanyID, basePath, request);
+                var fileManagerResponse = _fileManagerService.Download(SessionVars.CompanyID, request);
                 if (fileManagerResponse.Error != null)
                     return Request.CreateErrorResponse((HttpStatusCode)fileManagerResponse.Error.Code,
                         fileManagerResponse.Error.Message);
@@ -113,7 +108,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
 
-                log.Error(ex, "The File Manager failed to download the file.");
+                log.Error(ex, "File Manager: Error while downloading the file.");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
             }
         }

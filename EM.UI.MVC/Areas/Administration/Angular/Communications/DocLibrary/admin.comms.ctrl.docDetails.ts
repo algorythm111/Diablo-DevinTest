@@ -202,6 +202,7 @@
             searchOptionSelectionText: string;
             searchOptionSelection: number | null;
             searchText: string;
+            searchTextLabel: string;
         };
         searchOptions: { 1: string; 2: string; 3: string; 4: string; 5: string; 6: string; };
         allowedTypes: string[];
@@ -240,7 +241,8 @@
             this.nps = {
                 searchOptionSelectionText: null,
                 searchOptionSelection: null,
-                searchText: ""
+                searchText: "",
+                searchTextLabel: ""
             };
 
             this.searchOptions = {
@@ -263,7 +265,6 @@
             else
                 this.allowedTypes = ["htm", "html", "doc", "docx", "pdf"];
 
-            this.searchComplete = false;
             this.participantSpinner = {
                 active: false
             };
@@ -355,21 +356,27 @@
             switch (this.searchOptionSelection) {
                 case 1:
                     this.nps.searchOptionSelectionText = "Participant";
+                    this.nps.searchTextLabel = "Participant Number(s)";
                     break;
                 case 2:
                     this.nps.searchOptionSelectionText = "Grant";
+                    this.nps.searchTextLabel = "Grant Number(s)";
                     break;
                 case 3:
                     this.nps.searchOptionSelectionText = "Award";
+                    this.nps.searchTextLabel = "Award Number(s)";
                     break;
                 case 4:
                     this.nps.searchOptionSelectionText = "Exercise";
+                    this.nps.searchTextLabel = "Exercise Number(s)";
                     break;
                 case 5:
                     this.nps.searchOptionSelectionText = "Securities";
+                    this.nps.searchTextLabel = "Securities Name(s)";
                     break;
                 case 6:
                     this.nps.searchOptionSelectionText = "Security Issue Certificate";
+                    this.nps.searchTextLabel = "Security Issue Certificate Number(s)";
                     break;
                 default:
                     this.nps.searchOptionSelectionText = "";
@@ -520,6 +527,7 @@
             this.callingDataPagerDirFn = directiveFn;
         }
         public search = () => {
+            this.searchComplete = false;
             this.uiAlertsService.clearAlerts();
             let promise = null;
             if (this.searchOptionSelection === 1) {

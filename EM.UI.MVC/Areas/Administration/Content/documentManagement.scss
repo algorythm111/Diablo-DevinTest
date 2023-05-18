@@ -40,6 +40,42 @@
     line-height: normal;
 }
 
+.modal-header-row-container {
+    padding: 10px 20px 10px 30px;
+}
+
+.modal-add-link, .modal-add-signer {
+    width: 95%;
+
+    .modal-body {
+        height: calc(100vh - 138px);
+    }
+
+    .ui-grid-container {
+        padding: 0;
+    }
+
+    .title-bar {
+        border-bottom: none;
+    }
+
+    .custom-grid {
+        box-shadow: none;
+    }
+}
+
+.modal-add-link {
+    .custom-grid {
+        height: calc(100vh - 230px);
+    }
+}
+
+.modal-add-signer {
+    .custom-grid {
+        height: calc(100vh - 297px);
+    }
+}
+
 .envelopeDetail {
     actions-dropdown {
         button {
