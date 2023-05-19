@@ -69,7 +69,7 @@
             vm.gridOptions.selectionRowHeaderWidth = 80;
 
             //vm.onclickfunc = this.onclickfunc;
-            vm.onclickfunc = $scope.onclickfunc;
+            vm.onclickfunc = scope.onclickfunc;
 
             vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -81,7 +81,7 @@
                 }
             };
 
-            vm.rowActionFn = $scope.rowActionFn;
+            // vm.rowActionFn = scope.rowActionFn;
             //$scope.rowActionFn = this.rowActionFn;
 
             if (vm.gridOptions.allowRowClick) {
