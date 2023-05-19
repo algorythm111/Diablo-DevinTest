@@ -133,21 +133,22 @@ namespace EM.Entities.Repositories
             var results = new List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)>();
             var stopWatch = new Stopwatch();
             stopWatch.Start();
-            using (System.Data.IDbTransaction transaction = _oracleContext.BeginTransaction())
-            {
-                _logger.LogInformation("Deleting existing packages");
-                this.RemoveExistingPackages(documentManagementMigrationData, migration.COMPANYID);
 
-                _logger.LogInformation("Loading existing documents");
-                List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
-                    .AsNoTracking()
-                    .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
-                    .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
-                    .ToList();
-                _logger.LogInformation("Discovered {count} documents", documents.Count);
-                _logger.LogInformation("Mapping documents to package");
-                var migrationEventServiceWrapper = new MigrationEventServiceWrapper(_appMonitoringEventService, migration);
-                foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
+            _logger.LogInformation("Deleting existing packages");
+            this.RemoveExistingPackages(documentManagementMigrationData, migration.COMPANYID);
+
+            _logger.LogInformation("Loading existing documents");
+            List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
+                .AsNoTracking()
+                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
+                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
+                .ToList();
+            _logger.LogInformation("Discovered {count} documents", documents.Count);
+            _logger.LogInformation("Mapping documents to package");
+            var migrationEventServiceWrapper = new MigrationEventServiceWrapper(_appMonitoringEventService, migration);
+            foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
+            {
+                using (System.Data.IDbTransaction transaction = _oracleContext.BeginTransaction())
                 {
                     using (_logger.CreateContext(lb => lb.WithProperty("DocId", (int)document.DOCID)
                         .WithProperty("DocNumber", $"{document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{document.DOCNUMBER:00000000}")))
@@ -192,39 +193,40 @@ namespace EM.Entities.Repositories
                             }));
                             _oracleContext.SaveChanges();
                             results.Add((document, packages, true));
+
+                            transaction.Commit();
                         }
                         catch (Exception ex)
                         {
                             _logger.LogError(ex, "Error migrating document");
                             results.Add((document, packages, false));
                             aggExecption.Add(ex);
+                            transaction.Rollback();
                         }
                     }
                 }
-
-                if (aggExecption.Any())
-                {
-                    transaction.Rollback();
-                    migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, false);
-                    throw new AggregateException("Errors migrating migration", aggExecption);
-                }
-                else
-                {
-                    _logger.LogInformation("Enabling document management");
-                    if (!_featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, migration.COMPANYID).Enabled)
-                    {
-                        _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
-                    }
-
-                    _logger.LogInformation("Migration complete");
-                    migration.MIGSTATUS = MigrationStatus.Completed;
-                    migration.MIGSTATUSDATETIME = DateTimeOffset.Now;
-
-                    _oracleContext.SaveChanges();
-                    transaction.Commit();
-                    migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, true);
-                }
             }
+
+            if (results.Where(x => x.Item3).Any() || documents.Count == 0)
+            {
+                _logger.LogInformation("Enabling document management");
+                if (!_featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, migration.COMPANYID).Enabled)
+                {
+                    _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
+                }
+                _logger.LogInformation("Migration complete");
+                migration.MIGSTATUS = aggExecption.Any() ? MigrationStatus.CompletedWithError : MigrationStatus.Completed;
+                migration.MIGSTATUSDATETIME = DateTimeOffset.Now;
+
+                _oracleContext.SaveChanges();
+                migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, true);
+            }
+            else
+            {
+                migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, false);
+                throw new AggregateException("Errors migrating migration", aggExecption);
+            }
+
         }
 
         [Trace]
@@ -1131,7 +1133,7 @@ namespace EM.Entities.Repositories
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = document.EffectiveDate,
-                ISDELETED = isDeleted? "Y" : null,
+                ISDELETED = isDeleted ? "Y" : null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
                 NAME = "Stand Alone",
@@ -1173,8 +1175,8 @@ namespace EM.Entities.Repositories
             DocumentLink docLink = document.Links.FirstOrDefault();
             if (docLink.Type == DocumentLinkType.Exercise)
             {
-               var participantDocsCountForExercise =  _migrationScheduleDal.GetViewEmsParticipantDocumentLink(document.CompanyId)
-                    .Where(l => l.SOURCETYPE == DocumentLinkType.Exercise && l.SOURCEID == docLink.Id).Count();
+                var participantDocsCountForExercise = _migrationScheduleDal.GetViewEmsParticipantDocumentLink(document.CompanyId)
+                     .Where(l => l.SOURCETYPE == DocumentLinkType.Exercise && l.SOURCEID == docLink.Id).Count();
 
                 var grantDocsCountForExercise = _migrationScheduleDal.GetGrantDocuments(document.CompanyId)
                     .Where(g => g.EXERCISEID == docLink.Id).Count();
@@ -1183,7 +1185,7 @@ namespace EM.Entities.Repositories
                 {
                     return true;
                 }
-                else if(participantDocsCountForExercise == 1 && grantDocsCountForExercise == 0)
+                else if (participantDocsCountForExercise == 1 && grantDocsCountForExercise == 0)
                 {
                     return false;
                 }
@@ -1277,7 +1279,7 @@ namespace EM.Entities.Repositories
             var envelopes = grantDocs
               .Join(exercises,
               x => x.EXERCISEID,
-              g => g.EXERCISEID, 
+              g => g.EXERCISEID,
               (x, g) => new { x, g })
               .Where(r => r.g.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.EXERCISEPACKAGECODEID == exercisePackageCodeId)
               .GroupBy(y => y.g)
@@ -1326,7 +1328,7 @@ namespace EM.Entities.Repositories
                             ROLEID = null,
                         }
                     },
-                    DOCUMENT_ENVELOPE_RECIPIENTS = new List<DOCUMENT_ENVELOPE_RECIPIENT>()
+                DOCUMENT_ENVELOPE_RECIPIENTS = new List<DOCUMENT_ENVELOPE_RECIPIENT>()
                     {
                         new DOCUMENT_ENVELOPE_RECIPIENT()
                         {
