@@ -41,7 +41,7 @@
                 },
                 {
                     field: 'action', displayName: 'Action', enableColumnMenu: false, enableCellEdit: false,
-                    cellTemplate: '<button ng-click="grid.appScope.rowActionFn(row.entity.id)" class="btn btn-primary input-sm">ADD, VIEW, EDIT TAX RATES</button>',
+                    cellTemplate: '<button ng-click="grid.appScope.vm.rowActionFn(row.entity.id)" class="btn btn-primary input-sm">ADD, VIEW, EDIT TAX RATES</button>',
                     enableFiltering: false
                 }
             ]
