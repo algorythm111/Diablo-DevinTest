@@ -145,14 +145,14 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="form form-group">
-                                <label class="control-label" for="searchText">ENTER {{ctrl.nps.searchOptionSelectionText | uppercase}} NUMBER(S) <span class="small">(separated by commas if multiple)</span></label>
-                                <input type="text" class="form-control input-sm" name="searchText" id="searchText" element-modifier="inputValModifier"
+                                <label class="control-label" for="searchText">ENTER {{ctrl.nps.searchTextLabel | uppercase}} <span class="small">(separated by commas)</span></label>
+                                <input type="text" class="form-control input-sm" name="searchText" id="searchText" element-modifier="inputValModifier" 
                                        ng-model="ctrl.nps.searchText" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label>&nbsp;</label>
+                                <label>&nbsp;</label><br />
                                 <button class="btn btn-primary" ng-click="ctrl.search()">SEARCH</button>
                             </div>
                         </div>

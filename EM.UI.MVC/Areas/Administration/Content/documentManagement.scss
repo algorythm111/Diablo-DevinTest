@@ -40,16 +40,15 @@
     line-height: normal;
 }
 
-.modal-add-link {
+.modal-header-row-container {
+    padding: 10px 20px 10px 30px;
+}
+
+.modal-add-link, .modal-add-signer {
     width: 95%;
 
     .modal-body {
         height: calc(100vh - 138px);
-    }
-
-    .custom-grid {
-        box-shadow: none;
-        height: calc(100vh - 230px);
     }
 
     .ui-grid-container {
@@ -58,6 +57,22 @@
 
     .title-bar {
         border-bottom: none;
+    }
+
+    .custom-grid {
+        box-shadow: none;
+    }
+}
+
+.modal-add-link {
+    .custom-grid {
+        height: calc(100vh - 230px);
+    }
+}
+
+.modal-add-signer {
+    .custom-grid {
+        height: calc(100vh - 297px);
     }
 }
 

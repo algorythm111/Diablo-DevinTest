@@ -6,12 +6,6 @@
 </div>
 <div class="modal-body">
     <div class="row">
-        <!-- alerts -->
-        <div class="col-sm-6 col-sm-offset-3">
-            <form-alert class="borderless"></form-alert>
-        </div>
-    </div>
-    <div class="row">
         <div class="form form-group documentManagement-left-margin-padding">
             <div class="radio radio-primary documentManagement-display-inline-block-left-pad">
                 <input type="radio" id="existingCodeSelection" name="existingCodeSelection" ng-model="ctrl.isNewGrantPackageCode" ng-value="false" ng-change='ctrl.onIsNewGrantPackageCodeChange()'>
@@ -25,8 +19,10 @@
         <hr />
     </div>
     <div ng-show="!ctrl.isNewGrantPackageCode">
-        <div class="card-heading">
-            GRANT PACKAGE CODES
+        <div class="row modal-header-row-container">
+            <div class="col-sm-10">
+                <h1>Grant Package Codes</h1>
+            </div>
             <div class="col-sm-2 pull-right text-right">
                 <button type="button"
                         class="input input-sm btn btn-primary"
@@ -37,59 +33,67 @@
                 </button>
             </div>
         </div>
-        <div class="card-body">
-            <treasure-overlay-spinner active="ctrl.spinner">
-                <simple-list-page options="ctrl.gridOptions"
-                                  selected="ctrl.selectedRows"
-                                  enablecheckboxremoved="'true'"
-                                  select-rows="ctrl.selectRowsCallback(fn)"></simple-list-page>
-            </treasure-overlay-spinner>
-        </div>
+        <treasure-overlay-spinner active="ctrl.spinner">
+            <simple-list-page options="ctrl.gridOptions"
+                              selected="ctrl.selectedRows"
+                              enablecheckboxremoved="'true'"
+                              select-rows="ctrl.selectRowsCallback(fn)"></simple-list-page>
+        </treasure-overlay-spinner>
     </div>
     <div ng-show="ctrl.isNewGrantPackageCode">
-        <div class="container" ng-form="ctrl.lookupDetailForm">
-            <div class="card-heading">
-                CREATE NEW GRANT PACKAGE CODE
-                <div class="col-sm-2 pull-right text-right">
-                    <actions-dropdown action-list="ctrl.newCodeActionList"
-                                      action-menu-name="ACTIONS"
-                                      btn-sz-class="btn-lg"></actions-dropdown>
-                </div>
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
             </div>
-            <br /><br />
-            <treasure-overlay-spinner active="ctrl.spinner">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form form-group">
-                                <label class="control-label" for="lookupValue">
-                                    LOOKUP VALUE
-                                </label>
-                                <input type="text"
-                                       class="form-control input-sm"
-                                       ng-model="ctrl.newLookupCategoryValue.value"
-                                       id="lookupValue"
-                                       name="lookupValue"
-                                       required
-                                       element-modifier="inputValModifier" />
+        </div>
+        <div class="container" ng-form="ctrl.lookupDetailForm">
+            <div class="card">
+                <div class="card-heading">
+                    Create New Grant Package Code
+                    <div class="col-sm-2 pull-right text-right">
+                        <actions-dropdown action-list="ctrl.newCodeActionList"
+                                          action-menu-name="ACTIONS"
+                                          btn-sz-class="btn-lg"></actions-dropdown>
+                    </div>
+                </div>
+                <br /><br />
+                <treasure-overlay-spinner active="ctrl.spinner">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="lookupValue">
+                                        LOOKUP VALUE
+                                    </label>
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           ng-model="ctrl.newLookupCategoryValue.value"
+                                           id="lookupValue"
+                                           name="lookupValue"
+                                           maxlength="100"
+                                           required
+                                           element-modifier="inputValModifier" />
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-sm-6 col-sm-offset-2">
-                            <div class="form form-group">
-                                <label class="control-label" for="lookupdescription">
-                                    LOOKUP DESCRIPTION
-                                </label>
-                                <input type="text"
-                                       class="form-control input-sm"
-                                       ng-model="ctrl.newLookupCategoryValue.description"
-                                       id="lookupdescription"
-                                       name="lookupdescription"
-                                       element-modifier="inputValModifier" />
+                            <div class="col-sm-6 col-sm-offset-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="lookupdescription">
+                                        LOOKUP DESCRIPTION
+                                    </label>
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           ng-model="ctrl.newLookupCategoryValue.description"
+                                           maxlength="100"
+                                           id="lookupdescription"
+                                           name="lookupdescription"
+                                           element-modifier="inputValModifier" />
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </treasure-overlay-spinner>
+                </treasure-overlay-spinner>
+            </div>
         </div>
     </div>
 </div>

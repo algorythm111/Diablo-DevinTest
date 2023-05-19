@@ -41,21 +41,32 @@
   line-height: normal;
 }
 
-.modal-add-link {
+.modal-header-row-container {
+  padding: 10px 20px 10px 30px;
+}
+
+.modal-add-link, .modal-add-signer {
   width: 95%;
 }
-.modal-add-link .modal-body {
+.modal-add-link .modal-body, .modal-add-signer .modal-body {
   height: calc(100vh - 138px);
 }
-.modal-add-link .custom-grid {
-  box-shadow: none;
-  height: calc(100vh - 230px);
-}
-.modal-add-link .ui-grid-container {
+.modal-add-link .ui-grid-container, .modal-add-signer .ui-grid-container {
   padding: 0;
 }
-.modal-add-link .title-bar {
+.modal-add-link .title-bar, .modal-add-signer .title-bar {
   border-bottom: none;
+}
+.modal-add-link .custom-grid, .modal-add-signer .custom-grid {
+  box-shadow: none;
+}
+
+.modal-add-link .custom-grid {
+  height: calc(100vh - 230px);
+}
+
+.modal-add-signer .custom-grid {
+  height: calc(100vh - 297px);
 }
 
 .envelopeDetail actions-dropdown button {
@@ -236,4 +247,4 @@
   }
 }
 
-/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Repos/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Repos/Diablo/EM.UI.MVC/Areas/Administration/Content/documentManagement.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;AAEA;EACI;;;AAIR;EACI;;;AAGJ;EACI;EACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;EACA;EACA;;;AAGJ;EACI;;AAEA;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;;;AAMA;EACI;;AAIR;EACI;EACA;;AAIA;EACI;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAMA;EACI;EACA;;;AAMR;EACI;;AAGJ;EACI;;AAGJ;EACI;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI,kBD3IoB;;AC6IpB;EACI;EACA;EACA;;AAIR;EACI;;AAIA;EACI;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAIA;EACI;EACA;EACA;EACA;EACA;;AAKJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAKJ;EACI;EACA;;AAGJ;EACI;;AAKJ;EACI;EAoCA;;AAjCI;EACI,kBD4Ba;;AC1Bb;EACI,OD3NR;;AC+NA;EACI;;AAIR;EACI,cD7NE;EC8NF;EACA;;AAGJ;EACI;EACA,OD5KS;;AC8KT;EACI;;AAIR;EACI,ODpLS;ECqLT;;AAMR;EACI;;AAGJ;EACI;EACA;;AAEA;EACI;EACA;EACA;;AAEA;EACI;;AAIR;EACI;;;AAOhB;EACI;IACI;IACA;;;AAIR;EACI;IACI%22%7D */
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Repos/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Repos/Diablo/EM.UI.MVC/Areas/Administration/Content/documentManagement.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;AAEA;EACI;;;AAIR;EACI;;;AAGJ;EACI;EACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;EACA;EACA;;;AAGJ;EACI;;;AAGJ;EACI;;AAEA;EACI;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;;;AAKJ;EACI;;;AAKJ;EACI;;;AAMA;EACI;;AAIR;EACI;EACA;;AAIA;EACI;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAMA;EACI;EACA;;;AAMR;EACI;;AAGJ;EACI;;AAGJ;EACI;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI,kBD1JoB;;AC4JpB;EACI;EACA;EACA;;AAIR;EACI;;AAIA;EACI;EACA;EACA;;AAIR;EACI;;AAGJ;EACI;;AAIA;EACI;EACA;EACA;EACA;EACA;;AAKJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;AAKJ;EACI;EACA;;AAGJ;EACI;;AAKJ;EACI;EAoCA;;AAjCI;EACI,kBDaa;;ACXb;EACI,OD1OR;;AC8OA;EACI;;AAIR;EACI,cD5OE;EC6OF;EACA;;AAGJ;EACI;EACA,OD3LS;;AC6LT;EACI;;AAIR;EACI,ODnMS;ECoMT;;AAMR;EACI;;AAGJ;EACI;EACA;;AAEA;EACI;EACA;EACA;;AAEA;EACI;;AAIR;EACI;;;AAOhB;EACI;IACI;IACA;;;AAIR;EACI;IACI%22%7D */
