@@ -1766,7 +1766,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.exercisemarketvalues.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.countryrule.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.exercisemarketvalues.html" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupVolatilityDetails.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupVolatilityDetails.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.rechargedetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupvolatility.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modeling.html" />
@@ -2041,7 +2041,7 @@
     <Content Include="Areas\Reports\Angular\reports.modal.searchAndAdd.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.module.ts" />
     <Content Include="Areas\Reports\Angular\reports.svc.reportGateway.js" />
-    <Content Include="Areas\Reports\Angular\reports.svc.reportService.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.svc.reportService.ts" />
     <Content Include="Areas\Reports\Content\quicklook-summit.png" />
     <Content Include="Areas\Reports\Content\QuickLook.png" />
     <Content Include="Areas\Reports\Content\reports.css" />
@@ -2492,7 +2492,7 @@
     <Content Include="Areas\Reports\Views\Reports\Part_Summary.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMT_COMP.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMT_RS.cshtml" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.modeling.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.modeling.ts" />
     <Content Include="Areas\Settings\Views\ESPPPlan\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPOfferingPeriods\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\Shared\_DeveloperOperationsLayout.cshtml" />
