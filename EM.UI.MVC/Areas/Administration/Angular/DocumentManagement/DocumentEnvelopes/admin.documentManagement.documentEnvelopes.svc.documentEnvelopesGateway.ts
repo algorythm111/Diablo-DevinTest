@@ -141,54 +141,6 @@
                 .$promise;
         }
 
-        releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
-                .set(equityHolders)
-                .$promise;
-        }
-
-        releaseGrantEnvelopes(packageId: number, linkedAwards: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releasegrants")
-                .set(linkedAwards)
-                .$promise;
-        }
-
-        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseplans")
-                .set(grants)
-                .$promise;
-        }
-
-        releaseGrantPackageCodeEnvelopes(packageId: number, linkedAwards: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releasegrantPackageCodes")
-                .set(linkedAwards)
-                .$promise;
-        }
-
-        releaseDistributionGroupEnvelopes(packageId: number, linkedDistributionGroupSummaries: ILinkedDistributionGroupSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseDistributionGroups")
-                .set(linkedDistributionGroupSummaries)
-                .$promise;
-        }
-
-        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseTransactions")
-                .set(transactions)
-                .$promise;
-        }
-
-        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, linkedEnvelopes: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseSeedCapitalAcceptanceGrantPackageCode")
-                .set(linkedEnvelopes)
-                .$promise;
-        }
-
-        releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult> {
-            return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseLinkedNone")
-                .set()
-                .$promise;
-        }
-
         getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
             return this.gatewaySvc
                 .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedEquityHolders/:equityHolderId/validation", {
