@@ -133,39 +133,6 @@
             return promise;
         }
 
-        releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
-        }
-
-        releaseGrantEnvelopes(packageId: number, grants: ILinkedGrantSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gateway.releaseGrantEnvelopes(packageId, grants);
-        }
-
-        releasePlanEnvelopes(packageId: number, grants: ILinkedPlanSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gateway.releasePlanEnvelopes(packageId, grants);
-        }
-
-        releaseGrantPackageCodeEnvelopes(packageId: number, grants: ILinkedGrantPackageCodeSummaryDto[]): angular.IPromise<ISaveResult> {
-            return this.gateway.releaseGrantPackageCodeEnvelopes(packageId, grants);
-        }
-
-        releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): IPromise<ISaveResult> {
-            return this.gateway.releaseDistributionGroupEnvelopes(packageId, grants);
-        }
-
-        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): IPromise<ISaveResult> {
-            return this.gateway.releaseTransactionEnvelopes(packageId, transactions);
-        }
-
-        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
-            let promise = this.gateway.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId, seedCapitalIssuance);
-            return promise;
-        }
-
-        releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult> {
-            return this.gateway.releaseLinkedNoneEnvelopes(packageId);
-        }
-
         getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
             return this.gateway.getLinkedEquityHolderEnvelopeValidations(packageId, equityHolderId);
         }

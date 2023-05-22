@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.FileManager.Base
 {
-    public class FileOperation
+    public static class FileOperation
     {
         public const string Read = "read";
         public const string Delete = "delete";

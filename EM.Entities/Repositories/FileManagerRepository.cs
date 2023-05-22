@@ -5,9 +5,7 @@ namespace EM.Entities.Repositories
 {
     public class FileManagerRepository : SessionInfoRepository, IFileManagerRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FileManagerRepository>();
-        public FileManagerRepository(IOracleContext databaseContext) : base(databaseContext)
-        { }
+        public FileManagerRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
         public string GetRootFolder(int companyId)
         {

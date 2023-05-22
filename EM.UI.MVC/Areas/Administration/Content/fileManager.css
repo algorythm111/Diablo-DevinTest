@@ -44,5 +44,35 @@
 .isw-filemanager .e-large-icons.e-large-icon.e-hover {
   background-color: #e8f4fc !important;
 }
+.isw-filemanager .e-treeview .e-list-item.e-active > .e-text-content .e-list-text {
+  color: #001737 !important;
+}
+.isw-filemanager .e-btn.e-flat.e-primary, .isw-filemanager .e-css.e-btn.e-flat.e-primary {
+  color: #001737 !important;
+}
+.isw-filemanager .e-fe-popup.e-dropdown-popup ul .e-item .e-fe-tick {
+  color: #001737 !important;
+}
+.isw-filemanager .e-hover {
+  color: #001737 !important;
+}
+.isw-filemanager .e-checkbox-wrapper .e-frame.e-check, .isw-filemanager .e-css.e-checkbox-wrapper .e-frame.e-check {
+  background-color: #007ac9 !important;
+  border-color: #dee1ea !important;
+  color: #f8f9fa !important;
+}
+.isw-filemanager .e-splitter .e-split-bar.e-split-bar-horizontal.e-split-bar-hover, .isw-filemanager .e-splitter .e-split-bar.e-split-bar-horizontal.e-split-bar-active {
+  background: #edf0f3 !important;
+  border-color: #edf0f3 !important;
+}
+.isw-filemanager .e-btn.e-flat.e-primary, .isw-filemanager .e-css.e-btn.e-flat.e-primary {
+  background-color: #31ab46 !important;
+}
+.isw-filemanager .e-spinner-pane .e-spinner-inner .e-spin-material, .isw-filemanager .e-spinner-pane .e-spinner-inner .e-spin-material3 {
+  stroke: #007ac9 !important;
+}
+.isw-filemanager .e-fe-tick {
+  color: #001737 !important;
+}
 
-/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Projects/Azure-DevOps/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Projects/Azure-DevOps/Diablo/EM.UI.MVC/Areas/Administration/Content/fileManager.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;;;AAGJ;AAKI;AAAA;AAAA;AAAA;AAQA;AA6BA;;AAzCA;EACI;;AAOJ;EACI;;AAMI;EACI;;AAIR;AACI;;AACA;EAEI;EACA;;AAOI;EACI;EACA,ODxBV;;ACkCF;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI%22%7D */
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///C:/Source/em/Diablo/EM.UI.MVC/Content/Styles/_bootstrapvariables.scss%22,%22file:///C:/Source/em/Diablo/EM.UI.MVC/Areas/Administration/Content/fileManager.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22AACA;AAOA;AAQA;AASA;ACvBA;EACI;;;AAGJ;AAKI;AAAA;AAAA;AAAA;AAQA;AA6BA;;AAzCA;EACI;;AAOJ;EACI;;AAMI;EACI;;AAIR;AACI;;AACA;EAEI;EACA;;AAOI;EACI;EACA,ODxBV;;ACkCF;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAKZ;EACI;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;EACA;EACA;;AAGJ;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI%22%7D */
