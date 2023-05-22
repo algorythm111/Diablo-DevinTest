@@ -1081,7 +1081,7 @@
         // interactiveReport.checkReportAvailability();
 
     </script>
-    <script type="text/javascript">
+<script type="text/javascript">
         (function () {
             var lsConstructObj = sessionStorage.getItem("InteractiveReport-Construct");
             if (lsConstructObj) {
@@ -1092,9 +1092,10 @@
                 sessionStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
             }
             var currentConstructObj = !!constructObj ? constructObj : !!lsConstructObj ? lsConstructObj : {};
+            var data = currentConstructObj.data.data !== undefined ? currentConstructObj.data.data : currentConstructObj.data;
 
-            interactiveReport.construct(currentConstructObj.data, currentConstructObj.token, currentConstructObj.url, currentConstructObj.computedColumnUrl, currentConstructObj.deleteCustomColumnUrl, currentConstructObj.validationUrl, currentConstructObj.subcategories);
-            interactiveReport.init(currentConstructObj.data);
+            interactiveReport.construct(data, currentConstructObj.token, currentConstructObj.url, currentConstructObj.computedColumnUrl, currentConstructObj.deleteCustomColumnUrl, currentConstructObj.validationUrl, currentConstructObj.subcategories);
+            interactiveReport.init(data);
         })();
     </script>
 </body>
