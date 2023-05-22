@@ -537,6 +537,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteStockOption(int companyId, int awardId, int userId = 0)
         {
+            Log.Information("Deleting Options with Grant Id - {grantId}", awardId);
             var result = new SaveResult();
             var existingEntity =
                 context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == awardId && x.COMPANYID == companyId);
@@ -564,6 +565,7 @@ namespace EM.Entities.Repositories
                             result.CreatedIds.Add(0); // using 0 to differentiate if it is ISO or NQSO case
                         }
                     }
+                    Log.Information("Deleting Options with Grant Id - {grantId}", awardId);
                     context.BS__EMS_OPTION_GRANTS.Remove(existingEntity);
                     if(existingEntity.OPTIONTYPECODE.ToString() == "N" && existingEntity.ISO422ID != null)
                     {
@@ -571,6 +573,12 @@ namespace EM.Entities.Repositories
                             context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == existingEntity.ISO422ID && x.COMPANYID == companyId);
                         if (existingISOEntity != null)
                         {
+                            Log.Information(
+                                "Deleting Options with Grant Id - {grantId}. Deleting Denpending Iso Adjusted ISO with grant Id - {isoAdjustedgrantId}. Also unwinding any modified grants.",
+                                awardId, existingISOEntity.GRANTID);
+                            
+                            // unwind modification if this is a re-grant
+                            this.UnwindModification((int)existingISOEntity.GRANTID,"O");
                             context.BS__EMS_OPTION_GRANTS.Remove(existingISOEntity);
                         }
                     }
@@ -5994,7 +6002,7 @@ namespace EM.Entities.Repositories
             {
                 ShareBalance = (x.SharesGranted - x.SharesVested.ToDecimal() - x.CancelledShares > 0) ? x.SharesGranted - x.SharesVested.ToDecimal() - x.CancelledShares : 0
             });
-            return ShareBalanceResult.ToList().First().ShareBalance ?? 0;
+            return ShareBalanceResult.Any() ? ShareBalanceResult.ToList().First().ShareBalance ?? 0 : 0;
         }
 
         [Trace]
