@@ -488,3 +488,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
 
+/EM.UI.MVC/Areas/Reports/Angular/reports.svc.reportService.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupVolatilityDetails.js
