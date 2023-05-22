@@ -45,7 +45,7 @@
             }
         }
     }
-
+ 
     /* .e-large-icons is the file manager grid in "Large Icons" view mode */
     .e-large-icons {
         &.e-large-icon {
@@ -62,5 +62,44 @@
                 background-color: $isw-state-blue-lighter !important;
             }
         }
+    }
+
+    .e-treeview .e-list-item.e-active > .e-text-content .e-list-text {
+        color: $isw-primary !important;
+    }
+
+    .e-btn.e-flat.e-primary, .e-css.e-btn.e-flat.e-primary {
+        color: $isw-primary !important;
+    }
+
+    .e-fe-popup.e-dropdown-popup ul .e-item .e-fe-tick {
+        color: $isw-primary !important;
+    }
+
+    .e-hover {
+        color: $isw-primary !important;
+    }
+
+    .e-checkbox-wrapper .e-frame.e-check, .e-css.e-checkbox-wrapper .e-frame.e-check {
+        background-color: $isw-primary-blue !important;
+        border-color: $isw-line-gray !important;
+        color: $isw-background-light-gray !important;
+    }
+
+    .e-splitter .e-split-bar.e-split-bar-horizontal.e-split-bar-hover, .e-splitter .e-split-bar.e-split-bar-horizontal.e-split-bar-active {
+        background: $isw-background-gray !important;
+        border-color: $isw-background-gray !important;
+    }
+
+    .e-btn.e-flat.e-primary, .e-css.e-btn.e-flat.e-primary {
+        background-color: $isw-brand-green !important;
+    }
+
+    .e-spinner-pane .e-spinner-inner .e-spin-material, .e-spinner-pane .e-spinner-inner .e-spin-material3 {
+        stroke: $isw-primary-blue !important;
+    }
+
+    .e-fe-tick {
+        color: $isw-primary !important;
     }
 }

@@ -1227,7 +1227,7 @@ namespace EM.BusinessLogic.FileManager
                     if ((File.GetAttributes(currentDirectory) & FileAttributes.Directory) == FileAttributes.Directory)
                     {
                         // create directory entry
-                        var entry = archive.CreateEntry(name + "/", CompressionLevel.Fastest);
+                        archive.CreateEntry(name + "/", CompressionLevel.Fastest);
 
                         foreach (var filePath in Directory.GetFiles(currentDirectory, "*.*", SearchOption.AllDirectories))
                         {
@@ -1241,7 +1241,7 @@ namespace EM.BusinessLogic.FileManager
 
                         foreach (var dirPath in Directory.GetDirectories(currentDirectory, "*", SearchOption.AllDirectories))
                         {
-                            var dirEntry = archive.CreateEntry(name + dirPath.Substring(currentDirectory.Length) + "/", CompressionLevel.Fastest);
+                            archive.CreateEntry(name + dirPath.Substring(currentDirectory.Length) + "/", CompressionLevel.Fastest);
                         }
                     }
                     else
@@ -1341,7 +1341,7 @@ namespace EM.BusinessLogic.FileManager
                         throw;
                     }
                 }
-                foreach (DirectoryInfo direc in dirs)
+                foreach (var direc in dirs)
                 {
                     string oldPath = Path.Combine(sourceDirName, direc.Name);
                     oldPath = SanitizePath(oldPath);
@@ -1414,16 +1414,10 @@ namespace EM.BusinessLogic.FileManager
         private FileManagerDirectoryContent GetFileDetails(string path)
         {
             path = SanitizePath(path);
-            FileInfo info = new FileInfo(path);
-            FileAttributes attr = File.GetAttributes(path);
-            FileInfo detailPath = new FileInfo(info.FullName);
-            int folderLength = 0;
-            bool isFile = ((attr & FileAttributes.Directory) == FileAttributes.Directory) ? false : true;
-            if (!isFile)
-            {
-                folderLength = detailPath.Directory.GetDirectories().Length;
-            }
-            string filterPath = GetRelativePath(_contentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
+            var info = new FileInfo(path);
+            var attr = File.GetAttributes(path);
+            var isFile = (attr & FileAttributes.Directory) != FileAttributes.Directory;
+            var filterPath = GetRelativePath(_contentRootPath, info.DirectoryName + Path.DirectorySeparatorChar);
             return new FileManagerDirectoryContent
             {
                 Name = info.Name,
@@ -1432,7 +1426,7 @@ namespace EM.BusinessLogic.FileManager
                 DateModified = info.LastWriteTime,
                 DateCreated = info.CreationTime,
                 Type = info.Extension,
-                HasChild = isFile ? false : (CheckChild(info.FullName)),
+                HasChild = !isFile && CheckChild(info.FullName),
                 FilterPath = filterPath,
                 Permission = GetPermission(GetPath(filterPath), info.Name, isFile)
             };
@@ -1553,13 +1547,13 @@ namespace EM.BusinessLogic.FileManager
         }
         private bool IsDirectory(string path, string fileName)
         {
-            String fullPath = Path.Combine(path, fileName);
+            var fullPath = Path.Combine(path, fileName);
             fullPath = SanitizePath(fullPath);
-            return ((File.GetAttributes(fullPath) & FileAttributes.Directory) != FileAttributes.Directory) ? false : true;
+            return (File.GetAttributes(fullPath) & FileAttributes.Directory) == FileAttributes.Directory;
         }
         private bool HasPermission(Permission rule)
         {
-            return rule == Permission.Allow ? true : false;
+            return rule == Permission.Allow;
         }
         private AccessPermission UpdateFileRules(AccessPermission filePermission, AccessRule fileRule)
         {
