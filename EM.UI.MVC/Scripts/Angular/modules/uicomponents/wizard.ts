@@ -8,7 +8,11 @@
 
         var Controller = function($scope) {
             
-            this.$onInit = () : void => {};
+            this.$onInit = (): void => {
+                if (!vm.activeStep) {
+                    vm._initDefaultStep();
+                }
+            };
 
             var vm = this;
 
@@ -130,10 +134,6 @@
                 vm._setActiveStep(0);
             };
 
-            if(!vm.activeStep) {
-                vm._initDefaultStep();
-            }
-
             //endregion Initialization
         };
 
@@ -146,6 +146,7 @@
                 stepBack: '&',
                 stepNext: '&',
             },
+
             transclude: true,
             controller: ['$scope', Controller],
             controllerAs: 'vm',

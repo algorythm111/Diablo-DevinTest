@@ -8,7 +8,15 @@
 
         var Controller = function ($scope, $timeout) {
             
-            this.$onInit = () : void => {};
+            this.$onInit = (): void => {
+                me.selectedColumns = me.selectedColumns ? me.selectedColumns : [];
+                me.columnDefs = me.columnDefs ? me.columnDefs : [];
+                me.defaultColumns = me.defaultColumns ? me.defaultColumns : [];
+                me.selectButtonDisable = true;
+                me.unselectButtonDisable = true;
+                me.availableColumns = getAvailableColumns(me.columnDefs, me.selectedColumns);
+                me.previouslySelectedIndex = -1;
+            };
             
             var me = this;
             me.sortableOptions = {
@@ -17,13 +25,6 @@
               }
             };
 
-            me.selectedColumns = me.selectedColumns ? me.selectedColumns : [];
-            me.columnDefs = me.columnDefs ? me.columnDefs : [];
-            me.defaultColumns = me.defaultColumns ? me.defaultColumns : [];
-            me.selectButtonDisable = true;
-            me.unselectButtonDisable = true;
-            me.availableColumns = getAvailableColumns(me.columnDefs, me.selectedColumns);
-            me.previouslySelectedIndex = -1;
             function getAvailableColumns(columnDefs, selectedCols) {
                 var cols = [];
                 for (var i=0; i < columnDefs.length; i++) {
