@@ -8,7 +8,7 @@ namespace EM.LegacyBridge
     /// <summary>
     /// TripleDES encryption helper forklifted from the old base classes.
     /// </summary>
-    public class LegacyCryptoHelper
+    public static class LegacyCryptoHelper
     {
         private const string EncryptKey = "9SkaiaFaalsisKAd";
 
@@ -24,7 +24,7 @@ namespace EM.LegacyBridge
         }
 
         [Transaction]
-        public static string Encrypt(string Input)
+        public static string Encrypt(string input)
         {
             string result = string.Empty;
             try
@@ -35,7 +35,7 @@ namespace EM.LegacyBridge
                     aes.Mode = CipherMode.ECB;
                     using (ICryptoTransform encryptor = aes.CreateEncryptor())
                     {
-                        byte[] buff = Encoding.ASCII.GetBytes(Input);
+                        byte[] buff = Encoding.ASCII.GetBytes(input);
                         result = Convert.ToBase64String(encryptor.TransformFinalBlock(buff, 0, buff.Length));
                     }
                 }
@@ -48,7 +48,7 @@ namespace EM.LegacyBridge
         }
 
         [Transaction]
-        public static string Decrypt(string Input)
+        public static string Decrypt(string input)
         {
             string result = string.Empty;
             try
@@ -59,7 +59,7 @@ namespace EM.LegacyBridge
                     aes.Mode = CipherMode.ECB;
                     using (ICryptoTransform decryptor = aes.CreateDecryptor())
                     {
-                        byte[] buff = Convert.FromBase64String(Input);
+                        byte[] buff = Convert.FromBase64String(input);
                         result = Encoding.ASCII.GetString(decryptor.TransformFinalBlock(buff, 0, buff.Length));
                     }
                 }
