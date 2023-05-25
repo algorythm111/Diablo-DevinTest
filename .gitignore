@@ -475,7 +475,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.module.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.dir.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js
-/EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/eports.builder.editor.ctrl.js
+/EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.editor.ctrl.js
 
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
