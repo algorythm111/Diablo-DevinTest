@@ -1180,6 +1180,11 @@
         };
 
         $scope.updateFilters = (): void => {
+            // on change during page initialize
+            if (!vm.filterPicker) {
+                return;
+            }
+
             filterReset = true;
             vm.filterStatus.filtered = false;
             vm.filteredRows = 0;
@@ -1590,7 +1595,6 @@
                             if (!vm.gridOptions.enableFiltering) {
                                 vm.gridOptions.enableFiltering = true;
                             }
-
                             vm.nothingIsFilteredWhenRender = false;
                             col.filters = sessionFilters;
 

@@ -447,6 +447,8 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.svc.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.dropdown.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.multi.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.searchAndAdd.ts" />
@@ -608,6 +610,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
@@ -1176,9 +1179,7 @@
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditRecords.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditService.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditGateway.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.tmpl.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.service.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step1.template.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step2.template.html" />
@@ -1625,7 +1626,6 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\multipeFileUpload.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\wizard.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
