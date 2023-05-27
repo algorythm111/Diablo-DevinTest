@@ -7,7 +7,7 @@
 
         modalAlertService.clearAlerts();
 
-        var vm = this;
+        const vm = this;
         vm.aNewGrantCreated = false;
         vm.grantSvc = grantService;
         vm.loadingMarketPrice = false;
@@ -31,12 +31,12 @@
         }
 
         vm.getPrice = () => {
-            var planField = $scope.createReplaceForm.plan;
-            var grantDateField = $scope.createReplaceForm.grantDate;
+            const planField = $scope.createReplaceForm.plan;
+            const grantDateField = $scope.createReplaceForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
 
                 vm.loadingMarketPrice = true;
-                var marketPricePromise = grantService
+                const marketPricePromise = grantService
                     .getMarketPrice(vm.newGrant.grantDate, vm.newGrant.planId, vm.newGrant.awardType);
                 marketPricePromise.then(function (result) {
                     if (vm.newGrant.awardType === "PIU") {
@@ -58,7 +58,7 @@
             vm.alertsService.clearAlerts();
             let alert: IAlert;
 
-            var isValid = vm.validationContext.isValid();
+            const isValid = vm.validationContext.isValid();
             if (isValid) {
                 if (vm.grantSvc.grant.shareBalance == 0) {
                     alert = {
@@ -102,12 +102,12 @@
                 vm.newGrant.id = vm.grantSvc.grant.id;
                 vm.grantsList = [vm.newGrant];
 
-                var promise;
+                let promise;
                 if (vm.newGrant.awardType !== "ISO" || vm.isIRC422Validated) {
                     // if award type is not ISO or it was ISO but has been validated once, we do the normal cancel/replace.
                     // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 false
                     promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
-                    promise.then(function (result) {
+                    promise.then(function () {
                         vm.alertsService.clearAlerts();
                         vm.aNewGrantCreated = true;
                         if (shouldExitAfterSave) {
@@ -125,14 +125,14 @@
                 } else { // award type is ISO
                     // set isValidateOnly true, isCancelReplace true, alsoValidateIRC422 true
                     promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, true, true, true);
-                    promise.then(function (result) {
+                    promise.then(function () {
 
                         // if it is successful, auto create the ISO
                         // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 true
-                        var isoCreatePromise =
+                        const isoCreatePromise =
                             createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
 
-                        isoCreatePromise.then(function(results) {
+                        isoCreatePromise.then(function() {
                             vm.alertsService.clearAlerts();
                             vm.aNewGrantCreated = true;
                             if (shouldExitAfterSave) {
@@ -150,9 +150,9 @@
                     promise.catch(function (err) {
 
                         // if it fails, we need to know if the error is related to IRC 422. If so, set vm.isIRC422Validated to true
-                        // for the other erros, jsut throw the error message as normal
+                        // for the other errors, just throw the error message as normal
                         if (err.data && err.data.errors) {
-                            var errorMessage = err.data.errors[0];
+                            const errorMessage = err.data.errors[0];
                             if (errorMessage.indexOf("422(d)") > -1) {
                                 vm.isIRC422Validated = true;
                                 alert.type = "warning";
@@ -184,7 +184,7 @@
             }
         }
 
-        vm.proccessPersistAward = (shouldExitAfterSave) => {
+        vm.processModifiedAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
@@ -197,10 +197,10 @@
 
         vm.loadDefaultGrantAction = () => {
             if (vm.newGrant.planId !== 0) {
-                vm.isIRC422Validated = false; 
-                var planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);
+                vm.isIRC422Validated = false;
+                const planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);
                 planPromise.then(function (result) {
-                    var plan = result;
+                    const plan = result;
                     vm.newGrant.grantActionSetup = plan.defaultGrantActionSetup;
                     vm.newGrant.planSharePrecision = plan.sharePrecision;
                     if (Number.isInteger(plan.sharePrecision)) {
@@ -236,11 +236,11 @@
         }
 
         vm.save = () => {
-            vm.proccessPersistAward(false);
+            vm.processModifiedAward(false);
         }
 
         vm.saveAndExit = () => {
-            vm.proccessPersistAward(true);
+            vm.processModifiedAward(true);
         }
 
         vm.exit = () => {
@@ -258,22 +258,22 @@
 
         vm.newGrantDateChanged = () => {
             $timeout(function() {
-                vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
+                let sharesOutstandingPromise: any;
+                    vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
                 if (vm.newGrant.grantDate) {
-                    if (vm.grantSvc.isOptionGrant()) {
-                        var sharesOutstandingPromise = vm.grantSvc.getOptionsSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);
+                    if (vm.grantSvc.isOptionGrant(vm.newGrant.awardType)) {
+                        sharesOutstandingPromise = vm.grantSvc.getOptionsSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);
                         sharesOutstandingPromise.then(function (result) {
                             vm.grantSvc.grant.shareBalance = result.value;
                         });
                     } else {
-                        var sharesOutstandingPromise = vm.grantSvc.getAwardSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);
+                        sharesOutstandingPromise = vm.grantSvc.getAwardSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);
                         sharesOutstandingPromise.then(function (result) {
                             vm.grantSvc.grant.shareBalance = result.value;
                         });
                     }
                 }
-                },
-                0);
+            }, 0);
         }
 
         // validation
@@ -283,7 +283,7 @@
             }
         });
 
-        $scope.$on("manualValidation", (event, data) => {
+        $scope.$on("manualValidation", () => {
             vm.valSvc.setFormDirty($scope.createReplaceForm);
         });
 
@@ -351,11 +351,11 @@
             }
 
             return "";
-        };
+        }
 
 
         function createDefaultGrant() {
-            var grant: any = {};
+            const grant: any = {};
             grant.accountingCreateDate = null;
             grant.awardComment = '';
             grant.awardLabels = [];

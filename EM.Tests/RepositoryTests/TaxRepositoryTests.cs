@@ -34,7 +34,7 @@ namespace EM.Tests.RepositoryTests
 
             var items = TaxRepository.GetTaxItems(companyId);
             Assert.NotEmpty(items);
-            Assert.Equal(true,items.Any(x=>x.Code == "FICMED"));
+            Assert.Contains(items, x =>x.Code == "FICMED");
         }
 
         [Fact]
@@ -79,7 +79,7 @@ namespace EM.Tests.RepositoryTests
         public void GetTaxItemTransactionTypesTest()
         {
             var taxItemTransactionTypes = TaxRepository.GetTaxItemTransactionTypes();
-            Assert.Equal(taxItemTransactionTypes.Count, 17); // There's currently 17 in the database and doesn't seem like there's a way through UI to change them
+            Assert.Equal(17, taxItemTransactionTypes.Count); // There's currently 17 in the database and doesn't seem like there's a way through UI to change them
         }
 
         [Fact]
@@ -134,9 +134,9 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(TaxAddressApplication.Residence, createdTaxItem.ApplyTo);
                 Assert.Equal(RoundingRule.Down, createdTaxItem.RoundingRule);
                 Assert.Equal(3, createdTaxItem.Precision);
-                Assert.Equal(1, taxItem.TaxItemRates.Count);
-                Assert.True(taxItem.TaxItemRates.Any(x => x.Rate == 6m));
-                Assert.True(taxItem.TaxItemRates.Any(x => x.AnnualSalaryLimit == 10000m));
+                Assert.Single(taxItem.TaxItemRates);
+                Assert.Contains(taxItem.TaxItemRates, x => x.Rate == 6m);
+                Assert.Contains(taxItem.TaxItemRates, x => x.AnnualSalaryLimit == 10000m);
             }
             finally
             {
@@ -168,7 +168,7 @@ namespace EM.Tests.RepositoryTests
                 deleteResult = TaxRepository.DeleteTaxItem(result.CreatedIds[0], 106371, 100);
                 Assert.Equal(1, deleteResult.RecordsChanged);
                 Assert.Equal(0, deleteResult.Errors.Count);
-                Assert.Equal(true, deleteResult.Successful);
+                Assert.True(deleteResult.Successful);
             }
             finally
             {
@@ -182,23 +182,23 @@ namespace EM.Tests.RepositoryTests
         {
             var transactions = TaxRepository.GetTaxItemTransactions(106371);
             Assert.Equal(17, transactions.Count);
-            Assert.True(transactions.First(x => x.Description == "Cash Payout Time Based").TaxItems.Any(y => y.Name.Contains("FICASS")));
+            Assert.Contains(transactions.First(x => x.Description == "Cash Payout Time Based").TaxItems, y => y.Name.Contains("FICASS"));
             Assert.True(transactions.First(x => x.Description == "Cash Payout Performance Based").TaxItems.Count == 0);
-            Assert.True(transactions.First(x => x.Description == "Deferred Release").TaxItems.Any(y => y.Name.Contains("FICMED")));
+            Assert.Contains(transactions.First(x => x.Description == "Deferred Release").TaxItems, y => y.Name.Contains("FICMED"));
             Assert.True(transactions.First(x => x.Description == "Dividend Payout - DIVI").TaxItems.Count == 0);
-            Assert.True(transactions.First(x => x.Description == "Dividend Payout - OI").TaxItems.Any(y => y.Name.Contains("MD State")));
-            Assert.True(transactions.First(x => x.Description == "ISO Exercise - Disqualifying Disposition").TaxItems.Any(y => y.Name.Contains("MD State")));
-            Assert.True(transactions.First(x => x.Description == "ISO Exercise - Taxed as NQSO").TaxItems.Any(y => y.Name.Contains("RI - Rhode Island")));
-            Assert.True(transactions.First(x => x.Description == "Normal Vesting w/ Release").TaxItems.Any(y => y.Name.Contains("RI - Rhode Island")));
+            Assert.Contains(transactions.First(x => x.Description == "Dividend Payout - OI").TaxItems, y => y.Name.Contains("MD State"));
+            Assert.Contains(transactions.First(x => x.Description == "ISO Exercise - Disqualifying Disposition").TaxItems, y => y.Name.Contains("MD State"));
+            Assert.Contains(transactions.First(x => x.Description == "ISO Exercise - Taxed as NQSO").TaxItems, y => y.Name.Contains("RI - Rhode Island"));
+            Assert.Contains(transactions.First(x => x.Description == "Normal Vesting w/ Release").TaxItems, y => y.Name.Contains("RI - Rhode Island"));
             Assert.True(transactions.First(x => x.Description == "PSU Performance Payment").TaxItems.Count == 0);
-            Assert.True(transactions.First(x => x.Description == "RSA, PSS, RSP 83(b) Election").TaxItems.Any(y => y.Name.Contains("FICASS")));
-            Assert.True(transactions.First(x => x.Description == "RSU/ DSU -  Retirement Eligibility Date").TaxItems.Any(y => y.Name.Contains("FICMED")));
+            Assert.Contains(transactions.First(x => x.Description == "RSA, PSS, RSP 83(b) Election").TaxItems, y => y.Name.Contains("FICASS"));
+            Assert.Contains(transactions.First(x => x.Description == "RSU/ DSU -  Retirement Eligibility Date").TaxItems, y => y.Name.Contains("FICMED"));
             Assert.True(transactions.First(x => x.Description == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date").TaxItems.Count == 0);
             Assert.True(transactions.First(x => x.Description == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date").TaxItems.Count == 0);
-            Assert.True(transactions.First(x => x.Description == "Stock Option Exercise").TaxItems.Any(y => y.Name.Contains("FICAMED2")));
-            Assert.True(transactions.First(x => x.Description == "Stock Option Exercise - Same Day Sale").TaxItems.Any(y => y.Name.Contains("FICAMED2")));
+            Assert.Contains(transactions.First(x => x.Description == "Stock Option Exercise").TaxItems, y => y.Name.Contains("FICAMED2"));
+            Assert.Contains(transactions.First(x => x.Description == "Stock Option Exercise - Same Day Sale").TaxItems, y => y.Name.Contains("FICAMED2"));
             Assert.True(transactions.First(x => x.Description == "Stock Option Grant").TaxItems.Count == 0);
-            Assert.True(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems.Any(y => y.Name.Contains("FICMED")));
+            Assert.Contains(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems, y => y.Name.Contains("FICMED"));
         }
 
         [Fact]
@@ -230,7 +230,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.True(TransactionsResult.Successful);
                 Assert.Equal(0, TransactionsResult.Errors.Count);
                 transactions = TaxRepository.GetTaxItemTransactions(106371);
-                Assert.True(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems.Any(y => y.Name.Contains("TEST")));
+                Assert.Contains(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems, y => y.Name.Contains("TEST"));
             }
             finally
             {

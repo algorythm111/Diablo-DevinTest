@@ -29,7 +29,7 @@ namespace EM.Tests.SecurityTests
             // 22 = SOA role
 
             var canAccess = validator.CanAccessURL(22, mockRequest);
-            Assert.Equal(true,canAccess);
+            Assert.True(canAccess);
 
         }
 
@@ -46,7 +46,7 @@ namespace EM.Tests.SecurityTests
             // 22 = SOA role
 
             var canAccess = validator.CanAccessURL(22, mockRequest);
-            Assert.Equal(false, canAccess);
+            Assert.False(canAccess);
 
         }
 
@@ -63,7 +63,7 @@ namespace EM.Tests.SecurityTests
             // 1 = sysadmin
 
             var canAccess = validator.CanAccessURL(1, mockRequest);
-            Assert.Equal(false, canAccess);
+            Assert.False(canAccess);
 
         }
 

@@ -126,7 +126,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(new DateTime(2014, 1, 1), eqh.AsOfDate);
             Assert.Equal("USA", eqh.EquityHolderInfo.Citizenship);
             Assert.Equal(9, eqh.Id);
-            Assert.Equal(true, eqh.EquityHolderCompanyInfo.IsOfficer);
+            Assert.True(eqh.EquityHolderCompanyInfo.IsOfficer);
             Assert.Equal("first address", eqh.ResidentialAddress.AddressLine1);
             Assert.Equal("second address", eqh.BusinessAddress.AddressLine1);
         }

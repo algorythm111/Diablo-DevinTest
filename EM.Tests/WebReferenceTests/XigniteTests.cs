@@ -16,7 +16,7 @@ namespace EM.Tests.WebReferenceTests
             var userName = Database.EMS_APP_DEPLOYMENTS.Where(x=>x.KEYNAME == "XIGNITEUSERNAME").Select(x=>x.KEYVALUE).FirstOrDefault();
             var password = Database.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "XIGNITEPASSWORD").Select(x => x.KEYVALUE).FirstOrDefault();
             var isTickerSymbolValid = Xiginite.IsTickerSymbolValid(userName, password, tickerSymbol, exchangeid, ref tickerSymbol, ref marketName);
-            Assert.Equal(true, isTickerSymbolValid);
+            Assert.True(isTickerSymbolValid);
         }
 
         [Fact]

@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             repurchaseDetails.SharesToRepurchase = 5000;
             var validationResult = validator.Validate(repurchaseDetails);
             Assert.False(validationResult.IsValid);
-            Assert.True(validationResult.Errors.Any(x => x.ErrorMessage == "Repurchase shares cannnot be greater than shares issued."));
+            Assert.Contains(validationResult.Errors, x => x.ErrorMessage == "Repurchase shares cannnot be greater than shares issued.");
         }
 
         [Fact]

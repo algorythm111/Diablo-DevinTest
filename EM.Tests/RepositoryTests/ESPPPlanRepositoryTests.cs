@@ -19,9 +19,9 @@ namespace EM.Tests.RepositoryTests
 
             var esppPlans = ESPPPlansRepository.GetEsppPlans(companyid);
 
-            Assert.Equal(true, esppPlans.Any(x => x.PlanName == "2017 Plan"));
-            Assert.Equal(true, esppPlans.Any(x => x.PlanName == "2016 Test Plan"));
-            Assert.Equal(false, esppPlans.Any(x => x.PlanName == "Employee Plan"));
+            Assert.Contains(esppPlans, x => x.PlanName == "2017 Plan");
+            Assert.Contains(esppPlans, x => x.PlanName == "2016 Test Plan");
+            Assert.DoesNotContain(esppPlans, x => x.PlanName == "Employee Plan");
 
         }
 
@@ -33,9 +33,9 @@ namespace EM.Tests.RepositoryTests
 
             var esppPlans = ESPPPlansRepository.GetEsppPlans(companyid);
 
-            Assert.Equal(true, esppPlans.Any(x => x.OfferingPeriodDurationMonths == 24));
-            Assert.Equal(true, esppPlans.Any(x => x.OfferingPeriodDurationMonths == 12));
-            Assert.Equal(false, esppPlans.Any(x => x.OfferingPeriodDurationMonths == 10));
+            Assert.Contains(esppPlans, x => x.OfferingPeriodDurationMonths == 24);
+            Assert.Contains(esppPlans, x => x.OfferingPeriodDurationMonths == 12);
+            Assert.DoesNotContain(esppPlans, x => x.OfferingPeriodDurationMonths == 10);
 
         }
 
@@ -47,9 +47,9 @@ namespace EM.Tests.RepositoryTests
 
             var esppPlans = ESPPPlansRepository.GetEsppPlans(companyid);
 
-            Assert.Equal(true, esppPlans.Any(x => x.ReserveShares == 2000000));
-            Assert.Equal(true, esppPlans.Any(x => x.ReserveShares == 100000000));
-            Assert.Equal(false, esppPlans.Any(x => x.ReserveShares == 10));
+            Assert.Contains(esppPlans, x => x.ReserveShares == 2000000);
+            Assert.Contains(esppPlans, x => x.ReserveShares == 100000000);
+            Assert.DoesNotContain(esppPlans, x => x.ReserveShares == 10);
 
         }
 

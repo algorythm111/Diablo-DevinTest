@@ -23,14 +23,14 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             Assert.False(result.IsValid);
             if (newTrans.CertificateNumber > 0)
             {
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "Certificate numbers must be unique"));
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "Certificate numbers must be unique");
             }
             // case where no SeedCapital records exist yet
             else
             {
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Certificate Number' must be greater than '0'."));
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Debt Issued' must be greater than '0'."));
-                Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Equity Holder Id' must be greater than '0'."));
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "'Certificate Number' must be greater than '0'.");
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "'Debt Issued' must be greater than '0'.");
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "'Equity Holder Id' must be greater than '0'.");
             }
         }
 

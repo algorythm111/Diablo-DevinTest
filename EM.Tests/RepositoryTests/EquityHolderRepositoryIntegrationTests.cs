@@ -16,9 +16,9 @@ namespace EM.Tests.RepositoryTests
 {
     public class EquityHolderRepositoryIntegrationTests : BaseTest
     {
-        private int equityHolderId = 2485865; // hank aaron of abcc
-        private int companyId = 106371;
-        private int userId = 5231244;
+        private readonly int equityHolderId = 2485865; // hank aaron of abcc
+        private readonly int companyId = 106371;
+        private readonly int userId = 5231244;
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
@@ -94,7 +94,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("", equityHolder.ReferenceField);
             Assert.Equal("", equityHolder.Comments);
             Assert.Equal(new DateTime(1954,1,27), equityHolder.DateOfBirth);
-            Assert.Equal(null, equityHolder.RetirementEligibilityDate);
+            Assert.Null(equityHolder.RetirementEligibilityDate);
             Assert.Equal("", equityHolder.OwnerName);
             Assert.Equal("", equityHolder.EmailAddress);
             Assert.Equal(asOfDate, equityHolder.AsOfDate);
@@ -103,12 +103,12 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(EquityHolderStatus.Active, equityHolder.EquityHolderCompanyInfo.Status);
             Assert.Equal("Hank Aaron", equityHolder.EquityHolderCompanyInfo.ExperienceGroup);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOfficer);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsDirector);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOfficer);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsDirector);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo.HireDate);
             Assert.Equal(new DateTime(2007, 10, 15), equityHolder.EquityHolderCompanyInfo.HireDate.Value);
 
@@ -134,7 +134,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("", equityHolder.ReferenceField);
             Assert.Equal("", equityHolder.Comments);
             Assert.Equal(new DateTime(1954, 1, 27), equityHolder.DateOfBirth);
-            Assert.Equal(null, equityHolder.RetirementEligibilityDate);
+            Assert.Null(equityHolder.RetirementEligibilityDate);
             Assert.Equal("", equityHolder.OwnerName);
             Assert.Equal("", equityHolder.EmailAddress);
             Assert.Equal(asOfDate, equityHolder.AsOfDate);
@@ -143,12 +143,12 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(EquityHolderStatus.Active, equityHolder.EquityHolderCompanyInfo.Status);
             Assert.Equal("Hank Aaron", equityHolder.EquityHolderCompanyInfo.ExperienceGroup);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOfficer);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsDirector);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
-            Assert.Equal(true, equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOfficer);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsDirector);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
+            Assert.True(equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo.HireDate);
             Assert.Equal(new DateTime(2007, 10, 15), equityHolder.EquityHolderCompanyInfo.HireDate.Value);
 
@@ -168,7 +168,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(106371, equityHolder.CompanyId);
             Assert.Equal(2485865, equityHolder.Id);
             Assert.Equal(2380968, equityHolder.UserId);
-            Assert.Equal(false, equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
+            Assert.False(equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
             Assert.Equal("Assistant Vice President", equityHolder.EquityHolderCompanyInfo.Title);
 
         }
@@ -215,22 +215,22 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(options.TerminationTypes);
             Assert.NotEmpty(options.Titles);
 
-            Assert.Equal(true, options.AddressDistricts.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.AddressCountries.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.AddressStates.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Branches.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Citizenship.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.CompensationSources.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Departments.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.ExerciseTaxTreatments.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.ExperienceGroups.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.HomeCountries.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.HostCountries.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Relationships.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Sections.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Statuses.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.Subsidiaries.All(x => x.Value.Trim() != ""));
-            Assert.Equal(true, options.TerminationTypes.All(x => x.Value.Trim() != ""));
+            Assert.True(options.AddressDistricts.All(x => x.Value.Trim() != ""));
+            Assert.True(options.AddressCountries.All(x => x.Value.Trim() != ""));
+            Assert.True(options.AddressStates.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Branches.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Citizenship.All(x => x.Value.Trim() != ""));
+            Assert.True(options.CompensationSources.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Departments.All(x => x.Value.Trim() != ""));
+            Assert.True(options.ExerciseTaxTreatments.All(x => x.Value.Trim() != ""));
+            Assert.True(options.ExperienceGroups.All(x => x.Value.Trim() != ""));
+            Assert.True(options.HomeCountries.All(x => x.Value.Trim() != ""));
+            Assert.True(options.HostCountries.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Relationships.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Sections.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Statuses.All(x => x.Value.Trim() != ""));
+            Assert.True(options.Subsidiaries.All(x => x.Value.Trim() != ""));
+            Assert.True(options.TerminationTypes.All(x => x.Value.Trim() != ""));
         }
 
         [Fact(Skip = "Ignore")]
@@ -244,9 +244,9 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetCompensationSourcesHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "AUS"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "FIN"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "IND"));
+                Assert.Contains(items, x => x.Identifier == "AUS");
+                Assert.Contains(items, x => x.Identifier == "FIN");
+                Assert.Contains(items, x => x.Identifier == "IND");
                 Assert.Equal(4,items.Count);
             }
             finally
@@ -266,9 +266,9 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetCitizenshipHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "AUS"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "FIN"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "IND"));
+                Assert.Contains(items, x => x.Identifier == "AUS");
+                Assert.Contains(items, x => x.Identifier == "FIN");
+                Assert.Contains(items, x => x.Identifier == "IND");
                 Assert.Equal(4, items.Count);
             }
             finally
@@ -287,8 +287,8 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetExerciseTaxTreatmentHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "Pay With Exercise"));
-                Assert.Equal(true, items.Any(x => x.Identifier == ""));
+                Assert.Contains(items, x => x.Identifier == "Pay With Exercise");
+                Assert.Contains(items, x => x.Identifier == "");
             }
             finally
             {
@@ -306,8 +306,8 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetHomeCountryHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "AUS"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "FIN"));
+                Assert.Contains(items, x => x.Identifier == "AUS");
+                Assert.Contains(items, x => x.Identifier == "FIN");
                 Assert.Equal(4, items.Count);
             }
             finally
@@ -326,8 +326,8 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetHostCountryHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "AUS"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "FIN"));
+                Assert.Contains(items, x => x.Identifier == "AUS");
+                Assert.Contains(items, x => x.Identifier == "FIN");
                 Assert.Equal(4, items.Count);
             }
             finally
@@ -346,9 +346,9 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetExpatriateTaxStatusHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "Domestic"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "Exempt"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "Non-Exempt"));
+                Assert.Contains(items, x => x.Identifier == "Domestic");
+                Assert.Contains(items, x => x.Identifier == "Exempt");
+                Assert.Contains(items, x => x.Identifier == "Non-Exempt");
                 Assert.Equal(4, items.Count);
             }
             finally
@@ -409,7 +409,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "T"));
                 Assert.Equal(0, items.Count(x => x.Identifier == "A"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -429,7 +429,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "5"));
                 Assert.Equal(1, items.Count(x => x.Value == "Termination Due to Disability"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -468,8 +468,8 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetBlackoutInsiderHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Count(x => x.Identifier == "Y") > 0);
-                Assert.Equal(true, items.Count(x => x.Identifier == "N") > 0);
+                Assert.True(items.Count(x => x.Identifier == "Y") > 0);
+                Assert.True(items.Count(x => x.Identifier == "N") > 0);
             }
             finally
             {
@@ -507,8 +507,8 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetSection16History(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Count(x => x.Identifier == "Y") >= 1);
-                Assert.Equal(true, items.Count(x => x.Identifier == "N") >= 1);
+                Assert.True(items.Count(x => x.Identifier == "Y") >= 1);
+                Assert.True(items.Count(x => x.Identifier == "N") >= 1);
             }
             finally
             {
@@ -586,9 +586,9 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetTitleHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Count(x => x.Identifier == "73612") > 0);
-                Assert.Equal(true, items.Count(x => x.Identifier == "73611") > 0);
-                Assert.Equal(true, items.Count(x => x.Identifier == "67643") > 0);                
+                Assert.True(items.Count(x => x.Identifier == "73612") > 0);
+                Assert.True(items.Count(x => x.Identifier == "73611") > 0);
+                Assert.True(items.Count(x => x.Identifier == "67643") > 0);                
             }
             finally
             {
@@ -607,7 +607,7 @@ namespace EM.Tests.RepositoryTests
                 var items = EquityHolderRepository.GetDepartmentHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "221178"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -626,7 +626,7 @@ namespace EM.Tests.RepositoryTests
                 var items = EquityHolderRepository.GetBranchHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "301813"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -645,7 +645,7 @@ namespace EM.Tests.RepositoryTests
                 var items = EquityHolderRepository.GetSectionHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "73623"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -664,7 +664,7 @@ namespace EM.Tests.RepositoryTests
                 var items = EquityHolderRepository.GetSubsidiaryHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
                 Assert.Equal(1, items.Count(x => x.Identifier == "449092"));
-                Assert.Equal(1, items.Count);
+                Assert.Single(items);
             }
             finally
             {
@@ -682,10 +682,10 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetAnnualSalaryHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items.Any(x => x.Identifier == "0"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "5000"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "10000"));
-                Assert.Equal(true, items.Any(x => x.Identifier == "999"));
+                Assert.Contains(items, x => x.Identifier == "0");
+                Assert.Contains(items, x => x.Identifier == "5000");
+                Assert.Contains(items, x => x.Identifier == "10000");
+                Assert.Contains(items, x => x.Identifier == "999");
                 Assert.Equal(4, items.Count);
             }
             finally
@@ -704,9 +704,9 @@ namespace EM.Tests.RepositoryTests
 
                 var items = EquityHolderRepository.GetTaxEntityCodeHistory(equityHolderId, companyId);
                 Assert.NotEmpty(items);
-                Assert.Equal(true, items[0].Identifier == "ABC");
-                Assert.Equal(true, items[0].Value == "Parent Corporation");
-                Assert.Equal(1, items.Count);
+                Assert.True(items[0].Identifier == "ABC");
+                Assert.True(items[0].Value == "Parent Corporation");
+                Assert.Single(items);
             }
             finally
             {
@@ -787,7 +787,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateCompensationSourceHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true,result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x=>x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -814,7 +814,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateCitizenshipHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -840,7 +840,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateExerciseTaxTreatmentHistory(equityHolderId, companyId, asOfDate, 0, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -867,7 +867,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateHomeCountryHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -894,7 +894,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateHostCountryHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -921,7 +921,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateExpatriateTaxStatusHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -948,7 +948,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateRelationshipHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -974,7 +974,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateHireDateHistory(equityHolderId, companyId, asOfDate, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1000,7 +1000,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateTerminationDateHistory(equityHolderId, companyId, asOfDate, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(
@@ -1033,7 +1033,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateTerminationTypeHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1060,7 +1060,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateStatusHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1108,7 +1108,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateBlackoutInsiderHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1135,7 +1135,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateOfficerHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1162,7 +1162,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateSection16History(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1189,7 +1189,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateNamedExecutiveHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1216,7 +1216,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateOver10OwnerHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1243,7 +1243,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateDirectorHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1270,7 +1270,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateTitleHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1301,7 +1301,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateDepartmentHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1332,7 +1332,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateBranchHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1363,7 +1363,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateSectionHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1394,7 +1394,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateSubsidiaryHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1425,7 +1425,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateAnnualSalaryHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1452,7 +1452,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateTaxEntityCodeHistory(equityHolderId, companyId, asOfDate, expectedLookup, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_TAX_ENTITIES.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1479,7 +1479,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateExperienceGroupHistory(equityHolderId, companyId, asOfDate, newIdentifier, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -1515,7 +1515,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateResidenceAddressHistory(equityHolderId, companyId, address, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(
@@ -1555,7 +1555,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.UpdateBusinessAddressHistory(equityHolderId, companyId, address, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(
@@ -1590,7 +1590,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteCompensationSourceHistory(equityHolderId, companyId, asOfDate, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1617,7 +1617,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteCitizenshipHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1644,7 +1644,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteExerciseTaxTreatmentHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1671,7 +1671,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteHomeCountryHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1698,7 +1698,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteHostCountryHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1725,7 +1725,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteExpatriateTaxStatusHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1752,7 +1752,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteRelationshipHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1779,7 +1779,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteHireDateHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1806,7 +1806,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteTerminationDateHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1833,11 +1833,11 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteTerminationTypeHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
-                Assert.Equal(null, entity.TERMINATIONTYPELOOKUPID);
+                Assert.Null(entity.TERMINATIONTYPELOOKUPID);
                 Assert.NotEqual(originalEntity.TERMINATIONTYPELOOKUPID, entity.TERMINATIONTYPELOOKUPID);
 
             }
@@ -1861,7 +1861,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteStatusHistory(equityHolderId, companyId, asOfDate, userId);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1888,7 +1888,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteBlackoutInsiderHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1915,7 +1915,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteOfficerHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1942,7 +1942,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteSection16History(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1969,7 +1969,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteNamedExecutiveHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -1996,7 +1996,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteOver10OwnerHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -2023,7 +2023,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteDirectorHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -2053,7 +2053,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteTitleHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2085,7 +2085,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteDepartmentHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2116,7 +2116,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteBranchHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2147,7 +2147,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteSectionHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2178,7 +2178,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteSubsidiaryHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2207,7 +2207,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteAnnualSalaryHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity = Database.EMS_EQUITYHOLDER_DATA.AsNoTracking().FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate);
                 Assert.NotNull(entity);
@@ -2236,7 +2236,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.NotNull(originalEntity);
 
                 var result = EquityHolderRepository.DeleteExperienceGroupHistory(equityHolderId, companyId, asOfDate);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.FirstOrDefault(
@@ -2263,7 +2263,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteResidenceAddressHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(
@@ -2290,7 +2290,7 @@ namespace EM.Tests.RepositoryTests
 
                 var result = EquityHolderRepository.DeleteBusinessAddressHistory(equityHolderId, companyId, asOfDate);
 
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var entity =
                     Database.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(
@@ -2321,7 +2321,7 @@ namespace EM.Tests.RepositoryTests
             {
                 var result = EquityHolderRepository.CreateEquityHolder(model, companyId, 0);
                 equityHolderId = result.CreatedEquityHolderId;
-                Assert.Equal(true,result.Successful);
+                Assert.True(result.Successful);
 
                 // check the DB to make sure it really did it right (hooray trigger surprises)
                 var entity = Database.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId);
@@ -2353,14 +2353,14 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(73565, dataEntity.COMPENSATIONSOURCECOUNTRYCODE);
                 Assert.Equal(11, dataEntity.EXERCISETAXTREATMENTLOOKUPID);
                 Assert.Equal(503, dataEntity.EXPATRIATETAXSTATUSLOOKUPID);
-                Assert.Equal(null, dataEntity.TERMINATIONTYPELOOKUPID);
+                Assert.Null(dataEntity.TERMINATIONTYPELOOKUPID);
                 Assert.Equal("E", dataEntity.RELATIONSHIPTOCOMPANYCODE);
-                Assert.Equal(true,lookups.Any(x => x.LOOKUPID == 67649)); // department
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 301814)); // branch
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 73612)); // title
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 449092)); // subsidiary
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 116097)); // exp group
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 350096)); // section
+                Assert.Contains(lookups, x => x.LOOKUPID == 67649); // department
+                Assert.Contains(lookups, x => x.LOOKUPID == 301814); // branch
+                Assert.Contains(lookups, x => x.LOOKUPID == 73612); // title
+                Assert.Contains(lookups, x => x.LOOKUPID == 449092); // subsidiary
+                Assert.Contains(lookups, x => x.LOOKUPID == 116097); // exp group
+                Assert.Contains(lookups, x => x.LOOKUPID == 350096); // section
                 Assert.Equal(47685, taxEntity.TAXENTITYID);
                 Assert.Equal("RF Test", taxEntity.EMS_TAX_ENTITY.TAXENTITYCODE);
 
@@ -2387,7 +2387,7 @@ namespace EM.Tests.RepositoryTests
             {
                 var result = EquityHolderRepository.CreateEquityHolder(model, companyId, 0);
                 equityHolderId = result.CreatedEquityHolderId;
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 
                 // check the DB to make sure it really did it right (hooray trigger surprises)
                 var entity = Database.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId);
@@ -2403,12 +2403,12 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal("some@address.com", entity.EMAILADDRESS);
                 Assert.Equal(new DateTime(2010, 5, 2), entity.DATEOFBIRTH);
                 Assert.Equal("owner", entity.OWNERNAME);
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 67649)); // department
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 301814)); // branch
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 73612)); // title
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 449092)); // subsidiary
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 116097)); // exp group
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 350096)); // section
+                Assert.Contains(lookups, x => x.LOOKUPID == 67649); // department
+                Assert.Contains(lookups, x => x.LOOKUPID == 301814); // branch
+                Assert.Contains(lookups, x => x.LOOKUPID == 73612); // title
+                Assert.Contains(lookups, x => x.LOOKUPID == 449092); // subsidiary
+                Assert.Contains(lookups, x => x.LOOKUPID == 116097); // exp group
+                Assert.Contains(lookups, x => x.LOOKUPID == 350096); // section
                 Assert.Equal(47685, taxEntity.TAXENTITYID);
                 Assert.Equal("RF Test", taxEntity.EMS_TAX_ENTITY.TAXENTITYCODE);
 
@@ -2434,11 +2434,11 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var creationResult = EquityHolderRepository.CreateEquityHolder(originalModel, companyId, 0);
-                Assert.Equal(true,creationResult.Successful);
+                Assert.True(creationResult.Successful);
                 newModel.Id = creationResult.CreatedEquityHolderId;
                 var result = EquityHolderRepository.UpdateEquityHolder(newModel, companyId, 0);
                 equityHolderId = result.CreatedEquityHolderId;
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 // check the DB to make sure it really did it right (hooray trigger surprises)
                 var entity = Database.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId);
@@ -2472,14 +2472,14 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(104837, dataEntity.COMPENSATIONSOURCECOUNTRYCODE);
                 Assert.Equal(10, dataEntity.EXERCISETAXTREATMENTLOOKUPID);
                 Assert.Equal(505, dataEntity.EXPATRIATETAXSTATUSLOOKUPID);
-                Assert.Equal(null, dataEntity.TERMINATIONTYPELOOKUPID);
+                Assert.Null(dataEntity.TERMINATIONTYPELOOKUPID);
                 Assert.Equal("N", dataEntity.RELATIONSHIPTOCOMPANYCODE);
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 67633)); // department
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 451553)); // branch
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 67682)); // title
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 782338)); // subsidiary
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 73607)); // exp group
-                Assert.Equal(true, lookups.Any(x => x.LOOKUPID == 73627)); // section
+                Assert.Contains(lookups, x => x.LOOKUPID == 67633); // department
+                Assert.Contains(lookups, x => x.LOOKUPID == 451553); // branch
+                Assert.Contains(lookups, x => x.LOOKUPID == 67682); // title
+                Assert.Contains(lookups, x => x.LOOKUPID == 782338); // subsidiary
+                Assert.Contains(lookups, x => x.LOOKUPID == 73607); // exp group
+                Assert.Contains(lookups, x => x.LOOKUPID == 73627); // section
                 Assert.Equal(46584, taxEntity.TAXENTITYID);
                 Assert.Equal("Forty %", taxEntity.EMS_TAX_ENTITY.TAXENTITYCODE);
 
@@ -2532,7 +2532,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var creationResult = EquityHolderRepository.CreateEquityHolder(model, companyId, 0);
-                Assert.Equal(true, creationResult.Successful);
+                Assert.True(creationResult.Successful);
                 newModel.Id = creationResult.CreatedEquityHolderId;
                 equityHolderId = creationResult.CreatedEquityHolderId;
                 var result = EquityHolderRepository.UpdateEquityHolder(newModel, crossCompanyId, 0);
@@ -2556,11 +2556,11 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(comps);
             Assert.Equal(398980, comps.Where(x => x.TaxYear == 2013).Select(x => x.SupplementalAmount).First());
             Assert.Equal(295986, comps.Where(x => x.TaxYear == 2013).Select(x => x.Amount).First());
-            Assert.Equal(true, comps.Any(x => x.TaxYear == 2010));
-            Assert.Equal(true, comps.Any(x => x.TaxYear == 2012));
-            Assert.Equal(true, comps.Any(x => x.TaxYear == 2013));
-            Assert.Equal(true, comps.Any(x => x.TaxYear == 2014));
-            Assert.Equal(true, comps.Any(x => x.TaxYear == 2015));
+            Assert.Contains(comps, x => x.TaxYear == 2010);
+            Assert.Contains(comps, x => x.TaxYear == 2012);
+            Assert.Contains(comps, x => x.TaxYear == 2013);
+            Assert.Contains(comps, x => x.TaxYear == 2014);
+            Assert.Contains(comps, x => x.TaxYear == 2015);
         }
 
         [Fact(Skip = "Ignore")]
@@ -2589,14 +2589,14 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = EquityHolderRepository.BulkUpdate(companyId, userId, roleID, dto);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 var reloadedEqh = EquityHolderRepository.FindById(eqhId, companyId, new DateTime(2001, 1, 1));
-                Assert.Equal(reloadedEqh.EquityHolderCompanyInfo.Department, "Admin");
-                Assert.Equal(reloadedEqh.EquityHolderInfo.CompensationSource, "China");
-                Assert.Equal(reloadedEqh.EquityHolderCompanyInfo.IsDirector, false);
-                Assert.Equal(reloadedEqh.EquityHolderCompanyInfo.IsNamedExecutive, true);
-                Assert.Equal(reloadedEqh.EquityHolderInfo.AnnualSalary, 999);
+                Assert.Equal("Admin", reloadedEqh.EquityHolderCompanyInfo.Department);
+                Assert.Equal("China", reloadedEqh.EquityHolderInfo.CompensationSource);
+                Assert.False(reloadedEqh.EquityHolderCompanyInfo.IsDirector);
+                Assert.True(reloadedEqh.EquityHolderCompanyInfo.IsNamedExecutive);
+                Assert.Equal(999, reloadedEqh.EquityHolderInfo.AnnualSalary);
 
             }
             finally
@@ -2613,7 +2613,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 104131; // 10ADtestCompany
             var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now) as ReportResult;
 
-            Assert.Equal(reportResult.Successful, true);
+            Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);
             Assert.NotNull(reportResult.ReportData);
         }
@@ -2626,7 +2626,7 @@ namespace EM.Tests.RepositoryTests
 
             var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, new DateTime(2001, 3, 21)) as ReportResult;
 
-            Assert.Equal(reportResult.Successful, true);
+            Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);
             Assert.NotNull(reportResult.ReportData);
         }
@@ -2638,7 +2638,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 104131; // 10ADtestCompany  
             var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult; ;
 
-            Assert.Equal(reportResult.Successful, true);
+            Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);
             Assert.NotNull(reportResult.ReportData);
 
@@ -2651,7 +2651,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 104131; // 10ADtestCompany  
             var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult; ;
 
-            Assert.Equal(reportResult.Successful, true);
+            Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);
             Assert.NotNull(reportResult.ReportData);
         }

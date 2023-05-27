@@ -15,6 +15,7 @@ using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -240,6 +241,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releaseequityholders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseEquityholderEnvelopes(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseEquityHolderEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEquityHolderEnvelopeDTOs);
@@ -292,6 +294,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedGrantEnvelopeDTO> linkedAwards)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseAwardEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedAwards);
@@ -346,6 +349,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releaseplans")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanEnvelopeDTO> linkedPlans)
         {
             ISaveResult saveResult = await _documentManagementService.ReleasePlanEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedPlans);
@@ -400,6 +404,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releasegrantPackageCodes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedGrantPackageCodeDTOs);
@@ -451,6 +456,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releaseDistributionGroups")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseDistributionGroupEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedDistributionGroupEnvelopes);
@@ -508,6 +514,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releaseTransactions")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseTransactionEnvelopes(int id, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseTransactionEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedTransactionEnvelopes);
@@ -566,6 +573,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/releaseSeedCapitalAcceptanceGrantPackageCode")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEnvelopes);
@@ -612,6 +620,7 @@ namespace EM.Services.Controllers
         [Route("packages/{packageId:int}/releaseLinkedNone")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
         [Transaction(Web = true)]
+        [Obsolete]
         public async Task<HttpResponseMessage> ReleaseLinkedNoneEnvelopes(int packageId)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseLinkedNoneEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, packageId);
@@ -677,22 +686,6 @@ namespace EM.Services.Controllers
         {
             List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
-        }
-
-        /// <summary>
-        /// Get list of beneficiaries linked to a package
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("packages/{id:int}/beneficiaries")]
-        [ResponseType(typeof(IList<LookupValueDTO>))]
-        [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetPackageLinkedBeneficiaries(int id, CancellationToken cancellationToken)
-        {
-            var dto = await _documentManagementService.GetPackageLinkedBeneficiaries(this.SessionVars.CompanyID, id, cancellationToken);
-            return Request.CreateResponseMessage(dto);
         }
 
         /// <summary>
@@ -816,7 +809,6 @@ namespace EM.Services.Controllers
             HttpStatusCode statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
             return Request.CreateResponse(statusCode, saveResult);
         }
-
 
         /// <summary>
         /// Delete a Recipient

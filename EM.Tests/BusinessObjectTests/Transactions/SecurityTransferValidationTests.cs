@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             securityTransfer.TargetEquityholderId = 100; // doesn't matter. we're not validating ids
             var validationResult = validator.Validate(securityTransfer);
             Assert.False(validationResult.IsValid);
-            Assert.True(validationResult.Errors.Any(x => x.ErrorMessage == "Shares to transfer cannot exceed shares issued."));
+            Assert.Contains(validationResult.Errors, x => x.ErrorMessage == "Shares to transfer cannot exceed shares issued.");
         }
 
         [Fact]
