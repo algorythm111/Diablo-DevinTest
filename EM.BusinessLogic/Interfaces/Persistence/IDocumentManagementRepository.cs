@@ -116,7 +116,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
         IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(List<int> packageIds, List<int> envelopeIds, int companyId);
-        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId);
+        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(int companyId, int envelopeRecipientId, int equityHolderId);
         /// <summary>
         /// Get recipients for envelope in company. To be used when envelope id comes from 
         /// external source.

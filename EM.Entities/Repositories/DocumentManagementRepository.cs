@@ -2308,37 +2308,44 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId)
+        public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(int companyId, int envelopeRecipientId, int equityHolderId)
         {
-            var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
-                .Where(x => x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId)
-                .SelectMany(x => x.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_RECIPIENTS)
+            var equityHolderSelector = GetLinkEquityHolderSelector();
+            var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
+
+            var query = GetEnvelopeRecipientDataContainers()
+                .AsExpandable()
+                .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId)
+                .Where(x => equityHolderSelector.Invoke(x).EQUITYHOLDERID == equityHolderId)
+                .Select(x => x.DOCUMENT_ENVELOPE_RECIPIENT)
                 .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS,
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     l => l.DOCUMENTENVELOPERECIPIENTID,
                     (r, l) => new { recipient = r, link = l })
-                .AsEnumerable();
-            foreach (var entity in entities)
-            {
-                yield return new EnvelopeRecipient()
+                .Select(entity => new EnvelopeRecipient()
                 {
                     Email = entity.recipient.EMAIL,
-                    EntityId = entity.link?.ENTITYLINKID.ToInt(),
-                    EnvelopeId = entity.recipient.DOCUMENTENVELOPEID.ToInt(),
+                    EntityId = (int)entity.link.ENTITYLINKID,
+                    EnvelopeId = (int)entity.recipient.DOCUMENTENVELOPEID,
                     ExternalId = entity.recipient.EXTERNALID,
                     FirstName = entity.recipient.FIRSTNAME,
-                    Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
+                    Id = (int)entity.recipient.DOCUMENTENVELOPERECIPIENTID,
                     LastName = entity.recipient.LASTNAME,
                     RecipientAuth = entity.recipient.RecipientAuth,
-                    RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
-                    RecipientLinkType = entity.link?.RecipientLinkType,
+                    RecipientIndex = (int)entity.recipient.RECIPIENTINDEX,
+                    RecipientLinkType = entity.link.RecipientLinkType,
                     RecipientRole = entity.recipient.RecipientRole,
                     RecipientStatus = entity.recipient.RecipientStatus,
                     RecipientType = entity.recipient.RecipientType,
-                    SignOrder = entity.recipient.SIGNORDER.ToInt(),
-                    SmsPhone = entity.recipient.SMSPHONE
-                };
-            }
+                    SignOrder = (int)entity.recipient.SIGNORDER,
+                    SmsPhone = entity.recipient.SMSPHONE,
+                    PackageId = (int)entity.recipient.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
+                    PackageType = packageTypeSelector.Invoke(entity.recipient.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
+                });
+
+            var result = query.AsEnumerable();
+            return result;
         }
 
         [Transaction]
@@ -5729,16 +5736,17 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<EnvelopeRecipientDataContainer, EMS_EQUITYHOLDER>> GetLinkEquityHolderSelector()
         {
-            return e => e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.CompanyContact ? e.COMPANY_CONTACT.EquityHolder :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.EquityHolder ? e.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsAward ? e.EMS_RS_AWARD.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? e.EMS_SEEDCAPITAL_SECURITY_ISSUE.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SecurityIssue ? e.BS__EMS_SECURITY_ISSUE.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.Exercise ? e.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsEvent ? e.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD.EMS_EQUITYHOLDER :
-                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.PIURepurchase ? e.EMS_STOCK_REPURCHASE.EMS_RS_AWARD.EMS_EQUITYHOLDER :
-                        null;
+            return e =>
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.CompanyContact ? e.COMPANY_CONTACT.EquityHolder :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.EquityHolder ? e.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsAward ? e.EMS_RS_AWARD.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? e.EMS_SEEDCAPITAL_SECURITY_ISSUE.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SecurityIssue ? e.BS__EMS_SECURITY_ISSUE.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.Exercise ? e.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsEvent ? e.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD.EMS_EQUITYHOLDER :
+                e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.PIURepurchase ? e.EMS_STOCK_REPURCHASE.EMS_RS_AWARD.EMS_EQUITYHOLDER :
+                null;
         }
 
         [Trace]
