@@ -73,6 +73,7 @@ using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using Xunit.Abstractions;
+using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 namespace EM.Tests
 {

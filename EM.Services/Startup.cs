@@ -94,6 +94,7 @@ using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
+using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
