@@ -461,7 +461,7 @@ namespace EM.Entities.Repositories
             }
             if (count > 1)
             {
-                Log.Error($"Equity holder qualifier collision (Colliding IDs: {string.Join(",", matchingEqHolderIds.Select(x => x.ToString()))})");
+                Log.Error("Equity holder qualifier collision (Colliding IDs: {CollidingIds})", string.Join(", ", matchingEqHolderIds.Select(x => x.ToString())));
             }
 
             return null;
@@ -498,7 +498,8 @@ namespace EM.Entities.Repositories
                 equityHolderDatum.Status = translator.TranslateEquityHolderStatus(entity.STATUSCODE);
                 equityHolderData.Add(equityHolderDatum);
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {equityHolderData.Count}");
+
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {EquityHolderDataCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, equityHolderData.Count);
 
             return equityHolderData;
         }
@@ -595,7 +596,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save plan: " + equityHolder);
+                Log.Error(ex, "Failed to save equity holder: {EquityHolderCode}", equityHolder.EquityHolderCode);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -616,7 +617,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save equityholder: " + equityHolder);
+                Log.Error(ex, "Failed to save equity holder: {EquityHolderCode} ({EquityHolderId})", equityHolder.EquityHolderCode, equityHolder.Id);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -641,7 +642,7 @@ namespace EM.Entities.Repositories
             var hasLots = _longSharesQuery.GetHasLsLotsQry().Any(x => x.EQUITYHOLDERID == id);
             if (hasLots)
             {
-                Log.Error("Cannot delete selected equityHolder as it has active lots." + id);
+                Log.Error("Cannot delete selected equityHolder as it has active lots; EquityHolderId = {EquityHolderId}", id);
                 result.Errors.Add("Cannot delete selected equityHolder as it has active lots.");
                 return result;
             }
@@ -712,7 +713,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error(ex, "Failed to delete equityholder id: " + id);
+                    Log.Error(ex, "Failed to delete equityholder id: {EquityHolderId}", id);
                     result.Errors.Add("Database error during delete operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -816,7 +817,7 @@ namespace EM.Entities.Repositories
                     var valResult = updatedEqh.Validate(_equityHolderValidationRepo);
                     if (!valResult.IsValid)
                     {
-                        Log.Error("Validation errors for " + updatedEqh.EquityHolderCode + ":" + valResult.Errors);
+                        Log.Error("Validation errors for {EquityHolderCode}: {ValidationErrors}", updatedEqh.EquityHolderCode, valResult.Errors);
                         result.AddError("Validation failed for equityholder code: " + updatedEqh.EquityHolderCode);
                         continue;
                     }
@@ -1768,7 +1769,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failure updating " + inProp + " column.");
+                Log.Error(ex, "Failure updating {EquityHolderPropertyName} column for equity holder {EquityHolderId}", inProp, equityHolderId);
                 result.AddError("Unable to update" + inProp + " column.");
             }
 
@@ -1873,7 +1874,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failure updating " + inProp + " history");
+                Log.Error(ex, "Failure updating {EquityHolderPropertyName} history for equity holder {EquityHolderId}", inProp, equityHolderId);
                 result.AddError("Unable to update " + inProp + " history");
             }
 
@@ -2079,7 +2080,7 @@ namespace EM.Entities.Repositories
                     if (entityList.Count > 1 && asOfDate >= entityList[1].ASOFDATE)
                     {
                         //return error that the date cannot be after the next.ASOFDATE here
-                        Log.Error("Hire date cannot be on or later than any other participant data as of date " + entityList[1].ASOFDATE.ToShortDateString());
+                        Log.Error("Hire date cannot be on or later than any other participant data as of date {AsOfDate:d}", entityList[1].ASOFDATE);
                         result.AddError("Hire date cannot be on or later than any other participant data as of date " + entityList[1].ASOFDATE.ToShortDateString());
                         earliestAsOfDate = entityList[1].ASOFDATE <= earliestAsOfDate ? entityList[1].ASOFDATE.AddDays(-1) : earliestAsOfDate;
                     }
@@ -2087,12 +2088,12 @@ namespace EM.Entities.Repositories
                     {
                         if (grantEntity.HasValue)
                         {
-                            Log.Error("Grants were issued to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            Log.Error("Grants were issued to this user on {GrantDate:d}. Hire date must be prior to this transaction.", grantEntity.Value);
                             result.AddError("Grants were issued to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         }
                         if (awardEntity.HasValue)
                         {
-                            Log.Error("Grants were issued to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            Log.Error("Grants were issued to this user on {GrantDate:d}. Hire date must be prior to this transaction.", awardEntity.Value);
                             result.AddError("Grants were issued to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         }
 
@@ -2102,14 +2103,14 @@ namespace EM.Entities.Repositories
 
                     if (warrantEntity.HasValue && warrantEntity.Value < asOfDate)
                     {
-                        Log.Error("Warrants were issued to this user on " + warrantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        Log.Error("Warrants were issued to this user on {IssueDate:d}. Hire date must be prior to this transaction.", warrantEntity.Value);
                         result.AddError("Warrants were issued to this user on " + warrantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         earliestAsOfDate = warrantEntity.HasValue && warrantEntity.Value < earliestAsOfDate ? warrantEntity.Value : earliestAsOfDate;
                     }
 
                     if (securityEntity.HasValue && securityEntity.Value < asOfDate)
                     {
-                        Log.Error("Securities were issued to this user on " + securityEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        Log.Error("Securities were issued to this user on {IssueDate:d}. Hire date must be prior to this transaction.", securityEntity.Value);
                         result.AddError("Securities were issued to this user on " + securityEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         earliestAsOfDate = securityEntity.HasValue && securityEntity.Value < earliestAsOfDate ? securityEntity.Value : earliestAsOfDate;
                     }
@@ -2126,7 +2127,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.Error("Hire date must be on or before " + earliestAsOfDate.ToShortDateString() + ".");
+                        Log.Error("Hire date must be on or before {AsOfDate:d}.", earliestAsOfDate);
                         result.AddError("Hire date must be on or before " + earliestAsOfDate.ToShortDateString() + ".");
                     }
                 }
@@ -2479,7 +2480,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failure deleting " + inProp + " source item");
+                Log.Error(ex, "Failure deleting {EquityHolderPropertyName} item on {AsOfDate} for equity holder {EquityHolderId}", inProp, asOfDate, equityHolderId);
                 result.AddError("Unable to delete " + inProp + " item");
             }
             return result;
@@ -2520,7 +2521,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to delete compensation source for equityholderId - {equityHolderId}, asofdate - {asOfDate}, companyid = {companyId}");
+                Log.Error(ex, "Unable to delete compensation source for equityholderId - {EquityHolderId}, asofdate - {AsOfDate}, companyid = {CompanyId}", equityHolderId, asOfDate, companyId);
                 result.AddError($"Unable to delete Compensation Source for AsofDate - {asOfDate}");
             }
             return result;
@@ -3164,7 +3165,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Failed to save equityholder: " + equityHolder);
+                        Log.Error(ex, "Failed to save equityholder: {EquityHolderCode}", equityHolder.EquityHolderCode);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add(ex.Message);
@@ -3257,7 +3258,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save equityholder: " + equityHolder);
+                    Log.Error(ex, "Failed to save equityholder: {EquityHolderCode} ({EquityHolderId})", equityHolder.EquityHolderCode, equityHolder.Id);
                     result.Errors.Add("Database error during save operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -8203,7 +8204,7 @@ namespace EM.Entities.Repositories
 
             if (equityHolderIds.Count > 1)
             {
-                Log.Error($"Equity holder account number collision (Broker ID: {brokerId}, Equity Holder IDs: {string.Join(", ", equityHolderIds)}).");
+                Log.Error("Equity holder account number collision (Broker ID: {BrokerId}, Equity Holder IDs: {EquityHolderIds}).", brokerId, string.Join(", ", equityHolderIds));
                 return null;
             }
             return equityHolderIds[0].ToInt();
@@ -8312,7 +8313,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Failed to save new tax distribution for equity holder {equityHolderId}");
+                Log.Error(ex, "Failed to save new tax distribution for equity holder {EquityHolderId}", equityHolderId);
                 saveResult.Errors.Add("Database error during save operation.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
@@ -8374,7 +8375,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Failed to update tax distribution for equity holder {equityHolderId}");
+                Log.Error(ex, "Failed to update tax distribution for equity holder {EquityHolderId}", equityHolderId);
                 saveResult.Errors.Add("Database error during save operation.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
@@ -8412,7 +8413,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Failed to delete tax distributions for equity holder {equityHolderId}");
+                Log.Error(ex, "Failed to delete tax distributions for equity holder {EquityHolderId}", equityHolderId);
                 saveResult.Errors.Add("Database error during delete operation.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
@@ -8449,7 +8450,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Failed to udpate long shares information for equity holder {equityHolderId}");
+                Log.Error(ex, "Failed to udpate long shares information for equity holder {EquityHolderId}", equityHolderId);
                 saveResult.Errors.Add("Could not change long shares information.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);

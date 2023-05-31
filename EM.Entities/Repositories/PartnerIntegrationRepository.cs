@@ -113,7 +113,7 @@ namespace EM.Entities.Repositories
             if (entity == null || !entity.Any()) return false;
             if (entity.Count > 1)
             {
-                log.Warning($"More than one partner is associated with the notification type template (Type Template ID: {typetemplateid}).");
+                log.Warning("More than one partner is associated with the notification type template (Type Template ID: {TypeTemplateId})", typetemplateid);
                 return false;
             }
             partner = Map(entity[0]);

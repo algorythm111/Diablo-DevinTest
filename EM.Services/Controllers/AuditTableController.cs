@@ -209,7 +209,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error retrieving audit columns for the audit table - {auditTableName}");
+                Log.Error(ex, "Error retrieving audit columns for the audit table - {AuditTableName}", auditTableName);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {auditTableName}");
             }
         }
@@ -247,7 +247,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error retrieving data for audit table - Node Id- {nodeId}, company - {SessionVars.CompanyID}, filters -{filters}, sort - {sort}");
+                Log.Error(ex, "Error retrieving data for audit table - Node Id- {NodeId}, company - {CompanyId}, filters -{AuditFilters}, sort - {AuditSort}", nodeId, SessionVars.CompanyID, filters, sort);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving data for audit table");
             }
         }
@@ -270,7 +270,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error retrieving audit types.");
+                Log.Error(ex, "Error retrieving audit types");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
             }
         }
@@ -297,7 +297,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error retrieving data for open tab count - nodeid - {nodeId} & filter - {filters}.");
+                Log.Error(ex, "Error retrieving data for open tab count - nodeid - {NodeId} & filter - {AuditFilters}", nodeId, filters);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving data for open tab count.");
             }
         }

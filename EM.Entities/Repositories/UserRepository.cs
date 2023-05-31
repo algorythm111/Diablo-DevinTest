@@ -54,7 +54,7 @@ namespace EM.Entities.Repositories
                 context.EMS_API_ROUTE_SECURITY.FirstOrDefault(x => x.ROUTE == incomingRoute && x.ROLEID == roleId);
             if (entity == null)
             {
-                log.Error("Route is undefined for this role. " + incomingRoute + ", role = " + roleId);
+                log.Error("Route is undefined for this role. {IncomingRoute}, role = {RoleId}", incomingRoute, roleId);
                 var failedRoute = new RouteSecurity(incomingRoute, roleId, false, false, false, false);
                 return failedRoute;
             }
@@ -338,7 +338,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to save refresh token for id of " + tokenId);
+                log.Error(ex, "Unable to save refresh token for id of {RefreshTokenId}", tokenId);
                 return false;
             }
 
@@ -499,7 +499,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, ex.Message);
+                log.Error(ex, "LogLogin error: {ExceptionMessage}", ex.Message);
                 result.Errors.Add(ex.Message);
             }
             return result;
@@ -1433,7 +1433,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unabled to logout other sessions for SUID " + suid + " and login ID of " + loginId);
+                log.Error(ex, "Unable to logout other sessions for SUID {Suid} and login ID of {LoginId}", suid, loginId);
             }
         }
 

@@ -326,7 +326,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, $"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]");
+                    Log.Warning(ex, "Cannot load Vesting Rounding Rule. [PlanId={PlanId}, CompanyId={CompanyId}]", planId, companyId);
                 }
                 defs.Add(vestingDef);
             }
@@ -424,7 +424,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, $"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]");
+                    Log.Warning(ex, "Cannot load Payment Method for Tax Payment Configuration. [PlanId={PlanId}, CompanyId={CompanyId}, AwardCode={AwardCode}, TaxEvent={TaxEvent}]", planId, companyId, entity.AwardCode, entity.TaxEvent);
                 }
 
                 defs.Add(def);
@@ -909,7 +909,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save plan: " + plan);
+                Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -934,7 +934,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save plan: " + plan);
+                Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -954,7 +954,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save plan: " + plan);
+                Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -1260,7 +1260,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Failed to save plan: " + plan);
+                        Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1350,7 +1350,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save plan: " + plan);
+                    Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -1394,7 +1394,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save plan: " + plan);
+                    Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -1522,7 +1522,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Failed to save plan: " + plan);
+                        Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1596,7 +1596,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save plan: " + plan);
+                    Log.Error(ex, "Failed to save plan: {PlanId}", plan.Id);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -2291,7 +2291,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, $"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]");
+                    Log.Warning(ex, "Cannot load Release Term. [PlanID={PlanId}, PlanName={PlanName}, CompanyId={CompanyId}]", plan.Id, plan.PlanName, plan.CompanyId);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2924,7 +2924,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, $"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]");
+                    Log.Warning(ex, "Cannot load Release Term. [PlanID={PlanId}, PlanName={PlanName}, CompanyId={CompanyId}]", plan.Id, plan.PlanName, plan.CompanyId);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -3124,7 +3124,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, $"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]");
+                    Log.Warning(ex, "Cannot load Payment Method for Tax Payment Configuration. [PlanId={PlanId}, CompanyId={CompanyId}, AwardCode={AwardCode}, TaxEvent={TaxEvent}]", planId, companyId, entity.AwardCode, entity.TaxEvent);
                 }
 
                 defs.Add(def);

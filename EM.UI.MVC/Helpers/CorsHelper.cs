@@ -116,7 +116,7 @@ namespace EM.UI.MVC.Helpers
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
             var result = regExp.IsMatch(host);
 
-            logger.Debug($"[CorsHelper] Checking host {host} against pattern {pattern}. Result : {result}");
+            logger.Debug("[CorsHelper] Checking host {Host} against pattern {HostPattern}. Result : {HostMatchResult}", host, pattern, result);
 
             return result;
         }

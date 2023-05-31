@@ -2645,7 +2645,7 @@ namespace EM.Services.Controllers
                 includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElections, includePlans,
                 includePurchasePeriods, includePurchases)));
             var response = Request.CreateResponseMessage(dto);
-            log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds");
+            log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
             return response;
         }
 

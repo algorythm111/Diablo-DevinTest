@@ -65,7 +65,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public void MigrateCompanies()
         {
-            _logger.LogDebug($"Processing {nameof(this.MigrateCompanies)}");
+            _logger.LogDebug("Processing {MethodName}", nameof(this.MigrateCompanies));
 
             // Get list of potential migrations to process
             List<MIG_MIGRATION_SCHEDULE> activeMigrations = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -281,8 +281,7 @@ namespace EM.Entities.Repositories
                 .ToList();
             if (newEnvelopes.Any())
             {
-                _logger.LogError("Cannot migrate a company that contains a new non-voided envelope for a migrated package. {packageEnvelopes",
-                    newEnvelopes.Select(e => e.e1.DOCUMENTENVELOPEID));
+                _logger.LogError("Cannot migrate a company that contains a new non-voided envelope for a migrated package");
                 throw new Exception($"Cannot migrate company {companyId} due to new envelopes.");
             }
 
