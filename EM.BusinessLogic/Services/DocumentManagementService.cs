@@ -3004,7 +3004,7 @@ namespace EM.BusinessLogic.Services
 #if DEBUG
             var baseUrl = $"http://{_envelopeService.Origin}";
 #else
-            var baseUrl = $"https://{_envelopeSerivce.Origin}";
+            var baseUrl = $"https://{_envelopeService.Origin}";
 #endif
             return new DocLib.Models.Envelope()
             {
