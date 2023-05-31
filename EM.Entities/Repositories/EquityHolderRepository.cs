@@ -694,6 +694,10 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
 
+                    // TODO WARNING!!! Occasionally, the below code produces a deadlock:
+                    // ORA-00060: deadlock detected while waiting for resource
+                    // Please fix if you touch this method.
+
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
                             "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);

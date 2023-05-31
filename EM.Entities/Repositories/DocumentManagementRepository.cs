@@ -13,9 +13,7 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications.Enums;
-using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
@@ -40,7 +38,6 @@ using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -4955,12 +4952,29 @@ namespace EM.Entities.Repositories
             }
             else if (extension == "html" || extension == "htm")
             {
+                // The HTML-to-PDF converter used by EM (Syncfusion) fails on large or broken HTML files.
+                // When this library is updated or changed to a reliable one, the below checks for the size
+                // and the number of ParseErrors may be removed.
+                if (document.Data.Length > 1000 * 1000)
+                {
+                    _logger.LogError("Error merging HTML document {id}: data is too big.", document.Id);
+                    throw new InvalidOperationException("HTML data is too big.");
+                }
+
                 // create merged document with HTML 
                 HtmlDocument doc = new HtmlDocument();
                 using (var stream = new MemoryStream(document.Data))
                 {
                     doc.Load(stream);
                 }
+
+                var parseErrorsCount = doc.ParseErrors.Count();
+                if (parseErrorsCount > 0)
+                {
+                    _logger.LogError("Error merging HTML document {id}: parser encountered {parseErrorsCount} errors.", document.Id, parseErrorsCount);
+                    throw new InvalidOperationException("HTML document has parse errors.");
+                }
+
                 var textNodes = doc.DocumentNode
                     .SelectNodes("//text()[normalize-space()][string-length(.) > 0]")
                     .Cast<HtmlTextNode>();
@@ -5050,6 +5064,18 @@ namespace EM.Entities.Repositories
                     .ToDictionary(k => $"{documentMergeInfo.BeginMarker}{documentMergeFields[k.ItemArray[0].ToString().ToLower()]}{documentMergeInfo.EndMarker}",
                         v => v[1].ToString().Trim());
             }
+        }
+
+        [Transaction]
+        public bool IsValidHtml(byte[] htmlData)
+        {
+            HtmlDocument doc = new HtmlDocument();
+            using (var stream = new MemoryStream(htmlData))
+            {
+                doc.Load(stream);
+            }
+
+            return !doc.ParseErrors.Any();
         }
 
         [Trace]
@@ -5947,7 +5973,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_EQUITYHOLDER>> GetEquityHolderDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiariesSelector();
+            var beneficiarySelector = this.GetBeneficiariesSelector();
             return new List<DynamicValidationContainer<EMS_EQUITYHOLDER>>()
             {
                 new DynamicValidationContainer<EMS_EQUITYHOLDER>()
@@ -5979,7 +6005,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetStockOptionDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, BS__EMS_OPTION_GRANT>> grantSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiariesSelector();
+            var beneficiarySelector = this.GetBeneficiariesSelector();
 
             return new List<DynamicValidationContainer<T>>()
             {
@@ -6040,7 +6066,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<T>> GetRsAwardDynamicRecipientValidations<T>(int companyId, int packageId, Expression<Func<T, EMS_RS_AWARD>> awardSelector)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiariesSelector();
+            var beneficiarySelector = this.GetBeneficiariesSelector();
 
             return new List<DynamicValidationContainer<T>>()
             {
@@ -6100,7 +6126,7 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiariesSelector();
+            var beneficiarySelector = this.GetBeneficiariesSelector();
 
             return this.GetGeneralDynamicRecipientValidations<T>(
                 companyId,
@@ -6141,7 +6167,7 @@ namespace EM.Entities.Repositories
         internal virtual List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>> GetSeedCapitalSecurityIssueDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
-            var beneficiarySelector = this.GetBaneficiariesSelector();
+            var beneficiarySelector = this.GetBeneficiariesSelector();
 
             return new List<DynamicValidationContainer<EMS_SEEDCAPITAL_SECURITY_ISSUE>>()
             {
@@ -6371,12 +6397,12 @@ namespace EM.Entities.Repositories
                     }
                 });
 
-            var validaionList = dynamicValidationList
+            var validationList = dynamicValidationList
                 .Concat(missingBeneficiaryValidations)
                 .Concat(dupeBeneficiaryEmailValidators)
                 .ToList();
 
-            return validaionList;
+            return validationList;
         }
 
         [Trace]
@@ -6668,7 +6694,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<EMS_EQUITYHOLDER, IQueryable<EQUITYHOLDER_COMPANY_CONTACT>>> GetBaneficiariesSelector()
+        private Expression<Func<EMS_EQUITYHOLDER, IQueryable<EQUITYHOLDER_COMPANY_CONTACT>>> GetBeneficiariesSelector()
         {
             return x => x.EQUITYHOLDER_COMPANY_CONTACTS
                          .Where(c => c.COMPANY_CONTACT.ISACTIVE == "Y")
@@ -6728,7 +6754,7 @@ namespace EM.Entities.Repositories
 
                     var queueItemTimeout = DateTime.Now - TimeSpan.FromHours(3);
 
-                    // remove items from queue that were reviously queued, errored out or timed out
+                    // remove items from queue that were previously queued, errored out or timed out
                     var toDelete = existing.Where(x => x.STATUS != QueueStatus.InProgress
                                                     || x.STATUSDATETIME < queueItemTimeout);
                     context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.RemoveRange(toDelete);
@@ -6778,7 +6804,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Returnes the first release item from the queue based on its rank, or null if the queue is empty.
+        /// Returns the first release item from the queue based on its rank, or null if the queue is empty.
         /// </summary>
         /// <param name="packageId"></param>
         /// <param name="companyId"></param>
@@ -6816,7 +6842,7 @@ namespace EM.Entities.Repositories
             var packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
 
             var query = context.DOCUMENT_ENVELOPE_RELEASE_QUEUE.AsExpandable()
-                .GroupBy(x => x.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID, (groupdId, v) => new { groupdId, v })
+                .GroupBy(x => x.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID, (groupId, v) => new { groupId, v })
                 .Select(x => new
                 {
                     QueueItemsWithRank = x.v.Select(v2 => new
@@ -6824,7 +6850,7 @@ namespace EM.Entities.Repositories
                         Rank = x.v.Count(v3 => v3.ID < v2.ID),
                         QueueItem = v2
                     }),
-                    x.groupdId
+                    x.groupId
                 })
                 .SelectMany(x => x.QueueItemsWithRank)
                 .OrderBy(x => x.Rank)
