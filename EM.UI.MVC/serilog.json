@@ -3,8 +3,8 @@
     "Using": [
       "Serilog",
       "Serilog.Sinks.File",
-      "Serilog.Filters.Expressions",
       "Serilog.Sinks.Elasticsearch",
+      "Serilog.Filters.Expressions",
       "Certent.EM.Logging.Abstractions",
       "Certent.EM.Logging.NewRelic",
       "Certent.EM.Logging.Oracle",
@@ -98,13 +98,16 @@
               "Name": "Elasticsearch",
               "Args": {
                 "nodeUris": "http://logs.certent.com:9200",
-                "indexFormat": "logs.em.diablo",
+                "indexFormat": "<<ElasticsearchIndexFormat>>",
                 "emitEventFailure": "WriteToSelfLog",
                 "autoRegisterTemplate": false,
                 "autoRegisterTemplateVersion": "ESv7",
-                "customFormatter": "Serilog.Formatting.Elasticsearch.ExceptionAsObjectJsonFormatter, Serilog.Formatting.Elasticsearch",
-                "restrictedToMinimumLevel": "Verbose"
-              }              
+                "customFormatter": {
+                  "$type": "Serilog.Formatting.Elasticsearch.ExceptionAsObjectJsonFormatter, Serilog.Formatting.Elasticsearch",
+                  "renderMessage": true
+                },
+                "restrictedToMinimumLevel": "Debug"
+              }
             }
           ]
         }

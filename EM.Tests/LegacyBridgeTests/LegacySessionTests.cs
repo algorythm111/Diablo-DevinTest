@@ -1,14 +1,13 @@
-﻿using System.Linq;
-using EM.Entities;
-using EM.Tests.Helpers;
+﻿using EM.Entities;
+using EM.LegacyBridge;
+using System;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.LegacyBridgeTests
 {
-    
     public class LegacySessionTests : BaseTest
     {
-
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void RegisterSessionVarTest()
@@ -31,7 +30,6 @@ namespace EM.Tests.LegacyBridgeTests
             setup.CleanupSession(suid);
         }
 
-
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void ReadSessionVarTest()
@@ -49,6 +47,15 @@ namespace EM.Tests.LegacyBridgeTests
 
         }
 
-
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void EncryptDecryptTest()
+        {
+            var input = DateTime.Now.ToString();
+            var encrypted = LegacyCryptoHelper.Encrypt(input);
+            var decrypted = LegacyCryptoHelper.Decrypt(encrypted);
+            Assert.Equal(input, decrypted);
+            Assert.NotEqual(encrypted, decrypted);
+        }
     }
 }

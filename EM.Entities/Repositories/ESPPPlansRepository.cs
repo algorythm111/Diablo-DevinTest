@@ -64,7 +64,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var plans = MapRawToBusinessObject(plansRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {plans.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PlanCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, plans.Count);
             return plans;
         }
 
@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var plans = MapRawToBusinessObject(plansRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {plans.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PlanCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, plans.Count);
             return plans;
         }
 
@@ -858,7 +858,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting ESPP Plan with id " + esppPlanId);
+                Log.Error(ex, "There was an error deleting ESPP Plan with id {EsppPlanId}", esppPlanId);
                 result.Errors.Add("There was an error deleting ESPP Plan.");
                 return result;
             }

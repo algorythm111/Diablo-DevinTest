@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .WithMessage("Participant recipients may not duplicate.")
                 .Unless(x => x.Recipients == null);
 
-            RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
+            RuleForEach(x => x.Documents).SetValidator(new DocumentValidator(documentManagementRepository));
             RuleForEach(x => x.Recipients).SetInheritanceValidator(v =>
             {
                 v.Add(new CompanyContactRecipientValidator());
@@ -131,7 +131,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
         }
 
         [Trace]
-        private bool ValidateLink(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
+        private bool ValidateLink(int companyId, decimal? packageId, IList<IRecipient> recipientsNew, IDocumentManagementRepository repo)
         {
             // Create Validation should be skipped
             if (packageId == null || packageId == 0)
@@ -154,7 +154,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 return true;
             }
 
-            var hasEquityholderLink = repo.EquityholderLinkExists(companyId, (int)packageId);
+            var hasEquityHolderLink = repo.EquityholderLinkExists(companyId, (int)packageId);
             var hasPlanLink = repo.PlanLinksExists(companyId, (int)packageId);
             var hasGrantLink = repo.GrantLinksExists(companyId, (int)packageId);
             var hasSeedCapitalLink = repo.SeedCapitialLinksExists(companyId, (int)packageId);
@@ -162,7 +162,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             var hasSecuritiesLink = repo.SecurityLinksExists(companyId, (int)packageId);
             var hasSecurityIssuesLink = repo.SecurityIssueLinksExists(companyId, (int)packageId);
 
-            foreach (var r in recipentsNew.OfType<DynamicRecipient>())
+            foreach (var r in recipientsNew.OfType<DynamicRecipient>())
             {
                 if (r.Links != null)
                 {
@@ -172,27 +172,27 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                         {
                             return false;
                         }
-                        else if (link is PlanLink && (hasEquityholderLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
+                        else if (link is PlanLink && (hasEquityHolderLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
                         {
                             return false;
                         }
-                        else if ((link is StockOptionLink || link is RsAwardLink) && (hasPlanLink || hasEquityholderLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
+                        else if ((link is StockOptionLink || link is RsAwardLink) && (hasPlanLink || hasEquityHolderLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
                         {
                             return false;
                         }
-                        else if (link is SeedCapitalIssueLink && (hasPlanLink || hasGrantLink || hasEquityholderLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
+                        else if (link is SeedCapitalIssueLink && (hasPlanLink || hasGrantLink || hasEquityHolderLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasSecurityIssuesLink))
                         {
                             return false;
                         }
-                        else if (link is GrantPackageCodeLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasEquityholderLink || hasSecuritiesLink || hasSecurityIssuesLink))
+                        else if (link is GrantPackageCodeLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasEquityHolderLink || hasSecuritiesLink || hasSecurityIssuesLink))
                         {
                             return false;
                         }
-                        else if (link is SecurityLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasEquityholderLink || hasSecurityIssuesLink))
+                        else if (link is SecurityLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasEquityHolderLink || hasSecurityIssuesLink))
                         {
                             return false;
                         }
-                        else if (link is SecurityIssueLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasEquityholderLink))
+                        else if (link is SecurityIssueLink && (hasPlanLink || hasGrantLink || hasSeedCapitalLink || hasGrantPackageCodeLink || hasSecuritiesLink || hasEquityHolderLink))
                         {
                             return false;
                         }

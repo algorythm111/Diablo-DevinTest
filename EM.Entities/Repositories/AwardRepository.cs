@@ -309,7 +309,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Problem saving performance cycle segment - date performance factor applied." + ex.Message);
+                Log.Error(ex, "Problem saving performance cycle segment - date performance factor applied. {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Problem saving performance cycle segment.");
             }
             return result;
@@ -708,7 +708,7 @@ namespace EM.Entities.Repositories
                             {
                                 validationResult.ValidationErrors.ToList().ForEach(validationError =>
                                 {
-                                    Log.Error(ex, $"Unable to cancel stock option - {validationError.ErrorMessage}", dbvalidationEx);
+                                    Log.Error(ex, "Unable to cancel stock option - {ValidationErrorMessage}", validationError.ErrorMessage);
                                     result.Errors.Add($"Unable to cancel stock option - {validationError.ErrorMessage}");
                                 });
                             });
@@ -1218,7 +1218,7 @@ namespace EM.Entities.Repositories
                             {
                                 validationResult.ValidationErrors.ToList().ForEach(validationError =>
                                 {
-                                    Log.Error(ex, $"Unable to cancel award - {validationError.ErrorMessage}", dbvalidationEx);
+                                    Log.Error(ex, "Unable to cancel award - {ValidationErrorMessage}", validationError.ErrorMessage);
                                     result.Errors.Add($"Unable to cancel award - {validationError.ErrorMessage}");
                                 });
                             });
@@ -1250,7 +1250,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning("Effective date - {EffectiveDate:d} should be greater than or equal to Cancellation date - {CancellationDate:d}.", basicCancellation.EffectiveDate, basicCancellation.CancellationDate);
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -1273,7 +1273,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Error updating restricted awards cancellation details for the award id - {id} and cancellation id = {basicCancellation.Id}.");
+                    Log.Error(ex, "Error updating restricted awards cancellation details for the award id - {AwardId} and cancellation id = {CancellationId}.", id, basicCancellation.Id);
                     result.Errors.Add("Error updating restricted awards cancellation details.");
                     trans.Rollback();
                 }
@@ -1294,7 +1294,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning("Effective date - {EffectiveDate:d} should be greater than or equal to Cancellation date - {CancellationDate:d}.", basicCancellation.EffectiveDate, basicCancellation.CancellationDate);
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -1318,7 +1318,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Error updating options cancellation details for grant id - {id} and cancellation id = {basicCancellation.Id}.");
+                    Log.Error(ex, "Error updating options cancellation details for grant id - {GrantId} and cancellation id = {CancellationId}.", id, basicCancellation.Id);
                     result.Errors.Add("Error updating options cancellation details.");
                     trans.Rollback();
                 }
@@ -2612,7 +2612,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Database error while deleting the performance cycle parameter" + ex.Message);
+                Log.Error(ex, "Database error while deleting the performance cycle parameter: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Database error while deleting the performance cycle parameter");
             }
             return result;
@@ -2723,7 +2723,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Problem saving performance cycle parameter." + ex.Message);
+                Log.Error(ex, "Problem saving performance cycle parameter. {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Problem saving performance cycle parameter.");
             }
             return result;
@@ -2765,7 +2765,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Unable to activate grant: " + awardId);
+                Log.Error(ex, "Unable to activate grant: {GrantId}", awardId);
                 result.AddError("Unable to activate grant");
             }
             return result;
@@ -2805,7 +2805,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Unable to activate award: " + awardId);
+                Log.Error(ex, "Unable to activate award: {AwardId}", awardId);
                 result.AddError("Unable to activate award");
             }
             return result;
@@ -4360,7 +4360,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error(ex, "Failed to save award: " + model);
+                    Log.Error(ex, "Failed to save award: {@Award}", new { model.Id, model.AwardType, model.AwardNumber, EquityHolderId = model.EquityHolder.Id });
                     result.Errors.Add("Database error during save operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -4861,7 +4861,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error(ex, "Failed to save award: " + model);
+                    Log.Error(ex, "Failed to save award: {@Award}", new { model.Id, model.AwardType, model.AwardNumber, EquityHolderId = model.EquityHolder.Id });
                     result.Errors.Add("Database error during save operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -9712,13 +9712,13 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    Log.Warning($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
+                    Log.Warning("Did not find the cancellation record to delete with award id - {AwardId} and cancellationd id - {CancellationId}", id, cancellationId);
                     result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                 }
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error deleting award cancellation for awardid - {id} and rscancellation id - {cancellationId}.");
+                Log.Error(ex, "Error deleting award cancellation for awardid - {AwardId} and rscancellation id - {CancellationId}.", id, cancellationId);
                 result.Errors.Add("Error deleting award cancellation.");
             }
 
@@ -9754,13 +9754,13 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.Warning($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
+                        Log.Warning("Did not find the cancellation record to delete with grant id - {GrantId} and cancellationd id - {CancellationId}", id, cancellationId);
                         result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                     }
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Error deleting option cancellation for grant id - {id} and transaction id - {cancellationId}.");
+                    Log.Error(ex, "Error deleting option cancellation for grant id - {GrantId} and transaction id - {CancellationId}.", id, cancellationId);
                     result.Errors.Add("Error deleting option cancellation.");
                     trans.Rollback();
                 }

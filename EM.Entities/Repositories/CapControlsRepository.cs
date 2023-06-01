@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error(ex, "Failed to delete validation data for companyId: " + companyId);
+                    Log.Error(ex, "Failed to delete validation data for companyId: {CompanyId}", companyId);
 #if DEBUG
                     Console.WriteLine("Failed to delete validation data for companyId: " + companyId);
 #endif
@@ -616,7 +616,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to get shares not sent for companyId: " + companyId);
+                Log.Error(ex, "Failed to get shares not sent for companyId: {CompanyId}", companyId);
 #if DEBUG
                 Console.WriteLine("Failed to get shares not sent for companyId: " + companyId, ex);
 #endif

@@ -1483,7 +1483,7 @@ namespace EM.BusinessLogic.CapControls
         private void HandleOtherErrors(string description, string errorMessage)
         {
             _errors.Add($"{description} --> {errorMessage}");
-            Log.Error($"{description} --> {errorMessage}");
+            Log.Error("{Description} --> {ErrorMessage}", description, errorMessage);
         }
 
         #endregion handle errors

@@ -48,7 +48,7 @@ namespace EM.Identity
             }
             catch (Exception ex)
             {
-                log.Error(ex, "User cannot be found: " + userName);
+                log.Error(ex, "User cannot be found: {UserName}", userName);
                 return SignInStatusExtended.Failure;
             }
             User = user;
@@ -77,7 +77,7 @@ namespace EM.Identity
             
             // bad password, incremenet failure count and let the caller know sign in failed
             var result = await UserManager.AccessFailedAsync(user.Id);
-            log.Debug("User manager bad password notes: " + string.Join("|", result.Errors));    
+            log.Debug("User manager bad password notes: {IdentityResult}", string.Join("|", result.Errors));    
             return SignInStatusExtended.Failure;
             
             

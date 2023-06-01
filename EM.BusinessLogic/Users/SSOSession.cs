@@ -7,6 +7,7 @@ using System.Security.Cryptography.Xml;
 using System.Text;
 using System.Web;
 using System.Xml;
+using Certent.EM.Logging;
 using ComponentSpace.SAML2.Assertions;
 using ComponentSpace.SAML2.Protocols;
 using EM.BusinessLogic.Companies;
@@ -546,7 +547,12 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to deciper " + hashedQueryString);
+                log.Error(ex, "Unable to decipher hashed query string");
+                using (log.CreateContext(cb => cb.WithPii()))
+                {
+                    log.Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);
+                }
+               
                 return SSOSignInResult.DECRYPTION_FAILED;
             }
 

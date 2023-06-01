@@ -16,8 +16,8 @@ namespace EM.LegacyBridge
             string key = "SUID";
             string value = suid;
          
-            key = TripleDES.Encrypt(key);
-            value = TripleDES.Encrypt(value);
+            key = LegacyCryptoHelper.Encrypt(key);
+            value = LegacyCryptoHelper.Encrypt(value);
 
             key = HttpUtility.UrlEncode(key);
             value = HttpUtility.UrlEncode(value);
@@ -37,7 +37,7 @@ namespace EM.LegacyBridge
         {
             string key = "SUID";
 
-            key = TripleDES.Encrypt(key);
+            key = LegacyCryptoHelper.Encrypt(key);
             key = HttpUtility.UrlEncode(key);
             HttpCookie httpCookie = null;
             if (request != null) if (key != null) httpCookie = request.Cookies[key];
@@ -45,7 +45,7 @@ namespace EM.LegacyBridge
             {
                 string value = httpCookie.Value;
                 value = HttpUtility.UrlDecode(value);
-                value = TripleDES.Decrypt(value);
+                value = LegacyCryptoHelper.Decrypt(value);
                 return value;
             }
             return "";
@@ -57,7 +57,7 @@ namespace EM.LegacyBridge
         {
             string value = cookieValue;
             value = HttpUtility.UrlDecode(value);
-            value = TripleDES.Decrypt(value);
+            value = LegacyCryptoHelper.Decrypt(value);
             return value;
         }
 

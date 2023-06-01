@@ -266,7 +266,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Falied to save Forfeiture Experience Percentage: " + ex.Message);
+                Log.Error(ex, "Falied to save Forfeiture Experience Percentage: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Error during save operations");
             }
             return result;
@@ -668,7 +668,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Problem saving dividend rate" + ex.Message);
+                Log.Error(ex, "Problem saving dividend rate: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Problem saving dividend rate.");
             }
             return result;
@@ -1330,7 +1330,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error updating profile." + ex.Message);
+                Log.Error(ex, "Error updating profile. {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Error updating profile.");
             }
             return result;
@@ -1444,7 +1444,7 @@ namespace EM.Entities.Repositories
                 {
                     warningMessages.ForEach(message =>
                     {
-                        Log.Warning(message);
+                        Log.Warning("Ticker prices loaded with warnings: {WarningMessage}", message);
                         result.Warnings.Add(message);
                     });
                 }
@@ -1489,7 +1489,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Database error while deleting the calculation" + ex.Message);
+                Log.Error(ex, "Database error while deleting the calculation: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Database error while deleting the calculation");
                 throw;
             }
@@ -3114,7 +3114,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to delete tax entity rate");
-                Log.Error(ex, "Database error while deleting tax entity rate" + ex.Message);
+                Log.Error(ex, "Database error while deleting tax entity rate: {ExceptionMessage}", ex.Message);
                 return result;
             }
             return result;

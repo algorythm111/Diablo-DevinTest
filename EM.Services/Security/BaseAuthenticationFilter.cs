@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Controllers;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using EM.Services.Attributes;
@@ -38,12 +39,16 @@ namespace EM.Services.Security
             log.Debug("Retrieving user repository");
             var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;            
 
-            log.Debug("Checking authentication state: "+ actionContext.RequestContext.Principal.Identity.IsAuthenticated);
+            log.Debug("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
             // set session information in SessionExtensions.
             log.Debug("Creating session values");
             var sessionVars = actionContext.CreateSessionValues();
-            log.Information(nameof(SessionValues), sessionVars);
+            using (log.CreateContext(cb => cb.WithPii()))
+            {
+                log.Information("SessionVars: {@SessionVars}", sessionVars);
+            }
+            
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
                 _responseReason = "Missing session";
@@ -60,7 +65,7 @@ namespace EM.Services.Security
             // have we timed out?
             log.Debug("Checking if timed out");
             bool isTimedOut = userRepo.IsSessionExpired(sessionVars.SUID);
-            log.Debug("Timeout check = " + isTimedOut);
+            log.Debug("Timeout check = {IsTimedOut}", isTimedOut);
             if (isTimedOut)
             {
                 log.Warning("User session has timed out");
@@ -81,14 +86,18 @@ namespace EM.Services.Security
             var validator = new IPValidator(userRepo);
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
-                log.Warning("Cross origin request for Bearer token detected. Original IP = " + originalIp + ", Current IP = " + currentIp + ", OriginalClientIP " + originalClientIp + ".");
+                log.Warning("Cross origin request for Bearer token detected");
+                using (log.CreateContext(cb => cb.WithPii()))
+                {
+                    log.Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
+                }
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
 
             // should we skip the route check? Needed for base company/role routes.
             var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
-            log.Information("Skipping URL attribute = " + skip);
+            log.Information("Skipping URL attribute = {SkipUrlCheckAttribute}", skip);
             if (skip) return base.IsAuthorized(actionContext);
 
             var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
@@ -96,7 +105,7 @@ namespace EM.Services.Security
             // use the webforms menu system to verify you have access to the route you're trying to hit
             var routeValidator = new RouteAccessValidator(userRepo);
             bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheckForMethods, sessionVars.SecurityLevel);
-            log.Debug("Route access result = " + canAccessRoute + " for " + actionContext.Request.RequestUri.AbsolutePath);
+            log.Debug("Route access result = {CanAccessRoute} for {RequestUriAbsolutePath}", canAccessRoute, actionContext.Request.RequestUri.AbsolutePath);
             if (!canAccessRoute)
             {
                 _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;
@@ -126,11 +135,16 @@ namespace EM.Services.Security
                 {
                     log.Debug("Unable to read session vars from unauthorized handler",ex);
                 }
-                log.Warning("Authentication failure at " + actionContext.Request.RequestUri + " Controller: " + controllerName + " Action: " + actionName + " SessionVars: " + sessionVars);
+
+                log.Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
+                using (log.CreateContext(cb => cb.WithPii()))
+                {
+                    log.Warning("Authentication failure SessionVars: {@SessionVars}", sessionVars);
+                }
             }
             catch (Exception ex)
             {
-                log.Warning("Authentication failure at " + actionContext.Request.RequestUri,ex);
+                log.Warning(ex, "Authentication failure at {RequestUri}", actionContext.Request.RequestUri);
             }
             
             

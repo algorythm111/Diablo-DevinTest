@@ -1,7 +1,8 @@
 {
   "Serilog": {
     "AppSettings": {
-      "AppName": "[[ENVIRONMENT]]-EM.UI.MVC"
+      "AppName": "[[ENVIRONMENT]]-EM.UI.MVC",
+      "ElasticsearchIndexFormat": "logs.em.diablo"
     }
   }
 }

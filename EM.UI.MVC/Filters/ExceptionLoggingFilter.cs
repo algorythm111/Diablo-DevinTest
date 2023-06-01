@@ -41,7 +41,7 @@ namespace EM.UI.MVC.Filters
             {
                 if (filterContext.ExceptionHandled) return;
 
-                _logger.Error(filterContext.Exception, "Unhandled exception: {exception}" + filterContext.Exception);
+                _logger.Error(filterContext.Exception, "Unhandled exception: {ExceptionMessage}", filterContext.Exception.Message);
 
                 // ignore cancellation errors as these fire when a browser moves on without waiting for a response
                 if (filterContext.Exception.Message != "The operation was canceled.")

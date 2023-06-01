@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories
                 payrollElection.Withdraw = string.IsNullOrWhiteSpace(entity.WITHDRAW) ? false : entity.WITHDRAW.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 payrollElections.Add(payrollElection);
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {payrollElections.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PayrollElectionCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, payrollElections.Count);
             return payrollElections;
         }
 
@@ -114,7 +114,7 @@ namespace EM.Entities.Repositories
                     payrollElections.Add(payrollElection);
                 }
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {payrollElections.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PayrollElectionCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, payrollElections.Count);
             return payrollElections;
         }
     }
