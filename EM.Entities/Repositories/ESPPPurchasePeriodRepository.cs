@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var purchasePeriods = MapRawToBusinessObject(purchasePeriodsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {purchasePeriods.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PurchasePeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, purchasePeriods.Count);
             return purchasePeriods;
         }
 
@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var purchasePeriods = MapRawToBusinessObject(purchasePeriodsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {purchasePeriods.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PurchasePeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, purchasePeriods.Count);
             return purchasePeriods;
         }
 

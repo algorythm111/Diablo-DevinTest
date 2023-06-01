@@ -1489,53 +1489,35 @@
 
         // date filter functions
         function checkStart(term: string, value: any, _: UiGridRow, column: UiGridColumn): boolean {
-            const termAsString = term.replace(/\\/g, "");
-            let termAsDate: Date | moment.Moment;
-
-            // term = term.replace(/\\/g, "");
-            let now: Date | moment.Moment = moment(value);
-
-            if (column.cellFilter === "datetimeformat") {
-                termAsDate = convertDateToProperFormat(termAsString);
-                // term = convertDateToProperFormat(term);
-                now = convertDateToProperFormat(value);
-            }
-
-            if (!value) {
-                return false;
-            }
-
-            if (angular.isDefined(termAsString) || angular.isDefined(termAsDate)) {
-                if (moment(termAsString).isAfter(now, "day") || moment(termAsDate).isAfter(now, "day")) {
-                    return false;
-                }
-            }
-
-            return true;
+            return checkDate(term, value, _, column, (filterTerm, gridFieldValue) => moment(gridFieldValue).isSameOrAfter(filterTerm, "day"));
         }
 
         function checkEnd(term: string, value: any, _row: UiGridRow, column: UiGridColumn): boolean {
-            const termAsString = term.replace(/\\/g, "");
-            let termAsDate: Date | moment.Moment;
-            // term = term.replace(/\\/g, "");
-            let now: Date | moment.Moment = moment(value);
+            return checkDate(term, value, _, column, (filterTerm, gridFieldValue) => moment(gridFieldValue).isSameOrBefore(filterTerm, "day"));
+        }
 
-            if (column.cellFilter === "datetimeformat") {
-                termAsDate = convertDateToProperFormat(termAsString);
-                now = convertDateToProperFormat(value);
-            }
-            
+        function checkDate(
+            term: string,
+            value: any,
+            _: UiGridRow,
+            column: UiGridColumn,
+            comparator: (value: Date | moment.Moment | string, now: Date | moment.Moment) => boolean) {
+
             if (!value) {
                 return false;
             }
 
-            if (angular.isDefined(termAsString) || angular.isDefined(termAsDate)) {
-                if (moment(termAsString).isAfter(now, "day") || moment(termAsDate).isAfter(now, "day")) {
-                    return false;
-                }
+            const termAsString = term.replace(/\\/g, "");
+
+            if (column.cellFilter === "datetimeformat") {
+                const termAsDate = convertDateToProperFormat(termAsString);
+                const gridFieldValue = convertDateToProperFormat(value);
+
+                return angular.isDefined(termAsDate) ? comparator(termAsDate, gridFieldValue) : true;
             }
 
-            return true;
+            const gridFieldValue: Date | moment.Moment = moment(value);
+            return angular.isDefined(termAsString) ? comparator(termAsString, gridFieldValue) : true;
         }
 
         function convertDateToProperFormat(value: string): Date {

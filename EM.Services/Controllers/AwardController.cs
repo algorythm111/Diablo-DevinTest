@@ -516,7 +516,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error while validating ISO IRC 422(d)" + id);
+                log.Error(ex, "Error while validating ISO IRC 422(d) (GrantId = {GrantId})", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
             }
 
@@ -864,7 +864,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error retrieveing cancellation records for grant ID " + id);
+                log.Error(ex, "Error retrieveing cancellation records for grant ID {GrantId}", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
 
@@ -1091,7 +1091,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error retrieveing cancellation records for grant ID " + id);
+                log.Error(ex, "Error retrieveing cancellation records for grant ID {GrantId}", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }
@@ -1772,7 +1772,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error retrieveing cancellation records for RS ID " + id);
+                log.Error(ex, "Error retrieveing cancellation records for RS ID {AwardId}", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }
@@ -1895,7 +1895,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error retrieveing PIU details for ID " + id);
+                log.Error(ex, "Error retrieveing PIU details for ID {AwardId}", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing PIU details");
             }
         }
@@ -2788,7 +2788,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error retrieveing cancellation records for RS ID " + id);
+                log.Error(ex, "Error retrieveing cancellation records for RS ID {AwardId}", id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }

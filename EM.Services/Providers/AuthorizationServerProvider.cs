@@ -56,14 +56,14 @@ namespace EM.Services.Providers
         [Transaction]
         public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
         {
-            Log.Debug("Received login request from " + context.UserName);
+            Log.Debug("Received login request from {UserName}", context.UserName);
 
             if (string.IsNullOrWhiteSpace(context.UserName) || string.IsNullOrWhiteSpace(context.Password))
             {
                 context.Rejected();
                 return;
             }
-            Log.Debug("Beginning token issuance sequence for " + context.UserName);
+            Log.Debug("Beginning token issuance sequence for {UserName}", context.UserName);
 
             var userManager = context.OwinContext.GetUserManager<EMUserManager>();
 
@@ -244,7 +244,7 @@ namespace EM.Services.Providers
             AuthenticationTicket ticket = new AuthenticationTicket(oAuthIdentity, properties);
             context.Validated(ticket);
             context.Request.Context.Authentication.SignIn(oAuthIdentity);
-            Log.Debug("Token issuance sequence complete for " + context.UserName);
+            Log.Debug("Token issuance sequence complete for {UserName}", context.UserName);
         }
 
 

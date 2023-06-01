@@ -70,7 +70,7 @@ namespace EM.Services.Providers.CurrencyRates
                 return null;
             }
 
-            log.Debug($"Start request currency rate for {currency} to USD by {CurrencyProvider}");
+            log.Debug("Start request currency rate for {@Currency} to USD by {CurrencyProvider}", currency, CurrencyProvider);
 
             try
             {
@@ -85,7 +85,7 @@ namespace EM.Services.Providers.CurrencyRates
 
                 var contractResolver = new CamelCasePropertyNamesContractResolver();
                 var apiResponseBodyString = await apiResponse.Content.ReadAsStringAsync();
-                log.Debug($"Request currency rate response body {apiResponseBodyString}");
+                log.Debug("Request currency rate response body {ApiResponseBodyString}", apiResponseBodyString);
 
                 if (apiResponse.IsSuccessStatusCode)
                 {
@@ -110,7 +110,7 @@ namespace EM.Services.Providers.CurrencyRates
                     {
                         sb.Append($"{error}\n");
                         var ex = new Exception(error);
-                        log.Error(ex, "Error while fetching currency rates. Response error: " + error);
+                        log.Error(ex, "Error while fetching currency rates. Response error: {ErrorMessage}", error);
                     }
                     var errorMessage = sb.ToString();
                     throw new Exception(errorMessage);
@@ -120,7 +120,7 @@ namespace EM.Services.Providers.CurrencyRates
             catch (Exception ex)
             {
                 response.Error = ex;
-                log.Error(ex, "Error while fetching currency rates: " + ex.Message);
+                log.Error(ex, "Error while fetching currency rates: {ExceptionMessage}", ex.Message);
             }
             return response;
         }
@@ -192,7 +192,7 @@ namespace EM.Services.Providers.CurrencyRates
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Error while fetching currency rates: " + ex.Message);
+                log.Error(ex, "Error while fetching currency rates: {ExceptionMessage}", ex.Message);
                 throw ex;
             }
         }

@@ -926,7 +926,7 @@ namespace EM.Entities.Repositories
             {
                 if (!LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    _logger.LogWarning($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLongShareOrdersAndBrokerSettings), equityHolderId);
                     return new GetLongShareOrderResult();
                 }
                 var lsTransactionOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
@@ -1021,7 +1021,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    _logger.LogWarning($"{nameof(GetLongSharesForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLongSharesForEquityHolder), equityHolderId);
                     return new GetLongSharesForEquityHolderResult();
                 }
 
@@ -1165,7 +1165,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    _logger.LogWarning($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLongSharesForSale), equityHolderId);
                     return new GetLongSharesForSaleResult();
                 }
 
@@ -1228,7 +1228,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    _logger.LogWarning($"{nameof(GetLongSharesDetailForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLongSharesDetailForEquityHolder), equityHolderId);
                     return null;
                 }
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
@@ -1269,7 +1269,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
-                    _logger.LogWarning($"{nameof(GetLotTransactions)} LS feature disabled for eqid {equityHolderId}");
+                    _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLotTransactions), equityHolderId);
                     return Enumerable.Empty<LotTransactionDetails>();
                 }
 
@@ -1288,7 +1288,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(GetUtxLotSaleTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS or UTX feature disabled for eqid {EquityHolderId}", nameof(GetUtxLotSaleTransactions), equityHolderId);
                 return new UtxLotTransaction[0];
             }
             var saleTransaction = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
@@ -1339,7 +1339,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(GetUtxLotTransferInOutTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS or UTX feature disabled for eqid {EquityHolderId}", nameof(GetUtxLotTransferInOutTransactions), equityHolderId);
                 return new UtxLotTransaction[0];
             }
 
@@ -1376,7 +1376,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(GetUtxLotTransferInNewLotTransactions)} LS or UTX feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS or UTX feature disabled for eqid {EquityHolderId}", nameof(GetUtxLotTransferInNewLotTransactions), equityHolderId);
                 return new UtxLotTransaction[0];
             }
             var transferNewLotTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoNewLot);
@@ -2268,7 +2268,7 @@ namespace EM.Entities.Repositories
             // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(CancelLongShareSaleOrderByParticipant)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(CancelLongShareSaleOrderByParticipant), equityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LS_FEATURE_DISABLED);
                 return errorResult;
@@ -2313,7 +2313,7 @@ namespace EM.Entities.Repositories
 
             if (!isValidLSSaleOrder)
             {
-                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not found for {dto.EquityHolderId}");
+                _logger.LogWarning("LS Sale transaction order {OrderId} not found for {EquityHolderId}", dto.OrderId, dto.EquityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_NOT_FOUND);
                 return (errorResult, null);
@@ -2321,7 +2321,7 @@ namespace EM.Entities.Repositories
 
             if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
-                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not in a cancellable state");
+                _logger.LogWarning("LS Sale transaction order {OrderId} not in a cancellable state", dto.OrderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_CANNOT_CANCEL);
                 return (errorResult, null);
@@ -2339,7 +2339,7 @@ namespace EM.Entities.Repositories
         {
             if (dto == null)
             {
-                _logger.LogWarning($"{nameof(UpdateLongSharesOrder)} invalid requiest for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} invalid requiest for eqid {EquityHolderId}", nameof(UpdateLongSharesOrder), equityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_ORDER_UPDATE_INVALID_REQUEST);
                 return errorResult;
@@ -2348,7 +2348,7 @@ namespace EM.Entities.Repositories
             // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(UpdateLongSharesOrder)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(UpdateLongSharesOrder), equityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LS_FEATURE_DISABLED);
                 return errorResult;
@@ -2365,7 +2365,7 @@ namespace EM.Entities.Repositories
 
             if (!isValidLSSaleOrder)
             {
-                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not found for {equityHolderId}");
+                _logger.LogWarning("LS Sale transaction order {OrderId} not found for {EquityHolderId}", dto.OrderId, equityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_NOT_FOUND);
                 return errorResult;
@@ -2373,7 +2373,7 @@ namespace EM.Entities.Repositories
 
             if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
-                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} not in a updateable state");
+                _logger.LogWarning("LS Sale transaction order {OrderId} not in a updateable state", dto.OrderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(LOT_SALE_CANNOT_UPDATE);
                 return errorResult;
@@ -2384,7 +2384,7 @@ namespace EM.Entities.Repositories
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
-                _logger.LogWarning($"LS Sale transaction order {dto.OrderId} failed to update limit. {errMsg}");
+                _logger.LogWarning("LS Sale transaction order {OrderId} failed to update limit. {ErrMsg}", dto.OrderId, errMsg);
                 var errorResult = new SaveResult();
                 errorResult.AddError(errMsg);
                 return errorResult;
@@ -2995,7 +2995,7 @@ namespace EM.Entities.Repositories
             string ticker = this._companyRepository.GetTickerSymbol(companyId);
             if (string.IsNullOrEmpty(ticker))
             {
-                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. Ticker is null");
+                _logger.LogWarning("Failed to get TDA quote for companyid {CompanyId}. Ticker is null", companyId);
                 return (0, null);
             }
 
@@ -3004,14 +3004,14 @@ namespace EM.Entities.Repositories
             var partner = GetPartner(companyId);
             if (partner == null)
             {
-                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. Not a TDA partner");
+                _logger.LogWarning("Failed to get TDA quote for companyid {CompanyId}. Not a TDA partner", companyId);
                 return (0, ticker);
             }
 
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
             if (partnerDictionary == null)
             {
-                _logger.LogWarning($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
+                _logger.LogWarning("Failed to get TDA quote for companyid {CompanyId}. TDA partner misconfiguration", companyId);
                 return (0, ticker);
             }
             partnerAPIClient = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
@@ -4476,7 +4476,7 @@ namespace EM.Entities.Repositories
 
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                _logger.LogWarning($"{nameof(GetLotSaleReviewData)} LS feature disabled for eqid {equityHolderId}");
+                _logger.LogWarning("{MethodName} LS feature disabled for eqid {EquityHolderId}", nameof(GetLotSaleReviewData), equityHolderId);
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
             var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, true, saleDateOverride)

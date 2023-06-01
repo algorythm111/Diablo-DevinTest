@@ -49,7 +49,7 @@ namespace EM.Entities.Repositories
             }
             catch ( Exception ex)
             {
-                Log.Error(ex, "There was an error deleting ESPP Payroll Data for PayrollDataId "+ payrollDataId );
+                Log.Error(ex, "There was an error deleting ESPP Payroll Data for PayrollDataId {PayrollDataId}", payrollDataId );
                 result.Errors.Add("There was an error deleting ESPP Payroll Data");
                 return result;
             }
@@ -103,7 +103,7 @@ namespace EM.Entities.Repositories
                 equityHolderPayrollDatum.PayPeriodFrequency = translator.TranslatePayPeriodFrequency(entity.PAYPERIODFREQUENCY);
                 equityHolderPayrollData.Add(equityHolderPayrollDatum);
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {equityHolderPayrollData.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PayrollDataCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, equityHolderPayrollData.Count);
             return equityHolderPayrollData;
         }
 
