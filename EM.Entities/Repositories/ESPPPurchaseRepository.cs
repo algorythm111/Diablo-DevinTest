@@ -51,7 +51,7 @@ namespace EM.Entities.Repositories
                 purchase.TotalCashContribution = entity.TOTALCASHCONTRIBUTION;
                 purchases.Add(purchase);
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: { purchases.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {PurchaseCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, purchases.Count);
             return purchases;
         }
     }

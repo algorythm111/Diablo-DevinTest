@@ -361,7 +361,7 @@ namespace EM.Entities.Repositories
                 }
                 if (!nextRunTime.HasValue)
                 {
-                    _logger.LogError("Next run time not found. (Notification Automation ID: {NotificationAutomationId).", automations[0].NOTIFICATIONAUTOMATIONID);
+                    _logger.LogError("Next run time not found. (Notification Automation ID: {NotificationAutomationId})", automations[0].NOTIFICATIONAUTOMATIONID);
                     return false;
                 }
             }
@@ -1420,7 +1420,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unable to retry notifications", queueids);
+                _logger.LogError(ex, "Unable to retry notifications: {QueueIds}", string.Join("; ", queueids));
                 result.AddError("Unable to retry notifications");
             }
             return result;

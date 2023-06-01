@@ -42,7 +42,7 @@ namespace EM.Entities.BackgroundJobs
                         var cmdtext = "BEGIN SP_EMS_UPDATE_SHARES_EXPIRED(:in_grantID,:in_asofdate); END;";
                         _dbContext.Database.ExecuteSqlCommand(cmdtext, exercise.GRANTID, exercise.EXERCISEDATE);
 
-                        _logger.LogInformation($"Exercise with Id={exercise.EXERCISEID} deleted and shares updated successfully");
+                        _logger.LogInformation("Exercise with Id={ExerciseId} deleted and shares updated successfully", exercise.EXERCISEID);
                     }
 
                     _dbContext.SaveChanges();

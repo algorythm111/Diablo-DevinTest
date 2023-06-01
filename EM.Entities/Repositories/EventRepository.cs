@@ -3138,7 +3138,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to execute procedure to process performance true up for banking award number - {a.AwardNumber}");
+                    Log.Error(ex, "Unable to execute procedure to process performance true up for banking award number - {AwardNumber}", a.AwardNumber);
                     result.Errors.Add($"Unable to process awards for award number - {a.AwardNumber}");
                 }
             });
@@ -3194,11 +3194,11 @@ namespace EM.Entities.Repositories
                         case "PSS":
                         case "CPSU":
                         case "PIU":
-                            Log.Error(ex, $"Unable to execute procedure to process performance award banking event for award number - {a.AwardNumber}");
+                            Log.Error(ex, "Unable to execute procedure to process performance award banking event for award number - {AwardNumber}", a.AwardNumber);
                             result.Errors.Add($"Unable to process awards for award number - {a.AwardNumber}");
                             break;
                         case "PNQ":
-                            Log.Error(ex, $"Unable to execute procedure to process performance option banking event for grant number = {a.AwardNumber}");
+                            Log.Error(ex, "Unable to execute procedure to process performance option banking event for grant number = {AwardNumber}", a.AwardNumber);
                             result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                             break;
                     }
@@ -3316,7 +3316,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to execute procedure to process performance NQ Vesting event for grant number - {a.AwardNumber}.");
+                    Log.Error(ex, "Unable to execute procedure to process performance NQ Vesting event for grant number - {AwardNumber}", a.AwardNumber);
                     result.Errors.Add($"Unable to process awards for grant Id - {a.AwardNumber}");
                 }
             });
@@ -3328,7 +3328,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Unable to override Accounting Effective Date for event.");
+                    Log.Error(ex, "Unable to override Accounting Effective Date for event");
                     result.Errors.Add("Unable to override Accounting Effective Date");
                 }
 
@@ -3420,7 +3420,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.");
+                    Log.Error(ex, "Unable to execute procedure to process performance Deferred Release event for award number - {AwardNumber}", a.AwardNumber);
                     result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                 }
 
@@ -3481,7 +3481,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to execute procedure to process performance DEU Vest Not Released event for award number - {award.AwardNumber}.");
+                    Log.Error(ex, "Unable to execute procedure to process performance DEU Vest Not Released event for award number - {AwardNumber}", award.AwardNumber);
                     result.Errors.Add($"Unable to process awards for grant number - {award.AwardNumber}");
                 }
             }
@@ -3552,7 +3552,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.");
+                    Log.Error(ex, "Unable to execute procedure to process performance Deferred Release event for award number - {AwardNumber}", a.AwardNumber);
                     result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                 }
 
@@ -4244,7 +4244,7 @@ namespace EM.Entities.Repositories
             var entity = context.EMS_STOCK_REPURCHASES.FirstOrDefault(a => a.ID == repurchaseEventId);
             if (entity == null)
             {
-                Log.Error($"Cannot Find the record to delete for the PIU Repurchase event for repurchase Id {repurchaseEventId}");
+                Log.Error("Cannot Find the record to delete for the PIU Repurchase event for repurchase Id {RepurchaseEventId}", repurchaseEventId);
                 result.Errors.Add("Cannot find the selected record to delete the PIU Repurchase event.");
                 return result;
             }
@@ -4257,7 +4257,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Error while deleting the PIU Repurchase event for the repurchase Id {repurchaseEventId}");
+                Log.Error(ex, "Error while deleting the PIU Repurchase event for the repurchase Id {RepurchaseEventId}", repurchaseEventId);
                 result.Errors.Add("Error while deleting the PIU Repurchase event.");
             }
 

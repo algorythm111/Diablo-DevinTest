@@ -315,7 +315,7 @@ namespace EM.Entities.Repositories
 
             if (count > 1)
             {
-                log.Warning($"Token Store Collision: Successfully created tokenStoreId {entity.TOKENSTOREID} after {count - 1} collisions");
+                log.Warning("Token Store Collision: Successfully created tokenStoreId {TokenStoreId} after {CollisionCount} collisions", entity.TOKENSTOREID, count - 1);
             }
             return MapToken(entity);
         }

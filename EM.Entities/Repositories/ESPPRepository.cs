@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
                 }
                 #endregion
             }
-            log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: { recordCount}");
+            log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {RecordCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, recordCount);
             return data;
         }
 

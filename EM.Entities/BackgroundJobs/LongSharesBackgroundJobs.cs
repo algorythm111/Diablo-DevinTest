@@ -76,7 +76,7 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         public void CancelPendingBlackoutOrders()
         {
-            this.logger.LogWarning($"Triggered {nameof(CancelPendingBlackoutOrders)} background job.");
+            this.logger.LogWarning("Triggered {MethodName} background job.", nameof(CancelPendingBlackoutOrders));
 
             // get pending ls sale orders in blackout
             string lsBlackoutElection = this.blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares).ToUpper();
@@ -113,7 +113,7 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         public void CancelPendingBlackoutOrdersForSecurity(int securityId)
         {
-            this.logger.LogWarning($"Triggered {nameof(CancelPendingBlackoutOrdersForSecurity)} background job.");
+            this.logger.LogWarning("Triggered {MethodName} background job.", nameof(CancelPendingBlackoutOrdersForSecurity));
 
             var pendingLsOrdersInBlackout = GetPendingBlackoutLsSaleOrdersQry()
                 .Where(o => o.SecurityId == securityId)
@@ -167,7 +167,7 @@ namespace EM.Entities.BackgroundJobs
                     }
                     catch (Exception ex)
                     {
-                        this.logger.LogError(ex, $"Hangfire: Unable to Queue Bactched lots for processing for lotids - {string.Join(",", s.LotIds)} for the companyid - {s.CompanyId}");
+                        this.logger.LogError(ex, "Hangfire: Unable to Queue Bactched lots for processing for lotids - {LotIds} for the companyid - {CompanyId}", string.Join(",", s.LotIds), s.CompanyId);
                     }
                 });
             }
@@ -292,7 +292,7 @@ namespace EM.Entities.BackgroundJobs
                 }
                 catch (Exception ex)
                 {
-                    this.logger.LogError(ex, $"Hangfire: Unable to Process Queued Lot Transactions for partner {partner.partnerId}");
+                    this.logger.LogError(ex, "Hangfire: Unable to Process Queued Lot Transactions for partner {PartnerId}", partner.partnerId);
                 }
             }
         }
@@ -441,7 +441,7 @@ namespace EM.Entities.BackgroundJobs
                     }
                     catch (Exception ex)
                     {
-                        this.logger.LogError(ex, $"Failed to send BeginProcessingNotification for {tickerSymbol}");
+                        this.logger.LogError(ex, "Failed to send BeginProcessingNotification for {TickerSymbol}", tickerSymbol);
                         HandleErrorResult(events, maxRetries);
                     }
                     this.dbContext.SaveChanges();
@@ -685,11 +685,10 @@ namespace EM.Entities.BackgroundJobs
             var lotQueuedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             var lotRequestedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             var lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
-            string depositRequestsPrefix = "[Deposit]";
 
             if (depositRequests == null || !depositRequests.Any() || eventLogLkp == null || !eventLogLkp.Any())
             {
-                this.logger.LogWarning($"{depositRequestsPrefix} Unable to send shares deposit request. depositRequests is null or empty");
+                this.logger.LogWarning("[Deposit] Unable to send shares deposit request. depositRequests is null or empty");
                 return successfulDepositLotIds;
             }
 
@@ -707,20 +706,20 @@ namespace EM.Entities.BackgroundJobs
                 try
                 {
                     var ids = string.Join(",", batchRequests.deposits.Select(d => d.DepositID));
-                    this.logger.LogWarning($"{depositRequestsPrefix} ids: {ids}");
+                    this.logger.LogWarning("[Deposit] ids: {DepositIds}", ids);
                     var depositResponseTask = partnerApiClient.SendDepositRequestAsync(batchRequests);
                     depositResponseTask.Wait();
                     depositResponses = depositResponseTask.Result;
                 }
                 catch (Exception exception)
                 {
-                    this.logger.LogError(exception, $"{depositRequestsPrefix} An error occurred attempting to send share deposit request");
+                    this.logger.LogError(exception, "[Deposit] An error occurred attempting to send share deposit request");
                     continue;
                 }
 
                 if (depositResponses == null)
                 {
-                    this.logger.LogError($"{depositRequestsPrefix} Unable to send shares deposit request. Bad API response");
+                    this.logger.LogError("[Deposit] Unable to send shares deposit request. Bad API response");
                     continue;
                 }
 

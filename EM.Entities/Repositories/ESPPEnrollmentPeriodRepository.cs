@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var enrollmentPeriods = MapRawToBusinessObject(enrollmentPeriodsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {enrollmentPeriods.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {EnrollmentPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, enrollmentPeriods.Count);
             return enrollmentPeriods;
         }
 
@@ -73,7 +73,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var enrollmentPeriods = MapRawToBusinessObject(enrollmentPeriodsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {enrollmentPeriods.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {EnrollmentPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, enrollmentPeriods.Count);
             return enrollmentPeriods;
         }
 

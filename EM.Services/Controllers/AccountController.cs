@@ -583,7 +583,7 @@ namespace EM.Services.Controllers
                 {
                     using (_logger.CreateContext(cb => cb.WithPii()))
                     {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {sessionVars}", SessionVars);
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars);
                     }
                 }
 
@@ -740,7 +740,7 @@ namespace EM.Services.Controllers
                 {
                     using (_logger.CreateContext(cb => cb.WithPii()))
                     {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {sessionVars}", SessionVars);
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars);
                     }
                 }
 

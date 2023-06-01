@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting Lookup with id " + lookupId);
+                Log.Error(ex, "There was an error deleting Lookup with id {LookupId}", lookupId);
                 result.Errors.Add("There was an error deleting Lookup.");
                 return result;
             }

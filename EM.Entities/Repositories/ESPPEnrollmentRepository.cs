@@ -267,7 +267,7 @@ namespace EM.Entities.Repositories
                 enrollment.WithrawDate = entity.WITHDRAWDATE;
                 enrollments.Add(enrollment);
             }
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {enrollments.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {EnrollmentCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, enrollments.Count);
             return enrollments;
         }
 

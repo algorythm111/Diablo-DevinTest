@@ -170,7 +170,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).FirstOrDefault();
             var companyExtended = companyRaw == null ? new CompanyExtendedShallow() : MapRawToBusinessObject(companyRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: 1");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: 1", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
             return companyExtended;
         }
 
@@ -579,7 +579,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to create company: " + company.CompanyName);
+                Log.Error(ex, "Failed to create company: {CompanyName}", company.CompanyName);
                 result.Errors.Add("Database error during save operation");
 
                 throw;
@@ -597,7 +597,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save company: " + company.CompanyName);
+                Log.Error(ex, "Failed to save company: {CompanyName}", company.CompanyName);
                 result.Errors.Add("Database error during update operation");
 
                 throw;
@@ -935,7 +935,7 @@ namespace EM.Entities.Repositories
                 var result = new SaveResult();
                 var message = $"Role ID '{roleId}' is not authorized to update advisor related " +
                               $"company and broker settings; user ID '{userId}', company ID '{company.Id}";
-                Log.Error(message);
+                Log.Error("Role ID {RoleId} is not authorized to update advisor related company and broker settings; user ID {UserId}, company ID {CompanyId}", roleId, userId, company.Id);
                 result.Errors.Add(message);
                 return result;
             }
@@ -954,7 +954,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 brokerSettingsSaveResult.Errors.Add("Database error during broker settings update operation");
-                Log.Error(ex, $"Error updating company broker settings for company '{company.Id}', user '{userId}' and role '{roleId}'");
+                Log.Error(ex, "Error updating company broker settings for company '{CompanyId}', user '{UserId}' and role '{RoleId}'", company.Id, userId, roleId);
             }
 
             /* Update misc company extended settings */
@@ -977,7 +977,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
-                Log.Error(ex, $"Error updating company extended settings for company ID '{company.Id}', user '{userId}' and role '{roleId}'");
+                Log.Error(ex, "Error updating company extended settings for company ID '{CompanyId}', user '{UserId}' and role '{RoleId}'", company.Id, userId, roleId);
             }
 
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
@@ -1284,8 +1284,7 @@ namespace EM.Entities.Repositories
 
                 if (entity == null)
                 {
-                    Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " +
-                              companyBrokerSettings.BrokerId);
+                    Log.Error("No company Broker Found for companyId: {CompanyId}, brokerId: {BrokerId}", companyBrokerSettings.CompanyId, companyBrokerSettings.BrokerId);
                     throw new Exception();
                 }
 
