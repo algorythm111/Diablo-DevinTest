@@ -34,6 +34,12 @@ namespace EM.BusinessLogic.Documents.Validation
                 .NotEmpty()
                 .WithMessage("Document cannot be empty.");
 
+            RuleFor(x => x.Data)
+                .Must(x => documentManagementRepository.IsValidMsDocFile(x))
+                .When(x => x.ContentType == "application/msword"
+                        || x.ContentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                .WithMessage("Microsoft Word Document file is not valid.");
+
             When(x => x.ContentType == "text/html", () =>
             {
                 // Syncfusion's HTML-to-PDF converter (currently used by EM) fails on large or broken HTML files.
@@ -44,7 +50,7 @@ namespace EM.BusinessLogic.Documents.Validation
                     .WithMessage("HTML file size should not exceed 1 MB.");
 
                 RuleFor(x => x.Data)
-                    .Must(x => documentManagementRepository.IsValidHtml(x))
+                    .Must(x => documentManagementRepository.HasHtmlParseErrors(x))
                     .WithMessage("HTML file is not valid.");
             });
         }

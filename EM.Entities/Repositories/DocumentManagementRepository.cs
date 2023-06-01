@@ -4977,7 +4977,7 @@ namespace EM.Entities.Repositories
 
                 var textNodes = doc.DocumentNode
                     .SelectNodes("//text()[normalize-space()][string-length(.) > 0]")
-                    .Cast<HtmlTextNode>();
+                    ?.Cast<HtmlTextNode>() ?? Enumerable.Empty<HtmlTextNode>();
                 foreach (var node in textNodes)
                 {
                     foreach (var dbTag in dbReplacementTags)
@@ -5067,7 +5067,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool IsValidHtml(byte[] htmlData)
+        public bool HasHtmlParseErrors(byte[] htmlData)
         {
             HtmlDocument doc = new HtmlDocument();
             using (var stream = new MemoryStream(htmlData))
@@ -5076,6 +5076,20 @@ namespace EM.Entities.Repositories
             }
 
             return !doc.ParseErrors.Any();
+        }
+
+        public bool IsValidMsDocFile(byte[] docData)
+        {
+            using (var memStream = new MemoryStream(docData))
+            {
+                try
+                {
+                    var wordDocument = new WordDocument(memStream, FormatType.Docx);
+                    return true;
+                }
+                catch (Exception) { }
+            }
+            return false;
         }
 
         [Trace]
