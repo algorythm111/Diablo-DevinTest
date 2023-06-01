@@ -4971,7 +4971,7 @@ namespace EM.Entities.Repositories
                 var parseErrorsCount = doc.ParseErrors.Count();
                 if (parseErrorsCount > 0)
                 {
-                    _logger.LogError("Error merging HTML document {id}: parser encountered {parseErrorsCount} errors.", document.Id, parseErrorsCount);
+                    _logger.LogError("Error merging HTML document {documentId}: parser encountered {parseErrorsCount} errors.", document.Id, parseErrorsCount);
                     throw new InvalidOperationException("HTML document has parse errors.");
                 }
 

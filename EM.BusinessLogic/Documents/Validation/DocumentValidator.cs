@@ -36,7 +36,9 @@ namespace EM.BusinessLogic.Documents.Validation
 
             When(x => x.ContentType == "text/html", () =>
             {
-                // HTML to PDF converter is having troubles converting big or broken files
+                // Syncfusion's HTML-to-PDF converter (currently used by EM) fails on large or broken HTML files.
+                // When this library is updated or changed to a reliable one, the below checks may be removed.
+
                 RuleFor(x => x.ContentLength)
                     .LessThanOrEqualTo(1000 * 1000)
                     .WithMessage("HTML file size should not exceed 1 MB.");
