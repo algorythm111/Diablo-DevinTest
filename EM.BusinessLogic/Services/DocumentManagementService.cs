@@ -1952,16 +1952,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userId)
         {
-            var saveResult = new DocumentManagementSaveResult()
-            {
-                CreatedIds = new List<int>(),
-                Errors = new List<string>(),
-                Messages = new List<string>(),
-                RecordsChanged = 0,
-                Warnings = new List<string>(),
-                Successful = true
-            };
-
+            var saveResult = new DocumentManagementSaveResult() { Successful = true };
             userMessage = string.IsNullOrWhiteSpace(userMessage) ? null : userMessage;
 
             foreach (int envelopeId in envelopeIds)
@@ -2008,21 +1999,18 @@ namespace EM.BusinessLogic.Services
 
                     if (!int.TryParse(envelope.ExternalId, out int extId))
                     {
-                        _logger.LogError("Error voiding envelope {envelopeId}: Invalid ExternalId: {ExternalId}", envelopeId, envelope.ExternalId);
-                        return null;
+                        _logger.LogWarning("Voiding envelope {envelopeId} with invalid or missing ExternalId: {ExternalId}", envelopeId, envelope.ExternalId);
                     }
                     return new List<decimal>() { extId };
                 });
 
                 var externalId = voidResult.CreatedIds.FirstOrDefault();
                 if (externalId != default)
+                {
                     BackgroundJob.Enqueue<IDocumentManagementService>(x => x.VoidEnvelopeJob(externalId, userMessage));
+                }
 
-                saveResult.RecordsChanged += voidResult.RecordsChanged;
-                saveResult.CreatedIds.AddRange(voidResult.CreatedIds);
-                saveResult.Errors.AddRange(voidResult.Errors);
-                saveResult.Messages.AddRange(voidResult.Messages);
-                saveResult.Warnings.AddRange(voidResult.Warnings);
+                saveResult.Add(voidResult);
                 saveResult.Successful &= voidResult.Successful;
             }
 
@@ -2131,7 +2119,7 @@ namespace EM.BusinessLogic.Services
                 var envelopeIds = recipients.Select(x => x.EnvelopeId).Distinct().ToList();
                 if (envelopeIds.Count != 1)
                 {
-                    var logMessage = envelopeIds.Count < 1 
+                    var logMessage = envelopeIds.Count < 1
                         ? "Document envelope ID not found for recipient (Recipient ID: {EnvelopeRecipientId})."
                         : "More than one document envelope ID found for recipient (Recipient ID: {EnvelopeRecipientId}).";
                     _logger.LogError(logMessage, envelopeRecipientId);
