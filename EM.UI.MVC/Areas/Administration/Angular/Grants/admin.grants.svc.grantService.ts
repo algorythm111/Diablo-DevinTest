@@ -741,7 +741,7 @@
                 vm.grant.grantActionSetup = "None";
                 vm.grant.grantActionStatus = "None";
                 vm.grant.grantDate = null;
-                vm.grant.grantPackageCode = "";
+                vm.grant.grantPackageCode = null;
                 vm.grant.grantPrice = 0;
                 vm.grant.grantStatus = "Pending";
                 vm.grant.id = 0;
