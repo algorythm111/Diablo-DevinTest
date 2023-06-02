@@ -1,4 +1,5 @@
-﻿using System.Net.Http;
+﻿using System.Collections.Generic;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Security.Principal;
 using System.Web.Http.Controllers;
@@ -53,6 +54,37 @@ namespace EM.Services.Helpers
             }
             
             return sessionVars;
+        }
+
+        /// <summary>
+        /// Returns a copy of the <see cref="SessionValues"/> object but without IP addresses
+        /// </summary>
+        /// <param name="sessionValues"></param>
+        /// <returns></returns>
+        [Transaction]
+        public static SessionValues StripPii(this SessionValues sessionValues)
+        {
+            return new SessionValues
+            {
+                AdvisorCompanyId = sessionValues.AdvisorCompanyId,
+                SessionID = sessionValues.SessionID,
+                UserID = sessionValues.UserID,
+                SUID = sessionValues.SUID,
+                CompanyID = sessionValues.CompanyID,
+                RoleID = sessionValues.RoleID,
+                ParentRoleID = sessionValues.ParentRoleID,
+                BrokerID = sessionValues.BrokerID,
+                BrokerCompanyID = sessionValues.BrokerCompanyID,
+                BrokerInterfaceID = sessionValues.BrokerInterfaceID,
+                SecurityLevel = sessionValues.SecurityLevel,
+                EquityHolderID = sessionValues.EquityHolderID,
+                LoginID = sessionValues.LoginID,
+                ProxyEquityHolderID = sessionValues.ProxyEquityHolderID,
+                ProxyCompanyID = sessionValues.ProxyCompanyID,
+                IPAddress = "",
+                ClientIPAddress = "",
+                AccessiblePaths = new List<string>(sessionValues.AccessiblePaths)
+            };
         }
 
         /// <summary>

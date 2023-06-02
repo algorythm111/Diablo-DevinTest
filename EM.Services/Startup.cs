@@ -94,6 +94,7 @@ using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
+using EM.Utilities.Middleware;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -263,8 +264,8 @@ namespace EM.Services
             // Token Generation
             app.UseOAuthBearerTokens(OAuthOptions);
 
+            app.Use<LoggingMiddleware>();
             app.UseWebApi(config);
-
         }
 
         [Trace]
