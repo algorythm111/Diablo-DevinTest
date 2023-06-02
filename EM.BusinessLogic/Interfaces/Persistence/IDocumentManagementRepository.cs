@@ -185,6 +185,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             string BeginMarker,
             string EndMarker);
 
+        bool HasHtmlParseErrors(byte[] htmlData);
+        bool IsValidMsDocFile(byte[] docData);
         List<Document> GetDocuments(int companyId, int packageId);
         bool PlanLinkExists(int companyId);
         bool GrantPackageLinkExists(int companyId);

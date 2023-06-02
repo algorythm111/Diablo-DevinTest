@@ -56,7 +56,7 @@ namespace EM.Entities.Repositories
 
             if (!_notificationEnumTranslator.TryTranslateNotificationTypeCode(typeCodeString, out NotificationTypeCode? notificationTypeCode))
             {
-                Log.Error($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
+                Log.Error("Unable to determine the notification type code for type template ID {TypeTemplateId}. Results will be empty.", typeTemplateId);
                 return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
             // DEVNOTE: This switch must match the list defined in <see cref="GetNotificationTypeWithAutomationSupport()"/>
@@ -81,7 +81,7 @@ namespace EM.Entities.Repositories
                 case NotificationTypeCode.OptionsExpiring180Days:
                     return GetQualifiedGrantIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
                 default:
-                    Log.Error($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})). Results will be empty.");
+                    Log.Error("Qualifier not defined (Notification Type Code: {NotificationTypeCodeStr} ({NotificationTypeCodeInt})). Results will be empty.", Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value), (int)notificationTypeCode);
                     return Enumerable.Empty<(NotificationQueueType notificationQueueType, decimal entityId)>();
             }
         }

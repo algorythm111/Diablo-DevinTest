@@ -2000,7 +2000,8 @@ namespace EM.Entities.Repositories
                         return matchingTickers.First().Value.ClosePrice;
                     }
                 }
-                Log.Error($"Company has more than one {nameof(SecurityType.CommonStock)} security (Company ID: {companyId}, Security IDs: {string.Join(", ", securityPrices.Keys)})");
+
+                Log.Error("Company has more than one Common Stock security (Company ID: {CompanyId}, Security IDs: {SecurityIds})", companyId, string.Join(", ", securityPrices.Keys));
                 return null;
             }
 

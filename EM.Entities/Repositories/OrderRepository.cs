@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                Log.Warning($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                Log.Warning("Cannot cancel the order. Order id {OrderId} for eqid {EquityHolderId} compid {CompanyId} not found", orderId, equityHolderId, companyId);
                 return CancelOrderResult.CreateErrorResult(
                     OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderNotFound);
             }
@@ -55,7 +55,7 @@ namespace EM.Entities.Repositories
                 string cancellationValidationMessage = CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
                 if (!string.IsNullOrEmpty(cancellationValidationMessage))
                 {
-                    Log.Warning($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
+                    Log.Warning("Cannot cancel the order. Order id {OrderId} for eqid {EquityHolderId} reason: {CancellationValidationMessage}", orderId, equityHolderId, cancellationValidationMessage);
                     return CancelOrderResult.CreateErrorResult(
                         OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderCannotBeCanceled);
                 }
@@ -108,7 +108,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                Log.Warning("Cannot change limit price on the order. Order id {OrderId} for eqid {EquityHolderId} compid {CompanyId} not found", orderId, equityHolderId, companyId);
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.OrderNotFound);
             }
 
@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
             string limitChangeValidationError = CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role);
             if (!string.IsNullOrEmpty(limitChangeValidationError))
             {
-                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {limitChangeValidationError}.");
+                Log.Warning("Cannot change limit price on the order. Order id {OrderId} for eqid {EquityHolderId} reason: {LimitChangeValidationError}", orderId, equityHolderId, limitChangeValidationError);
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeNotAllowed);
             }
 
@@ -128,14 +128,14 @@ namespace EM.Entities.Repositories
             string newLimitPriceValidationError = GetLimitPriceValidation(order, brokerSetup, newLimitPrice);
             if (!string.IsNullOrEmpty(newLimitPriceValidationError))
             {
-                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {newLimitPriceValidationError}.");
+                Log.Warning("Cannot change limit price on the order. Order id {OrderId} for eqid {EquityHolderId} reason: {NewLimitPriceValidationError}", orderId, equityHolderId, newLimitPriceValidationError);
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.InvalidNewLimitPriceRequested);
             }
 
             string maxTransactionValueValidationError = ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice);
             if (!string.IsNullOrEmpty(maxTransactionValueValidationError))
             {
-                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {maxTransactionValueValidationError}.");
+                Log.Warning("Cannot change limit price on the order. Order id {OrderId} for eqid {EquityHolderId} reason: {MaxTransactionValueValidationError}", orderId, equityHolderId, maxTransactionValueValidationError);
                 return ChangeLimitOrderResult.CreateErrorResult(maxTransactionValueValidationError);
             }
 
@@ -155,7 +155,7 @@ namespace EM.Entities.Repositories
                 limitOrderExpirationDate);
             if (!string.IsNullOrEmpty(fixError))
             {
-                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} encountered FIX error: {fixError}.");
+                Log.Warning("Cannot change limit price on the order. Order id {OrderId} for eqid {EquityHolderId} encountered FIX error: {FixError}.", orderId, equityHolderId, fixError);
                 var errRes = ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeFixError);
                 errRes.FixErrorMessage = fixError;
                 errRes.FixErrorCode = returnCode.ToString();

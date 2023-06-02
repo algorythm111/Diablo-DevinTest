@@ -40,7 +40,7 @@ namespace EM.Services.Helpers
         {
             var localPath = pathProvider.MapPath(path);
             CompanyFolderAbsolutePath = Path.Combine(localPath, CompanyFolderVirtualPath);
-            log.Debug("Absolute path for company file sync is " + CompanyFolderAbsolutePath);
+            log.Debug("Absolute path for company file sync is {CompanyFolderAbsolutePath}", CompanyFolderAbsolutePath);
         }
 
 
@@ -52,7 +52,7 @@ namespace EM.Services.Helpers
         [Transaction]
         public void SynchronizeCompanyFiles(decimal companyId, bool forceInitialDeletes = false)
         {
-            log.Debug("Starting synchronization of company files for " + companyId);
+            log.Debug("Starting synchronization of company files for {CompanyId}", companyId);
             if (forceInitialDeletes)
             {
                 var matchingFiles = Directory.GetFiles("", companyId + "*.*");
@@ -64,7 +64,7 @@ namespace EM.Services.Helpers
                     }
                     catch (Exception ex)
                     {
-                         log.Warning("Failed to delete " + file,ex);   
+                         log.Warning(ex, "Failed to delete {FilePath}", file);   
                     }
                 }
             }
@@ -144,7 +144,7 @@ namespace EM.Services.Helpers
 
             }
 
-            log.Debug("Finished synchronization of company files for " + companyId);
+            log.Debug("Finished synchronization of company files for {CompanyId}", companyId);
         }
     }
 }

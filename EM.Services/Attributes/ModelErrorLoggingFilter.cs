@@ -34,9 +34,9 @@ namespace EM.Services.Attributes
                     if (exceptions.Any())
                     {
                         if (exceptions.Count() == 1)
-                            log.Error(exceptions.FirstOrDefault(), "Model error in WebAPI action: " + actionName);
+                            log.Error(exceptions.FirstOrDefault(), "Model error in WebAPI action: {ActionName}", actionName);
                         else
-                            log.Error(new AggregateException(exceptions), "Model errors in WebAPI action: " + actionName);
+                            log.Error(new AggregateException(exceptions), "Model errors in WebAPI action: {ActionName}", actionName);
                     }
                 }
             }

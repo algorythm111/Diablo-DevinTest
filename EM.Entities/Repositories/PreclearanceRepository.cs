@@ -172,7 +172,7 @@ namespace EM.Entities.Repositories
 
             if (model == null)
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
+                Log.Warning("{MethodName} invalid request for EquityholderId {EquityHolderId}", nameof(UpdatePreclearanceRequestStatusAsync), equityHolderId);
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }
@@ -180,7 +180,7 @@ namespace EM.Entities.Repositories
             // check for feature flag
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for EquityholderId {EquityHolderId}", nameof(UpdatePreclearanceRequestStatusAsync), equityHolderId);
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -190,7 +190,7 @@ namespace EM.Entities.Repositories
 
             if (entities == null)
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearances not found for EquityholderId {equityHolderId}");
+                Log.Warning("{MethodName} Preclearances not found for EquityholderId {EquityHolderId}", nameof(UpdatePreclearanceRequestStatusAsync), equityHolderId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return errorResult;
@@ -219,7 +219,7 @@ namespace EM.Entities.Repositories
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for Company {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for Company {CompanyId}", nameof(ProcessPreclearanceAttestationRequestAsync), companyId);
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -228,7 +228,7 @@ namespace EM.Entities.Repositories
            
             if (entities == null)
             {
-                Log.Warning($"Preclearances Attestion not found for company {companyId}");
+                Log.Warning("Preclearances Attestion not found for company {CompanyId}", companyId);
                 var errorResult = new SaveResult();
                 errorResult.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
                 return errorResult;
@@ -256,7 +256,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save Attestation for Company: " + companyId);
+                    Log.Error(ex, "Failed to save Attestation for Company: {CompanyId}", companyId);
                     result.Errors.Add("Database error during save operation.");
                     return result;
                 }
@@ -292,14 +292,14 @@ namespace EM.Entities.Repositories
 
             if (model == null || !model.PreclearanceRequests.Any() || model.PreclearanceRequests.Any(o => !o.LotId.HasValue && !o.GrantId.HasValue))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} invalid request for EquityholderId {equityHolderId}");
+                Log.Warning("{MethodName} invalid request for EquityholderId {EquityHolderId}", nameof(CreatePreclearanceRequestsAsync), equityHolderId);
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for EquityholderId {equityHolderId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for EquityholderId {EquityHolderId}", nameof(CreatePreclearanceRequestsAsync), equityHolderId);
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -340,7 +340,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(GetCompanyPreclearanceRequests), companyId);
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
@@ -458,14 +458,14 @@ namespace EM.Entities.Repositories
 
             if (model == null || preclearanceId <= 0 )
             {
-                Log.Warning($"{nameof(ProcessPreclearanceRequestModel)} invalid request for CompanyId {companyId}");
+                Log.Warning("{MethodName} invalid request for CompanyId {CompanyId}", nameof(ProcessPreclearanceRequestAsync), companyId);
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(ProcessPreclearanceRequestModel)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(ProcessPreclearanceRequestAsync), companyId);
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -475,7 +475,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null)
             {
-                Log.Warning($"{nameof(ProcessPreclearanceRequestModel)} PreclearanceRequest not found for ID {preclearanceId}");
+                Log.Warning("{MethodName} PreclearanceRequest not found for ID {PreclearanceId}", nameof(ProcessPreclearanceRequestAsync), preclearanceId);
                 result.AddError(PRECLEARANCE_NOT_FOUND);
                 return result;
             }
@@ -515,7 +515,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(GetEquityHolderPreclearanceRequestsForStockOptions), companyId);
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
@@ -567,7 +567,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
             {
-                Log.Warning($"{nameof(UpdatePreclearanceRequestStatusAsync)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(GetEquityHolderPreclearanceRequestsForShares), companyId);
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
@@ -839,7 +839,7 @@ namespace EM.Entities.Repositories
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
             {
-                Log.Warning($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(GetPreclearanceRequestsByGrantIdAsync), companyId);
                 throw new Exception(PRECLEARANCE_FEATURE_DISABLED);
             }
 
@@ -872,14 +872,14 @@ namespace EM.Entities.Repositories
 
             if (model == null)
             {
-                Log.Warning($"{nameof(PreclearanceRequestsCalculateRemaining)} invalid request for CompanyId {companyId}");
+                Log.Warning("{MethodName} invalid request for CompanyId {CompanyId}", nameof(PreclearanceRequestsCalculateRemaining), companyId);
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }
 
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId, equityholderId))
             {
-                Log.Warning($"{nameof(PreclearanceRequestsCalculateRemaining)} Preclearance feature disabled for CompanyId {companyId}");
+                Log.Warning("{MethodName} Preclearance feature disabled for CompanyId {CompanyId}", nameof(PreclearanceRequestsCalculateRemaining), companyId);
                 result.AddError(PRECLEARANCE_FEATURE_DISABLED);
                 return result;
             }
@@ -894,7 +894,7 @@ namespace EM.Entities.Repositories
 
             if (entities.Select(o => o.SHARESREMAINING.Value).Sum() < model.SharesExercised)
             {
-                Log.Warning($"{nameof(PreclearanceRequestsCalculateRemaining)} shares exercised more than remaining available for CompanyId {companyId}");
+                Log.Warning("{MethodName} shares exercised more than remaining available for CompanyId {CompanyId}", nameof(PreclearanceRequestsCalculateRemaining), companyId);
                 result.AddError(PRECLEARANCE_INVALID_REQUEST);
                 return result;
             }

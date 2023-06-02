@@ -37,7 +37,7 @@ namespace EM.Services.Security
         {
             var incomingRoute = request.RequestUri.GetAPIPath(true);
 
-            log.Debug("Attempting to access API route " + incomingRoute + " with role ID of "  + roleId + " and security level of "+ securityLevel);
+            log.Debug("Attempting to access API route {IncomingRoute} with role ID of {RoleId} and security level of {SecurityLevel}", incomingRoute, roleId, securityLevel);
             var result = false;
 
             // security level 0 is NO ACCESS

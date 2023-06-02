@@ -19,6 +19,7 @@ using EM.BusinessLogic.Interfaces;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using Certent.EM.Logging;
+using Serilog.Context;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -27,7 +28,6 @@ namespace EM.BusinessLogic.DomainServices
 
         public const int DEFAULT_MAX_RETRIES = 3;
         public const int DEFAULT_RETRY_DELAY_SEC = 1;
-        public const string DEPOSIT_REQUEST_PREFIX = "[Deposit]";
 
         private const string BalanceAndPositionsApiUrlKey = "LS_BalanceAndPositions";
         private const string KeyExpiresIn = "expires_in";
@@ -97,7 +97,7 @@ namespace EM.BusinessLogic.DomainServices
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = $"{_baseUrl}{sharesDepositUrl}";
             string serialized = JsonConvert.SerializeObject(sharesDepositRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, sharesDepositUrl, default, serialized, logPrefix: DEPOSIT_REQUEST_PREFIX).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, sharesDepositUrl, default, serialized).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<List<DepositResponse>>(response).ConfigureAwait(false);
@@ -246,153 +246,158 @@ namespace EM.BusinessLogic.DomainServices
             CancellationToken cancelToken,
             string requestBody = null,
             string contentType = null,
-            AuthenticationHeaderValue authHeader = null,
-            string logPrefix = null)
+            AuthenticationHeaderValue authHeader = null)
         {
-            string logHeader = $"Partner API {logPrefix??string.Empty} {method.ToString()} {requestId} {Guid.NewGuid().ToString().Substring(0, 6)}";
-            // setup retry policies based on re-auth requirements
-            bool generateAuthHeader = authHeader == null;
-            var requestAuthCtx = new Context();
-            int maxRetries = GetMaxApiRetries();
-            AsyncRetryPolicy<HttpResponseMessage> apiRetryPolicy = null;
-            if (generateAuthHeader)
+            var logContext = new { HttpMethod = method.ToString(), RequestUrl = url, RequestIdStr = requestId, Guid = Guid.NewGuid().ToString().Substring(0, 6) };
+            using (LogContext.PushProperty("SendHttpMessage", logContext, true))
             {
-                // setup request authentication context
-                var tokenUrl = GetTokenRequestUrl();
-                var tokenData = GetBearerToken(tokenUrl);
-                requestAuthCtx.Add(BearerTokenPollyCtxKey, tokenData?.Token);
+                // setup retry policies based on re-auth requirements
+                bool generateAuthHeader = authHeader == null;
+                var requestAuthCtx = new Context();
+                int maxRetries = GetMaxApiRetries();
+                AsyncRetryPolicy<HttpResponseMessage> apiRetryPolicy = null;
+                if (generateAuthHeader)
+                {
+                    // setup request authentication context
+                    var tokenUrl = GetTokenRequestUrl();
+                    var tokenData = GetBearerToken(tokenUrl);
+                    requestAuthCtx.Add(BearerTokenPollyCtxKey, tokenData?.Token);
 
-                apiRetryPolicy = HttpPolicyExtensions
-                    .HandleTransientHttpError()
-                    .OrResult(r => HttpStatusCode.Unauthorized == r?.StatusCode)
-                    .WaitAndRetryAsync(
-                        retryCount: Math.Max(2, maxRetries),        // at least 2 retries to account for first auth
-                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
-                        onRetryAsync: async (outcome, _, ctx) =>
-                        {
-                            if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode)
+                    apiRetryPolicy = HttpPolicyExtensions
+                        .HandleTransientHttpError()
+                        .OrResult(r => HttpStatusCode.Unauthorized == r?.StatusCode)
+                        .WaitAndRetryAsync(
+                            retryCount: Math.Max(2, maxRetries), // at least 2 retries to account for first auth
+                            sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
+                            onRetryAsync: async (outcome, _, ctx) =>
                             {
-                                LogErrorResponse(outcome.Result, null, "triggering re-auth", false);
-                                var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
-                                LogErrorResponse(outcome.Result, null, "re-auth got token", false);
-                                ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
-                                return;
-                            }
-                            LogErrorResponse(outcome.Result, null, "error retry", true);
-                        });
-            }
-            else
-            {
-                apiRetryPolicy = HttpPolicyExtensions
-                    .HandleTransientHttpError()
-                    .WaitAndRetryAsync(
-                        retryCount: maxRetries,
-                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
-                        onRetry: (outcome, _, ctx) =>
-                        {
-                            LogErrorResponse(outcome.Result, null, "auth error retry", false);
-                        });
-            }
-
-            // execute request then capture results and unhandled exceptions
-            _logger.LogWarning($"{logHeader} Starting request");
-            _logger.LogDebug($"{logHeader} Request URL: {url}");
-            var pollyResponse = await apiRetryPolicy
-                .ExecuteAndCaptureAsync(
-                    action: async (ctx, cToken) =>
-                    {
-                        AuthenticationHeaderValue requestAuthHeader = authHeader;
-                        if (generateAuthHeader)
-                        {
-                            string token = ctx.TryGetValue(BearerTokenPollyCtxKey, out object bearerToken) && bearerToken != null ?
-                                bearerToken.ToString() : string.Empty;
-                            // AC 2019-11-08 API request returns 500 rather than 401 on malformed auth header (null bearer token).
-                            // Force unauthorized response and let retry logic handle the re-auth
-                            if (string.IsNullOrEmpty(token))
-                            {
-                                return new HttpResponseMessage
+                                if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode)
                                 {
-                                    ReasonPhrase = "Malformed bearer token",
-                                    StatusCode = HttpStatusCode.Unauthorized
-                                };
-                            }
-                            requestAuthHeader = new AuthenticationHeaderValue("Bearer", token);
-                        }
+                                    LogErrorResponse(outcome.Result, null, "triggering re-auth", false);
+                                    var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
+                                    LogErrorResponse(outcome.Result, null, "re-auth got token", false);
+                                    ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
+                                    return;
+                                }
+                                LogErrorResponse(outcome.Result, null, "error retry", true);
+                            });
+                }
+                else
+                {
+                    apiRetryPolicy = HttpPolicyExtensions
+                        .HandleTransientHttpError()
+                        .WaitAndRetryAsync(
+                            retryCount: maxRetries,
+                            sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
+                            onRetry: (outcome, _, ctx) =>
+                            {
+                                LogErrorResponse(outcome.Result, null, "auth error retry", false);
+                            });
+                }
 
-                        using (var request = new HttpRequestMessage(method, url))
+                // execute request then capture results and unhandled exceptions
+                _logger.LogInformation($"Partner API - Starting request");
+                _logger.LogDebug("Partner API - Request URL: {Url}", url);
+                var pollyResponse = await apiRetryPolicy
+                    .ExecuteAndCaptureAsync(
+                        action: async (ctx, cToken) =>
                         {
-                            request.Headers.Authorization = requestAuthHeader;
-                            request.Headers.Accept.Clear();
-                            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                            if (!string.IsNullOrEmpty(requestBody) || method == HttpMethod.Post)
+                            AuthenticationHeaderValue requestAuthHeader = authHeader;
+                            if (generateAuthHeader)
                             {
-                                request.Content = new StringContent(requestBody ?? string.Empty, Encoding.UTF8, contentType ?? "application/json");
+                                string token = ctx.TryGetValue(BearerTokenPollyCtxKey, out object bearerToken) && bearerToken != null ? 
+                                    bearerToken.ToString() : string.Empty;
+                                // AC 2019-11-08 API request returns 500 rather than 401 on malformed auth header (null bearer token).
+                                // Force unauthorized response and let retry logic handle the re-auth
+                                if (string.IsNullOrEmpty(token))
+                                {
+                                    return new HttpResponseMessage
+                                    {
+                                        ReasonPhrase = "Malformed bearer token",
+                                        StatusCode = HttpStatusCode.Unauthorized
+                                    };
+                                }
+                                requestAuthHeader = new AuthenticationHeaderValue("Bearer", token);
                             }
-                            _logger.LogInformation($"{logHeader} Starting Send");
-                            using (_logger.CreateContext(cb => cb.WithPii()))
+
+                            using (var request = new HttpRequestMessage(method, url))
                             {
-                                _logger.LogInformation($"{logHeader} Starting Send. Body: {requestBody ?? string.Empty}");
+                                request.Headers.Authorization = requestAuthHeader;
+                                request.Headers.Accept.Clear();
+                                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                                if (!string.IsNullOrEmpty(requestBody) || method == HttpMethod.Post)
+                                {
+                                    request.Content = new StringContent(requestBody ?? string.Empty, Encoding.UTF8, contentType ?? "application/json");
+                                }
+                                _logger.LogInformation($"Partner API - Starting Send");
+                                using (_logger.CreateContext(cb => cb.WithPii()))
+                                {
+                                    _logger.LogInformation("Partner API - Starting Send. Body: {RequestBody}", requestBody ?? string.Empty);
+                                }
+                                return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
+                                    .ConfigureAwait(false);
                             }
-                            return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
-                                .ConfigureAwait(false);
-                        }
-                    },
-                    context: requestAuthCtx,
-                    cancellationToken: cancelToken)
-                .ConfigureAwait(false);
+                        },
+                        context: requestAuthCtx,
+                        cancellationToken: cancelToken)
+                    .ConfigureAwait(false);
 
-            // handle request failures
-            bool isSuccessfulResponse = pollyResponse.Result?.IsSuccessStatusCode ?? false;
-            if (pollyResponse.Outcome == OutcomeType.Failure || !isSuccessfulResponse)
-            {
-                if (pollyResponse.FinalException != null)
+                // handle request failures
+                bool isSuccessfulResponse = pollyResponse.Result?.IsSuccessStatusCode ?? false;
+                if (pollyResponse.Outcome == OutcomeType.Failure || !isSuccessfulResponse)
                 {
-                    _logger.LogError(pollyResponse.FinalException, $"{logHeader} Failed to send message.");
-                    throw pollyResponse.FinalException;
-                }
-                LogErrorResponse(pollyResponse.Result, pollyResponse.FinalHandledResult, "Failed to send message", true);
-            }
-
-            return pollyResponse.Result ?? pollyResponse.FinalHandledResult;
-
-            void LogErrorResponse(HttpResponseMessage result, HttpResponseMessage handledResult, string msg, bool isError)
-            {
-                int statusCode;
-                string reason;
-                if (result != null)
-                {
-                    statusCode = (int)result.StatusCode;
-                    reason = result.ReasonPhrase;
-                }
-                else if (handledResult != null)
-                {
-                    statusCode = (int)handledResult.StatusCode;
-                    reason = handledResult.ReasonPhrase;
-                }
-                else
-                {
-                    statusCode = 0;
-                    reason = "Unknown error";
-                }
-                var logMsg = $"{logHeader}. {msg}. {statusCode} {reason}";
-                if (isError)
-                {
-                    HttpContent responseContent = result != null && result.Content != null ?
-                        result.Content :
-                        handledResult != null && handledResult.Content != null ?
-                            handledResult.Content : null;
-                    if (responseContent != null)
+                    if (pollyResponse.FinalException != null)
                     {
-                        var strContent = responseContent.ReadAsStringAsync();
-                        strContent.ConfigureAwait(false);
-                        strContent.Wait();
-                        logMsg = $"{logMsg}. {strContent.Result}";
+                        _logger.LogError(pollyResponse.FinalException, $"Partner API - Failed to send message.");
+                        throw pollyResponse.FinalException;
                     }
-                    _logger.LogError(logMsg);
+                    LogErrorResponse(pollyResponse.Result, pollyResponse.FinalHandledResult, "Failed to send message", true);
                 }
-                else
+
+                return pollyResponse.Result ?? pollyResponse.FinalHandledResult;
+
+                void LogErrorResponse(HttpResponseMessage result, HttpResponseMessage handledResult, string msg, bool isError)
                 {
-                    _logger.LogWarning(logMsg);
+                    int statusCode;
+                    string reason;
+                    if (result != null)
+                    {
+                        statusCode = (int)result.StatusCode;
+                        reason = result.ReasonPhrase;
+                    }
+                    else if (handledResult != null)
+                    {
+                        statusCode = (int)handledResult.StatusCode;
+                        reason = handledResult.ReasonPhrase;
+                    }
+                    else
+                    {
+                        statusCode = 0;
+                        reason = "Unknown error";
+                    }
+                    if (isError)
+                    {
+                        HttpContent responseContent = result != null && result.Content != null ? 
+                            result.Content : 
+                            handledResult != null && handledResult.Content != null ? 
+                                handledResult.Content : null;
+                        if (responseContent != null)
+                        {
+                            var strContent = responseContent.ReadAsStringAsync();
+                            strContent.ConfigureAwait(false);
+                            strContent.Wait();
+                            var responseStr = strContent.Result;
+                            _logger.LogError("Partner API - {Msg}. {StatusCode} {Reason}. {ResponseContent}", msg, statusCode, reason, responseStr);
+                        }
+                        else
+                        {
+                            _logger.LogError("Partner API - {Msg}. {StatusCode} {Reason}", msg, statusCode, reason);
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Partner API - {Msg}. {StatusCode} {Reason}", msg, statusCode, reason);
+                    }
                 }
             }
         }
@@ -440,7 +445,7 @@ namespace EM.BusinessLogic.DomainServices
             string contentType = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
             string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
 
-            _logger.LogDebug($"Partner API [{nameof(GenerateNewBearerToken)}] Generating new token for {username} from {tokenUrl}");
+            _logger.LogDebug("Partner API [{MethodName}] Generating new token for {UserName} from {TokenUrl}", nameof(GenerateNewBearerToken), username, tokenUrl);
 
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, tokenUrl))
             {
@@ -469,7 +474,7 @@ namespace EM.BusinessLogic.DomainServices
                             retTokenData.TokenExpiration;
 
                     _tokenCache.AddOrUpdate(tokenUrl, retTokenData, (url, existing) => retTokenData);
-                    _logger.LogDebug($"Partner API [{nameof(GenerateNewBearerToken)}] Successfully generated new token for {username}");
+                    _logger.LogDebug("Partner API [{MethodName}] Successfully generated new token for {UserName}", nameof(GenerateNewBearerToken), username);
 
                     return retTokenData;
                 }

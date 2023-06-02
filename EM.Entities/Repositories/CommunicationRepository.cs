@@ -1793,7 +1793,7 @@ namespace EM.Entities.Repositories
 
                 if(String.IsNullOrWhiteSpace(bo.Subject) || String.IsNullOrWhiteSpace(bo.Body))
                 {
-                    Log.Error("Body and subject cannot be empty for type code", bo.TypeCode);
+                    Log.Error("Body and subject cannot be empty for type code {NotificationTemplateTypeCode}", bo.TypeCode);
                     result.Errors.Add("Notification body and subject cannot be empty");
                     throw new Exception("Notification body and subject cannot be empty");
                 }

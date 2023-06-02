@@ -17,19 +17,19 @@ namespace EM.Services.Adatpers
         [Transaction]
         public void LogError(Exception ex, string message = null)
         {
-            _logger.LogError(ex, message);
+            _logger.LogError(ex, "Event Service: {Msg}", message);
         }
 
         [Transaction]
         public void LogError(string message)
         {
-            _logger.LogError(message);
+            _logger.LogError("Event Service: {Msg}", message);
         }
 
         [Transaction]
         public void LogWarning(string message)
         {
-            _logger.LogWarning(message);
+            _logger.LogWarning("Event Service: {Msg}", message);
         }
     }
 }
