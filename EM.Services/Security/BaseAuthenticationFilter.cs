@@ -67,7 +67,6 @@ namespace EM.Services.Security
             // have we timed out?
             log.Debug("Checking if timed out");
             bool isTimedOut = userRepo.IsSessionExpired(sessionVars.SUID);
-            log.Debug("Timeout check = {IsTimedOut}", isTimedOut);
             if (isTimedOut)
             {
                 log.Warning("User session has timed out");
