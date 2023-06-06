@@ -487,6 +487,7 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/formatNumbers.ts
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.Tests/Files/MergeTags-merged.docx
 
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js
 /EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
 
 /EM.UI.MVC/Areas/Reports/Angular/reports.svc.reportService.js

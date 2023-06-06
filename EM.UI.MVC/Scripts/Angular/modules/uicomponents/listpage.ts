@@ -1492,7 +1492,7 @@
             return checkDate(term, value, _, column, (filterTerm, gridFieldValue) => moment(gridFieldValue).isSameOrAfter(filterTerm, "day"));
         }
 
-        function checkEnd(term: string, value: any, _row: UiGridRow, column: UiGridColumn): boolean {
+        function checkEnd(term: string, value: any, _: UiGridRow, column: UiGridColumn): boolean {
             return checkDate(term, value, _, column, (filterTerm, gridFieldValue) => moment(gridFieldValue).isSameOrBefore(filterTerm, "day"));
         }
 
