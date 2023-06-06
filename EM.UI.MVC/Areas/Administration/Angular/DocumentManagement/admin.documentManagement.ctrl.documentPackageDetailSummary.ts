@@ -102,14 +102,14 @@
             private isVoidEnvelopeActionDisabled(model: LinkedRecipientSummaryVM) {
                 return model.spinnerstatus.active
                     || !model.selectedrows.some(x => x.envelopeId > 0
-                        && x.statusEnumDetail.enum !== documentEnvelopes.EnvelopeStatus.Voided);
+                        && x.statusEnumDetail?.enum !== documentEnvelopes.EnvelopeStatus.Voided);
             }
 
             private isResendNotificationActionDisabled(model: LinkedRecipientSummaryVM) {
                 return model.spinnerstatus.active
                     || !model.selectedrows.some(x => x.envelopeId > 0
-                        && (x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.Released
-                            || x.statusEnumDetail.enum === documentEnvelopes.EnvelopeStatus.WaitingForOthers));
+                        && (x.statusEnumDetail?.enum === documentEnvelopes.EnvelopeStatus.Released
+                            || x.statusEnumDetail?.enum === documentEnvelopes.EnvelopeStatus.WaitingForOthers));
             }
 
             private addListViewModel() {

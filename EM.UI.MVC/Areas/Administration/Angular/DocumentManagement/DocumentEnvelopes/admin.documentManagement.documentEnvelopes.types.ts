@@ -3,13 +3,14 @@
         Uploaded = "Uploaded",
         Invalid = "Invalid",
         Pending = "Pending",
-        Processing = "Processing",
+        Created = "Created",
         Released = "Released",
         WaitingForOthers = "WaitingForOthers",
         Completed = "Completed",
         Declined = "Declined",
         Error = "Error",
-        Voided = "Voided"
+        Voided = "Voided",
+        Processing = "Processing",
     }
 
     export const enum EnvelopeRecipientStatus {
