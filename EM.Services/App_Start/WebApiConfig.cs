@@ -59,6 +59,9 @@ namespace EM.Services
             // this will log model errors (before passing the models to the controller)
             config.Filters.Add(new ModelErrorLoggingFilter());
 
+            // this will enrich all logs within a request with session values 
+            config.Filters.Add(new LoggingActionFilter());
+            
             // this will convert dates passed through url to utc
             config.ParameterBindingRules.Add(typeof(DateTime), des => new DateTimeParameterBinding(des));
             config.ParameterBindingRules.Add(typeof(DateTime?), des => new DateTimeParameterBinding(des));
@@ -81,7 +84,7 @@ namespace EM.Services
                 name: "Error404",
                 routeTemplate: "{*url}",
                 defaults: new { controller = "Error", action = "Handle404" }
-                );
+            );
         }
     }
 }
