@@ -4,8 +4,8 @@
 
     svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc, $sessionStorage) {
-        var windowOnload = window.onload || function () { };
-        window.onload = function () { windowOnload(); };
+        //const windowOnload = window.onload || ((a: any): any => {});
+        //window.onload = function () { windowOnload(); };
         var me = this;
         me.gateway = reportGatewaySvc;
 
@@ -76,14 +76,14 @@
                 me.reportFilterObj = response;
 
                 _.each(me.reportFilterObj.filters,
-                    function (filter) {
+                    function (filter: any) {
                         var selectedFilterItems = [];
                         //Sorting the list values for the "Grant Type" dropdown.
                         if (filter.filterCode == "AwardType") {
                             filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
                         }
                         _.each(filter.reportFilterItems,
-                            function (fItem) {
+                            function (fItem: any) {
                                 if (fItem.isSelected) {
                                     selectedFilterItems.push(fItem);
                                 }
@@ -94,7 +94,7 @@
             return getFiltersPromise;
         };
 
-        var getReport = function (reportCode) {
+        var getReport = function (reportCode: any) {
             var getReportPromise = me.gateway.getReport(reportCode);
             getReportPromise.then(function (response) {
                 me.report = response;
@@ -128,7 +128,7 @@
             return getOptionsPromise;
         };
 
-        var getAllCriteria = function (reportCode) {
+        var getAllCriteria = function (reportCode: any) {
             var getAllCriteriaPromise = me.gateway.getAllCriteria(reportCode);
             getAllCriteriaPromise.then(function (response) {
                 me.criterias = response.data;
@@ -139,7 +139,7 @@
             return getAllCriteriaPromise;
         };
 
-        me.getCSHID = function (reportCode) {
+        me.getCSHID = function (reportCode: any) {
             if (!String.prototype.startsWith) {
                 String.prototype.startsWith = function (searchString, position) {
                     position = position || 0;
@@ -152,7 +152,7 @@
             return reportCode;
         };
 
-        me.initializeData = function (reportCode) {
+        me.initializeData = function (reportCode: any) {
             resetReport();
             me.reportCode = reportCode;
 
@@ -163,9 +163,9 @@
             var promise5 = profileState.getUserSession();
 
             $q.all([promise1, promise2, promise3, promise4, promise5])
-                .then(function (results) {
+                .then(function (results: any) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
-                        var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
+                        var reportTypeFilter: any = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
                     }
                     if (reportCode == "futureClosingStatement") {
@@ -173,7 +173,7 @@
                         if (angular.isDefined(me.storage["fromParticipantRecord"]) && me.storage["fromParticipantRecord"]) {
                             var eqhid = me.storage["equityHolderId"];
                             var eqhcode = me.storage["equityHolderCode"];
-                            var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "Grantee"; });
+                            var reportTypeFilter: any = _.find(results[0].filters, function (x) { return x.filterCode === "Grantee"; });
                             $sessionStorage["equityHolderId"] = null;
                             $sessionStorage["equityHolderCode"] = null;
                             $sessionStorage["fromParticipantRecord"] = null;
@@ -371,12 +371,12 @@
         };
 
         me.updateReportDatesWithFiscalPeriods = function () {
-            var selectedPeriod = _.find(me.options.fiscalPeriods,
-                function (item) {
+            var selectedPeriod: any = _.find(me.options.fiscalPeriods,
+                function (item: any) {
                     return item.fiscalPeriodCode === me.fromFiscalPeriodSelected;
                 });
             var reportDates = _.filter(me.reportFilterObj.filters,
-                function (filter) {
+                function (filter: any) {
                     return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:";
                 });
 
@@ -386,11 +386,11 @@
 
         me.updateToReportDateWithFiscalPeriod = function () {
             var selectedPeriod = _.find(me.options.fiscalPeriods,
-                function (item) {
+                function (item: any) {
                     return item.fiscalPeriodCode === me.toFiscalPeriodSelected;
                 });
             var reportDates = _.filter(me.reportFilterObj.filters,
-                function (filter) {
+                function (filter: any) {
                     return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:";
                 });
 
@@ -415,7 +415,7 @@
             me.criteriaName = criteriaName;
 
             var selectedCriteria = _.find(me.criterias,
-                function (criteria) {
+                function (criteria: any) {
                     return criteria.name === me.criteriaName;
                 });
 
@@ -428,16 +428,16 @@
 
             // should do this strip in the server side. (or when saving criterias, don"t save empty)
             selectedCriteria.criteriaFilterGraph.filters = _.filter(selectedCriteria.criteriaFilterGraph.filters,
-                function (filter) {
+                function (filter: any) {
                     return filter.reportFilterItems.length > 0;
                 });
 
             me.reportFilterObj.isSummary = selectedCriteria.criteriaFilterGraph.isSummary;
 
             _.map(me.reportFilterObj.filters,
-                function (filter) {
+                function (filter: any) {
                     var criteriaFilter = _.find(selectedCriteria.criteriaFilterGraph.filters,
-                        function (item) {
+                        function (item: any) {
                             return item.filterName === filter.filterName && item.filterType === filter.filterType;
                         });
 
@@ -458,7 +458,7 @@
                     } else if (filter.filterType === "DropDown" || filter.filterType === "RadioList") {
                         filter.selectedFilterItems = [];
                         filter.selectedFilterItems = _.filter(filter.reportFilterItems,
-                            function (item) {
+                            function (item: any) {
                                 return item.id === criteriaFilterItems[0].id &&
                                     item.value === criteriaFilterItems[0].value;
                             })[0];
@@ -469,12 +469,12 @@
                 });
         };
 
-        me.searchFilterItems = function (filterName, searchText) {
+        me.searchFilterItems = function (filterName: any, searchText: any) {
             var searchFilterItemsPromise = me.gateway.searchFilterItems(filterName, searchText);
             return searchFilterItemsPromise;
         };
 
-        me.saveCustomReport = function (customInteractiveReport) {
+        me.saveCustomReport = function (customInteractiveReport: any) {
             var promise = me.gateway.saveCustomReport(customInteractiveReport);
             return promise;
         }
@@ -483,7 +483,7 @@
             me.isInitialized.initialized = false;
             // extract the equityholder ids 
             var ids = [];
-            me.formFilterObj.selectedParticipants.forEach(function (equityHolder) {
+            me.formFilterObj.selectedParticipants.forEach(function (equityHolder: any) {
                 ids.push(equityHolder.id);
             });
             me.formFilterObj.equityHolderIds = ids;
@@ -502,9 +502,9 @@
             //    "Click event triggered : ": new Date().toLocaleString()
             //});
 
-            var filterObj = getCleanFilters();
+            var filterObj: any = getCleanFilters();
 
-            var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
+            var filter = _.find(filterObj.filters, function (f: any) { return f.filterCode === "ReportType" });
             if (filter != undefined)
                 me.reportFormat = filter.reportFilterItems[0].id;
 
@@ -514,7 +514,7 @@
             //    "Request submitted to server (Request to start db que): ": new Date().toLocaleString()
             //});
 
-            report.then(function (result) {
+            report.then(function (result: any) {
 
                 //runTime.push({
                 //    "Received Response from server : ": new Date().toLocaleString()
@@ -560,9 +560,9 @@
 
         me.runStandardReportV1 = function () {
 
-            var filterObj = getCleanFilters();
+            var filterObj: any = getCleanFilters();
 
-            var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
+            var filter: any = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
             if (filter != undefined)
                 me.reportFormat = filter.reportFilterItems[0].id;
 
@@ -836,16 +836,16 @@
             return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
         };
 
-        function getCleanFilters() {
-            var filterObj = newFilterObject(me.reportFilterObj);
+        function getCleanFilters(): any {
+            var filterObj: any = newFilterObject(me.reportFilterObj);
             filterObj.isBirtReport = me.report.isBirtReport;
             filterObj.isCustomBirt = me.report.isCustomBirt;
 
             return filterObj;
         };
 
-        function newFilterObject(filters) {
-            var filterObj = {};
+        function newFilterObject(filters: any) {
+            var filterObj: any = {};
             filterObj = $.extend(true, {}, filters);
             filterObj.filters = replaceAndFilterSelected(filterObj.filters);
             return filterObj;
@@ -855,7 +855,7 @@
         };
         function replaceAndFilterSelected(filters) {
             return _.each(filters,
-                function (filter) {
+                function (filter: any) {
                     if (filter.hasOwnProperty("selectedFilterItems")) {
                         if (filter.filterType === "DateRange") {
                             //filter.reportFilterItems -=> [from, to]
@@ -893,7 +893,7 @@
         };
 
         function preCheckDates() {
-            var reportDates = _.filter(me.reportFilterObj.filters, function (filter) { return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:"; });
+            var reportDates = _.filter(me.reportFilterObj.filters, function (filter: any) { return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:"; });
 
             if (reportDates.length > 0) {
                 if (reportDates[0].reportFilterItems[0] === undefined) {
@@ -910,7 +910,7 @@
         }
 
         function preCheckFilter(filterType, filterCode) {
-            var filter = _.filter(me.reportFilterObj.filters, function (item) { return item.filterType === filterType && item.filterCode === filterCode; });
+            var filter: any = _.filter(me.reportFilterObj.filters, function (item: any) { return item.filterType === filterType && item.filterCode === filterCode; });
 
             if (filter.length > 0) {
                 if (filter[0].selectedFilterItems === undefined || filter[0].selectedFilterItems.length < 1) {

@@ -65,7 +65,7 @@
 		    vm.expenseModel.vestingScheduleTranches.splice(index, 1);
 		};
         
-		function generateFilter(filterType, filterCode, value, isRange) {
+		function generateFilter(filterType: any, filterCode: any, value: any, isRange?: any): any {
 		    var filter =  {
 		        id: 0,
                 filterType: filterType,
@@ -171,7 +171,7 @@
 			    vm.isInitialized = true;
 			    return;
 			}
-			if (_.find(vm.expenseModel.vestingScheduleTranches, function (item) {
+			if (_.find(vm.expenseModel.vestingScheduleTranches, function (item: any) {
                 return new Date(item.dateVested) < new Date(vm.expenseModel.expenseParams.grantDate);
 			}) !== undefined) {
 			    vm.alertsSvc.clearAndError(null, "Vest date is less than Grant Date");
