@@ -64,7 +64,6 @@
                 planSvc.initializeData(planId);
             };*/
 
-            //planSvc.initializeData(window.location.pathname.split('/').pop());
             // validation
             $scope.$watch('profileForm.$valid', (value) => {
                 if (!angular.isUndefined(value)) {
