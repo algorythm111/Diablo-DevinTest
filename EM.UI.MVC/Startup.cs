@@ -1,4 +1,5 @@
 ﻿using EM.UI.MVC;
+using EM.Utilities.Middleware;
 using Microsoft.Owin;
 using NewRelic.Api.Agent;
 using Owin;
@@ -20,6 +21,7 @@ namespace EM.UI.MVC
         {
             _logger.Information("MVC OWIN is starting");
             ConfigureAuth(app);
+            app.Use<LoggingMiddleware>();
         }
     }
 }

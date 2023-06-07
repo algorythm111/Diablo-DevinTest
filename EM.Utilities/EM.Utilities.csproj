@@ -80,6 +80,9 @@
     <Reference Include="PhoneNumbers, Version=8.13.10.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\libphonenumber-csharp.8.13.10\lib\netstandard2.0\PhoneNumbers.dll</HintPath>
     </Reference>
+    <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.2.12.0\lib\net47\Serilog.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -151,6 +154,7 @@
     <Compile Include="Interfaces\IPhoneNumberUtil.cs" />
     <Compile Include="LazyEnumLookup.cs" />
     <Compile Include="LazyEnumNameLookup.cs" />
+    <Compile Include="Middleware\LoggingMiddleware.cs" />
     <Compile Include="PhoneNumberUtilProxy.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -165,7 +169,6 @@
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

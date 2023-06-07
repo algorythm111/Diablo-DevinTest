@@ -539,6 +539,7 @@
     <Compile Include="App_Start\SwaggerConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
+    <Compile Include="Attributes\LoggingActionFilter.cs" />
     <Compile Include="Attributes\ModelErrorLoggingFilter.cs" />
     <Compile Include="Attributes\SkipReadOnlyCheckAttribute.cs" />
     <Compile Include="Background\HangfireJobManager.cs" />

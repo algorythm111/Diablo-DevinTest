@@ -104,6 +104,10 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetQuickLookURL(string reportCode)
         {
+            if (string.IsNullOrEmpty(reportCode) || !Regex.IsMatch(reportCode, "^[a-zA-Z\\d$._-]+$"))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Incorrect report code");
+            }
             var assembly = Assembly.GetExecutingAssembly();
             var resourceName = "EM.Services.Mappings.Help.EM_alias.flali";
 

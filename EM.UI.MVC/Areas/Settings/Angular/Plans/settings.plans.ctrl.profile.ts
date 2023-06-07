@@ -32,6 +32,7 @@
         rshareAsOfDate: Date;
         rshareComment: string;
         rshareShares: number;
+        grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
 
         get valSvc() {
             return this.validationService;
