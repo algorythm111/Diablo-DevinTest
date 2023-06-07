@@ -2466,8 +2466,10 @@ namespace EM.Entities.Repositories
                                 if (p13.Value.ToString().Length > 0 && p13.Value.ToString() != "null")
                                 {
                                     result.Messages.Add(p13.Value.ToString());
+                                    Log.Information("{MethodName}: {Msg}", nameof(SavePurchase), p13.Value.ToString());
                                 }
                                 result.RecordsChanged = p11.Value.ToInt();
+                                Log.Information("{MethodName}: {PurchaseCount} purchases saved in purchase period {PurchasePeriodId}", nameof(SavePurchase), result.RecordsChanged, purchasePeriodId);
                             }
                             catch (Exception ex)
                             {
@@ -2593,6 +2595,8 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
+            
+            Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
         }

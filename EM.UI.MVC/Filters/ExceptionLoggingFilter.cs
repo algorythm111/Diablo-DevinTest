@@ -30,6 +30,8 @@ namespace EM.UI.MVC.Filters
             var expired = IsSessionExpired(filterContext);
             if (expired)
             {
+                _logger.Information(filterContext.Exception, "Unhandled exception (session expired): {ExceptionMessage}", filterContext.Exception.Message);
+
                 var failsafeRedirect = new RouteValueDictionary();
                 failsafeRedirect.Add("controller", "Account");
                 failsafeRedirect.Add("action", "SessionTimeout");

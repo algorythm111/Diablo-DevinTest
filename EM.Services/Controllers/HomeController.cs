@@ -100,10 +100,8 @@ namespace EM.Services.Controllers
             string versionInfo = _siteRepository.GetVersionInfo();
             
             _logger.Debug("Creating response : versionInfo is {versionInfo}", versionInfo);
-            var response = Request.CreateResponseMessage(versionInfo);
 
-            _logger.Debug("GetVersionInfo. Response : {response}", response);
-            return response;
+            return Request.CreateResponseMessage(versionInfo);
         }
 
         /// <summary>
