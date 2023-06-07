@@ -378,11 +378,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="currentReserveShares">DEFAULT GRANT ACTION SETUP</label>
-                                    <select class="form-control input-sm" id="defaultGrantActionSetup" ng-model="ctrl.planService.planDetail.defaultGrantActionSetup">
-                                        <option value="None">None</option>
-                                        <option value="Acknowledgement">Acknowledgement</option>
-                                        <option value="Acceptance Requested">Acceptance Requested</option>
-                                        <option value="Acceptance Required">Acceptance Required</option>
+                                    <select class="form-control input-sm" id="defaultGrantActionSetup" ng-model="ctrl.planService.planDetail.defaultGrantActionSetup" ng-options="option for option in ctrl.grantActionSetups">
                                     </select>
                                 </div>
                             </div>

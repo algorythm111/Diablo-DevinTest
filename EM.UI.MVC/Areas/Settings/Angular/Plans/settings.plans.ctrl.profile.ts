@@ -32,6 +32,7 @@
         rshareAsOfDate: Date;
         rshareComment: string;
         rshareShares: number;
+        grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
 
         get valSvc() {
             return this.validationService;
@@ -63,6 +64,7 @@
                 planSvc.initializeData(planId);
             };*/
 
+            //planSvc.initializeData(window.location.pathname.split('/').pop());
             // validation
             $scope.$watch('profileForm.$valid', (value) => {
                 if (!angular.isUndefined(value)) {
