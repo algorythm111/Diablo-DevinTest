@@ -44,9 +44,11 @@ namespace EM.Services.Security
             // set session information in SessionExtensions.
             log.Debug("Creating session values");
             var sessionVars = actionContext.CreateSessionValues();
+            
+            log.Information("SessionVars: {@SessionVars}", sessionVars.StripPii());
             using (log.CreateContext(cb => cb.WithPii()))
             {
-                log.Information("SessionVars: {@SessionVars}", sessionVars);
+                log.Information("SessionVars (with IP): {@SessionVars}", sessionVars);
             }
             
             if (string.IsNullOrEmpty(sessionVars.SUID))
@@ -65,7 +67,6 @@ namespace EM.Services.Security
             // have we timed out?
             log.Debug("Checking if timed out");
             bool isTimedOut = userRepo.IsSessionExpired(sessionVars.SUID);
-            log.Debug("Timeout check = {IsTimedOut}", isTimedOut);
             if (isTimedOut)
             {
                 log.Warning("User session has timed out");
@@ -97,8 +98,13 @@ namespace EM.Services.Security
 
             // should we skip the route check? Needed for base company/role routes.
             var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
-            log.Information("Skipping URL attribute = {SkipUrlCheckAttribute}", skip);
-            if (skip) return base.IsAuthorized(actionContext);
+            if (skip)
+            {
+                log.Information("Skipping route access check for {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
+                return base.IsAuthorized(actionContext);
+            }
+
+            log.Information("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
 
             var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
 
@@ -137,9 +143,10 @@ namespace EM.Services.Security
                 }
 
                 log.Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
+                log.Warning("Authentication failure SessionVars: {@SessionVars}", sessionVars.StripPii());
                 using (log.CreateContext(cb => cb.WithPii()))
                 {
-                    log.Warning("Authentication failure SessionVars: {@SessionVars}", sessionVars);
+                    log.Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
                 }
             }
             catch (Exception ex)

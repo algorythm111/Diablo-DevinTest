@@ -2689,6 +2689,8 @@ namespace EM.Entities.Repositories
             var parameters = new object[] { p1, p2 };
 
             context.Database.ExecuteSqlCommand(sql, parameters);
+            
+            log.Debug("SSO: {SsoLogId} - #{SsoMessageIndex} - {Msg}", ssoLogId, messageCount, message);
         }
 
         [Transaction]
@@ -2726,6 +2728,9 @@ namespace EM.Entities.Repositories
         {
             try
             {
+                log.ForContext("SsoLogValues", new { ProviderID, EquityHolderID, AttributeCompany, AttributeRole, AttributeParticipant, AssertionSigned, ResponseSigned, AssertionVerified, ResponseVerified, AssertionEncrypted }, true)
+                    .Debug("{MethodName}: ID = {SsoLogId}, Provider = {Provider}, CompanyID = {CompanyId}, PostSuccess = {PostSuccess}", nameof(LogSsoUpdate), ID, Provider, CompanyID, PostSuccess);
+
                 if (ID < 1) return;
                 string strSQL = string.Empty;
                 var objParams = new object[0];
@@ -2777,7 +2782,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                string strMsg = ex.Message;
+                log.Error(ex, "Error in {MethodName}: {ExceptionMessage}", nameof(LogSsoUpdate), ex.Message);
             }
 
             //var sql = "pkg_ems_sso.log_update(logentry, message) values(:inLogEntry, :inMessage)";
