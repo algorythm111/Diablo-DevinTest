@@ -133,7 +133,7 @@ namespace EM.Services.Security
                 }
                 catch (Exception ex)
                 {
-                    log.Debug("Unable to read session vars from unauthorized handler",ex);
+                    log.Debug(ex, "Unable to read session vars from unauthorized handler");
                 }
 
                 log.ForContext("SessionVars", sessionVars.StripPii(), true)
