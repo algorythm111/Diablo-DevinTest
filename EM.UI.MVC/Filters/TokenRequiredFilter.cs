@@ -28,10 +28,7 @@ namespace EM.UI.MVC.Filters
                 var cookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Access);
                 string accessToken = cookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 // either no token or it has expired!
-                using (_logger.CreateContext(cb => cb.WithPii()))
-                {
-                    _logger.Information("Access Token is {accessToken}", accessToken);
-                }
+                _logger.WithPii().Information("Access Token is {accessToken}", accessToken);
 
                 if (string.IsNullOrEmpty(accessToken))
                 {

@@ -46,10 +46,7 @@ namespace EM.Services.Security
             var sessionVars = actionContext.CreateSessionValues();
             
             log.Information("SessionVars: {@SessionVars}", sessionVars.StripPii());
-            using (log.CreateContext(cb => cb.WithPii()))
-            {
-                log.Information("SessionVars (with IP): {@SessionVars}", sessionVars);
-            }
+            log.WithPii().Information("SessionVars (with IP): {@SessionVars}", sessionVars);
             
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
@@ -88,10 +85,7 @@ namespace EM.Services.Security
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
                 log.Warning("Cross origin request for Bearer token detected");
-                using (log.CreateContext(cb => cb.WithPii()))
-                {
-                    log.Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
-                }
+                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
@@ -142,12 +136,9 @@ namespace EM.Services.Security
                     log.Debug("Unable to read session vars from unauthorized handler",ex);
                 }
 
-                log.Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
-                log.Warning("Authentication failure SessionVars: {@SessionVars}", sessionVars.StripPii());
-                using (log.CreateContext(cb => cb.WithPii()))
-                {
-                    log.Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
-                }
+                log.ForContext("SessionVars", sessionVars.StripPii(), true)
+                    .Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
+                log.WithPii().Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
             }
             catch (Exception ex)
             {

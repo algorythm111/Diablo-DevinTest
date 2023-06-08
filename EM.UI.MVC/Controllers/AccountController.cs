@@ -146,10 +146,8 @@ namespace EM.UI.MVC.Controllers
                 bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 UserCache.InvalidateUserSessionCache(bearerToken);
             }
-            using (_logger.CreateContext(cb => cb.WithPii()))
-            {
-                _logger.Debug("Existing bearer token (if any) is {bearerToken}", bearerToken);
-            }
+
+            _logger.WithPii().Debug("Existing bearer token (if any) is {bearerToken}", bearerToken);
 
             _logger.Debug("Submitting login attempt");
             try
@@ -357,10 +355,7 @@ namespace EM.UI.MVC.Controllers
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
 
-            using (_logger.CreateContext(cb => cb.WithPii()))
-            {
-                _logger.Warning("account/ui data: {data}", JsonConvert.SerializeObject(ui));
-            }
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
 
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
             // figure out where we're going
