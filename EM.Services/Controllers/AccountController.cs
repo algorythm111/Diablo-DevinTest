@@ -561,7 +561,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChooseCompany([FromBody] int companyId)
         {
-            _logger.LogDebug("Company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
+            _logger.LogDebug("Company assignment of {CompanyId} from user ID of {UserId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user session");
@@ -585,10 +585,7 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    using (_logger.CreateContext(cb => cb.WithPii()))
-                    {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
-                    }
+                    _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
                 }
 
 
@@ -726,7 +723,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChooseProxyCompany([FromBody] int companyId)
         {
-            _logger.LogDebug("Proxy company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
+            _logger.LogDebug("Proxy company assignment of {CompanyId} from user ID of {UserId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
@@ -742,10 +739,7 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    using (_logger.CreateContext(cb => cb.WithPii()))
-                    {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
-                    }
+                    _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
                 }
 
             }
@@ -771,7 +765,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChooseProxyEquityHolder([FromBody] int equityHolderId)
         {
-            _logger.LogDebug("Proxy equityholder assignment of {equityHolderId} from user ID of {userId}", equityHolderId, SessionVars.UserID);
+            _logger.LogDebug("Proxy equityholder assignment of {equityHolderId} from user ID of {UserId}", equityHolderId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");

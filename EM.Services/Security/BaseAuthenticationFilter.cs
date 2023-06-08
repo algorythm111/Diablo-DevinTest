@@ -105,7 +105,7 @@ namespace EM.Services.Security
             // use the webforms menu system to verify you have access to the route you're trying to hit
             var routeValidator = new RouteAccessValidator(userRepo);
             bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheckForMethods, sessionVars.SecurityLevel);
-            log.Debug("Route access result = {CanAccessRoute} for {RequestUriAbsolutePath}", canAccessRoute, actionContext.Request.RequestUri.AbsolutePath);
+            log.Debug("Route access {RouteAccessResult} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {
                 _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;

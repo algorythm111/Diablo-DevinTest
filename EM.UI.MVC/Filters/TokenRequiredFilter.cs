@@ -32,7 +32,7 @@ namespace EM.UI.MVC.Filters
 
                 if (string.IsNullOrEmpty(accessToken))
                 {
-                    _logger.Information("No Acess Token");
+                    _logger.Information("No Access Token");
                     var refreshCookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Refresh);
                     string refreshToken = refreshCookie.ReadEncryptedCookieValue(CookieValues.RefreshToken);
                     // if the refresh token is gone too, a login will be required
@@ -54,6 +54,7 @@ namespace EM.UI.MVC.Filters
                 var accessExpires = cookie.ReadEncryptedCookieValue(CookieValues.Expires).ToDateTime();
                 if (accessExpires < DateTime.Now)
                 {
+                    _logger.Information("Access Token has expired");
                     var refreshCookie = httpContext.RetrieveEncryptedCookie(CookieTypes.Refresh);
                     string refreshToken = refreshCookie.ReadEncryptedCookieValue(CookieValues.RefreshToken);
 
