@@ -351,7 +351,11 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public string ResetPassword([FromBody] string loginId)
         {
-            _logger.LogDebug("Password reset request received from {loginId}", loginId);
+            using (_logger.CreateContext(cb => cb.WithPii()))
+            {
+                _logger.LogDebug("Password reset request received from {LoginId}", loginId);
+            }
+
             var host = Request.RequestUri.DnsSafeHost;
             if (host.Contains("easiadmin"))
             {
@@ -583,7 +587,7 @@ namespace EM.Services.Controllers
                 {
                     using (_logger.CreateContext(cb => cb.WithPii()))
                     {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars);
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
                     }
                 }
 
@@ -740,7 +744,7 @@ namespace EM.Services.Controllers
                 {
                     using (_logger.CreateContext(cb => cb.WithPii()))
                     {
-                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars);
+                        _logger.LogError(ex, "Unable to synchronize company files. SessionVars = {@SessionVars}", SessionVars.StripPii());
                     }
                 }
 

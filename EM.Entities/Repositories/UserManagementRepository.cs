@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using Certent.EM.Logging;
 using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
 
@@ -74,7 +75,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save a user : {LoginId}", user.LoginId);
+                Log.Error(ex, "Failed to save a user");
+                Log.WithPii().Error(ex, "Failed to save a user : {LoginId}", user.LoginId);
+                
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -102,7 +105,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save a user : {LoginId} ({UserId})", user.LoginId, user.Id);
+                Log.Error(ex, "Failed to save a user: {UserId}", user.Id);
+                Log.WithPii().Error(ex, "Failed to save a user: {UserId} ({LoginId})", user.Id, user.LoginId);
+                
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -861,7 +866,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Cannot create contact information for the user - {LoginId}", user.LoginId);
+                        Log.Error(ex, "Cannot create contact information for the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Cannot create contact information for the user - {user}");
                         trans.Rollback();
                         return result;
@@ -875,7 +880,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Cannot create the user - {LoginId}", user.LoginId);
+                        Log.Error(ex, "Cannot create the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Cannot create the user - {user}");
                         trans.Rollback();
                         return result;
@@ -889,7 +894,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "Unable to update the user information for the user - {LoginId}", user.LoginId);
+                        Log.Error(ex, "Unable to update the user information for the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Unable to update the user information for the user - {user}");
                         trans.Rollback();
                         return result;

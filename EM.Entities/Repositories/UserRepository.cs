@@ -20,6 +20,7 @@ using System.Configuration;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using Certent.EM.Logging;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -1433,7 +1434,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to logout other sessions for SUID {Suid} and login ID of {LoginId}", suid, loginId);
+                log.Error(ex, "Unable to logout other sessions for SUID {Suid}", suid);
             }
         }
 

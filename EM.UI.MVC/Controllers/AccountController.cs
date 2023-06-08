@@ -195,7 +195,7 @@ namespace EM.UI.MVC.Controllers
             // must our password change?
             if (ui.Data.PasswordMustChange)
             {
-                _logger.Debug("User password must change for {loginId}", UserSession.LoginId);
+                _logger.Debug("User password must change for user {UserId}", UserSession.UserId);
                 var resetModel = new ChangePasswordViewModel();
                 resetModel.LoginId = UserSession.LoginId;
                 resetModel.CurrentPassword = model.Password;
@@ -217,7 +217,7 @@ namespace EM.UI.MVC.Controllers
             var result = string.Empty;
             try
             {
-                _logger.Debug("Logout request received from {loginId}", UserSession.LoginId);
+                _logger.Debug("Logout request received from user {UserId}", UserSession.UserId);
                 if (string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new { Area = "" });
                 result = await LogoutResults();
                 Response.ClearCookies(Request);
