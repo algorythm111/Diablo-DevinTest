@@ -452,9 +452,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="amortizeExpenseFrom">AMORTIZE EXPENSE FROM</label>
                                     <select name="amortizeExpenseFrom" ng-model="ctrl.grantService.grant.expenseStartType" class="form-control input-sm"
-                                            id="amortizeExpenseFrom">
-                                        <option value="Grant Date">Grant Date</option>
-                                        <option value="Vesting Start Date">Vesting Start Date</option>
+                                            id="amortizeExpenseFrom" ng-options="option for option in ctrl.expenseTypes">
                                     </select>
                                 </div>
                             </div>
@@ -724,10 +722,6 @@
                                                 <label class="control-label" for="terminationAction{{::terminationOverride.terminationType}}">TERMINATION ACTION</label>
                                                 <select class="form-control input-sm" id="terminationAction{{::terminationOverride.terminationType}}" name="terminationAction{{::terminationOverride.terminationType}}"
                                                         element-modifier="inputValModifier" required ng-model="terminationOverride.terminationAction" ng-change="prorateContinueVestAlert(terminationOverride.terminationAction)">
-                                                    <option value="Forfeit">Forfeit</option>
-                                                    <option value="Accelerate">Accelerate</option>
-                                                    <option value="Continue Vest">Continue Vest</option>
-                                                    <option ng-if="ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB'" value="Prorate with Continue Vest">Prorate with Continue Vest</option>
                                                 </select>
                                             </div>
                                         </div>
