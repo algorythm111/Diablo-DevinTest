@@ -73,6 +73,7 @@ namespace EM.Services
             jsonFormatter.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
             jsonFormatter.SerializerSettings.Converters.Add(new HackyTimezoneConverter());
             jsonFormatter.SupportedMediaTypes.Add(new MediaTypeHeaderValue("text/html"));
+            jsonFormatter.SupportedMediaTypes.Add(new MediaTypeHeaderValue("application/csp-report"));
 
             // Enable/Disable public API list from web.config
             if (ConfigurationManager.AppSettings["EnableSwagger"].ToBool())
