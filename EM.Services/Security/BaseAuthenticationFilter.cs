@@ -42,10 +42,9 @@ namespace EM.Services.Security
             log.Debug("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
             // set session information in SessionExtensions.
-            log.Debug("Creating session values");
             var sessionVars = actionContext.CreateSessionValues();
             
-            log.Information("SessionVars: {@SessionVars}", sessionVars.StripPii());
+            log.ForContext("SessionVars", sessionVars.StripPii(), true).Information("Loaded session values");
             log.WithPii().Information("SessionVars (with IP): {@SessionVars}", sessionVars);
             
             if (string.IsNullOrEmpty(sessionVars.SUID))
@@ -98,14 +97,14 @@ namespace EM.Services.Security
                 return base.IsAuthorized(actionContext);
             }
 
-            log.Information("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
+            log.Debug("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
 
             var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
 
             // use the webforms menu system to verify you have access to the route you're trying to hit
             var routeValidator = new RouteAccessValidator(userRepo);
             bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheckForMethods, sessionVars.SecurityLevel);
-            log.Debug("Route access {RouteAccessResult} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
+            log.Information("Route access {RouteAccessResult} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {
                 _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;
@@ -136,7 +135,7 @@ namespace EM.Services.Security
                     log.Debug(ex, "Unable to read session vars from unauthorized handler");
                 }
 
-                log.ForContext("SessionVars", sessionVars.StripPii(), true)
+                log.ForContext("SessionVars", sessionVars?.StripPii(), true)
                     .Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
                 log.WithPii().Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
             }

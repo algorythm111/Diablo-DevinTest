@@ -316,7 +316,7 @@ namespace EM.Services.Controllers
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
             {
-                _logger.LogDebug("Logout request received from SUID {suid} for user ID {userId}", SessionVars.SUID, SessionVars.UserID);
+                _logger.LogDebug("Logout request received from SUID {Suid} for user ID {UserId}", SessionVars.SUID, SessionVars.UserID);
 
                 var ssoProvider = _userRepo.GetSSOProvider(SessionVars.SUID) ?? new SSOProvider();
 

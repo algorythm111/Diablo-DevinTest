@@ -361,7 +361,7 @@ namespace EM.UI.MVC.Controllers
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet, ui.Data.HasInvestorViewRole, ui.Data.HasSection16Role, ui.Data.InvestorViewUrl, ui.Data.Section16PortalUrl);
-            _logger.Warning("profile selection complete ...");
+            _logger.Warning("Redirecting to {@RedirectLocation}", redirectLocation);
 
             if (noRedirect && redirectLocation is RedirectResult redirect)
             {
