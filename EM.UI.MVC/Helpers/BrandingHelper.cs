@@ -29,8 +29,8 @@ namespace EM.UI.MVC.Helpers
         [Transaction]
         public static string GetBrandClass(string companyName)
         {
-            return IsSiteBrandedBy(TDADefaultUrlSection, TDABrandingUrlsKey) ? TDA_BRAND_CLASS :
-                   IsSiteBrandedBy(SiebertDefaultUrlSection, SiebertBrandingUrlsKey) ? SIEBERT_BRAND_CLASS :
+            return IsTdaBrand() ? TDA_BRAND_CLASS :
+                   IsSiebertBrand() ? SIEBERT_BRAND_CLASS :
                    companyName;
         }
 
