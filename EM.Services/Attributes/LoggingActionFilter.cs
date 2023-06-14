@@ -28,9 +28,25 @@ namespace EM.Services.Attributes
             var actionName = actionContext?.ActionDescriptor?.ActionName;
             var logContext = new
             {
-                request?.RequestUri, 
+                request?.RequestUri,
                 HttpMethod = request?.Method,
-                SessionVars = sessionValues,
+                SessionVars = new
+                {
+                    AdvisorCompanyId = sessionValues?.AdvisorCompanyId == 0 ? null : sessionValues?.AdvisorCompanyId,
+                    SessionID = sessionValues?.SessionID == 0 ? null : sessionValues?.SessionID,
+                    UserID = sessionValues?.UserID == 0 ? null : sessionValues?.UserID,
+                    SUID = sessionValues?.SUID == "" ? null : sessionValues?.SUID,
+                    CompanyID = sessionValues?.CompanyID == 0 ? null : sessionValues?.CompanyID,
+                    RoleID = sessionValues?.RoleID == 0 ? null : sessionValues?.RoleID,
+                    ParentRoleID = sessionValues?.ParentRoleID == 0 ? null : sessionValues?.ParentRoleID,
+                    BrokerID = sessionValues?.BrokerID == 0 ? null : sessionValues?.BrokerID,
+                    BrokerCompanyID = sessionValues?.BrokerCompanyID == 0 ? null : sessionValues?.BrokerCompanyID,
+                    BrokerInterfaceID = sessionValues?.BrokerInterfaceID == 0 ? null : sessionValues?.BrokerInterfaceID,
+                    SecurityLevel = sessionValues?.SecurityLevel == 0 ? null : sessionValues?.SecurityLevel,
+                    EquityHolderID = sessionValues?.EquityHolderID == 0 ? null : sessionValues?.EquityHolderID,
+                    ProxyEquityHolderID = sessionValues?.ProxyEquityHolderID == 0 ? null : sessionValues?.ProxyEquityHolderID,
+                    ProxyCompanyID = sessionValues?.ProxyCompanyID == 0 ? null : sessionValues?.ProxyCompanyID,
+                },
                 ActionName = actionName
             };
             
