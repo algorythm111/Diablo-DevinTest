@@ -99,74 +99,73 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
-            using (IDisposable loggerRequestContext = _logger.CreateContext(cb => cb.WithRequest(xml, "XML")))
+            using (_logger.CreateContext(cb => cb.WithPii()))
             {
-                _logger.LogDebug("SAML SSO attempt starting with xml of {xml}", xml);
-
-                if (string.IsNullOrEmpty(xml))
-                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                        SSOSignInResult.NO_SAML_RESPONSE.ToString());
-
-                var messageCount = 0;
-                _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
-
-                XmlElement parsedXml;
-                try
-                {
-                    var doc = new XmlDocument();
-                    doc.PreserveWhitespace = true;
-                    doc.LoadXml(xml);
-                    parsedXml = doc.DocumentElement;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Unable to parse XML");
-                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
-                }
-
-                _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
-
-                var packagedResult = new SSOSignInResultDTO();
-                var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
-
-                ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
-                var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
-                _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
-                if (result != SSOSignInResult.SUCCESS)
-                {
-                    _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
-                    _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
-                    packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
-                    packagedResult.Message = result.ToString();
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
-                }
-
-                // generate a token response + cookies
-                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
-                _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
-
-                var legacySession = new LegacySession();
-                var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
-                var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
-                {
-                    HttpOnly = true
-                };
-
-
-                packagedResult.Message = result.ToString();
-                packagedResult.TokenResponse = tokenResponse;
-
-                var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
-
-                response.Headers.AddCookies(new[] { oldCookieHeader });
-                using (_logger.CreateContext(cb => cb.WithRequest(xml, "XML").WithResponse(packagedResult.Message, "")))
-                {
-                    _logger.LogDebug("SAML attempt complete with {message}", packagedResult.Message);
-                }
-                _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
-                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
-                return response;
+                _logger.LogDebug("SAML SSO attempt starting with xml of {SsoRequestXml}", xml);
             }
+
+            if (string.IsNullOrEmpty(xml))
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                    SSOSignInResult.NO_SAML_RESPONSE.ToString());
+
+            var messageCount = 0;
+            _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
+
+            XmlElement parsedXml;
+            try
+            {
+                var doc = new XmlDocument();
+                doc.PreserveWhitespace = true;
+                doc.LoadXml(xml);
+                parsedXml = doc.DocumentElement;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unable to parse XML");
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
+            }
+
+            _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
+
+            var packagedResult = new SSOSignInResultDTO();
+            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+
+            ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
+            var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+            _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
+            if (result != SSOSignInResult.SUCCESS)
+            {
+                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
+                _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
+                packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                packagedResult.Message = result.ToString();
+                return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
+            }
+
+            // generate a token response + cookies
+            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+            _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
+
+            var legacySession = new LegacySession();
+            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+            {
+                HttpOnly = true
+            };
+
+
+            packagedResult.Message = result.ToString();
+            packagedResult.TokenResponse = tokenResponse;
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+
+            response.Headers.AddCookies(new[] { oldCookieHeader });
+
+            _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
+            _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
+            _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
+            
+            return response;
         }
 
 
