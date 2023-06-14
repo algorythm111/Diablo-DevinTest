@@ -3665,6 +3665,7 @@
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />
+    <Folder Include="Content\assets\siebert\" />
     <Folder Include="Content\bower_components\pdfmake\libs\FileSaver.js\" />
     <Folder Include="Content\Styles\Areas\Dashboard\" />
     <Folder Include="Mappings\FromDTO\" />
