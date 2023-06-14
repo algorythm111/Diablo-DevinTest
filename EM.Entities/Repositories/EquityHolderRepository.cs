@@ -3094,7 +3094,9 @@ namespace EM.Entities.Repositories
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-
+                    
+                    Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
+                    
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3119,6 +3121,9 @@ namespace EM.Entities.Repositories
                         result.AddError("Cannot find equityholder");
                         return result;
                     }
+
+                    Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
+                   
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                 }
@@ -3162,6 +3167,7 @@ namespace EM.Entities.Repositories
                     {
                         context.EMS_EQUITYHOLDERS.Add(entity);
                         result.RecordsChanged += context.SaveChanges();
+                        Log.Debug("Created new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
                     }
                     catch (Exception ex)
                     {
@@ -3205,6 +3211,8 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
+                    
+                    Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
                     context.Database.ExecuteSqlCommand("UPDATE EMS_EQUITYHOLDER SET TaxID = CRYPT(:taxid) WHERE EquityHolderID = :eqhid", equityHolder.TaxID, equityHolder.Id);
@@ -3248,6 +3256,8 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
+                    
+                    Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
                     result.CreatedIds.Add(result.CreatedEquityHolderId);
