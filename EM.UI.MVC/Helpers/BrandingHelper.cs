@@ -89,7 +89,7 @@ namespace EM.UI.MVC.Helpers
 
                     if (string.IsNullOrEmpty(brandingUrls))
                     {
-                        logger.Debug("[BrandingHelper] Reading siebert Branding Urls from DB");
+                        logger.Debug("[BrandingHelper] Reading Branding Urls from DB for {brandingUrlsKey}", brandingUrlsKey);
                         var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                         if (connectionString != null)
                         {
@@ -105,7 +105,7 @@ namespace EM.UI.MVC.Helpers
                                         if (res != null)
                                         {
                                             brandingUrls = res.ToString();
-                                            logger.Debug("[BrandingHelper] siebert Branding Urls from DB {brandingUrls}", brandingUrls);
+                                            logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
                                         }
                                     }
                                 }
