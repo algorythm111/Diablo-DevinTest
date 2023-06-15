@@ -5072,7 +5072,7 @@ namespace EM.Entities.Repositories
             HtmlDocument doc = new HtmlDocument();
             using (var stream = new MemoryStream(htmlData))
             {
-                doc.Load(stream);
+                doc.Load(stream, true);
             }
 
             return !doc.ParseErrors.Any();
