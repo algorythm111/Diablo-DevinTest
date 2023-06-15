@@ -1096,7 +1096,7 @@ namespace EM.Entities.Repositories
                     // Should fix legacy and the stored procedure.
                     //result.Errors.Add("There was an error trying to create deu.");
 
-                    Log.Error("There was an error trying to create DEU", e);
+                    Log.Error(e, "There was an error trying to create DEU");
                 }
             }
 

@@ -161,10 +161,8 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             string redirectUrl;
             if (!string.IsNullOrEmpty(ui.Data.SociousReturnURL))
             {
-                using (_logger.CreateContext(cb => cb.WithPii()))
-                {
-                    _logger.Debug("Redirecting to Socious after reading this sessionvar: {sociousReturnURL}", ui.Data.SociousReturnURL);
-                }
+                _logger.WithPii().Debug("Redirecting to Socious after reading this sessionvar: {sociousReturnURL}", ui.Data.SociousReturnURL);
+                
                 host = Request.Url.DnsSafeHost;
                 string payload = ui.Data.SociousReturnURL;
                 redirectUrl = @"https://" + host + "/sys/sso/community/acs.aspx?p=" + payload;

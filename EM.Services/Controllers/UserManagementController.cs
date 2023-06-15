@@ -11,6 +11,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Users.Enums;
 using NewRelic.Api.Agent;
 
@@ -77,7 +78,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateUser(UserDTO dto)
         {
-            Log.Debug("Creating user {LoginId}", dto.LoginId);
+            Log.WithPii().Debug("Creating user {LoginId}", dto.LoginId);
             var bo = Mapper.Map<User>(dto);
             var result = bo.Save(_userManagementRepository, SessionVars.UserID);
             var response = Request.CreateResponse(result);
@@ -95,7 +96,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateUser(UserDTO dto)
         {
-            Log.Debug("Updating user {LoginId} ({UserId})", dto.LoginId, dto.Id);
+            Log.Debug("Updating user {UserId}", dto.Id);
             var bo = Mapper.Map<User>(dto);
             var result = bo.Save(_userManagementRepository, SessionVars.UserID);
             var response = Request.CreateResponse(result);

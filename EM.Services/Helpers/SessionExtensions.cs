@@ -57,7 +57,7 @@ namespace EM.Services.Helpers
         }
 
         /// <summary>
-        /// Returns a copy of the <see cref="SessionValues"/> object but without IP addresses
+        /// Returns a copy of the <see cref="SessionValues"/> object but without the Login ID and IP addresses
         /// </summary>
         /// <param name="sessionValues"></param>
         /// <returns></returns>
@@ -78,7 +78,7 @@ namespace EM.Services.Helpers
                 BrokerInterfaceID = sessionValues.BrokerInterfaceID,
                 SecurityLevel = sessionValues.SecurityLevel,
                 EquityHolderID = sessionValues.EquityHolderID,
-                LoginID = sessionValues.LoginID,
+                LoginID = "",
                 ProxyEquityHolderID = sessionValues.ProxyEquityHolderID,
                 ProxyCompanyID = sessionValues.ProxyCompanyID,
                 IPAddress = "",
