@@ -35242,6 +35242,11 @@ body.tda .dropdown-menu > .active > a, body.tda .dropdown-menu > .active > a:hov
   opacity: 0.5;
 }
 
+@font-face {
+    font-family: 'Neue Haas Grotesk Display Pro';
+    src: url("/em/Content/Fonts/NeueHaasDisplayMediu.ttf");
+}
+
 .siebert button.btn-primary,
 .siebert button.btn-primary-inverse,
 .siebert input.btn-primary,
