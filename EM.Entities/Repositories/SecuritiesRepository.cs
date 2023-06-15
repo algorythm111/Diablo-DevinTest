@@ -819,9 +819,24 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
             }
             entity.PRICEDATE = marketPrice.PriceDate.Date;
-            entity.HIGHPRICE = marketPrice.HighPrice;
-            entity.LOWPRICE = marketPrice.LowPrice;
-            entity.CLOSEPRICE = marketPrice.ClosePrice;
+            if (entity.HIGHPRICE != marketPrice.HighPrice)
+            {
+                entity.HIGHPRICE = marketPrice.HighPrice;
+                entity.ISHIGHPRICEMANUALLYUPDATED = "Y";
+            }
+
+            if (entity.LOWPRICE != marketPrice.LowPrice)
+            {
+                entity.LOWPRICE = marketPrice.LowPrice;
+                entity.ISLOWPRICEMANUALLYUPDATED = "Y";
+            }
+
+            if (entity.CLOSEPRICE != marketPrice.ClosePrice)
+            {
+                entity.CLOSEPRICE = marketPrice.ClosePrice;
+                entity.ISCLOSEPRICEMANUALLYUPDATED = "Y";
+            }
+
             entity.SPECIALPRICE = marketPrice.SpecialPrice;
             try
             {
