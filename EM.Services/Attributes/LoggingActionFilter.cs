@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.Services.Helpers;
 using Serilog.Context;
 
@@ -55,6 +56,19 @@ namespace EM.Services.Attributes
                 _log.Debug("Executing WebAPI action {ActionName}, user {UserId}, role {RoleId}, company {CompanyId}", actionName, sessionValues?.UserID, sessionValues?.RoleID, sessionValues?.CompanyID);
                 var response = await continuation();
                 _log.Debug("WebAPI action {ActionName} completed with status {StatusCodeInt} {ReasonPhrase}", actionName, (int?)response?.StatusCode, response?.ReasonPhrase);
+
+                try
+                {
+                    if ((response?.Content as ObjectContent)?.Value is ISaveResult saveResult)
+                    {
+                        _log.Debug("WebAPI action {ActionName} result: {@SaveResult}", actionName, saveResult);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _log.Error(ex, "Error logging save result for action {ActionName}", actionName);
+                }
+
                 return response;
             }
         }
