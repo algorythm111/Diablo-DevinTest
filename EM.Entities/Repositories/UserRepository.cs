@@ -2730,7 +2730,7 @@ namespace EM.Entities.Repositories
             try
             {
                 log.ForContext("SsoLogValues", new { ProviderID, EquityHolderID, AttributeCompany, AttributeRole, AttributeParticipant, AssertionSigned, ResponseSigned, AssertionVerified, ResponseVerified, AssertionEncrypted }, true)
-                    .Debug("{MethodName}: ID = {SsoLogId}, Provider = {Provider}, CompanyID = {CompanyId}, PostSuccess = {PostSuccess}", nameof(LogSsoUpdate), ID, Provider, CompanyID, PostSuccess);
+                    .Debug("SSO update: ID = {SsoLogId}, Provider = {Provider}, CompanyID = {CompanyId}, PostSuccess = {PostSuccess}", ID, Provider, CompanyID, PostSuccess);
 
                 if (ID < 1) return;
                 string strSQL = string.Empty;
