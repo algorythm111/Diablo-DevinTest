@@ -11,13 +11,17 @@ namespace EM.UI.MVC.Helpers
 {
     public static class BrandingHelper
     {
+        private const string SiebertDefaultUrlSection = "DefaultSiebertBrandingUrls";
+        private const string TDADefaultUrlSection = "DefaultTDABrandingUrls";
         private const string TDABrandingUrlsKey = "SOA_TDA_BRANDING_URLS";
+        private const string SiebertBrandingUrlsKey = "SOA_SIEBERT_BRANDING_URLS";
 
         private static readonly ObjectCache _cache = MemoryCache.Default;
 
         private static ILogger logger = Log.Logger.ForContext(typeof(BrandingHelper));
 
         public const string TDA_BRAND_CLASS = "tda";
+        public const string SIEBERT_BRAND_CLASS = "siebert";
         public const string TDA_BRAND_COMPANY = "TD Ameritrade";
 
         private static object lockObj = new object();
@@ -25,59 +29,71 @@ namespace EM.UI.MVC.Helpers
         [Transaction]
         public static string GetBrandClass(string companyName)
         {
-            return IsTdaBrand() ? TDA_BRAND_CLASS : companyName;
+            return IsTdaBrand() ? TDA_BRAND_CLASS :
+                   IsSiebertBrand() ? SIEBERT_BRAND_CLASS :
+                   companyName;
         }
 
         [Transaction]
-        public static bool IsTdaBrand()
+        public static bool IsSiteBrandedBy(string urlsSectionForAppSettings, string brandingUrlsKey)
         {
-            var isTdaBrand = false;
+            var IsSiteBranded = false;
 
             try
             {
-                string tdaBrandingUrlsFromAppSettings = ConfigurationManager.AppSettings.Get("DefaultTDABrandingUrls");
-                logger.Debug("[BrandingHelper] TDA Branding Urls from AppSettings: {urls}", tdaBrandingUrlsFromAppSettings ?? "NULL");
+                string brandingUrlsFromAppSettings = ConfigurationManager.AppSettings.Get(urlsSectionForAppSettings);
+                logger.Debug("[BrandingHelper] Branding Urls from AppSettings: {urls}", brandingUrlsFromAppSettings ?? "NULL");
 
-                string tdaBrandingUrls = !string.IsNullOrEmpty(tdaBrandingUrlsFromAppSettings) ? tdaBrandingUrlsFromAppSettings : GetTDABrandingUrlsFromDatabase();
-                logger.Debug("[BrandingHelper] TDA Branding Urls: {tdaBrandingUrls}", tdaBrandingUrls);
+                string brandingUrls = !string.IsNullOrEmpty(brandingUrlsFromAppSettings) ? brandingUrlsFromAppSettings : GetBrandingUrlsFromDatabase(brandingUrlsKey);
+                logger.Debug("[BrandingHelper] Branding Urls: {brandingUrls}", brandingUrls);
 
-                if (!string.IsNullOrEmpty(tdaBrandingUrls))
+                if (!string.IsNullOrEmpty(brandingUrls))
                 {
                     var host = HttpContext.Current.Request.Url.Host;
-                    var tdaBrandingUrlsList = tdaBrandingUrls.Split(';');
+                    var tdaBrandingUrlsList = brandingUrls.Split(';');
 
                     if (tdaBrandingUrlsList.Any(url => host.Contains(url)))
                     {
-                        logger.Debug("[BrandingHelper] Host matched with one of the TDA branding urls");
-                        isTdaBrand = true;
+                        logger.Debug("[BrandingHelper] Host matched with one of the branding urls from {brandingUrlsKey}", brandingUrlsKey);
+                        IsSiteBranded = true;
                     }
                 }
             }
             catch (Exception e)
             {
-                logger.Error(e, "[BrandingHelper] Error while request SOA_TDA_BRANDING_URLS Schema property");
+                logger.Error(e, "[BrandingHelper] Error while request {brandingUrlsKey} Schema property", brandingUrlsKey);
             }
 
-            return isTdaBrand;
+            return IsSiteBranded;
         }
 
-        [Trace]
-        private static string GetTDABrandingUrlsFromDatabase()
+        public static bool IsTdaBrand()
         {
-            string tdaBrandingUrls = string.Empty;
+            return IsSiteBrandedBy(TDADefaultUrlSection, TDABrandingUrlsKey);
+        }
+
+        public static bool IsSiebertBrand()
+        {
+            return IsSiteBrandedBy(SiebertDefaultUrlSection, SiebertBrandingUrlsKey);
+        }
+
+        private static string GetBrandingUrlsFromDatabase(string brandingUrlsKey)
+        {
+            string brandingUrls = string.Empty;
 
             try
             {
-                lock(lockObj) {
-                    tdaBrandingUrls = GetTDABrandingUrlsFromCache();
+                lock (lockObj)
+                {
+                    brandingUrls = GetBrandingUrlsFromCache(brandingUrlsKey);
 
-                    if(string.IsNullOrEmpty(tdaBrandingUrls))
+                    if (string.IsNullOrEmpty(brandingUrls))
                     {
-                        logger.Debug("[BrandingHelper] Reading TDA Branding Urls from DB");
+                        logger.Debug("[BrandingHelper] Reading Branding Urls from DB for {brandingUrlsKey}", brandingUrlsKey);
                         var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                         if (connectionString != null)
                         {
-                            var sql = $"SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = '{TDABrandingUrlsKey}'";
+                            var sql = $"SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = '{brandingUrlsKey}'";
                             try
                             {
                                 using (var con = new OracleConnection(connectionString))
@@ -88,38 +104,38 @@ namespace EM.UI.MVC.Helpers
                                         var res = cmd.ExecuteScalar();
                                         if (res != null)
                                         {
-                                            tdaBrandingUrls = res.ToString();
-                                            logger.Debug("[BrandingHelper] TDA Branding Urls from DB {tdaBrandingUrls}", tdaBrandingUrls);
+                                            brandingUrls = res.ToString();
+                                            logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
                                         }
                                     }
                                 }
                             }
                             catch (Exception e)
                             {
-                                logger.Error(e, "[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", TDABrandingUrlsKey);
+                                logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
                             }
                         }
 
-                        if(!string.IsNullOrEmpty(tdaBrandingUrls))
-                            _cache.Set(TDABrandingUrlsKey, tdaBrandingUrls, new CacheItemPolicy());
+                        if (!string.IsNullOrEmpty(brandingUrls))
+                            _cache.Set(brandingUrlsKey, brandingUrls, new CacheItemPolicy());
 
-                        logger.Debug("[BrandingHelper] {TDABrandingUrlsKey} from API: {tdaBrandingUrls}", TDABrandingUrlsKey, tdaBrandingUrls);
+                        logger.Debug("[BrandingHelper] {brandingUrls} from API: {brandingUrls}", brandingUrlsKey, brandingUrls);
                     }
 
                 }
             }
             catch (Exception e)
             {
-                logger.Error(e, "[BrandingHelper] Error while read {TDABrandingUrlsKey} Schema property", TDABrandingUrlsKey);
+                logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
             }
 
-            return tdaBrandingUrls;
+            return brandingUrls;
         }
 
         [Trace]
-        private static string GetTDABrandingUrlsFromCache()
+        private static string GetBrandingUrlsFromCache(string brandingUrlsKey)
         {
-            object cacheValue = _cache.Get(TDABrandingUrlsKey);
+            object cacheValue = _cache.Get(brandingUrlsKey);
             return cacheValue != null ? cacheValue.ToString() : string.Empty;
         }
     }
