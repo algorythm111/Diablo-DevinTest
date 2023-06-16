@@ -4,8 +4,6 @@
 
     svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc, $sessionStorage) {
-        //const windowOnload = window.onload || ((a: any): any => {});
-        //window.onload = function () { windowOnload(); };
         var me = this;
         me.gateway = reportGatewaySvc;
 

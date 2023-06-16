@@ -19,7 +19,7 @@ namespace EM.Services.Background
         public void OnCreated(CreatedContext context)
         {
             Logger.Debug(
-                "Hangfire: Job that is based on method `{MethodName}` has been created with id `{BackgroundJobId}`",
+                "Hangfire: Job that is based on method `{MethodName}` has been created with id `{BackgroundJobId:l}`",
                 context.Job.Method.Name,
                 context.BackgroundJob?.Id);
         }
@@ -27,7 +27,7 @@ namespace EM.Services.Background
         public void OnPerforming(PerformingContext context)
         {
             Logger.Debug(
-                "Hangfire: Starting to perform job `{BackgroundJobId}` ({MethodName})",
+                "Hangfire: Starting to perform job `{BackgroundJobId:l}` ({MethodName})",
                 context.BackgroundJob.Id,
                 context.BackgroundJob.Job.Method.Name);
         }
@@ -35,7 +35,7 @@ namespace EM.Services.Background
         public void OnPerformed(PerformedContext context)
         {
             Logger.Information(
-                "Hangfire: Job `{BackgroundJobId}` ({MethodName}) has been performed",
+                "Hangfire: Job `{BackgroundJobId:l}` ({MethodName}) has been performed",
                 context.BackgroundJob.Id,
                 context.BackgroundJob.Job.Method.Name);
         }
@@ -46,7 +46,7 @@ namespace EM.Services.Background
             if (failedState != null)
             {
                 Logger.Warning(failedState.Exception,
-                    "Hangfire: Job `{BackgroundJobId}` ({MethodName}) has been failed due to an exception",
+                    "Hangfire: Job `{BackgroundJobId:l}` ({MethodName}) has been failed due to an exception",
                     context.BackgroundJob.Id,
                     context.BackgroundJob.Job.Method.Name);
             }
@@ -55,7 +55,7 @@ namespace EM.Services.Background
         public void OnStateApplied(ApplyStateContext context, IWriteOnlyTransaction transaction)
         {
             Logger.Debug(
-                "Hangfire: Job `{BackgroundJobId}` state was changed from `{OldStateName}` to `{NewStateName}`",
+                "Hangfire: Job `{BackgroundJobId:l}` state was changed from `{OldStateName}` to `{NewStateName}`",
                 context.BackgroundJob.Id,
                 context.OldStateName,
                 context.NewState.Name);
@@ -64,7 +64,7 @@ namespace EM.Services.Background
         public void OnStateUnapplied(ApplyStateContext context, IWriteOnlyTransaction transaction)
         {
             Logger.Debug(
-                "Hangfire: Job `{BackgroundJobId}` state `{OldStateName}` was unapplied",
+                "Hangfire: Job `{BackgroundJobId:l}` state `{OldStateName}` was unapplied",
                 context.BackgroundJob.Id,
                 context.OldStateName);
         }

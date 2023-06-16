@@ -548,10 +548,7 @@ namespace EM.BusinessLogic.Users
             catch (Exception ex)
             {
                 log.Error(ex, "Unable to decipher hashed query string");
-                using (log.CreateContext(cb => cb.WithPii()))
-                {
-                    log.Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);
-                }
+                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);
                
                 return SSOSignInResult.DECRYPTION_FAILED;
             }

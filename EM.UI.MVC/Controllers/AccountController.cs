@@ -146,10 +146,8 @@ namespace EM.UI.MVC.Controllers
                 bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 UserCache.InvalidateUserSessionCache(bearerToken);
             }
-            using (_logger.CreateContext(cb => cb.WithPii()))
-            {
-                _logger.Debug("Existing bearer token (if any) is {bearerToken}", bearerToken);
-            }
+
+            _logger.WithPii().Debug("Existing bearer token (if any) is {bearerToken}", bearerToken);
 
             _logger.Debug("Submitting login attempt");
             try
@@ -197,7 +195,7 @@ namespace EM.UI.MVC.Controllers
             // must our password change?
             if (ui.Data.PasswordMustChange)
             {
-                _logger.Debug("User password must change for {loginId}", UserSession.LoginId);
+                _logger.Debug("User password must change for user {UserId}", UserSession.UserId);
                 var resetModel = new ChangePasswordViewModel();
                 resetModel.LoginId = UserSession.LoginId;
                 resetModel.CurrentPassword = model.Password;
@@ -219,7 +217,7 @@ namespace EM.UI.MVC.Controllers
             var result = string.Empty;
             try
             {
-                _logger.Debug("Logout request received from {loginId}", UserSession.LoginId);
+                _logger.Debug("Logout request received from user {UserId}", UserSession.UserId);
                 if (string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new { Area = "" });
                 result = await LogoutResults();
                 Response.ClearCookies(Request);
@@ -357,16 +355,13 @@ namespace EM.UI.MVC.Controllers
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
 
-            using (_logger.CreateContext(cb => cb.WithPii()))
-            {
-                _logger.Warning("account/ui data: {data}", JsonConvert.SerializeObject(ui));
-            }
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
 
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet, ui.Data.HasInvestorViewRole, ui.Data.HasSection16Role, ui.Data.InvestorViewUrl, ui.Data.Section16PortalUrl);
-            _logger.Warning("profile selection complete ...");
+            _logger.Warning("Redirecting to {@RedirectLocation}", redirectLocation);
 
             if (noRedirect && redirectLocation is RedirectResult redirect)
             {

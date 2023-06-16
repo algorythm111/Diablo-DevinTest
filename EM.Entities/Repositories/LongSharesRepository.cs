@@ -2471,7 +2471,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception exception)
             {
-                _logger.LogError("An error occurred attempting to check account cash balance and positions", exception);
+                _logger.LogError(exception, "An error occurred attempting to check account cash balance and positions");
             }
 
             return hasCashBalance;
@@ -2542,7 +2542,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception exception)
             {
-                _logger.LogError("An error occurred attempting to check if there are active lots associated to the sourceId", exception);
+                _logger.LogError(exception, "An error occurred attempting to check if there are active lots associated to the sourceId");
             }
             return (lotCount > 0) ? true : false;
         }

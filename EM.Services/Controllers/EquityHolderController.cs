@@ -31,6 +31,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using Certent.EM.Logging;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
@@ -514,7 +515,10 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateEquityholder(EquityHolderDTO model)
         {
-            _logger.LogDebug("Creating equityholder {model}", model);
+            using (_logger.CreateContext(lb => lb.WithPii()))
+            {
+                _logger.LogDebug("Creating equityholder {@EquityHolderDto}", model);
+            }
 
             var bo = Mapper.Map<EquityHolder>(model);
 

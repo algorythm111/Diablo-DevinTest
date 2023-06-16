@@ -35,6 +35,12 @@ namespace EM.Entities.Securities
 
         public decimal? SPECIALPRICE { get; set; }
 
+        public string ISHIGHPRICEMANUALLYUPDATED { get; set; }
+
+        public string ISLOWPRICEMANUALLYUPDATED { get; set; }
+
+        public string ISCLOSEPRICEMANUALLYUPDATED { get; set; }
+
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
     }
 }

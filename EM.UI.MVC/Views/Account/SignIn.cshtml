@@ -10,6 +10,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
+    var isSiebertEnv = BrandingHelper.IsSiebertBrand();
     var isTdaEnv = BrandingHelper.IsTdaBrand();
     var versionInfo = "";
     if (Model != null)
@@ -77,7 +78,7 @@
                                 </div>
                             </form>
 
-                            @if (!isBamlEnv && !isTdaEnv)
+                            @if (!isBamlEnv && !isTdaEnv && !isSiebertEnv)
                             {
                                 <div class="login-content-text">
                                     Versions: @versionInfo

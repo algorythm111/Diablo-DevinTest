@@ -38,7 +38,6 @@ namespace EM.Utilities.Middleware
                 HttpMethod = request?.Method,
                 Suid = suid,
                 UserId = userIdentity?.GetUserId(),
-                UserName = userIdentity?.Name,
                 AuthenticationType = userIdentity?.AuthenticationType,
                 RequestGuid = Guid.NewGuid().ToString("D")
             };

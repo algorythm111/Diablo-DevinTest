@@ -45,7 +45,7 @@ namespace EM.Tests.LoggingTests
             }
             catch (Exception ex)
             {
-                log.Warning("warn",ex);
+                log.Warning(ex, "warn");
             }
 
             //TODO - go find the log and verify it logged correctly
