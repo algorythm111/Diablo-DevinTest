@@ -535,7 +535,7 @@
         }
     </script>
 
-    <script type="text/javascript">
+<script type="text/javascript">
         var viewer = [];
         var xmlHttp;
         var requestURL = window.location.href;
@@ -850,7 +850,7 @@
                         vm.reportTitle = inObj.Report.Title;
                         vm.reportCode = inObj.Report.ReportCode;
                         vm.roleId = inObj.Report.Role;
-                        vm.isStandard = inObj.Report.StandardReport;
+                        vm.isStandard = inObj.Report.StandardReport && !inObj.Report.InteractiveData;
                         vm.interactiveDataId = inObj.InteractiveJSONdataId;
                         vm.isChangeForSaving = false;
                         vm.isChangeReportUserCode = false;

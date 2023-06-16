@@ -472,7 +472,7 @@
 
         function round(number, places) {
             var pow = Math.pow(10, places);
-            return Math.round(number * pow) / pow;
+            return (Math.round(number * pow) / pow).toFixed(places);
         };
 
         vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {

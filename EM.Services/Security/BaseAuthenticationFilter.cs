@@ -42,14 +42,10 @@ namespace EM.Services.Security
             log.Debug("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
             // set session information in SessionExtensions.
-            log.Debug("Creating session values");
             var sessionVars = actionContext.CreateSessionValues();
             
-            log.Information("SessionVars: {@SessionVars}", sessionVars.StripPii());
-            using (log.CreateContext(cb => cb.WithPii()))
-            {
-                log.Information("SessionVars (with IP): {@SessionVars}", sessionVars);
-            }
+            log.ForContext("SessionVars", sessionVars.StripPii(), true).Information("Loaded session values");
+            log.WithPii().Information("SessionVars (with IP): {@SessionVars}", sessionVars);
             
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
@@ -88,10 +84,7 @@ namespace EM.Services.Security
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
                 log.Warning("Cross origin request for Bearer token detected");
-                using (log.CreateContext(cb => cb.WithPii()))
-                {
-                    log.Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
-                }
+                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
@@ -104,14 +97,14 @@ namespace EM.Services.Security
                 return base.IsAuthorized(actionContext);
             }
 
-            log.Information("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
+            log.Debug("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
 
             var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
 
             // use the webforms menu system to verify you have access to the route you're trying to hit
             var routeValidator = new RouteAccessValidator(userRepo);
             bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheckForMethods, sessionVars.SecurityLevel);
-            log.Debug("Route access result = {CanAccessRoute} for {RequestUriAbsolutePath}", canAccessRoute, actionContext.Request.RequestUri.AbsolutePath);
+            log.Information("Route access {RouteAccessResult:l} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {
                 _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;
@@ -139,15 +132,12 @@ namespace EM.Services.Security
                 }
                 catch (Exception ex)
                 {
-                    log.Debug("Unable to read session vars from unauthorized handler",ex);
+                    log.Debug(ex, "Unable to read session vars from unauthorized handler");
                 }
 
-                log.Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
-                log.Warning("Authentication failure SessionVars: {@SessionVars}", sessionVars.StripPii());
-                using (log.CreateContext(cb => cb.WithPii()))
-                {
-                    log.Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
-                }
+                log.ForContext("SessionVars", sessionVars?.StripPii(), true)
+                    .Warning("Authentication failure at {RequestUri} Controller: {ControllerName} Action: {ActionName}", actionContext.Request.RequestUri, controllerName, actionName);
+                log.WithPii().Warning("Authentication failure SessionVars (with IP): {@SessionVars}", sessionVars);
             }
             catch (Exception ex)
             {
