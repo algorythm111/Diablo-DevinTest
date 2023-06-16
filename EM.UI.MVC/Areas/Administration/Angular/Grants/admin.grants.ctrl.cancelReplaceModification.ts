@@ -261,7 +261,7 @@
                 let sharesOutstandingPromise: any;
                     vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
                 if (vm.newGrant.grantDate) {
-                    if (vm.grantSvc.isOptionGrant(vm.newGrant.awardType)) {
+                    if (vm.grantSvc.isOptionGrant(vm.grantSvc.grant.awardType)) {
                         sharesOutstandingPromise = vm.grantSvc.getOptionsSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);
                         sharesOutstandingPromise.then(function (result) {
                             vm.grantSvc.grant.shareBalance = result.value;
