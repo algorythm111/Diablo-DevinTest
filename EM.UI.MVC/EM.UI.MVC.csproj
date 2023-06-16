@@ -437,6 +437,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <Content Include="Areas\Administration\Content\fileManager.scss" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
+    <Content Include="Content\Styles\siebert.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
