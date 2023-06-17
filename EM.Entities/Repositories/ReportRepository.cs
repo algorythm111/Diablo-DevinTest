@@ -3092,7 +3092,7 @@ namespace EM.Entities.Repositories
                         }
                         catch (Exception ex)
                         {
-                            Log.Debug(ex, "Award type not supported + " + award);
+                            Log.Debug(ex, "Award type not supported: {AwardType}", award);
                         }
 
                     }
@@ -5406,7 +5406,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error saving params into temp table " + ex.Message);
+                    Log.Error(ex, "Error saving params into temp table: {ExceptionMessage}", ex.Message);
                 }
 
                 #region insert into ems_report_filters //deprecated
@@ -5428,7 +5428,7 @@ namespace EM.Entities.Repositories
                 //}
                 //catch (Exception ex)
                 //{
-                //    log.Error(ex, "Error saving into report_filters table " + ex.Message);
+                //    log.Error(ex, "Error saving into report_filters table: {ExceptionMessage}", ex.Message);
                 //}
 
                 #endregion
@@ -7248,7 +7248,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error saving params into temp table " + ex.Message);
+                    Log.Error(ex, "Error saving params into temp table: {ExceptionMessage}", ex.Message);
                     result.Errors.Add(ex.Message);
                 }
             }
@@ -7269,7 +7269,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error updating custom interactive report: " + ex.Message);
+                    Log.Error(ex, "Error updating custom interactive report: {ExceptionMessage}", ex.Message);
                     result.Errors.Add("Database error during save operation.");
                 }
             }
@@ -7297,7 +7297,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error saving params into temp table " + ex.Message);
+                Log.Error(ex, "Error saving params into temp table: {ExceptionMessage}", ex.Message);
                 result.Errors.Add(ex.Message);
             }
             return result;
@@ -7329,7 +7329,7 @@ namespace EM.Entities.Repositories
         //    }
         //    catch (Exception ex)
         //    {
-        //        Log.Error(ex, "Error saving params into temp table " + ex.Message);
+        //        Log.Error(ex, "Error saving params into temp table: {ExceptionMessage}", ex.Message);
         //        result.Errors.Add(ex.Message);
         //    }
         //    return result;

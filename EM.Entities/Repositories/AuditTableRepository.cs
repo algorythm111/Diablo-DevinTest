@@ -5,6 +5,7 @@ using System.Dynamic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Certent.EM.Logging;
 using EM.BusinessLogic.Audits;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -56,7 +57,10 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<dynamic> GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
-            var auditTableLookups = GetDeveloperOptionsData($"{tableName}@ah1prod.dblink", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
+            tableName = SanitizeTableName(tableName);
+            tableName = $"{tableName}@ah1prod.dblink";
+            sortColumn = string.IsNullOrEmpty(sortColumn) ? "transdate" : SanitizeColumnName(sortColumn);
+            var auditTableLookups = GetDeveloperOptionsData(tableName, pageSize, page, filters, sortColumn, sortDescending).ToList();
             return auditTableLookups;
         }
 
@@ -71,15 +75,32 @@ namespace EM.Entities.Repositories
         [Transaction]
         public int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null)
         {
-            var sql = new StringBuilder($"select count(1) from {tableName}@ah1.dblink");
+            int count;
 
-            //filter
-            if (filters != null && filters.Any())
+            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
             {
-                sql.Append(" where ");
-                sql.Append(BuildDeveloperOperationsFilters($"{tableName}@ah1prod.dblink", filters));
+                tableName = SanitizeTableName(tableName);
+                tableName = $"{tableName}@ah1prod.dblink";
+                var sql = new StringBuilder($"select count(1) from {tableName}");
+
+                //filter
+                var parameters = new List<OracleParameter>();
+                if (filters != null && filters.Any())
+                {
+                    sql.Append(" where ");
+                    sql.Append(BuildDeveloperOperationsFilters(tableName, filters, parameters));
+                }
+
+                using (var command = new OracleCommand(sql.ToString(), con))
+                {
+                    command.Parameters.AddRange(parameters.ToArray());
+
+                    con.Open();
+                    count = Convert.ToInt32(command.ExecuteScalar());
+                    con.Close();
+                }
+
             }
-            var count = context.Database.SqlQuery<int>(sql.ToString()).FirstOrDefault();
             return count;
         }
 
@@ -278,7 +299,7 @@ namespace EM.Entities.Repositories
                                     }
                                 }
                             });
-                            
+
                             var foundJoinColumn = false;
                             var arrJoin = currentNode.PARENTJOIN.Split(new[] { ",", ", " },
                                 StringSplitOptions.RemoveEmptyEntries);
@@ -457,7 +478,7 @@ namespace EM.Entities.Repositories
                                         p.Add(new OracleParameter("companyId", companyId));
                                     }
 
-                                    
+
                                     if (defaultSelect.IndexOf(":companyid", StringComparison.InvariantCultureIgnoreCase) >= 0)
                                     {
                                         sqlWhere.Append($"             and {join.TABLENAME}.companyId = :companyId");
@@ -514,12 +535,12 @@ namespace EM.Entities.Repositories
             }
             sql.AppendLine($"       ) a");
 
-            Log.Information($"getauditrecordcount-start");
+            Log.Information("getauditrecordcount-start");
             using (Log.CreateContext(cb=> cb.WithPii()))
             {
-                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+                Log.Information("{OracleParameters}", string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
             }
-            
+
             var list = SplitIntoChunks(sql.ToString(), 3000);
 
             using (Log.CreateContext(cb=> cb.WithPii()))
@@ -527,7 +548,7 @@ namespace EM.Entities.Repositories
                 list.ForEach(Log.Information);
             }
 
-            Log.Information($"getauditrecordcount-end");
+            Log.Information("getauditrecordcount-end");
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray()).FirstOrDefault();
             return data == null ? 0 : (int)data.COUNT;
@@ -560,13 +581,13 @@ namespace EM.Entities.Repositories
             var p2 = new OracleParameter("typeId", nodeInfo.TYPEID);
             var p = new object[] { p1, p2 };
 
-            Log.Information($"getnodeinfo-start");
+            Log.Information("getnodeinfo-start");
 
             using (Log.CreateContext(cb=> cb.WithPii()))
             {
-                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+                Log.Information("{OracleParameters}", string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
             }
-            
+
             var list = SplitIntoChunks(sql.ToString(), 3000);
 
             using (Log.CreateContext(cb=> cb.WithPii()))
@@ -574,7 +595,7 @@ namespace EM.Entities.Repositories
                 list.ForEach(Log.Information);
             }
             
-            Log.Information($"getnodeinfo-end");
+            Log.Information("getnodeinfo-end");
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
             var nodes = data.Select(a => new AuditTabCount
@@ -590,10 +611,10 @@ namespace EM.Entities.Repositories
             {
                 using (Log.CreateContext(cb=> cb.WithPii()))
                 {
-                    Log.Information($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                    Log.Information("GetOpenTabCount - start counting for rootnodeid - {RootNodeId}, nodeid - {NodeId}", nodeId, node.NodeId);
                     node.Count = GetAuditTableRecordsCount(nodeId, node.NodeId, companyId, filters); 
-                    Log.Information($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
-                    Log.Information($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                    Log.Information("GetOpenTabCount - table name - {NodeTableName}, count - {NodeCount}", node.TableName, node.Count);
+                    Log.Information("GetOpenTabCount - end counting for rootnodeid - {RootNodeId}, nodeid - {NodeId}", nodeId, node.NodeId);
                 }
             });
 
@@ -708,22 +729,29 @@ namespace EM.Entities.Repositories
                 var sql = new StringBuilder($"select * from(select a.*, row_number() over(order by {sortColumn} ");
                 sql.Append(!sortDescending ? "asc" : "desc");
                 sql.Append($") rn from {tableName} a");
+
+                var parameters = new List<OracleParameter>();
                 //filter
                 if (filters != null && filters.Any())
                 {
                     sql.Append(" where ");
-                    sql.Append(BuildDeveloperOperationsFilters(tableName, filters));
+                    sql.Append(BuildDeveloperOperationsFilters(tableName, filters, parameters));
                 }
                 else
                 {
                     if (tableName.Equals("AH_OBJECT_SOURCE")) sql.Append(" where tblhist is not null");
                 }
+                
                 var from = pageSize * (page - 1);
                 var to = from + pageSize;
 
-                sql.Append($" ) b where b.rn between {from + 1} and {to} order by b.rn");
+                sql.Append($" ) b where b.rn between :fromRowNumber and :toRowNumber order by b.rn");
                 using (var command = new OracleCommand(sql.ToString(), con))
                 {
+                    command.Parameters.Add(new OracleParameter("fromRowNumber", (from + 1).ToString()));
+                    command.Parameters.Add(new OracleParameter("toRowNumber", to.ToString()));
+                    command.Parameters.AddRange(parameters.ToArray());
+
                     con.Open();
                     using (var reader = command.ExecuteReader())
                     {
@@ -883,7 +911,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                 end ahcompanyname, ");
             sql.AppendLine($"                 {cols}");
             sql.AppendLine($"            from {auditParam.AuditTableName}@{dbLink} a, ah_audit@{dbLink} ah");
-            
+
             var sqlJoin = new StringBuilder();
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any() && (rootNodeId == nodeId || rootNodeId != nodeId && (filters == null  || filters.Count == 0)))
             {
@@ -1127,7 +1155,7 @@ namespace EM.Entities.Repositories
                                         p.Add(new OracleParameter("companyId", companyId));
                                     }
 
-                                    
+
                                     if (defaultSelect.IndexOf(":companyid", StringComparison.InvariantCultureIgnoreCase) >= 0)
                                     {
                                         sqlWhere.Append($"             and {join.TABLENAME}.companyId = :companyId");
@@ -1190,13 +1218,13 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"   where a.row_number between {from + 1} and {to}");
             sql.AppendLine($"    order by a.row_number");
 
-            Log.Information($"getdata-start");
+            Log.Information("getdata-start");
 
             using (Log.CreateContext(cb=> cb.WithPii()))
             {
-                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+                Log.Information("{OracleParameters}", string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
             }
-            
+
             var list = SplitIntoChunks(sql.ToString(), 3000);
 
             using (Log.CreateContext(cb=> cb.WithPii()))
@@ -1204,7 +1232,7 @@ namespace EM.Entities.Repositories
                 list.ForEach(Log.Information);
             }
             
-            Log.Information($"getdata-end");
+            Log.Information("getdata-end");
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray());
 
@@ -1405,6 +1433,26 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private string BuildDeveloperOperationsFilters(string tableName, Dictionary<string, List<string>> filters, List<OracleParameter> parameters)
+        {
+            var filterClauses = new List<string>();
+            if (tableName.Equals("AH_OBJECT_SOURCE")) filterClauses.Add("tblhist is not null");
+            foreach (var filter in filters)
+            {
+                if (filter.Value != null && filter.Value.Any() && filter.Value.Count == 1)
+                {
+                    var filterKey = SanitizeFilterKey(filter.Key);
+                    var parameterName = "filter_" + filterKey;
+                    filterClauses.Add($"{filterKey} = :{parameterName}");
+                    parameters.Add(new OracleParameter(parameterName, filter.Value[0]));
+                }
+            }
+
+            return string.Join(" and ", filterClauses);
+        }
+
+
+        [Trace]
         private List<string> SplitIntoChunks(string text, int chunkSize)
         {
             List<string> chunks = new List<string>();
@@ -1504,10 +1552,10 @@ namespace EM.Entities.Repositories
                             else
                             {
                                 result.Append($"{actualAlias}{filter.Key} between :{filter.Key}0 and :{filter.Key}1");
-                                
+
                                 var startDate = ToDateTimeFromFilters(filter.Value[0]);
                                 var endDate = ToDateTimeFromFilters(filter.Value[1], true);
-                                
+
                                 parms.Add(new OracleParameter($"{filter.Key}0", startDate));
                                 parms.Add(new OracleParameter($"{filter.Key}1", endDate));
                             }
@@ -1584,7 +1632,36 @@ namespace EM.Entities.Repositories
             {
                 return DateTime.Now;
             }
-            
+
+        }
+
+        [Trace]
+        private string SanitizeTableName(string tableName)
+        {
+            return SanitizeSql(tableName);
+        }
+
+        [Trace]
+        private string SanitizeColumnName(string columnName)
+        {
+            return SanitizeSql(columnName);
+        }
+
+        [Trace]
+        private string SanitizeFilterKey(string filterKey)
+        {
+            return SanitizeSql(filterKey);
+        }
+
+        private static string SanitizeSql(string filterKey, string pattern = "[^a-zA-Z0-9_]+", string replacement = "")
+        {
+            // Remove leading and trailing whitespaces
+            filterKey = filterKey.Trim();
+
+            // Remove invalid characters
+            filterKey = Regex.Replace(filterKey, pattern, replacement);
+
+            return filterKey;
         }
     }
 }

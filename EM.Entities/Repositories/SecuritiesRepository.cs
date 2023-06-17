@@ -819,9 +819,24 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
             }
             entity.PRICEDATE = marketPrice.PriceDate.Date;
-            entity.HIGHPRICE = marketPrice.HighPrice;
-            entity.LOWPRICE = marketPrice.LowPrice;
-            entity.CLOSEPRICE = marketPrice.ClosePrice;
+            if (entity.HIGHPRICE != marketPrice.HighPrice)
+            {
+                entity.HIGHPRICE = marketPrice.HighPrice;
+                entity.ISHIGHPRICEMANUALLYUPDATED = "Y";
+            }
+
+            if (entity.LOWPRICE != marketPrice.LowPrice)
+            {
+                entity.LOWPRICE = marketPrice.LowPrice;
+                entity.ISLOWPRICEMANUALLYUPDATED = "Y";
+            }
+
+            if (entity.CLOSEPRICE != marketPrice.ClosePrice)
+            {
+                entity.CLOSEPRICE = marketPrice.ClosePrice;
+                entity.ISCLOSEPRICEMANUALLYUPDATED = "Y";
+            }
+
             entity.SPECIALPRICE = marketPrice.SpecialPrice;
             try
             {
@@ -2000,7 +2015,8 @@ namespace EM.Entities.Repositories
                         return matchingTickers.First().Value.ClosePrice;
                     }
                 }
-                Log.Error($"Company has more than one {nameof(SecurityType.CommonStock)} security (Company ID: {companyId}, Security IDs: {string.Join(", ", securityPrices.Keys)})");
+
+                Log.Error("Company has more than one Common Stock security (Company ID: {CompanyId}, Security IDs: {SecurityIds})", companyId, string.Join(", ", securityPrices.Keys));
                 return null;
             }
 

@@ -11,6 +11,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Users.Enums;
 using NewRelic.Api.Agent;
 
@@ -77,7 +78,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateUser(UserDTO dto)
         {
-            Log.Debug("Creating equityholder " + dto);
+            Log.WithPii().Debug("Creating user {LoginId}", dto.LoginId);
             var bo = Mapper.Map<User>(dto);
             var result = bo.Save(_userManagementRepository, SessionVars.UserID);
             var response = Request.CreateResponse(result);
@@ -95,7 +96,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateUser(UserDTO dto)
         {
-            Log.Debug("Updating equityholder " + dto);
+            Log.Debug("Updating user {UserId}", dto.Id);
             var bo = Mapper.Map<User>(dto);
             var result = bo.Save(_userManagementRepository, SessionVars.UserID);
             var response = Request.CreateResponse(result);
@@ -113,7 +114,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteUser(int userId)
         {
-            Log.Debug($"Deleting the user with userId - {userId}");
+            Log.Debug("Deleting the user with userId - {UserId}", userId);
             var bo = _userManagementRepository.GetUser(userId);
             var result = bo.Delete(_userManagementRepository, userId);
             var response = Request.CreateResponse(result);
@@ -132,7 +133,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage AssignRoleToCompany(int companyId, int roleId)
         {
-            Log.Debug($"Assigning a role with roleId - {roleId} to a company with companyId - {companyId}");
+            Log.Debug("Assigning a role with roleId - {RoleId} to a company with companyId - {CompanyId}", roleId, companyId);
             var result = _userManagementRepository.AssignRoleToCompany(roleId, companyId, SessionVars.UserID);
             var response = Request.CreateResponse(result);
             return response;
@@ -150,7 +151,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage RemoveRoleAndCompanyAssociation(int companyId, int roleId)
         {
-            Log.Debug($"Remove a role association with roleId - {roleId} and a company with companyId - {companyId}");
+            Log.Debug("Remove a role association with roleId - {RoleId} and a company with companyId - {CompanyId}", roleId, companyId);
             var result = _userManagementRepository.RemoveRoleAndCompanyAssociation(roleId, companyId);
             var response = Request.CreateResponse(result);
             return response;
@@ -168,7 +169,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage AssignUserToRole(int userId, int roleId)
         {
-            Log.Debug($"Assigning a user with userId - {userId} to a role with roleId - {roleId}");
+            Log.Debug("Assigning a user with userId - {UserId} to a role with roleId - {RoleId}", userId, roleId);
             var result = _userManagementRepository.AssignUserToRole(userId, roleId, SessionVars.UserID);
             var response = Request.CreateResponse(result);
             return response;
@@ -186,7 +187,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage RemoveUserAssociation(int userId, int? roleId = null)
         {
-            Log.Debug($"Remove user association with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+            Log.Debug("Remove user association with userId - {UserId} and roleId - {RoleId}", userId, roleId);
             var result = _userManagementRepository.RemoveUserAssociation(userId, roleId);
             var response = Request.CreateResponse(result);
             return response;
@@ -206,7 +207,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId, bool isReadOnly=true)
         {
-            Log.Debug($"Assigning a user with userId - {userId} and role with roleId - {roleId} to a company with companyId - {companyId}. The role read-only attribute will be - { isReadOnly}");
+            Log.Debug("Assigning a user with userId - {UserId} and role with roleId - {RoleId} to a company with companyId - {CompanyId}. The role read-only attribute will be - {IsRoleReadOnly}", userId, roleId, companyId, isReadOnly);
             var result = _userManagementRepository.AssignUserAndRoleToCompany(userId, roleId, companyId, isReadOnly, SessionVars.UserID);
             var response = Request.CreateResponse(result);
             return response;
@@ -225,7 +226,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage RemoveCompanyAssociation(int userId, int? roleId, int? companyId)
         {
-            Log.Debug($"Remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+            Log.Debug("Remove company association for userId - {UserId}, roleId - {RoleId}, companyId - {CompanyId}", userId, roleId, companyId);
             var result = _userManagementRepository.RemoveCompanyAssociation(userId, roleId, companyId);
             var response = Request.CreateResponse(result);
             return response;
@@ -289,7 +290,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateFederationMap(FederationMapDTO dto)
         {
-            Log.Debug($"Create federation Map - {dto}");
+            Log.Debug("Create federation Map - {@FederationMapDto}", dto);
             var bo = Mapper.Map<FederationMap>(dto);
             var result = _userManagementRepository.CreateFederationMap(bo, SessionVars.UserID);
             var response = Request.CreateResponse(result);
@@ -307,7 +308,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateFederationMap(FederationMapDTO dto)
         {
-            Log.Debug($"Update federation Map - {dto}");
+            Log.Debug("Update federation Map - {@FederationMapDto}", dto);
             var bo = Mapper.Map<FederationMap>(dto);
             var result = _userManagementRepository.UpdateFederationMap(bo, SessionVars.UserID);
             var response = Request.CreateResponse(result);

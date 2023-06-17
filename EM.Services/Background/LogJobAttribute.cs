@@ -13,21 +13,21 @@ namespace EM.Services.Background
 
         public void OnCreating(CreatingContext context)
         {
-            Logger.Information("Hangfire: Creating a job based on method `{0}`...", context.Job.Method.Name);
+            Logger.Debug("Hangfire: Creating a job based on method `{MethodName}`...", context.Job.Method.Name);
         }
 
         public void OnCreated(CreatedContext context)
         {
-            Logger.Information(
-                "Hangfire: Job that is based on method `{0}` has been created with id `{1}`",
+            Logger.Debug(
+                "Hangfire: Job that is based on method `{MethodName}` has been created with id `{BackgroundJobId:l}`",
                 context.Job.Method.Name,
                 context.BackgroundJob?.Id);
         }
 
         public void OnPerforming(PerformingContext context)
         {
-            Logger.Information(
-                "Hangfire: Starting to perform job `{0}` ({1})",
+            Logger.Debug(
+                "Hangfire: Starting to perform job `{BackgroundJobId:l}` ({MethodName})",
                 context.BackgroundJob.Id,
                 context.BackgroundJob.Job.Method.Name);
         }
@@ -35,7 +35,7 @@ namespace EM.Services.Background
         public void OnPerformed(PerformedContext context)
         {
             Logger.Information(
-                "Hangfire: Job `{0}` ({1}) has been performed",
+                "Hangfire: Job `{BackgroundJobId:l}` ({MethodName}) has been performed",
                 context.BackgroundJob.Id,
                 context.BackgroundJob.Job.Method.Name);
         }
@@ -45,18 +45,17 @@ namespace EM.Services.Background
             var failedState = context.CandidateState as FailedState;
             if (failedState != null)
             {
-                Logger.Warning(
-                    "Hangfire: Job `{0}` ({1}) has been failed due to an exception `{2}`",
+                Logger.Warning(failedState.Exception,
+                    "Hangfire: Job `{BackgroundJobId:l}` ({MethodName}) has been failed due to an exception",
                     context.BackgroundJob.Id,
-                    context.BackgroundJob.Job.Method.Name,
-                    failedState.Exception);
+                    context.BackgroundJob.Job.Method.Name);
             }
         }
 
         public void OnStateApplied(ApplyStateContext context, IWriteOnlyTransaction transaction)
         {
-            Logger.Information(
-                "Hangfire: Job `{0}` state was changed from `{1}` to `{2}`",
+            Logger.Debug(
+                "Hangfire: Job `{BackgroundJobId:l}` state was changed from `{OldStateName}` to `{NewStateName}`",
                 context.BackgroundJob.Id,
                 context.OldStateName,
                 context.NewState.Name);
@@ -64,8 +63,8 @@ namespace EM.Services.Background
 
         public void OnStateUnapplied(ApplyStateContext context, IWriteOnlyTransaction transaction)
         {
-            Logger.Information(
-                "Hangfire: Job `{0}` state `{1}` was unapplied.",
+            Logger.Debug(
+                "Hangfire: Job `{BackgroundJobId:l}` state `{OldStateName}` was unapplied",
                 context.BackgroundJob.Id,
                 context.OldStateName);
         }

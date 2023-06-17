@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null)
             {
-                log.Warning($"Feature code {featureId} does not exist for company {companyId}.");
+                log.Warning("Feature code {FeatureCode} does not exist for company {CompanyId}", featureId, companyId);
                 return new IsFeatureEnabledResult();
             }
 

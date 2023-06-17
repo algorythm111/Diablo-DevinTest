@@ -57,7 +57,7 @@ namespace EM.Services.Security
            
             if (validIPs.Count == 0) return true;
             if (validIPs.Contains(currentIp.ToUpper())) return true;
-            log.Information("IP is not in allowable range. Company = " + companyId + " Role = " + roleId);
+            log.Information("IP is not in allowable range. Company = {CompanyId} Role = {RoleId}", companyId, roleId);
             return false;
         }
 

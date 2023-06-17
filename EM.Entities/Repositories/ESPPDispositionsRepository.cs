@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting ESPP disposition with id " + esppDispositionId);
+                Log.Error(ex, "There was an error deleting ESPP disposition with id {EsppDispositionId}", esppDispositionId);
                 result.Errors.Add("There was an error deleting ESPP disposition.");
                 return result;
             }
@@ -69,7 +69,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting ESPP disposition lot with id " + dispositionId);
+                Log.Error(ex, "There was an error deleting ESPP disposition lot with id {EsppDispositionLotId}", dispositionId);
                 result.Errors.Add("There was an error deleting ESPP disposition lot.");
                 return result;
             }
@@ -121,7 +121,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var dispositions = MapRawToBusinessObject(dispositionsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {dispositions.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {DispositionCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, dispositions.Count);
             return dispositions;
         }
 

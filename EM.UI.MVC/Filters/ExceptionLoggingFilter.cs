@@ -30,6 +30,8 @@ namespace EM.UI.MVC.Filters
             var expired = IsSessionExpired(filterContext);
             if (expired)
             {
+                _logger.Information(filterContext.Exception, "Unhandled exception (session expired): {ExceptionMessage}", filterContext.Exception.Message);
+
                 var failsafeRedirect = new RouteValueDictionary();
                 failsafeRedirect.Add("controller", "Account");
                 failsafeRedirect.Add("action", "SessionTimeout");
@@ -41,7 +43,7 @@ namespace EM.UI.MVC.Filters
             {
                 if (filterContext.ExceptionHandled) return;
 
-                _logger.Error(filterContext.Exception, "Unhandled exception: {exception}" + filterContext.Exception);
+                _logger.Error(filterContext.Exception, "Unhandled exception: {ExceptionMessage}", filterContext.Exception.Message);
 
                 // ignore cancellation errors as these fire when a browser moves on without waiting for a response
                 if (filterContext.Exception.Message != "The operation was canceled.")

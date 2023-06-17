@@ -656,7 +656,7 @@ namespace EM.Entities.Repositories
                 award = _awardRepo.GetPerformanceStockOption(companyId, exerSubmission.AwardId);
                 if (award == null)
                 {
-                    Log.Error("Unable to locate grant# " + exerSubmission.AwardId + " for a new exercise");
+                    Log.Error("Unable to locate grant# {GrantId} for a new exercise", exerSubmission.AwardId);
                     var errResult = new SaveResult();
                     errResult.AddError("Unable to locate grant associated with exercise attempt.");
                     return errResult;
@@ -2117,7 +2117,7 @@ namespace EM.Entities.Repositories
                 award = _awardRepo.GetPerformanceStockOption(companyId, awardId);
                 if (award == null)
                 {
-                    Log.Error("Unable to locate grant# " + awardId + " for a new exercise");
+                    Log.Error("Unable to locate grant# {GrantId} for a new exercise", awardId);
                     var errResult = new SaveResult();
                     errResult.AddError("Unable to locate grant associated with exercise attempt.");
                     return errResult;
@@ -3945,7 +3945,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Unable to activate seed capital issuance: " + Id);
+                Log.Error(ex, "Unable to activate seed capital issuance: {SeedCapitalIssuanceId}", Id);
                 result.AddError("Unable to activate seed capital issuance");
             }
 

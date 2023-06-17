@@ -470,25 +470,28 @@
             return getPromise;
         };
 
+        function round(number, places) {
+            var pow = Math.pow(10, places);
+            return (Math.round(number * pow) / pow).toFixed(places);
+        };
+
         vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {
             var highestPrecision = 0;
             rsEventTaxItems.forEach(function (taxItem) {
-                vm.rsEvent.totalTaxesDue += taxItem.cost;
                 // get taxItemOptions for the taxItem, so we can extract the precision
                 var rsEventTaxItemOptions = _.chain(taxItemsOptionList)
                     .where({ name: taxItem.taxItemName })
                     .first()
                     .value();
-                taxItem.cost = taxItem.cost.toFixed(rsEventTaxItemOptions.precision);
-                if (rsEventTaxItemOptions.precision > highestPrecision) {
-                    highestPrecision = rsEventTaxItemOptions.precision;
-                }
+                var rsEventTaxItemOptionsPrecision = rsEventTaxItemOptions ? rsEventTaxItemOptions.precision : 2;
+                taxItem.cost = round(taxItem.cost, rsEventTaxItemOptionsPrecision);
+                vm.rsEvent.totalTaxesDue += + taxItem.cost;
                 // get highest precision of all tax items and set final total cost to highest precision
-                if (rsEventTaxItemOptions.precision > highestPrecision) {
-                    highestPrecision = rsEventTaxItemOptions.precision;
+                if (rsEventTaxItemOptionsPrecision > highestPrecision) {
+                    highestPrecision = rsEventTaxItemOptionsPrecision;
                 }
             });
-            vm.rsEvent.totalTaxesDue = vm.rsEvent.totalTaxesDue.toFixed(highestPrecision);
+            vm.rsEvent.totalTaxesDue = round(vm.rsEvent.totalTaxesDue, highestPrecision);
         };
 
         this.getPiuRepurchaseEvent = id => {

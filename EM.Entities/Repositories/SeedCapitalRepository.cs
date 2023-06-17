@@ -185,7 +185,7 @@ namespace EM.Entities.Repositories
                 _log.Error(exception, "Aggregate exception thrown when saving Seed Capital entity");
                 foreach (var innerException in exception.InnerExceptions)
                 {
-                    _log.Error(innerException, innerException.Message);
+                    _log.Error(innerException, "Exception thrown when saving Seed Capital entity: {ExceptionMessage}", innerException.Message);
                     result.Errors.Add(innerException.Message);
                 }
 
@@ -403,7 +403,7 @@ namespace EM.Entities.Repositories
                     _log.Error(exception, "Exception thrown when saving Seed Capital conversion");
                     foreach (var innerException in exception.InnerExceptions)
                     {
-                        _log.Error(innerException, innerException.Message);
+                        _log.Error(innerException, "Exception thrown when saving Seed Capital conversion: {ExceptionMessage}", innerException.Message);
                         result.Errors.Add(innerException.Message);
                     }
                     transaction.Rollback();
@@ -492,7 +492,7 @@ namespace EM.Entities.Repositories
                     _log.Error(exception, "Aggregate exception thrown when saving Seed Capital entity");
                     foreach (var innerException in exception.InnerExceptions)
                     {
-                        _log.Error(innerException, innerException.Message);
+                        _log.Error(innerException, "Exception thrown when saving Seed Capital entity: {ExceptionMessage}", innerException.Message);
                         result.Errors.Add(innerException.Message);
                     }
                     transaction.Rollback();
@@ -1150,7 +1150,7 @@ namespace EM.Entities.Repositories
                 result.AddError("Error saving new security issuance for seed capital conversion");
                 foreach (var innerException in ex.InnerExceptions)
                 {
-                    _log.Error(innerException, innerException.Message);
+                    _log.Error(innerException, "Exception thrown when saving Seed Capital conversion: {ExceptionMessage}", innerException.Message);
                     result.Errors.Add(innerException.Message);
                 }
 

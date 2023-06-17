@@ -112,7 +112,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var offeringPeriods = MapRawToBusinessObject(offeringPeriodsRaw);
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {offeringPeriods.Count}");
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {OfferingPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, offeringPeriods.Count);
             return offeringPeriods;
         }
 
@@ -270,7 +270,8 @@ namespace EM.Entities.Repositories
             //    }
             //}
             #endregion
-            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {offeringPeriods.Count}");
+
+            Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {OfferingPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, offeringPeriods.Count);
             return offeringPeriods;
         }
 
@@ -544,7 +545,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting enrollment period with id " + enrollmentPeriodId);
+                Log.Error(ex, "There was an error deleting enrollment period with id {EnrollmentPeriodId}", enrollmentPeriodId);
                 result.Errors.Add("There was an error deleting enrollment period.");
                 return result;
             }
@@ -1220,7 +1221,7 @@ namespace EM.Entities.Repositories
 
                     if (election.ElectionAmount > refundAmount)
                     {
-                        Log.Error("ERROR:  Election Amount is larger than Available funds " + refundAmount);
+                        Log.Error("ERROR:  Election Amount is larger than Available funds {RefundAmount}", refundAmount);
                         var errResult = new SaveResult();
                         errResult.Errors.Add("ERROR:  Election Amount is larger than Available funds " + refundAmount);
                         return errResult;
@@ -1572,7 +1573,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting espp eligibility with id " + eligibilityId);
+                Log.Error(ex, "There was an error deleting espp eligibility with id {EligibilityId}", eligibilityId);
                 result.Errors.Add("There was an error deleting espp eligibility.");
             }
             return result;
@@ -2465,8 +2466,10 @@ namespace EM.Entities.Repositories
                                 if (p13.Value.ToString().Length > 0 && p13.Value.ToString() != "null")
                                 {
                                     result.Messages.Add(p13.Value.ToString());
+                                    Log.Information("{MethodName}: {Msg}", nameof(SavePurchase), p13.Value.ToString());
                                 }
                                 result.RecordsChanged = p11.Value.ToInt();
+                                Log.Information("{MethodName}: {PurchaseCount} purchases saved in purchase period {PurchasePeriodId}", nameof(SavePurchase), result.RecordsChanged, purchasePeriodId);
                             }
                             catch (Exception ex)
                             {
@@ -2592,6 +2595,8 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
+            
+            Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
         }
@@ -3318,7 +3323,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Warnings.Add(resultStr);
-                Log.Error("Cannot Delete this Purchase transaction. There is an issue with " + resultStr);
+                Log.Error("Cannot Delete this Purchase transaction. There is an issue with {ResultStr}", resultStr);
                 return errResult;
             }
 
@@ -3371,7 +3376,7 @@ namespace EM.Entities.Repositories
             else
             {
                 result.Errors.Add(resultStr);
-                Log.Error(resultStr);
+                Log.Error("Deleting contributions not allowed: {ResultStr}", resultStr);
             }
 
             return result;
@@ -3393,7 +3398,7 @@ namespace EM.Entities.Repositories
             else
             {
                 result.Errors.Add(resultStr);
-                Log.Error("Cannot Delete this Purchase transaction. " + resultStr);
+                Log.Error("Cannot Delete this Purchase transaction. {ResultStr}", resultStr);
             }
             return result;
         }
@@ -5407,7 +5412,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving changes to Enrollment.", ex);
+                Log.Error(ex, "Error saving changes to Enrollment {EnrollmentId}", enrollment.Id);
                 result.Errors.Add("Unable to save changes to Enrollment.");
                 return result;
             }
@@ -5575,7 +5580,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Failed to save espp eligibility: " + eligibility);
+                    Log.Error(ex, "Failed to save espp eligibility: {EligibilityId} for equity holder {EquityHolderCode}", eligibility.Id, eligibility.Equityholdercode);
                     result.Errors.Add("Database error during espp eligibility save operation");
                     result.Errors.Add(ex.Message);
                     trans.Rollback();

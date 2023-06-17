@@ -1,6 +1,6 @@
 ﻿namespace admin.documentManagement.documentEnvelopes {
-    (function () {
-        let enumProvider: IEnumProvider = {
+    (() => {
+        const enumProvider: IEnumProvider = {
             envelopeStatus: {
                 [EnvelopeStatus.Completed]: {
                     description: "Completed",
@@ -21,6 +21,10 @@
                 [EnvelopeStatus.Pending]: {
                     description: "Pending",
                     enum: EnvelopeStatus.Pending
+                },
+                [EnvelopeStatus.Created]: {
+                    description: "Created",
+                    enum: EnvelopeStatus.Created
                 },
                 [EnvelopeStatus.Processing]: {
                     description: "Processing",

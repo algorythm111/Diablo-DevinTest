@@ -543,7 +543,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, $"[ReportBuilder] Error while read EMS_COMPANY_EXTENDED.HIDENEWREPORTBUILDER property");
+                    _logger.Error(e, "[ReportBuilder] Error while read EMS_COMPANY_EXTENDED.HIDENEWREPORTBUILDER property");
                 }
             }
 

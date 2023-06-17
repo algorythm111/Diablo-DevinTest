@@ -142,8 +142,7 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += await Context.SaveChangesAsync(token);
             } catch (SystemException exception) {
                 var innerException = GetInnermostException(exception);
-                Logger.Error("An error occurred createing payments for a Seed Capital issuance; " +
-                             $"{innerException.GetType().FullName}: {innerException.Message}", exception);
+                Logger.Error(exception, "An error occurred creating payments for a Seed Capital issuance; {ExceptionType}: {ExceptionMessage}", innerException.GetType().FullName, innerException.Message);
                 result.Errors.Add("An error occurred creating or saving a Seed Capital issuance; " +
                                       $"{innerException.Message}");
             }
@@ -249,8 +248,7 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += await Context.SaveChangesAsync(token);
             } catch (SystemException exception) {
                 var innerException = GetInnermostException(exception);
-                Logger.Error("An error occurred deleting a Seed Capital payment; " +
-                             $"{innerException.GetType().FullName}: {innerException.Message}", innerException);
+                Logger.Error(exception, "An error occurred deleting a Seed Capital payment; {ExceptionType}: {ExceptionMessage}", innerException.GetType().FullName, innerException.Message);
                 result.Errors.Add("An error occurred deleting a Seed Capital payment; " +
                                   $"{innerException.Message}");
             }

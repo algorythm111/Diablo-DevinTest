@@ -752,7 +752,7 @@ namespace EM.Services.Controllers
             if (result == CompanyAccessResult.Forbidden) return Request.CreateResponse(HttpStatusCode.Forbidden);
             if (result == CompanyAccessResult.NotFound)
             {
-                Log.Warning($"Ticker symbol not found (Ticker Symbol: {tickerSymbol ?? "null"}).");
+                Log.Warning("Ticker symbol not found (Ticker Symbol: {TickerSymbol})", tickerSymbol ?? "null");
                 return Request.CreateResponse(HttpStatusCode.NotFound);
             }
 

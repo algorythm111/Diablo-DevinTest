@@ -20,6 +20,7 @@ using System.Configuration;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using Certent.EM.Logging;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -54,7 +55,7 @@ namespace EM.Entities.Repositories
                 context.EMS_API_ROUTE_SECURITY.FirstOrDefault(x => x.ROUTE == incomingRoute && x.ROLEID == roleId);
             if (entity == null)
             {
-                log.Error("Route is undefined for this role. " + incomingRoute + ", role = " + roleId);
+                log.Error("Route is undefined for this role. {IncomingRoute}, role = {RoleId}", incomingRoute, roleId);
                 var failedRoute = new RouteSecurity(incomingRoute, roleId, false, false, false, false);
                 return failedRoute;
             }
@@ -338,7 +339,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to save refresh token for id of " + tokenId);
+                log.Error(ex, "Unable to save refresh token for id of {RefreshTokenId}", tokenId);
                 return false;
             }
 
@@ -499,7 +500,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, ex.Message);
+                log.Error(ex, "LogLogin error: {ExceptionMessage}", ex.Message);
                 result.Errors.Add(ex.Message);
             }
             return result;
@@ -1433,7 +1434,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unabled to logout other sessions for SUID " + suid + " and login ID of " + loginId);
+                log.Error(ex, "Unable to logout other sessions for SUID {Suid}", suid);
             }
         }
 
@@ -2689,6 +2690,8 @@ namespace EM.Entities.Repositories
             var parameters = new object[] { p1, p2 };
 
             context.Database.ExecuteSqlCommand(sql, parameters);
+            
+            log.Debug("SSO: {SsoLogId} - #{SsoMessageIndex} - {Msg}", ssoLogId, messageCount, message);
         }
 
         [Transaction]
@@ -2726,6 +2729,9 @@ namespace EM.Entities.Repositories
         {
             try
             {
+                log.ForContext("SsoLogValues", new { ProviderID, EquityHolderID, AttributeCompany, AttributeRole, AttributeParticipant, AssertionSigned, ResponseSigned, AssertionVerified, ResponseVerified, AssertionEncrypted }, true)
+                    .Debug("SSO update: ID = {SsoLogId}, Provider = {Provider}, CompanyID = {CompanyId}, PostSuccess = {PostSuccess}", ID, Provider, CompanyID, PostSuccess);
+
                 if (ID < 1) return;
                 string strSQL = string.Empty;
                 var objParams = new object[0];
@@ -2777,7 +2783,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                string strMsg = ex.Message;
+                log.Error(ex, "Error in {MethodName}: {ExceptionMessage}", nameof(LogSsoUpdate), ex.Message);
             }
 
             //var sql = "pkg_ems_sso.log_update(logentry, message) values(:inLogEntry, :inMessage)";

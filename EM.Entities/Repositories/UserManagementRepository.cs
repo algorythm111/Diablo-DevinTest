@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using Certent.EM.Logging;
 using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
 
@@ -74,7 +75,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save a user : " + user);
+                Log.Error(ex, "Failed to save a user");
+                Log.WithPii().Error(ex, "Failed to save a user : {LoginId}", user.LoginId);
+                
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -102,7 +105,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failed to save a user : " + user);
+                Log.Error(ex, "Failed to save a user: {UserId}", user.Id);
+                Log.WithPii().Error(ex, "Failed to save a user: {UserId} ({LoginId})", user.Id, user.LoginId);
+                
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -154,7 +159,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to delete the user - {user}");
+                    Log.Error(ex, "Unable to delete the user - {UserId}", user.USERID);
                     result.AddError($"Unable to delete the user - {user}");
                     trans.Rollback();
                 } 
@@ -214,7 +219,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} to the company - {company.COMPANYNAME}");
+                    Log.Error(ex, "Unable to assign the role - {RoleName} to the company - {CompanyName}", role.ROLENAME, company.COMPANYNAME);
                     result.AddError("Unable to assign the role to the company");
                     trans.Rollback();
                 }
@@ -271,7 +276,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} to the user - {user.USERID}");
+                    Log.Error(ex, "Unable to assign the role - {RoleName} to the user - {UserId}", role.ROLENAME, user.USERID);
                     result.AddError("Unable to assign the role to the user");
                     trans.Rollback();
                 }
@@ -362,7 +367,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} and the user - {userId} to the company - {company.COMPANYNAME}");
+                    Log.Error(ex, "Unable to assign the role - {RoleName} and the user - {UserId} to the company - {CompanyName}", role.ROLENAME, userId, company.COMPANYNAME);
                     result.AddError($"Unable to assign the role and the user to the company. {ex.GetBaseException().Message}");
                     trans.Rollback();
                 }
@@ -385,7 +390,7 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_COMPANY_ROLES.FirstOrDefault(a => a.ROLEID == roleId && a.COMPANYID == companyId);
             if (entity == null)
             {
-                Log.Error($"Role with roleId - {roleId} and company with companyId - {companyId} are not associated.");
+                Log.Error("Role with roleId - {RoleId} and company with companyId - {CompanyId} are not associated", roleId, companyId);
                 result.AddError("Role and company are not associated.");
                 return result;
             }
@@ -398,7 +403,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to remove the association between Role with roleId - {roleId} and company with companyId - {companyId}");
+                Log.Error(ex, "Unable to remove the association between Role with roleId - {RoleId} and company with companyId - {CompanyId}", roleId, companyId);
                 result.AddError("Unable to remove the association between Role and the company.");
             }
 
@@ -417,7 +422,7 @@ namespace EM.Entities.Repositories
             var result = (SaveResult) RemoveCompanyAssociation(userId, roleId);
             if (!result.Successful)
             {
-                Log.Error($"Unable to remove company association while removing user association for a user with userId =- {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+                Log.Error("Unable to remove company association while removing user association for a user with userId - {UserId} and roleId - {RoleId}", userId, roleId);
                 result.Errors.Clear();
                 result.AddError("Unable to remove company association while remove user association.");
                 return result;
@@ -434,7 +439,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to remove user association for a user with userId =- {userId} and role{(roleId.HasValue?$" with roleId - {roleId}" : ".")}");
+                Log.Error(ex, "Unable to remove user association for a user with userId - {UserId} and roleId - {RoleId}", userId, roleId);
                 result.AddError("Unable to remove user association");
             }
             return result;
@@ -464,7 +469,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+                Log.Error(ex, "Unable to remove company association for a user with userId - {UserId} and roleId - {RoleId}", userId, roleId);
                 result.AddError("Unable to remove company association");
             }
 
@@ -523,7 +528,7 @@ namespace EM.Entities.Repositories
             }
             if (string.IsNullOrWhiteSpace(federationMap.FederationId))
             {
-                Log.Error($"Unable to create Federation Map (Provider ID - {federationMap.ProviderId}). Federation ID is null or white space.");
+                Log.Error("Unable to create Federation Map (Provider ID - {ProviderId}). Federation ID is null or white space", federationMap.ProviderId);
                 result.AddError("Unable to create Federation Map. Federation ID is null or white space.");
                 return result;
             }
@@ -531,7 +536,7 @@ namespace EM.Entities.Repositories
             var provider = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == federationMap.ProviderId);
             if (provider == null)
             {
-                Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for provider Id - {federationMap.ProviderId}.");
+                Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company for provider Id", federationMap.FederationId, federationMap.ProviderId);
                 result.AddError("Unable to create Federation Map. Cannot find a company for the provider.");
                 return result;
             }
@@ -539,7 +544,7 @@ namespace EM.Entities.Repositories
             //if (!federationMap.MapFieldType.HasValue || string.IsNullOrWhiteSpace(federationMap.FieldValue))
             if ((federationMap.MapFieldType == SSOFederationMapFieldType.Unknown) || string.IsNullOrWhiteSpace(federationMap.FieldValue))
             {
-                Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Field Type and Field Value must be specified.");
+                Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Field Type and Field Value must be specified", federationMap.FederationId, federationMap.ProviderId);
                 result.AddError("Unable to update Federation Map. Field Type and Field Value must be specified.");
                 return result;
             }
@@ -549,14 +554,14 @@ namespace EM.Entities.Repositories
                 var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == federationMap.CompanyId.Value);
                 if (company == null)
                 {
-                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for company Id - {federationMap.CompanyId.Value}.");
+                    Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company for company Id - {CompanyId}", federationMap.FederationId, federationMap.ProviderId, federationMap.CompanyId.Value);
                     result.AddError("Unable to create Federation Map. Cannot find the company.");
                     return result;
                 }
 
                 if (company.EMS_SSO_PROVIDER1.All(x => x.COMPANYID != provider.COMPANYID))
                 {
-                    Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company provider relationship.");
+                    Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company provider relationship", federationMap.FederationId, federationMap.ProviderId);
                     result.AddError("Unable to update Federation Map. Cannot find a company provider relationship.");
                     return result;
                 }
@@ -567,7 +572,7 @@ namespace EM.Entities.Repositories
             {
                 if (!federationMap.CompanyId.HasValue)
                 {
-                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Unable to qualify equity holder code since company ID is null.");
+                    Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Unable to qualify equity holder code since company ID is null", federationMap.FederationId, federationMap.ProviderId);
                     result.AddError("Unable to create Federation Map. Unable to qualify equity holder code since company ID is null.");
                     return result;
                 }
@@ -575,7 +580,7 @@ namespace EM.Entities.Repositories
                     && x.EQUITYHOLDERCODE != null && x.EQUITYHOLDERCODE.Trim().Equals(trimmed));
                 if (equityHolder == null)
                 {
-                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Equity holder not found.");
+                    Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Equity holder not found", federationMap.FederationId, federationMap.ProviderId);
                     result.AddError("Unable to create Federation Map. Equity holder not found.");
                     return result;
                 }
@@ -586,7 +591,7 @@ namespace EM.Entities.Repositories
                 userId = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase))?.USERID.ToInt();
                 if (!userId.HasValue)
                 {
-                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. User not found.");
+                    Log.Error("Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. User not found", federationMap.FederationId, federationMap.ProviderId);
                     result.AddError("Unable to create Federation Map. User not found.");
                     return result;
                 }
@@ -641,7 +646,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}.");
+                Log.Error(ex, "Unable to create Federation Map for federationId - {FederationId} to the provider - {ProviderId}. This is the federation object - {@FederationMap}", federationMap.FederationId, federationMap.ProviderId, federationMap);
                 result.AddError($"Unable to create Federation Map. {ex.GetBaseException().Message}");
             }
 
@@ -657,7 +662,7 @@ namespace EM.Entities.Repositories
             if (provider == null)
             {
 
-                Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for provider Id - {federationMap.ProviderId}.");
+                Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company for provider Id", federationMap.FederationId, federationMap.ProviderId);
                 result.AddError("Unable to update Federation Map. Cannot find a company for the provider.");
                 return result;
             }
@@ -667,14 +672,14 @@ namespace EM.Entities.Repositories
                 var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == federationMap.CompanyId.Value);
                 if (company == null)
                 {
-                    Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for company Id - {federationMap.CompanyId}.");
+                    Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company for company Id - {CompanyId}", federationMap.FederationId, federationMap.ProviderId, federationMap.CompanyId);
                     result.AddError("Unable to update Federation Map. Cannot find the company.");
                     return result;
                 }
 
                 if (company.EMS_SSO_PROVIDER1.All(x => x.COMPANYID != provider.COMPANYID))
                 {
-                    Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company provider relationship.");
+                    Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find a company provider relationship", federationMap.FederationId, federationMap.ProviderId);
                     result.AddError("Unable to update Federation Map. Cannot find a company provider relationship.");
                     return result;
                 }
@@ -685,7 +690,7 @@ namespace EM.Entities.Repositories
             if (((federationMap.MapFieldType != SSOFederationMapFieldType.Unknown) || federationMap.FieldValue != null) &&
                 ((federationMap.MapFieldType == SSOFederationMapFieldType.Unknown) || federationMap.FieldValue == null))
             {
-                Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Field Type or Field Value are missing. Must specify both or neither.");
+                Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Field Type or Field Value are missing. Must specify both or neither", federationMap.FederationId, federationMap.ProviderId);
                 result.AddError("Unable to update Federation Map. Field Type or Field Value are missing. Must specify both or neither.");
                 return result;
             }
@@ -694,7 +699,7 @@ namespace EM.Entities.Repositories
 
             if (existingEntity == null)
             {
-                Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find the federated map to update.");
+                Log.Error("Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. Cannot find the federated map to update", federationMap.FederationId, federationMap.ProviderId);
                 result.AddError("Unable to update Federation Map. Cannot find the federated map to update.");
                 return result;
             }
@@ -725,7 +730,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}");
+                Log.Error(ex, "Unable to update Federation Map for federationId - {FederationId} to the provider - {ProviderId}. This is the federation object - {@FederationMap}", federationMap.FederationId, federationMap.ProviderId, federationMap);
                 result.AddError($"Unable to update Federation Map. {ex.GetBaseException().Message}");
             }
 
@@ -861,7 +866,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, $"Cannot create contact information for the user - {user}");
+                        Log.Error(ex, "Cannot create contact information for the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Cannot create contact information for the user - {user}");
                         trans.Rollback();
                         return result;
@@ -875,7 +880,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, $"Cannot create the user - {user}");
+                        Log.Error(ex, "Cannot create the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Cannot create the user - {user}");
                         trans.Rollback();
                         return result;
@@ -889,7 +894,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, $"Unable to update the user information for the user - {user}");
+                        Log.Error(ex, "Unable to update the user information for the user - {UserId}", emsUser.USERID);
                         result.Errors.Add($"Unable to update the user information for the user - {user}");
                         trans.Rollback();
                         return result;
