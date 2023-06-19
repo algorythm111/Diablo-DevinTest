@@ -441,6 +441,7 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <Content Include="Areas\Administration\Content\material.css" />
+    <Content Include="Content\assets\siebert\trans-background.png" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Content\Styles\ui-grid-custom\edit\less\edit.less" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
@@ -481,6 +482,7 @@
     <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.woff" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
+    <Content Include="Content\Styles\siebert.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
@@ -2751,7 +2753,6 @@
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />
-    <Folder Include="Content\assets\siebert\" />
     <Folder Include="Content\bower_components\pdfmake\libs\FileSaver.js\" />
     <Folder Include="Content\Styles\Areas\Dashboard\" />
     <Folder Include="Mappings\FromDTO\" />
