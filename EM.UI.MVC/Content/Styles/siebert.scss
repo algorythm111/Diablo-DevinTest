@@ -1,0 +1,34 @@
+$siebert-blue: #0066A6;
+
+.siebert {
+    font-family: 'Neue Haas Grotesk Display Pro', sans-serif;
+
+    button.btn-primary,
+    button.btn-primary-inverse,
+    input.btn-primary,
+    input.btn-primary-inverse {
+        background-color: $siebert-blue !important;
+        border-color: $siebert-blue !important;
+        color: #ffffff;
+    }
+
+    .btn-link {
+        color: $siebert-blue;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .login-center {
+        background-color: #fff;
+        height: 400px;
+        width: 425px;
+        padding: 0 45px 45px 45px;
+    }
+
+    .login-page .logo-wrapper {
+        padding-top: 50px;
+        text-align: center;
+    }
+}
