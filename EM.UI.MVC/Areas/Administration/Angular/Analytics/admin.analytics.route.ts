@@ -1,6 +1,8 @@
 ﻿namespace admin.analytics {
 
     class AdminAnalyticsRouter {
+        static readonly $inject = ["$stateProvider", "$urlRouterProvider"];
+
         constructor($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
             this.setOutcomeScenarioRoutes($stateProvider);
             this.setManagementCarveOutRoutes($stateProvider);
