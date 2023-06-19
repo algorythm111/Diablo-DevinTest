@@ -480,6 +480,7 @@
     <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.eot" />
     <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.ttf" />
     <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.woff" />
+    <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
     <Content Include="Content\Styles\siebert.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
