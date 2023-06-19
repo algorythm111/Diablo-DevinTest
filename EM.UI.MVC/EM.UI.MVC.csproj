@@ -2235,7 +2235,6 @@
     <Content Include="Content\LegacyStyles\treasure-overlay-spinner-legacy.css.map">
       <DependentUpon>treasure-overlay-spinner-legacy.css</DependentUpon>
     </Content>
-    <Content Include="Content\bower.json" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileGateway.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
@@ -2753,7 +2752,6 @@
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />
-    <Folder Include="Content\bower_components\pdfmake\libs\FileSaver.js\" />
     <Folder Include="Content\Styles\Areas\Dashboard\" />
     <Folder Include="Mappings\FromDTO\" />
     <Folder Include="Mappings\ToDTO\" />
