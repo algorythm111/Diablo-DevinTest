@@ -6,7 +6,7 @@
             "ui.grid.validate", "ui.grid.cellNav"
         ]);
 
-    $(() => {
+    $(function() {
         angular.bootstrap(document.getElementById("settings.espplookups"), ["settings.espplookups"]);
     });
 })();

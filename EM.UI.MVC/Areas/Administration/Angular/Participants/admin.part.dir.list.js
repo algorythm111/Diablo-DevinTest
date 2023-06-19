@@ -6,7 +6,7 @@
 
        
         var controller = function ($scope) {
-            this.$onInit = () => {
+            this.$onInit = function() {
                 var vm = this;
 
                 vm.selectedrows = this.selectedrows;
@@ -179,33 +179,4 @@
             template: '<div ui-grid="vm.gridOptions" ui-grid-selection ui-grid-edit ui-grid-validate class="grant-grid" ng-class="{\'grant-grid-more-height\': vm.higherFixedHeight, \'grant-grid-lg\': vm.useExtraLargeHeight}"></div>'
         }
     }
-
-
-    //    var controller = function ($scope) {
-    //        var vm = this;
-    //        vm.saveChangesFn = this.saveChangesFn;
-    //        vm.gridOptions = this.options;
-    //        vm.gridOptions.rowHeight = 40;
-    //        vm.gridOptions.onRegisterApi = function (gridApi) {
-    //            $scope.gridApi = gridApi;
-    //            gridApi.edit.on.afterCellEdit($scope,
-    //                function (rowEntity, colDef, newValue, oldValue) {
-    //                    vm.saveChangesFn(rowEntity, oldValue);
-    //                });
-    //        }
-    //    }
-
-    //    return {
-    //        restrict: 'EA',
-    //        scope: {
-    //            options: "=options",
-    //            saveChangesFn: "=?savechanges"
-    //        },
-    //        controller: ["$scope", controller],
-    //        controllerAs: 'vm',
-    //        bindToController: true,
-    //        template: '<div ui-grid="vm.gridOptions" ui-grid-edit class="custom-grid"></div>'
-    //    }
-    //}
-
 })();

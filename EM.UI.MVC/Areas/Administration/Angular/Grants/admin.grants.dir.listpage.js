@@ -8,7 +8,7 @@
     function dirFn(uiGridConstants, $timeout) {
 
         var controller = function ($scope) {
-            this.$onInit = () => {
+            this.$onInit = function() {
                 var vm = this;
 
                 vm.selectedrows = this.selectedrows;
