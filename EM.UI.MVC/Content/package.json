@@ -41,7 +41,7 @@
     "ngstorage": "0.3.10",
     "nvd3": "1.8.2",
     "remixicon": "^2.5.0",
-    "tinymce": "5.10.0",
+    "tinymce": "^5.10.7",
     "underscore": "1.13.2"
   },
   "devDependencies": {
