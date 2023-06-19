@@ -2249,15 +2249,12 @@
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\fileUpload.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\fileUpload.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customCurrencyFormatter.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\selectInputOnFoucs.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\focusOn.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlert.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\formAlert.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\formatNumbers.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\formselect.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.bool.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\navigation.module.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\simplelistpage.ts" />
@@ -2317,7 +2314,6 @@
     <Content Include="Global.asax" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
-    <Content Include="Scripts\Angular\modules\uicomponents\forminput.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uic.module.ts" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
