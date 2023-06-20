@@ -36,7 +36,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="emailBody">EMAIL TEXT</label>
                     <textarea class="form-control" name="emailBody" id="emailBody" ng-model="ctrl.results.body" rows="10" element-modifier="inputValModifier" required></textarea>
-                    <p class="input-sm pull-right" ng-style="ctrl.results.body.length > 400 && {'color': 'red'}">{{ctrl.results.body.length}}/400 chars.</p>
+                    <p class="input-sm pull-right" ng-style="ctrl.results.body.length > 1000 && {'color': 'red'}">{{ctrl.results.body.length}}/1000 chars.</p>
                 </div>
             </div>
         </div>
@@ -56,7 +56,7 @@
 
 <!-- send notification footer -->
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.send()" ng-disabled="userSendNotificationForm.$error.required || ctrl.results.body.length > 400">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.send()" ng-disabled="userSendNotificationForm.$error.required || ctrl.results.body.length > 1000">
         Send Notification
     </button>
     <button class="btn btn-secondary" type="button" ng-click="ctrl.exit()">Exit</button>
