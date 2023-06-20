@@ -1501,7 +1501,7 @@
             value: any,
             _: UiGridRow,
             column: UiGridColumn,
-            comparator: (value: Date | moment.Moment | string, now: Date | moment.Moment) => boolean) {
+            comparator: (value: Date | Moment | string, now: Date | Moment) => boolean) {
 
             if (!value) {
                 return false;
@@ -1516,7 +1516,7 @@
                 return angular.isDefined(termAsDate) ? comparator(termAsDate, gridFieldValue) : true;
             }
 
-            const gridFieldValue: Date | moment.Moment = moment(value);
+            const gridFieldValue: Date | Moment = moment(value);
             return angular.isDefined(termAsString) ? comparator(termAsString, gridFieldValue) : true;
         }
 

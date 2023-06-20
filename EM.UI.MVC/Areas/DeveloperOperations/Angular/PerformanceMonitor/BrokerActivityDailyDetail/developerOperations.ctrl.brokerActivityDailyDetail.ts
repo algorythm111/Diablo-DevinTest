@@ -99,7 +99,7 @@
                 result.data.forEach(function (detail) {
                     var detailTimeSegment = detail.timeSegment.slice(0, 10)
                     // DEBT: explicit any, unknown
-                    var datesData = _.findWhere<{values:any}, unknown>(me.data, { secretKey: detailTimeSegment});
+                    var datesData = _.findWhere<{values:any}>(me.data, { secretKey: detailTimeSegment});
                     if (datesData) {
                         var timeSegment = detail.timeSegment.slice(11, 16);
                         if (me.xValues.indexOf(timeSegment) >= 0) {

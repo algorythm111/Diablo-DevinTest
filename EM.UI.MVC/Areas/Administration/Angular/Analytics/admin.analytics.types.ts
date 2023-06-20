@@ -125,6 +125,7 @@ declare namespace admin.analytics {
         isRange: boolean;
         gridHeader?: string;
         reportFilterItems: ReportFilterItemDTO[];
+        selectedFilterItems?: ReportFilterItemDTO | ReportFilterItemDTO[];
     }
 
     export interface ReportFilterGraphDTO {

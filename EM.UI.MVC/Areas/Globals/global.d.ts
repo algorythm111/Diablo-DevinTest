@@ -1,4 +1,4 @@
-﻿
+﻿declare const moment: any;
 declare var useTotango: boolean;
 declare var usePendo: boolean;
 declare var useContivio: boolean;
@@ -6,6 +6,11 @@ declare const totango: TotangoContext;
 declare var totangoModules: ITotangoModules;
 declare var userProfile: UserProfileLocalStorage;
 declare var tinymce: TinyMCE;
+
+interface Navigator {
+    msSaveBlob?: (one: any, two: any) => any;
+    msSaveOrOpenBlob?: (...params: any[]) => any;
+}
 
 interface ITotangoModules {
     dashboard: string,

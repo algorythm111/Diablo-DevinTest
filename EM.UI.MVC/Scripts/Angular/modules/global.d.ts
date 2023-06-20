@@ -2,6 +2,8 @@ interface Date {
     toZonelessString(): string;
 }
 
+declare type Moment = any;
+
 declare function ContivioSetLogoUrl(...args: any[]);
 declare function ContivioCustomizeEmailButton(...args: any[]);
 declare function ContivioCustomizeCustomerNameField(...args: any[]);
