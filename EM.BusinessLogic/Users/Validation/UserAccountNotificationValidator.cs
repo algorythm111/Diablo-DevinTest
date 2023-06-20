@@ -11,8 +11,8 @@ namespace EM.BusinessLogic.Users.Validation
             RuleFor(x => x.Subject).NotEmpty();
             RuleFor(x => x.EmailBody).NotEmpty();
             RuleFor(x => x.EmailBody.Length)
-                .LessThanOrEqualTo(400)
-                .WithMessage("Email body is limited to 400 characters.");
+                .LessThanOrEqualTo(1000)
+                .WithMessage("Email body is limited to 1000 characters.");
             RuleFor(x => x.TargetGroup).NotEmpty();
             RuleFor(x => x.UserIds)
                 .NotEmpty()
