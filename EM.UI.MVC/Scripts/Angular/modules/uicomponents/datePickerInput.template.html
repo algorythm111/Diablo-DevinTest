@@ -1,22 +1,27 @@
 ﻿<div class="date-picker">
-    <input type="text" class="form-control sdfsdfs input-sm {{vm.customClass}}" id="{{::vm.inputId}}" name="{{::vm.inputName}}" element-modifier="inputValModifier" ng-disabled="vm.isDisabled"
-           uib-datepicker-popup="{{::vm.userDateFormat}}"
-           ng-model="vm.dateModel"
-           is-open="vm.isOpened"
-           show-button-bar="false"
-           datepicker-options="vm.dateOptions"
-           ng-change="vm.dateChange()"
-           ng-required="vm.isRequired"
-           ng-readonly="vm.isReadonly" 
-           ng-min="vm.validationMin"
-           ng-max="vm.validationMax"
-           min-date="vm.minDate"
-           max-date="vm.maxDate"
-           ng-blur="vm.focusOut()"
-           restrict-year-format ="vm.restrictYearFormat"
-           tabindex="{{vm.inputTabindex}}"
-           />
-    <span ng-if="!vm.noButton" class="date-picker-btn" ng-class="{'date-picker-btn-readonly' : vm.isReadonly, 'date-picker-btn-disabled' : vm.isDisabled}">
-        <span ng-disabled="vm.isDisabled" ng-click="vm.toggleOpen()" class="ri-calendar-2-fill ri-lg" ng-readonly="vm.isReadonly"></span>
-    </span>
+  <input alt-input-formats="vm.altInputFormats"
+         class="form-control input-sm {{vm.customClass}}"
+         datepicker-options="vm.dateOptions"
+         element-modifier="inputValModifier"
+         id="{{::vm.inputId}}"
+         is-open="vm.isOpened"
+         max-date="vm.maxDate"
+         min-date="vm.minDate"
+         name="{{::vm.inputName}}"
+         ng-blur="vm.focusOut()"
+         ng-change="vm.dateChange()"
+         ng-disabled="vm.isDisabled"
+         ng-max="vm.validationMax"
+         ng-min="vm.validationMin"
+         ng-model="vm.dateModel"
+         ng-readonly="vm.isReadonly"
+         ng-required="vm.isRequired"
+         restrict-year-format="vm.restrictYearFormat"
+         show-button-bar="false"
+         tabindex="{{vm.inputTabindex}}"
+         type="text"
+         uib-datepicker-popup="{{::vm.userDateFormat}}" />
+  <span ng-if="!vm.noButton" class="date-picker-btn" ng-class="{'date-picker-btn-readonly' : vm.isReadonly, 'date-picker-btn-disabled' : vm.isDisabled}">
+    <span ng-disabled="vm.isDisabled" ng-click="vm.toggleOpen()" class="ri-calendar-2-fill ri-lg" ng-readonly="vm.isReadonly"></span>
+  </span>
 </div>

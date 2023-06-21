@@ -30,7 +30,8 @@
                     field: 'asOfDate', displayName: 'Effective Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, enableCellEdit: true, type: 'date', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\" no-button=\"true\"></date-picker-input>"
+                        "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\" no-button=\"true\"></date-picker-inline-edit>" +
+                        "</form></div>"
                 },
                 {
                     field: 'securityName', displayName: 'Security', enableColumnMenu: false, enableCellEdit: true,

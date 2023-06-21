@@ -105,7 +105,7 @@
                     cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input></form></div>"
+                            "<date-picker-inline-edit input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>"
                 },
                 {
                     field: 'calculationEndDate',
@@ -118,7 +118,7 @@
                     cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input></form></div>"
+                            "<date-picker-inline-edit input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>"
 
                 },
                 {

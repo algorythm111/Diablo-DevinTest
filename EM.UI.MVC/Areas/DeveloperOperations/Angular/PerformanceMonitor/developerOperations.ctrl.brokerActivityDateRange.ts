@@ -65,7 +65,7 @@
             dataPromiseDailyDetail.then(function(result) {
                 result.data.forEach(function(detail) {
                     // DEBT: explicit any, unknown
-                    var brokerData = _.findWhere<{ values: any }, unknown>(me.data, { secretKey: detail.connectorName });
+                    var brokerData = _.findWhere<{ values: any }>(me.data, { secretKey: detail.connectorName });
                     if (brokerData) {
                         var timeSegment = detail.timeSegment.slice(11, 16);
                         if (me.xValues.indexOf(timeSegment) >= 0) {

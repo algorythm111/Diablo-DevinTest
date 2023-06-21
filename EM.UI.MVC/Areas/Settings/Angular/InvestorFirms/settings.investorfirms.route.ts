@@ -17,6 +17,5 @@
     };
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-
-    InvestorFirms.Module.config(routeConfig);
+    investorFirmsModule.config(routeConfig);
 }

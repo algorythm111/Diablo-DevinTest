@@ -5,11 +5,16 @@
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.announcement.html";
 
         function controller($scope) {
+            
+            this.$onInit = () : void => {
+                // this.messages = this.messages;
+                this.widgetImageAnn = this.image;
+                this.widgetImageAnnBaml = this.image;
+            };
+            
             // bindings
             var vm = this;
-            vm.messages = this.messages;
-            vm.widgetImageAnn = this.image;
-            vm.widgetImageAnnBaml = this.image;
+            
             if (!vm.widgetImageAnn) {
                 vm.widgetImageAnn = "../Content/Certent/vector_409_11_64.png";
             } else {

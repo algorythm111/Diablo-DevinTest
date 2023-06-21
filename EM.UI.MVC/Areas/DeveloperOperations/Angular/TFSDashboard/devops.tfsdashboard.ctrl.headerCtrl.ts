@@ -23,7 +23,7 @@
                 vm.result = result;
                 if (result && result.value && result.value.length > 0) {
                     // DEBT: used filter when it should have been a for-each!
-                    var arr = _.filter<ITfsItem>(result.value, function(item) {
+                    var arr = _.filter<ITfsItem>(result.value, function(item: ITfsItem) {
                         if (['Integration Team', 'Admin and Portal Team', 'Reporting Team'].indexOf(item.name) >= 0) {
                             var team = { code: item.id, name: item.name, url: item.url };
                             vm.teams.push(team);
@@ -127,13 +127,13 @@
                         changeSet.justAdded = false;
                     });
                     var newChanges = _.reject<ITfsChangeset>(result.value,
-                        function(changeSet) {
+                        function(changeSet: any) {
                             return vm.changeSets.some(function(c) {
                                 return c.id === changeSet.changesetId;
                             });
                         });
 
-                    newChanges.forEach(function(value) {
+                    newChanges.forEach(function(value: any) {
                         var changeSet = {
                             justAdded: true,
                             id: value.changesetId,

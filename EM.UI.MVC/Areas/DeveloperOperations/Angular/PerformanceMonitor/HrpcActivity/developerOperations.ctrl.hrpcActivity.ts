@@ -42,7 +42,7 @@
             dataPromiseHrpcActivity.then(function(result) {
                 result.data.forEach(function(detail) {
                     // DEBT: explicit any, unknown
-                    var issuerData = _.findWhere<{ values: any }, unknown>(me.data, { key: "All Issuer" });
+                    var issuerData = _.findWhere<{ values: any }>(me.data, { key: "All Issuer" });
                     if (issuerData) {
                         var timeSegment = detail.timeSegment.slice(11, 16);
                         if (me.xValues.indexOf(timeSegment) >= 0) {

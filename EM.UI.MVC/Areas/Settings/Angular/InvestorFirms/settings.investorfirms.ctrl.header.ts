@@ -13,5 +13,5 @@
         }
     }
 
-    InvestorFirms.Module.controller("investorFirmsHeaderController", InvestorFirmsHeaderController);
+    investorFirmsModule.controller("investorFirmsHeaderController", InvestorFirmsHeaderController);
 }

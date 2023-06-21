@@ -1,10 +1,7 @@
-﻿(() => {
-    angular.module('account').controller('acctProfileController', ctrlFn);
-
-    ctrlFn.$inject = ["acctProfileSvc", "$sessionStorage"];
-    function ctrlFn(acctProfileSvc, $sessionStorage) {
+﻿module account {
+    function accountProfileController(acctProfileSvc: any, $sessionStorage: ngStorage.StorageService): void {
         this.profileService = acctProfileSvc;
-        this.profileService.initialize();
+
         Object.keys($sessionStorage).forEach(key => {
             if (key.indexOf("ui-grid") > -1) {
                 const uiGridStorage = $sessionStorage[key];
@@ -19,34 +16,43 @@
                 $sessionStorage[key] = null;
             }
         });
+
         $sessionStorage.$apply();
 
         this.login = () => {
             if (!this.profileService.selectedRole) {
-                this.profileService.errMessage = 'Invalid role';
+                this.profileService.errMessage = "Invalid role";
                 return;
             }
 
             this.profileService.redirect();
-        }
+        };
 
         this.pickRole = () => {
             this.profileService.selectRole();
-        }
+        };
 
         this.pickCompany = () => {
             this.profileService.selectCompany();
-        }
+        };
 
         this.pickProxyCompany = () => {
             this.profileService.selectProxyCompany();
-        }
+        };
 
-        this.pickProxyEquityholder = ($item, $model, $label, $event) => {
+        this.pickProxyEquityholder = ($item: any) => {
             this.profileService.selectedProxyEquityholder = $item;
             this.profileService.selectProxyEquityholder();
-        }
+        };
 
-    }
+        this.$onInit = () => {
+            this.profileService.initialize();
+            this.profileService.selectedRole = this.profileService.roleList[0];
+            this.profileService.selectedCompany = this.profileService.companyList[0];
+            this.profileService.selectedProxyCompany = this.profileService.proxyCompanyList[0];
+        };
+    };
 
-})();
+    accountProfileController.$inject = ["acctProfileSvc", "$sessionStorage"];
+    accountModule.controller("acctProfileController", accountProfileController);
+}

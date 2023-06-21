@@ -9,24 +9,27 @@
         var directiveTemplateUrl = "/em/Scripts/Angular/modules/uicomponents/dateRange.template.html";
 
         var Controller = function () {
+            this.$onInit = () => {
 
-            //init 
-            var vm = this;
-            vm.fromId = this.fromId;
-            vm.fromName = this.fromName;
-            vm.fromDate = this.fromDate;
-            vm.toId = this.toId;
-            vm.toName = this.toName;
-            vm.toDate = this.toDate;
-            vm.isDisabled = this.isDisabled;
-            vm.isRequired = this.isRequired;
-            vm.isReadonly = this.isReadonly;
-            if (angular.isUndefined(this.leftText)) {
-                vm.leftText = "From:";
-            }
-            if (angular.isUndefined(this.rightText)) {
-                vm.rightText = "To:";
-            }
+                //init 
+                var vm = this;
+                vm.fromId = this.fromId;
+                vm.fromName = this.fromName;
+                vm.fromDate = this.fromDate;
+                vm.toId = this.toId;
+                vm.toName = this.toName;
+                vm.toDate = this.toDate;
+                vm.isDisabled = this.isDisabled;
+                vm.isRequired = this.isRequired;
+                vm.isReadonly = this.isReadonly;
+                if (angular.isUndefined(this.leftText)) {
+                    vm.leftText = "From:";
+                }
+                if (angular.isUndefined(this.rightText)) {
+                    vm.rightText = "To:";
+                }
+
+            };
         };
 
         return {

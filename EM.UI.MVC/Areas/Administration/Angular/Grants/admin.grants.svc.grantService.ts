@@ -426,8 +426,11 @@
                             } else {
                                 awardType = vm.grant.awardType;
                             }
-                            var planDivEquiSetting = _.find<IDividendEquivalentConfiguration>(divConfig.data,
-                                function (item) { return item.awardType === awardType; });
+
+                            var planDivEquiSetting: IDividendEquivalentConfiguration = 
+                                _.find<IDividendEquivalentConfiguration>(divConfig.data,
+                                (item: any) => { return item.awardType === awardType; });
+
                             if (planDivEquiSetting) {
                                 var divOptions = [];
                                 if (planDivEquiSetting.dividendEquivalentType === 'N/A') {
@@ -699,7 +702,7 @@
             function checkCustomVestingTemplate(isNew) {
 
                 var isCustomTemplate = !_.any<IVestingTemplateDTO>(vm.awardOptions.vestingTemplates,
-                    function (item) { return item.id === vm.grant.vestingTemplateId; }) || (vm.grant.vestingTemplateId === 0);
+                    (item: any) => { return item.id === vm.grant.vestingTemplateId; }) || (vm.grant.vestingTemplateId === 0);
                 if ((vm.awardOptions.vestingTemplates.length === 0 || isCustomTemplate) && !isNew) {
                     vm.grant.originaVestingTemplateId = 0;
                     if (vm.awardOptions.vestingTemplates.length === 0 || (vm.awardOptions.vestingTemplates.length > 0 && vm.awardOptions.vestingTemplates[0].id !== 0))
@@ -741,7 +744,7 @@
                 vm.grant.grantActionSetup = "None";
                 vm.grant.grantActionStatus = "None";
                 vm.grant.grantDate = null;
-                vm.grant.grantPackageCode = "";
+                vm.grant.grantPackageCode = null;
                 vm.grant.grantPrice = 0;
                 vm.grant.grantStatus = "Pending";
                 vm.grant.id = 0;

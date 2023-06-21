@@ -39,7 +39,7 @@
                     enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input></form></div>",
+                            "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
                     filterHeaderTemplate:
                         '<div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"  type="text" ng-model="col.filters[1].term"/></div>',
                     filters: [{ condition: checkStart }, { condition: checkEnd }],

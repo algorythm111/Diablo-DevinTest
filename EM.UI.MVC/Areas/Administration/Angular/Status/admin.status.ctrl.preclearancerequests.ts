@@ -177,7 +177,7 @@
                 enableCellEdit: true,
                 cellTemplate: `
                     <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px">
-                        <date-picker-input input-id="{{row.uid}}-approvedEndDate" input-name="{{row.uid}}-approvedEndDate"
+                        <date-picker-inline-edit input-id="{{row.uid}}-approvedEndDate" input-name="{{row.uid}}-approvedEndDate"
                             date-model="row.entity.approvedEndDate"
                             is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
                             validation-min="grid.appScope.getMinApproveEndDate(row)"
@@ -185,7 +185,7 @@
                             min-date="grid.appScope.getMinApproveEndDate(row)"
                             max-date="grid.appScope.getMaxApproveEndDate(row)"
                             no-button="true">
-                        </date-picker-input>
+                        </date-picker-inline-edit>
                     </div>
                 `,
                 minHeight: 60,

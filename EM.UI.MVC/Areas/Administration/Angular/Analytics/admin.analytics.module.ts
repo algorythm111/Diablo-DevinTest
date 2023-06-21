@@ -1,27 +1,12 @@
 ﻿namespace admin.analytics {
-  (function () {
-    angular.module('admin.analytics',
-      ['tokenmgmt'
-        , 'gateway'
-        , 'ngResource'
-        , 'ngAnimate'
-        , 'treasure-overlay-spinner'
-        , 'ui.router'
-        , 'ui.bootstrap'
-        , 'ngStorage'
-        , 'account'
-        , 'ngAria'
-        , 'util'
-        , 'checklist-model'
-        , 'jcs-autoValidate'
-        , 'uic'
-        , 'userprofile'
-        , 'ui.grid.edit'
-        , 'ui.grid.validate'
-        , 'angular-confirm'
-      ]);
-    angular.element(document).ready(function () {
-      angular.bootstrap(document.getElementById('admin.analytics'), ['admin.analytics']);
+    export const analyticsModule = angular.module("admin.analytics",
+        [
+            "tokenmgmt", "gateway", "ngResource", "ngAnimate", "treasure-overlay-spinner", "ui.router",
+            "ui.bootstrap", "ngStorage", "account", "ngAria", "util", "checklist-model", "jcs-autoValidate",
+            "uic", "userprofile", "ui.grid.edit", "ui.grid.validate", "angular-confirm"
+        ]);
+
+    $(() => {
+        angular.bootstrap(document.getElementById("admin.analytics"), ["admin.analytics"]);
     });
-  })();
 }
