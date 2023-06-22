@@ -45,7 +45,7 @@
                 controller: controller,
                 controllerAs: 'vm',
                 bindToController: true,
-                templateUrl: "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.esppMilestones.html";
+                templateUrl: "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.esppMilestones.html"
             }
         }
     );
