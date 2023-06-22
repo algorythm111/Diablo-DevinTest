@@ -46,7 +46,10 @@
                     var searchResults = [];
                     results[1].data.forEach(function (item) {
                         if (actualResults < maxResults) {
-                            item.destUrl = '/em/Reports/LaunchReport/' + item.id;
+                            if (item.id === "FORM3921" || item.id === "FORM3922") 
+                                item.destUrl = "/em/Reports/LaunchFormReport/" + item.id;
+                             else
+                                item.destUrl = "/em/Reports/LaunchReport/" + item.id;
                             searchResults.push(item);
                             actualResults = actualResults + 1;
                         }
