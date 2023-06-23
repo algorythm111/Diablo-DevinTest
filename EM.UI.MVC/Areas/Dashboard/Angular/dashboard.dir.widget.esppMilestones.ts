@@ -1,59 +1,50 @@
-﻿(function () {
-    angular.module('dashboard').directive('widgetEsppMilestones', dirFn);
+﻿module Dashboard {
 
-    function dirFn() {
-        var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.esppMilestones.html";
-        var OPUrl = "/em/Administration/ESPPOfferingPeriods/Detail/";
+    function controller(): void {
+        const OPUrl = "/em/Administration/ESPPOfferingPeriods/Detail/";
+        // bindings
+        const vm = this;
+        vm.isLoading = true;
+        vm.data = [];
 
-        function controller() {
-            
-            this.$onInit = () : void => {
-                this.dataPromise = this.datasourcepromise; 
-            }
-            
-            // bindings
-            var vm = this;
-            vm.isLoading = true;
-            vm.data = [];
-            vm.dataPromise.then(function (result) {
+        this.$onInit = () : void => {
+            this.dataPromise = this.datasourcepromise;
 
-                result.data.forEach(function (item) {
-                    var d = new Date(item.milestoneDate);
+            (vm.dataPromise as ng.IPromise<any>).then((result: any) => {
+                result.data.forEach((item: any) => {
+                    const d = new Date(item.milestoneDate);
                     item.day = d.getDate();
                     item.month = moment(d).format("MMM");
-                    if (item.category == 'O')
-                        item.url = OPUrl + item.offeringPeriodId + "#/Profile";
-                    else if (item.category == 'P')
-                        item.url = OPUrl + item.offeringPeriodId + "#/PurchasePeriods/" + item.ppepId + "/Profile";
-                    else if (item.category == "E")
-                        item.url = OPUrl + item.offeringPeriodId + "#/EnrollmentPeriods";
+
+                    if (item.category === 'O') {
+                        item.url = `${OPUrl}${item.offeringPeriodId}#/Profile`;
+                    } else if (item.category === 'P') {
+                        item.url = `${OPUrl}${item.offeringPeriodId}#/PurchasePeriods/${item.ppepId}/Profile`;
+                    } else if (item.category === "E") {
+                        item.url = `${OPUrl}${item.offeringPeriodId}#/EnrollmentPeriods`;
+                    }
                 });
+
                 vm.data = result.data;
-            });
-            vm.dataPromise.catch(function (err) {
-                vm.isLoading = false;
-                console.log("Encountered a problem getting data:" + JSON.stringify(err));
-            });
-            vm.dataPromise.finally(function () {
+            }).finally(() => {
                 vm.isLoading = false;
             });
-
         }
-
-        return {
-            restrict: 'EA',
-            scope:
-            {
-                // array of data that will be displayed in the grid
-                datasourcepromise: '=datasourcepromise'
-            },
-            controller: controller,
-            controllerAs: 'vm',
-            bindToController: true,
-            templateUrl: widgetTemplateLoc
-        }
-
     }
 
-
-})();
+    dashboardModule.directive("widgetEsppMilestones", 
+        (): ng.IDirective => {
+            return {
+                restrict: 'EA',
+                scope: {
+                    // array of data that will be displayed in the grid
+                    datasourcepromise: '=datasourcepromise'
+                },
+                controller: controller,
+                controllerAs: 'vm',
+                bindToController: true,
+                templateUrl: "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.esppMilestones.html"
+            }
+        }
+    );
+}
