@@ -26,8 +26,6 @@
                 });
 
                 vm.data = result.data;
-            }).catch((error: any) => {
-                //console.log(`Encountered a problem getting data: ${JSON.stringify(error)}`);
             }).finally(() => {
                 vm.isLoading = false;
             });
