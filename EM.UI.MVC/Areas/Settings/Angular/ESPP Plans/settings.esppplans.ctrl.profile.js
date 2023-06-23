@@ -22,16 +22,32 @@
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
 
+        //#region select element ng-options arrays
+
         vm.enrollmentOptions = [
             { label: "Roll Forward", value: "Y" },
             { label: "Do not roll forward", value: "N" },
             { label: "Open", value: "O" }
+        ];
+        vm.grantDateDefinitionOptions = [
+            "Beginning of Purchase Period",
+            "Beginning of Offering Period",
+            "Enrollment Date"
+        ];
+        vm.purchaseDetailsSharedOptions = ["Refund", "Carry-Forward to next Purchase"];
+        vm.purchasePriceBasisOptions = [
+            "Lookback (lower Grant or Purchase Date FMV)",
+            "Beginning of Offering Period FMV",
+            "Purchase Date FMV"
         ];
         vm.qualified423PlanOptions = [
             { label: "No", value: "N" }, 
             { label: "Yes", value: "Y" }, 
             { label: "Both", value: "B" }
         ];
+        vm.treatmentOfContributionsOptions = ["Refund", "Purchase"];
+
+        //#endregion
 
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
