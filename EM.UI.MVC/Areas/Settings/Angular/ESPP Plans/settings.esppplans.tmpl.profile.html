@@ -66,10 +66,12 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="qualified423Plan">QUALIFIED 423 PLAN</label>
-                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan">
-                                        <option value="N">No</option>
+                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan"
+                                            ng-options="option for option in ctrl.qualified423PlanOptions">
+                                        <!--<option value="N">No</option>
                                         <option value="Y">Yes</option>
-                                        <option value="B">Both</option>
+                                        <option value="B">Both</option>-->
                                     </select>
 
 

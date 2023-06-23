@@ -21,6 +21,9 @@
         vm.limitSection = {};
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
+
+        vm.qualified423PlanOptions = ["No", "Yes", "Both"];
+
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.profileSection.open = vm.offeringDetailsSection.open = vm.purchaseContribSection.open = vm.limitSection.open = false;
