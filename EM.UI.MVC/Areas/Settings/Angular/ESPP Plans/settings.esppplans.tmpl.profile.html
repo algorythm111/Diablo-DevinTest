@@ -66,13 +66,10 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="qualified423Plan">QUALIFIED 423 PLAN</label>
-                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan">
-                                        <option value="N">No</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="B">Both</option>
+                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan"
+                                            ng-options="option.value as option.label for option in ctrl.qualified423PlanOptions">
                                     </select>
-
-
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -137,10 +134,9 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
-                                    <select class="form-control input-sm" id="rollForwardEnrollments" ng-model="ctrl.esppPlanService.esppPlanDetail.enrollmentsRollForward">
-                                        <option value="Y">Roll Forward</option>
-                                        <option value="N">Do not roll forward</option>
-                                        <option value="O">Open</option>
+                                    <select class="form-control input-sm" id="rollForwardEnrollments" 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.enrollmentsRollForward"
+                                            ng-options="option.value as option.label for option in ctrl.enrollmentOptions">
                                     </select>
                                 </div>
                             </div>
@@ -189,20 +185,18 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="priceBasisList">PURCHASE PRICE BASIS</label>
-                                    <select class="form-control input-sm" id="priceBasisList" ng-model="ctrl.esppPlanService.esppPlanDetail.esppPurchasePriceBasis" required>
-                                        <option value="Lookback (lower Grant or Purchase Date FMV)">Lookback (lower Grant or Purchase Date FMV)</option>
-                                        <option value="Beginning of Offering Period FMV">Beginning of Offering Period FMV</option>
-                                        <option value="Purchase Date FMV">Purchase Date FMV</option>
+                                    <select class="form-control input-sm" id="priceBasisList" required
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.esppPurchasePriceBasis"
+                                            ng-options="option for option in ctrl.purchasePriceBasisOptions">
                                     </select>
                                 </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDateDefinitionList">GRANT DATE DEFINITION</label>
-                                    <select class="form-control input-sm" id="grantDateDefinitionList" ng-model="ctrl.esppPlanService.esppPlanDetail.esppPlanGrantDateDefiniton">
-                                        <option value="Beginning of Purchase Period">Beginning of Purchase Period</option>
-                                        <option value="Beginning of Offering Period">Beginning of Offering Period</option>
-                                        <option value="Enrollment Date">Enrollment Date</option>
+                                    <select class="form-control input-sm" id="grantDateDefinitionList" 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.esppPlanGrantDateDefiniton"
+                                            ng-options="option for option in ctrl.grantDateDefinitionOptions">
                                     </select>
                                 </div>
                             </div>
@@ -211,9 +205,9 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fractionalSharesList">FRACTIONAL SHARES</label>
-                                    <select class="form-control input-sm" id="fractionalSharesList" ng-model="ctrl.esppPlanService.esppPlanDetail.fractionRefund">
-                                        <option value="Refund">Refund</option>
-                                        <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
+                                    <select class="form-control input-sm" id="fractionalSharesList" 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.fractionRefund"
+                                            ng-options="option for option in ctrl.purchaseDetailsSharedOptions">
                                     </select>
                                 </div>
                             </div>
@@ -238,18 +232,18 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="overLimitAmountList">OVER-LIMIT AMOUNTS</label>
-                                    <select class="form-control input-sm" id="overLimitAmountList" ng-model="ctrl.esppPlanService.esppPlanDetail.overlimitRefund">
-                                        <option value="Refund">Refund</option>
-                                        <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
+                                    <select class="form-control input-sm" id="overLimitAmountList" 
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.overlimitRefund"
+                                            ng-options="option for option in ctrl.purchaseDetailsSharedOptions">
                                     </select>
                                 </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="contributionsTreatmentList">TREATMENT OF CONTRIBUTIONS UPON TERMINATION</label>
-                                    <select class="form-control input-sm" id="contributionsTreatmentList" ng-model="ctrl.esppPlanService.esppPlanDetail.terminationContribType" required>
-                                        <option value="Refund">Refund</option>
-                                        <option value="Purchase">Purchase</option>
+                                    <select class="form-control input-sm" id="contributionsTreatmentList" required
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.terminationContribType"
+                                            ng-options="option for option in ctrl.treatmentOfContributionsOptions">
                                     </select>
                                 </div>
                             </div>
