@@ -60,8 +60,12 @@
         //Round to the nearest whole number(if decimal).
         vm.roundToNearestWholeNumber = function () {
             vm.esppPlanService.esppPlanDetail.percentContribMin = Math.round(vm.esppPlanService.esppPlanDetail.percentContribMin);
-            vm.esppPlanService.esppPlanDetail.amountContribMin = parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMin.toFixed(2));
-            vm.esppPlanService.esppPlanDetail.amountContribMax = parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMax.toFixed(2));
+            vm.esppPlanService.esppPlanDetail.amountContribMin = !!vm.esppPlanService.esppPlanDetail.amountContribMin
+                ? parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMin.toFixed(2))
+                : null;
+            vm.esppPlanService.esppPlanDetail.amountContribMax = !!vm.esppPlanService.esppPlanDetail.amountContribMax
+                ? parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMax.toFixed(2))
+                : null;
             vm.esppPlanService.esppPlanDetail.percentContribMax = Math.round(vm.esppPlanService.esppPlanDetail.percentContribMax);
             //mid-cycle 
             vm.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes = Math.round(vm.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes);
