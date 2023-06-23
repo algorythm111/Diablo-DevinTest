@@ -22,7 +22,16 @@
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
 
-        vm.qualified423PlanOptions = ["No", "Yes", "Both"];
+        vm.enrollmentOptions = [
+            { label: "Roll Forward", value: "Y" },
+            { label: "Do not roll forward", value: "N" },
+            { label: "Open", value: "O" }
+        ];
+        vm.qualified423PlanOptions = [
+            { label: "No", value: "N" }, 
+            { label: "Yes", value: "Y" }, 
+            { label: "Both", value: "B" }
+        ];
 
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {

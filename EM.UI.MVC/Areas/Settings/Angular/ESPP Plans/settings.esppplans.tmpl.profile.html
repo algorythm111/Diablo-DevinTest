@@ -68,13 +68,8 @@
                                     <label class="control-label" for="qualified423Plan">QUALIFIED 423 PLAN</label>
                                     <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required 
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan"
-                                            ng-options="option for option in ctrl.qualified423PlanOptions">
-                                        <!--<option value="N">No</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="B">Both</option>-->
+                                            ng-options="option.value as option.label for option in ctrl.qualified423PlanOptions">
                                     </select>
-
-
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -139,10 +134,8 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
-                                    <select class="form-control input-sm" id="rollForwardEnrollments" ng-model="ctrl.esppPlanService.esppPlanDetail.enrollmentsRollForward">
-                                        <option value="Y">Roll Forward</option>
-                                        <option value="N">Do not roll forward</option>
-                                        <option value="O">Open</option>
+                                    <select class="form-control input-sm" id="rollForwardEnrollments" ng-model="ctrl.esppPlanService.esppPlanDetail.enrollmentsRollForward"
+                                            ng-options="option.value as option.label for option in ctrl.enrollmentOptions">
                                     </select>
                                 </div>
                             </div>
