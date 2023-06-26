@@ -1,116 +1,106 @@
 ﻿<div ng-form="deuForm">
-    <div class="row">
-        <div class="col-sm-12">
+  <div class="row">
+    <div class="col-sm-12">
 
-            <!-- Dividend Equivalents -->
-            <div class="card card-default">
-                <div class="card-heading">Dividend Equivalents</div>
-                <div class="card-body">
-                    <div class="row bottom-buffer">
-                        <div class="col-sm-12">
-                            <p>
-                                Choose to vest stock-settled DEUs over the entire vesting schedule or over the remaining vesting schedule of the underlying restricted-based grant. When ‘entire’ is selected, DE shares considered vested according to the schedule as of the Record Date will vest on the first Vest Date following the Record date.
-                                <br /><br />
-                                When ‘remaining’ is selected, DEUs vest over the Vest Dates remaining in the Vest Schedule of the underlying restricted-based grant following the Record Date. In both methods, Certent uses the Plan’s Vesting Rounding rule to create the Vest Schedule associated with each DEU transaction.
-                            </p>
-                        </div>
-                    </div>
+      <!-- Dividend Equivalents -->
+      <div class="card card-default">
+        <div class="card-heading">Dividend Equivalents</div>
+        <div class="card-body">
+          <div class="row bottom-buffer">
+            <div class="col-sm-12">
+              <p>
+                Choose to vest stock-settled DEUs over the entire vesting schedule or over the remaining vesting schedule of the underlying restricted-based grant. When ‘entire’ is selected, DE shares considered vested according to the schedule as of the Record Date will vest on the first Vest Date following the Record date.
+                <br /><br />
+                When ‘remaining’ is selected, DEUs vest over the Vest Dates remaining in the Vest Schedule of the underlying restricted-based grant following the Record Date. In both methods, Certent uses the Plan’s Vesting Rounding rule to create the Vest Schedule associated with each DEU transaction.
+              </p>
+            </div>
+          </div>
 
-                    <div>
-                        <div class="row">
-                            <div class="col-sm-2">
-                            </div>
-                            <div class="col-sm-3">
-                                <label>DIVIDEND EQUIVALENT RATE</label>
-                            </div>
-                            <div class="col-sm-3">
-                                <label>DIVIDEND EQUIVALENT VESTING METHOD</label>
-                            </div>
-                        </div>
-
-                        <div class="row bottom-buffer">
-                            <div class="col-sm-2">
-                                <label>CPSU</label>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="cpsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
-                                </select>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="cpsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row bottom-buffer">
-                            <div class="col-sm-2">
-                                <label>CRSU</label>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="crsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
-                                </select>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="crsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row bottom-buffer">
-                            <div class="col-sm-2">
-                                <label>PSU</label>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="psuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
-                                </select>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="psuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row bottom-buffer">
-                            <div class="col-sm-2">
-                                <label>RSU</label>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="rsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
-                                </select>
-                            </div>
-                            <div class="col-sm-3">
-                                <select class="form-control input-sm" id="rsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-
-
-                </div>
+          <div>
+            <div class="row">
+              <div class="col-sm-2">
+              </div>
+              <div class="col-sm-3">
+                <label>DIVIDEND EQUIVALENT RATE</label>
+              </div>
+              <div class="col-sm-3">
+                <label>DIVIDEND EQUIVALENT VESTING METHOD</label>
+              </div>
             </div>
 
+            <div class="row bottom-buffer">
+              <div class="col-sm-2">
+                <label>CPSU</label>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="cpsuDividendEquivalentRate"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentType"
+                        ng-options="item for item in ctrl.deuRateOptions">
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="cpsuDividendEquivalentVestingMethod"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentVestingMethod"
+                        ng-options="item for item in ctrl.deuVestingMethodOptions">
+                </select>
+              </div>
+            </div>
+            <div class="row bottom-buffer">
+              <div class="col-sm-2">
+                <label>CRSU</label>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="crsuDividendEquivalentRate"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentType"
+                        ng-options="item for item in ctrl.deuRateOptions">
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="crsuDividendEquivalentVestingMethod"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentVestingMethod"
+                        ng-options="item for item in ctrl.deuVestingMethodOptions">
+                </select>
+              </div>
+            </div>
+            <div class="row bottom-buffer">
+              <div class="col-sm-2">
+                <label>PSU</label>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="psuDividendEquivalentRate"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentType"
+                        ng-options="item for item in ctrl.deuRateOptions">
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="psuDividendEquivalentVestingMethod"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentVestingMethod"
+                        ng-options="item for item in ctrl.deuVestingMethodOptions">
+                </select>
+              </div>
+            </div>
+            <div class="row bottom-buffer">
+              <div class="col-sm-2">
+                <label>RSU</label>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="rsuDividendEquivalentRate"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentType"
+                        ng-options="item for item in ctrl.deuRateOptions">
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <select class="form-control input-sm" id="rsuDividendEquivalentVestingMethod"
+                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentVestingMethod"
+                        ng-options="item for item in ctrl.deuVestingMethodOptions">
+                </select>
+              </div>
+            </div>
+          </div>
+
         </div>
+      </div>
+
     </div>
+  </div>
 </div>
