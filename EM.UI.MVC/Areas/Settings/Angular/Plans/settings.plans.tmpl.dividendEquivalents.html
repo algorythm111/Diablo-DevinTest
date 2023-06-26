@@ -33,17 +33,15 @@
                                 <label>CPSU</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="cpsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
+                                <select class="form-control input-sm" id="cpsuDividendEquivalentRate" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentType"
+                                        ng-options="item for item in ctrl.deuRateOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="cpsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
+                                <select class="form-control input-sm" id="cpsuDividendEquivalentVestingMethod" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CPSU'})[0].dividendEquivalentVestingMethod"
+                                        ng-options="item for item in ctrl.deuVestingMethodOptions">
                                 </select>
                             </div>
                         </div>
@@ -52,17 +50,15 @@
                                 <label>CRSU</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="crsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
+                                <select class="form-control input-sm" id="crsuDividendEquivalentRate" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentType"
+                                        ng-options="item for item in ctrl.deuRateOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="crsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
+                                <select class="form-control input-sm" id="crsuDividendEquivalentVestingMethod" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'CRSU'})[0].dividendEquivalentVestingMethod"
+                                        ng-options="item for item in ctrl.deuVestingMethodOptions">
                                 </select>
                             </div>
                         </div>
@@ -71,17 +67,15 @@
                                 <label>PSU</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="psuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
+                                <select class="form-control input-sm" id="psuDividendEquivalentRate" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentType"
+                                        ng-options="item for item in ctrl.deuRateOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="psuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
+                                <select class="form-control input-sm" id="psuDividendEquivalentVestingMethod"
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'PSU'})[1].dividendEquivalentVestingMethod"
+                                        ng-options="item for item in ctrl.deuVestingMethodOptions">
                                 </select>
                             </div>
                         </div>
@@ -90,23 +84,19 @@
                                 <label>RSU</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="rsuDividendEquivalentRate" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentType">
-                                    <option value="N/A">N/A</option>
-                                    <option value="Either Cash Or Stock">Either Cash Or Stock</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Stock">Stock</option>
+                                <select class="form-control input-sm" id="rsuDividendEquivalentRate" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentType"
+                                        ng-options="item for item in ctrl.deuRateOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" id="rsuDividendEquivalentVestingMethod" ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentVestingMethod">
-                                    <option value="Entire Schedule">Entire Schedule</option>
-                                    <option value="Remaining Schedule">Remaining Schedule</option>
+                                <select class="form-control input-sm" id="rsuDividendEquivalentVestingMethod" 
+                                        ng-model="(ctrl.planService.planDEUConfigs | filter:{awardType:'RSU'})[1].dividendEquivalentVestingMethod" 
+                                        ng-options="item for item in ctrl.deuVestingMethodOptions">
                                 </select>
                             </div>
                         </div>
                     </div>
-
-
 
                 </div>
             </div>
