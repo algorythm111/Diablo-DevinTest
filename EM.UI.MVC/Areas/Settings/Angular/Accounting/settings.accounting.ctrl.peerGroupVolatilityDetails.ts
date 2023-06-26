@@ -54,7 +54,7 @@
             $http.post(standardReportURL, vm.reportFilterItems)
                    .then(function (data, textStatus, jqXhr) {
                        vm.runningReport = false;
-                       reportPopupSvc.popUpPrint(data, standardLaunchUrl, "Peer Group Volatility Calculation");
+                       reportPopupSvc.popUpPrint((data.data!==undefined?data.data:data), standardLaunchUrl, "Peer Group Volatility Calculation");
                    });
         }
 
