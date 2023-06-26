@@ -468,7 +468,8 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
 .static-third-row {
     top: 151px;
-    z-index: 4;
+    z-index: 0;
+    background-color: transparent;
 }
 
 .static-third-row-tall {
