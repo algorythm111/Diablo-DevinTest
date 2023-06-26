@@ -719,7 +719,7 @@
                                                 <label class="control-label" for="terminationAction{{::terminationOverride.terminationType}}">TERMINATION ACTION</label>
                                                 <select class="form-control input-sm" id="terminationAction{{::terminationOverride.terminationType}}" name="terminationAction{{::terminationOverride.terminationType}}"
                                                         element-modifier="inputValModifier" required ng-model="terminationOverride.terminationAction" ng-change="prorateContinueVestAlert(terminationOverride.terminationAction)"
-                                                        ng-options="item as item for item in ctrl.terminationExercisePeriodTypes">
+                                                        ng-options="item as item for item in ctrl.terminationActionTypes">
                                                 </select>
                                             </div>
                                         </div>
