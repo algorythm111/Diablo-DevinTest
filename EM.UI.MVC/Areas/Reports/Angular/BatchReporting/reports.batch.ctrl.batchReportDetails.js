@@ -309,6 +309,11 @@
         function scheduleFromResponse(response) {
             vm.schedule = response;
 
+            // for some reason angular can set default radio just with string ng-model value
+            if (vm.schedule?.event?.frequencyType) {
+                vm.schedule.event.frequencyType = vm.schedule.event.frequencyType.toString();
+            }
+
             vm.schedule.periodSelection =
                 (vm.schedule.periodType > 0 && vm.schedule.periodType < 12 || vm.schedule.periodType == 15) ? "Period"
                 : vm.schedule.periodType == 12 ? "Days"
