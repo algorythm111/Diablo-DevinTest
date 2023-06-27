@@ -427,6 +427,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
@@ -2069,7 +2070,6 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.fmv.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.deu.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.blackoutperiods.js" />
