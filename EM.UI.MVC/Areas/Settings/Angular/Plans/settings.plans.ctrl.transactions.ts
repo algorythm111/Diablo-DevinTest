@@ -1,11 +1,18 @@
-﻿(function () {
-    angular.module("settings.plans")
-        .controller("settingsPlansTransactionsController", ctrlFn);
+﻿module settings.plans {
+
+    interface PlansTransactionController {
+        [key: string]: any;
+        isTaxOptionEnabled: (taxEvent: TaxEventType, paymentMethod: PaymentMethodTypeOptions, emptyOptionFlag?: boolean, selectedValue?: string) => boolean;
+        getTaxOptions: (taxConfig: any) => string[];
+    }
+
+    angular.module("settings.plans").controller("settingsPlansTransactionsController", ctrlFn);
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["planSvc", "$scope", "validationService"];
+
     function ctrlFn(planSvc, $scope, validationService) {
-        const me = this;
+        const me = this as PlansTransactionController;
         me.valSvc = validationService;
         me.planService = planSvc;
         me.planService.validationContext.activeForm = 'Transactions';
@@ -15,10 +22,9 @@
 
         if (planId === "Detail") {
             planSvc.loadDefaults();
-        }
-        else if (me.planService.planId !== planId) {
+        } else if (me.planService.planId !== planId) {
             planSvc.initializeData(planId);
-        };
+        }
 
         // accordion controls
         me.exerciseSettings = {}
@@ -33,7 +39,7 @@
         me.rsPortalSettings.open = true;
 
         me.toggleAllText = "Collapse All";
-        me.toggleAll = function () {
+        me.toggleAll = (): void => {
             if (me.toggleAllText === "Collapse All") {
                 me.exerciseSettings.open = me.taxPayment.open = me.shareElections.open = me.rsDeferral.open = me.rsPortalSettings.open = false;
                 me.toggleAllText = "Expand All";
@@ -41,7 +47,7 @@
                 me.exerciseSettings.open = me.taxPayment.open = me.shareElections.open = me.rsDeferral.open = me.rsPortalSettings.open = true;
                 me.toggleAllText = "Collapse All";
             }
-        }
+        };
 
         me.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
 
@@ -61,111 +67,52 @@
             me.valSvc.setFormDirty($scope.transactionsForm);
         });
 
-        me.showTaxOption = function (taxEvent, paymentMethod, emptyOptionFlag, selectedValue) {
-            if (emptyOptionFlag && selectedValue === undefined) return true;
-
-            if (taxEvent === "Cash Payout Performance Based") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
+        this.isTaxOptionEnabled = (taxEvent: TaxEventType, paymentMethod: PaymentMethodTypeOptions, emptyOptionFlag?: boolean, selectedValue?: string): boolean => {
+            if (emptyOptionFlag && (typeof selectedValue === "undefined" || selectedValue === null)) {
+                return true;
             }
 
-            if (taxEvent === "Cash Payout Time Based") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
+            switch (taxEvent) {
+                case "Cash Payout Performance Based": 
+                case "Cash Payout Time Based": 
+                case "RSA, PSS, RSP 83(b) Election": 
+                case "RSU/ DSU -  Retirement Eligibility Date":
+                case "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date":
+                case "RSU/ DSU - Vest w/Release after Retirement Eligibility Date":
+                case "Vesting w/ Deferral": {
+                     return (["Cash/Check", "From Account", "Payroll Withholding", "Loan"] as PaymentMethodTypeOptions[]).includes(paymentMethod)
+                }
+                default: {
+                    return true;
+                }
+            }
+        };
+
+        this.getTaxOptions = (taxConfig: ITaxPaymentConfiguration): string[] => {
+            const paymentMethods: PaymentMethodTypes[] = [
+                "Cash/Check",
+                "From Account",
+                "Payroll Withholding",
+                "Loan",
+                "Sell to Cover",
+                "Withhold to Cover",
+                "Sell All"
+            ];
+
+            const ngOptions: PaymentMethodTypeOptions[] = [];
+
+            if (me.isTaxOptionEnabled(taxConfig.taxEvent, "", true, taxConfig.defaultTaxPaymentMethod)) {
+                ngOptions.push("");
             }
 
-            if (taxEvent === "RSA, PSS, RSP 83(b) Election") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
+            paymentMethods.forEach((value: PaymentMethodTypes): void => {
+                if (me.isTaxOptionEnabled(taxConfig.taxEvent, value)) {
+                    ngOptions.push(value);
+                }
+            });
 
-            if (taxEvent === "Vesting w/ Deferral") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
-
-            if (taxEvent === "RSU/ DSU -  Retirement Eligibility Date") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
-
-            if (taxEvent === "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
-
-            if (taxEvent === "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
-
-            if (taxEvent === "Vesting w/ Deferral") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return false; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return false; }
-            }
-
-            if (taxEvent === "RSU/ DSU -  Retirement Eligibility Date") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return true; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return true; }
-            }
-
-            if (taxEvent === "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") {
-                if (paymentMethod === "Cash/Check") { return true; }
-                if (paymentMethod === "From Account") { return true; }
-                if (paymentMethod === "Payroll Withholding") { return true; }
-                if (paymentMethod === "Loan") { return true; }
-                if (paymentMethod === "Sell to Cover") { return true; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
-                if (paymentMethod === "Sell All") { return true; }
-            }
-
-            return true;
-        }
+            return ngOptions;
+        };
 
         me.rowOnePaymentItems = [
             'Cash/Check',
@@ -180,4 +127,4 @@
             'Withhold to Cover'
         ];
     }
-})();
+}

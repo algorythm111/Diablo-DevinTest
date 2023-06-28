@@ -403,7 +403,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
-
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.rounding.js
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # UI Components

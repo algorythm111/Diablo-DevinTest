@@ -11,18 +11,18 @@
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="pricingModel">PRICING MODEL</label>
-                                <select class="form-control input-sm" id="pricingModel" ng-model="ctrl.planService.planDetail.pricingModel">
-                                    <option value="Black Scholes Model">Black Scholes Model</option>
-                                    <option value="FASB Minimum Value Model">FASB Minimum Value Model</option>
+                                <select class="form-control input-sm" id="pricingModel" 
+                                        ng-model="ctrl.planService.planDetail.pricingModel"
+                                        ng-options="option for option in ctrl.pricingModelOptions">
                                 </select>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="grantLifeModel">GRANT LIFE MODEL</label>
-                                <select class="form-control input-sm" id="grantLifeModel" ng-model="ctrl.planService.planDetail.grantLifeModel">
-                                    <option value="Single Life">Single Life</option>
-                                    <option value="Multiple Life">Multiple Life</option>
+                                <select class="form-control input-sm" id="grantLifeModel" 
+                                        ng-model="ctrl.planService.planDetail.grantLifeModel"
+                                        ng-options="option for option in ctrl.grantLifeModelOptions">
                                 </select>
                             </div>
                         </div>
@@ -32,9 +32,9 @@
                         <div class="col-sm-4">
                             <div class="form form-group">
                                 <label class="control-label" for="preAdoptionExpenseAllocation">PRE-ADOPTION EXPENSE ALLOCATION</label>
-                                <select class="form-control input-sm" id="preAdoptionExpenseAllocation" ng-model="ctrl.planService.planDetail.preAdoptionExpenseAllocation">
-                                    <option value="Straight-Line">Straight-Line</option>
-                                    <option value="Graded">Graded</option>
+                                <select class="form-control input-sm" id="preAdoptionExpenseAllocation" 
+                                        ng-model="ctrl.planService.planDetail.preAdoptionExpenseAllocation"
+                                        ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
                             </div>
                         </div>
@@ -44,18 +44,18 @@
                         <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationNoPerformance">POST-ADOPTION EXPENSE ALLOCATION <strong>NON</strong>-PERFORMANCE AWARDS</label>
-                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationNoPerformance" ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards">
-                                    <option value="Straight-Line">Straight-Line</option>
-                                    <option value="Graded">Graded</option>
+                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationNoPerformance" 
+                                        ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards"
+                                        ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
                             </div>
                         </div>
                         <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationPerformance">POST-ADOPTION EXPENSE ALLOCATION PERFORMANCE AWARDS</label>
-                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationPerformance" ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationPerformanceAwards">
-                                    <option value="Straight-Line">Straight-Line</option>
-                                    <option value="Graded">Graded</option>
+                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationPerformance" 
+                                        ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationPerformanceAwards"
+                                        ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
                             </div>
                         </div>
@@ -65,10 +65,9 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">STRAIGHT LINE EXPENSING METHOD</label>
-                                <select class="form-control input-sm" id="straightLineExpensingMethod" ng-model="ctrl.planService.planDetail.straightLineExpensingMethod">
-                                    <option value="Greater Of Pure Or ModifiedSL">Greater Of Pure Or ModifiedSL</option>
-                                    <option value="ISO/NQ Split Awards Use ModifiedSL">ISO/NQ Split Awards Use ModifiedSL</option>
-                                    <option value="All Awards Use Modified Straight Line">All Awards Use Modified Straight Line</option>
+                                <select class="form-control input-sm" id="straightLineExpensingMethod" 
+                                        ng-model="ctrl.planService.planDetail.straightLineExpensingMethod"
+                                        ng-options="option for option in ctrl.straightLineExpensingMethodOptions">
                                 </select>
                             </div>
                         </div>
@@ -101,17 +100,7 @@
                                             </div>
                                             <span class="label-text padding-left5">years</span>                                                
                                         </div>
-
                                     </div>
-    
-                                    <!--<div class="col-sm-4">
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" class="form-control" id="dynamicVolatilityLookbackYears" ng-model="ctrl.planService.planDetail.volatilityLookbackYears" />
-                                            <span class="input-group-addon">years</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                    </div>-->
                                 </div>
                             </div>
                             <div class="checkbox checkbox-primary">
@@ -178,7 +167,6 @@
                         </div>
                     </div>
                 </div>
-
 
             </div>
 

@@ -32,11 +32,9 @@
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}Action" ng-model="config.terminationAction" ng-change="prorateContinueVestAlert(config.terminationAction)">
-                                            <option value="Forfeit">Forfeit</option>
-                                            <option value="Accelerate">Accelerate</option>
-                                            <option value="Continue Vest">Continue Vest</option>
-                                            <option ng-if="termConfig.awardType === 'PSU'" value="Prorate with Continue Vest">Prorate with Continue Vest</option>
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}Action" 
+                                                ng-model="config.terminationAction" ng-change="prorateContinueVestAlert(config.terminationAction)"
+                                                ng-options="option for option in ctrl.getTerminationActionOptions(termConfig)">
                                         </select>
                                     </div>
                                 </div>
@@ -46,9 +44,9 @@
                                                name="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" min="0">
                                     </div>
                                     <div class="col-sm-2">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodType" ng-model="config.terminationExercisePeriod">
-                                            <option value="Days">Days</option>
-                                            <option value="Months">Months</option>
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodType" 
+                                                ng-model="config.terminationExercisePeriod"
+                                                ng-options="option for option in ctrl.terminationExercisePeriodOptions">
                                         </select>
                                     </div>
                                 </div>
