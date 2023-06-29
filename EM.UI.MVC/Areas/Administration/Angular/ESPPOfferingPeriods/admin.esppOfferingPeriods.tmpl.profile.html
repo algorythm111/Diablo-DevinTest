@@ -144,10 +144,11 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
                                     <select class="form-control input-sm" id="rollForwardEnrollments"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments">
-                                        <option value="Y">Roll Forward</option>
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments"
+                                            ng-options="option.value as option.label for option in ctrl.rollForwardEnrollmentOptions">
+                                        <!--<option value="Y">Roll Forward</option>
                                         <option value="N">Do not roll forward</option>
-                                        <option value="O">Open</option>
+                                        <option value="O">Open</option>-->
                                     </select>
                                 </div>
                             </div>
@@ -214,8 +215,7 @@
                             <!-- Subscription Agreement-->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION
-                                        AGREEMENT</label>
+                                    <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION AGREEMENT</label>
                                     <select id="subscriptionAgreement" name="subscriptionAgreement"
                                         class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.grantPackeCodeId"

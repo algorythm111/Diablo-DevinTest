@@ -4,8 +4,6 @@
     ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$scope", "validationService", "uiAlertsService", "$timeout", "$localStorage"];
 
     function ctrlFn(adminEsppOfferingPeriodsService, $scope, validationService, uiAlertsService, $timeout, $localStorage) {
-
-
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.profileSection = { open: true };
@@ -18,6 +16,12 @@
         vm.esppSaleRestrictionDaysCollection = Array.from({ length: 32 }, function (e, i) { return i });
         vm.esppSaleRestrictionMonthsCollection = Array.from({ length: 13 }, function (e, i) { return i });
         vm.esppSaleRestrictionYearsCollection = Array.from({ length: 11 }, function (e, i) { return i });
+
+        vm.rollForwardEnrollmentOptions = [
+            { label: "Roll Forward", value: "Y" },
+            { label: "Do not roll forward", value: "N" },
+            { label: "Open", value: "O" }
+        ];
 
         var userProfile = $localStorage["userProfileLocal"] || {};
         var esppTradeRestrictionsEnabled = userProfile["esppTradeRestrictionsEnabled"];
