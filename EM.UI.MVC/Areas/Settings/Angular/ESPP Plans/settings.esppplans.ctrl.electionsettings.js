@@ -9,8 +9,8 @@
         vm.esppPlanService.validationContext.activeForm = 'electionSettings';
 
         vm.midcycleChangeOptions = ["No Changes Allowed", "Unlimited Changes", "Limit Changes To"];
-        vm.midcyleDecreaseOptions = ["No Decreases Allowed", "Unlimited Decreases", "Limit Decreases To"];
-        vm.midcyleIncreaseOptions = ["No Increases Allowed", "Unlimited Increases", "Limit Increases To"];
+        vm.midcycleDecreaseOptions = ["No Decreases Allowed", "Unlimited Decreases", "Limit Decreases To"];
+        vm.midcycleIncreaseOptions = ["No Increases Allowed", "Unlimited Increases", "Limit Increases To"];
 
         vm.disableForm = false;
 
