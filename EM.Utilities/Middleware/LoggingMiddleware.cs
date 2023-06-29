@@ -29,9 +29,10 @@ namespace EM.Utilities.Middleware
         public override async Task Invoke(IOwinContext context)
         {
             var request = context?.Request;
+            var userAgent = request?.Headers?["User-Agent"];
             var userIdentity = request?.User?.Identity;
             var suid = (userIdentity as ClaimsIdentity)?.FindFirstValue("SUID");
-            
+
             var logContext = new
             {
                 Uri = request?.Uri,
@@ -39,9 +40,10 @@ namespace EM.Utilities.Middleware
                 Suid = suid,
                 UserId = userIdentity?.GetUserId(),
                 AuthenticationType = userIdentity?.AuthenticationType,
-                RequestGuid = Guid.NewGuid().ToString("D")
+                RequestGuid = Guid.NewGuid().ToString("D"),
+                UserAgent = userAgent
             };
-            
+
             using (LogContext.PushProperty("OwinContext", logContext, true))
             {
                 var stopwatch = Stopwatch.StartNew();
