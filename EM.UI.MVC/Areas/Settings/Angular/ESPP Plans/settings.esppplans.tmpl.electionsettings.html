@@ -153,10 +153,8 @@
                                         <div class="form form-group">
                                             <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleIncreases"
                                                     ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Increases"
-                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes =''">
-                                                <option value="No Increases Allowed">No Increases Allowed</option>
-                                                <option value="Unlimited Increases">Unlimited Increases</option>
-                                                <option value="Limit Increases To">Limit Increases To</option>
+                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes =''"
+                                                    ng-options="option for option in ctrl.midcyleIncreaseOptions">
                                             </select>
                                         </div>
                                     </div>
@@ -178,10 +176,8 @@
                                     <div class="form form-group">
                                         <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleDecreases"
                                                 ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Decreases"
-                                                ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes =''">
-                                            <option value="No Decreases Allowed">No Decreases Allowed</option>
-                                            <option value="Unlimited Decreases">Unlimited Decreases</option>
-                                            <option value="Limit Decreases To">Limit Decreases To</option>
+                                                ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes =''"
+                                                ng-options="option for option in ctrl.midcyleDecreaseOptions">
                                         </select>
                                     </div>
                                 </div>
@@ -212,10 +208,8 @@
                                         <div class="form form-group">
                                             <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleChanges"
                                                     ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'Y'" required id="Changes"
-                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes =''">
-                                                <option value="No Changes Allowed">No Changes Allowed</option>
-                                                <option value="Unlimited Changes">Unlimited Changes</option>
-                                                <option value="Limit Changes To">Limit Changes To</option>
+                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes =''"
+                                                    ng-options="option for option in ctrl.midcycleChangeOptions">
                                             </select>
                                         </div>
                                     </div>
