@@ -59,7 +59,7 @@
                     vm.selectRows({ fn: vm.selectRowsFn });
                 }
 
-                if ($scope.dirFunctionExporter) {
+                if (vm.dirFunctionExporter) {
                     vm.dirFunctionExporter.exportSelected = function() {
                         $scope.gridApi.exporter.csvExport("selected", "all", "csv");
                     }
