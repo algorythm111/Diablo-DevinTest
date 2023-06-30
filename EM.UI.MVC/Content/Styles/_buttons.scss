@@ -137,3 +137,8 @@
     background-color: #ffffff;
     color: $isw-secondary;
 }
+
+.btn.btn-primary.pull-right {
+    z-index: 5;
+    position: sticky;
+}
