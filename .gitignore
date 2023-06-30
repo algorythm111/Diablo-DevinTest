@@ -493,3 +493,4 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Reports/Angular/reports.svc.reportService.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupVolatilityDetails.js
+/EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.ctrl.batchReportDetails.js
