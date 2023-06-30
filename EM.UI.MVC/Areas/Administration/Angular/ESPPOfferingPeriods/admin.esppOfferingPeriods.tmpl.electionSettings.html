@@ -186,10 +186,8 @@
                                                 <select name="payrollDeductionChangeIncreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases"
                                                         class="form-control input-sm" element-modifier="inputValModifier"
                                                         ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
-                                                        ng-change="ctrl.resetIncreaseTimes()" id="payrollDeductionChangeIncreases">
-                                                    <option value="No Increases Allowed">No Increases Allowed</option>
-                                                    <option value="Unlimited Increases">Unlimited Increases</option>
-                                                    <option value="Limit Increases To">Limit Increases To</option>
+                                                        ng-change="ctrl.resetIncreaseTimes()" id="payrollDeductionChangeIncreases"
+                                                        ng-options="option for option in ctrl.midcycleDecreaseOptions midcyleIncreaseOptions">
                                                 </select>
                                             </div>
                                         </div>
@@ -212,14 +210,11 @@
                                 <div class="row">
                                     <div class="col-sm-5">
                                         <div class="form form-group">
-                                            <select name="payrollDeductionChangeDecreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases"
-                                                    class="form-control input-sm" ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
-                                                    element-modifier="inputValModifier" ng-change="ctrl.resetDecreaseTimes()" id="payrollDeductionChangeDecreases">
-
-                                                <option value="No Decreases Allowed">No Decreases Allowed</option>
-                                                <option value="Unlimited Decreases">Unlimited Decreases</option>
-                                                <option value="Limit Decreases To">Limit Decreases To</option>
-                                            </select>
+                                          <select name="payrollDeductionChangeDecreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases"
+                                                  class="form-control input-sm" ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
+                                                  element-modifier="inputValModifier" ng-change="ctrl.resetDecreaseTimes()" id="payrollDeductionChangeDecreases"
+                                                  ng-options="option for option in ctrl.midcycleDecreaseOptions midcyleDecreaseOptions">
+                                          </select>
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
@@ -253,10 +248,7 @@
                                             <div class="form form-group">
                                                 <select class="form-control input-sm" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges"
                                                         ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'Y'" required id="Changes"
-                                                        ng-change="ctrl.resetChangeTimes()">
-                                                    <option value="No Changes Allowed">No Changes Allowed</option>
-                                                    <option value="Unlimited Changes">Unlimited Changes</option>
-                                                    <option value="Limit Changes To">Limit Changes To</option>
+                                                        ng-change="ctrl.resetChangeTimes()" ng-options="option for option in ctrl.midcycleDecreaseOptions midcycleChangeOptions">
                                                 </select>
                                             </div>
                                         </div>
