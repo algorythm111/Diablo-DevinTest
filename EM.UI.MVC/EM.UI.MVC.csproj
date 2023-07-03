@@ -1706,7 +1706,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.types.ts" />
     <TypeScriptCompile Include="Areas\Navigation\Angular\em.nav.module.ts" />
     <Content Include="Areas\Navigation\Content\nav.css" />
-    <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReportDetails.js" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReportDetails.ts" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReports.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchAdmin.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchQueue.js" />
