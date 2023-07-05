@@ -73,7 +73,6 @@
             vm.serverSideControl = false;
             vm.serverSideCutoff = 100;
             vm.serverSidePageSize = 100;
-            vm.sortObj = null;
             vm.totalAvailableRows = $scope.totalAvailableRows;
             vm.totalRecords = 0;
             vm.totalUnfilteredRecords = 0;
