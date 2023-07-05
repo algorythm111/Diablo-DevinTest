@@ -2630,9 +2630,11 @@
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Filters\CSPFilter.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
     <Compile Include="Helpers\CorsHelper.cs" />
+    <Compile Include="Helpers\CSPHelper.cs" />
     <Compile Include="Helpers\EmServicesHttpClient.cs" />
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />

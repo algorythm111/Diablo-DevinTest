@@ -21,6 +21,7 @@ namespace EM.UI.MVC.Helpers
         private static ILogger logger = Log.Logger.ForContext(typeof(BrandingHelper));
 
         public const string TDA_BRAND_CLASS = "tda";
+        public const string BAML_BRAND_CLASS = "baml";
         public const string SIEBERT_BRAND_CLASS = "siebert";
         public const string TDA_BRAND_COMPANY = "TD Ameritrade";
 
@@ -75,6 +76,12 @@ namespace EM.UI.MVC.Helpers
         public static bool IsSiebertBrand()
         {
             return IsSiteBrandedBy(SiebertDefaultUrlSection, SiebertBrandingUrlsKey);
+        }
+
+        public static bool IsBamlBrand()
+        {
+            var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : string.Empty;
+            return companyName.ToLower() == BAML_BRAND_CLASS;
         }
 
         private static string GetBrandingUrlsFromDatabase(string brandingUrlsKey)
