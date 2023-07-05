@@ -122,9 +122,12 @@
                         case 'required':
                             alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
                             break;
-                    default:
+                        default: 
                     }
-                    modalAlertService.addNewAlert(alertError);
+
+                    if (alterError.message !== "") {
+                        modalAlertService.addNewAlert(alertError);
+                    }
                 });
                 return;
             }
