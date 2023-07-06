@@ -178,7 +178,7 @@
 
                                     <div class="row">
                                         <div ng-repeat="paymentitem in ctrl.rowOnePaymentItems">
-                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                            <div class="col-sm-2" ng-show="ctrl.isTaxOptionEnabled(taxConfig.taxEvent,paymentitem)">
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="taxPaymentElectionChoices1-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
                                                            checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />
@@ -191,7 +191,7 @@
 
                                     <div class="row">
                                         <div ng-repeat="paymentitem in ctrl.rowTwoPaymentItems">
-                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                            <div class="col-sm-2" ng-show="ctrl.isTaxOptionEnabled(taxConfig.taxEvent,paymentitem)">
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="taxPaymentElectionChoices2-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
                                                            checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />
