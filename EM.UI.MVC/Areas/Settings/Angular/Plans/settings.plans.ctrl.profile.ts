@@ -36,7 +36,7 @@
 
         //#region ng-options
 
-        rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNG", "CRSU", "SPSU", "DIV"];
+        rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
 
         //#endregion
