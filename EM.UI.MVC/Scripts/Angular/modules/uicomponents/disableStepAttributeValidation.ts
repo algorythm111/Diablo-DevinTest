@@ -6,6 +6,10 @@
         }
     };
 
+    /**
+     * Custom input directive that disables step attribute validation globally
+     * See https://docs.angularjs.org/guide/migration#-input-type-number-
+     */
     uicModule.directive("input",
         (): ng.IDirective => {
             return {
