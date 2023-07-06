@@ -125,9 +125,7 @@
                         default: 
                     }
 
-                    if (alterError.message !== "") {
-                        modalAlertService.addNewAlert(alertError);
-                    }
+                    modalAlertService.addNewAlert(alertError);
                 });
                 return;
             }
