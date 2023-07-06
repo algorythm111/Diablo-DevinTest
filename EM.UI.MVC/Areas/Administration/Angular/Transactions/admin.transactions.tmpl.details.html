@@ -245,22 +245,17 @@
                         <select type="text" name="handlingOfUpResidual" id="handlingOfUpResidual" class="form-control input-sm"
                                 ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
                                 required="required"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.upResidualTreatment" element-modifier="inputValModifier">
-                            <option value=""></option>
-                            <option value="Pay Out">Round Up and Pay Out</option>
-                            <option value="Place in Taxes">Round Up and Place in Taxes</option>
-                            <option value="Ignore">Round Up and Ignore</option>
+                                ng-model="ctrl.transactionSvc.exercise.transaction.upResidualTreatment" element-modifier="inputValModifier"
+                                ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.upResidualOptions">
                         </select>
-                    </div>
+</div>
                     <div class="form-group col-sm-3">
                         <label for="handlingOfDownResidual" class="form-label">HANDLING OF DOWN RESIDUAL</label>
                         <select type="text" name="handlingOfDownResidual" id="handlingOfDownResidual" class="form-control input-sm"
                                 ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
                                 required="required"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.downResidualTreatment" element-modifier="inputValModifier">
-                            <option value=""></option>
-                            <option value="Ignore">Round Down and Ignore</option>
-                            <option value="Collect">Round Down and Collect</option>
+                                ng-model="ctrl.transactionSvc.exercise.transaction.downResidualTreatment" element-modifier="inputValModifier"
+                                ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.downResidualOptions">
                         </select>
                     </div>
 

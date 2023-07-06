@@ -24,6 +24,10 @@
         vm.rsEventId = 0;
         vm.isPerformancePiu = false;
 
+        // ng-options arrays for select elements
+        vm.upResidualOptions = [{ "value": "", "text": "" }, { "value": "Pay Out", "text": "Round Up and Pay Out" }, { "value": "Place in Taxes", "text": "Round Up and Place in Taxes" }, { "value": "Ignore", "text": "Round Up and Ignore" }];
+        vm.downResidualOptions = [{ "value": "", "text": "" }, { "value": "Ignore", "text": "Round Down and Ignore" }, { "value": "Collect", "text": "Round Down and Collect" }];
+
         vm.getparticipantList = function (searchTerm) {
             if (searchTerm === undefined) {
                 searchTerm = "";
