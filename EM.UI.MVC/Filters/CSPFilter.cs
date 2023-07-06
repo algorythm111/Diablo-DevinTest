@@ -22,14 +22,16 @@ namespace EM.UI.MVC.Filters
             if (!string.IsNullOrEmpty(csp))
             {
                 _logger.Information("[CSPFilter] Add Content Security Policy");
-                ctx.Response.Headers.Add("Content-Security-Policy", csp);
+                if(string.IsNullOrEmpty(ctx.Response.Headers["Content-Security-Policy"]))
+                    ctx.Response.Headers.Add("Content-Security-Policy", csp);
             }
 
             var cspReportOnly = CSPHelper.GetCSPRO();
             if (!string.IsNullOrEmpty(cspReportOnly))
             {
                 _logger.Information("[CSPFilter] Add Content Security Policy Report Only");
-                ctx.Response.Headers.Add("Content-Security-Policy-Report-Only", cspReportOnly);
+                if (string.IsNullOrEmpty(ctx.Response.Headers["Content-Security-Policy-Report-Only"]))
+                    ctx.Response.Headers.Add("Content-Security-Policy-Report-Only", cspReportOnly);
             }
 
             base.OnActionExecuted(filterContext);
