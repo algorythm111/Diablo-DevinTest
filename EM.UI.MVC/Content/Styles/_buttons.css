@@ -166,7 +166,7 @@
   color: #546176;
 }
 
-.btn.btn-primary.pull-right {
+.btn.btn-secondary.pull-right {
   z-index: 5;
   position: sticky;
 }
