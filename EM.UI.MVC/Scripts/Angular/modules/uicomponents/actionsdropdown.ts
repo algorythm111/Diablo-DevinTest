@@ -7,16 +7,24 @@ namespace uic {
         btnSzClass: string;
         disabledBtnClass: string;
 
-        constructor(private readonly $localStorage: LocalStorageService) {
-            if (angular.isArray(this.actionList)) {
-                this.actionList.forEach((action) => {
-                    action.displayName = action.displayName.toUpperCase();
+        constructor(private readonly $localStorage: LocalStorageService) { }
 
-                    if (!angular.isDefined(action.title)) {
-                        action.title = "";
-                    }
-                });
+        get isActionsButtonDisabled() {
+            return !this.actionList || !this.actionList.some(x => !this.isHide(x));
+        }
+
+        $onInit(): void {
+            if (!angular.isArray(this.actionList)) {
+                return;
             }
+
+            this.actionList.forEach((action: types.ICallbackAction) => {
+                action.displayName = action.displayName.toUpperCase();
+
+                if (angular.isUndefined(action.title)) {
+                    action.title = "";
+                }
+            });
         }
 
         isDisabled(action: uic.types.ICallbackAction) {
@@ -37,10 +45,6 @@ namespace uic {
 
             return typeof (action.hide) === 'function' ? action.hide() : !!action.hide;
         }
-
-        public get isActionsButtonDisabled() {
-            return !this.actionList || !this.actionList.some(x => !this.isHide(x));
-        }
     }
 
     function ActionDropdownDirective(): ng.IDirective {
@@ -59,9 +63,5 @@ namespace uic {
         }
     }
 
-    (function () {
-        angular.module('uic')
-            .directive('actionsDropdown', ActionDropdownDirective);
-    })();
-
+    uicModule.directive('actionsDropdown', ActionDropdownDirective);
 }

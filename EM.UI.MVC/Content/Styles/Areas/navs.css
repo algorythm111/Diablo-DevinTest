@@ -483,6 +483,7 @@
 .static-third-row {
   top: 151px;
   z-index: 4;
+  background-color: transparent;
 }
 
 .static-third-row-tall {

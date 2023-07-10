@@ -104,6 +104,17 @@
         // TODO
     }
 
+    export type PaymentMethodTypes = 
+        "Cash/Check" | 
+        "From Account" | 
+        "Payroll Withholding" | 
+        "Loan" | 
+        "Sell to Cover" |
+        "Withhold to Cover" |
+        "Sell All";
+
+    export type PaymentMethodTypeOptions = "" | PaymentMethodTypes;
+
     export enum TaxEventType {
         RSAPSSRSP83bElection = "RSA, PSS, RSP 83(b) Election",
         CPSUNormalVestingWithPayout = "Cash Payout Performance Based",

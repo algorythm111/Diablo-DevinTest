@@ -571,7 +571,7 @@
                             this.isFilterDisabled = this.showRecords;
 
                             if (this.grantService.processAward.isWithoutMarketPrice) {
-                                const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
+                                const col = _.findWhere<any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
                                 if (col && col.filters) {
                                     if (col.filters.length === 2 &&
                                         this.grantService.processAward.isWithoutMarketPrice) {
@@ -825,8 +825,9 @@
                     return false;
                 }
 
-                let now: moment.Moment;
-                let compare: moment.Moment;
+                let now: any; // moment.Moment;
+                let compare: any; // moment.Moment;
+
                 if (from.length === 0 && to.length > 0) {
                     now = moment(to);
                     if (term) {

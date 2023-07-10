@@ -139,11 +139,11 @@
                 if (angular.isUndefined(filters)) {
                     filters = {}
                 }
-                if (angular.isUndefined(sort)) {
+                if (angular.isUndefined(sort) || sort === null) {
                     sort = {
                         sortColumn: "RecordDate",
                         sortDescending: true
-                    }
+                    };
                 }
                 if (vm.cashAccruedSchema === false) {
                     var newFilters = [];

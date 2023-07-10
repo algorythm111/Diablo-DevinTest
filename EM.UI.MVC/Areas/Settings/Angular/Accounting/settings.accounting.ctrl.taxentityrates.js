@@ -17,7 +17,8 @@
                 field: 'asOfDate', name: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, enableCellEdit: true, type: 'date', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                 editableCellTemplate:
                     "<div><form name=\"inputForm\">" +
-                        "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                    "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                    "</form></div>"
             },
             { field: 'statutoryTaxRate', name: 'statutoryTaxRate', displayName: 'StatutoryTaxRate', enableColumnMenu: false, enableCellEdit: true, type: 'number', validators: { required: true }, cellTemplate: 'ui-grid/cellTitleValidator' },
             {

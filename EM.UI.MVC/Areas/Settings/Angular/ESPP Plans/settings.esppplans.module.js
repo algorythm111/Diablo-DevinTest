@@ -1,23 +1,12 @@
 ﻿(function() {
-    angular.module("settings.esppplans", ["tokenmgmt"
-        , "gateway"
-        , "ngResource"
-        , 'ngAnimate'
-        , 'treasure-overlay-spinner'
-        , 'ui.router'
-        , "ui.bootstrap"
-        , 'ngStorage'
-        , 'account'
-        , 'ngAria'
-        , 'util'
-        , "checklist-model"
-        , "jcs-autoValidate"
-        , "uic"
-        , "ui.grid.edit"
-        , "ui.grid.validate"
-        , "ui.grid.cellNav"
-    ]);
-    angular.element(document).ready(function () {
+    angular.module("settings.esppplans",
+        [
+            "tokenmgmt", "gateway", "ngResource", "ngAnimate", "treasure-overlay-spinner", "ui.router", "ui.bootstrap",
+            "ngStorage", "account", "ngAria", "util", "checklist-model", "jcs-autoValidate", "uic", "ui.grid.edit",
+            "ui.grid.validate", "ui.grid.cellNav"
+        ]);
+
+    $(function() {
         angular.bootstrap(document.getElementById("settings.esppplans"), ["settings.esppplans"]);
     });
 })();

@@ -76,7 +76,7 @@
 
         vm.showWarningForPSU = function () {
 
-            if (vm.dividend.paymentMethod === vm.constants.paymentMethod.stock && (vm.dividend.grantType === "ALL" || vm.dividend.grantType === "PSU")) {
+            if (vm.constants.paymentMethod.stock && (vm.dividend.grantType === "ALL" || vm.dividend.grantType === "PSU")) {
                 $uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.modal.warningForPSU.html',
                     controller: 'adminDEUWarningForPSU',

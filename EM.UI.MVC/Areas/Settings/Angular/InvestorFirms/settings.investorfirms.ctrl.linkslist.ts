@@ -79,5 +79,5 @@
         }
     }
 
-    InvestorFirms.Module.controller("investorFirmsLinksListController", InvestorFirmsLinksListController);
+    investorFirmsModule.controller("investorFirmsLinksListController", InvestorFirmsLinksListController);
 }

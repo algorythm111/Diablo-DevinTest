@@ -1,0 +1,17 @@
+﻿<div class="date-picker">
+  <input alt-input-formats="ctrl.altInputFormats"
+         class="form-control"
+         datepicker-options="ctrl.dateOptions"
+         element-modifier="inputValModifier"
+         id="{{::ctrl.inputId}}"
+         name="{{::ctrl.inputName}}"
+         ng-blur="ctrl.onFocusOut($event)"
+         ng-disabled="ctrl.isDisabled"
+         ng-model="ctrl.dateModel"
+         ng-readonly="ctrl.isReadonly"
+         ng-required="ctrl.isRequired"
+         restrict-year-format="ctrl.restrictYearFormat"
+         show-button-bar="false"
+         type="text"
+         uib-datepicker-popup="{{::ctrl.userDateFormat}}"/>
+</div>

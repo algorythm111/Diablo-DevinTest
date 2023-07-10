@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctExpectedVestFactorController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridEditConstants"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridEditConstants: any) {
         $scope.forms = {};
 
         var vm = this;
@@ -52,14 +52,22 @@
                 {
                     field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
                     editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                        '<div>' + 
+                        '<form name="inputForm">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="grantDate" input-name="grantDate" no-button="true">' +
+                        '</date-picker-inline-edit>' +
+                        '</form>' +
+                        '</div>'
                 },
                 {
                     field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
                     editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                        '<div>'+
+                        '<form name="inputForm">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="asOfDate" input-name="asOfDate" no-button="true">'+
+                        '</date-picker-inline-edit>' +
+                        '</form>'+
+                        '</div>'
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true},
                 { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: true },
@@ -89,7 +97,6 @@
                 }
             ]
         };
-
 
         vm.getData = function () {
             vm.isInitialized = false;
@@ -207,11 +214,9 @@
         }
 
         vm.setDirtyByPlan = function () {
-
             $scope.forms.epfForm.grantDate.$setDirty();
             $scope.forms.epfForm.awardType.$setDirty();
         }
-
     }
 
 })();

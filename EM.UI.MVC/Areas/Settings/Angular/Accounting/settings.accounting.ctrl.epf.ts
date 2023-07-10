@@ -15,7 +15,8 @@
         vm.epf = {};
         vm.accountingOptions = {};
         vm.planList = [];
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
+
         vm.getAwardTypeOptions = function () {
             return vm.awardTypes;
         }
@@ -53,13 +54,15 @@
                     field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                            "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
+                            "</form></div>"
                 },
                 {
                     field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                            "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
+                            "</form></div>"
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true },
                 { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: true },

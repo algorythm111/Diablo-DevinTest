@@ -9,7 +9,7 @@
         <uib-accordion close-others="false">
             <!-- Basic information -->
             <!-- Analytics Performance Factor" -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.apfSection.open" ng-if="ctrl.capTableAnalyticsEnabled">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.apf" ng-if="ctrl.capTableAnalyticsEnabled">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Analytics Performance Factor (APF)</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.apfSection.open, 'glyphicon-chevron-right': !ctrl.apfSection.open}"></i>
@@ -103,7 +103,7 @@
 
             <!-- Basic information -->
             <!-- Expense Performance Factor -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.evfSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.evf">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Expense Performance Factor (EVF)</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.evfSection.open, 'glyphicon-chevron-right': !ctrl.evfSection.open}"></i>
@@ -222,7 +222,7 @@
             </uib-accordion-group>
 
             <!--EPS Performance Factor (EPF)-->
-            <uib-accordion-group class="card card-default" is-open="ctrl.epfSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.epf">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">EPS Performance Factor (EPF)</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.epfSection.open, 'glyphicon-chevron-right': !ctrl.epfSection.open}"></i>
@@ -343,7 +343,7 @@
             </uib-accordion-group>
 
             <!-- performance flag -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.flagsSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.flags">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Performance Flags</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.flagsSection.open, 'glyphicon-chevron-right': !ctrl.flagsSection.open}"></i>

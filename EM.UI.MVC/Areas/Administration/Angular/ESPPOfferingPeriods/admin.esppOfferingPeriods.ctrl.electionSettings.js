@@ -13,6 +13,10 @@
         vm.midCycleSection = { open: true };
         vm.pwcsoSection = { open: true };
 
+        vm.midcycleChangeOptions = ["No Changes Allowed", "Unlimited Changes", "Limit Changes To"];
+        vm.midcycleDecreaseOptions = ["No Decreases Allowed", "Unlimited Decreases", "Limit Decreases To"];
+        vm.midcyleIncreaseOptions = ["No Increases Allowed", "Unlimited Increases", "Limit Increases To"];
+
         vm.toggleAllText = "Collapse All";
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {

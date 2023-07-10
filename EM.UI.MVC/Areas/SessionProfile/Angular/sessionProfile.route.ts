@@ -11,7 +11,6 @@
         // default route
         $urlRouterProvider.when('', 'startProfileSetup');
 
-
         $stateProvider.state('startProfileSetup', {
             url: '/startProfileSetup',
             templateUrl: '/EM/Areas/SessionProfile/Angular/sessionProfile.tmpl.startProfileSetup.html',

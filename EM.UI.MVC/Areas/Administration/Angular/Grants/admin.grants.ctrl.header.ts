@@ -1055,8 +1055,8 @@
                         newGrants.push(angular.copy(newGrantDTO));
                     });
 
-                    var selectedPlan = _.findWhere<any, any>(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
-                    var selectedTemplate = _.findWhere<any, any>(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
+                    var selectedPlan = _.findWhere<any>(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
+                    var selectedTemplate = _.findWhere<any>(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
 
                     if (grantType === 'ISO') {
                         var promise = me.grantService.getGrantPriceForISO(newGrants);

@@ -33,8 +33,11 @@
                     <div class="form form-group">
                         <label class="control-label">SCHEDULE FREQUENCY</label>
                         <div class="radio radio-primary" ng-repeat="(key, value) in ctrl.options.frequencies">
-                            <input type="radio" name="scheduleFrequency" id="scheduleFrequency" element-modifier="inputValModifier"
-                                   value="{{key}}"
+                            <input type="radio"
+                                   name="scheduleFrequency"
+                                   id="scheduleFrequency"
+                                   element-modifier="inputValModifier"
+                                   ng-value="key"
                                    ng-model="ctrl.schedule.event.frequencyType"
                                    ng-required="ctrl.hasSchedule()" />
                             <label class="control-label" for="scheduleFrequency">{{value}}</label>

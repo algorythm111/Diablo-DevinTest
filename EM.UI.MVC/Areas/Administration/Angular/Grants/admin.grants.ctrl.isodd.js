@@ -33,7 +33,8 @@
                 minWidth: 150, cellClass: 'grid-align-center',
                 editableCellTemplate:
                      "<div><form name=\"inputForm\">" +
-                         "<date-picker-input input-id=\"exerciseDate\" input-name=\"exerciseDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input></div>"
+                    "<date-picker-inline-edit input-id=\"exerciseDate\" input-name=\"exerciseDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                    "</form></div>"
             },
             {
                 field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 200
@@ -43,7 +44,8 @@
                 minWidth: 150, cellClass: 'grid-align-center',
                 editableCellTemplate:
                     "<div><form name=\"inputForm\">" +
-                    "<date-picker-input input-id=\"dispositionDate\" input-name=\"dispositionDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input></div>"
+                    "<date-picker-inline-edit input-id=\"dispositionDate\" input-name=\"dispositionDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                    "</form></div>"
             },
             {
                 field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 250

@@ -77,13 +77,17 @@
                     field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                        "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form>" +
+                        "</div>"
                 },
                 {
                     field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
+                        "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form>" +
+                        "</div>"
                 }
             ]
         }

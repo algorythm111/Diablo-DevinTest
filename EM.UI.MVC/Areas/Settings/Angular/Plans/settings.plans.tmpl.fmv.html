@@ -30,22 +30,18 @@
                                 <label>{{fmv.fairMarketValueType.valueType}}</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.basis" required>
-                                    <option value="Average">Average</option>
-                                    <option value="Close">Close</option>
-                                    <option value="Special">Special</option>
+                                <select class="form-control input-sm" ng-model="fmv.basis" required
+                                        ng-options="option for option in ctrl.basisOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.priceDay" required>
-                                    <option value="Prior Day">Prior Day</option>
-                                    <option value="Transaction Day">Transaction Day</option>
+                                <select class="form-control input-sm" ng-model="fmv.priceDay" required
+                                        ng-options="option for option in ctrl.priceDayOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required>
-                                    <option value="First Business Day Prior">First Business Day Prior</option>
-                                    <option value="Next Business Day After">Next Business Day After</option>
+                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required
+                                        ng-options="option for option in ctrl.exchangeClosedRuleOptions">
                                 </select>
                             </div>
                         </div>
@@ -74,22 +70,18 @@
                                 <label>{{fmv.fairMarketValueType.valueType}}</label>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.basis" required>
-                                    <option value="Average">Average</option>
-                                    <option value="Close">Close</option>
-                                    <option value="Special">Special</option>
+                                <select class="form-control input-sm" ng-model="fmv.basis" required
+                                        ng-options="option for option in ctrl.basisOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.priceDay" required>
-                                    <option value="Prior Day">Prior Day</option>
-                                    <option value="Transaction Day">Transaction Day</option>
+                                <select class="form-control input-sm" ng-model="fmv.priceDay" required
+                                        ng-options="option for option in ctrl.priceDayOptions">
                                 </select>
                             </div>
                             <div class="col-sm-3">
-                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required>
-                                    <option value="First Business Day Prior">First Business Day Prior</option>
-                                    <option value="Next Business Day After">Next Business Day After</option>
+                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required
+                                        ng-options="option for option in ctrl.exchangeClosedRuleOptions">
                                 </select>
                             </div>
                         </div>

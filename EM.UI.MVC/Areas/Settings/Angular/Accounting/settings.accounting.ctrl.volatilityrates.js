@@ -72,7 +72,7 @@
                     editableCellTemplate:
                         "<div>" +
                             "<form name=\"inputForm\">" +
-                            "<date-picker-input input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>" +
+                            "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                             "</form>" +
                             "</div>",
                     sort: {

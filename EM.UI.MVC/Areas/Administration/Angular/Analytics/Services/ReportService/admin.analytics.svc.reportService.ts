@@ -385,7 +385,7 @@ namespace admin.analytics {
             );
 
             if (filter.length > 0) {
-                if (filter[0].selectedFilterItems === undefined || filter[0].selectedFilterItems.length < 1) {
+                if (filter[0].selectedFilterItems === undefined || (filter[0].selectedFilterItems as ReportFilterItemDTO[]).length < 1) {
                     filter[0].selectedFilterItems = filter[0].reportFilterItems[0];
                 }
             }

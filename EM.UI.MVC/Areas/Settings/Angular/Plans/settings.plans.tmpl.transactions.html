@@ -146,29 +146,16 @@
                                 </div>
 
                                 <div class="col-sm-2">
-                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}TaxEvent" ng-model="taxConfig.defaultTaxPaymentMethod">
-                                        <option value="" ng-if="ctrl.showTaxOption(taxConfig.taxEvent, '', true, taxConfig.defaultTaxPaymentMethod)"></option>
-                                        <option value="Cash/Check" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Cash/Check')">Cash/Check</option>
-                                        <option value="From Account" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'From Account')">From Account</option>
-                                        <option value="Payroll Withholding" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Payroll Withholding')">Payroll Withholding</option>
-                                        <option value="Loan" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Loan')">Loan</option>
-                                        <option value="Sell to Cover" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Sell to Cover')">Sell to Cover</option>
-                                        <option value="Withhold to Cover" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Withhold to Cover')">Withhold to Cover</option>
-                                        <option value="Sell All" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Sell All')">Sell All</option>
+                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}TaxEvent" 
+                                            ng-model="taxConfig.defaultTaxPaymentMethod"
+                                            ng-options="option for option in ctrl.getTaxOptions(taxConfig)">
                                     </select>
                                 </div>
 
-
                                 <div class="col-sm-2">
-                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}DuringBlackout" ng-model="taxConfig.defaultTaxPaymentMethodDuringBlackout">
-                                        <option value="" ng-if="ctrl.showTaxOption(taxConfig.taxEvent, '', true, taxConfig.defaultTaxPaymentMethod)"></option>
-                                        <option value="Cash/Check" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Cash/Check')">Cash/Check</option>
-                                        <option value="From Account" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'From Account')">From Account</option>
-                                        <option value="Payroll Withholding" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Payroll Withholding')">Payroll Withholding</option>
-                                        <option value="Loan" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Loan')">Loan</option>
-                                        <option value="Sell to Cover" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Sell to Cover')">Sell to Cover</option>
-                                        <option value="Withhold to Cover" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Withhold to Cover')">Withhold to Cover</option>
-                                        <option value="Sell All" ng-if="ctrl.showTaxOption(taxConfig.taxEvent,'Sell All')">Sell All</option>
+                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}DuringBlackout"
+                                            ng-model="taxConfig.defaultTaxPaymentMethodDuringBlackout"
+                                            ng-options="option for option in ctrl.getTaxOptions(taxConfig)">
                                     </select>
                                 </div>
 
@@ -191,7 +178,7 @@
 
                                     <div class="row">
                                         <div ng-repeat="paymentitem in ctrl.rowOnePaymentItems">
-                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                            <div class="col-sm-2" ng-show="ctrl.isTaxOptionEnabled(taxConfig.taxEvent,paymentitem)">
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="taxPaymentElectionChoices1-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
                                                            checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />
@@ -204,7 +191,7 @@
 
                                     <div class="row">
                                         <div ng-repeat="paymentitem in ctrl.rowTwoPaymentItems">
-                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                            <div class="col-sm-2" ng-show="ctrl.isTaxOptionEnabled(taxConfig.taxEvent,paymentitem)">
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="taxPaymentElectionChoices2-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
                                                            checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />

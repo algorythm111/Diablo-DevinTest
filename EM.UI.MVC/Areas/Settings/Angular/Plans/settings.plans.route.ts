@@ -10,7 +10,7 @@
 
         // default route
         $urlRouterProvider.when('', 'Profile');
-
+        
         $stateProvider.state('Profile', {
             url: '/Profile',
             templateUrl: '/EM/Areas/Settings/Angular/Plans/settings.plans.tmpl.profile.html',

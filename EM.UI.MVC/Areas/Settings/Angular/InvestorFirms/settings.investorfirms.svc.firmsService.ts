@@ -48,5 +48,5 @@
         }
     }
 
-    InvestorFirms.Module.service("investorFirmsService", InvestorFirmsService);
+    investorFirmsModule.service("investorFirmsService", InvestorFirmsService);
 }

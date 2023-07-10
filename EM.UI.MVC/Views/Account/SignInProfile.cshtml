@@ -59,17 +59,35 @@
                             <div>
                                 <div class="form-group" id="rolesBox">
                                     <treasure-overlay-spinner active='ctrl.profileService.roleSpinner.active'>
-                                        <select id="roles" ng-model="ctrl.profileService.selectedRole" ng-options="role as role.name for role in ctrl.profileService.roleList | orderBy: 'name' track by role.id" class="form-control" ng-change="ctrl.pickRole()" required><option value="" selected disabled>select role</option></select>
-                                    </treasure-overlay-spinner>
+                                        <select id="roles"
+                                                ng-model="ctrl.profileService.selectedRole"
+                                                ng-options="role as role.name for role in ctrl.profileService.roleList | orderBy: 'name' track by role.id"
+                                                class="form-control"
+                                                ng-change="ctrl.pickRole()" required>
+                                            <option value="" selected disabled>select role</option>
+                                        </select>
+                                     </treasure-overlay-spinner>
                                 </div>
                                 <div class="form-group" ng-show="ctrl.profileService.selectedRole.id && ctrl.profileService.selectedRole.companyRequired">
                                     <treasure-overlay-spinner active='ctrl.profileService.companySpinner.active'>
-                                        <select id="companies" ng-model="ctrl.profileService.selectedCompany" ng-options="company as company.value for company in ctrl.profileService.companyList | orderBy: 'value' track by company.id" class="form-control" ng-change="ctrl.pickCompany()" required><option value="" disabled selected>select company</option></select>
+                                        <select id="companies"
+                                                ng-model="ctrl.profileService.selectedCompany"
+                                                ng-options="company as company.value for company in ctrl.profileService.companyList | orderBy: 'value' track by company.id"
+                                                class="form-control"
+                                                ng-change="ctrl.pickCompany()" required>
+                                            <option value="" selected disabled>select company</option>
+                                        </select>
                                     </treasure-overlay-spinner>
-                                </div>
+                                </div> 
                                 <div class="form-group" ng-show="ctrl.profileService.selectedCompany.id && ctrl.profileService.selectedRole.proxyCompanyRequired">
                                     <treasure-overlay-spinner active='ctrl.profileService.proxyCompanySpinner.active'>
-                                        <select id="proxyCompanies" ng-model="ctrl.profileService.selectedProxyCompany" ng-options="proxyCompany as proxyCompany.value for proxyCompany in ctrl.profileService.proxyCompanyList | orderBy: 'value' track by proxyCompany.id" class="form-control" ng-change="ctrl.pickProxyCompany()" required><option value="" disabled selected>select proxy company</option></select>
+                                         <select id="proxyCompanies"
+                                                 ng-model="ctrl.profileService.selectedProxyCompany"
+                                                 ng-options="proxyCompany as proxyCompany.value for proxyCompany in ctrl.profileService.proxyCompanyList | orderBy: 'value' track by proxyCompany.id"
+                                                 class="form-control"
+                                                 ng-change="ctrl.pickProxyCompany()" required>
+                                            <option value="" disabled selected>select proxy company</option>
+                                        </select>
                                     </treasure-overlay-spinner>
                                 </div>
                                 <div class="form-group" ng-show="ctrl.profileService.selectedProxyCompany.id && ctrl.profileService.selectedRole.proxyEquityHolderRequired">
@@ -130,7 +148,6 @@
 
         </div><!-- login-page-wrapper -->
     </div> <!-- login-page -->
-
 
 
 </body>

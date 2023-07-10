@@ -1,32 +1,31 @@
-﻿(function () {
-    angular.module('admin.documentManagement').config(routeConfig);
-
-    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+﻿(() => {
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when('', 'DocumentLibrary');
+        $urlRouterProvider.when("", "DocumentLibrary");
+
         let detailActions: uic.types.ICallbackAction[] = [];
+
         $stateProvider
-            .state('DocumentLibrary',
+            .state("DocumentLibrary",
                 {
-                    url: '/DocumentLibrary',
-                    templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentLibrary.html',
+                    url: "/DocumentLibrary",
+                    templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentLibrary.html",
                     onEnter: function () {
-                        currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY');
+                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY");
                     }
                 })
-            .state('DocumentPackages', {
-                url: '/DocumentPackages',
-                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackages.html',
-                controller: 'adminDocumentPackagesController as ctrl',
+            .state("DocumentPackages", {
+                url: "/DocumentPackages",
+                templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackages.html",
+                controller: "adminDocumentPackagesController as ctrl",
                 onEnter: function () {
-                    currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES');
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
                 }
             })
             .state("DocumentPackageDetail", {
                 url: "/DocumentPackageDetail",
-                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html',
+                templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html",
                 controller: "adminDocumentPackageDetailContainerController as ctrl",
                 onEnter: function () {
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES")
@@ -40,8 +39,8 @@
                 url: "/TemplateDetail?packageType",
                 views: {
                     "packageDetailView@DocumentPackageDetail": {
-                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
-                        controller: 'adminDocumentPackageDetailTemplateController as ctrl',
+                        templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html",
+                        controller: "adminDocumentPackageDetailTemplateController as ctrl",
                         resolve: {
                             setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
@@ -59,8 +58,8 @@
                 url: "/SummaryDetail",
                 views: {
                     "packageDetailView@DocumentPackageDetail": {
-                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
-                        controller: 'adminDocumentPackageDetailSummaryController as ctrl',
+                        templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html",
+                        controller: "adminDocumentPackageDetailSummaryController as ctrl",
                         resolve: {
                             setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
@@ -79,12 +78,11 @@
                 onEnter: () => currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.ENVELOPEDETAIL"),
                 controller: "admin.documentManagement.envelopeDetailController as ctrl",
                 templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.envelopeDetail.html"
-            })
-            ;
+            });
 
         function getPackage($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.DocumentPackageService):
             ng.IPromise<admin.documentManagement.documentPackages.IPackageDto> {
-            let sections = $window.location.href.split('/');
+            let sections = $window.location.href.split("/");
             let index = sections.lastIndexOf("DocumentPackageDetails");
             if (sections.length == index) {
                 return null; // No id value after details portion indicates new package
@@ -100,4 +98,7 @@
                 .then(r => r.data);
         }
     }
+
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    angular.module("admin.documentManagement").config(routeConfig);
 })();

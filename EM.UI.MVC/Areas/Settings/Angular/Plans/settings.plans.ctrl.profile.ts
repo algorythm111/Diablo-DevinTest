@@ -23,7 +23,7 @@
         toggleAllText = 'Collapse All';
 
         // placeholders for adding data
-        rspAwardType = '';
+        rspAwardType = null;
         rspAsOfDate = new Date();
         rspReserveFactor = 1;
         rspRoundingChoice = 'Down';
@@ -32,6 +32,14 @@
         rshareAsOfDate: Date;
         rshareComment: string;
         rshareShares: number;
+        grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
+
+        //#region ng-options
+
+        rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
+        rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
+
+        //#endregion
 
         get valSvc() {
             return this.validationService;
