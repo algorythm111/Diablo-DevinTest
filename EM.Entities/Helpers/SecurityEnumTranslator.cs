@@ -35,6 +35,7 @@ namespace EM.Entities.Helpers
         {
             if (code.ToUpper().Trim() == "A") return GeneralBasis.Average;
             if (code.ToUpper().Trim() == "C") return GeneralBasis.Close;
+            if (code.ToUpper().Trim() == "S") return GeneralBasis.Special;
             throw new ArgumentException("Cannot translate " + code + " to a GeneralBasis enum");
         }
 
@@ -43,6 +44,7 @@ namespace EM.Entities.Helpers
         {
             if (code == GeneralBasis.Average) return "A";
             if (code == GeneralBasis.Close) return "C";
+            if (code == GeneralBasis.Special) return "S";
             throw new ArgumentException("Could not translate General Basis enum to code");
         }
 
