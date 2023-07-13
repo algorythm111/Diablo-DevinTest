@@ -2608,9 +2608,9 @@ namespace EM.Entities.Repositories
 
                 //Added By Shravan 20-Dec-18
                 CcsvEnabled = company.HIDEINTERACTIVE == "N" && reportCode.StartsWith("USER") && report.INTERACTIVEDATA != null,
-                XlsxEnabled = company.HIDEINTERACTIVE == "N",
-                PdfEnabled = company.HIDEINTERACTIVE == "N",
-                XXlsxEnabled = company.HIDEINTERACTIVE == "N"
+                XlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y") ,
+                PdfEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y"),
+                XXlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y")
             };
 
             //var sql = "TRUNCATE TABLE EMS_TEMP_REPORT_PARAM_KEYS";
@@ -3037,7 +3037,9 @@ namespace EM.Entities.Repositories
                 IsInteractive = x.INTERACTIVEDATA != null,
                 HasReportURL = x.REPORTURL != null,
                 Customizable = x.CUSTOMIZABLE,
-                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG
+                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
+                EnableCSVFlag = x.ENABLECSVFLAG,
+                EnableTXTFlag = x.ENABLETXTFLAG
             });
 
             var reports = new List<Report>();
@@ -3072,7 +3074,7 @@ namespace EM.Entities.Repositories
                 report.IsHideFormulasInExcel = entity.IsHideFormulasInExcel == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
-                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL) : entity.Customizable == "Y";
+                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive)  || entity.HasReportURL || (entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N")) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
