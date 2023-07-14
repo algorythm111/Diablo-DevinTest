@@ -17,11 +17,22 @@
     <tags>EM BusinessLogic</tags>
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1" />
+      <dependency id="Certent.EM.AppMonitoring" version="23.2.3.12" />
+      <dependency id="Certent.EM.DocumentManagement.Abstractions" version="23.2.3.12" />
+      <dependency id="EntityFramework" version="6.2.0" />
       <dependency id="FluentValidation" version="9.3.0" />
+      <dependency id="Hangfire.Core" version="1.5.3" />
+      <dependency id="Microsoft.AspNet.WebApi.Client" version="5.2.9" />
+      <dependency id="Microsoft.Extensions.Http" version="3.1.5" />
+      <dependency id="Microsoft.Extensions.Logging.Abstractions" version="7.0.0" />
+      <dependency id="NewRelic.Agent.Api" version="8.32.0" />
       <dependency id="Newtonsoft.Json" version="13.0.3" />
+      <dependency id="Oracle.ManagedDataAccess" version="21.10.0" />
+      <dependency id="Polly" version="7.1.0" />
+      <dependency id="Polly.Extensions.Http" version="3.0.0" />
       <dependency id="RestSharp" version="106.15.0" />
       <dependency id="Sendgrid" version="9.10.0" />
-      <dependency id="Serilog" version="2.11.0" />
+      <dependency id="Serilog" version="2.12.0" />
     </dependencies>
   </metadata>
   <files>
