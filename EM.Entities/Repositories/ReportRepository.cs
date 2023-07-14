@@ -3073,7 +3073,7 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsHideFormulasInExcel = entity.IsHideFormulasInExcel == "Y";
                 report.IsInteractive = entity.IsInteractive;
-                report.IsReportBatchable = isReportBatchable;
+                report.IsReportBatchable = isReportBatchable && !(entity.EnableCSVFlag == "N") && !(entity.EnableTXTFlag == "N");
                 report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive)  || entity.HasReportURL || (entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N")) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
@@ -4370,7 +4370,7 @@ namespace EM.Entities.Repositories
             result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
             result.Report.IncludeColumnTitles = true;
             result.Report.RequiresExclusion = false;
-            result.Report.StandardReport = emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y" ? false : true;
+            result.Report.StandardReport = (emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y") || (emsReport.ENABLECSVFLAG=="N" && emsReport.ENABLETXTFLAG=="N") ? false : true;
 
             var dateParam = GetDateParameter();
             if (dateParam.Equals("E"))
