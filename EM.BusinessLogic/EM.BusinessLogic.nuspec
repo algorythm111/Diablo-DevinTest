@@ -19,6 +19,7 @@
       <dependency id="AutoMapper" version="4.1.1" />
       <dependency id="Certent.EM.AppMonitoring" version="23.2.3.12" />
       <dependency id="Certent.EM.DocumentManagement.Abstractions" version="23.2.3.12" />
+      <dependency id="Certent.EM.Logging.Abstractions" version="23.2.4.3" />
       <dependency id="EntityFramework" version="6.2.0" />
       <dependency id="FluentValidation" version="9.3.0" />
       <dependency id="Hangfire.Core" version="1.5.3" />
