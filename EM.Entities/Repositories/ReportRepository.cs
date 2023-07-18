@@ -3511,6 +3511,11 @@ namespace EM.Entities.Repositories
 
                 context.Database.Truncate("EMS_REPORT_XML_PARAMS");
 
+                foreach (var country in formReportFilter.Countries)
+                {
+                    InsertXmlParams("country", null, country);
+                }
+
                 foreach (var equityHolderId in formReportFilter.EquityHolderIds)
                 {
                     InsertXmlParams("grantee", equityHolderId, "");
@@ -3524,7 +3529,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("in_asofdate", OracleDbType.Date).Value = DateTime.Today,
                 };
                 context.Database.ExecuteSqlCommand(filterSQL, filterParams);
-
+                
                 var selectIdSQL = @"select e.equityholderid from ems_equityholder e, ems_temp_equityholderid t 
                         where e.companyid = :companyid and e.equityholderid = t.equityholderid
                         order by F_EMS_EQUITYHOLDER_NAME(e.equityholderid, 'H'), e.equityholdercode";
@@ -3534,7 +3539,7 @@ namespace EM.Entities.Repositories
                 };
                 var equityHolderIds = context.Database.SqlQuery<int>(selectIdSQL, selectIdParams).ToList();
                 var isISOForm = formReportFilter.FormId == 1 || formReportFilter.FormId == 2 ||
-                formReportFilter.FormId == 3;
+                                formReportFilter.FormId == 3;
                 var isESPPForm = formReportFilter.FormId == 5 || formReportFilter.FormId == 6 ||
                 formReportFilter.FormId == 7;
                 result.FormReport.IsSOA = isISOForm;
@@ -5140,6 +5145,9 @@ namespace EM.Entities.Repositories
                 case "P":
                 case "Participant Name":
                     return SearchGrantee(companyId, value);
+                case "C":
+                case "Country":
+                    return SearchCountry(companyId, value);
                 default:
                     return new Dictionary<string, string>();
             }
@@ -5209,6 +5217,35 @@ namespace EM.Entities.Repositories
                 x => x.EquityHolderId.ToString(),
                 x => x.EquityHolderName + " (" + x.EquityHolderCode + ")",
                 x => !String.IsNullOrEmpty(x.EquityHolderName));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        [Trace]
+        private Dictionary<string, string> SearchCountry(int companyId, string value)
+        {
+            var countries = context.BS__LOOKUP_VALUES.Where(e => e.COMPANYID == companyId && e.LOOKUPCATEGORYID == 6)
+                .Select(x => new
+                {
+                    Id = x.VALUE,
+                    Value = x.DESCRIPTION
+
+                });
+
+            if (value != null)
+                countries = countries.Where(x => x.Value.ToLower().Contains(value.ToLower()) || x.Id.ToLower().Contains(value.ToLower()));
+            
+            else if (countries.Count() > 50)
+                countries = countries.Take(50);
+
+            return countries.ToList().ToSafeDictionary(
+                x => x.Id,
+                x => x.Value,
+                x => !String.IsNullOrEmpty(x.Value));
         }
 
         /// <summary>

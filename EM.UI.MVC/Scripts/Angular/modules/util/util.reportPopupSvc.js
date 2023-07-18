@@ -29,7 +29,7 @@
 
 				// elements to load
 				var div = w.document.createElement("div");
-				div.innerHTML = data;
+				div.innerHTML = data.data;
 
 				var script = w.document.createElement("script");
 				script.setAttribute("type", "text/javascript");
