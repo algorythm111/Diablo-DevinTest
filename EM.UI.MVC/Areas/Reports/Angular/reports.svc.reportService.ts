@@ -202,6 +202,8 @@
                 me.formFilterObj = result;
                 me.formFilterObj.selectedParticipants = [];
                 me.formFilterObj.participants = [];
+                me.formFilterObj.selectedCountries = [];
+                me.formFilterObj.countries = [];
                 me.isInitialized.initialized = true;
 
             });
@@ -485,6 +487,12 @@
                 ids.push(equityHolder.id);
             });
             me.formFilterObj.equityHolderIds = ids;
+
+            var countryids = [];
+            me.formFilterObj.selectedCountries.forEach(function (country: any) {
+                countryids.push(country.id);
+            });
+            me.formFilterObj.countries = countryids;
 
             $http.post(formReportURL, me.formFilterObj)
                 .then(function (data) {
@@ -971,6 +979,7 @@
                 exerciseFromDate: null,
                 exerciseToDate: null,
                 selectedParticipants: [],
+                selectedCountries: [],
                 equityHolderIds: [],
                 formReportName: "",
                 pageTitle: ""

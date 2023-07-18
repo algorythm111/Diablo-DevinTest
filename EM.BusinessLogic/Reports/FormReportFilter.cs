@@ -14,11 +14,13 @@ namespace EM.BusinessLogic.Reports
         public DateTime? ExerciseFromDate { get; set; }
         public DateTime? ExerciseToDate { get; set; }
         public List<int> EquityHolderIds { get; set; }
+        public List<string> Countries { get; set; }
         public List<ReportFilterItem> ReportFilterItems { get; set; }
 
         public FormReportFilter()
         {
             EquityHolderIds = new List<int>();
+            Countries = new List<string>();
             ReportFilterItems = new List<ReportFilterItem>();
         }
     }
