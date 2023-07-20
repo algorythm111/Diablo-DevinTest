@@ -442,6 +442,13 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
     <Content Include="Areas\Administration\Content\material.css" />
+    <Content Include="Content\assets\siebert\favicon.ico" />
+    <Content Include="Content\assets\siebert\icon-alert-copy-white.svg" />
+    <Content Include="Content\assets\siebert\icon-alert-hover.svg" />
+    <Content Include="Content\assets\siebert\icon-help-on.svg" />
+    <Content Include="Content\assets\siebert\icon-search-on.svg" />
+    <Content Include="Content\assets\siebert\icon-user-on.svg" />
+    <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Content\Styles\ui-grid-custom\edit\less\edit.less" />
