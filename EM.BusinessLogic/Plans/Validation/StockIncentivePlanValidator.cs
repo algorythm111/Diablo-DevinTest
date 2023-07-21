@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Validation;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
@@ -13,7 +14,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string MissingRoundingRule = "Compute shares from salary is selected, but the corresponding rounding rule is missing";
         private const string MissingLookbackYears = "Volatility is set to be computed dynamically, but the lookback period is missing";
 
-        public StockIncentivePlanValidator()
+        public StockIncentivePlanValidator(IStockIncentivePlanValidationRepository stockIncentivePlanValidationRepository)
         {
             RuleFor(x => x.PlanName.Length).LessThanOrEqualTo(50);
             RuleFor(x => x.CompanyPlanId).Length(0, 10);
@@ -35,7 +36,7 @@ namespace EM.BusinessLogic.Plans.Validation
 
             RuleForEach(x => x.ReserveSharesParameters).SetValidator(new ReserveSharesParameterValidator());
             RuleForEach(x => x.ReserveShares).SetValidator(new ReserveSharesValidator());
-            RuleForEach(x => x.GrantNamingRules).SetValidator(new GrantNamingRuleValidator());
+            RuleForEach(x => x.GrantNamingRules).SetValidator(x => new GrantNamingRuleValidator(stockIncentivePlanValidationRepository, x.Id));
             RuleForEach(x => x.PlanProvisions).SetValidator(new PlanProvisionValidator());
             RuleForEach(x => x.FairMarketValueDefinitions).SetValidator(new FairMarketValueDefinitionValidator());
             RuleForEach(x => x.RoundingRuleDefinitions).SetValidator(new RoundingRuleDefinitionValidator());
