@@ -8,19 +8,18 @@
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="bsCalculationtype">BLACK SCHOLES CALCULATION TYPE</label>
-                                <select class="form-control input-sm" id="bsCalculationtype" ng-model="ctrl.esppPlanService.esppPlanDetail.blackScholesCalcType">
-                                    <option value="Type A">Type A</option>
-                                    <option value="Type B">Type B</option>
+                                <select class="form-control input-sm" id="bsCalculationtype"
+                                        ng-model="ctrl.esppPlanService.esppPlanDetail.blackScholesCalcType"
+                                        ng-options="item for item in ctrl.blackScholesCalcTypeItems">
                                 </select>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="accountingModel">ACCOUNTING</label>
-                                <select class="form-control input-sm" id="accountingModel" ng-model="ctrl.esppPlanService.esppPlanDetail.accountingChoice">
-                                    <option value="Graded Amortization">Graded Amortization</option>
-                                    <option value="Modified Straight-Line Amortization">Modified Straight-Line Amortization</option>
-                                    <option value="Pure Straight-Line Amortization">Pure Straight-Line Amortization</option>
+                                <select class="form-control input-sm" id="accountingModel" 
+                                        ng-model="ctrl.esppPlanService.esppPlanDetail.accountingChoice"
+                                        ng-options="item for item in ctrl.accountingChoiceItems">
                                 </select>
                             </div>
                         </div>
