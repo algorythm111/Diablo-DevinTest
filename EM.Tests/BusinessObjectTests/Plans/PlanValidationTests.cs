@@ -21,7 +21,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var plan = MakeGoodPlan();
 
             // test
-            var validation = plan.Validate();
+            var validation = plan.Validate(StockIncentivePlanValidationRepository);
 
             // assert
             Assert.True(validation.IsValid);
@@ -44,7 +44,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.CompanyPlanId = "";
 
             // test
-            var validation = plan.Validate();
+            var validation = plan.Validate(StockIncentivePlanValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
@@ -75,7 +75,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveShares.Add(rs1);
             plan.ReserveShares.Add(rs2);
 
-            var validator = new StockIncentivePlanValidator();
+            var validator = new StockIncentivePlanValidator(StockIncentivePlanValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -109,7 +109,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveSharesParameters.Add(rsp1);
             plan.ReserveSharesParameters.Add(rsp2);
 
-            var validator = new StockIncentivePlanValidator();
+            var validator = new StockIncentivePlanValidator(StockIncentivePlanValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -147,7 +147,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
                 }
             };
 
-            var validator = new StockIncentivePlanValidator();
+            var validator = new StockIncentivePlanValidator(StockIncentivePlanValidationRepository);
             var result = validator.Validate(plan);
             Assert.False(result.IsValid);
             Assert.Contains("'Shares' must be greater than or equal to '0'.", result.Errors.Select(e => e.ErrorMessage));
@@ -184,8 +184,9 @@ namespace EM.Tests.BusinessObjectTests.Plans
                 Prefix = "123456789",
                 Suffix = "123456789"
             };
+            int planId = 5;
 
-            var validator = new GrantNamingRuleValidator();
+            var validator = new GrantNamingRuleValidator(StockIncentivePlanValidationRepository, planId);
             var result = validator.Validate(namingRule);
 
             Assert.False(result.IsValid);

@@ -785,6 +785,7 @@
     <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
     <Compile Include="Interfaces\Validation\IConnectorValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\IStockIncentivePlanValidationRepository.cs" />
     <Compile Include="InvestorView\Enums\LinkStatusType.cs" />
     <Compile Include="InvestorView\InvestorFirmCompanyLink.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
