@@ -589,7 +589,7 @@
                         me.isInitialized.initialized = true;
 
                         var script = "var filterObj = " + JSON.stringify(filterObj) + ";";
-                        reportPopupSvc.popUpPrint((data.data!==undefined?data.data:data), standardv1LaunchUrl, me.report.name, [script]);
+                        reportPopupSvc.popUpPrint(data, standardv1LaunchUrl, me.report.name, [script]);
                     });
             } else {
                 return me.gateway.runReport("standardv1", filterObj, me.responseAsByteArray);
