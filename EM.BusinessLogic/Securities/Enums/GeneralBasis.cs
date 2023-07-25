@@ -7,6 +7,8 @@ namespace EM.BusinessLogic.Securities.Enums
         [Description("Close")]
         Close,
         [Description("Average")]
-        Average
+        Average,
+        [Description("Special")]
+        Special
     }
 }

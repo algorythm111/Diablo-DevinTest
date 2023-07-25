@@ -25,7 +25,7 @@
         } else {
             vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         }
-        
+
         vm.gridOptions = {
             columnDefs: [
                 {
@@ -69,8 +69,8 @@
                     displayName: "Average Price",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    enableCellEdit: vm.safeForReadOnly,
+                    cellClass: vm.safeForReadOnly ? "grid-align-number-right-read-only" : "grid-align-number-right",
+                    enableCellEdit: false,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -96,8 +96,8 @@
                     displayName: "Default Price",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    enableCellEdit: vm.safeForReadOnly,
+                    cellClass: vm.safeForReadOnly ? "grid-align-number-right-read-only" : "grid-align-number-right",
+                    enableCellEdit: false,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
             ]
