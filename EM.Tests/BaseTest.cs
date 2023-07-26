@@ -197,7 +197,6 @@ namespace EM.Tests
         public IMergeService MergeService => _scope.ServiceProvider.GetService<IMergeService>();
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
-        public IStockIncentivePlanValidationRepository StockIncentivePlanValidationRepository => _scope.ServiceProvider.GetService<IStockIncentivePlanValidationRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -261,7 +260,6 @@ namespace EM.Tests
             collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
             collection.AddScoped<ICompanyValidationRepository, CompanyValidationRepository>();
             collection.AddScoped<ITaxValidationRepository, TaxValidationRepository>();
-            collection.AddScoped<IStockIncentivePlanValidationRepository, StockIncentivePlanValidationRepository>();
             collection.AddScoped<ITransactionValidationRepository, TransactionValidationRepository>();
             collection.AddScoped<ILookupRepository, LookupRepository>();
             collection.AddScoped<ISection16Repository, Section16Repository>();

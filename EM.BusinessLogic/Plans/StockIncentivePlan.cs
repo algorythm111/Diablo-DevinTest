@@ -7,7 +7,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
@@ -145,11 +144,11 @@ namespace EM.BusinessLogic.Plans
         }
 
         [Transaction]
-        public ValidationResult Validate(IStockIncentivePlanValidationRepository repo)
+        public ValidationResult Validate()
         {
             CorrectNamingLevel();
 
-            var validator = new StockIncentivePlanValidator(repo);
+            var validator = new StockIncentivePlanValidator();
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
