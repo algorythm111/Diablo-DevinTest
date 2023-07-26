@@ -58,11 +58,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Antlr3.Runtime" Version="3.3.0" />
     <PackageReference Include="NewRelic.Agent.Api" Version="8.32.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Antlr3.Runtime">
-      <HintPath>Libraries\Antlr3.Runtime.dll</HintPath>
-    </Reference>
   </ItemGroup>
 </Project>
