@@ -10,6 +10,22 @@
         vm.planService = esppPlansService;
         vm.planService.validationContext.activeForm = 'FMV';
 
+        vm.fmvBasisItems = [
+            "Average",
+            "Close",
+            "Special"
+        ];
+
+        vm.fmvDayRuleItems = [
+            "Prior Day",
+            "Transaction Day"
+        ];
+
+        vm.fmvClosedMarketRuleItems = [
+            "First Business Day Prior",
+            "Next Business Day After"
+        ];
+
         // validation
         $scope.$watch('fmvForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
