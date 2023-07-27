@@ -323,7 +323,6 @@ namespace EM.Services
             collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
             collection.AddScoped<ICompanyValidationRepository, CompanyValidationRepository>();
             collection.AddScoped<ITaxValidationRepository, TaxValidationRepository>();
-            collection.AddScoped<IStockIncentivePlanValidationRepository, StockIncentivePlanValidationRepository>();
             collection.AddScoped<ILookupRepository, LookupRepository>();
             collection.AddScoped<ISection16Repository, Section16Repository>();
             collection.AddScoped<IIntegrationRepository, IntegrationRepository>();
