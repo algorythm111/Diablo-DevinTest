@@ -410,6 +410,7 @@ namespace admin.analytics {
                 exerciseFromDate: null,
                 exerciseToDate: null,
                 selectedParticipants: [],
+                selectedCountries: [],
                 equityHolderIds: [],
                 formReportName: '',
                 pageTitle: ''

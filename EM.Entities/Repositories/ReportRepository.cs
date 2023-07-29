@@ -2608,9 +2608,9 @@ namespace EM.Entities.Repositories
 
                 //Added By Shravan 20-Dec-18
                 CcsvEnabled = company.HIDEINTERACTIVE == "N" && reportCode.StartsWith("USER") && report.INTERACTIVEDATA != null,
-                XlsxEnabled = company.HIDEINTERACTIVE == "N",
-                PdfEnabled = company.HIDEINTERACTIVE == "N",
-                XXlsxEnabled = company.HIDEINTERACTIVE == "N"
+                XlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y") ,
+                PdfEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y"),
+                XXlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y")
             };
 
             //var sql = "TRUNCATE TABLE EMS_TEMP_REPORT_PARAM_KEYS";
@@ -3037,7 +3037,9 @@ namespace EM.Entities.Repositories
                 IsInteractive = x.INTERACTIVEDATA != null,
                 HasReportURL = x.REPORTURL != null,
                 Customizable = x.CUSTOMIZABLE,
-                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG
+                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
+                EnableCSVFlag = x.ENABLECSVFLAG,
+                EnableTXTFlag = x.ENABLETXTFLAG
             });
 
             var reports = new List<Report>();
@@ -3071,8 +3073,8 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsHideFormulasInExcel = entity.IsHideFormulasInExcel == "Y";
                 report.IsInteractive = entity.IsInteractive;
-                report.IsReportBatchable = isReportBatchable;
-                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL) : entity.Customizable == "Y";
+                report.IsReportBatchable = isReportBatchable && !(entity.EnableCSVFlag == "N") && !(entity.EnableTXTFlag == "N");
+                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive)  || entity.HasReportURL || (entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N")) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
@@ -3509,6 +3511,11 @@ namespace EM.Entities.Repositories
 
                 context.Database.Truncate("EMS_REPORT_XML_PARAMS");
 
+                foreach (var country in formReportFilter.Countries)
+                {
+                    InsertXmlParams("country", null, country);
+                }
+
                 foreach (var equityHolderId in formReportFilter.EquityHolderIds)
                 {
                     InsertXmlParams("grantee", equityHolderId, "");
@@ -3522,7 +3529,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("in_asofdate", OracleDbType.Date).Value = DateTime.Today,
                 };
                 context.Database.ExecuteSqlCommand(filterSQL, filterParams);
-
+                
                 var selectIdSQL = @"select e.equityholderid from ems_equityholder e, ems_temp_equityholderid t 
                         where e.companyid = :companyid and e.equityholderid = t.equityholderid
                         order by F_EMS_EQUITYHOLDER_NAME(e.equityholderid, 'H'), e.equityholdercode";
@@ -3532,7 +3539,7 @@ namespace EM.Entities.Repositories
                 };
                 var equityHolderIds = context.Database.SqlQuery<int>(selectIdSQL, selectIdParams).ToList();
                 var isISOForm = formReportFilter.FormId == 1 || formReportFilter.FormId == 2 ||
-                formReportFilter.FormId == 3;
+                                formReportFilter.FormId == 3;
                 var isESPPForm = formReportFilter.FormId == 5 || formReportFilter.FormId == 6 ||
                 formReportFilter.FormId == 7;
                 result.FormReport.IsSOA = isISOForm;
@@ -4368,7 +4375,7 @@ namespace EM.Entities.Repositories
             result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
             result.Report.IncludeColumnTitles = true;
             result.Report.RequiresExclusion = false;
-            result.Report.StandardReport = emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y" ? false : true;
+            result.Report.StandardReport = (emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y") || (emsReport.ENABLECSVFLAG=="N" && emsReport.ENABLETXTFLAG=="N") ? false : true;
 
             var dateParam = GetDateParameter();
             if (dateParam.Equals("E"))
@@ -5138,6 +5145,9 @@ namespace EM.Entities.Repositories
                 case "P":
                 case "Participant Name":
                     return SearchGrantee(companyId, value);
+                case "C":
+                case "Country":
+                    return SearchCountry(companyId, value);
                 default:
                     return new Dictionary<string, string>();
             }
@@ -5207,6 +5217,35 @@ namespace EM.Entities.Repositories
                 x => x.EquityHolderId.ToString(),
                 x => x.EquityHolderName + " (" + x.EquityHolderCode + ")",
                 x => !String.IsNullOrEmpty(x.EquityHolderName));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        [Trace]
+        private Dictionary<string, string> SearchCountry(int companyId, string value)
+        {
+            var countries = context.BS__LOOKUP_VALUES.Where(e => e.COMPANYID == companyId && e.LOOKUPCATEGORYID == 6)
+                .Select(x => new
+                {
+                    Id = x.VALUE,
+                    Value = x.DESCRIPTION
+
+                });
+
+            if (value != null)
+                countries = countries.Where(x => x.Value.ToLower().Contains(value.ToLower()) || x.Id.ToLower().Contains(value.ToLower()));
+            
+            else if (countries.Count() > 50)
+                countries = countries.Take(50);
+
+            return countries.ToList().ToSafeDictionary(
+                x => x.Id,
+                x => x.Value,
+                x => !String.IsNullOrEmpty(x.Value));
         }
 
         /// <summary>

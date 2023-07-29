@@ -202,6 +202,8 @@
                 me.formFilterObj = result;
                 me.formFilterObj.selectedParticipants = [];
                 me.formFilterObj.participants = [];
+                me.formFilterObj.selectedCountries = [];
+                me.formFilterObj.countries = [];
                 me.isInitialized.initialized = true;
 
             });
@@ -486,6 +488,12 @@
             });
             me.formFilterObj.equityHolderIds = ids;
 
+            var countryids = [];
+            me.formFilterObj.selectedCountries.forEach(function (country: any) {
+                countryids.push(country.id);
+            });
+            me.formFilterObj.countries = countryids;
+
             $http.post(formReportURL, me.formFilterObj)
                 .then(function (data) {
                     me.isInitialized.initialized = true;
@@ -581,7 +589,7 @@
                         me.isInitialized.initialized = true;
 
                         var script = "var filterObj = " + JSON.stringify(filterObj) + ";";
-                        reportPopupSvc.popUpPrint((data.data!==undefined?data.data:data), standardv1LaunchUrl, me.report.name, [script]);
+                        reportPopupSvc.popUpPrint(data, standardv1LaunchUrl, me.report.name, [script]);
                     });
             } else {
                 return me.gateway.runReport("standardv1", filterObj, me.responseAsByteArray);
@@ -971,6 +979,7 @@
                 exerciseFromDate: null,
                 exerciseToDate: null,
                 selectedParticipants: [],
+                selectedCountries: [],
                 equityHolderIds: [],
                 formReportName: "",
                 pageTitle: ""

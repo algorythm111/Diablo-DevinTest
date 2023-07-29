@@ -14,6 +14,7 @@ namespace EM.DTO.Reports
         public DateTime? ExerciseFromDate { get; set; }
         public DateTime? ExerciseToDate { get; set; }
         public List<int> EquityHolderIds { get; set; }
+        public List<string> Countries { get; set; }
         public List<ReportFilterItemDTO> ReportFilterItems { get; set; }
     }
 }

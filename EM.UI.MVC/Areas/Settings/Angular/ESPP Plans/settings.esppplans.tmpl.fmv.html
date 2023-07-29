@@ -29,26 +29,28 @@
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <select class="form-control input-sm" ng-model="fmv.fmvBasis" required>
-                                        <option value="Average">Average</option>
-                                        <option value="Close">Close</option>
-                                        <option value="Special">Special</option>
+                                    <select class="form-control input-sm" 
+                                            ng-model="fmv.fmvBasis" 
+                                            required  
+                                            ng-options="item for item in ctrl.fmvBasisItems">
                                     </select>
                                  </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <select class="form-control input-sm" ng-model="fmv.fmvDayRule" required>
-                                        <option value="Prior Day">Prior Day</option>
-                                        <option value="Transaction Day">Transaction Day</option>
+                                    <select class="form-control input-sm" 
+                                            ng-model="fmv.fmvDayRule"
+                                            required
+                                            ng-options="item for item in ctrl.fmvDayRuleItems">
                                     </select>
                                 </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <select class="form-control input-sm" ng-model="fmv.fmvClosedMarketRule" required>
-                                        <option value="First Business Day Prior">First Business Day Prior</option>
-                                        <option value="Next Business Day After">Next Business Day After</option>
+                                    <select class="form-control input-sm" 
+                                            ng-model="fmv.fmvClosedMarketRule" 
+                                            required
+                                            ng-options="item for item in ctrl.fmvClosedMarketRuleItems">
                                     </select>
                                 </div>
                             </div>
