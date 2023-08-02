@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-	<TargetFrameworks>netstandard2.0;net471</TargetFrameworks>
+	<TargetFramework>netstandard2.0</TargetFramework>
     <OutputType>Library</OutputType>
     <SccProjectName>SAK</SccProjectName>
     <SccLocalPath>SAK</SccLocalPath>
     <SccAuxPath>SAK</SccAuxPath>
     <SccProvider>SAK</SccProvider>
     <_MigrateToProjectGuid>3df06329-d205-4eb9-93e0-0b84c86d0bb9</_MigrateToProjectGuid>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AssemblyTitle>EM.DTO</AssemblyTitle>
     <Product>EM.DTO</Product>
     <Copyright>Copyright ©  2015</Copyright>
