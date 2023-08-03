@@ -2,7 +2,9 @@
     ViewBag.Title = "File Manager";
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
-
+@section AddScripts {
+    @Scripts.Render("~/bundles/js/syncFusion")
+}
 <div id="admin.fileManager">
     <div ng-controller="adminFileManagerController as ctrl">
 
@@ -24,6 +26,6 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>
