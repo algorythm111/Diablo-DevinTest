@@ -117,4 +117,7 @@ $siebert-border: #4141411D;
         font-weight: bold;
     }
 
+    .has-success .input-group-addon {
+        color: $siebert-blue-1;
+    }
 }
