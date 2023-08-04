@@ -2109,7 +2109,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
-      <Project>{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}</Project>
+      <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
