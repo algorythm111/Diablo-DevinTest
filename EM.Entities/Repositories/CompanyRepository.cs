@@ -58,9 +58,12 @@ using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using System.Data.Entity;
+using System.Security.Cryptography;
+using System.Text;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using Isopoh.Cryptography.Argon2;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -1029,6 +1032,7 @@ namespace EM.Entities.Repositories
             using (var trans = context.Database.BeginTransaction())
             {
                 BS__EMS_COMPANY entity;
+                string oldClientCompanyId = null;
                 if (createNew)
                 {
                     entity = new BS__EMS_COMPANY();
@@ -1084,6 +1088,7 @@ namespace EM.Entities.Repositories
                         result.AddError("Cannot find company");
                         return result;
                     }
+                    oldClientCompanyId = entity.CLIENTCOMPANYID;
                 }
 
                 entity.COMPANYNAME = company.CompanyName;
@@ -1168,11 +1173,14 @@ namespace EM.Entities.Repositories
                 //UpdateBoxApiKey(company);
                 UpdateBrokerList(company, userId);
 
-
+                
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
                     result.RecordsChanged += context.SaveChanges();
+                    
+                    UpdateServUAccount(oldClientCompanyId, company, entity.OVERRIDEEXPIREFTPPASSWORD == "Y");
+
                     trans.Commit();
                     result.CreatedIds.Add(entity.COMPANYID.ToInt());
                 }
@@ -2134,6 +2142,66 @@ namespace EM.Entities.Repositories
             entity.FTPADDRESS = company.FtpProfile.FtpDomain;
             entity.FTPPASSWORD = company.FtpProfile.PasswordDBI;
             entity.FTPUSERNAME = company.FtpProfile.Username;
+        }
+
+        /// <summary>
+        /// Creates or Updates Serv-U account for the company
+        /// </summary>
+        [Trace]
+        public void UpdateServUAccount(string oldClientCompanyId, Company company, bool passwordNeverExpires)
+        {
+            var passwordHash = HashPasswordForServU(company.FtpProfile.Password);
+
+            var oracleParams = new[]
+            {
+                new OracleParameter("InOldLoginID", OracleDbType.Varchar2, oldClientCompanyId, ParameterDirection.Input),
+                new OracleParameter("InNewLoginID", OracleDbType.Varchar2, company.ClientCompanyId, ParameterDirection.Input),
+                new OracleParameter("InPasswordHash", OracleDbType.Varchar2, passwordHash, ParameterDirection.Input),
+                new OracleParameter("InFullName", OracleDbType.Varchar2, company.CompanyName, ParameterDirection.Input),
+                new OracleParameter("InPasswordNeverExpires", OracleDbType.Char, passwordNeverExpires ? "Y" : "N", ParameterDirection.Input)
+            };
+            
+            context.Database.ExecuteSqlCommand("begin pkg_ems_serv_u.SyncUserAccount(:InOldLoginID, :InNewLoginID, :InPasswordHash, :InFullName, :InPasswordNeverExpires); end;", oracleParams);
+        }
+
+        /// <summary>
+        /// Generates password hash according to Serv-U requirements
+        /// </summary>
+        private static string HashPasswordForServU(string password)
+        {
+            const int saltLength = 16;
+            const int timeCost = 2;
+            const int memoryCost = 16384;
+            const int parallelismLevel = 1;
+            const int hashLength = 32;
+
+            var salt = new byte[saltLength];
+            using (var random = RandomNumberGenerator.Create())
+            {
+                random.GetBytes(salt);
+            }
+
+            var config = new Argon2Config
+            {
+                Type = Argon2Type.HybridAddressing, // The Argon2id variant of the algorithm
+                Version = Argon2Version.Nineteen,
+                TimeCost = timeCost,
+                MemoryCost = memoryCost,
+                Lanes = parallelismLevel,
+                Salt = salt,
+                HashLength = hashLength,
+                Password = Encoding.UTF8.GetBytes(password),
+            };
+
+            var argon = new Argon2(config);
+
+            string passwordHash;
+            using (var hashSecureArray = argon.Hash())
+            {
+                passwordHash = "00:" + string.Join("", salt.Concat(hashSecureArray.Buffer).Select(b => $"{b:X2}"));
+            }
+
+            return passwordHash;
         }
 
         /// <summary>
