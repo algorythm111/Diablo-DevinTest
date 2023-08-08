@@ -2148,7 +2148,7 @@ namespace EM.Entities.Repositories
         /// Creates or Updates Serv-U account for the company
         /// </summary>
         [Trace]
-        public void UpdateServUAccount(string oldClientCompanyId, Company company, bool passwordNeverExpires)
+        private void UpdateServUAccount(string oldClientCompanyId, Company company, bool passwordNeverExpires)
         {
             var passwordHash = HashPasswordForServU(company.FtpProfile.Password);
 
