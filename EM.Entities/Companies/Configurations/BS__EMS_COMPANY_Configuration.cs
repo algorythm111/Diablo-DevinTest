@@ -373,7 +373,11 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.OVERRIDEEXPIREFTPPASSWORD)
+                .IsFixedLength()
+                .IsUnicode(false);
 
+            
             HasOptional(e => e.EMS_BROKER)
                 .WithRequired(e => e.BS__EMS_COMPANY)
                 .WillCascadeOnDelete();
