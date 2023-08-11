@@ -154,46 +154,48 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
+            const int exportRestrictTime = 30;
             var trans = new ConnectorEnumTranslator();
             var dest = trans.TranslateExportType(exportType);
             var result = new SaveResult();
 
             try
             {
-                //if (includePrevious)
-                //{
-                //    var p1 = new OracleParameter("in_BrokerID", brokerId);
-                //    var p2 = new OracleParameter("in_CompanyID", companyId);
-                //    var p3 = new OracleParameter("in_RefType", "rsrelease");
-                //    var parameters = new object[] { p1, p2, p3 };
+                var exportScheduleTime =
+                    (from s in context.EMS_SCHEDULES
+                     join c in context.EMS_CONNECTOR_COMPANY on s.SCHEDULEID equals c.EXPORTSCHEDULEID
+                     where c.COMPANYID.Equals(companyId) && c.CONNECTORID.Equals(connectorId)
+                     select s.STARTDATETIME).FirstOrDefault();
 
-                //    context.Database.ExecuteSqlCommand(
-                //        "BEGIN pkg_cdi_cache.sp_cdi_reset_export_indicators(in_BrokerID => :in_BrokerID,in_CompanyID => :in_CompanyID,in_RefType => :in_RefType); END;",
-                //        parameters);
-                //}
+                if(exportScheduleTime != null
+                    && DateTime.Now.TimeOfDay < exportScheduleTime.AddMinutes(exportRestrictTime).TimeOfDay 
+                    && DateTime.Now.TimeOfDay > exportScheduleTime.AddMinutes(exportRestrictTime * -1).TimeOfDay)
                 {
-                    var p1 = new OracleParameter("in_connectorid", connectorId);
-                    var p2 = new OracleParameter("in_companyid", companyId);
-                    var p3 = new OracleParameter("in_destinationcode", dest);
-                    var p4 = new OracleParameter("in_userid", userId);
-                    var p5 = new OracleParameter("in_asofdate", asOfDate);
-                    var p6 = new OracleParameter("in_begindate", startDate);
-                    var p7 = new OracleParameter("in_enddate", endDate);
-                    var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
-                    var p9 = new OracleParameter("out_runid", OracleDbType.Int32);
-                    p9.Direction = ParameterDirection.Output;
-                    var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
-
-                    context.Database.ExecuteSqlCommand(
-                        "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, out_runid => :out_runid); END;",
-                        parameters);
-                    if (p9.Value != null)
-                    {
-                        result.CreatedIds.Add(p9.Value.ToInt());
-                        if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
-                    }
-                    result.RecordsChanged++;
+                    result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                    return result;
                 }
+
+                var p1 = new OracleParameter("in_connectorid", connectorId);
+                var p2 = new OracleParameter("in_companyid", companyId);
+                var p3 = new OracleParameter("in_destinationcode", dest);
+                var p4 = new OracleParameter("in_userid", userId);
+                var p5 = new OracleParameter("in_asofdate", asOfDate);
+                var p6 = new OracleParameter("in_begindate", startDate);
+                var p7 = new OracleParameter("in_enddate", endDate);
+                var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
+                var p9 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p9.Direction = ParameterDirection.Output;
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, out_runid => :out_runid); END;",
+                    parameters);
+                if (p9.Value != null)
+                {
+                    result.CreatedIds.Add(p9.Value.ToInt());
+                    if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
+                }
+                result.RecordsChanged++;
             }
             catch (Exception ex)
             {
