@@ -1173,7 +1173,7 @@ namespace EM.Entities.Repositories
                 //UpdateBoxApiKey(company);
                 UpdateBrokerList(company, userId);
 
-                
+
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
@@ -2203,7 +2203,7 @@ namespace EM.Entities.Repositories
 
             return passwordHash;
         }
-
+        
         /// <summary>
         /// Create or update Contact Info based on primary contact info
         /// </summary>

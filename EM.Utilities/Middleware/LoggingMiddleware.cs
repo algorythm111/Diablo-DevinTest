@@ -31,7 +31,7 @@ namespace EM.Utilities.Middleware
             var request = context?.Request;
             var userIdentity = request?.User?.Identity;
             var suid = (userIdentity as ClaimsIdentity)?.FindFirstValue("SUID");
-            
+
             var logContext = new
             {
                 Uri = request?.Uri,
@@ -41,7 +41,7 @@ namespace EM.Utilities.Middleware
                 AuthenticationType = userIdentity?.AuthenticationType,
                 RequestGuid = Guid.NewGuid().ToString("D")
             };
-            
+
             using (LogContext.PushProperty("OwinContext", logContext, true))
             {
                 var stopwatch = Stopwatch.StartNew();
