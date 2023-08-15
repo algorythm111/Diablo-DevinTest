@@ -120,4 +120,8 @@ $siebert-border: #4141411D;
     .has-success .input-group-addon {
         color: $siebert-blue-1;
     }
+
+    .master-detail .master .master-item.selected-item {
+        background-color: $siebert-blue-1 !important;
+    }
 }
