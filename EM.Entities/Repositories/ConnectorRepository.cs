@@ -163,33 +163,36 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var exportSchedule = GetExportSchedule(companyId, connectorId);
-
-                if (exportSchedule != null)
+                if (exportType != ExportType.ToIssuer)
                 {
-                    var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
+                    var exportSchedule = GetExportSchedule(companyId, connectorId);
 
-                    if (nextScheduleStartTime != null)
+                    if (exportSchedule != null)
                     {
-                        if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
-                        {
-                            exportScheduled = true;
-                        }
-                        else
-                        {
-                            var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+                        var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
 
-                            if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
+                        if (nextScheduleStartTime != null)
+                        {
+                            if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
                             {
                                 exportScheduled = true;
                             }
-                        }
-                    }
+                            else
+                            {
+                                var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
 
-                    if (exportScheduled)
-                    {
-                        result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
-                        return result;
+                                if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
+                                {
+                                    exportScheduled = true;
+                                }
+                            }
+                        }
+
+                        if (exportScheduled)
+                        {
+                            result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                            return result;
+                        }
                     }
                 }
 
