@@ -173,7 +173,7 @@ namespace EM.Entities.Repositories
                     {
                         exportScheduled = true;
                     }
-                    else if (nextScheduleStartTime > now)
+                    else if (!exportScheduled)
                     {
                         var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
 
