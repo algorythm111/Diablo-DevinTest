@@ -654,6 +654,7 @@
     <Compile Include="Functions\F_EMS_GET_CERT_PREFIX_AND_NUM_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_NEXT_SCHEDULE_TIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />

@@ -899,5 +899,17 @@ namespace EM.Entities.Functions
 
         [Function(FunctionType.BuiltInFunction, "TO_CHAR")]
         public static string ToChar(this decimal value) => Function.CallNotSupported<string>();
+
+        /// <summary>
+        /// Gets next schedule time for specific schedule
+        /// </summary>
+        /// <param name="InScheduleID"></param>
+        /// <param name="InCurrTimestamp"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_NEXT_SCHEDULE_TIME")]
+        public static DateTime? F_EMS_GET_NEXT_SCHEDULE_TIME(decimal InScheduleID, DateTime InCurrTimestamp, string InStartEndFlag)
+        {
+            throw new NotSupportedException();
+        }
     }
 }
