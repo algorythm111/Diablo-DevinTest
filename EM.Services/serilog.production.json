@@ -37,6 +37,9 @@
           ]
         }
       }
-    ]
+    ],
+    "AppSettings": {
+      "LogIndexSuffix": "[[LOG_INDEX_SUFFIX]]"
+    }
   }
 }

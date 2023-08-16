@@ -114,7 +114,8 @@
       }
     ],
     "AppSettings": {
-      "AppName": "<<APPNAME>>"
+      "AppName": "<<APPNAME>>",
+      "LogIndexSuffix": ".eng"
     }
   }
 }
