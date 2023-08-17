@@ -37,6 +37,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="EM.NCalc">
+      <HintPath>..\..\Win Services\EASi\BatchReportingServiceC#\BatchReportingService\bin\EM.NCalc.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
@@ -139,10 +142,6 @@
     <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
       <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
       <Name>EM.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
-      <Project>{f69f692e-5366-4e16-b8c1-4fdd06a4f2b3}</Project>
-      <Name>EM.NCalc</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>

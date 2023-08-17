@@ -2764,6 +2764,10 @@
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="$(SolutionDir)\EM.DTO\EM.DTO.csproj">
+      <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
+      <Name>EM.DTO</Name>
+    </ProjectReference>
     <ProjectReference Include="$(SolutionDir)\EM.LegacyBridge\EM.LegacyBridge.csproj">
       <Project>{bde5db09-ae24-4e60-a61e-8229b1103f30}</Project>
       <Name>EM.LegacyBridge</Name>
@@ -2771,10 +2775,6 @@
     <ProjectReference Include="$(SolutionDir)\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
-      <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
-      <Name>EM.DTO</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
