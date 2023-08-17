@@ -24,6 +24,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using NewRelic.Api.Agent;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -154,46 +155,68 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
+            const int exportRestrictTime = 30;
+            var now = DateTime.Now;
+            bool exportScheduled = false;
             var trans = new ConnectorEnumTranslator();
             var dest = trans.TranslateExportType(exportType);
             var result = new SaveResult();
-
             try
             {
-                //if (includePrevious)
-                //{
-                //    var p1 = new OracleParameter("in_BrokerID", brokerId);
-                //    var p2 = new OracleParameter("in_CompanyID", companyId);
-                //    var p3 = new OracleParameter("in_RefType", "rsrelease");
-                //    var parameters = new object[] { p1, p2, p3 };
-
-                //    context.Database.ExecuteSqlCommand(
-                //        "BEGIN pkg_cdi_cache.sp_cdi_reset_export_indicators(in_BrokerID => :in_BrokerID,in_CompanyID => :in_CompanyID,in_RefType => :in_RefType); END;",
-                //        parameters);
-                //}
+                if (exportType != ExportType.ToIssuer)
                 {
-                    var p1 = new OracleParameter("in_connectorid", connectorId);
-                    var p2 = new OracleParameter("in_companyid", companyId);
-                    var p3 = new OracleParameter("in_destinationcode", dest);
-                    var p4 = new OracleParameter("in_userid", userId);
-                    var p5 = new OracleParameter("in_asofdate", asOfDate);
-                    var p6 = new OracleParameter("in_begindate", startDate);
-                    var p7 = new OracleParameter("in_enddate", endDate);
-                    var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
-                    var p9 = new OracleParameter("out_runid", OracleDbType.Int32);
-                    p9.Direction = ParameterDirection.Output;
-                    var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+                    var exportSchedule = GetExportSchedule(companyId, connectorId);
 
-                    context.Database.ExecuteSqlCommand(
-                        "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, out_runid => :out_runid); END;",
-                        parameters);
-                    if (p9.Value != null)
+                    if (exportSchedule != null)
                     {
-                        result.CreatedIds.Add(p9.Value.ToInt());
-                        if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
+                        var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
+
+                        if (nextScheduleStartTime != null)
+                        {
+                            if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                            {
+                                exportScheduled = true;
+                            }
+                            else
+                            {
+                                var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+
+                                if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
+                                {
+                                    exportScheduled = true;
+                                }
+                            }
+                        }
+
+                        if (exportScheduled)
+                        {
+                            result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                            return result;
+                        }
                     }
-                    result.RecordsChanged++;
                 }
+
+                var p1 = new OracleParameter("in_connectorid", connectorId);
+                var p2 = new OracleParameter("in_companyid", companyId);
+                var p3 = new OracleParameter("in_destinationcode", dest);
+                var p4 = new OracleParameter("in_userid", userId);
+                var p5 = new OracleParameter("in_asofdate", asOfDate);
+                var p6 = new OracleParameter("in_begindate", startDate);
+                var p7 = new OracleParameter("in_enddate", endDate);
+                var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
+                var p9 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p9.Direction = ParameterDirection.Output;
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, out_runid => :out_runid); END;",
+                    parameters);
+                if (p9.Value != null)
+                {
+                    result.CreatedIds.Add(p9.Value.ToInt());
+                    if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
+                }
+                result.RecordsChanged++;
             }
             catch (Exception ex)
             {
@@ -2153,6 +2176,35 @@ namespace EM.Entities.Repositories
                 errList.Add(err);
             }
             return errList;
+        }
+
+        private EMS_SCHEDULE GetExportSchedule(int companyId, int connectorId)
+        {
+            var exportSchedule =
+                (from s in context.EMS_SCHEDULES
+                 join c in context.EMS_CONNECTOR_COMPANY on s.SCHEDULEID equals c.EXPORTSCHEDULEID
+                 join nft in context.EMS_CONNECTOR_FILE_TYPES on c.CONNECTORID equals nft.CONNECTORID
+                 join nf in context.EMS_CONNECTOR_FILES on nft.CONNECTORFILETYPEID equals nf.CONNECTORFILETYPEID
+                 join ncf in context.EMS_CONNECTOR_COMPANY_FILES on new { CONNECTORFILEID = nf.CONNECTORFILEID, CompanyId = c.COMPANYID } equals new { CONNECTORFILEID = ncf.CONNECTORFILEID, CompanyId = ncf.COMPANYID }
+                 where c.COMPANYID.Equals(companyId) && c.CONNECTORID.Equals(connectorId) &&
+                     c.ENABLED.ToUpper().Equals("Y") && nf.ENABLED.ToUpper().Equals("Y") &&
+                     ncf.ENABLED.ToUpper().Equals("Y") && nf.TRANSFERTYPECODE.ToUpper().Equals("P") &&
+                     ncf.APPROVEFLAG.ToUpper().Equals("Y") && ncf.INCLUDED.ToUpper().Equals("Y") &&
+                    !context.EMS_TRANSFER_QUEUE.Any(q => q.QUEUETIMESTAMP >= DateTime.Now &&
+                        (q.MANUALLYQUEUED == null || !q.MANUALLYQUEUED.ToUpper().Equals("Y")) &&
+                        q.CONNECTORCOMPANYFILEID.Equals(ncf.CONNECTORCOMPANYFILEID))
+                 select s).FirstOrDefault();
+
+            return exportSchedule;
+        }
+
+        private DateTime? GetNextScheduleTime(decimal scheduleId, DateTime currDate, string startEndFlag)
+        {
+            var result = context.EMS_SCHEDULES.Where(x => x.SCHEDULEID == scheduleId)
+                            .Select(x => OracleFunctions.F_EMS_GET_NEXT_SCHEDULE_TIME(scheduleId, currDate, startEndFlag))
+                            .FirstOrDefault();
+
+            return result;
         }
 
         [Transaction]
