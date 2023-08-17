@@ -20,7 +20,7 @@
     </dependencies>
   </metadata>
   <files>
-    <file src="EM.NCalc.dll" target="lib\netstandard2.0\EM.NCalc.dll" />
-    <file src="EM.NCalc.pdb" target="lib\netstandard2.0\EM.NCalc.pdb" />
+    <file src="EM.NCalc.dll" target="lib\net45\EM.NCalc.dll" />
+    <file src="EM.NCalc.pdb" target="lib\net45\EM.NCalc.pdb" />
   </files>
 </package>
