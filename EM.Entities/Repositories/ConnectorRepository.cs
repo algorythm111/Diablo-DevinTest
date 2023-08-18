@@ -2185,7 +2185,7 @@ namespace EM.Entities.Repositories
                      ncf.ENABLED.ToUpper().Equals("Y") && nf.TRANSFERTYPECODE.ToUpper().Equals("P") &&
                      ncf.APPROVEFLAG.ToUpper().Equals("Y") && ncf.INCLUDED.ToUpper().Equals("Y") &&
                     !context.EMS_TRANSFER_QUEUE.Any(q => q.QUEUETIMESTAMP >= DateTime.Now &&
-                        (q.MANUALLYQUEUED == null || !q.MANUALLYQUEUED.ToUpper().Equals("Y")) &&
+                        (q.MANUALLYQUEUED == null || q.MANUALLYQUEUED.ToUpper().Equals("Y")) &&
                         q.CONNECTORCOMPANYFILEID.Equals(ncf.CONNECTORCOMPANYFILEID))
                  select s).FirstOrDefault();
 
