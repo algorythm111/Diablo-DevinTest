@@ -36,6 +36,17 @@
             }
           ]
         }
+      },
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "indexFormat": "<<ElasticsearchIndexFormat>>[[LOG_INDEX_SUFFIX]]"
+              }
+            }
+          ]
+        }
       }
     ]
   }
