@@ -163,36 +163,33 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                if (exportType != ExportType.ToIssuer)
+                var exportSchedule = GetExportSchedule(companyId, connectorId);
+
+                if (exportSchedule != null)
                 {
-                    var exportSchedule = GetExportSchedule(companyId, connectorId);
+                    var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
 
-                    if (exportSchedule != null)
+                    if (nextScheduleStartTime != null)
                     {
-                        var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
-
-                        if (nextScheduleStartTime != null)
+                        if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
                         {
-                            if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                            exportScheduled = true;
+                        }
+                        else
+                        {
+                            var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+
+                            if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
                             {
                                 exportScheduled = true;
                             }
-                            else
-                            {
-                                var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
-
-                                if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
-                                {
-                                    exportScheduled = true;
-                                }
-                            }
                         }
+                    }
 
-                        if (exportScheduled)
-                        {
-                            result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
-                            return result;
-                        }
+                    if (exportScheduled)
+                    {
+                        result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                        return result;
                     }
                 }
 
