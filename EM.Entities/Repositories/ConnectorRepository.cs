@@ -165,29 +165,26 @@ namespace EM.Entities.Repositories
             {
                 var exportSchedule = GetExportSchedule(companyId, connectorId);
 
-                if (exportSchedule != null)
-                {
-                    var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
+                var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
 
-                    if (nextScheduleStartTime != null && (nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                if (nextScheduleStartTime != null && (nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                {
+                    exportScheduled = true;
+                }
+                else if(nextScheduleStartTime > now)
+                {
+                    var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+
+                    if ((nextScheduleEndTime - now)?.Days == 0 && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
                     {
                         exportScheduled = true;
                     }
-                    else if (nextScheduleStartTime > now)
-                    {
-                        var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+                }
 
-                        if ((nextScheduleEndTime - now)?.Days == 0 && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
-                        {
-                            exportScheduled = true;
-                        }
-                    }
-
-                    if (exportScheduled)
-                    {
-                        result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
-                        return result;
-                    }
+                if (exportScheduled)
+                {
+                    result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                    return result;
                 }
 
                 var p1 = new OracleParameter("in_connectorid", connectorId);
@@ -2180,6 +2177,10 @@ namespace EM.Entities.Repositories
                  join nft in context.EMS_CONNECTOR_FILE_TYPES on c.CONNECTORID equals nft.CONNECTORID
                  join nf in context.EMS_CONNECTOR_FILES on nft.CONNECTORFILETYPEID equals nf.CONNECTORFILETYPEID
                  join ncf in context.EMS_CONNECTOR_COMPANY_FILES on new { CONNECTORFILEID = nf.CONNECTORFILEID, CompanyId = c.COMPANYID } equals new { CONNECTORFILEID = ncf.CONNECTORFILEID, CompanyId = ncf.COMPANYID }
+                 join nfd in context.EMS_CONNECTOR_FILE_DEPENDENCY on nf.CONNECTORFILEID equals nfd.DEPENDENTFILEID into nfd_Group
+                 from nfd in nfd_Group.DefaultIfEmpty()
+                 join nfp in context.EMS_CONNECTOR_FILES on nfd.PARENTFILEID equals nfp.CONNECTORFILEID into nfp_Group
+                 from nfp in nfp_Group.DefaultIfEmpty()
                  where c.COMPANYID.Equals(companyId) && c.CONNECTORID.Equals(connectorId) &&
                      c.ENABLED.ToUpper().Equals("Y") && nf.ENABLED.ToUpper().Equals("Y") &&
                      ncf.ENABLED.ToUpper().Equals("Y") && nf.TRANSFERTYPECODE.ToUpper().Equals("P") &&
