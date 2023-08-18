@@ -24,7 +24,6 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using NewRelic.Api.Agent;
-using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -156,36 +155,38 @@ namespace EM.Entities.Repositories
         public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
             const int exportRestrictTime = 30;
-            var now = DateTime.Now;
-            bool exportScheduled = false;
             var trans = new ConnectorEnumTranslator();
             var dest = trans.TranslateExportType(exportType);
             var result = new SaveResult();
+
             try
             {
-                var exportSchedule = GetExportSchedule(companyId, connectorId);
+                var exportScheduleTime =
+                    (from s in context.EMS_SCHEDULES
+                     join c in context.EMS_CONNECTOR_COMPANY on s.SCHEDULEID equals c.EXPORTSCHEDULEID
+                     join nft in context.EMS_CONNECTOR_FILE_TYPES on c.CONNECTORID equals nft.CONNECTORID
+                     join nf in context.EMS_CONNECTOR_FILES on nft.CONNECTORFILETYPEID equals nf.CONNECTORFILETYPEID
+                     join ncf in context.EMS_CONNECTOR_COMPANY_FILES on new { CONNECTORFILEID = nf.CONNECTORFILEID, CompanyId = c.COMPANYID } equals new { CONNECTORFILEID = ncf.CONNECTORFILEID, CompanyId = ncf.COMPANYID }
+                     join nfd in context.EMS_CONNECTOR_FILE_DEPENDENCY on nf.CONNECTORFILEID equals nfd.DEPENDENTFILEID into nfd_Group
+                        from nfd in nfd_Group.DefaultIfEmpty()
+                     join nfp in context.EMS_CONNECTOR_FILES on nfd.PARENTFILEID equals nfp.CONNECTORFILEID into nfp_Group
+                        from nfp in nfp_Group.DefaultIfEmpty()
+                     where c.COMPANYID.Equals(companyId) && c.CONNECTORID.Equals(connectorId) &&
+                         c.ENABLED.ToUpper().Equals("Y") && nf.ENABLED.ToUpper().Equals("Y") &&
+                         ncf.ENABLED.ToUpper().Equals("Y") && nf.TRANSFERTYPECODE.ToUpper().Equals("P") &&
+                         ncf.APPROVEFLAG.ToUpper().Equals("Y") && ncf.INCLUDED.ToUpper().Equals("Y") &&
+                        !context.EMS_TRANSFER_QUEUE.Any(q => q.QUEUETIMESTAMP >= DateTime.Now &&
+                            (q.MANUALLYQUEUED == null || q.MANUALLYQUEUED.ToUpper().Equals("Y")) &&
+                            q.CONNECTORCOMPANYFILEID.Equals(ncf.CONNECTORCOMPANYFILEID))
+                     select s.SCHEDULEID).FirstOrDefault();
 
-                var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
-
-                if (nextScheduleStartTime != null && (nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
-                {
-                    exportScheduled = true;
-                }
-                else if(nextScheduleStartTime > now)
-                {
-                    var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
-
-                    if ((nextScheduleEndTime - now)?.Days == 0 && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
-                    {
-                        exportScheduled = true;
-                    }
-                }
-
-                if (exportScheduled)
-                {
-                    result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
-                    return result;
-                }
+                //if(exportScheduleTime != null
+                //    && DateTime.Now.TimeOfDay < exportScheduleTime.AddMinutes(exportRestrictTime).TimeOfDay 
+                //    && DateTime.Now.TimeOfDay > exportScheduleTime.AddMinutes(exportRestrictTime * -1).TimeOfDay)
+                //{
+                //    result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                //    return result;
+                //}
 
                 var p1 = new OracleParameter("in_connectorid", connectorId);
                 var p2 = new OracleParameter("in_companyid", companyId);
@@ -2167,39 +2168,6 @@ namespace EM.Entities.Repositories
                 errList.Add(err);
             }
             return errList;
-        }
-
-        private EMS_SCHEDULE GetExportSchedule(int companyId, int connectorId)
-        {
-            var exportSchedule =
-                (from s in context.EMS_SCHEDULES
-                 join c in context.EMS_CONNECTOR_COMPANY on s.SCHEDULEID equals c.EXPORTSCHEDULEID
-                 join nft in context.EMS_CONNECTOR_FILE_TYPES on c.CONNECTORID equals nft.CONNECTORID
-                 join nf in context.EMS_CONNECTOR_FILES on nft.CONNECTORFILETYPEID equals nf.CONNECTORFILETYPEID
-                 join ncf in context.EMS_CONNECTOR_COMPANY_FILES on new { CONNECTORFILEID = nf.CONNECTORFILEID, CompanyId = c.COMPANYID } equals new { CONNECTORFILEID = ncf.CONNECTORFILEID, CompanyId = ncf.COMPANYID }
-                 join nfd in context.EMS_CONNECTOR_FILE_DEPENDENCY on nf.CONNECTORFILEID equals nfd.DEPENDENTFILEID into nfd_Group
-                 from nfd in nfd_Group.DefaultIfEmpty()
-                 join nfp in context.EMS_CONNECTOR_FILES on nfd.PARENTFILEID equals nfp.CONNECTORFILEID into nfp_Group
-                 from nfp in nfp_Group.DefaultIfEmpty()
-                 where c.COMPANYID.Equals(companyId) && c.CONNECTORID.Equals(connectorId) &&
-                     c.ENABLED.ToUpper().Equals("Y") && nf.ENABLED.ToUpper().Equals("Y") &&
-                     ncf.ENABLED.ToUpper().Equals("Y") && nf.TRANSFERTYPECODE.ToUpper().Equals("P") &&
-                     ncf.APPROVEFLAG.ToUpper().Equals("Y") && ncf.INCLUDED.ToUpper().Equals("Y") &&
-                    !context.EMS_TRANSFER_QUEUE.Any(q => q.QUEUETIMESTAMP >= DateTime.Now &&
-                        (q.MANUALLYQUEUED == null || q.MANUALLYQUEUED.ToUpper().Equals("Y")) &&
-                        q.CONNECTORCOMPANYFILEID.Equals(ncf.CONNECTORCOMPANYFILEID))
-                 select s).FirstOrDefault();
-
-            return exportSchedule;
-        }
-
-        private DateTime? GetNextScheduleTime(decimal scheduleId, DateTime currDate, string startEndFlag)
-        {
-            var result = context.EMS_SCHEDULES.Where(x => x.SCHEDULEID == scheduleId)
-                            .Select(x => OracleFunctions.F_EMS_GET_NEXT_SCHEDULE_TIME(scheduleId, currDate, startEndFlag))
-                            .FirstOrDefault();
-
-            return result;
         }
 
         [Transaction]
