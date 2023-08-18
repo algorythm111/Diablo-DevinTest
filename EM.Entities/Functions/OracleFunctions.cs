@@ -901,11 +901,10 @@ namespace EM.Entities.Functions
         public static string ToChar(this decimal value) => Function.CallNotSupported<string>();
 
         /// <summary>
-        /// Gets next schedule time for import/export
+        /// Gets next schedule time for specific schedule
         /// </summary>
         /// <param name="InScheduleID"></param>
         /// <param name="InCurrTimestamp"></param>
-        /// <param name="InStartEndFlag"></param>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_NEXT_SCHEDULE_TIME")]
         public static DateTime? F_EMS_GET_NEXT_SCHEDULE_TIME(decimal InScheduleID, DateTime InCurrTimestamp, string InStartEndFlag)
