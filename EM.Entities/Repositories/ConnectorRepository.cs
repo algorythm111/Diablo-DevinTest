@@ -169,20 +169,17 @@ namespace EM.Entities.Repositories
                 {
                     var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
 
-                    if (nextScheduleStartTime != null)
+                    if (nextScheduleStartTime != null && (nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
                     {
-                        if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                        exportScheduled = true;
+                    }
+                    else
+                    {
+                        var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+
+                        if ((nextScheduleEndTime - now)?.Days == 0 && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
                         {
                             exportScheduled = true;
-                        }
-                        else
-                        {
-                            var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
-
-                            if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
-                            {
-                                exportScheduled = true;
-                            }
                         }
                     }
 
