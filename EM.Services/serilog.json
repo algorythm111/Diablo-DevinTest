@@ -98,7 +98,7 @@
               "Name": "Elasticsearch",
               "Args": {
                 "nodeUris": "http://logs.certent.com:9200",
-                "indexFormat": "<<ElasticsearchIndexFormat>>",
+                "indexFormat": "<<ElasticsearchIndexFormat>>.eng",
                 "emitEventFailure": "WriteToSelfLog",
                 "autoRegisterTemplate": false,
                 "autoRegisterTemplateVersion": "ESv7",
@@ -114,8 +114,7 @@
       }
     ],
     "AppSettings": {
-      "AppName": "<<APPNAME>>",
-      "LogIndexSuffix": ".eng"
+      "AppName": "<<APPNAME>>"
     }
   }
 }
