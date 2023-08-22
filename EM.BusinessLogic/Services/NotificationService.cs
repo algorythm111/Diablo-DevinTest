@@ -92,7 +92,7 @@ namespace EM.BusinessLogic.Services
             {
                 try
                 {
-                    logger.LogDebug("Processing notification {NotificationQueueId}{SandboxModeString}", queueId, inSandboxMode ? " in sandbox mode" : "");
+                    logger.LogDebug("Processing notification {NotificationQueueId}{SandboxModeString:l}", queueId, inSandboxMode ? " in sandbox mode" : "");
                     
                     var entity = notificationRepository.GetEntityData(queueId);
 
