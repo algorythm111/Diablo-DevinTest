@@ -75,18 +75,15 @@
 
                 _.each(me.reportFilterObj.filters,
                     function (filter: any) {
-                        var selectedFilterItems = [];
-                        //Sorting the list values for the "Grant Type" dropdown.
+
                         if (filter.filterCode == "AwardType") {
                             filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
                         }
-                        _.each(filter.reportFilterItems,
-                            function (fItem: any) {
-                                if (fItem.isSelected) {
-                                    selectedFilterItems.push(fItem);
-                                }
-                            });
-                        filter.selectedFilterItems = selectedFilterItems;
+                        const selectedFilters = filter.reportFilterItems.filter(item => item.isSelected);
+                        
+                        filter.selectedFilterItems = selectedFilters.length > 0 
+                            ? selectedFilters[0] 
+                            : filter.reportFilterItems[0];
                     });
             });
             return getFiltersPromise;
