@@ -949,6 +949,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
