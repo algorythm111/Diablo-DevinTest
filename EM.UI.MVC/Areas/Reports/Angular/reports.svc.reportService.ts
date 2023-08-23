@@ -1,4 +1,4 @@
-﻿(function () {
+﻿namespace reports {
 
     angular.module("reports").service("reportSvc", svcFn);
 
@@ -74,19 +74,29 @@
                 me.reportFilterObj = response;
 
                 _.each(me.reportFilterObj.filters,
-                    function (filter: any) {
-                        var selectedFilterItems = [];
-                        //Sorting the list values for the "Grant Type" dropdown.
+                    function (filter: ReportFilterDTO) {
+
                         if (filter.filterCode == "AwardType") {
                             filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
                         }
-                        _.each(filter.reportFilterItems,
-                            function (fItem: any) {
-                                if (fItem.isSelected) {
-                                    selectedFilterItems.push(fItem);
+                        switch (filter.filterType) {
+                            case FilterType.CheckboxDropDown:
+                            case FilterType.RadioList:
+                            case FilterType.SearchAndAdd:
+                                {
+                                    filter.selectedFilterItems = filter.reportFilterItems.filter((f: ReportFilterItemDTO) => f.isSelected)
+                                    break;
                                 }
-                            });
-                        filter.selectedFilterItems = selectedFilterItems;
+                            default: {
+                                const selectedFilters = filter.reportFilterItems.filter(item => item.isSelected);
+                                
+                                filter.selectedFilterItem = selectedFilters.length > 0 
+                                ? selectedFilters[0] 
+                                : filter.reportFilterItems[0];
+                                break;
+                            }
+                        }
+                        
                     });
             });
             return getFiltersPromise;
@@ -987,4 +997,4 @@
         }
     }
 
-})();
+}

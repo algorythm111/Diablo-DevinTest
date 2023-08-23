@@ -142,7 +142,7 @@
                                                 <div class="form form-group">
                                                     <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
                                                     <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
-                                                           element-modifier="inputValModifier" ng-model="filter.selectedFilterItems"/>
+                                                           element-modifier="inputValModifier" ng-model="filter.selectedFilterItem"/>
                                                 </div>
                                             </div>
                                         </div>
@@ -179,7 +179,7 @@
                                             <div class="col-sm-4">
                                                 <!-- TODO: needs model wiring -->
                                                 <div class="checkbox checkbox-primary">
-                                                    <input type="checkbox" id="{{filter.filterName}}cb" ng-model="filter.selectedFilterItems">
+                                                    <input type="checkbox" id="{{filter.filterName}}cb" ng-model="filter.selectedFilterItem">
                                                     <label class="control-label" for="{{filter.filterName}}cb">{{filter.filterName}}</label>
                                                 </div>
                                             </div>
@@ -201,10 +201,9 @@
                                             <div class="col-sm-4">
                                                 <div class="form form-group">
                                                     <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName | uppercase}}</label>
-                                                    <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
+                                                    <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItem" class="form-control input-sm"
                                                             id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
                                                             ng-options="item as item.value for item in filter.reportFilterItems">
-                                                        <option value="" disabled>-- Choose --</option>
                                                     </select>
 
                                                 </div>
