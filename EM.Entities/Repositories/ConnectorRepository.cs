@@ -190,7 +190,7 @@ namespace EM.Entities.Repositories
 
                         if (exportScheduled)
                         {
-                            result.AddError($"Import/Export Operations Scheduled Start time is within {exportRestrictTime} minutes");
+                            result.AddError($"Export Operation Scheduled Start time is within {exportRestrictTime} minutes");
                             return result;
                         }
                     }
