@@ -55,6 +55,10 @@
             return $window.document.body.classList.contains('tda');
         };
 
+        me.isSiebertBrand = function () {
+            return $window.document.body.classList.contains('siebert');
+        };
+
         me.caseNumberModal = function () {
             GetAvailableAgents(me.authKey, me.AvailabilityCallBack, me.serviceID, me.queueID);
         };
