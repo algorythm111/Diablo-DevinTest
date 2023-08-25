@@ -14,6 +14,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace EM.Tests.EntityTests.Repositories
@@ -142,7 +143,7 @@ namespace EM.Tests.EntityTests.Repositories
             INotificationDal notificationDal = null,
             IDocumentManagementDal documentManagementDal = null)
         {
-            return new DocumentManagementNotificationRepository(oracleContext, notificationDal, documentManagementDal);
+            return new DocumentManagementNotificationRepository(oracleContext, notificationDal, documentManagementDal, Substitute.For<ILogger<DocumentManagementNotificationRepository>>());
         }
     }
 }
