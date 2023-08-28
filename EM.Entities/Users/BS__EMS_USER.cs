@@ -78,6 +78,11 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string SSOENABLED { get; set; }
 
+        [MaxLength(32)]
+        public string RESETPASSWORDKEY { get; set; }
+
+        public DateTimeOffset? RESETPASSWORDKEYGENERATEDATE { get; set; }
+
         [StringLength(1)]
         public string SUPPORTCASEPROVIDER { get; set; }
 

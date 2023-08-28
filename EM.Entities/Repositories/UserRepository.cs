@@ -20,8 +20,9 @@ using System.Configuration;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
-using Certent.EM.Logging;
 using NewRelic.Api.Agent;
+using System.Security.Cryptography;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -30,12 +31,14 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class UserRepository : SessionInfoRepository, IUserRepository
     {
+        private readonly TimeSpan ResetPasswordLinkTTL = TimeSpan.FromHours(24);
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly ILegacyRepository _legacyRepository;
         private readonly IWorkflowRepository _workflowRepository;
         private Dictionary<string, string> logSsoBindings = new Dictionary<string, string>();
+
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<UserRepository>();
 
@@ -257,11 +260,11 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool HasInvestorRole(int userId)
         {
-            return context.BS__EMS_USER_ROLES.Any(x => 
+            return context.BS__EMS_USER_ROLES.Any(x =>
                 x.USERID == userId && (
                 x.ROLEID == (int)RoleEnum.InvestorAdmin ||
                 x.ROLEID == (int)RoleEnum.InvestorPartner ||
-                x.ROLEID == (int)RoleEnum.InvestorSysAdmin || 
+                x.ROLEID == (int)RoleEnum.InvestorSysAdmin ||
                 x.ROLEID == (int)RoleEnum.InvestorAssociate)
             );
         }
@@ -269,7 +272,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool HasSection16Role(int userId)
         {
-            return context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.USERID == userId 
+            return context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.USERID == userId
                 && (x.ROLEID == (int)RoleEnum.Section_16_Filer || x.ROLEID == (int)RoleEnum.Section_16_Setup));
         }
 
@@ -307,10 +310,10 @@ namespace EM.Entities.Repositories
 
             var t = context.EMS_WEB_SITE_TIMEOUTS.FirstOrDefault(a => a.COMPANYID == session.COMPANYID);
             if (t == null) return timeout;
-            return (int) (t.TIMEOUTMINUTES * 60);
+            return (int)(t.TIMEOUTMINUTES * 60);
 
 
-           
+
         }
 
         [Transaction]
@@ -1234,7 +1237,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public string ResetPassword(string loginId, string currentUrl)
+        public string ForgotPassword(string loginId, string currentUrl)
         {
             string outMessage;
             loginId = loginId.ToUpper();
@@ -1245,14 +1248,20 @@ namespace EM.Entities.Repositories
             var urlParam = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
             urlParam.Size = currUrl.Length;
             urlParam.Value = currUrl;
+
+            var resetPasswordToken = GenerateAccountResetPasswordLink(loginId);
+            var resetToken = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
+            urlParam.Size = resetPasswordToken.Length;
+            urlParam.Value = resetPasswordToken;
+
             var outParam = new OracleParameter(":OutMessage", OracleDbType.Varchar2, ParameterDirection.Output);
             outParam.Size = 3000;
 
             try
             {
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,incurrurl => :incurrurl,outmessage => :outmessage); END;",
-                    idParam, urlParam, outParam);
+                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,incurrurl => :incurrurl,resettoken => :resettoken, outmessage => :outmessage); END;",
+                    idParam, urlParam, resetToken, outParam);
                 outMessage = outParam.Value.ToString();
             }
             catch (Exception ex)
@@ -1291,37 +1300,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var isComplex = MeetsComplexityRules(newPassword);
-            if (!isComplex)
-            {
-                result.Errors.Add(PasswordResetResult.FailsComplexity);
-                return result;
-            }
-
-            var meetsHistory = MeetsHistoryRequirements(newPassword, loginId);
-            if (!meetsHistory)
-            {
-                result.Errors.Add(PasswordResetResult.FailsHistory);
-                return result;
-            }
-
-            var success = SetPassword(loginId, newPassword);
-            if (!success)
-            {
-                result.Errors.Add(PasswordResetResult.NotFound);
-                return result;
-            }
-            user.PASSWORDMUSTCHANGE = "N";
-            user.PASSWORDMODIFIEDDATE = DateTime.Now;
-
-            // update the password history. max rememberance is 24 passwords
-            int maxPasswords = 24;
-            context.Database.ExecuteSqlCommand("INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))", loginId, newPassword);
-            context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", loginId, maxPasswords);
-
-
-            context.SaveChanges();
-            return result;
+            return ResetPassword(newPassword, user);
         }
 
         [Trace]
@@ -1402,7 +1381,7 @@ namespace EM.Entities.Repositories
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == roleId);
 
-                if (role != null && new[] {"Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
+                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
             if (roleId != 0 && CompanyId != 0)
@@ -1730,14 +1709,14 @@ namespace EM.Entities.Repositories
                 else
                 {
                     var entity = (from u in context.BS__EMS_USERS
-                        from c in context.BS__EMS_CONTACT_INFO
-                        where u.CONTACTINFOID == c.CONTACTINFOID
-                              && u.USERID == userId
-                        select new
-                        {
-                            c.FIRSTNAME,
-                            c.LASTNAME
-                        }).FirstOrDefault();
+                                  from c in context.BS__EMS_CONTACT_INFO
+                                  where u.CONTACTINFOID == c.CONTACTINFOID
+                                        && u.USERID == userId
+                                  select new
+                                  {
+                                      c.FIRSTNAME,
+                                      c.LASTNAME
+                                  }).FirstOrDefault();
                     if (entity != null)
                     {
                         fullName = entity.FIRSTNAME + " " + entity.LASTNAME;
@@ -1993,7 +1972,7 @@ namespace EM.Entities.Repositories
                                 orPredicate.Or(
                                     x =>
                                         context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
-                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED})
+                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED })
                                             .Any(a => a.ACCOUNTDISABLED == "Y" && a.ACCOUNTPERMANENTDISABLED == "N"));
                             break;
 
@@ -2279,8 +2258,8 @@ namespace EM.Entities.Repositories
                                     : newBody;
 
                                 //replace password
-                                newBody = newBody.IndexOf("[[password]]", StringComparison.Ordinal) > -1
-                                    ? newBody.Replace("[[password]]", GetPassword(u.LoginId))
+                                newBody = newBody.IndexOf("[[resetPasswordLink]]", StringComparison.Ordinal) > -1
+                                    ? newBody.Replace("[[resetPasswordLink]]", GenerateAccountResetPasswordLink(u.LoginId))
                                     : newBody;
 
                                 //send email
@@ -2331,7 +2310,7 @@ namespace EM.Entities.Repositories
             var email = context.BS__EMS_USERS.Join(context.BS__EMS_CONTACT_INFO,
                 user => user.CONTACTINFOID,
                 contact => contact.CONTACTINFOID,
-                (user, contact) => new {User = user, ContactInfo = contact})
+                (user, contact) => new { User = user, ContactInfo = contact })
                 .Where(x => x.User.USERID == userId)
                 .Select(y => y.ContactInfo.EMAILADDRESS)
                 .FirstOrDefault();
@@ -2390,18 +2369,18 @@ namespace EM.Entities.Repositories
             var combinedlist = equityholders.Concat(advisors);
 
             var finalResult = from c in combinedlist
-                join eq in context.EMS_EQUITYHOLDERS on new {A = c} equals new {A = eq.EQUITYHOLDERID}
-                where eq.COMPANYID == proxyCompanyId && (eq.LASTNAME.ToLower().Contains(searchText) ||
-                                                         eq.FIRSTNAME.ToLower().Contains(searchText) ||
-                                                         eq.EQUITYHOLDERCODE.ToLower().Contains(searchText) ||
-                                                         eq.OWNERNAME.ToLower().Contains(searchText))
-                select new
-                {
-                    FirstName = eq.FIRSTNAME ?? " ",
-                    LastName = eq.LASTNAME ?? " ",
-                    EqhCode = eq.EQUITYHOLDERCODE ?? " ",
-                    Id = eq.EQUITYHOLDERID
-                };
+                              join eq in context.EMS_EQUITYHOLDERS on new { A = c } equals new { A = eq.EQUITYHOLDERID }
+                              where eq.COMPANYID == proxyCompanyId && (eq.LASTNAME.ToLower().Contains(searchText) ||
+                                                                       eq.FIRSTNAME.ToLower().Contains(searchText) ||
+                                                                       eq.EQUITYHOLDERCODE.ToLower().Contains(searchText) ||
+                                                                       eq.OWNERNAME.ToLower().Contains(searchText))
+                              select new
+                              {
+                                  FirstName = eq.FIRSTNAME ?? " ",
+                                  LastName = eq.LASTNAME ?? " ",
+                                  EqhCode = eq.EQUITYHOLDERCODE ?? " ",
+                                  Id = eq.EQUITYHOLDERID
+                              };
 
             var filteredEntities = finalResult.OrderBy(a => a.LastName).ThenBy(a => a.FirstName).ThenBy(a => a.EqhCode).ToList();
 
@@ -2621,16 +2600,16 @@ namespace EM.Entities.Repositories
             return entity == null
                 ? new Role(this)
                 : new Role(this)
-                  {
-                      Active = "Y".Equals(entity.ACTIVE, StringComparison.OrdinalIgnoreCase),
-                      CompanyRequired = "Y".Equals(entity.COMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
-                      Id = entity.ROLEID.ToInt(),
-                      ParentRoleId = (entity.PARENTROLEID ?? 0).ToInt(),
-                      ProxyCompanyRequired = "Y".Equals(entity.PROXYCOMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
-                      ProxyEquityHolderRequired = "Y".Equals(entity.PROXYEQUITYHOLDERIDREQUIRED, StringComparison.OrdinalIgnoreCase),
-                      Name = entity.ROLENAME,
-                      StandardRole = "Y".Equals(entity.STANDARDROLE, StringComparison.OrdinalIgnoreCase)
-                  };
+                {
+                    Active = "Y".Equals(entity.ACTIVE, StringComparison.OrdinalIgnoreCase),
+                    CompanyRequired = "Y".Equals(entity.COMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
+                    Id = entity.ROLEID.ToInt(),
+                    ParentRoleId = (entity.PARENTROLEID ?? 0).ToInt(),
+                    ProxyCompanyRequired = "Y".Equals(entity.PROXYCOMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
+                    ProxyEquityHolderRequired = "Y".Equals(entity.PROXYEQUITYHOLDERIDREQUIRED, StringComparison.OrdinalIgnoreCase),
+                    Name = entity.ROLENAME,
+                    StandardRole = "Y".Equals(entity.STANDARDROLE, StringComparison.OrdinalIgnoreCase)
+                };
         }
 
         [Trace]
@@ -2690,7 +2669,7 @@ namespace EM.Entities.Repositories
             var parameters = new object[] { p1, p2 };
 
             context.Database.ExecuteSqlCommand(sql, parameters);
-            
+
             log.Debug("SSO: {SsoLogId} - #{SsoMessageIndex} - {Msg}", ssoLogId, messageCount, message);
         }
 
@@ -2746,14 +2725,14 @@ namespace EM.Entities.Repositories
                     while ((sParam = LogSsoParamName(methodInfo, i++)) != string.Empty)
                     {
                         if (!logSsoBindings.ContainsKey(sParam))
-                            logSsoBindings.Add(sParam, string.Format("IN{0} => :{1}",  sParam, sParam));
+                            logSsoBindings.Add(sParam, string.Format("IN{0} => :{1}", sParam, sParam));
                     }
                 }
 
                 // Is our dictionary ready to deliver the colons? 
                 if (logSsoBindings.Count > 0)
                 {
-                    
+
                     string strParam = string.Format("{0}", logSsoBindings["ID"]);
                     parameters.Add(new OracleParameter { ParameterName = "ID", Value = ID });
                     if (!string.IsNullOrWhiteSpace(Provider)) { strParam = string.Format("{0}, {1}", strParam, logSsoBindings["Provider"]); parameters.Add(new OracleParameter { ParameterName = "Provider", Value = Provider }); }
@@ -2777,7 +2756,7 @@ namespace EM.Entities.Repositories
                     if (PostSuccess.HasValue) { strParam = string.Format("{0}, {1}", strParam, logSsoBindings["PostSuccess"]); parameters.Add(new OracleParameter { ParameterName = "PostSuccess", Value = (PostSuccess == true ? 1 : 0) }); }
                     strSQL = string.Format("begin pkg_ems_sso.log_update({0}); end;", strParam);
                     //objParams = new object[] { parameters.ToArray<OracleParameter>() };
-                    objParams = (object[]) parameters.ToArray<OracleParameter>();
+                    objParams = (object[])parameters.ToArray<OracleParameter>();
                     context.Database.ExecuteSqlCommand(strSQL, objParams);
                 }
             }
@@ -2791,69 +2770,151 @@ namespace EM.Entities.Repositories
             //var p2 = new OracleParameter { ParameterName = "inMessage", Value = $"{sessionIdentifier} - Log - {message}" };
             //var parameters = new object[] { p1, p2 };
             //context.Database.ExecuteSqlCommand(sql, parameters);
+        }
+
+        public ISaveResult ResetPassword(string token, string newPassword)
+        {
+            var result = new SaveResult();
+
+            var user = context.BS__EMS_USERS
+                .Where(u => u.RESETPASSWORDKEY == token)
+                .FirstOrDefault();
+
+            // Made intentioanlly; To prevent token brutforce;
+            if(user == null)
+            {
+                return result;
+            }
+
+            if(!user.RESETPASSWORDKEYGENERATEDATE.HasValue
+                || user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) >= DateTimeOffset.UtcNow)
+            {
+                result.Errors.Add(PasswordResetResult.FailsTTL);
+                return result;
+            }
+
+            return ResetPassword(newPassword, user);
+        }
+
+        [Transaction]
+        private string GenerateAccountResetPasswordLink(string loginId)
+        {
+            var token = string.Empty;
+
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+            {
+                byte[] tokenData = new byte[32];
+                rng.GetBytes(tokenData);
+
+                token = Convert.ToBase64String(tokenData);
+            }
+
+            var user = context.BS__EMS_USERS.First(x => x.LOGINID == loginId);
+            user.RESETPASSWORDKEY = token;
+            user.RESETPASSWORDKEYGENERATEDATE = DateTimeOffset.UtcNow;
+            context.SaveChanges();
+
+            return token;
+        }
+
+        private ISaveResult ResetPassword(string newPassword, BS__EMS_USER user)
+        {
+            var result = new SaveResult();
+
+            var isComplex = MeetsComplexityRules(newPassword);
+            if (!isComplex)
+            {
+                result.Errors.Add(PasswordResetResult.FailsComplexity);
+                return result;
+            }
+
+            var meetsHistory = MeetsHistoryRequirements(newPassword, user.LOGINID);
+            if (!meetsHistory)
+            {
+                result.Errors.Add(PasswordResetResult.FailsHistory);
+                return result;
+            }
+
+            var success = SetPassword(user.LOGINID, newPassword);
+            if (!success)
+            {
+                result.Errors.Add(PasswordResetResult.NotFound);
+                return result;
+            }
+            user.PASSWORDMUSTCHANGE = "N";
+            user.PASSWORDMODIFIEDDATE = DateTime.Now;
+            user.RESETPASSWORDKEY = null;
+            user.RESETPASSWORDKEYGENERATEDATE = null;
+
+            // update the password history. max rememberance is 24 passwords
+            int maxPasswords = 24;
+            context.Database.ExecuteSqlCommand("INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))", user.LOGINID, newPassword);
+            context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", user.LOGINID, maxPasswords);
 
 
+            context.SaveChanges();
+            return result;
         }
         /*
-        Public Sub LogUpdate(
-        ID As Integer,
-        Optional ByVal Provider As String = "",
-        Optional ByVal ProviderID As Nullable(Of Integer) = CType(Nothing, Integer?),
-        Optional ByVal CompanyID As Nullable(Of Integer) = CType(Nothing, Integer?),
-        Optional ByVal EquityHolderID As Nullable(Of Integer) = CType(Nothing, Integer?),
-        Optional ByVal PostSAML As String = "",
-        Optional ByVal LoginID As String = "",
-        Optional ByVal FedMap As String = "",
-        Optional ByVal CertificateSignature As String = "",
-        Optional ByVal CertificateResponse As String = "",
-        Optional ByVal CertificateEncrypt As String = "",
-        Optional ByVal AttributeCompany As String = "",
-        Optional ByVal AttributeRole As String = "",
-        Optional ByVal AttributeParticipant As String = "",
-        Optional ByVal AssertionSigned As Nullable(Of Boolean) = CType(Nothing, Boolean?),
-        Optional ByVal ResponseSigned As Nullable(Of Boolean) = CType(Nothing, Boolean?),
-        Optional ByVal AssertionVerified As Nullable(Of Boolean) = CType(Nothing, Boolean?),
-        Optional ByVal ResponseVerified As Nullable(Of Boolean) = CType(Nothing, Boolean?),
-        Optional ByVal AssertionEncrypted As Nullable(Of Boolean) = CType(Nothing, Boolean?),
-        Optional ByVal PostSuccess As Nullable(Of Boolean) = CType(Nothing, Boolean?)
-        )
+Public Sub LogUpdate(
+ID As Integer,
+Optional ByVal Provider As String = "",
+Optional ByVal ProviderID As Nullable(Of Integer) = CType(Nothing, Integer?),
+Optional ByVal CompanyID As Nullable(Of Integer) = CType(Nothing, Integer?),
+Optional ByVal EquityHolderID As Nullable(Of Integer) = CType(Nothing, Integer?),
+Optional ByVal PostSAML As String = "",
+Optional ByVal LoginID As String = "",
+Optional ByVal FedMap As String = "",
+Optional ByVal CertificateSignature As String = "",
+Optional ByVal CertificateResponse As String = "",
+Optional ByVal CertificateEncrypt As String = "",
+Optional ByVal AttributeCompany As String = "",
+Optional ByVal AttributeRole As String = "",
+Optional ByVal AttributeParticipant As String = "",
+Optional ByVal AssertionSigned As Nullable(Of Boolean) = CType(Nothing, Boolean?),
+Optional ByVal ResponseSigned As Nullable(Of Boolean) = CType(Nothing, Boolean?),
+Optional ByVal AssertionVerified As Nullable(Of Boolean) = CType(Nothing, Boolean?),
+Optional ByVal ResponseVerified As Nullable(Of Boolean) = CType(Nothing, Boolean?),
+Optional ByVal AssertionEncrypted As Nullable(Of Boolean) = CType(Nothing, Boolean?),
+Optional ByVal PostSuccess As Nullable(Of Boolean) = CType(Nothing, Boolean?)
+)
 
-        Try
-            DBCmd.CommandType = CommandType.StoredProcedure
-            DBCmd.CommandText = "pkg_ems_sso.log_update"
-            DBCmd.Parameters.Clear()
-            DBCmd.Parameters.Add("INID", OracleType.Number).Value = ID
-            If (Not String.IsNullOrEmpty(Provider)) Then DBCmd.Parameters.Add("INProvider", OracleType.VarChar, 4000).Value = Provider
-            If (ProviderID.HasValue) Then DBCmd.Parameters.Add("INProviderID", OracleType.Number).Value = ProviderID
-            If (CompanyID.HasValue) Then DBCmd.Parameters.Add("INCompanyID", OracleType.Number).Value = CompanyID
-            If (EquityHolderID.HasValue) Then DBCmd.Parameters.Add("INEquityHolderID", OracleType.Number).Value = EquityHolderID
-            If (Not String.IsNullOrEmpty(PostSAML)) Then DBCmd.Parameters.Add("INPostSAML", OracleType.Clob).Value = PostSAML
-            If (Not String.IsNullOrEmpty(LoginID)) Then DBCmd.Parameters.Add("INLoginID", OracleType.VarChar, 50).Value = LoginID
-            If (Not String.IsNullOrEmpty(FedMap)) Then DBCmd.Parameters.Add("INFedMap", OracleType.VarChar, 2000).Value = FedMap
+Try
+DBCmd.CommandType = CommandType.StoredProcedure
+DBCmd.CommandText = "pkg_ems_sso.log_update"
+DBCmd.Parameters.Clear()
+DBCmd.Parameters.Add("INID", OracleType.Number).Value = ID
+If (Not String.IsNullOrEmpty(Provider)) Then DBCmd.Parameters.Add("INProvider", OracleType.VarChar, 4000).Value = Provider
+If (ProviderID.HasValue) Then DBCmd.Parameters.Add("INProviderID", OracleType.Number).Value = ProviderID
+If (CompanyID.HasValue) Then DBCmd.Parameters.Add("INCompanyID", OracleType.Number).Value = CompanyID
+If (EquityHolderID.HasValue) Then DBCmd.Parameters.Add("INEquityHolderID", OracleType.Number).Value = EquityHolderID
+If (Not String.IsNullOrEmpty(PostSAML)) Then DBCmd.Parameters.Add("INPostSAML", OracleType.Clob).Value = PostSAML
+If (Not String.IsNullOrEmpty(LoginID)) Then DBCmd.Parameters.Add("INLoginID", OracleType.VarChar, 50).Value = LoginID
+If (Not String.IsNullOrEmpty(FedMap)) Then DBCmd.Parameters.Add("INFedMap", OracleType.VarChar, 2000).Value = FedMap
 
-            If (Not String.IsNullOrEmpty(CertificateSignature)) Then DBCmd.Parameters.Add("INCertificateSignature", OracleType.Clob).Value = CertificateSignature
-            If (Not String.IsNullOrEmpty(CertificateResponse)) Then DBCmd.Parameters.Add("INCertificateResponse", OracleType.Clob).Value = CertificateResponse
-            If (Not String.IsNullOrEmpty(CertificateEncrypt)) Then DBCmd.Parameters.Add("INCertificateEncrypt", OracleType.Clob).Value = CertificateEncrypt
+If (Not String.IsNullOrEmpty(CertificateSignature)) Then DBCmd.Parameters.Add("INCertificateSignature", OracleType.Clob).Value = CertificateSignature
+If (Not String.IsNullOrEmpty(CertificateResponse)) Then DBCmd.Parameters.Add("INCertificateResponse", OracleType.Clob).Value = CertificateResponse
+If (Not String.IsNullOrEmpty(CertificateEncrypt)) Then DBCmd.Parameters.Add("INCertificateEncrypt", OracleType.Clob).Value = CertificateEncrypt
 
-            If (Not String.IsNullOrEmpty(AttributeCompany)) Then DBCmd.Parameters.Add("INAttributeCompany", OracleType.VarChar, 200).Value = AttributeCompany
-            If (Not String.IsNullOrEmpty(AttributeRole)) Then DBCmd.Parameters.Add("INAttributeRole", OracleType.VarChar, 200).Value = AttributeRole
-            If (Not String.IsNullOrEmpty(AttributeParticipant)) Then DBCmd.Parameters.Add("INAttributeParticipant", OracleType.VarChar, 200).Value = AttributeParticipant
+If (Not String.IsNullOrEmpty(AttributeCompany)) Then DBCmd.Parameters.Add("INAttributeCompany", OracleType.VarChar, 200).Value = AttributeCompany
+If (Not String.IsNullOrEmpty(AttributeRole)) Then DBCmd.Parameters.Add("INAttributeRole", OracleType.VarChar, 200).Value = AttributeRole
+If (Not String.IsNullOrEmpty(AttributeParticipant)) Then DBCmd.Parameters.Add("INAttributeParticipant", OracleType.VarChar, 200).Value = AttributeParticipant
 
-            If (AssertionSigned.HasValue) Then DBCmd.Parameters.Add("INAssertionSigned", OracleType.Number).Value = IIf(CType(AssertionSigned, Boolean) = True, 1, 0)
-            If (ResponseSigned.HasValue) Then DBCmd.Parameters.Add("INResponseSigned", OracleType.Number).Value = IIf(CType(ResponseSigned, Boolean) = True, 1, 0)
-            If (AssertionVerified.HasValue) Then DBCmd.Parameters.Add("INAssertionVerified", OracleType.Number).Value = IIf(CType(AssertionVerified, Boolean) = True, 1, 0)
-            If (ResponseVerified.HasValue) Then DBCmd.Parameters.Add("INResponseVerified", OracleType.Number).Value = IIf(CType(ResponseVerified, Boolean) = True, 1, 0)
-            If (AssertionEncrypted.HasValue) Then DBCmd.Parameters.Add("INAssertionEncrypted", OracleType.Number).Value = IIf(CType(AssertionEncrypted, Boolean) = True, 1, 0)
+If (AssertionSigned.HasValue) Then DBCmd.Parameters.Add("INAssertionSigned", OracleType.Number).Value = IIf(CType(AssertionSigned, Boolean) = True, 1, 0)
+If (ResponseSigned.HasValue) Then DBCmd.Parameters.Add("INResponseSigned", OracleType.Number).Value = IIf(CType(ResponseSigned, Boolean) = True, 1, 0)
+If (AssertionVerified.HasValue) Then DBCmd.Parameters.Add("INAssertionVerified", OracleType.Number).Value = IIf(CType(AssertionVerified, Boolean) = True, 1, 0)
+If (ResponseVerified.HasValue) Then DBCmd.Parameters.Add("INResponseVerified", OracleType.Number).Value = IIf(CType(ResponseVerified, Boolean) = True, 1, 0)
+If (AssertionEncrypted.HasValue) Then DBCmd.Parameters.Add("INAssertionEncrypted", OracleType.Number).Value = IIf(CType(AssertionEncrypted, Boolean) = True, 1, 0)
 
-            If (PostSuccess.HasValue) Then DBCmd.Parameters.Add("INPostSuccess", OracleType.Number).Value = IIf(CType(PostSuccess, Boolean) = True, 1, 0)
+If (PostSuccess.HasValue) Then DBCmd.Parameters.Add("INPostSuccess", OracleType.Number).Value = IIf(CType(PostSuccess, Boolean) = True, 1, 0)
 
-            ' Save ID for Log Entry Updates via PKG_EMS_SSO.LOG_UPDATE
-            DBCmd.ExecuteNonQuery()
-            DBCmd.CommandType = CommandType.Text
-        Catch ex As Exception
-        End Try
-    End Sub
-         */
+' Save ID for Log Entry Updates via PKG_EMS_SSO.LOG_UPDATE
+DBCmd.ExecuteNonQuery()
+DBCmd.CommandType = CommandType.Text
+Catch ex As Exception
+End Try
+End Sub
+*/
 
     }
 }

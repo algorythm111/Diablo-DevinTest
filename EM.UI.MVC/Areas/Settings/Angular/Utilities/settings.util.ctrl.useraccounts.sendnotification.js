@@ -19,7 +19,7 @@
         vm.results = {
             fromEmailAddress: '',
             subject: 'Certent loginID/password change',
-            body: 'Dear [[firstname]],' + '<br><br>' + 'Your new login/password for the Certent system is [[loginid]]/[[password]].' + '<br><br>' + 'Thank you,' + '<br><br>' + 'Certent Support',
+            body: 'Dear [[firstname]],<br><br>You can update your Certent Equity Management login password by following this link: [resetPasswordLink]].<br><br>Thank you,<br><br>Certent Support',
             targetGroup: '',
             alerts: []
         };

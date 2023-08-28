@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IUserRepository
     {
+        ISaveResult ResetPassword(string token, string newPassword);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);
@@ -72,7 +73,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void MakeUserMessageAsRead(int emailId, int userId);
         void SetSecurityLevel(string suid, int securityLevel);
         LegacySecurityLevel GetSecurityLevel(int userId, int roleId, int companyId);
-        string ResetPassword(string loginId, string currentUrl);
+        string ForgotPassword(string loginId, string currentUrl);
         ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword);
         bool PasswordMustChange(string loginId);
         List<string> AllowableIPAddresses(int roleId, int companyId);

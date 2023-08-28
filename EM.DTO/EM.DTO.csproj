@@ -543,6 +543,7 @@
     <Compile Include="Transactions\SeedCapitalSecurityTransactionDTO.cs" />
     <Compile Include="Transactions\SimpleNewTaxForEventDTO.cs" />
     <Compile Include="Transactions\WarrantDTO.cs" />
+    <Compile Include="Users\ResetPasswordDTO.cs" />
     <Compile Include="Users\ChangePasswordDTO.cs" />
     <Compile Include="Users\CommunityResponseDTO.cs" />
     <Compile Include="Lookup\LookupDTO.cs" />

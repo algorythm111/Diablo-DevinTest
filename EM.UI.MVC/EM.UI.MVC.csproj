@@ -408,6 +408,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
@@ -428,6 +429,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.resetPassword.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
@@ -2755,6 +2757,7 @@
     <Folder Include="Areas\Home\Views\Shared\" />
     <Folder Include="Areas\Navigation\Models\" />
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
+    <Folder Include="Areas\Settings\Angular\ResetPassword\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />

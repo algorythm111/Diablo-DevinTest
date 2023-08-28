@@ -1479,7 +1479,7 @@ namespace EM.Tests.RepositoryTests
             var companyId = (int)firstUser.CompanyId;
             var fromEmailAddress = "v@k.com";
             var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login/password for the Certent system is [[loginid]]/[[password]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
+            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
             var targetGroup = "N";
 
             //send notification
@@ -1543,7 +1543,7 @@ namespace EM.Tests.RepositoryTests
             var companyId = (int)firstUser.CompanyId;
             var fromEmailAddress = "v@k.com";
             var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login/password for the Certent system is [[loginid]]/[[password]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
+            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
             var targetGroup = "R";
 
             //send notification
@@ -1607,7 +1607,7 @@ namespace EM.Tests.RepositoryTests
             var companyId = (int)firstUser.CompanyId;
             var fromEmailAddress = "v@k.com";
             var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login/password for the Certent system is [[loginid]]/[[password]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
+            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
             var targetGroup = "B";
 
             //send notification

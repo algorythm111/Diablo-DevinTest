@@ -164,7 +164,7 @@ namespace EM.Services.Controllers
             _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
             _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
             _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
-            
+
             return response;
         }
 
@@ -361,7 +361,7 @@ namespace EM.Services.Controllers
                 host = host.Replace("easiadmin", "certent");
             }
             string url = Request.RequestUri.Scheme + @"://" + host + "/em/Account/ChangePassword";
-            string message = _userRepo.ResetPassword(loginId, url);
+            string message = _userRepo.ForgotPassword(loginId, url);
 
 
             _logger.LogDebug("Result from password reset DB call: {message}", message);
@@ -394,6 +394,30 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.OK, result);
             }
             return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Resets password for the specified login ID.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>        
+        [Route("reset-password")]
+        [HttpPut]
+        [AllowAnonymous]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
+        {
+            ISaveResult result;
+            if (dto.NewPassword != dto.ConfirmPassword)
+            {
+                result = new SaveResult();
+                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                return Request.CreateResponse(result);
+            }
+
+            result = _userRepo.ResetPassword(dto.ResetPasswordToken, dto.NewPassword);
+            return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
         /// <summary>
