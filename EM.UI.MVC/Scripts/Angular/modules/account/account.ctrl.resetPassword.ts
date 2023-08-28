@@ -21,7 +21,7 @@
 
         vm.getResetPasswordKey = () => {
             const matchResult = $location.absUrl().match(/key=([^&]*)/);
-            return matchResult.lenth >= 2 ? matchResult[1] : null;
+            return matchResult.length >= 2 ? matchResult[1] : null;
         }
 
         vm.allChanges = () => {
