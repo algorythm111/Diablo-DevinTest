@@ -20,7 +20,7 @@
     </dependencies>
   </metadata>
   <files>
-    <file src="EM.DTO.dll" target="lib\net45\EM.DTO.dll" />
-    <file src="EM.DTO.pdb" target="lib\net45\EM.DTO.pdb" />
+    <file src="EM.DTO.dll" target="lib\netstandard2.0\EM.DTO.dll" />
+    <file src="EM.DTO.pdb" target="lib\netstandard2.0\EM.DTO.pdb" />
   </files>
 </package>

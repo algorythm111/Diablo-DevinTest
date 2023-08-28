@@ -665,10 +665,6 @@
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
-    <ProjectReference Include="$(SolutionDir)\EM.DTO\EM.DTO.csproj">
-      <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
-      <Name>EM.DTO</Name>
-    </ProjectReference>
     <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
       <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
       <Name>EM.Entities</Name>
@@ -685,12 +681,16 @@
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
+      <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
+      <Name>EM.DTO</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Imports\EM.Imports.csproj">
       <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
       <Name>EM.Imports</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
-      <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>
+      <Project>{f69f692e-5366-4e16-b8c1-4fdd06a4f2b3}</Project>
       <Name>EM.NCalc</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">

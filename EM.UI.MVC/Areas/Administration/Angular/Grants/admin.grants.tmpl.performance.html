@@ -142,7 +142,7 @@
                     <hr />
 
                     <div class="row">
-                        <p class="left-buffer">Performance Cycle Segments</p>
+                        <p class="left-buffer grant-section-title">Performance Cycle Segments</p>
                         <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
                             <grant-list options="ctrl.cycleGridOptionsWithDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
@@ -154,7 +154,7 @@
                     <hr />
 
                     <div class="row">
-                        <p class="left-buffer">Performance Metric Segments</p>
+                        <p class="left-buffer grant-section-title">Performance Metric Segments</p>
                         <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
 
                             <grant-list options="ctrl.metricGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
@@ -168,7 +168,7 @@
                     <hr />
 
                     <div class="row" ng-controller="adminGrantsPerformanceCashAccrued as cashAccruedCtrl">
-                        <p class="left-buffer">Dividend Equivalent - Cash Accrued</p>
+                        <p class="left-buffer grant-section-title">Dividend Equivalent - Cash Accrued</p>
                         <grant-list options="cashAccruedCtrl.gridOptions" customclass="grant-detail-column-wrap"></grant-list>
                     </div>
 

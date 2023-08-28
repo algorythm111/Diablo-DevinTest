@@ -654,6 +654,7 @@
     <Compile Include="Functions\F_EMS_GET_CERT_PREFIX_AND_NUM_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_NEXT_SCHEDULE_TIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />
@@ -1626,11 +1627,11 @@
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
-      <Project>{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}</Project>
+      <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
-      <Project>{5f014003-50d8-49e0-8afe-91d38dccc97c}</Project>
+      <Project>{f69f692e-5366-4e16-b8c1-4fdd06a4f2b3}</Project>
       <Name>EM.NCalc</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">

@@ -33,6 +33,7 @@ namespace EM.Services.Controllers
         private readonly IPlanRepository _planRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         private int UserId
         {
@@ -82,12 +83,14 @@ namespace EM.Services.Controllers
         public PlanController(
             IPlanRepository planRepository,
             ICompanyRepository companyRepository,
-            IUserRepository userRepository
+            IUserRepository userRepository,
+            IFeatureRepository featureRepository
         )
         {
             _planRepository = planRepository;
             _companyRepository = companyRepository;
             _userRepository = userRepository;
+            _featureRepository = featureRepository;
         }
 
 
@@ -416,7 +419,7 @@ namespace EM.Services.Controllers
             }
             
             plan.CompanyId = SessionVars.CompanyID;
-            var validationResult = plan.Validate();
+            var validationResult = plan.Validate(_featureRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
@@ -467,7 +470,7 @@ namespace EM.Services.Controllers
 
             var plan = Mapper.Map<StockIncentivePlan>(planDTO);
             plan.CompanyId = SessionVars.CompanyID;
-            var validationResult = plan.Validate();
+            var validationResult = plan.Validate(_featureRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
