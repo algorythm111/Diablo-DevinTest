@@ -144,11 +144,11 @@ namespace EM.BusinessLogic.Plans
         }
 
         [Transaction]
-        public ValidationResult Validate()
+        public ValidationResult Validate(IFeatureRepository featureRepository)
         {
             CorrectNamingLevel();
 
-            var validator = new StockIncentivePlanValidator();
+            var validator = new StockIncentivePlanValidator(featureRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
