@@ -871,7 +871,7 @@ namespace EM.Tests.APIControllerTests
             { ControllerContext = context };
 
             string result = controller.ResetPassword("HAARON");
-            Assert.Equal("Your password has been reset successfully.  A temporary password has been sent to the email address that we have on file for you.", result);
+            Assert.Equal("Your password has been reset successfully. A link has been sent to your email address on file. ", result);
             //Assert.Equal("An error occurred resetting your password. Please contact your administrator for further assistance.",result);
 
             // check to see if it was reset, then set it back

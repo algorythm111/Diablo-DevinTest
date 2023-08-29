@@ -5,7 +5,6 @@
         var vm = this;
 
         vm.gateway = acctProfileGatewaySvc;
-        vm.loginId = "";
         vm.resetPasswordToken = "";
         vm.newPassword = "";
         vm.confirmPassword = "";
@@ -27,24 +26,17 @@
         vm.allChanges = () => {
             this.errMessage = "";
             this.passwordChangedSuccessfully = false;
-            this.tempPasswordExpired = false;
         };
 
-        vm.changePassword = () => {
+        vm.resetPassword = () => {
             if (this.confirmPassword !== this.newPassword) {
                 this.errMessage = this.constants.changePassword.errorMessage.passwordDoNotMatch;
-                return;
-            }
-
-            if (this.loginId === "") {
-                this.errMessage = this.constants.changePassword.errorMessage.loginIdRequired;
                 return;
             }
 
             this.errMessage = "";
 
             const dto = {
-                loginId: this.loginId,
                 resetPasswordToken: this.resetPasswordToken,
                 newPassword: this.newPassword,
                 confirmPassword: this.confirmPassword
@@ -56,11 +48,6 @@
                 .then((result: any) => {
                     if (result.successful) {
                         vm.passwordChangedSuccessfully = true;
-                    }
-                }).catch((result: any) => {
-                    vm.errMessage = result.data.errors[0];
-                    if (vm.errMessage.indexOf(vm.constants.changePassword.errorMessage.tempPasswordExpired) >= 0) {
-                        vm.tempPasswordExpired = true;
                     }
                 }).finally(() => {
                     vm.changeDisabled = false;

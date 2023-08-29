@@ -1300,7 +1300,10 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            return ResetPassword(newPassword, user);
+            result = (SaveResult)ResetPassword(newPassword, user);
+            context.SaveChanges();
+
+            return result;
         }
 
         [Trace]
@@ -2793,7 +2796,12 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            return ResetPassword(newPassword, user);
+            var resetResult =  ResetPassword(newPassword, user);
+            user.RESETPASSWORDKEY = null;
+            user.RESETPASSWORDKEYGENERATEDATE = null;
+
+            context.SaveChanges();
+            return resetResult;
         }
 
         [Transaction]
@@ -2843,16 +2851,12 @@ namespace EM.Entities.Repositories
             }
             user.PASSWORDMUSTCHANGE = "N";
             user.PASSWORDMODIFIEDDATE = DateTime.Now;
-            user.RESETPASSWORDKEY = null;
-            user.RESETPASSWORDKEYGENERATEDATE = null;
 
             // update the password history. max rememberance is 24 passwords
             int maxPasswords = 24;
             context.Database.ExecuteSqlCommand("INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))", user.LOGINID, newPassword);
             context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", user.LOGINID, maxPasswords);
 
-
-            context.SaveChanges();
             return result;
         }
         /*
