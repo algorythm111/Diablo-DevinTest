@@ -1,8 +1,8 @@
-﻿(function () {
-
+﻿module Reports {
     angular.module("reports").service("reportSvc", svcFn);
 
     svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
+    
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc, $sessionStorage) {
         var me = this;
         me.gateway = reportGatewaySvc;
@@ -65,31 +65,33 @@
 
         me.getPurchasePeriodsForEsppReports = function (offeringPeriodId) {
             return me.gateway.getPurchasePeriodsForEsppReports(offeringPeriodId);
-        }
+        };
 
-        var getFilters = function (reportCode) {
-            var getFiltersPromise = me.gateway.getFilters(reportCode);
-            getFiltersPromise.then(function (response) {
-                me.useLegacyReport = response.useLegacyReport;
-                me.reportFilterObj = response;
+        const getFilters = (reportCode: string): Promise<any> => {
+            return me.gateway.getFilters(reportCode)
+                .then((response: any): void => {
+                    me.useLegacyReport = response.useLegacyReport;
+                    me.reportFilterObj = response;
 
-                _.each(me.reportFilterObj.filters,
-                    function (filter: any) {
-                        var selectedFilterItems = [];
+                    me.reportFilterObj.filters.forEach((filter: any): void => {
                         //Sorting the list values for the "Grant Type" dropdown.
-                        if (filter.filterCode == "AwardType") {
-                            filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
+                        if (filter.filterCode === "AwardType") {
+                            filter.reportFilterItems.sort((a: any, b: any) => a.value.localeCompare(b.value));
                         }
-                        _.each(filter.reportFilterItems,
-                            function (fItem: any) {
-                                if (fItem.isSelected) {
-                                    selectedFilterItems.push(fItem);
-                                }
-                            });
-                        filter.selectedFilterItems = selectedFilterItems;
-                    });
-            });
-            return getFiltersPromise;
+
+                        const selectedFilterItems = filter.reportFilterItems.filter((f: any) => f.isSelected);
+
+                        const singleValueElement = ["Checkbox", "DropDown", "Text"]
+                            .some((ft: string) => filter.filterType === ft);
+
+                        filter.selectedFilterItems = singleValueElement
+                            ? selectedFilterItems.length > 0
+                                ? selectedFilterItems[0]
+                                : filter.reportFilterItems[0]
+                            : selectedFilterItems;
+                        }
+                    );
+                });
         };
 
         var getReport = function (reportCode: any) {
@@ -986,5 +988,4 @@
             };
         }
     }
-
-})();
+}
