@@ -1,4 +1,4 @@
-﻿module reports {
+﻿module Reports {
     angular.module("reports").service("reportSvc", svcFn);
 
     svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
@@ -65,50 +65,33 @@
 
         me.getPurchasePeriodsForEsppReports = function (offeringPeriodId) {
             return me.gateway.getPurchasePeriodsForEsppReports(offeringPeriodId);
-        }
+        };
 
-        var getFilters = function (reportCode) {
-            var getFiltersPromise = me.gateway.getFilters(reportCode);
-            getFiltersPromise.then(function (response) {
-                me.useLegacyReport = response.useLegacyReport;
-                me.reportFilterObj = response;
+        const getFilters = (reportCode: string): Promise<any> => {
+            return me.gateway.getFilters(reportCode)
+                .then((response: any): void => {
+                    me.useLegacyReport = response.useLegacyReport;
+                    me.reportFilterObj = response;
 
-                _.each(me.reportFilterObj.filters,
-                    function (filter: any) {
+                    me.reportFilterObj.filters.forEach((filter: any): void => {
                         //Sorting the list values for the "Grant Type" dropdown.
                         if (filter.filterCode === "AwardType") {
-                            filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
+                            filter.reportFilterItems.sort((a: any, b: any) => a.value.localeCompare(b.value));
                         }
 
-                        const selectedFilterItems = [];
+                        const selectedFilterItems = filter.reportFilterItems.filter((f: any) => f.isSelected);
 
-                        _.each(filter.reportFilterItems,
-                            function (fItem: any) {
-                                if (fItem.isSelected) {
-                                    selectedFilterItems.push(fItem);
-                                }
-                            });
-                        
-                        // if the filter type that will be bound to the UI control is "Checkbox", "DropDown"
-                        // or "Text", the control expects a single value to be bound to it. Otherwise, it is a
-                        // multi-select type of control/filter where multiple values are possible.
                         const singleValueElement = ["Checkbox", "DropDown", "Text"]
                             .some((ft: string) => filter.filterType === ft);
-                        //
-                        // If we are dealing with control that accepts only a single value take the first 
-                        // "isSelected === true" item off of the selectedFilterItems array. If 
-                        // selectedFilterItems is empty, take the first item off of filter.reportFilterItems.
-                        //
-                        // If we are dealing with a multi-select control, simply assign the value of selectedFilterItems
-                        //
+
                         filter.selectedFilterItems = singleValueElement
                             ? selectedFilterItems.length > 0
                                 ? selectedFilterItems[0]
                                 : filter.reportFilterItems[0]
                             : selectedFilterItems;
-                    });
-            });
-            return getFiltersPromise;
+                        }
+                    );
+                });
         };
 
         var getReport = function (reportCode: any) {
