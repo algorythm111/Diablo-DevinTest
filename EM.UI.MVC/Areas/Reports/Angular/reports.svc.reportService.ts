@@ -166,7 +166,7 @@
             $q.all([promise1, promise2, promise3, promise4, promise5])
                 .then(function (results: any) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
-                        const reportTypeFilter = results[0]?.filters?.find((f: any) => f.filterCode === "ReportType");
+                        const reportTypeFilter = results[0].filters.find((f: any) => f.filterCode === "ReportType");
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
                     }
                     if (reportCode == "futureClosingStatement") {
