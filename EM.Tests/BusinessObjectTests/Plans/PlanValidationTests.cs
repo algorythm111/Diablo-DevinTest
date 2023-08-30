@@ -77,7 +77,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             // assert
             Assert.False(validation.IsValid);
             Assert.Equal(1, validation.Errors.Count);
-            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Distribution Method should not be blank");
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Distribution method under the Profit Interest tab can not be blank");
         }
 
         [Fact]

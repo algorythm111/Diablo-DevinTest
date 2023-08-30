@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Plans.Validation
     {
         private const string MissingRoundingRule = "Compute shares from salary is selected, but the corresponding rounding rule is missing";
         private const string MissingLookbackYears = "Volatility is set to be computed dynamically, but the lookback period is missing";
-        private const string BlankPiuDistributionMethod = "Distribution Method should not be blank";
+        private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
 
         public StockIncentivePlanValidator(IFeatureRepository repo)
         {
