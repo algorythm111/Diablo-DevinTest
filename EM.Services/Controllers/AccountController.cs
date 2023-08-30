@@ -360,7 +360,7 @@ namespace EM.Services.Controllers
             {
                 host = host.Replace("easiadmin", "certent");
             }
-            string url = Request.RequestUri.Scheme + @"://" + host + "/em/Account/ChangePassword";
+            string url = Request.RequestUri.Scheme + @"://" + host;
             string message = _userRepo.ForgotPassword(loginId, url);
 
 

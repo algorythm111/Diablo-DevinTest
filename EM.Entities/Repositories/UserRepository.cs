@@ -32,6 +32,8 @@ namespace EM.Entities.Repositories
     public class UserRepository : SessionInfoRepository, IUserRepository
     {
         private readonly TimeSpan ResetPasswordLinkTTL = TimeSpan.FromHours(24);
+        private readonly string ResetPasswordLink = "{0}/em/Account/ResetPassword?key={1}";
+
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
@@ -1239,20 +1241,18 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string ForgotPassword(string loginId, string currentUrl)
         {
+            // TOD: DO WE NEED CURRENT URL OR RESETPASSWORD WILL BE ENOTH
             string outMessage;
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
             idParam.Value = loginId;
             idParam.Size = 50;
-            string currUrl = currentUrl;
-            var urlParam = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
-            urlParam.Size = currUrl.Length;
-            urlParam.Value = currUrl;
 
-            var resetPasswordToken = GenerateAccountResetPasswordLink(loginId);
-            var resetToken = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
-            urlParam.Size = resetPasswordToken.Length;
-            urlParam.Value = resetPasswordToken;
+            var resetPasswordToken = GenerateAccountResetPasswordToken(loginId);
+            var newPasswordLink = GenerateAccountResetPasswordUrl(currentUrl, resetPasswordToken);
+            var urlParam = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
+            urlParam.Size = newPasswordLink.Length;
+            urlParam.Value = newPasswordLink;
 
             var outParam = new OracleParameter(":OutMessage", OracleDbType.Varchar2, ParameterDirection.Output);
             outParam.Size = 3000;
@@ -1260,8 +1260,8 @@ namespace EM.Entities.Repositories
             try
             {
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,incurrurl => :incurrurl,resettoken => :resettoken, outmessage => :outmessage); END;",
-                    idParam, urlParam, resetToken, outParam);
+                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,incurrurl => :incurrurl, outmessage => :outmessage); END;",
+                    idParam, urlParam, outParam);
                 outMessage = outParam.Value.ToString();
             }
             catch (Exception ex)
@@ -2217,7 +2217,15 @@ namespace EM.Entities.Repositories
         /// <param name="targetGroup"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup)
+        public ISaveResult SendNotification(
+            List<int> filterUserIds,
+            int companyId,
+            string fromEmailAddress,
+            string subject,
+            string emailBody,
+            string targetGroup,
+            string currentUrl
+)
         {
             var result = new SaveResult();
 
@@ -2262,7 +2270,11 @@ namespace EM.Entities.Repositories
 
                                 //replace password
                                 newBody = newBody.IndexOf("[[resetPasswordLink]]", StringComparison.Ordinal) > -1
-                                    ? newBody.Replace("[[resetPasswordLink]]", GenerateAccountResetPasswordLink(u.LoginId))
+                                    ? newBody.Replace("[[resetPasswordLink]]",
+                                        GenerateAccountResetPasswordUrl(
+                                            currentUrl,
+                                            GenerateAccountResetPasswordToken(u.LoginId))
+                                        )
                                     : newBody;
 
                                 //send email
@@ -2784,19 +2796,19 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
 
             // Made intentioanlly; To prevent token brutforce;
-            if(user == null)
+            if (user == null)
             {
                 return result;
             }
 
-            if(!user.RESETPASSWORDKEYGENERATEDATE.HasValue
+            if (!user.RESETPASSWORDKEYGENERATEDATE.HasValue
                 || user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) >= DateTimeOffset.UtcNow)
             {
                 result.Errors.Add(PasswordResetResult.FailsTTL);
                 return result;
             }
 
-            var resetResult =  ResetPassword(newPassword, user);
+            var resetResult = ResetPassword(newPassword, user);
             user.RESETPASSWORDKEY = null;
             user.RESETPASSWORDKEYGENERATEDATE = null;
 
@@ -2804,8 +2816,13 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
+        private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
+        {
+            return string.Format(ResetPasswordLink, currentUrl, token);
+        }
+
         [Transaction]
-        private string GenerateAccountResetPasswordLink(string loginId)
+        private string GenerateAccountResetPasswordToken(string loginId)
         {
             var token = string.Empty;
 

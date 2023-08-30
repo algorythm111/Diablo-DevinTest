@@ -17,6 +17,7 @@ using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using EM.BusinessLogic.Users.Validation;
 using NewRelic.Api.Agent;
+using Microsoft.Extensions.Hosting;
 
 namespace EM.Services.Controllers
 {
@@ -175,9 +176,18 @@ namespace EM.Services.Controllers
             var validateResult = userAccountNotificatinoValidator.Validate(bo);
             if (validateResult.IsValid)
             {
+                var host = Request.RequestUri.DnsSafeHost;
+                string url = Request.RequestUri.Scheme + @"://" + host;
+
                 //send notifiation
-                var result = _userRepository.SendNotification(bo.UserIds, SessionVars.CompanyID, bo.FromEmailAddress,
-                    bo.Subject, bo.EmailBody, bo.TargetGroup);
+                var result = _userRepository.SendNotification(
+                    bo.UserIds, 
+                    SessionVars.CompanyID, 
+                    bo.FromEmailAddress,
+                    bo.Subject, 
+                    bo.EmailBody, 
+                    bo.TargetGroup,
+                    url);
                 return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
             }
 
