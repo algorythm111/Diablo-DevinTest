@@ -38,7 +38,7 @@ namespace EM.UI.MVC.Helpers
         [Transaction]
         public async Task<string> GetVersionInfoAsync(CancellationToken cancelToken = new CancellationToken())
         {
-            _logger.Debug("Invoking home/getversioninfo from VersionHelper (InfoAsync)");
+            _logger.Verbose("Invoking home/getversioninfo from VersionHelper (InfoAsync)");
             var data = await _api.GetDataAsync<string>("home/getversioninfo", cancelToken: cancelToken);
             _logger.Debug("Response of home/getversioninfo: {data}", data);
             if (data.Data == null) 

@@ -96,6 +96,7 @@ using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.Utilities.Middleware;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.Services.HangfireLogging;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -167,7 +168,7 @@ namespace EM.Services
             try
             {
                 _logger.Information("Setting up hangfire");
-                Hangfire.GlobalConfiguration.Configuration.UseSerilogLogProvider();
+                Hangfire.GlobalConfiguration.Configuration.UseLogProvider(new HangfireLogProvider());
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
