@@ -2814,7 +2814,7 @@ namespace EM.Entities.Repositories
             }
 
             if (!user.RESETPASSWORDKEYGENERATEDATE.HasValue
-                || user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) >= DateTimeOffset.UtcNow)
+                || user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow)
             {
                 result.Errors.Add(PasswordResetResult.FailsTTL);
                 return result;
@@ -2845,7 +2845,8 @@ namespace EM.Entities.Repositories
 
             using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
             {
-                byte[] tokenData = new byte[32];
+                // 22 bytes = string of 32 character length
+                byte[] tokenData = new byte[22];
                 rng.GetBytes(tokenData);
 
                 token = Convert.ToBase64String(tokenData);
