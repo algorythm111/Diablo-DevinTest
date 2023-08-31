@@ -67,9 +67,9 @@
             return me.gateway.getPurchasePeriodsForEsppReports(offeringPeriodId);
         };
 
-        const getFilters = (reportCode: string): Promise<any> => {
-            return me.gateway.getFilters(reportCode)
-                .then((response: any): void => {
+        const getFilters = (reportCode: string): ng.IPromise<any> => {
+            const promise = me.gateway.getFilters(reportCode);
+            promise.then((response: any): void => {
                     me.useLegacyReport = response.useLegacyReport;
                     me.reportFilterObj = response;
 
@@ -89,9 +89,10 @@
                                 ? selectedFilterItems[0]
                                 : filter.reportFilterItems[0]
                             : selectedFilterItems;
-                        }
-                    );
+                    });
                 });
+
+            return promise;
         };
 
         var getReport = function (reportCode: any) {
@@ -165,7 +166,7 @@
             $q.all([promise1, promise2, promise3, promise4, promise5])
                 .then(function (results: any) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
-                        var reportTypeFilter: any = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
+                        const reportTypeFilter = results[0].filters.find((f: any) => f.filterCode === "ReportType");
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
                     }
                     if (reportCode == "futureClosingStatement") {
@@ -190,9 +191,10 @@
                         uiAlertsService.createErrorAlert("Report Deleted");
                     }
                     me.handsFree.emailAddress = results[4].userEmail;
-                    me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;
+                }).finally(() => {
+                    me.isInitialized.initialized = true;
                 });
         };
 
@@ -206,10 +208,10 @@
                 me.formFilterObj.participants = [];
                 me.formFilterObj.selectedCountries = [];
                 me.formFilterObj.countries = [];
-                me.isInitialized.initialized = true;
-
+            }).finally(() => {
+                 me.isInitialized.initialized = true;
             });
-        }
+        };
 
         me.columnDefs = [
             {
