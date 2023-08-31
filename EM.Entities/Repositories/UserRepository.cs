@@ -2853,7 +2853,7 @@ namespace EM.Entities.Repositories
 
             var user = context.BS__EMS_USERS.First(x => x.LOGINID == loginId);
             user.RESETPASSWORDKEY = token;
-            user.RESETPASSWORDKEYGENERATEDATE = DateTimeOffset.UtcNow;
+            user.RESETPASSWORDKEYGENERATEDATE = DateTime.UtcNow;
             context.SaveChanges();
 
             return token;
