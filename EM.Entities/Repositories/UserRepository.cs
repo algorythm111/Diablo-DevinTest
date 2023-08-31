@@ -33,6 +33,8 @@ namespace EM.Entities.Repositories
     {
         private readonly TimeSpan ResetPasswordLinkTTL = TimeSpan.FromHours(24);
         private readonly string ResetPasswordLink = "{0}/em/Account/ResetPassword?key={1}";
+        private readonly string LoginLink = "{0}/em/Account/Login";
+        private readonly string ContactUsEmail = "no-reply@certent.com";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
@@ -1250,9 +1252,18 @@ namespace EM.Entities.Repositories
 
             var resetPasswordToken = GenerateAccountResetPasswordToken(loginId);
             var newPasswordLink = GenerateAccountResetPasswordUrl(currentUrl, resetPasswordToken);
-            var urlParam = new OracleParameter(":InCurrURL", OracleDbType.Varchar2, ParameterDirection.Input);
-            urlParam.Size = newPasswordLink.Length;
-            urlParam.Value = newPasswordLink;
+            var resetPasswordParam = new OracleParameter(":ResetPasswordUrl", OracleDbType.Varchar2, ParameterDirection.Input);
+            resetPasswordParam.Size = newPasswordLink.Length;
+            resetPasswordParam.Value = newPasswordLink;
+
+            var loginUrl = GenerateAccountLoginUrl(currentUrl);
+            var LoginParam = new OracleParameter(":LogInUrl", OracleDbType.Varchar2, ParameterDirection.Input);
+            LoginParam.Size = loginUrl.Length;
+            LoginParam.Value = loginUrl;
+
+            var contactUsEmailParam = new OracleParameter(":ContactUsEmail", OracleDbType.Varchar2, ParameterDirection.Input);
+            contactUsEmailParam.Size = ContactUsEmail.Length;
+            contactUsEmailParam.Value = ContactUsEmail;
 
             var outParam = new OracleParameter(":OutMessage", OracleDbType.Varchar2, ParameterDirection.Output);
             outParam.Size = 3000;
@@ -1260,8 +1271,9 @@ namespace EM.Entities.Repositories
             try
             {
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,incurrurl => :incurrurl, outmessage => :outmessage); END;",
-                    idParam, urlParam, outParam);
+                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,resetpasswordurl => :resetpasswordurl, loginurl => :loginurl, contactusemail => :contactusemail, outmessage => :outmessage); END;",
+                    idParam, resetPasswordParam, LoginParam, contactUsEmailParam, outParam);
+
                 outMessage = outParam.Value.ToString();
             }
             catch (Exception ex)
@@ -2819,6 +2831,11 @@ namespace EM.Entities.Repositories
         private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
         {
             return string.Format(ResetPasswordLink, currentUrl, token);
+        }
+
+        private string GenerateAccountLoginUrl(string currentUrl)
+        {
+            return string.Format(LoginLink, currentUrl);
         }
 
         [Transaction]

@@ -98,6 +98,16 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get current api address.
+        /// </summary>
+        /// <returns>Current server url address.</returns>
+        protected string GetCurrentUrl()
+        {
+            var host = Request.RequestUri.DnsSafeHost;
+            return Request.RequestUri.Scheme + @"://" + host;
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         /// <typeparam name="TDto"></typeparam>

@@ -176,9 +176,6 @@ namespace EM.Services.Controllers
             var validateResult = userAccountNotificatinoValidator.Validate(bo);
             if (validateResult.IsValid)
             {
-                var host = Request.RequestUri.DnsSafeHost;
-                string url = Request.RequestUri.Scheme + @"://" + host;
-
                 //send notifiation
                 var result = _userRepository.SendNotification(
                     bo.UserIds, 
@@ -187,7 +184,7 @@ namespace EM.Services.Controllers
                     bo.Subject, 
                     bo.EmailBody, 
                     bo.TargetGroup,
-                    url);
+                    GetCurrentUrl());
                 return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
             }
 

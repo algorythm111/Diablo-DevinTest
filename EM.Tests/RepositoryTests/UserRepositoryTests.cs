@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.Entities;
@@ -21,8 +22,6 @@ namespace EM.Tests.RepositoryTests
     
     public class UserRepositoryTests : BaseTest
     {
-        
-
         public UserRepositoryTests()
         {
             
@@ -1474,17 +1473,7 @@ namespace EM.Tests.RepositoryTests
                 trans.Commit();
             }
 
-            //SendNotification<T>(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup)
-            var filterUserIds = new List<int> { firstUser.Id };
-            var companyId = (int)firstUser.CompanyId;
-            var fromEmailAddress = "v@k.com";
-            var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
-            var targetGroup = "N";
-
-            //send notification
-            var result = UserRepository.SendNotification(filterUserIds, companyId, fromEmailAddress,
-                subject, emailBody, targetGroup);
+            var result = SendResetPasswordEmail(firstUser);
 
             var updatedEemails = Database.EMS_WORKFLOW_EMAILS.Where(a => a.EMAILFROM == "v@k.com");
 
@@ -1538,17 +1527,7 @@ namespace EM.Tests.RepositoryTests
                 trans.Commit();
             }
 
-            //SendNotification<T>(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup)
-            var filterUserIds = new List<int> {firstUser.Id};
-            var companyId = (int)firstUser.CompanyId;
-            var fromEmailAddress = "v@k.com";
-            var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
-            var targetGroup = "R";
-
-            //send notification
-            var result = UserRepository.SendNotification(filterUserIds, companyId, fromEmailAddress,
-                subject, emailBody, targetGroup);
+            var result = SendResetPasswordEmail(firstUser);
 
             var updatedEemails = Database.EMS_WORKFLOW_EMAILS.Where(a => a.EMAILFROM == "v@k.com");
 
@@ -1602,16 +1581,7 @@ namespace EM.Tests.RepositoryTests
                 trans.Commit();
             }
 
-            //SendNotification<T>(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup)
-            var filterUserIds = new List<int> {firstUser.Id};
-            var companyId = (int)firstUser.CompanyId;
-            var fromEmailAddress = "v@k.com";
-            var subject = "Certent loginID/password change";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
-            var targetGroup = "B";
-
-            //send notification
-            var result = UserRepository.SendNotification(filterUserIds, companyId, fromEmailAddress, subject, emailBody, targetGroup);
+            var result = SendResetPasswordEmail(firstUser);
 
             var updatedEemails = Database.EMS_WORKFLOW_EMAILS.Where(a => a.EMAILFROM == "v@k.com");
 
@@ -1630,6 +1600,32 @@ namespace EM.Tests.RepositoryTests
 
             Assert.True(actualSaUser == true);
             Assert.True(actualNonSaUser == false);
+        }
+
+        private ISaveResult SendResetPasswordEmail(UserAccount firstUser)
+        {
+            var filterUserIds = new List<int> { firstUser.Id };
+            var companyId = (int)firstUser.CompanyId;
+            var fromEmailAddress = "v@k.com";
+            var subject = "Certent reset password";
+            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
+            var targetGroup = "R";
+
+            //send notification
+            return UserRepository.SendNotification(
+                filterUserIds,
+                companyId,
+                fromEmailAddress,
+                subject,
+                emailBody,
+                targetGroup,
+                GetCurrentUrl());
+        }
+
+        // TODO
+        private string GetCurrentUrl()
+        {
+            return string.Empty;
         }
     }
 }
