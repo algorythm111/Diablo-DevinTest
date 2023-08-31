@@ -1608,7 +1608,7 @@ namespace EM.Tests.RepositoryTests
             var companyId = (int)firstUser.CompanyId;
             var fromEmailAddress = "v@k.com";
             var subject = "Certent reset password";
-            var emailBody = "Dear [[firstname]]," + "<br><br>" + "Your new login and reset password link for the Certent system is [[loginid]]/[[resetPasswordLink]]." + "<br><br>" + "Thank you," + "<br><br>" + "Certent Support";
+            var emailBody = "Dear [[firstname]],<br><br>You can update your Certent Equity Management login password by following this link: [[resetPasswordLink]].<br><br>Thank you,<br><br>Certent Support";
             var targetGroup = "R";
 
             //send notification
