@@ -1265,7 +1265,7 @@ namespace EM.Entities.Repositories
             contactUsEmailParam.Size = ContactUsEmail.Length;
             contactUsEmailParam.Value = ContactUsEmail;
 
-            var fromEmailParam = new OracleParameter(":ContactUsEmail", OracleDbType.Varchar2, ParameterDirection.Input);
+            var fromEmailParam = new OracleParameter(":FromEmail", OracleDbType.Varchar2, ParameterDirection.Input);
             fromEmailParam.Size = FromEmail.Length;
             fromEmailParam.Value = FromEmail;
 
@@ -2869,7 +2869,7 @@ namespace EM.Entities.Repositories
                 token = Convert.ToBase64String(tokenData);
             }
 
-            var user = context.BS__EMS_USERS.First(x => x.LOGINID == loginId);
+            var user = context.BS__EMS_USERS.First(x => x.LOGINID.ToLower() == loginId.ToLower());
             user.RESETPASSWORDKEY = token;
             user.RESETPASSWORDKEYGENERATEDATE = DateTime.UtcNow;
             context.SaveChanges();
