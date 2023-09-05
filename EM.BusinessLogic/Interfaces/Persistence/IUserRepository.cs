@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IUserRepository
     {
-        ISaveResult ResetPassword(string token, string newPassword);
+        ISaveResult ResetPassword(string loginId, string token, string newPassword);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);

@@ -34,7 +34,8 @@ namespace EM.Entities.Repositories
         private readonly TimeSpan ResetPasswordLinkTTL = TimeSpan.FromHours(24);
         private readonly string ResetPasswordLink = "{0}/em/Account/ResetPassword?key={1}";
         private readonly string LoginLink = "{0}/em/Account/Login";
-        private readonly string ContactUsEmail = "no-reply@certent.com";
+        private readonly string FromEmail = "no-reply@certent.com";
+        private readonly string ContactUsEmail = "Investor@certent.com";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
@@ -1243,7 +1244,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string ForgotPassword(string loginId, string currentUrl)
         {
-            // TOD: DO WE NEED CURRENT URL OR RESETPASSWORD WILL BE ENOTH
             string outMessage;
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
@@ -1265,14 +1265,19 @@ namespace EM.Entities.Repositories
             contactUsEmailParam.Size = ContactUsEmail.Length;
             contactUsEmailParam.Value = ContactUsEmail;
 
+            var fromEmailParam = new OracleParameter(":ContactUsEmail", OracleDbType.Varchar2, ParameterDirection.Input);
+            fromEmailParam.Size = FromEmail.Length;
+            fromEmailParam.Value = FromEmail;
+
             var outParam = new OracleParameter(":OutMessage", OracleDbType.Varchar2, ParameterDirection.Output);
             outParam.Size = 3000;
 
             try
             {
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,resetpasswordurl => :resetpasswordurl, loginurl => :loginurl, contactusemail => :contactusemail, outmessage => :outmessage); END;",
-                    idParam, resetPasswordParam, LoginParam, contactUsEmailParam, outParam);
+                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,resetpasswordurl => :resetpasswordurl, loginurl => :loginurl, contactusemail => :contactusemail, fromemail=> :fromemail, outmessage => :outmessage); END;",
+                    idParam, resetPasswordParam, LoginParam, contactUsEmailParam, fromEmailParam, outParam
+                );
 
                 outMessage = outParam.Value.ToString();
             }
@@ -2799,13 +2804,23 @@ namespace EM.Entities.Repositories
             //context.Database.ExecuteSqlCommand(sql, parameters);
         }
 
-        public ISaveResult ResetPassword(string token, string newPassword)
+        [Transaction]
+        public ISaveResult ResetPassword(string loginId, string token, string newPassword)
         {
             var result = new SaveResult();
 
+            // check is complex before check for user to prevent user to 
+            // figure out is token exist by setting unsatisfying password
+            var isComplex = MeetsComplexityRules(newPassword);
+            if (!isComplex)
+            {
+                result.Errors.Add(PasswordResetResult.FailsComplexity);
+                return result;
+            }
+
             var user = context.BS__EMS_USERS
-                .Where(u => u.RESETPASSWORDKEY == token)
-                .FirstOrDefault();
+               .Where(u => u.LOGINID == loginId && u.RESETPASSWORDKEY == token)
+               .FirstOrDefault();
 
             // Made intentioanlly; To prevent token brutforce;
             if (user == null)
@@ -2828,11 +2843,13 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
+        [Trace]
         private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
         {
             return string.Format(ResetPasswordLink, currentUrl, token);
         }
 
+        [Trace]
         private string GenerateAccountLoginUrl(string currentUrl)
         {
             return string.Format(LoginLink, currentUrl);
@@ -2845,8 +2862,8 @@ namespace EM.Entities.Repositories
 
             using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
             {
-                // 22 bytes = string of 32 character length
-                byte[] tokenData = new byte[22];
+                // 46 bytes = string of 64 character length
+                byte[] tokenData = new byte[46];
                 rng.GetBytes(tokenData);
 
                 token = Convert.ToBase64String(tokenData);
@@ -2860,6 +2877,7 @@ namespace EM.Entities.Repositories
             return token;
         }
 
+        [Transaction]
         private ISaveResult ResetPassword(string newPassword, BS__EMS_USER user)
         {
             var result = new SaveResult();

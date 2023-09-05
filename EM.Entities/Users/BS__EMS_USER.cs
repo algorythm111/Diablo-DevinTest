@@ -78,7 +78,7 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string SSOENABLED { get; set; }
 
-        [MaxLength(32)]
+        [MaxLength(64)]
         public string RESETPASSWORDKEY { get; set; }
 
         public DateTime? RESETPASSWORDKEYGENERATEDATE { get; set; }

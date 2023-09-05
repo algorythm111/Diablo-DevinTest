@@ -416,7 +416,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(result);
             }
 
-            result = _userRepo.ResetPassword(dto.ResetPasswordToken, dto.NewPassword);
+            result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 

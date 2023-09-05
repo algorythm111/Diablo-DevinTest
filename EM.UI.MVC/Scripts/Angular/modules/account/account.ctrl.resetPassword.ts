@@ -9,6 +9,7 @@
         vm.newPassword = "";
         vm.confirmPassword = "";
         vm.errMessage = "";
+        vm.loginId = ""
         vm.changeDisabled = false;
         vm.spinnerActive = false;
         vm.passwordResetSuccessfully = false;
@@ -38,6 +39,7 @@
 
             const dto = {
                 resetPasswordToken: this.resetPasswordToken,
+                loginId: this.loginId,
                 newPassword: this.newPassword,
                 confirmPassword: this.confirmPassword
             };
