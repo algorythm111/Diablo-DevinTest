@@ -2,10 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
+using NSubstitute;
 using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Plans
@@ -53,6 +57,27 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Security' must not be empty.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidatePlanProfitInterestFailTest()
+        {
+            // setup
+            var plan = MakeGoodPlan();
+            plan.PiuDistributionMethod = PiuDistributionMethod.Unspecified;
+
+            var featureRepository = Substitute.For<IFeatureRepository>();
+            featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId)
+                .Returns(new IsFeatureEnabledResult(default, true, default, default));
+
+            // test
+            var validation = plan.Validate(featureRepository);
+
+            // assert
+            Assert.False(validation.IsValid);
+            Assert.Equal(1, validation.Errors.Count);
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Distribution method under the Profit Interest tab can not be blank");
         }
 
         [Fact]
@@ -233,6 +258,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.PlanLevelNextGrantNumber = 1;
             plan.Security = new Security { Id = 2, OriginalPrice = 5, TickerSymbol = "FOO"};
             plan.ReleaseTerm = new ReleaseTerm { ReleaseDate = new DateTime(2012, 1, 1) };
+            plan.PiuDistributionMethod = PiuDistributionMethod.Stock;
 
             return plan;
         }

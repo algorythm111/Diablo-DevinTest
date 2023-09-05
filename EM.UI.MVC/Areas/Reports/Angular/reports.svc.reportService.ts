@@ -1,8 +1,8 @@
-﻿namespace reports {
-
+﻿module Reports {
     angular.module("reports").service("reportSvc", svcFn);
 
     svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
+    
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc, $sessionStorage) {
         var me = this;
         me.gateway = reportGatewaySvc;
@@ -65,41 +65,34 @@
 
         me.getPurchasePeriodsForEsppReports = function (offeringPeriodId) {
             return me.gateway.getPurchasePeriodsForEsppReports(offeringPeriodId);
-        }
+        };
 
-        var getFilters = function (reportCode) {
-            var getFiltersPromise = me.gateway.getFilters(reportCode);
-            getFiltersPromise.then(function (response) {
-                me.useLegacyReport = response.useLegacyReport;
-                me.reportFilterObj = response;
+        const getFilters = (reportCode: string): ng.IPromise<any> => {
+            const promise = me.gateway.getFilters(reportCode);
+            promise.then((response: any): void => {
+                    me.useLegacyReport = response.useLegacyReport;
+                    me.reportFilterObj = response;
 
-                _.each(me.reportFilterObj.filters,
-                    function (filter: ReportFilterDTO) {
-
-                        if (filter.filterCode == "AwardType") {
-                            filter.reportFilterItems.sort(function (a, b) { return a.value.localeCompare(b.value) });
+                    me.reportFilterObj.filters.forEach((filter: any): void => {
+                        //Sorting the list values for the "Grant Type" dropdown.
+                        if (filter.filterCode === "AwardType") {
+                            filter.reportFilterItems.sort((a: any, b: any) => a.value.localeCompare(b.value));
                         }
-                        switch (filter.filterType) {
-                            case FilterType.CheckboxDropDown:
-                            case FilterType.RadioList:
-                            case FilterType.SearchAndAdd:
-                                {
-                                    filter.selectedFilterItems = filter.reportFilterItems.filter((f: ReportFilterItemDTO) => f.isSelected)
-                                    break;
-                                }
-                            default: {
-                                const selectedFilters = filter.reportFilterItems.filter(item => item.isSelected);
-                                
-                                filter.selectedFilterItem = selectedFilters.length > 0 
-                                ? selectedFilters[0] 
-                                : filter.reportFilterItems[0];
-                                break;
-                            }
-                        }
-                        
+
+                        const selectedFilterItems = filter.reportFilterItems.filter((f: any) => f.isSelected);
+
+                        const singleValueElement = ["Checkbox", "DropDown", "Text"]
+                            .some((ft: string) => filter.filterType === ft);
+
+                        filter.selectedFilterItems = singleValueElement
+                            ? selectedFilterItems.length > 0
+                                ? selectedFilterItems[0]
+                                : filter.reportFilterItems[0]
+                            : selectedFilterItems;
                     });
-            });
-            return getFiltersPromise;
+                });
+
+            return promise;
         };
 
         var getReport = function (reportCode: any) {
@@ -173,7 +166,7 @@
             $q.all([promise1, promise2, promise3, promise4, promise5])
                 .then(function (results: any) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
-                        var reportTypeFilter: any = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
+                        const reportTypeFilter = results[0].filters.find((f: any) => f.filterCode === "ReportType");
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
                     }
                     if (reportCode == "futureClosingStatement") {
@@ -198,9 +191,10 @@
                         uiAlertsService.createErrorAlert("Report Deleted");
                     }
                     me.handsFree.emailAddress = results[4].userEmail;
-                    me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;
+                }).finally(() => {
+                    me.isInitialized.initialized = true;
                 });
         };
 
@@ -214,10 +208,10 @@
                 me.formFilterObj.participants = [];
                 me.formFilterObj.selectedCountries = [];
                 me.formFilterObj.countries = [];
-                me.isInitialized.initialized = true;
-
+            }).finally(() => {
+                 me.isInitialized.initialized = true;
             });
-        }
+        };
 
         me.columnDefs = [
             {
@@ -996,5 +990,4 @@
             };
         }
     }
-
 }

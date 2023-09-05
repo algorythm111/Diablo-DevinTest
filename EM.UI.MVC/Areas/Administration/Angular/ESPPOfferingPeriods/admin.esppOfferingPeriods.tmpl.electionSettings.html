@@ -187,7 +187,7 @@
                                                         class="form-control input-sm" element-modifier="inputValModifier"
                                                         ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
                                                         ng-change="ctrl.resetIncreaseTimes()" id="payrollDeductionChangeIncreases"
-                                                        ng-options="option for option in ctrl.midcycleDecreaseOptions midcyleIncreaseOptions">
+                                                        ng-options="option for option in ctrl.midcyleIncreaseOptions">
                                                 </select>
                                             </div>
                                         </div>
@@ -213,7 +213,7 @@
                                           <select name="payrollDeductionChangeDecreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases"
                                                   class="form-control input-sm" ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
                                                   element-modifier="inputValModifier" ng-change="ctrl.resetDecreaseTimes()" id="payrollDeductionChangeDecreases"
-                                                  ng-options="option for option in ctrl.midcycleDecreaseOptions midcyleDecreaseOptions">
+                                                  ng-options="option for option in ctrl.midcycleDecreaseOptions">
                                           </select>
                                         </div>
                                     </div>
