@@ -81,7 +81,11 @@ namespace EM.BusinessLogic.DomainServices
             msg.SetSandBoxMode(true);
 
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
-            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
+            
+            var sendGridClient = GetConfiguredSendgridClient(sendgridApiKey);
+            
+            logger.LogDebug("Sending email to SendGrid sandbox...");
+            Response response = await sendGridClient.SendEmailAsync(msg).ConfigureAwait(false);
 
             var statusCode = response.StatusCode;
             logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);

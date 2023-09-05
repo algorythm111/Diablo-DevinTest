@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.Notifications
             [Transaction]
             public NotificationWebhookEventType? GetEventType()
             {
-                switch (this.GetRawEventType().ToLower())
+                switch (this.GetRawEventType()?.ToLower())
                 {
                     case "processed":
                         return NotificationWebhookEventType.Processed;

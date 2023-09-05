@@ -8,6 +8,7 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Entities.Repositories
 {
@@ -15,11 +16,13 @@ namespace EM.Entities.Repositories
     {
         private readonly IOracleContext _oracleContext;
         private readonly INotificationDal _notificationDal;
+        private readonly ILogger<NotificationEventRepository> _logger;
 
-        public NotificationEventRepository(IOracleContext oracleContext, INotificationDal notificationDal)
+        public NotificationEventRepository(IOracleContext oracleContext, INotificationDal notificationDal, ILogger<NotificationEventRepository> logger)
         {
             _oracleContext = oracleContext;
             _notificationDal = notificationDal;
+            _logger = logger;
         }
 
         public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
@@ -30,6 +33,9 @@ namespace EM.Entities.Repositories
 
                 NOTIFICATION_QUEUE record = _notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
                     .Single();
+                
+                _logger.LogDebug("Notification webhook event: NotificationQueueId: {NotificationQueueId}, NotificationId: {NotificationId}, EventType: {EventType}", 
+                    record.QUEUEID, record.NOTIFICATIONID, eventType);
 
                 record.NOTIFICATION_QUEUE_EVENTS.Add(new Notifications.NOTIFICATION_QUEUE_EVENT()
                 {
