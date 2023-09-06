@@ -1619,13 +1619,8 @@ namespace EM.Tests.RepositoryTests
                 subject,
                 emailBody,
                 targetGroup,
-                GetCurrentUrl());
-        }
-
-        // TODO
-        private string GetCurrentUrl()
-        {
-            return string.Empty;
+                string.Empty);
         }
     }
 }
+

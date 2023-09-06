@@ -2818,8 +2818,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var user = context.BS__EMS_USERS
-               .Where(u => u.LOGINID == loginId && u.RESETPASSWORDKEY == token)
+            var user = GetUserByLoginId(loginId).Where(u => u.RESETPASSWORDKEY == token)
                .FirstOrDefault();
 
             // Made intentioanlly; To prevent token brutforce;
@@ -2850,6 +2849,12 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private IQueryable<BS__EMS_USER> GetUserByLoginId(string loginId)
+        {
+            return context.BS__EMS_USERS.Where(u => u.LOGINID.ToLower() == loginId.ToLower());
+        }
+
+        [Trace]
         private string GenerateAccountLoginUrl(string currentUrl)
         {
             return string.Format(LoginLink, currentUrl);
@@ -2869,7 +2874,7 @@ namespace EM.Entities.Repositories
                 token = Convert.ToBase64String(tokenData);
             }
 
-            var user = context.BS__EMS_USERS.First(x => x.LOGINID.ToLower() == loginId.ToLower());
+            var user = GetUserByLoginId(loginId).First();
             user.RESETPASSWORDKEY = token;
             user.RESETPASSWORDKEYGENERATEDATE = DateTime.UtcNow;
             context.SaveChanges();
