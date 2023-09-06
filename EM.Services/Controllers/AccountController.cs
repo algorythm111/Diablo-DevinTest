@@ -381,19 +381,8 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
-            ISaveResult result;
-            if (dto.NewPassword != dto.ConfirmPassword)
-            {
-                result = new SaveResult();
-                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
-                return Request.CreateResponse(result);
-            }
-            result = _userRepo.ChangePassword(dto.LoginId.ToUpper(), dto.OldPassword, dto.NewPassword);
-            if (result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.OK, result);
-            }
-            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            var result = _userRepo.ChangePassword(dto.LoginId.ToUpper(), dto.OldPassword, dto.NewPassword, dto.ConfirmPassword);
+            return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
         /// <summary>
@@ -408,15 +397,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
         {
-            ISaveResult result;
-            if (dto.NewPassword != dto.ConfirmPassword)
-            {
-                result = new SaveResult();
-                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
-                return Request.CreateResponse(result);
-            }
-
-            result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword);
+            var result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword, dto.ConfirmPassword);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 

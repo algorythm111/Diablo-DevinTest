@@ -1293,11 +1293,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword)
+        public ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword, string confirmNewPassword)
         {
             loginId = loginId.ToUpper();
-            var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == loginId);
             var result = new SaveResult();
+            var isMatch = MatchPassword(newPassword, confirmNewPassword);
+            if (!isMatch)
+            {
+                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                return result;
+            }
+
+            var user = GetUserByLoginId(loginId).FirstOrDefault();
             if (user == null)
             {
                 result.Errors.Add(PasswordResetResult.NotFound);
@@ -2805,9 +2812,17 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ResetPassword(string loginId, string token, string newPassword)
+        public ISaveResult ResetPassword(string loginId, string token, string newPassword, string confirmNewPassword)
         {
             var result = new SaveResult();
+
+            // check is match
+            var isMatch = MatchPassword(newPassword, confirmNewPassword);
+            if (!isMatch)
+            {
+                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                return result;
+            }
 
             // check is complex before check for user to prevent user to 
             // figure out is token exist by setting unsatisfying password
@@ -2840,6 +2855,11 @@ namespace EM.Entities.Repositories
 
             context.SaveChanges();
             return resetResult;
+        }
+
+        private bool MatchPassword(string newPassword, string confirmPassword)
+        {
+            return newPassword == confirmPassword;
         }
 
         [Trace]
