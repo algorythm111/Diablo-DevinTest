@@ -583,6 +583,8 @@
     <Compile Include="Controllers\WorkflowController.cs" />
     <Compile Include="Enums\CurrencyRates.cs" />
     <Compile Include="Enums\SignInError.cs" />
+    <Compile Include="HangfireLogging\HangfireLogger.cs" />
+    <Compile Include="HangfireLogging\HangfireLogProvider.cs" />
     <Compile Include="Helpers\CacheWarmup.cs" />
     <Compile Include="Helpers\DateTimeParameterBinding.cs" />
     <Compile Include="Helpers\FileScanner.cs" />

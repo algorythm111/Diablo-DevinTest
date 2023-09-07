@@ -36,7 +36,7 @@ namespace EM.Services.Security
         {
             //return base.IsAuthorized(actionContext);
 
-            log.Debug("Retrieving user repository");
+            log.Verbose("Retrieving user repository");
             var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;            
 
             log.Debug("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
@@ -61,7 +61,7 @@ namespace EM.Services.Security
 
 
             // have we timed out?
-            log.Debug("Checking if timed out");
+            log.Verbose("Checking if timed out");
             bool isTimedOut = userRepo.IsSessionExpired(sessionVars.SUID);
             if (isTimedOut)
             {
@@ -71,10 +71,10 @@ namespace EM.Services.Security
             }
 
             // refresh our timestamp
-            log.Debug("Refreshing session timestamp");
+            log.Verbose("Refreshing session timestamp");
             userRepo.UpdateSessionTimestamp(sessionVars.SUID);
 
-            log.Debug("Getting IP info");
+            log.Debug("User is not timed out, session timestamp refreshed, getting IP info");
             string originalIp = sessionVars.IPAddress;
             string originalClientIp = sessionVars.ClientIPAddress;
             string currentIp = actionContext.Request.GetClientIpAddress();

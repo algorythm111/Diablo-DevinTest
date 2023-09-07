@@ -34,9 +34,9 @@ namespace EM.UI.MVC.Helpers
             try
             {
                 var allowedHostFromAppSettings = ConfigurationManager.AppSettings.Get("CORS_ALLOWED_HOSTS");
-                logger.Debug("[CorsHelper] Allowed Hosts from AppSettings: {allowedHostFromAppSettings}", allowedHostFromAppSettings ?? "NULL");
+                logger.Verbose("[CorsHelper] Allowed Hosts from AppSettings: {allowedHostFromAppSettings}", allowedHostFromAppSettings ?? "NULL");
                 var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb(logger);
-                logger.Debug("[CorsHelper] Allowed Hosts: {allowedHosts}", allowedHosts);
+                logger.Verbose("[CorsHelper] Allowed Hosts: {allowedHosts}", allowedHosts);
 
                 if (!string.IsNullOrEmpty(allowedHosts))
                 {
