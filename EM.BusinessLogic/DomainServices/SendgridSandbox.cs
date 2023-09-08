@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.DomainServices
             Response response = await sendGridClient.SendEmailAsync(msg).ConfigureAwait(false);
 
             var statusCode = response.StatusCode;
-            logger.LogInformation("Received SendGrid response with Status Code {StatusCode}", statusCode);
+            logger.LogInformation("Received SendGrid response with Status Code {StatusCodeStr}", statusCode.ToString());
 
             // expecting to receive a 200 OK response (as opposed to the 202 ACCEPTED response that is returned for successful non-sandbox requests)
             var success = statusCode == HttpStatusCode.OK; 
@@ -104,8 +104,8 @@ namespace EM.BusinessLogic.DomainServices
                     logger.LogError(ex, "An error occurred while reading the SendGrid response body");
                 }
 
-                logger.LogError("Unexpected response from SendGrid: {StatusCode} {ResponseBody}",
-                    statusCode,
+                logger.LogError("Unexpected response from SendGrid: {StatusCodeStr} {ResponseBody}",
+                    statusCode.ToString(),
                     content?.Truncate(1024, "..."));
             }
 
