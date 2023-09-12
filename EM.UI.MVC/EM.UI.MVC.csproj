@@ -2757,7 +2757,6 @@
     <Folder Include="Areas\Home\Views\Shared\" />
     <Folder Include="Areas\Navigation\Models\" />
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
-    <Folder Include="Areas\Settings\Angular\ResetPassword\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />
