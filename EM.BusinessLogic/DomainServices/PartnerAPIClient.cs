@@ -387,16 +387,16 @@ namespace EM.BusinessLogic.DomainServices
                             strContent.ConfigureAwait(false);
                             strContent.Wait();
                             var responseStr = strContent.Result;
-                            _logger.LogError("Partner API - {Msg}. {StatusCode} {Reason}. {ResponseContent}", msg, statusCode, reason, responseStr);
+                            _logger.LogError("Partner API - {Msg}. {StatusCodeInt} {Reason}. {ResponseContent}", msg, statusCode, reason, responseStr);
                         }
                         else
                         {
-                            _logger.LogError("Partner API - {Msg}. {StatusCode} {Reason}", msg, statusCode, reason);
+                            _logger.LogError("Partner API - {Msg}. {StatusCodeInt} {Reason}", msg, statusCode, reason);
                         }
                     }
                     else
                     {
-                        _logger.LogWarning("Partner API - {Msg}. {StatusCode} {Reason}", msg, statusCode, reason);
+                        _logger.LogWarning("Partner API - {Msg}. {StatusCodeInt} {Reason}", msg, statusCode, reason);
                     }
                 }
             }

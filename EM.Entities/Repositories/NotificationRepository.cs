@@ -483,6 +483,10 @@ namespace EM.Entities.Repositories
                 entity.SENDAFTER = sendAfter;
             }
             context.NOTIFICATION_QUEUE.Add(entity);
+
+            _logger.LogDebug("Notification {NotificationQueueId} queued (Type Template ID: {NotificationTypeTemplateId}, State: {NotificationQueueState}, Type: {NotificationQueueType}, Entity ID: {EntityId}, Manual: {IsManual}, Send After: {SendAfter})",
+                entity.QUEUEID, typeTemplateId, queueState, notificationQueueType, entityId, isManual, sendAfter);
+            
             return entity.QUEUEID;
         }
 

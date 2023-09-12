@@ -34,7 +34,7 @@ namespace EM.UI.MVC.Controllers
         {
             try
             {
-                _logger.Debug("Intializing login sequence");
+                _logger.Verbose("Intializing login sequence");
                 CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
                 var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
                 if (sourceToken.IsCancellationRequested)
@@ -65,10 +65,9 @@ namespace EM.UI.MVC.Controllers
                 var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
 
                 var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
-                _logger.Debug("[LOGIN] FE Version is {feVersion}", feVersion);
                 if (string.IsNullOrEmpty(feVersion)) feVersion = "";
                 string backendVersion = await versionTask;
-                _logger.Debug("[LOGIN] Backend Version is {backendVersion}", backendVersion);
+                _logger.Debug("[LOGIN] Backend Version is {backendVersion}, FE Version is {feVersion}", backendVersion, feVersion);
                 if (string.IsNullOrEmpty(backendVersion))
                 {
                     _logger.Debug("[LOGIN] Backend Version empty. Redirecting to ServerError");
@@ -76,12 +75,12 @@ namespace EM.UI.MVC.Controllers
                 }
 
                 string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
-                _logger.Debug("[LOGIN] VersionInfo is {displayVersion}", displayVersion);
+                _logger.Verbose("[LOGIN] VersionInfo is {displayVersion}", displayVersion);
                 model.VersionInfo = displayVersion;
 
                 // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
                 // after the login, the database will handle if the UX is turned on/off for a role/company
-                _logger.Debug("[LOGIN] Checking ShouldUseNewLook");
+                _logger.Verbose("[LOGIN] Checking ShouldUseNewLook");
                 var useNewLook = await ShouldUseNewLook();
 
                 _logger.Debug("[LOGIN] useNewLook is {useNewLook}", useNewLook);

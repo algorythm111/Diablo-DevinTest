@@ -43,10 +43,10 @@ namespace EM.UI.MVC.Helpers
             try
             {
                 string brandingUrlsFromAppSettings = ConfigurationManager.AppSettings.Get(urlsSectionForAppSettings);
-                logger.Debug("[BrandingHelper] Branding Urls from AppSettings: {urls}", brandingUrlsFromAppSettings ?? "NULL");
+                logger.Verbose("[BrandingHelper] Branding Urls from AppSettings: {urls}", brandingUrlsFromAppSettings ?? "NULL");
 
                 string brandingUrls = !string.IsNullOrEmpty(brandingUrlsFromAppSettings) ? brandingUrlsFromAppSettings : GetBrandingUrlsFromDatabase(brandingUrlsKey);
-                logger.Debug("[BrandingHelper] Branding Urls: {brandingUrls}", brandingUrls);
+                logger.Verbose("[BrandingHelper] Branding Urls: {brandingUrls}", brandingUrls);
 
                 if (!string.IsNullOrEmpty(brandingUrls))
                 {
@@ -55,7 +55,7 @@ namespace EM.UI.MVC.Helpers
 
                     if (tdaBrandingUrlsList.Any(url => host.Contains(url)))
                     {
-                        logger.Debug("[BrandingHelper] Host matched with one of the branding urls from {brandingUrlsKey}", brandingUrlsKey);
+                        logger.Verbose("[BrandingHelper] Host matched with one of the branding urls from {brandingUrlsKey}", brandingUrlsKey);
                         IsSiteBranded = true;
                     }
                 }

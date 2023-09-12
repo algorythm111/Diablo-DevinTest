@@ -14,6 +14,7 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Entities.Repositories
 {
@@ -22,15 +23,18 @@ namespace EM.Entities.Repositories
         private readonly IOracleContext _oracleContext;
         private readonly INotificationDal _notificationDal;
         private readonly IDocumentManagementDal _documentManagementDal;
+        private readonly ILogger<DocumentManagementNotificationRepository> _logger;
 
         public DocumentManagementNotificationRepository(
             IOracleContext oracleContext,
             INotificationDal notificationDal,
-            IDocumentManagementDal documentManagementDal)
+            IDocumentManagementDal documentManagementDal,
+            ILogger<DocumentManagementNotificationRepository> logger)
         {
             _oracleContext = oracleContext;
             _notificationDal = notificationDal;
             _documentManagementDal = documentManagementDal;
+            _logger = logger;
         }
 
         [Transaction]
@@ -49,10 +53,12 @@ namespace EM.Entities.Repositories
                 {
                     continue;
                 }
-
+               
                 var record = _notificationDal.GetNotificationQueueByNotificationId(notificationId)
                     .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _documentManagementDal.GetEnvelopeRecipient(x.ENTITYID).FirstOrDefault() })
                     .Single();
+                
+                _logger.LogDebug("Envelope processed: NotificationQueueId: {NotificationQueueId}, EnvelopeId: {EnvelopeId}, EnvelopeRecipientId: {EnvelopeRecipientId}", record.NotificiationQueue.QUEUEID, record.EnvelopeRecipient.DOCUMENTENVELOPEID, record.EnvelopeRecipient.DOCUMENTENVELOPERECIPIENTID);
 
                 _oracleContext.DOCUMENT_ENVELOPE_EVENTS.Add(new Documents.DOCUMENT_ENVELOPE_EVENT()
                 {
