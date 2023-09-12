@@ -2666,14 +2666,6 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Trace]
-        private bool MeetsHistoryRequirements(string newPassword, string loginId)
-        {
-            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
-            var count = result.FirstOrDefault();
-            return count == 0;
-        }
-
         [Transaction]
         public bool IsUserSA(int userId)
         {
@@ -2857,6 +2849,7 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
+        [Trace]
         private bool MatchPassword(string newPassword, string confirmPassword)
         {
             return newPassword == confirmPassword;
@@ -2880,7 +2873,7 @@ namespace EM.Entities.Repositories
             return string.Format(LoginLink, currentUrl);
         }
 
-        [Transaction]
+        [Trace]
         private string GenerateAccountResetPasswordToken(string loginId)
         {
             var token = string.Empty;
@@ -2902,7 +2895,7 @@ namespace EM.Entities.Repositories
             return token;
         }
 
-        [Transaction]
+        [Trace]
         private ISaveResult ResetPassword(string newPassword, BS__EMS_USER user)
         {
             var result = new SaveResult();
@@ -2936,6 +2929,14 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", user.LOGINID, maxPasswords);
 
             return result;
+        }
+
+        [Trace]
+        private bool MeetsHistoryRequirements(string newPassword, string loginId)
+        {
+            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
+            var count = result.FirstOrDefault();
+            return count == 0;
         }
         /*
 Public Sub LogUpdate(

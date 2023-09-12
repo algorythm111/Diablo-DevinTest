@@ -21,6 +21,8 @@ namespace EM.Tests.APIControllerTests
     {
         private int testCompany = 106371; // ABCC Sample Company
         private int testRole = 22; // SOA
+        private readonly string _weakPassword = "weak-password";
+        private readonly TimeSpan _resetPasswordTTL = TimeSpan.FromHours(24);
 
         public AccountControllerTests()
         {
@@ -883,8 +885,6 @@ namespace EM.Tests.APIControllerTests
             entity.PASSWORDMUSTCHANGE = "N";
             Database.SaveChanges();
             Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT('" + currentPassword + "') WHERE USERID = :USERID", userid);
-
-
         }
 
         [Fact]
@@ -911,10 +911,7 @@ namespace EM.Tests.APIControllerTests
             entity.ALLOWPASSWORDRESETONPPTPORTAL = "N";
             Database.SaveChanges();
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("IMUNNS");
             Database.Entry(entity).Reload();
@@ -926,12 +923,71 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWrongTokenStillSuccess()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var token2 = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token2);
+            Assert.True(result.IsSuccessStatusCode);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordStrongPasswordChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token);
+            Assert.True(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            Assert.Equal(strongPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWeakPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+
+            string oldPassword = SessionScaffolder.GetPassword("HAARON");
+
+            var result = ResetPassword(loginId, DateTime.UtcNow, _weakPassword, _weakPassword, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            Assert.Equal(oldPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordStrongExpiredPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            string oldPassword = SessionScaffolder.GetPassword("HAARON");
+
+            var expiredDate = DateTime.UtcNow.Subtract(_resetPasswordTTL).Subtract(TimeSpan.FromMinutes(1));
+            var result = ResetPassword(loginId, expiredDate, strongPassword, strongPassword, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            Assert.Equal(oldPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetPasswordNoCompanyTest()
         {
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("KEVANS79");
 
@@ -1377,6 +1433,46 @@ namespace EM.Tests.APIControllerTests
 
         }
 
+        private string GenerateStrongPassword()
+        {
+            return System.Web.Security.Membership.GeneratePassword(25, 10);
+        }
 
+        private HttpResponseMessage ResetPassword(
+            string loginId,
+            DateTime? tokenGenerateDate,
+            string password,
+            string confirmPassword,
+            string resetSaveToDatabaseToken,
+            string resetSendToControllerToken)
+        {
+            var controller = GenerateAccountController();
+
+            var entity = Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == loginId);
+            entity.RESETPASSWORDKEY = resetSaveToDatabaseToken;
+            entity.RESETPASSWORDKEYGENERATEDATE = tokenGenerateDate;
+            Database.SaveChanges();
+
+            var model = new ResetPasswordDTO()
+            {
+                ResetPasswordToken = resetSendToControllerToken,
+                LoginId = loginId,
+                NewPassword = password,
+                ConfirmPassword = confirmPassword,
+            };
+
+            return controller.ResetPassword(model);
+        }
+
+        private AccountController GenerateAccountController()
+        {
+            var context = new ContextGenerator().GenerateEmptyControllerContext();
+
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService, FeatureRepository, GetLogger<AccountController>())
+            { ControllerContext = context };
+
+            return controller;
+        }
     }
 }
