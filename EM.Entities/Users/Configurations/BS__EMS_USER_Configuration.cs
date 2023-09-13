@@ -63,11 +63,16 @@ namespace EM.Entities.Users.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.RESETPASSWORDKEY)
+              .IsFixedLength()
+              .IsUnicode(false);
+
+            Property(e => e.RESETPASSWORDKEYGENERATEDATE)
+              .IsOptional();
 
             Property(e => e.NEWDEVICELOGINNOTIFY)
                 .IsFixedLength()
                 .IsUnicode(false);
-
 
             Property(e => e.NEWDEVICELOGINCHALLENGE)
                 .IsFixedLength()
