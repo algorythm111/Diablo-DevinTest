@@ -2825,12 +2825,17 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var user = GetUserByLoginId(loginId).Where(u => u.RESETPASSWORDKEY == token)
-               .FirstOrDefault();
-
+            var user = GetUserByLoginId(loginId).FirstOrDefault();
+              
             // Made intentioanlly; To prevent token brutforce;
             if (user == null)
             {
+                return result;
+            }
+
+            if(user.RESETPASSWORDKEY != token)
+            {
+                log.Error($"Reset password attempt with wrong token; LoginId: {loginId}; Token: {token}");
                 return result;
             }
 

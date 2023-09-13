@@ -397,6 +397,8 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
         {
+            _logger.LogDebug($"Reset password attemt; LoginId: {dto.LoginId};");
+
             var result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword, dto.ConfirmPassword);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
