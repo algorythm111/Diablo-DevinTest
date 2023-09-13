@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void SetSecurityLevel(string suid, int securityLevel);
         LegacySecurityLevel GetSecurityLevel(int userId, int roleId, int companyId);
         string ForgotPassword(string loginId, string currentUrl);
-        ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword, string confirmNewPassword);
+        ISaveResult ChangePassword(ChangePasswordDTO dto);
         bool PasswordMustChange(string loginId);
         List<string> AllowableIPAddresses(int roleId, int companyId);
         bool IsSessionExpired(string suid);

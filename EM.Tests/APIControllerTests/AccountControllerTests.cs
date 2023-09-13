@@ -828,6 +828,21 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordEmptyPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var password = string.Empty;
+
+            var result = ResetPassword(loginId, DateTime.UtcNow, password, password, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
+            Assert.NotEqual(password, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetPasswordDifferentStrongPasswordNotChanged()
         {
             var loginId = "HAARON";
@@ -838,7 +853,7 @@ namespace EM.Tests.APIControllerTests
             var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword2, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
-            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
             Assert.NotEqual(strongPassword, currentPassword);
         }
 
@@ -849,12 +864,12 @@ namespace EM.Tests.APIControllerTests
             var loginId = "HAARON";
             var token = Guid.NewGuid().ToString();
 
-            string oldPassword = SessionScaffolder.GetPassword("HAARON");
+            string oldPassword = SessionScaffolder.GetPassword(loginId);
 
             var result = ResetPassword(loginId, DateTime.UtcNow, _weakPassword, _weakPassword, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
-            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
             Assert.Equal(oldPassword, currentPassword);
         }
 
@@ -866,13 +881,13 @@ namespace EM.Tests.APIControllerTests
             var token = Guid.NewGuid().ToString();
             var strongPassword = GenerateStrongPassword();
 
-            string oldPassword = SessionScaffolder.GetPassword("HAARON");
+            string oldPassword = SessionScaffolder.GetPassword(loginId);
 
             var expiredDate = DateTime.UtcNow.Subtract(_resetPasswordTTL).Subtract(TimeSpan.FromMinutes(1));
             var result = ResetPassword(loginId, expiredDate, strongPassword, strongPassword, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
-            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
             Assert.Equal(oldPassword, currentPassword);
         }
 
