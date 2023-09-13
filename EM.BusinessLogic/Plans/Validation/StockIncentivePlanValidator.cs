@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private bool ValidatePiuDistributionMethod(IFeatureRepository repo, StockIncentivePlan plan)
         {
 
-            if (repo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId).Enabled)
+            if (repo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId).Enabled && plan.EnablePiu)
                 return !plan.PiuDistributionMethod.Equals(PiuDistributionMethod.Unspecified);
             return true;
         }

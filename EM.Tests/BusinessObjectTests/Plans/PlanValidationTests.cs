@@ -14,7 +14,7 @@ using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Plans
 {
-    public class PlanValidationTests  : BaseTest
+    public class PlanValidationTests : BaseTest
     {
 
         [Fact]
@@ -59,12 +59,37 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Theory]
+        [InlineData(true, PiuDistributionMethod.Cash)]
+        [InlineData(false, PiuDistributionMethod.Unspecified)]
+        public void ValidatePlanEnablePiuPassTest(bool enablePiu, PiuDistributionMethod piuDistributionMethod)
+        {
+            // setup
+            var plan = MakeGoodPlan();
+            plan.EnablePiu = enablePiu;
+            //If EnablePiu is false than there is no validation for PiuDistributionMethod
+            plan.PiuDistributionMethod = piuDistributionMethod;
+
+            var featureRepository = Substitute.For<IFeatureRepository>();
+            featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId)
+                .Returns(new IsFeatureEnabledResult(default, true, default, default));
+
+            // test
+            var validation = plan.Validate(featureRepository);
+
+            // assert
+            Assert.True(validation.IsValid);
+            Assert.Equal(0, validation.Errors.Count);
+        }
+
         [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void ValidatePlanProfitInterestFailTest()
         {
             // setup
             var plan = MakeGoodPlan();
+            plan.EnablePiu = true;
             plan.PiuDistributionMethod = PiuDistributionMethod.Unspecified;
 
             var featureRepository = Substitute.For<IFeatureRepository>();
@@ -256,7 +281,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.GrantNumberPrefixLevel = GrantNumberLevel.OptionType;
             plan.GrantNumberSuffixLevel = GrantNumberLevel.OptionType;
             plan.PlanLevelNextGrantNumber = 1;
-            plan.Security = new Security { Id = 2, OriginalPrice = 5, TickerSymbol = "FOO"};
+            plan.Security = new Security { Id = 2, OriginalPrice = 5, TickerSymbol = "FOO" };
             plan.ReleaseTerm = new ReleaseTerm { ReleaseDate = new DateTime(2012, 1, 1) };
             plan.PiuDistributionMethod = PiuDistributionMethod.Stock;
 

@@ -107,6 +107,7 @@ namespace EM.BusinessLogic.Plans
         public bool VestingAccelerates { get; set; }
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
+        public bool EnablePiu { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
@@ -140,7 +141,7 @@ namespace EM.BusinessLogic.Plans
             TaxPaymentConfigurations = new List<TaxPaymentConfiguration>();
             DividendEquivalentConfigurations = new List<DividendEquivalentConfiguration>();
             TerminationConfigurations = new List<AwardTerminationConfiguration>();
-            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();            
+            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
         }
 
         [Transaction]

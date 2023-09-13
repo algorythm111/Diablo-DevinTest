@@ -68,14 +68,22 @@
                     vm.alertsService.addNewAlert(alert);
                     return;
                 }
-                if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
+                if (vm.newGrant.awardType === "PIU" && !vm.enablePiu) {
+                    alert = {
+                        type: "danger",
+                        message: "The selected plan does not have PIUs enabled and the current grant type is set to PIU"
+                    }
+                    vm.alertsService.addNewAlert(alert);
+                    return;
+                }
+                else if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
                     alert = {
                         type: "danger",
                         message: "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
                     }
                     vm.alertsService.addNewAlert(alert);
                     return;
-                } 
+                }
                 alert = {
                     type: "info",
                     message: "Saving changes..."
@@ -132,7 +140,7 @@
                         const isoCreatePromise =
                             createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
 
-                        isoCreatePromise.then(function() {
+                        isoCreatePromise.then(function () {
                             vm.alertsService.clearAlerts();
                             vm.aNewGrantCreated = true;
                             if (shouldExitAfterSave) {
@@ -142,7 +150,7 @@
 
                             vm.alertsService.createSavedAlert();
                         });
-                        isoCreatePromise.catch(function(err) {
+                        isoCreatePromise.catch(function (err) {
                             vm.alertsService.clearAlerts();
                             vm.alertsService.createErrorAlert(err);
                         });
@@ -210,6 +218,13 @@
                     if (plan && plan.piuVestingType) {
                         vm.newGrant.piuVestingType = plan.piuVestingType;
                     }
+                    if (plan && plan.enablePiu) {
+                        vm.newGrant.enablePiu = plan.enablePiu;
+                        vm.enablePiu = plan.enablePiu;
+                    } else {
+                        vm.newGrant.enablePiu = null;
+                        vm.enablePiu = null;
+                    }
                     if (plan && plan.piuDistributionMethod) {
                         vm.newGrant.piuDistributionMethod = plan.piuDistributionMethod;
                         vm.piuPlanDistributionMethod = plan.piuDistributionMethod;
@@ -257,9 +272,9 @@
         }
 
         vm.newGrantDateChanged = () => {
-            $timeout(function() {
+            $timeout(function () {
                 let sharesOutstandingPromise: any;
-                    vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
+                vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
                 if (vm.newGrant.grantDate) {
                     if (vm.grantSvc.isOptionGrant(vm.grantSvc.grant.awardType)) {
                         sharesOutstandingPromise = vm.grantSvc.getOptionsSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);

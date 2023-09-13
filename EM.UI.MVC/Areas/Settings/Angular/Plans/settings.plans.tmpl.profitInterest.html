@@ -50,7 +50,8 @@
                             <div class="col-sm-3 form-group">
                                 <select id="selPiuDistMethod"
                                         class="form-control input-sm"
-                                        name="piuDistMethod" required
+                                        name="piuDistMethod"
+                                        ng-required="ctrl.planSvc.planDetail.enablePiu"
                                         ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
                                         ng-options="dm for dm in ctrl.distributionMethodOptions"
                                         ng-disabled="!ctrl.enableControls">

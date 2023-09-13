@@ -92,7 +92,7 @@
         }
 
         get profitInterestTabVisible() {
-            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > -1;
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > -1 && this.planSvc.planDetail.enablePiu;
         }
 
         get rightsTabVisible() {

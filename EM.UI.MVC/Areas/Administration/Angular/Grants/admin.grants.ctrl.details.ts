@@ -63,6 +63,13 @@
                     if (plan && plan.piuVestingType) {
                         me.grantService.grant.piuVestingType = plan.piuVestingType;
                     }
+                    if (plan && plan.enablePiu) {
+                        me.grantService.grant.enablePiu = plan.enablePiu;
+                        me.grantService.enablePiu = plan.enablePiu;
+                    } else {
+                        me.grantService.grant.enablePiu = null;
+                        me.grantService.enablePiu = null;
+                    }
                     if (plan && plan.piuDistributionMethod) {
                         me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
                         me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;

@@ -1242,6 +1242,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
                 entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
+                entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -2212,7 +2213,8 @@ namespace EM.Entities.Repositories
                     CacheExercisePermitted = x.CASHEXERCISEPERMITTED,
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
-                    AccelerationPercent = x.ACCELERATIONPERCENT
+                    AccelerationPercent = x.ACCELERATIONPERCENT,
+                    EnablePiu = x.ENABLEPIU == "Y"
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2272,6 +2274,7 @@ namespace EM.Entities.Repositories
                 plan.VestingOccurs = entity.VestingOccurs.ToBoolean();
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
+                plan.EnablePiu = entity.EnablePiu;
 
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)

@@ -51,6 +51,7 @@
             vm.grantPackageModels = {};
             vm.retirementEligibilityDateHolder = null;
             vm.piuPlanDistributionMethod = null;
+            vm.enablePiu = null;
             vm.showPIU = $localStorage.userProfileLocal.showPIU;
             vm.isPiuDistributionDisabled = false;
             vm.isPerformanceTrueupProcessed = false;
@@ -555,6 +556,9 @@
                     }
                     if (vm.grant.piuDistributionMethod) {
                         vm.piuPlanDistributionMethod = vm.grant.piuDistributionMethod;
+                    }
+                    if (vm.grant.enablePiu) {
+                        vm.enablePiu = vm.grant.enablePiu;
                     }
 
                     // rearrange termination overrides 
