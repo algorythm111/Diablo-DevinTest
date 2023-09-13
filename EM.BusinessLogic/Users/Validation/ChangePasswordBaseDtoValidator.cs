@@ -6,7 +6,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Linq;
 
-namespace EM.BusinessLogic.User.Validation
+namespace EM.BusinessLogic.Users.Validation
 {
     public class ResetPasswordBaseDtoValidator<T> : AbstractValidator<T> where T : ChangePasswordBaseDto
     {

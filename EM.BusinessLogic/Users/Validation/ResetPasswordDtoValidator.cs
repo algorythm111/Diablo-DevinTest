@@ -3,7 +3,7 @@ using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Users;
 using FluentValidation;
 
-namespace EM.BusinessLogic.User.Validation
+namespace EM.BusinessLogic.Users.Validation
 {
     public class ResetPasswordDtoValidator : ResetPasswordBaseDtoValidator<ResetPasswordDTO>
     {
