@@ -23,9 +23,9 @@ using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
-using EM.BusinessLogic.User.Validation;
 using EM.DTO.Users;
 using Superpower.Model;
+using EM.BusinessLogic.Users.Validation;
 
 namespace EM.Entities.Repositories
 {
