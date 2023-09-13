@@ -828,6 +828,22 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordDifferentStrongPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+            var strongPassword2 = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword2, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            Assert.NotEqual(strongPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetPasswordWeakPasswordNotChanged()
         {
             var loginId = "HAARON";
