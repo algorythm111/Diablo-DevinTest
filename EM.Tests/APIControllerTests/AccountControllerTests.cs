@@ -350,7 +350,6 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             var reason = response.Content.ReadAsStringAsync().Result;
             Assert.Contains("You do not have access to this company.", reason);
-
         }
 
         [Fact]
