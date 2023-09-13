@@ -23,6 +23,9 @@ using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.User.Validation;
+using EM.DTO.Users;
+using Superpower.Model;
 
 namespace EM.Entities.Repositories
 {
@@ -47,8 +50,12 @@ namespace EM.Entities.Repositories
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<UserRepository>();
 
-        public UserRepository(IOracleContext databaseContext, ICompanyRepository companyRepository,
-            IEquityHolderRepository equityHolderRepository, ILegacyRepository legacyRepository, IWorkflowRepository workflowRepository) : base(databaseContext)
+        public UserRepository(
+            IOracleContext databaseContext, 
+            ICompanyRepository companyRepository,
+            IEquityHolderRepository equityHolderRepository, 
+            ILegacyRepository legacyRepository, 
+            IWorkflowRepository workflowRepository) : base(databaseContext)
         {
             _companyRepository = companyRepository;
             _equityHolderRepository = equityHolderRepository;
@@ -1293,51 +1300,26 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword, string confirmNewPassword)
+        public ISaveResult ChangePassword(ChangePasswordDTO dto)
         {
-            loginId = loginId.ToUpper();
+            var loginId = dto.LoginId.ToUpper();
             var result = new SaveResult();
-            var isMatch = MatchPassword(newPassword, confirmNewPassword);
-            if (!isMatch)
+
+            var validator = new ChangePasswordDtoValidator(this);
+            var validateResult = validator.Validate(dto);
+
+            if (!validateResult.IsValid)
             {
-                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                result.Errors.AddRange(validateResult.Errors.Select(x => x.ErrorMessage));
                 return result;
             }
 
-            var user = GetUserByLoginId(loginId).FirstOrDefault();
-            if (user == null)
-            {
-                result.Errors.Add(PasswordResetResult.NotFound);
-                return result;
-            }
+            var user = GetUserByLoginId(loginId).First();
 
-            if (TempPasswordExpired(user.USERID))
-            {
-                result.Errors.Add(PasswordResetResult.TemporaryPasswordExpired);
-                return result;
-            }
-
-            var currentPassword = GetPassword(loginId);
-            if (currentPassword != oldPassword)
-            {
-                result.Errors.Add(PasswordResetResult.NotFound);
-                return result;
-            }
-
-            result = (SaveResult)ResetPassword(newPassword, user);
+            result = (SaveResult)ResetPassword(dto.NewPassword, user);
             context.SaveChanges();
 
             return result;
-        }
-
-        [Trace]
-        private bool TempPasswordExpired(decimal userId)
-        {
-            var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
-            if (userEntity == null) return true;
-            return userEntity.PASSWORDMUSTCHANGE == "Y" && !userEntity.PASSWORDMODIFIEDDATE.HasValue &&
-                   userEntity.LASTMODDATETIME.HasValue &&
-                   userEntity.LASTMODDATETIME.Value < DateTime.Now.AddDays(-1);
         }
 
         [Transaction]
@@ -2651,21 +2633,6 @@ namespace EM.Entities.Repositories
                 };
         }
 
-        [Trace]
-        private bool MeetsComplexityRules(string newPassword)
-        {
-            if (newPassword.Length < 10) return false;
-            var chars = newPassword.ToCharArray();
-            int successCounts = 0;
-            if (chars.Any(x => char.IsNumber(x)) || chars.Any(x => char.IsDigit(x))) successCounts++;
-            if (chars.Any(x => char.IsUpper(x))) successCounts++;
-            if (chars.Any(x => char.IsLower(x))) successCounts++;
-            if (chars.Any(x => char.IsSymbol(x)) || chars.Any(x => char.IsPunctuation(x))) successCounts++;
-            if (successCounts >= 3) return true;
-
-            return false;
-        }
-
         [Transaction]
         public bool IsUserSA(int userId)
         {
@@ -2804,28 +2771,20 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ResetPassword(string loginId, string token, string newPassword, string confirmNewPassword)
+        public ISaveResult ResetPassword(ResetPasswordDTO dto)
         {
             var result = new SaveResult();
 
-            // check is match
-            var isMatch = MatchPassword(newPassword, confirmNewPassword);
-            if (!isMatch)
+            var validator = new ResetPasswordDtoValidator(this);
+            var validateResult = validator.Validate(dto);
+
+            if(!validateResult.IsValid)
             {
-                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                result.Errors.AddRange(validateResult.Errors.Select(x => x.ErrorMessage));
                 return result;
             }
 
-            // check is complex before check for user to prevent user to 
-            // figure out is token exist by setting unsatisfying password
-            var isComplex = MeetsComplexityRules(newPassword);
-            if (!isComplex)
-            {
-                result.Errors.Add(PasswordResetResult.FailsComplexity);
-                return result;
-            }
-
-            var user = GetUserByLoginId(loginId).FirstOrDefault();
+            var user = GetUserByLoginId(dto.LoginId).FirstOrDefault();
               
             // Made intentioanlly; To prevent token brutforce;
             if (user == null)
@@ -2833,20 +2792,13 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if(user.RESETPASSWORDKEY != token)
+            if(user.RESETPASSWORDKEY != dto.ResetPasswordToken)
             {
-                log.Error($"Reset password attempt with wrong token; LoginId: {loginId}; Token: {token}");
+                log.Error($"Reset password attempt with wrong token; LoginId: {dto.LoginId}; Token: {dto.ResetPasswordToken}");
                 return result;
             }
 
-            if (!user.RESETPASSWORDKEYGENERATEDATE.HasValue
-                || user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow)
-            {
-                result.Errors.Add(PasswordResetResult.FailsTTL);
-                return result;
-            }
-
-            var resetResult = ResetPassword(newPassword, user);
+            var resetResult = ResetPassword(dto.NewPassword, user);
             user.RESETPASSWORDKEY = null;
             user.RESETPASSWORDKEYGENERATEDATE = null;
 
@@ -2854,22 +2806,63 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
-        [Trace]
-        private bool MatchPassword(string newPassword, string confirmPassword)
+        [Transaction]
+        public bool MeetsHistoryRequirements(string newPassword, string loginId)
         {
-            return newPassword == confirmPassword;
+            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
+            var count = result.FirstOrDefault();
+            return count == 0;
+        }
+
+        [Transaction]
+        public bool TokenTtlValid(string loginId)
+        {
+            var user = GetUserByLoginId(loginId).FirstOrDefault();
+
+            return !user.RESETPASSWORDKEYGENERATEDATE.HasValue || 
+                user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow;
+        }
+
+        [Transaction]
+        public bool IsUserExist(string loginId)
+        {
+            return GetUserByLoginId(loginId).Any();
         }
 
         [Trace]
-        private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
+        public bool TempPasswordExpired(string loginId)
         {
-            return string.Format(ResetPasswordLink, currentUrl, token);
+            var user = GetUserByLoginId(loginId).FirstOrDefault();
+
+            return loginId != null && TempPasswordExpired(user.USERID);
+        }
+
+        public bool OldPasswordDoesNotMatch(string loginId, string oldPassword)
+        {
+            var currentPassword = GetPassword(loginId);
+            return currentPassword != oldPassword;
+        }
+
+        [Trace]
+        private bool TempPasswordExpired(decimal userId)
+        {
+            var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
+            if (userEntity == null) return true;
+            return userEntity.PASSWORDMUSTCHANGE == "Y" && !userEntity.PASSWORDMODIFIEDDATE.HasValue &&
+                   userEntity.LASTMODDATETIME.HasValue &&
+                   userEntity.LASTMODDATETIME.Value < DateTime.Now.AddDays(-1);
         }
 
         [Trace]
         private IQueryable<BS__EMS_USER> GetUserByLoginId(string loginId)
         {
             return context.BS__EMS_USERS.Where(u => u.LOGINID.ToLower() == loginId.ToLower());
+        }
+
+        [Trace]
+        private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
+        {
+            return string.Format(ResetPasswordLink, currentUrl, token);
         }
 
         [Trace]
@@ -2903,21 +2896,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult ResetPassword(string newPassword, BS__EMS_USER user)
         {
-            var result = new SaveResult();
-
-            var isComplex = MeetsComplexityRules(newPassword);
-            if (!isComplex)
-            {
-                result.Errors.Add(PasswordResetResult.FailsComplexity);
-                return result;
-            }
-
-            var meetsHistory = MeetsHistoryRequirements(newPassword, user.LOGINID);
-            if (!meetsHistory)
-            {
-                result.Errors.Add(PasswordResetResult.FailsHistory);
-                return result;
-            }
+            var result = new SaveResult();  
 
             var success = SetPassword(user.LOGINID, newPassword);
             if (!success)
@@ -2925,6 +2904,7 @@ namespace EM.Entities.Repositories
                 result.Errors.Add(PasswordResetResult.NotFound);
                 return result;
             }
+
             user.PASSWORDMUSTCHANGE = "N";
             user.PASSWORDMODIFIEDDATE = DateTime.Now;
 
@@ -2934,14 +2914,6 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", user.LOGINID, maxPasswords);
 
             return result;
-        }
-
-        [Trace]
-        private bool MeetsHistoryRequirements(string newPassword, string loginId)
-        {
-            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
-            var count = result.FirstOrDefault();
-            return count == 0;
         }
         /*
 Public Sub LogUpdate(

@@ -310,6 +310,9 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="User\Validation\ChangePasswordDtoValidator.cs" />
+    <Compile Include="User\Validation\ResetPasswordDtoValidator.cs" />
+    <Compile Include="User\Validation\ChangePasswordBaseDtoValidator.cs" />
     <Compile Include="Analytics\CarveOutAllocation.cs" />
     <Compile Include="Analytics\Enums\ProposedSeriesType.cs" />
     <Compile Include="Analytics\ProposedSeries.cs" />

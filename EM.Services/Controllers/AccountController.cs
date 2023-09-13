@@ -381,7 +381,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
-            var result = _userRepo.ChangePassword(dto.LoginId.ToUpper(), dto.OldPassword, dto.NewPassword, dto.ConfirmPassword);
+            var result = _userRepo.ChangePassword(dto);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
@@ -399,7 +399,7 @@ namespace EM.Services.Controllers
         {
             _logger.LogDebug($"Reset password attemt; LoginId: {dto.LoginId};");
 
-            var result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword, dto.ConfirmPassword);
+            var result = _userRepo.ResetPassword(dto);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
