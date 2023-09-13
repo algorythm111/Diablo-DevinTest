@@ -1270,8 +1270,6 @@ namespace EM.Tests.APIControllerTests
                 Database.SaveChanges();
                 setup.CleanupSession(suid);
             }
-
-
         }
 
         private string GenerateStrongPassword()
