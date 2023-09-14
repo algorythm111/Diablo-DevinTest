@@ -427,6 +427,7 @@
                                 });
 
                                 var filename = xhr.getResponseHeader("content-disposition").split('filename=')[1];
+                                var reportRunId = xhr.getResponseHeader("content-disposition").split('filename=')[1].match(/(\d+)/)[0];
 
                                 var blob;
 
@@ -458,7 +459,10 @@
 
                                     var timelog = "<h2>Your file is ready.</h2><br>";
                                     if (reportTitle && reportTitle !== "") {
-                                        timelog += "Report Name: " + reportTitle + "<br><br>"
+                                        timelog += "Report Name: " + reportTitle + "<br><br>";
+                                    }
+                                    if (reportRunId && reportRunId !== "") {
+                                        timelog += "Report Id: " + reportRunId + "<br><br>";
                                     }
                                     if(selectedParameters && selectedParameters !== "") {
                                         timelog += selectedParameters + "<br><br>";
