@@ -1279,7 +1279,7 @@ namespace EM.Entities.Repositories
             try
             {
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_user.sp_forgot_password(inloginid => :inloginid,resetpasswordurl => :resetpasswordurl, loginurl => :loginurl, contactusemail => :contactusemail, fromemail=> :fromemail, outmessage => :outmessage); END;",
+                    "BEGIN pkg_ems_user.sp_forgot_password_reset_password_link(inloginid => :inloginid,resetpasswordurl => :resetpasswordurl, loginurl => :loginurl, contactusemail => :contactusemail, fromemail=> :fromemail, outmessage => :outmessage); END;",
                     idParam, resetPasswordParam, LoginParam, contactUsEmailParam, fromEmailParam, outParam
                 );
 
