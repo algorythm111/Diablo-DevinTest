@@ -24,11 +24,9 @@ namespace EM.Entities.Equityholders
         [Column(Order = 1)]
         public DateTime ASOFDATE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string NAMEDEXECUTIVE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string INSIDER { get; set; }
         
