@@ -28,7 +28,7 @@ namespace EM.Tests.ExtensionTests
         {
             // fabricate a dummy controller for its context
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, new TestPathProvider(""), SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>());
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository);
             var config = new HttpConfiguration();
             var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/EM/api");
             var route = config.Routes.MapHttpRoute("DefaultApi", "api/{controller}/{id}");

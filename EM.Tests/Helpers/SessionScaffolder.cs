@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.Entities;
 using EM.Entities.DataAccess;
 using EM.Entities.Helpers;
@@ -29,6 +30,7 @@ namespace EM.Tests.Helpers
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IUserValidationRepository _userValidationRepository;
         private readonly ILogger<AccountController> _logger;
         private readonly TokenGenerator _generator;
 
@@ -43,7 +45,8 @@ namespace EM.Tests.Helpers
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IFeatureService featureService,
             IFeatureRepository featureRepository,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IUserValidationRepository userValidationRepository)
         {
             _oracleContext = oracleContext;
             _userRepo = userRepo;
@@ -56,6 +59,7 @@ namespace EM.Tests.Helpers
             _featureService = featureService;
             _featureRepository = featureRepository;
             _logger = logger;
+            _userValidationRepository = userValidationRepository;
         }
 
         public SessionScaffolder()
@@ -76,6 +80,8 @@ namespace EM.Tests.Helpers
                     new LongSharesQueryFactory(_oracleContext, new LongSharesEnumTranslator())),
                 _legacyRepo,
                 new WorkflowRepository(_oracleContext));
+
+            _userValidationRepository = new UserValidationRepository(_oracleContext, _userRepo);
         }
 
         public string Setup(int roleId, int companyId)
@@ -198,7 +204,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService, _featureRepository, _logger)
+                _featureService, _featureRepository, _logger, _userValidationRepository)
             { ControllerContext = context };
             controller.ChooseRole(roleId);
 
@@ -208,7 +214,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService, _featureRepository, _logger)
+                _featureService, _featureRepository, _logger, _userValidationRepository)
             { ControllerContext = context };
             controller.ChooseCompany(companyId);
         }
@@ -217,7 +223,7 @@ namespace EM.Tests.Helpers
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
-                _featureService, _featureRepository, _logger)
+                _featureService, _featureRepository, _logger, _userValidationRepository)
             { ControllerContext = context };
             controller.ChooseProxyCompany(proxyCompanyId);
         }

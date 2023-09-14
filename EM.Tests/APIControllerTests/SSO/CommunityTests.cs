@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests.SSO
             LegacyRepository.RegisterSessionVar(suid, "RETURNURL", encryptedPayload);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
@@ -51,7 +51,7 @@ namespace EM.Tests.APIControllerTests.SSO
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
             var response = controller.SSOCommunityLogin();
             var result = response.Content.ReadAsAsync<CommunityResponseDTO>().Result;
@@ -75,7 +75,7 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
             var response = controller.SSOCommunityLogin();
@@ -101,7 +101,7 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
             var response = controller.SSOCommunityLogin();
@@ -125,7 +125,7 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
             var response = controller.SSOCommunityReturnURL();
@@ -155,7 +155,7 @@ namespace EM.Tests.APIControllerTests.SSO
             LegacyRepository.RegisterSessionVar(suid, "RETURNURL", encryptedPayload);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
             var response = controller.SSOCommunityLogin();
@@ -166,7 +166,7 @@ namespace EM.Tests.APIControllerTests.SSO
 
             context = new ContextGenerator().GenerateControllerContext(suid);
             controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
             var newResponse = controller.SSOCommunityReturnURL();

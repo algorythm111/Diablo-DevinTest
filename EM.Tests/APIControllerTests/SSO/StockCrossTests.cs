@@ -30,7 +30,7 @@ namespace EM.Tests.APIControllerTests.SSO
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
@@ -51,7 +51,7 @@ namespace EM.Tests.APIControllerTests.SSO
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
@@ -72,7 +72,7 @@ namespace EM.Tests.APIControllerTests.SSO
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
@@ -94,7 +94,7 @@ namespace EM.Tests.APIControllerTests.SSO
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
@@ -116,7 +116,7 @@ namespace EM.Tests.APIControllerTests.SSO
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
+                FeatureService, FeatureRepository, GetLogger<AccountController>(), UserValidationRepository)
             { ControllerContext = context };
 
 
