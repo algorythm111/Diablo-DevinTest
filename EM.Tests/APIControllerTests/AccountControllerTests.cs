@@ -1354,7 +1354,8 @@ namespace EM.Tests.APIControllerTests
                 SchemaPropertiesRepository,
                 FeatureService,
                 FeatureRepository,
-                GetLogger<AccountController>())
+                GetLogger<AccountController>(),
+                UserValidationRepository)
             {
                 ControllerContext = context
             };

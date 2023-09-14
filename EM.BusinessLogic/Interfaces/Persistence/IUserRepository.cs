@@ -12,11 +12,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IUserRepository
     {
         ISaveResult ResetPassword(ResetPasswordDTO dto);
-        bool MeetsHistoryRequirements(string newPassword, string loginId);
-        bool TokenTtlValid(string loginId);
-        bool IsUserExist(string loginId);
-        bool TempPasswordExpired(string loginId);
-        bool OldPasswordDoesNotMatch(string loginId, string oldPassword);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);

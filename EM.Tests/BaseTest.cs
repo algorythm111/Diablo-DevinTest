@@ -85,6 +85,7 @@ namespace EM.Tests
         public string DefaultUser => ConfigurationManager.AppSettings["username"];
         public ILogger<T> GetLogger<T>() => _scope.ServiceProvider.GetService<ILogger<T>>();
         public IUserRepository UserRepository => _scope.ServiceProvider.GetService<IUserRepository>();
+        public IUserValidationRepository UserValidationRepository => _scope.ServiceProvider.GetService<IUserValidationRepository>();
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -236,7 +237,8 @@ namespace EM.Tests
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
-            collection.AddScoped<IUserRepository, UserRepository>();
+            collection.AddScoped<IUserRepository, UserRepository>(); 
+            collection.AddScoped<IUserValidationRepository, UserValidationRepository>(); 
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
             collection.AddScoped<ITaxRepository, TaxRepository>();

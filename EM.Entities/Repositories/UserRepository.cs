@@ -24,8 +24,6 @@ using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
 using EM.DTO.Users;
-using Superpower.Model;
-using EM.BusinessLogic.Users.Validation;
 
 namespace EM.Entities.Repositories
 {
@@ -34,7 +32,6 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class UserRepository : SessionInfoRepository, IUserRepository
     {
-        private readonly TimeSpan ResetPasswordLinkTTL = TimeSpan.FromHours(24);
         private readonly string ResetPasswordLink = "{0}/em/Account/ResetPassword?key={1}";
         private readonly string LoginLink = "{0}/em/Account/Login";
         private readonly string FromEmail = "no-reply@certent.com";
@@ -1295,7 +1292,6 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
-
             return outMessage;
         }
 
@@ -1303,20 +1299,9 @@ namespace EM.Entities.Repositories
         public ISaveResult ChangePassword(ChangePasswordDTO dto)
         {
             var loginId = dto.LoginId.ToUpper();
-            var result = new SaveResult();
-
-            var validator = new ChangePasswordDtoValidator(this);
-            var validateResult = validator.Validate(dto);
-
-            if (!validateResult.IsValid)
-            {
-                result.Errors.AddRange(validateResult.Errors.Select(x => x.ErrorMessage));
-                return result;
-            }
-
             var user = GetUserByLoginId(loginId).First();
 
-            result = (SaveResult)ResetPassword(dto.NewPassword, user);
+            var result = (SaveResult)ResetPassword(dto.NewPassword, user);
             context.SaveChanges();
 
             return result;
@@ -2774,16 +2759,6 @@ namespace EM.Entities.Repositories
         public ISaveResult ResetPassword(ResetPasswordDTO dto)
         {
             var result = new SaveResult();
-
-            var validator = new ResetPasswordDtoValidator(this);
-            var validateResult = validator.Validate(dto);
-
-            if(!validateResult.IsValid)
-            {
-                result.Errors.AddRange(validateResult.Errors.Select(x => x.ErrorMessage));
-                return result;
-            }
-
             var user = GetUserByLoginId(dto.LoginId).FirstOrDefault();
               
             // Made intentioanlly; To prevent token brutforce;
@@ -2804,53 +2779,6 @@ namespace EM.Entities.Repositories
 
             context.SaveChanges();
             return resetResult;
-        }
-
-        [Transaction]
-        public bool MeetsHistoryRequirements(string newPassword, string loginId)
-        {
-            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
-            var count = result.FirstOrDefault();
-            return count == 0;
-        }
-
-        [Transaction]
-        public bool TokenTtlValid(string loginId)
-        {
-            var user = GetUserByLoginId(loginId).FirstOrDefault();
-
-            return !user.RESETPASSWORDKEYGENERATEDATE.HasValue || 
-                user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow;
-        }
-
-        [Transaction]
-        public bool IsUserExist(string loginId)
-        {
-            return GetUserByLoginId(loginId).Any();
-        }
-
-        [Trace]
-        public bool TempPasswordExpired(string loginId)
-        {
-            var user = GetUserByLoginId(loginId).FirstOrDefault();
-
-            return loginId != null && TempPasswordExpired(user.USERID);
-        }
-
-        public bool OldPasswordDoesNotMatch(string loginId, string oldPassword)
-        {
-            var currentPassword = GetPassword(loginId);
-            return currentPassword != oldPassword;
-        }
-
-        [Trace]
-        private bool TempPasswordExpired(decimal userId)
-        {
-            var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
-            if (userEntity == null) return true;
-            return userEntity.PASSWORDMUSTCHANGE == "Y" && !userEntity.PASSWORDMODIFIEDDATE.HasValue &&
-                   userEntity.LASTMODDATETIME.HasValue &&
-                   userEntity.LASTMODDATETIME.Value < DateTime.Now.AddDays(-1);
         }
 
         [Trace]

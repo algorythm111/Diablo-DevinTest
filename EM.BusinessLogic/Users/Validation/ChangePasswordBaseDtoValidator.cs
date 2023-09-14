@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Users;
 using FluentValidation;
@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Users.Validation
 {
     public class ResetPasswordBaseDtoValidator<T> : AbstractValidator<T> where T : ChangePasswordBaseDto
     {
-        public ResetPasswordBaseDtoValidator(IUserRepository userRepository)
+        public ResetPasswordBaseDtoValidator(IUserValidationRepository userRepository)
         {
             RuleFor(x => x.NewPassword).NotEmpty();
 

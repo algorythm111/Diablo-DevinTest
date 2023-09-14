@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Users;
 using FluentValidation;
@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Users.Validation
 {
     public class ChangePasswordDtoValidator : ResetPasswordBaseDtoValidator<ChangePasswordDTO>
     {
-        public ChangePasswordDtoValidator(IUserRepository userRepository) : base(userRepository)
+        public ChangePasswordDtoValidator(IUserValidationRepository userRepository) : base(userRepository)
         {
             RuleFor(x => x.LoginId)
                 .Must(userRepository.IsUserExist)

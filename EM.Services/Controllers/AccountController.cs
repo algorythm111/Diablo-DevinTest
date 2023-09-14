@@ -32,13 +32,15 @@ using Microsoft.Owin.Security.OAuth;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Log;
-using EM.Entities.Results;
 using EM.DTO.Brokers;
 using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
 using Certent.EM.Logging;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Users.Validation;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -56,6 +58,7 @@ namespace EM.Services.Controllers
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IUserValidationRepository _userValidationRepository;
         private readonly ILogger<AccountController> _logger;
 
         /// <summary>
@@ -69,7 +72,8 @@ namespace EM.Services.Controllers
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IFeatureService featureService,
             IFeatureRepository featureRepository,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IUserValidationRepository userValidationRepository)
         {
             _userRepo = userRepository;
             _companyRepo = companyRepository;
@@ -80,6 +84,7 @@ namespace EM.Services.Controllers
             _featureService = featureService;
             _featureRepository = featureRepository;
             _logger = logger;
+            _userValidationRepository = userValidationRepository;
         }
 
 
@@ -381,6 +386,14 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
+            var validator = new ChangePasswordDtoValidator(_userValidationRepository);
+            var validateResult = validator.Validate(dto);
+
+            if (!validateResult.IsValid)
+            {
+                CreateErrorResponse(validateResult);
+            }
+
             var result = _userRepo.ChangePassword(dto);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
@@ -398,6 +411,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
         {
             _logger.LogDebug($"Reset password attemt; LoginId: {dto.LoginId};");
+
+            var validator = new ResetPasswordDtoValidator(_userValidationRepository);
+            var validateResult = validator.Validate(dto);
+
+            if (!validateResult.IsValid)
+            {
+                CreateErrorResponse(validateResult);
+            }
 
             var result = _userRepo.ResetPassword(dto);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
