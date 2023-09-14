@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Users.Validation
         public ResetPasswordDtoValidator(IUserValidationRepository userRepository) : base(userRepository)
         {
             RuleFor(x => x)
-                .Must(x => userRepository.TokenTtlValid(x.LoginId))
+                .Must(x => !userRepository.TokenTtlInvalid(x.LoginId))
                 .WithMessage(PasswordResetResult.FailsTTL);
         }
     }

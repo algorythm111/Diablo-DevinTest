@@ -30,7 +30,7 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Transaction]
-        public bool TokenTtlValid(string loginId)
+        public bool TokenTtlInvalid(string loginId)
         {
             var user = GetUserByLoginId(loginId).FirstOrDefault();
 

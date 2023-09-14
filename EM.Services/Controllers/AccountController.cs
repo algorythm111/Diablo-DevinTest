@@ -391,7 +391,7 @@ namespace EM.Services.Controllers
 
             if (!validateResult.IsValid)
             {
-                CreateErrorResponse(validateResult);
+                return CreateErrorResponse(validateResult);
             }
 
             var result = _userRepo.ChangePassword(dto);
@@ -417,7 +417,7 @@ namespace EM.Services.Controllers
 
             if (!validateResult.IsValid)
             {
-                CreateErrorResponse(validateResult);
+                return CreateErrorResponse(validateResult);
             }
 
             var result = _userRepo.ResetPassword(dto);
