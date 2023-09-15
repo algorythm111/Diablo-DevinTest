@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace EM.BusinessLogic.Users.Validation
 {
-    public class ResetPasswordDtoValidator : ResetPasswordBaseDtoValidator<ResetPasswordDTO>
+    public class ResetPasswordDtoValidator : ChangePasswordBaseDtoValidator<ResetPasswordDTO>
     {
         public ResetPasswordDtoValidator(IUserValidationRepository userRepository) : base(userRepository)
         {

@@ -3,14 +3,13 @@ using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Users;
 using FluentValidation;
 using NewRelic.Api.Agent;
-using System;
 using System.Linq;
 
 namespace EM.BusinessLogic.Users.Validation
 {
-    public class ResetPasswordBaseDtoValidator<T> : AbstractValidator<T> where T : ChangePasswordBaseDto
+    public class ChangePasswordBaseDtoValidator<T> : AbstractValidator<T> where T : ChangePasswordBaseDto
     {
-        public ResetPasswordBaseDtoValidator(IUserValidationRepository userRepository)
+        public ChangePasswordBaseDtoValidator(IUserValidationRepository userRepository)
         {
             RuleFor(x => x.NewPassword).NotEmpty();
 
