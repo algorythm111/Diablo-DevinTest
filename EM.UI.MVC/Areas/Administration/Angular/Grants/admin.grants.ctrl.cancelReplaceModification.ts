@@ -71,7 +71,7 @@
                 if (vm.newGrant.awardType === "PIU" && !vm.enablePiu) {
                     alert = {
                         type: "danger",
-                        message: "The selected plan does not have PIUs enabled and the current grant type is set to PIU"
+                        message: "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
                     }
                     vm.alertsService.addNewAlert(alert);
                     return;
@@ -114,7 +114,7 @@
                 if (vm.newGrant.awardType !== "ISO" || vm.isIRC422Validated) {
                     // if award type is not ISO or it was ISO but has been validated once, we do the normal cancel/replace.
                     // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 false
-                    promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
+                    promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, true, true, false);
                     promise.then(function () {
                         vm.alertsService.clearAlerts();
                         vm.aNewGrantCreated = true;

@@ -1041,7 +1041,7 @@
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
                 }
                 else if (grantType === 'PIU' && !me.grantService.enablePiu) {
-                    alert.message = "The selected plan does not have PIUs enabled and the current grant type is set to PIU";
+                    alert.message = "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs.";
                 }
                 else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
                     alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
@@ -1252,7 +1252,7 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
                     "type": "danger",
-                    "message": "The selected plan does not have PIUs enabled and the current grant type is set to PIU"
+                    "message": "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
                 });
                 me.grantService.isInitialized.initialized = true;
                 return;
