@@ -34,8 +34,8 @@ namespace EM.Entities.Repositories.Validation
         {
             var user = GetUserByLoginId(loginId).FirstOrDefault();
 
-            return !user.RESETPASSWORDKEYGENERATEDATE.HasValue ||
-                user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow;
+            return user != null && (!user.RESETPASSWORDKEYGENERATEDATE.HasValue ||
+                user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow);
         }
 
         [Transaction]

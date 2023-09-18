@@ -807,7 +807,30 @@ namespace EM.Tests.APIControllerTests
             var token2 = Guid.NewGuid().ToString();
             var strongPassword = GenerateStrongPassword();
 
-            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token2);
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token2);
+            Assert.True(result.IsSuccessStatusCode);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWrongLoginIdStillSuccess()
+        {
+            var loginId = "HAARON";
+            var loginMakeRequestTo = Guid.NewGuid().ToString();
+            var token = Guid.NewGuid().ToString();
+            var token2 = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(
+                loginId, 
+                loginMakeRequestTo, 
+                DateTime.UtcNow, 
+                strongPassword, 
+                strongPassword, 
+                token, 
+                token2
+            );
+
             Assert.True(result.IsSuccessStatusCode);
         }
 
@@ -819,7 +842,7 @@ namespace EM.Tests.APIControllerTests
             var token = Guid.NewGuid().ToString();
             var strongPassword = GenerateStrongPassword();
 
-            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token);
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token);
             Assert.True(result.IsSuccessStatusCode);
 
             string currentPassword = SessionScaffolder.GetPassword("HAARON");
@@ -834,7 +857,7 @@ namespace EM.Tests.APIControllerTests
             var token = Guid.NewGuid().ToString();
             var password = string.Empty;
 
-            var result = ResetPassword(loginId, DateTime.UtcNow, password, password, token, token);
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, password, password, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
             string currentPassword = SessionScaffolder.GetPassword(loginId);
@@ -850,7 +873,7 @@ namespace EM.Tests.APIControllerTests
             var strongPassword = GenerateStrongPassword();
             var strongPassword2 = GenerateStrongPassword();
 
-            var result = ResetPassword(loginId, DateTime.UtcNow, strongPassword, strongPassword2, token, token);
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword2, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
             string currentPassword = SessionScaffolder.GetPassword(loginId);
@@ -866,7 +889,7 @@ namespace EM.Tests.APIControllerTests
 
             string oldPassword = SessionScaffolder.GetPassword(loginId);
 
-            var result = ResetPassword(loginId, DateTime.UtcNow, _weakPassword, _weakPassword, token, token);
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, _weakPassword, _weakPassword, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
             string currentPassword = SessionScaffolder.GetPassword(loginId);
@@ -884,7 +907,7 @@ namespace EM.Tests.APIControllerTests
             string oldPassword = SessionScaffolder.GetPassword(loginId);
 
             var expiredDate = DateTime.UtcNow.Subtract(_resetPasswordTTL).Subtract(TimeSpan.FromMinutes(1));
-            var result = ResetPassword(loginId, expiredDate, strongPassword, strongPassword, token, token);
+            var result = ResetPassword(loginId, loginId, expiredDate, strongPassword, strongPassword, token, token);
             Assert.False(result.IsSuccessStatusCode);
 
             string currentPassword = SessionScaffolder.GetPassword(loginId);
@@ -1308,7 +1331,8 @@ namespace EM.Tests.APIControllerTests
         }
 
         private HttpResponseMessage ResetPassword(
-            string loginId,
+            string loginSaveToDabase,
+            string loginToRequest,
             DateTime? tokenGenerateDate,
             string password,
             string confirmPassword,
@@ -1317,15 +1341,18 @@ namespace EM.Tests.APIControllerTests
         {
             var controller = GenerateAccountController();
 
-            var entity = Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == loginId);
-            entity.RESETPASSWORDKEY = resetSaveToDatabaseToken;
-            entity.RESETPASSWORDKEYGENERATEDATE = tokenGenerateDate;
-            Database.SaveChanges();
+            var entity = Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == loginSaveToDabase);
+            if(entity != null)
+            {
+                entity.RESETPASSWORDKEY = resetSaveToDatabaseToken;
+                entity.RESETPASSWORDKEYGENERATEDATE = tokenGenerateDate;
+                Database.SaveChanges();
+            }
 
             var model = new ResetPasswordDTO()
             {
                 ResetPasswordToken = resetSendToControllerToken,
-                LoginId = loginId,
+                LoginId = loginToRequest,
                 NewPassword = password,
                 ConfirmPassword = confirmPassword,
             };
