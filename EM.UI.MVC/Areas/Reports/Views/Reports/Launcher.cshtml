@@ -336,7 +336,7 @@
             }
         }
 
-        function listenReport(url, reportFormat, strRunTime) {
+        function listenReport(url, reportFormat, reportTitle, selectedParameters, strRunTime) {
             reportUrl = setCancelUrl(url);
             var lFlag = true;
             reportformat = reportFormat;
@@ -390,7 +390,7 @@
                             closeAfterCancel();
                         }
                         else {
-                            listenReport(url, reportformat);
+                            listenReport(url, reportformat, reportTitle, selectedParameters);
                         }
 
                     } catch (e) {
@@ -427,6 +427,7 @@
                                 });
 
                                 var filename = xhr.getResponseHeader("content-disposition").split('filename=')[1];
+                                var reportRunId = xhr.getResponseHeader("content-disposition").split('filename=')[1].match(/(\d+)/)[0];
 
                                 var blob;
 
@@ -456,7 +457,17 @@
                                         "Writing file to disk ": new Date().toLocaleString()
                                     });
 
-                                    var timelog = "<h2>Your file is ready. </h2>  If the download doesn't start automatically, click the link below. <br/>";
+                                    var timelog = "<h2>Your file is ready.</h2><br>";
+                                    if (reportTitle && reportTitle !== "") {
+                                        timelog += "Report Name: " + reportTitle + "<br><br>";
+                                    }
+                                    if (reportRunId && reportRunId !== "") {
+                                        timelog += "Report ID: " + reportRunId + "<br><br>";
+                                    }
+                                    if(selectedParameters && selectedParameters !== "") {
+                                        timelog += selectedParameters + "<br><br>";
+                                    }
+                                    timelog += "If the download doesn't start automatically, click the link below. <br/>";
 
                                     var div = w.document.createElement("div");
                                     div.innerHTML = timelog;
@@ -521,7 +532,7 @@
                                     resStr != "Completed with errors." &&
                                     resStr != "Report Request Cancelled" &&
                                     resStr != "This report has no data.") {
-                                    listenReport(url, reportformat);
+                                    listenReport(url, reportformat, reportTitle, selectedParameters);
                                 }
 
                                 console.log(runTime);
