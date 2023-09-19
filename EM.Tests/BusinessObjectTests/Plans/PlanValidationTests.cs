@@ -5,6 +5,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
@@ -25,7 +26,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var plan = MakeGoodPlan();
 
             // test
-            var validation = plan.Validate(FeatureRepository);
+            var validation = plan.Validate(PlanValidationRepository);
 
             // assert
             Assert.True(validation.IsValid);
@@ -48,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.CompanyPlanId = "";
 
             // test
-            var validation = plan.Validate(FeatureRepository);
+            var validation = plan.Validate(PlanValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
@@ -57,30 +58,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Security' must not be empty.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
-        }
-
-        [Trait("TestCategory", "UnitTest")]
-        [Theory]
-        [InlineData(true, PiuDistributionMethod.Cash)]
-        [InlineData(false, PiuDistributionMethod.Unspecified)]
-        public void ValidatePlanEnablePiuPassTest(bool enablePiu, PiuDistributionMethod piuDistributionMethod)
-        {
-            // setup
-            var plan = MakeGoodPlan();
-            plan.EnablePiu = enablePiu;
-            //If EnablePiu is false than there is no validation for PiuDistributionMethod
-            plan.PiuDistributionMethod = piuDistributionMethod;
-
-            var featureRepository = Substitute.For<IFeatureRepository>();
-            featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId)
-                .Returns(new IsFeatureEnabledResult(default, true, default, default));
-
-            // test
-            var validation = plan.Validate(featureRepository);
-
-            // assert
-            Assert.True(validation.IsValid);
-            Assert.Equal(0, validation.Errors.Count);
         }
 
         [Fact]
@@ -92,17 +69,36 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.EnablePiu = true;
             plan.PiuDistributionMethod = PiuDistributionMethod.Unspecified;
 
-            var featureRepository = Substitute.For<IFeatureRepository>();
-            featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId)
-                .Returns(new IsFeatureEnabledResult(default, true, default, default));
+            IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
+            planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), plan.EnablePiu).Returns(true);
 
             // test
-            var validation = plan.Validate(featureRepository);
+            var validation = plan.Validate(planValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
             Assert.Equal(1, validation.Errors.Count);
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "Distribution method under the Profit Interest tab can not be blank");
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidateEnablePiuFailTest()
+        {
+            // setup
+            var plan = MakeGoodPlan();
+            plan.EnablePiu = false;
+
+            IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
+            planValidationRepository.ValidatePiuDistributionMethod(plan).Returns(true);
+
+            // test
+            var validation = plan.Validate(planValidationRepository);
+
+            // assert
+            Assert.False(validation.IsValid);
+            Assert.Equal(1, validation.Errors.Count);
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.");
         }
 
         [Fact]
@@ -125,7 +121,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveShares.Add(rs1);
             plan.ReserveShares.Add(rs2);
 
-            var validator = new StockIncentivePlanValidator(FeatureRepository);
+            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -159,7 +155,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveSharesParameters.Add(rsp1);
             plan.ReserveSharesParameters.Add(rsp2);
 
-            var validator = new StockIncentivePlanValidator(FeatureRepository);
+            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -197,7 +193,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
                 }
             };
 
-            var validator = new StockIncentivePlanValidator(FeatureRepository);
+            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
             var result = validator.Validate(plan);
             Assert.False(result.IsValid);
             Assert.Contains("'Shares' must be greater than or equal to '0'.", result.Errors.Select(e => e.ErrorMessage));
