@@ -67,7 +67,7 @@
             var promise = vm.reportService.saveCriteria();
             promise.then(function (response) {
                 if (!response.data.successful) {
-                    errorAlert(response);
+                    errorAlert(response, '');
                     return;
                 }
                 uiAlertsService.addNew("saved", "Criteria");
@@ -497,6 +497,7 @@
             uiAlertsService.clearAlerts();
             var activeForm = $scope.launchReportForm;
             if (activeForm.$invalid) {
+                var alert = {} as IAlert;
                 alert.type = "danger";
                 alert.message =
                     "There are missing fields required for save. See the tabs and fields indicated below.";

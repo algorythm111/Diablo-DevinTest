@@ -284,7 +284,7 @@
             $q.all(promises)
                 .then(function () {
                     // check if we have data on the default node - if not, change tab to first tab in the list that WAS returned now that we have it
-                    if (!vm.lastDataLoadTotalResults > 0 && vm.tabs.length > 0) {
+                    if (!(vm.lastDataLoadTotalResults > 0) && vm.tabs.length > 0) {
                         vm.changeTab(vm.tabs[0]);
                     } else {
                         vm.service.isInitialized = true;

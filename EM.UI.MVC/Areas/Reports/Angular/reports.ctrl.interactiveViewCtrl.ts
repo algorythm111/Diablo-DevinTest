@@ -1,6 +1,8 @@
-﻿(function () {
-    angular.module('reports').controller('interactiveViewCtrl', interactiveViewCtrlFn);
+﻿declare var actuate: any;
 
+(function () {
+    angular.module('reports').controller('interactiveViewCtrl', interactiveViewCtrlFn);
+  
     interactiveViewCtrlFn.$inject = ["$uibModalInstance", "reportSvc", "$q", "$scope", "reportInfo", "profileData", "$timeout", "$interval"];
     function interactiveViewCtrlFn($uibModalInstance, reportSvc, $q, $scope, reportInfo, profileData, $timeout, $interval) {
         var me = this;
@@ -27,7 +29,7 @@
         me.reportCategory = me.reportSvc.report.category;
         me.reportSubcategory = "";
 
-        var viewer = [];
+        var viewer = {} as any;
         
         function myInit() {
             
@@ -64,7 +66,7 @@
                     'Environment': me.data.dataSource
                 });
             } else {
-                viewer.setReportDesign(GenerateCustomRptPath(me.data.dataSource, me.reportSvc.reportCode, me.profileData.companyId));
+                viewer.setReportDesign(GenerateCustomRptPath());
                 viewer.setParameters({
                     "session": me.profileData.suid,
                     'ReportCode': me.reportSvc.reportCode,
@@ -95,7 +97,7 @@
                 alert('Interactivity is currently disabled. Please enable interactivity to save custom report..');
                 return false;
             }
-            viewer.saveReportDesign(GenerateCustomRptPath(me.data.dataSource, me.reportCode, me.profileData.companyId));
+            viewer.saveReportDesign(GenerateCustomRptPath());
             document.getElementById('datagrid').innerHTML = 'The report definition was saved.';
         }
 
@@ -136,21 +138,6 @@
             return objXmlHttp;
         }
 
-
-        function show_params() {
-            var behavior = $find('MPE');
-            var undefined;
-            behavior.show();
-        }
-
-        function hide_params() {
-            var behavior = $find('MPE');
-            var undefined;
-            if (behavior == undefined)
-                alert("not found");
-            behavior.hide();
-        }
-
         function resize() {
             viewer.setSize($(".modal-bulk-edit").width() - 50, $(".modal-bulk-edit").height() - 100);
         }
@@ -180,9 +167,9 @@
             var err = " The session timed out.  Please go back to the launch page to regenerate the report.";
             //populate the innerHTML of the div with the results 
             document.getElementById("unexpectedErr").innerHTML = err;
-            document.getElementById("BtnSaveAs").disabled = true;
+            (document.getElementById("BtnSaveAs") as HTMLButtonElement).disabled = true;
             if (document.getElementById("btnSave") != null)
-            { document.getElementById("btnSave").disabled = true; }
+            { (document.getElementById("btnSave") as HTMLButtonElement).disabled = true; }
         }
                         
         function hashvalue(s) {
@@ -208,7 +195,7 @@
         // -------------- SAVING REPORT ------------------ //
         me.saveReport = function () {
             me.alerts = [];
-            var alert = {};
+            var alert = {} as IAlert;
             alert.type = "info";
             alert.message = "Saving...";
             me.alerts.push(alert);
@@ -265,7 +252,7 @@
                 }
                 else {
                     me.alerts = [];
-                    var alert = {};
+                    var alert = {} as IAlert;
                     alert.type = "danger";
                     alert.message = "There was an error in saving the custom report.  Please try saving again";
                     me.alerts.push(alert);
@@ -300,7 +287,7 @@
             var promise = me.reportSvc.saveCustomReport(customInteractiveReport);
             promise.then(function (response) {
                 me.alerts = [];
-                var alert = {};
+                var alert = {} as IAlert;
                 if (response.successful) {
                     alert.type = "success";
                     alert.message = "Report saved successfully.";
