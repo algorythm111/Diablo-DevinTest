@@ -1,4 +1,7 @@
-﻿declare var actuate: any;
+﻿// actuate couldn't be fount in DefinitelyTyped
+declare var actuate: any;
+// ActiveXObject couldn't be fount in DefinitelyTyped
+declare var ActiveXObject: any;
 
 (function () {
     angular.module('reports').controller('interactiveViewCtrl', interactiveViewCtrlFn);
@@ -300,13 +303,13 @@
             })
         }
 
-        me.getIconClass = function () {
+        me.getIconClass = function (type: string) {
             switch (type) {
                 case "warning":
                 case "danger":
                     return "exclamation-triangle";
                 case "success":
-                    return check;
+                    return me.check;
                 case "info":
                     return "spinner fa-spin";
             }
