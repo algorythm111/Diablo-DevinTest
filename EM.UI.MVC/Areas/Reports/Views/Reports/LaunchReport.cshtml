@@ -204,6 +204,7 @@
                                                     <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
                                                             id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
                                                             ng-options="item as item.value for item in filter.reportFilterItems">
+                                                        <option value="" disabled>-- Choose --</option>
                                                     </select>
 
                                                 </div>
