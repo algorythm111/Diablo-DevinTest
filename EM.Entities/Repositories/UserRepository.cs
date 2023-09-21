@@ -1254,11 +1254,10 @@ namespace EM.Entities.Repositories
             idParam.Value = loginId;
             idParam.Size = 50;
 
-            var resetPasswordToken = GenerateAccountResetPasswordToken(loginId);
-            var newPasswordLink = GenerateAccountResetPasswordUrl(currentUrl, resetPasswordToken);
+            var newPasswordHyperlink = GenerateAccountResetPasswordUrl(currentUrl, loginId);
             var resetPasswordParam = new OracleParameter(":ResetPasswordUrl", OracleDbType.Varchar2, ParameterDirection.Input);
-            resetPasswordParam.Size = newPasswordLink.Length;
-            resetPasswordParam.Value = newPasswordLink;
+            resetPasswordParam.Size = newPasswordHyperlink.Length;
+            resetPasswordParam.Value = newPasswordHyperlink;
 
             var loginUrl = GenerateAccountLoginUrl(currentUrl);
             var LoginParam = new OracleParameter(":LogInUrl", OracleDbType.Varchar2, ParameterDirection.Input);
@@ -2262,10 +2261,7 @@ namespace EM.Entities.Repositories
                                 //replace password
                                 newBody = newBody.IndexOf("[[resetPasswordLink]]", StringComparison.Ordinal) > -1
                                     ? newBody.Replace("[[resetPasswordLink]]",
-                                        GenerateAccountResetPasswordUrl(
-                                            currentUrl,
-                                            GenerateAccountResetPasswordToken(u.LoginId))
-                                        )
+                                    GenerateAccountResetPasswordHyperlink(currentUrl, u.LoginId))
                                     : newBody;
 
                                 //send email
@@ -2783,9 +2779,17 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string GenerateAccountResetPasswordUrl(string currentUrl, string token)
+        private string GenerateAccountResetPasswordUrl(string currentUrl, string loginId)
         {
+            var token = GenerateAccountResetPasswordToken(loginId);
             return string.Format(ResetPasswordLink, currentUrl, token);
+        }
+
+        [Trace]
+        private string GenerateAccountResetPasswordHyperlink(string currentUrl, string loginId)
+        {
+            var newPasswordLink = GenerateAccountResetPasswordUrl(currentUrl, loginId);
+            return $"<a href=\"{newPasswordLink}\">{newPasswordLink}</a>";
         }
 
         [Trace]
