@@ -526,7 +526,7 @@
                 //    "Received Response from server : ": new Date().toLocaleString()
                 //});
 
-                var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + me.report.name + "','" + result.selectedParameters + "','" + JSON.stringify(runTime) + "');";
+                var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "','" + me.report.name + "','" + result.selectedParameters + "');";
                 reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);
                 me.isInitialized.initialized = true;
                 //  $http.post(standardReportURL + '/'+resul.CreatedId[0], filterObj)

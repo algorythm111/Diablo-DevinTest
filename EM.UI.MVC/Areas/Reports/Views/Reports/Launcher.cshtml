@@ -336,12 +336,12 @@
             }
         }
 
-        function listenReport(url, reportFormat, reportTitle, selectedParameters, strRunTime) {
+        function listenReport(url, reportFormat, strRunTime, reportTitle, selectedParameters) {
             reportUrl = setCancelUrl(url);
             var lFlag = true;
             reportformat = reportFormat;
 
-            if (runTime == undefined || runTime.length == 0) {
+            if ((runTime == undefined || runTime.length == 0) && strRunTime != null) {
                 runTime = JSON.parse(strRunTime);
             }
 
@@ -390,7 +390,7 @@
                             closeAfterCancel();
                         }
                         else {
-                            listenReport(url, reportformat, reportTitle, selectedParameters);
+                            listenReport(url, reportformat, null, reportTitle, selectedParameters);
                         }
 
                     } catch (e) {
@@ -428,7 +428,7 @@
 
                                 var filename = xhr.getResponseHeader("content-disposition").split('filename=')[1];
                                 var splitFileName = filename.split('.')[0].split('_');
-                                var reportRunId = splitFileName[splitFileName.length - 1].match(/(\d+)/)[0];
+                                var reportRunId = splitFileName[splitFileName.length - 1].match(/(\d+)/) != null ? splitFileName[splitFileName.length - 1].match(/(\d+)/)[0] : null;
 
                                 var blob;
 
@@ -533,7 +533,7 @@
                                     resStr != "Completed with errors." &&
                                     resStr != "Report Request Cancelled" &&
                                     resStr != "This report has no data.") {
-                                    listenReport(url, reportformat, reportTitle, selectedParameters);
+                                    listenReport(url, reportformat, null, reportTitle, selectedParameters);
                                 }
 
                                 console.log(runTime);
