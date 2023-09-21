@@ -386,10 +386,118 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.module.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.dir.listpage.js
+# Settings - Accounting
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.accountingsetup.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.countryrule.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.dividendrates.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.esppvolatilityrates.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.exercisemarketvalues.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.expectedlife.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.fiscalperiodsetup.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.forfeitrates.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peergroupprofile.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupProfileDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peergroupvolatility.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupVolatilityDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.rechargedetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsPerfSettings.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsValAssumpController.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.statisticalvolatilitycalculation.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.taxentityrates.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.taxentitysetup.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.volatilityrates.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.dir.listpage.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
+
+# Settings - Accounting - ESPPForfeiturePercentage
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.ctrl.esppForfeiturePercentage.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.ctrl.esppForfeiturePercentageDetail.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.svc.esppforfeiturepercentageGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.svc.esppforfeiturepercentageService.js
+
 
 # Settings - company
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.route.js
+
+# Settings - Company
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.brokerlist.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.esppGeneral.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.general.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyService.js
+
+# Settings - Company - Contacts
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.dir.contactDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.filters.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.interfaces.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.svc.companyContactGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.svc.companyContactService.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.svc.contactListControllerService.js
+
+# Settings - Company - dtos
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/settings.company.dtos.js
+
+# Settings - DashboardEditor
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.ctrl.imagesListController.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.ctrl.messageNew.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.ctrl.messagesListController.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.svc.editorGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.svc.editorService.js
+
+# Settings - ESPP Plans
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.espplans.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.accounting.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.electionsettings.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.fmv.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.profile.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.ctrl.reserveshares.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.module.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.plansGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.plansService.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPP Plans/settings.esppplans.routes.js
+
+# Settings - ESPPLookups
+/EM.UI.MVC/Areas/Settings/Angular/ESPPLookups/settings.espplookups.ctrl.details.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPLookups/settings.espplookups.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPLookups/settings.espplookups.module.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPLookups/settings.espplookups.svc.lookupGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPLookups/settings.espplookups.svc.lookupService.js
+
+# Settings - ESPPParticipantPortal
+/EM.UI.MVC/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.ctrl.detail.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.module.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.svc.participantportalGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.svc.participantportalService.js
+
+# Settings - ESPPSalaries
+/EM.UI.MVC/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.ctrl.detail.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.module.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.svc.esppsalariesGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.svc.esppsalariesService.js
+
+
 
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
@@ -397,6 +505,29 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.authshares.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.blackoutperiodgroups.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.blackoutperiods.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.deu.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.prices.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.requestsplit.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.splits.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.variableInterestRate.js
+
+# Settings - InvestorFirms
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.ctrl.linkslist.js
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.module.js
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.route.js
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.svc.firmsGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.svc.firmsService.js
 
 # Settings - Plans
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
@@ -405,6 +536,18 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.rounding.js
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.acct.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.deu.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.fmv.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.profile.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.profitInterest.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.proratecontinuevestconfirmController.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.term.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/rights/settings.plans.ctrl.rights.js
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
@@ -455,6 +598,56 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
+
+
+# Settings - Utilities 
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.useraccounts.main.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.useraccounts.sendnotification.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.userAccountGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.userAccountService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Dividends/settings.util.ctrl.newDividend.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/settings.util.foreignExchangeRates.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/settings.util.svc.currencyExchangeRatesGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ImporterTemplates/settings.util.importertemplates.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.ctrl.lookup.details.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.ctrl.lookup.exchange.rates.details.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.ctrl.lookup.exchange.rates.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.ctrl.lookup.main.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.svc.lookupGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.svc.lookupService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/Services/settings.utilities.lookups.services.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.ctrl.newPerfcycle.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.ctrl.perfcycleDetail.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.ctrl.perfcycles.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.svc.perfcyclesGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.svc.perfcyclesService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.util.taxitems.ctrl.taxItemDetail.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.util.taxitems.ctrl.taxitemtransactions.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.util.taxitems.module.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.util.taxitems.svc.taxItemService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.util.taxitems.svc.taxItemsGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/TaxItems/settings.utl.taxitems.ctrl.taxItemList.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.util.usergroups.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.utl.ctrl.usergroups.details.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.utl.ctrl.usergroups.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.utl.ctrl.usergroups.list.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.utl.svc.userGroupsGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/settings.utl.svc.userGroupsService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.ctrl.vestingtemplates.details.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.ctrl.vestingtemplates.main.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateService.js
+
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
