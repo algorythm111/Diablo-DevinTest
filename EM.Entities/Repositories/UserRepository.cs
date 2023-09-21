@@ -2759,14 +2759,9 @@ namespace EM.Entities.Repositories
         public ISaveResult ResetPassword(ResetPasswordDTO dto)
         {
             var result = new SaveResult();
-            var user = GetUserByLoginId(dto.LoginId).FirstOrDefault();
+            var user = GetUserByLoginId(dto.LoginId).First();
               
             // Made intentioanlly; To prevent token brutforce;
-            if (user == null)
-            {
-                return result;
-            }
-
             if(user.RESETPASSWORDKEY != dto.ResetPasswordToken)
             {
                 log.Error($"Reset password attempt with wrong token; LoginId: {dto.LoginId}; Token: {dto.ResetPasswordToken}");

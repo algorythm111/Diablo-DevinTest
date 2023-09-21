@@ -10,10 +10,6 @@ namespace EM.BusinessLogic.Users.Validation
         public ChangePasswordDtoValidator(IUserValidationRepository userRepository) : base(userRepository)
         {
             RuleFor(x => x.LoginId)
-                .Must(userRepository.IsUserExist)
-                .WithMessage(PasswordResetResult.NotFound);
-
-            RuleFor(x => x.LoginId)
                .Must(x => !userRepository.TempPasswordExpired(x))
                .WithMessage(PasswordResetResult.TemporaryPasswordExpired);
 

@@ -27,6 +27,10 @@ namespace EM.BusinessLogic.Users.Validation
             RuleFor(x => x)
                 .Must(x => userRepository.MeetsHistoryRequirements(x.NewPassword, x.LoginId))
                 .WithMessage(PasswordResetResult.FailsHistory);
+
+            RuleFor(x => x.LoginId)
+                .Must(userRepository.IsUserExist)
+                .WithMessage(PasswordResetResult.NotFound);
         }
 
         [Trace]
