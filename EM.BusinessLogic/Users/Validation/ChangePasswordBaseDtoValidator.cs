@@ -11,7 +11,8 @@ namespace EM.BusinessLogic.Users.Validation
     {
         public ChangePasswordBaseDtoValidator(IUserValidationRepository userRepository)
         {
-            RuleFor(x => x.NewPassword).NotEmpty();
+            RuleFor(x => x.NewPassword)
+                .NotEmpty();
 
             RuleFor(x => x.ConfirmPassword)
                 .NotEmpty();

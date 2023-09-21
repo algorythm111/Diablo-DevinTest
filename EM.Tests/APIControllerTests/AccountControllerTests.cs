@@ -813,12 +813,11 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void ResetPasswordWrongLoginIdStillSuccess()
+        public void ResetPasswordWrongLoginIdError()
         {
             var loginId = "HAARON";
             var loginMakeRequestTo = Guid.NewGuid().ToString();
             var token = Guid.NewGuid().ToString();
-            var token2 = Guid.NewGuid().ToString();
             var strongPassword = GenerateStrongPassword();
 
             var result = ResetPassword(
@@ -827,11 +826,11 @@ namespace EM.Tests.APIControllerTests
                 DateTime.UtcNow, 
                 strongPassword, 
                 strongPassword, 
-                token, 
-                token2
+                token,
+                token
             );
 
-            Assert.True(result.IsSuccessStatusCode);
+            Assert.False(result.IsSuccessStatusCode);
         }
 
         [Fact]
