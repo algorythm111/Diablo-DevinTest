@@ -107,7 +107,6 @@
         vm.buildTree = function() {
             // Node tree is set up
             // mitchTree is not part of original d3 but part of d3-mitch-tree and absent in types for d3
-            // and types for d3-mitch-tree could't be found
             vm.service.treePlugin = new (d3 as any).mitchTree.boxedTree()
                 .setIsFlatData(true)
                 .setData(vm.service.treeSelected)

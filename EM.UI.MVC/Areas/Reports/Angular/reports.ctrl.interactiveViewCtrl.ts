@@ -27,7 +27,7 @@
         me.reportCategory = me.reportSvc.report.category;
         me.reportSubcategory = "";
 
-        var viewer = {} as any;
+        var viewer = [] as any;
         
         function myInit() {
             
