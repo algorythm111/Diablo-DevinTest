@@ -496,3 +496,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.ctrl.batchReportDetails.js
 /EM.UI.MVC/Areas/Reports/Angular/*.js
 /EM.UI.MVC/Areas/Reports/Angular/*/*.js
+/EM.UI.MVC/Areas/Reports/Angular/*.js.map
+/EM.UI.MVC/Areas/Reports/Angular/*/*.js.map
+
