@@ -121,7 +121,7 @@
         }
 
         vm.okay = function () {
-            var result = {};
+            var result = {} as any;
             result.selectedItems = vm.preselectedItems;
             result.filterItems = $scope.data;
             $uibModalInstance.close(result);

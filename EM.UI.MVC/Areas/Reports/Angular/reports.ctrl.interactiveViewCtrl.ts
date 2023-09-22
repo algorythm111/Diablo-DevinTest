@@ -1,9 +1,4 @@
-﻿// actuate couldn't be fount in DefinitelyTyped
-declare var actuate: any;
-// ActiveXObject couldn't be fount in DefinitelyTyped
-declare var ActiveXObject: any;
-
-(function () {
+﻿(function () {
     angular.module('reports').controller('interactiveViewCtrl', interactiveViewCtrlFn);
   
     interactiveViewCtrlFn.$inject = ["$uibModalInstance", "reportSvc", "$q", "$scope", "reportInfo", "profileData", "$timeout", "$interval"];
