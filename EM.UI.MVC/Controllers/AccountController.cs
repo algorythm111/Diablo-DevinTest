@@ -257,6 +257,14 @@ namespace EM.UI.MVC.Controllers
             return View("ChangePassword", model);
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        [Transaction(Web = true)]
+        public ActionResult ResetPassword()
+        {
+            return View();
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [Transaction(Web = true)]

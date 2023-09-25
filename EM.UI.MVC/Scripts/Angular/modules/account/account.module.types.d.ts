@@ -5,6 +5,7 @@
                 loginIdRequired: string;
                 passwordDoNotMatch: string;
                 tempPasswordExpired: string;
+                passwordComplexity: string;
             }
             loginUrl: string;
         }

@@ -301,6 +301,7 @@ namespace EM.Services
             // database mappings
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
+            collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<IBrokerRepository, BrokerRepository>();

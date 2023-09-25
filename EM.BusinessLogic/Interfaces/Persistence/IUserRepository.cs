@@ -5,11 +5,13 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Users;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IUserRepository
     {
+        ISaveResult ResetPassword(ResetPasswordDTO dto);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);
@@ -72,8 +74,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void MakeUserMessageAsRead(int emailId, int userId);
         void SetSecurityLevel(string suid, int securityLevel);
         LegacySecurityLevel GetSecurityLevel(int userId, int roleId, int companyId);
-        string ResetPassword(string loginId, string currentUrl);
-        ISaveResult ChangePassword(string loginId, string oldPassword, string newPassword);
+        string ForgotPassword(string loginId, string currentUrl);
+        ISaveResult ChangePassword(ChangePasswordDTO dto);
         bool PasswordMustChange(string loginId);
         List<string> AllowableIPAddresses(int roleId, int companyId);
         bool IsSessionExpired(string suid);
@@ -92,7 +94,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetFullUserName(string loginId, int companyId);
         ISaveResult UpdateUserAccounts(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId);
         ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId);
-        ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup);
+        ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup, string currentUrl);
         UserAccountOptions GetUserAccountOptions(int comapnyId);
         bool IsSalesforceSamlSSOEnabled(int userID);
         List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit);
