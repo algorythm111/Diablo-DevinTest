@@ -63,7 +63,7 @@
                 me.selectedBroker = "";
                 me.newBroker = {};
             } else {
-                var alert = {};
+                let alert;
                 alert.message = "A broker selection is required.";
                 alert.type = "danger";
                 uiAlertsService.addNewAlert(alert);

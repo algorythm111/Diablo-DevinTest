@@ -75,7 +75,7 @@
         vm.display718Warning = function () {
             uiAlertsService.clearAlerts();
             if (vm.esppPlanService.esppPlanDetail.discountRate > 5) {
-                var alert = {};
+                let alert;
                 alert.type = "warning";
                 alert.message = "Entering a discount greater than 5% will cause the plan to be treated as Compensatory under ASC 718.";
                 uiAlertsService.addNewAlert(alert);

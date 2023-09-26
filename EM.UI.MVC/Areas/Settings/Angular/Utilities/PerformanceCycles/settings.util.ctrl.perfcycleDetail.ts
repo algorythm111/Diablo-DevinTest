@@ -4,8 +4,8 @@
 
     angular.module("settings.util").controller("settingsPerfcycleDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm"];
-    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm) {
+    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm", "validationService"];
+    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm, validationService) {
 
         uiAlertsService.clearAlerts();
 
@@ -41,7 +41,7 @@
                 vm.convertedCycleSegments = [];
                 vm.perfcycle = result;
                 result.performanceCycleSegments.forEach(function (cycle) {
-                    var perfcycleSegmentObj = {};
+                    let perfcycleSegmentObj;
                     perfcycleSegmentObj.cycleNumber = cycle.cycleNumber;
                     perfcycleSegmentObj.percentSharesGranted = cycle.percentSharesGranted;
                     perfcycleSegmentObj.timePeriod = cycle.time + " " + cycle.unit;
@@ -93,6 +93,7 @@
         vm.persistSchedule = function (exitAfterSave) {
 
             var activeForm = $scope.scheduleDetailForm.segmentForm;
+            let alert;
 
             if (activeForm.$invalid) {
                 uiAlertsService.clearAlerts();

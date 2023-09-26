@@ -35,9 +35,9 @@
         function hasNoId() {
             var currentPathArray = window.location.pathname.split('/');
             var pathId = currentPathArray.pop();
-            if (isNaN(pathId)) {
+            if (isNaN(+pathId)) {
                 return true;
-            } else if (pathId > 0) {
+            } else if (+pathId > 0) {
                 return false;
             }
             return true;
@@ -52,6 +52,7 @@
 
         vm.persistLookup = function (shouldExit, isNew) {
             var isValid = vm.settingsEsppLookupsService.validationContext.isValid();
+            let alert;
             //variable to store alerts
             if (isValid) {
                 vm.settingsEsppLookupsService.lookupDetail.id = vm.settingsEsppLookupsService.lookupDetail.categorySelection;

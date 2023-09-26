@@ -250,7 +250,7 @@
                 vm.isInitialized = true;
             }
             else {
-                var vr = {};
+                let vr;
                 vr = vm.volatilityRate;
                 vr.strCombine = "0";
                 vr.id = 0;
@@ -274,10 +274,6 @@
                 });
             }
         }
-
-        $scope.$on('refreshEsppVolatilityRates',
-            function () {
-                gettingAccountingOptions();
-            });
+        
     }
 })();

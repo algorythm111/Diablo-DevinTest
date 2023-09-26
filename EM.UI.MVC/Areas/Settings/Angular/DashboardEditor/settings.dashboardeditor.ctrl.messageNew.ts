@@ -41,7 +41,7 @@
 
             //validation work
             var activeForm = $scope.messageDetailForm;
-            var alert = {};
+            let alert;
             if (activeForm.$invalid) {
                 alert.type = "danger";
                 alert.message = " There are missing fields required for save.";

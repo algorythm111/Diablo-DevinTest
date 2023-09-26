@@ -36,13 +36,13 @@
             var isValid = vm.esppPlansService.validationContext.isValid();
 
 
-            var alert = {};
-            var alert1 = {};
-            var alert2 = {};
-            var alert3 = {};
-            var alert4 = {};
-            var alert5 = {};
-            var alert6 = {};
+            let alert;
+            let alert1;
+            let alert2;
+            let alert3;
+            let alert4;
+            let alert5;
+            let alert6;
             if (isValid) {
                 vm.esppPlansService.validationContext.persistTabErrors = false;
                 if (vm.esppPlansService.esppPlanDetail.enableLockout && vm.esppPlansService.esppPlanDetail.lockoutPriortoPP < 1) {
@@ -175,7 +175,7 @@
         vm.createPlan = function () {
             vm.esppPlansService.isInitialized.initialized = false;
 
-            var combinedPlan = {};
+            let combinedPlan;
             combinedPlan = esppPlansService.esppPlanDetail;
             combinedPlan.planReserves = esppPlansService.planReserveShares;
             combinedPlan.planFMVDefinitions = esppPlansService.planFMVDefinitions;
@@ -186,7 +186,7 @@
                     window.location.href = './Index';
                 }
 
-                var alert = {};
+                let alert;
 
                 alert.message = "Plan created successfully";
                 vm.isNewPlan = false;
@@ -212,7 +212,7 @@
 
         vm.updatePlan = function () {
             vm.esppPlansService.isInitialized.initialized = false;
-            var combinedPlan = {};
+            let combinedPlan;
             combinedPlan = esppPlansService.esppPlanDetail;
             combinedPlan.planReserves = esppPlansService.planReserveShares;
             combinedPlan.planFMVDefinitions = esppPlansService.planFMVDefinitions;
@@ -236,7 +236,7 @@
                     }
 
                 }
-                var alert = {};
+                let alert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);
@@ -303,9 +303,9 @@
         function hasNoId() {
             var currentPathArray = window.location.pathname.split('/');
             var pathId = currentPathArray.pop();
-            if (isNaN(pathId)) {
+            if (isNaN(+pathId)) {
                 return true;
-            } else if (pathId > 0) {
+            } else if (+pathId > 0) {
                 return false;
             }
             return true;

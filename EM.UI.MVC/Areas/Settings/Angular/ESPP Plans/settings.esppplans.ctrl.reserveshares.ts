@@ -18,7 +18,7 @@
         vm.rshareShares = 0;
 
         vm.addReserveShare = function () {
-            var reserveShare = {};
+            let reserveShare;
             reserveShare.reserveDate = vm.rsDate;
             reserveShare.reserveShares = vm.reserveShares;
 

@@ -192,6 +192,7 @@
 
         vm.persistTaxItem = function (exitAfterSaving) {
             var isValid = vm.validationContext.isValid();
+            let alert;
             if (isValid) {
                 vm.utilitiesMainService.isInitialized.intialized = false;
                 vm.taxItem.brokerJurisdictionId = GetBrokerJurisdictionId(vm.taxItem.brokerJurisdictionDesc);

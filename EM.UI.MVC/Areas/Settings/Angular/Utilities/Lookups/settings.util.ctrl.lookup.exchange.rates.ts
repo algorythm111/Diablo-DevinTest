@@ -31,7 +31,7 @@
         };
 
         vm.lookupService.utilitiesMainService.isInitialized.intialized = false;
-        loadData(vm.selectedWeekIndex);
+        loadData();
 
         function loadData() {
             var exchangeRatesWeeksPromise = vm.lookupService.getExchangeRates();

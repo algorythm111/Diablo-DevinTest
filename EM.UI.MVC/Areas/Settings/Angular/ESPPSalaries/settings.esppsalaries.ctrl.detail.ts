@@ -98,9 +98,9 @@
         function hasNoId() {
             var currentPathArray = window.location.pathname.split('/');
             var pathId = currentPathArray.pop();
-            if (isNaN(pathId)) {
+            if (isNaN(+pathId)) {
                 return true;
-            } else if (pathId > 0) {
+            } else if (+pathId > 0) {
                 return false;
             }
             return true;
@@ -115,7 +115,7 @@
             var activeForm = $scope.SalaryDetailForm;
             var isInValid = activeForm.$invalid;
             me.settingsEsppSalariesService.isInitialized.initialized = false;
-            var alert = {};
+            let alert;
             if (isInValid) {
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See fields indicated below.";
@@ -143,7 +143,7 @@
             var promise = settingsEsppSalariesService.createEsppSalary(vr);
 
             promise.then(function result(resp) {
-                var alert = {};
+                let alert;
 
                 alert.message = "Salary created successfully";
                 me.isNewVolatilityRate = false;
@@ -172,12 +172,12 @@
         }
         me.updateEsppSalary = function () {
             me.settingsEsppSalariesService.isInitialized.initialized = false;
-            var vr = {};
+            let vr;
             vr = me.salary;
             
             var promise = settingsEsppSalariesService.updateEsppSalary(vr, vr.payrollDataId);
             promise.then(function result(resp) {
-                var alert = {};
+                let alert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);

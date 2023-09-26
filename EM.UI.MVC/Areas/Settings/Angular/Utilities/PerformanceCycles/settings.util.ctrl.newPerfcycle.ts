@@ -54,7 +54,7 @@
                 var retArr = [];
                 for (var prop in result) {
                     //TODO: use plan api 
-                    if (result.hasOwnProperty(prop) && !isNaN(prop)) {
+                    if (result.hasOwnProperty(prop) && !isNaN(+prop)) {
                         retArr.push({ 'id': prop, 'value': result[prop] });
                     }
                 }
@@ -93,6 +93,7 @@
             var activeForm = $scope.forms.parameterForm;
             var cycleSegmentForm = $scope.forms.perfcycleSegmentForm;
             var metricSegmentForm = $scope.forms.perfmetricForm;
+            let alert;
 
             if (activeForm.$invalid || cycleSegmentForm.$invalid || metricSegmentForm.$invalid) { // check for basic parameter info
 
@@ -259,6 +260,7 @@
         vm.addCycles = function () {
 
             var activeForm = $scope.forms.addPerfcycleForm;
+            let alert;
 
             if (activeForm.$invalid) {
 
@@ -310,6 +312,7 @@
         vm.addMetric = function() {
 
             var activeForm = $scope.forms.addPerfmetricForm;
+            let alert;
 
             if (activeForm.$invalid) {
 

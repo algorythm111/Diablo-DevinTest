@@ -167,7 +167,7 @@
         }
 
         vm.UseCalculatedValue = function() {
-            var result = {};
+            let result;
             result.calculatedValue = vm.calculatedValue;
             return $uibModalInstance.close(result);
         }
@@ -193,7 +193,7 @@
                     var url = URL.createObjectURL(blob);
                     link.setAttribute("href", url);
                     link.setAttribute("download", "input.csv");
-                    link.style = "visibility:hidden";
+                    link.style.visibility = "hidden";
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);

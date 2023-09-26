@@ -54,7 +54,7 @@
                 return;
             }
 
-            if (vm.emv.marketValue && parseFloat(vm.emv.marketValue, 10) < 0) {
+            if (vm.emv.marketValue && parseFloat(vm.emv.marketValue) < 0) {
                 alert.message = "Value cannot be less than 0.000000";
                 modalAlertService.addNewAlert(alert);
                 validationService.setFormDirty($scope.emvForm);
