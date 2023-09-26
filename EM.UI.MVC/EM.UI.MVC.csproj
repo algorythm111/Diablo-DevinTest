@@ -407,7 +407,7 @@
       <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
     </Reference>
   </ItemGroup>
-  <ItemGroup>
+	<ItemGroup>
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
@@ -489,6 +489,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.fmv.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.proratecontinuevestconfirmController.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.resetPassword.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.ts" />

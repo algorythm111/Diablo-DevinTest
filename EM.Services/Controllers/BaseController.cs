@@ -16,6 +16,7 @@ using EM.Utilities.Extensions;
 using EM.Entities.Helpers;
 using Serilog;
 using NewRelic.Api.Agent;
+using FluentValidation.Results;
 
 namespace EM.Services.Controllers
 {   
@@ -98,6 +99,16 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get current api address.
+        /// </summary>
+        /// <returns>Current server url address.</returns>
+        protected string GetCurrentUrl()
+        {
+            var host = Request.RequestUri.DnsSafeHost;
+            return Request.RequestUri.Scheme + @"://" + host;
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         /// <typeparam name="TDto"></typeparam>
@@ -176,6 +187,17 @@ namespace EM.Services.Controllers
                 : Request.CreateResponseMessage(result);
         }
 
+        /// <summary>
+        /// Create error responce.
+        /// </summary>
+        /// <param name="validateResult">Validation result.</param>
+        /// <returns>HttpResponseMessage</returns>
+        [Trace]
+        protected HttpResponseMessage CreateErrorResponse(ValidationResult validateResult)
+        {
+            var errors = validateResult.Errors.Select(x => x.ErrorMessage).ToList();
+            return CreateErrorResponse(errors);
+        }
 
         /// <summary>
         /// 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
+using System.Web.Http.Controllers;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Users;
@@ -21,6 +22,8 @@ namespace EM.Tests.APIControllerTests
     {
         private int testCompany = 106371; // ABCC Sample Company
         private int testRole = 22; // SOA
+        private readonly string _weakPassword = "weak-password";
+        private readonly TimeSpan _resetPasswordTTL = TimeSpan.FromHours(24);
 
         public AccountControllerTests()
         {
@@ -34,10 +37,7 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetAccount();
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
@@ -56,18 +56,12 @@ namespace EM.Tests.APIControllerTests
             int roleId = 22;
 
             // pick a role first
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseRole(roleId);
 
             // regenerate our context
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
 
             var response = controller.GetAccount();
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
@@ -75,7 +69,6 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(roleId, result.Role.Id);
             Assert.Equal(suid, result.SUID);
             Assert.Equal(0, result.Company.Id);
-
         }
 
         [Fact]
@@ -90,10 +83,7 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, roleId, companyId);
 
             // setup context
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetAccount();
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
@@ -101,8 +91,6 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(roleId, result.Role.Id);
             Assert.Equal(companyId, result.Company.Id);
             Assert.Equal(suid, result.SUID);
-
-
         }
 
         [Fact]
@@ -113,11 +101,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             Assert.NotEmpty(suid);
 
-
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetRoles();
             var result = response.Content.ReadAsAsync<MetaData<List<RoleDTO>>>().Result;
@@ -143,18 +127,13 @@ namespace EM.Tests.APIControllerTests
 
 
             // pick a role first
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseRole(testRole.ToInt());
 
             // regenerate our context
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.GetCompanies();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var result = response.Content.ReadAsAsync<MetaData<Dictionary<int, string>>>().Result;
@@ -171,11 +150,8 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
+            var controller = GenerateAccountController(suid);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
             var response = controller.GetCompanies();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var result = response.Content.ReadAsAsync<MetaData<Dictionary<int, string>>>().Result;
@@ -195,10 +171,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetProxyCompanies();
             var companies = response.Content.ReadAsAsync<MetaData<Dictionary<int, string>>>().Result.Data;
@@ -217,10 +190,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetProxyCompanies();
             var companies = response.Content.ReadAsAsync<MetaData<Dictionary<int, string>>>().Result.Data;
@@ -243,10 +213,7 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetProxyCompanies();
             var companies = response.Content.ReadAsAsync<MetaData<Dictionary<int, string>>>().Result.Data;
@@ -254,7 +221,6 @@ namespace EM.Tests.APIControllerTests
 
 
             Assert.True(companies.Count >= 17); // might break when staged data changes
-
         }
 
         [Fact]
@@ -264,10 +230,7 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.ChooseRole(testRole.ToInt());
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -277,7 +240,6 @@ namespace EM.Tests.APIControllerTests
 
             using (var db = new OracleContext())
             {
-
                 var session = db.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
                 Assert.NotNull(session);
                 Assert.NotNull(session.ROLEID);
@@ -297,10 +259,7 @@ namespace EM.Tests.APIControllerTests
             string loginId = "HAARON";  //Hank Aaron 
             var suid = setup.DirectSessionGeneration(loginId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.ChooseRole(roleId);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -310,7 +269,6 @@ namespace EM.Tests.APIControllerTests
 
             using (var db = new OracleContext())
             {
-
                 var session = db.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
                 Assert.NotNull(session);
                 Assert.NotNull(session.ROLEID);
@@ -331,10 +289,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(loginId);
             int roleThatBradCantAccess = 2;
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.ChooseRole(roleThatBradCantAccess);
             setup.CleanupSession(suid);
@@ -351,17 +306,11 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-            controller.ChooseRole(testRole);
+            var controller = GenerateAccountController(suid);
 
             // regenerate our context 
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.ChooseCompany(testCompany.ToInt());
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -370,10 +319,8 @@ namespace EM.Tests.APIControllerTests
             // picking a company should still return us a role object to let us know other requirements
             Assert.True(result);
 
-
             using (var db = new OracleContext())
             {
-
                 var session = db.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
                 Assert.NotNull(session);
                 Assert.NotNull(session.COMPANYID);
@@ -395,17 +342,14 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
+
             var response = controller.ChooseCompany(companyThatBradCantAccess);
             setup.CleanupSession(suid);
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             var reason = response.Content.ReadAsStringAsync().Result;
             Assert.Contains("You do not have access to this company.", reason);
-
         }
 
         [Fact]
@@ -416,10 +360,8 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             // regenerate our context 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
+
             var response = controller.ChooseCompany(testCompany.ToInt());
             setup.CleanupSession(suid);
 
@@ -435,21 +377,14 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            var controller = GenerateAccountController(suid);
 
             var response = controller.Logout();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-
             response = controller.GetAccount();
             setup.CleanupSession(suid);
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-
-
         }
 
         [Fact]
@@ -462,10 +397,7 @@ namespace EM.Tests.APIControllerTests
 
             Thread.Sleep(2000);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.RefreshOldSite();
 
@@ -475,7 +407,6 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
             Assert.NotNull(session);
             Assert.True(session.LASTMODDATETIME > start);
-
         }
 
         [Fact]
@@ -489,10 +420,7 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
             var response = controller.ChooseProxyCompany(152507); // Air BnB
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -520,11 +448,8 @@ namespace EM.Tests.APIControllerTests
             int companyId = 152507; // air bnb
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
+            var controller = GenerateAccountController(suid);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
             var response = controller.ChooseProxyCompany(companyId); // Air BnB
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -540,7 +465,6 @@ namespace EM.Tests.APIControllerTests
                 {
                     Assert.NotEqual(companyId.ToString(), sessionVar.VALUE);
                 }
-
             }
 
             setup.CleanupSession(suid);
@@ -556,10 +480,7 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             var response = controller.ChooseProxyCompany(152507); // Air BnB
             setup.CleanupSession(suid);
@@ -578,10 +499,7 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
             var response = controller.ChooseProxyCompany(companyId); // Air BnB
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -597,7 +515,6 @@ namespace EM.Tests.APIControllerTests
                 {
                     Assert.NotEqual("152507", sessionVar.VALUE);
                 }
-
             }
 
             setup.CleanupSession(suid);
@@ -615,19 +532,12 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // regenerate our context & pick a proxy equityholder
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            controller = GenerateAccountController(suid);
 
             var response = controller.ChooseProxyEquityHolder(equityHolderId); // eqh code = 102665
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -659,17 +569,11 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // regenerate our context & pick a proxy equityholder
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
 
             var response = controller.ChooseProxyEquityHolder(equityHolderId);
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -698,19 +602,14 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // get our list of proxies
             string searchTerm = "j";
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
             setup.CleanupSession(suid);
@@ -731,19 +630,14 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // get our list of proxies
             string searchTerm = "j";
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.GetProxyEquityHolders(searchTerm, 5);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
             setup.CleanupSession(suid);
@@ -764,19 +658,14 @@ namespace EM.Tests.APIControllerTests
 
             setup.Setup(suid, roleId, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // get our list of proxies
             string searchTerm = "&420-09%-31-94320jfmojcfj2rcvwwefwfwfwfwfwfwfwfwfwfwf";
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
             setup.CleanupSession(suid);
@@ -797,18 +686,14 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, roleId, companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController(suid);
 
             controller.ChooseProxyCompany(companyId); // Air BnB
 
             // get our list of proxies
             string searchTerm = "j";
-            context = new ContextGenerator().GenerateControllerContext(suid);
-            controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            controller = GenerateAccountController(suid);
+
             var response = controller.GetProxyEquityHolders(searchTerm);
             var result = response.Content.ReadAsAsync<MetaData<List<ProxyEquityHolderDTO>>>().Result;
             setup.CleanupSession(suid);
@@ -865,13 +750,10 @@ namespace EM.Tests.APIControllerTests
             var setup = SessionScaffolder;
             string currentPassword = setup.GetPassword("HAARON");
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("HAARON");
-            Assert.Equal("Your password has been reset successfully.  A temporary password has been sent to the email address that we have on file for you.", result);
+            Assert.Equal("Your password has been reset successfully. A link has been sent to your email address on file.", result);
             //Assert.Equal("An error occurred resetting your password. Please contact your administrator for further assistance.",result);
 
             // check to see if it was reset, then set it back
@@ -883,18 +765,13 @@ namespace EM.Tests.APIControllerTests
             entity.PASSWORDMUSTCHANGE = "N";
             Database.SaveChanges();
             Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT('" + currentPassword + "') WHERE USERID = :USERID", userid);
-
-
         }
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void ResetPasswordInvalidIDTest()
         {
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("Idontexisthahahahaha");
 
@@ -911,10 +788,7 @@ namespace EM.Tests.APIControllerTests
             entity.ALLOWPASSWORDRESETONPPTPORTAL = "N";
             Database.SaveChanges();
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("IMUNNS");
             Database.Entry(entity).Reload();
@@ -926,12 +800,124 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWrongTokenStillSuccess()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var token2 = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token2);
+            Assert.True(result.IsSuccessStatusCode);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWrongLoginIdError()
+        {
+            var loginId = "HAARON";
+            var loginMakeRequestTo = Guid.NewGuid().ToString();
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(
+                loginId, 
+                loginMakeRequestTo, 
+                DateTime.UtcNow, 
+                strongPassword, 
+                strongPassword, 
+                token,
+                token
+            );
+
+            Assert.False(result.IsSuccessStatusCode);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordStrongPasswordChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword, token, token);
+            Assert.True(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword("HAARON");
+            Assert.Equal(strongPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordEmptyPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var password = string.Empty;
+
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, password, password, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
+            Assert.NotEqual(password, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordDifferentStrongPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+            var strongPassword2 = GenerateStrongPassword();
+
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, strongPassword, strongPassword2, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
+            Assert.NotEqual(strongPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordWeakPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+
+            string oldPassword = SessionScaffolder.GetPassword(loginId);
+
+            var result = ResetPassword(loginId, loginId, DateTime.UtcNow, _weakPassword, _weakPassword, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
+            Assert.Equal(oldPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ResetPasswordStrongExpiredPasswordNotChanged()
+        {
+            var loginId = "HAARON";
+            var token = Guid.NewGuid().ToString();
+            var strongPassword = GenerateStrongPassword();
+
+            string oldPassword = SessionScaffolder.GetPassword(loginId);
+
+            var expiredDate = DateTime.UtcNow.Subtract(_resetPasswordTTL).Subtract(TimeSpan.FromMinutes(1));
+            var result = ResetPassword(loginId, loginId, expiredDate, strongPassword, strongPassword, token, token);
+            Assert.False(result.IsSuccessStatusCode);
+
+            string currentPassword = SessionScaffolder.GetPassword(loginId);
+            Assert.Equal(oldPassword, currentPassword);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetPasswordNoCompanyTest()
         {
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("KEVANS79");
 
@@ -953,10 +939,7 @@ namespace EM.Tests.APIControllerTests
                 entity.SSOENABLED = "Y";
                 Database.SaveChanges();
 
-                var context = new ContextGenerator().GenerateEmptyControllerContext();
-                var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService, FeatureRepository, GetLogger<AccountController>())
-                { ControllerContext = context };
+                var controller = GenerateAccountController();
 
                 string result = controller.ResetPassword("HAARON");
                 Assert.Equal("If you normally login to the Certent site via your broker's website or your employer's intranet site, you are not permitted to login via the Certent site directly.  Please contact your Stock Plan Administrator or Broker for assistance.", result);
@@ -1000,10 +983,8 @@ namespace EM.Tests.APIControllerTests
             Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT('" + currentPassword + "') WHERE USERID = :USERID", userId);
             Database.SaveChanges();
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
+
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = expectedNewPassword };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
 
@@ -1027,10 +1008,8 @@ namespace EM.Tests.APIControllerTests
         {
             string loginId = ")$0wjhvce@";
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
+
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = "hahadontexist", NewPassword = "123", ConfirmPassword = "123" };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
 
@@ -1045,10 +1024,8 @@ namespace EM.Tests.APIControllerTests
             string currentPassword = "wrong!!!";
             string expectedNewPassword = "P@ssword123";
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
+
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = expectedNewPassword };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
 
@@ -1064,10 +1041,8 @@ namespace EM.Tests.APIControllerTests
             string currentPassword = setup.GetPassword("HAARON");
             string expectedNewPassword = "P@ssword123";
 
-            var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
+            var controller = GenerateAccountController();
+
             var dto = new ChangePasswordDTO { LoginId = loginId, OldPassword = currentPassword, NewPassword = expectedNewPassword, ConfirmPassword = "wrong" };
             string resetMessage = controller.ChangePassword(dto).Content.ReadAsStringAsync().Result;
 
@@ -1082,11 +1057,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            var controller = GenerateAccountController(suid);
 
             var response = controller.AcknowledgeESPPErrors();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -1107,11 +1078,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            var controller = GenerateAccountController(suid);
 
             var response = controller.AcknowledgeCompanyErrors();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -1211,11 +1178,7 @@ namespace EM.Tests.APIControllerTests
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             // no scaffolding this ime!
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            var controller = GenerateAccountController(suid);
 
             var response = controller.GetUserMessages();
             var result = response.Content.ReadAsAsync<MetaData<List<UserMessageDTO>>>().Result;
@@ -1227,7 +1190,6 @@ namespace EM.Tests.APIControllerTests
 
             // assert
             Assert.Empty(result.Data);
-
         }
 
         [Fact]
@@ -1265,11 +1227,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             setup.Setup(suid, roleId, companyId);
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, FeatureRepository, GetLogger<AccountController>())
-            { ControllerContext = context };
-
+            var controller = GenerateAccountController(suid);
 
             var response = controller.MarkUserMessageAsRead(emailid, userId);
             var result = response.Content.ReadAsAsync<bool>().Result;
@@ -1284,9 +1242,6 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
             Database.EMS_WORKFLOW_EMAILS.Remove(entity);
             Database.SaveChanges();
-
-
-
         }
 
         [Fact(Skip = "Ignore")]
@@ -1308,10 +1263,7 @@ namespace EM.Tests.APIControllerTests
 
                 suid = setup.Setup(roleId, companyId);
 
-                var context = new ContextGenerator().GenerateControllerContext(suid);
-                var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService, FeatureRepository, GetLogger<AccountController>())
-                { ControllerContext = context };
+                var controller = GenerateAccountController(suid);
 
                 var response = controller.CheckForUXFlag();
                 var result = response.Content.ReadAsAsync<bool>().Result;
@@ -1352,10 +1304,7 @@ namespace EM.Tests.APIControllerTests
 
                 suid = setup.Setup(roleId, companyId);
 
-                var context = new ContextGenerator().GenerateControllerContext(suid);
-                var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
-                    FeatureService, FeatureRepository, GetLogger<AccountController>())
-                { ControllerContext = context };
+                var controller = GenerateAccountController(suid);
 
                 var response = controller.CheckForUXFlag();
                 var result = response.Content.ReadAsAsync<bool>().Result;
@@ -1373,10 +1322,71 @@ namespace EM.Tests.APIControllerTests
                 Database.SaveChanges();
                 setup.CleanupSession(suid);
             }
-
-
         }
 
+        private string GenerateStrongPassword()
+        {
+            return System.Web.Security.Membership.GeneratePassword(25, 10);
+        }
 
+        private HttpResponseMessage ResetPassword(
+            string loginSaveToDabase,
+            string loginToRequest,
+            DateTime? tokenGenerateDate,
+            string password,
+            string confirmPassword,
+            string resetSaveToDatabaseToken,
+            string resetSendToControllerToken)
+        {
+            var controller = GenerateAccountController();
+
+            var entity = Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == loginSaveToDabase);
+            if(entity != null)
+            {
+                entity.RESETPASSWORDKEY = resetSaveToDatabaseToken;
+                entity.RESETPASSWORDKEYGENERATEDATE = tokenGenerateDate;
+                Database.SaveChanges();
+            }
+
+            var model = new ResetPasswordDTO()
+            {
+                ResetPasswordToken = resetSendToControllerToken,
+                LoginId = loginToRequest,
+                NewPassword = password,
+                ConfirmPassword = confirmPassword,
+            };
+
+            return controller.ResetPassword(model);
+        }
+
+        private AccountController GenerateAccountController(string suid = null)
+        {
+            var controllerContextGenerator = new ContextGenerator();
+            var context = string.IsNullOrEmpty(suid) ?
+                controllerContextGenerator.GenerateEmptyControllerContext() :
+                controllerContextGenerator.GenerateControllerContext(suid);
+
+            return GenerateAccountControllerFromContext(context);
+        }
+
+        private AccountController GenerateAccountControllerFromContext(HttpControllerContext context)
+        {
+            var controller = new AccountController(
+                UserRepository,
+                CompanyRepository,
+                LegacyRepository,
+                PathProvider,
+                SiteRepository,
+                SchemaPropertiesRepository,
+                FeatureService,
+                FeatureRepository,
+                GetLogger<AccountController>(),
+                UserValidationRepository)
+            {
+                ControllerContext = context
+            };
+
+            return controller;
+        }
     }
 }

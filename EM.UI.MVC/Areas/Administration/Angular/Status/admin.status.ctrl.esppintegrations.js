@@ -201,7 +201,7 @@
                 scope: $scope,
                 // feed these into the controller
                 resolve: {
-                    issuerlog: row
+                    brokerlog: row
                 }
             });
             modalInstance.result.then(function (result) {
