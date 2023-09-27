@@ -50,6 +50,15 @@
                                             id="securityList"></select>
                                 </div>
                             </div>
+                            <div ng-if="ctrl.planService.showPIU" class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="planDetail.enablePiu" ng-model="ctrl.planService.planDetail.enablePiu">
+                                        <label class="control-label" for="planDetail.enablePiu">Enable PIU</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">ASSUMED GRANT PRICE</label>
@@ -216,7 +225,7 @@
                         <div class="row">
                             <div class="col-sm-2">
                                 <label class="control-label" for="rspAwardType">TYPE</label>
-                                <select ng-model="ctrl.rspAwardType" class="form-control input-sm" id="rspAwardType" 
+                                <select ng-model="ctrl.rspAwardType" class="form-control input-sm" id="rspAwardType"
                                         ng-options="item for item in ctrl.rspTypeOptions">
                                 </select>
                             </div>
@@ -236,7 +245,7 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="rspRoundingChoice">ROUNDING CHOICE</label>
-                                    <select class="form-control input-sm" id="rspRoundingChoice" ng-model="ctrl.rspRoundingChoice" 
+                                    <select class="form-control input-sm" id="rspRoundingChoice" ng-model="ctrl.rspRoundingChoice"
                                             ng-options="item for item in ctrl.rspRoundingChoiceOptions">
                                     </select>
                                 </div>

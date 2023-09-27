@@ -556,6 +556,7 @@
     <Compile Include="RepositoryTests\OrderRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\PlanValidationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EnumMapperTests\PlanEnumTranslatorTests.cs" />
     <Compile Include="LegacyBridgeTests\LegacySessionTests.cs" />

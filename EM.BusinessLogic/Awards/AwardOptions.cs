@@ -4,7 +4,7 @@ namespace EM.BusinessLogic.Awards
 {
     public class AwardOptions
     {
-        public Dictionary<int,string> Plans { get; set; }
+        public List<AwardPlan> Plans { get; set; }
         public List<VestingTemplate> VestingTemplates { get; set; }
         public Dictionary<int, string> GrantPackageCodes { get; set; }
         public List<PerformanceCycleParameter> PerformanceSchedules { get; set; }
@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Awards
 
         public AwardOptions()
         {
-            Plans = new Dictionary<int, string>();
+            Plans = new List<AwardPlan>();
             VestingTemplates = new List<VestingTemplate>();
             GrantPackageCodes = new Dictionary<int, string>();
             PerformanceSchedules = new List<PerformanceCycleParameter>();

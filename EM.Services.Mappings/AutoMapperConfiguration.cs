@@ -347,6 +347,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToAwardProcessingDefaultDTOProfile());
                 config.AddProfile(new ToAwardFairValueOverrideDTOProfile());
                 config.AddProfile(new ToAwardOptionsDTOProfile());
+                config.AddProfile(new ToAwardPlanDTOProfile());
                 config.AddProfile(new ToISODisqualifyingDispositionDTOProfile());
                 config.AddProfile(new ToCPSUBDTOProfile());
                 config.AddProfile(new ToCPSUMDTOProfile());

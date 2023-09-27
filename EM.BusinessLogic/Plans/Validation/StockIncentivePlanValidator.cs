@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
@@ -15,8 +16,9 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string MissingRoundingRule = "Compute shares from salary is selected, but the corresponding rounding rule is missing";
         private const string MissingLookbackYears = "Volatility is set to be computed dynamically, but the lookback period is missing";
         private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
+        private const string InvalidEnablePiu = "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.";
 
-        public StockIncentivePlanValidator(IFeatureRepository repo)
+        public StockIncentivePlanValidator(IPlanValidationRepository repo)
         {
             RuleFor(x => x.PlanName.Length).LessThanOrEqualTo(50);
             RuleFor(x => x.CompanyPlanId).Length(0, 10);
@@ -33,7 +35,8 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
             RuleFor(x => x.SharePrecision).GreaterThanOrEqualTo(0).LessThanOrEqualTo(8);
             RuleFor(x => x.AssumedVestingTemplate).NotEmpty().When(x => x.IsProposed);
-            RuleFor(x => x).Must(x => ValidatePiuDistributionMethod(repo, x)).WithMessage(BlankPiuDistributionMethod);
+            RuleFor(x => x).Must(x => repo.ValidatePiuDistributionMethod(x)).WithMessage(BlankPiuDistributionMethod);
+            RuleFor(x => x).Must(x => repo.ValidateEnablePiuFlag(x.Id, x.EnablePiu)).WithMessage(InvalidEnablePiu);
 
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
 
@@ -53,15 +56,6 @@ namespace EM.BusinessLogic.Plans.Validation
             var rspComparer = new ReserveShareParameterComparer();
             RuleForEach(x => x.ReserveShares).Must((model, submodel) => model.ReserveShares.Count(xsub => rsComparer.Equals(xsub, submodel)) == 1);
             RuleForEach(x => x.ReserveSharesParameters).Must((model, submodel) => model.ReserveSharesParameters.Count(xsub => rspComparer.Equals(xsub, submodel)) == 1);
-        }
-
-        [Trace]
-        private bool ValidatePiuDistributionMethod(IFeatureRepository repo, StockIncentivePlan plan)
-        {
-
-            if (repo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId).Enabled)
-                return !plan.PiuDistributionMethod.Equals(PiuDistributionMethod.Unspecified);
-            return true;
         }
     }
 

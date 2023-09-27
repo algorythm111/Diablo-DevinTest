@@ -1,11 +1,35 @@
-﻿using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Plans;
+using NewRelic.Api.Agent;
+using System.Linq;
 
 namespace EM.Entities.Repositories.Validation
 {
     public class PlanValidationRepository : SessionInfoRepository, IPlanValidationRepository
     {
-        public PlanValidationRepository(IOracleContext dbContext) : base(dbContext)
+        private readonly IFeatureRepository _featureRepository;
+        public PlanValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
+            _featureRepository = featureRepository;
+        }
+
+        [Transaction]
+        public bool ValidatePiuDistributionMethod(StockIncentivePlan plan)
+        {
+            if (_featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId).Enabled && plan.EnablePiu)
+                return !plan.PiuDistributionMethod.Equals(PiuDistributionMethod.Unspecified);
+            return true;
+        }
+
+        [Transaction]
+        public bool ValidateEnablePiuFlag(int planId, bool enablePiu)
+        {
+            if (!enablePiu)
+                return !context.BS__EMS_STOCK_OPTION_PLANS.Join(context.EMS_RS_AWARDS, sop=>sop.STOCKOPTIONPLANID, rs=>rs.STOCKOPTIONPLANID, (sop, rs) => new { sop, rs }).Any(x => x.sop.STOCKOPTIONPLANID == planId && x.rs.RESTRICTEDSTOCKTYPECODE.Equals("PIU"));
+            return true;
         }
     }
 }

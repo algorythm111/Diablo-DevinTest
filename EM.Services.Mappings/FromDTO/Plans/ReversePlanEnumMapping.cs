@@ -266,7 +266,14 @@ namespace EM.Services.Mappings.FromDTO.Plans
         [Transaction]
         public static PiuDistributionMethod MapPiuDistributionMethod(string piuDistributionMethod)
         {
-            return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
+            try
+            {
+                return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
+            }
+            catch
+            {
+                return PiuDistributionMethod.Unspecified;
+            }
         }
 
         /// <summary>
