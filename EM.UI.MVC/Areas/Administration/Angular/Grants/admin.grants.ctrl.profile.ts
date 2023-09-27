@@ -228,6 +228,14 @@
                 }
             }
         });
+        $scope.$watch(function () {
+            return me.grantService.grant.awardType;
+        },
+            function () {
+                if (me.grantService.grant.awardType == 'PIU') {
+                    me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                }
+            });
         $scope.$on('manualValidation', function (event) {
             validationService.setFormDirty($scope.detailForm.profileForm);
         });

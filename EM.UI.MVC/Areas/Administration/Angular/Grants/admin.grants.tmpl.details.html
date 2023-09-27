@@ -25,7 +25,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="stockIncentivePlan">STOCK INCENTIVE PLAN</label>
                         <select id="stockIncentivePlan" class="form-control input-sm" name="stockIncentivePlan" element-modifier="inputValModifier" required ng-change="ctrl.loadDefaultGrantAction()"
-                                ng-model="ctrl.grantService.grant.planId" ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.plans">
+                                ng-model="ctrl.grantService.grant.planId" ng-options="item.id as item.name for item in ctrl.grantService.awardOptions.plans">
                             <option value=""></option>
                         </select>
                     </div>

@@ -12,7 +12,7 @@
         me.valSvc = grantValidationService;
         me.loadingMarketPrice = false;
         me.isPerformanceCycleDisabled = true;
-
+        me.isPIULast = false;
         me.newGrant = {};
         me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
@@ -20,29 +20,29 @@
             console.log(me.grantService);
         }
 
-        me.nextStep = function() {
+        me.nextStep = function () {
             me.grantService.persistAward(false);
         }
 
-        me.previousStep = function() {
+        me.previousStep = function () {
             $state.go("Grantees");
         }
 
         me.asOfDateBuffer = new Date();
-        
+
         me.loadMarketPrice = function () {
             var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
             var grantDateField = $scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
-                    me.loadingMarketPrice = true;
-                    var marketPricePromise = grantService
-                        .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
-                    marketPricePromise.then(function (result) {
-                        me.grantService.grant.marketPriceAtAward = result.value;
-                        if (me.grantService.grant.awardType !== "PIU") {
-                            me.grantService.grant.grantPrice = result.value;
-                        }
-                    });
+                me.loadingMarketPrice = true;
+                var marketPricePromise = grantService
+                    .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
+                marketPricePromise.then(function (result) {
+                    me.grantService.grant.marketPriceAtAward = result.value;
+                    if (me.grantService.grant.awardType !== "PIU") {
+                        me.grantService.grant.grantPrice = result.value;
+                    }
+                });
                 marketPricePromise.finally(function () {
                     me.loadingMarketPrice = false;
                 });
@@ -52,10 +52,21 @@
             }
         }
 
-        me.loadDefaultGrantAction = function() {
+        me.loadDefaultGrantAction = function () {
+
+            let index = me.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
+            if (me.grantService.awardOptions.basePlans.filter(plan => plan.id == me.grantService.grant.planId).at(0).enablePiu == 'N') {
+                if (index >= 0)
+                    me.grantService.awardOptions.grantTypes.splice(index, 1);
+            }
+            else {
+                if (index < 0)
+                    me.grantService.awardOptions.grantTypes.push('PIU');
+            }
+
             if (me.grantService.grant.planId !== 0) {
                 var planPromise = me.grantGateway.getPlan(me.grantService.grant.planId);
-                planPromise.then(function(result) {
+                planPromise.then(function (result) {
                     var plan = result;
                     if (plan && plan.amortizeExpenseAsOf) {
                         me.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
@@ -88,14 +99,14 @@
                         } else if (plan.piuDistributionMethod === "Stock" && plan.piuStockDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
                             me.grantService.grant.employeeAwardAccountingMethod = plan.piuStockDistAccountingMethod;
                         }
-                    } 
+                    }
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
         }
 
         me.filterForSelectedPlan = function () {
-            return function(cycle) {
+            return function (cycle) {
                 if (!me.grantService.grant.planId) {
                     return true;
                 }
@@ -103,7 +114,7 @@
             }
         }
 
-        me.performanceCycleSelector = function() {
+        me.performanceCycleSelector = function () {
 
             var templateId = me.grantService.grant.vestingTemplateId;
             var invalidTemplateId = true;
@@ -120,7 +131,7 @@
                 me.grantService.grant.performanceScheduleId = templateId;
             }
             else if (me.grantService.grant.performanceAwardType === 'Banking') {
-                
+
                 me.isPerformanceCycleDisabled = false;
 
                 // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.
@@ -155,10 +166,18 @@
             $timeout(function () {
                 me.grantService.grant.vestingStartDate = angular.copy(me.grantService.grant.grantDate);
                 me.grantService.grant.accountingCreateDate = angular.copy(me.grantService.grant.grantDate);
-            },0);
+            }, 0);
         }
 
-        me.resettingFields = function() {
+        me.resettingFields = function () {
+            if (me.grantService.grant.awardType === 'PIU') {
+                me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                me.isPIULast = true;
+            }
+            else if (me.isPIULast) {
+                me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans;
+                me.isPIULast = false;
+            }
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;

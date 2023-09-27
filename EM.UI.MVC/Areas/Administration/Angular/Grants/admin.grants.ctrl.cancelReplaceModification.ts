@@ -18,6 +18,8 @@
         vm.validationContext.createReplaceForm = true;
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
+        vm.isPIULast = false;
+
         // IRC 422 validation flag for new ISO
         vm.isIRC422Validated = false;
 
@@ -26,6 +28,14 @@
         }
 
         vm.grantTypeUpdate = () => {
+            if (vm.newGrant.awardType === 'PIU') {
+                vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                vm.isPIULast = true;
+            }
+            else if (vm.isPIULast) {
+                vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans;
+                vm.isPIULast = false;
+            }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
         }
@@ -204,6 +214,15 @@
         }
 
         vm.loadDefaultGrantAction = () => {
+            let index = vm.grantSvc.awardOptions.grantTypes.findIndex(item => item === 'PIU');
+            if (vm.grantSvc.awardOptions.basePlans.filter(plan => plan.id == vm.newGrant.planId).at(0).enablePiu == 'N') {
+                if (index >= 0)
+                    vm.grantSvc.awardOptions.grantTypes.splice(index, 1);
+            }
+            else {
+                if (index < 0)
+                    vm.grantSvc.awardOptions.grantTypes.push('PIU');
+            }
             if (vm.newGrant.planId !== 0) {
                 vm.isIRC422Validated = false;
                 const planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);

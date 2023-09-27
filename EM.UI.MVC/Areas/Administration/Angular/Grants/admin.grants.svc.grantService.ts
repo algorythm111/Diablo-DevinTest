@@ -257,7 +257,9 @@
                 var optionsPromise = grantGateway.getAwardOptions();
                 optionsPromise.then(function(result) {
 
-                    vm.awardOptions.plans = [];
+                    vm.awardOptions.plans = result.plans;
+                    vm.awardOptions.crmPlans = angular.copy(result.plans);
+                    vm.awardOptions.basePlans = angular.copy(result.plans);
                     vm.awardOptions.vestingTemplates = [];
                     vm.awardOptions.singleSegmentVestingTemplates = [];
                     vm.awardOptions.nonBankingVestingTemplates =
@@ -267,12 +269,6 @@
                     vm.awardOptions.cancelReplacePerformanceSchedules =
                         []; // used to store the performance schedules for cancel/replace 
                     vm.awardOptions.awardLabels = [];
-
-                    var planItems = gatewaySvc.propToArray(result.plans);
-                    planItems.forEach(function(item) {
-                        item.id = parseInt(item.id);
-                        vm.awardOptions.plans.push(item);
-                    });
                     vm.awardOptions.vestingTemplates = result.vestingTemplates;
 
                     checkCustomVestingTemplate(isNew);
@@ -695,7 +691,6 @@
                     if (vm.grant.awardType === 'PIU' && (vm.grant.repurchases.length > 0 || (vm.grant.taxableEvents.length > 0 && vm.grant.taxableEvents.find(x => x.taxEventType != '83b') !== undefined))) {
                         vm.isPiuDistributionDisabled = true;
                     }
-
                     vm.isInitialized.initialized = true;
                 });
 

@@ -4,7 +4,7 @@ namespace EM.DTO.Awards
 {
     public class AwardOptionsDTO
     {
-        public Dictionary<int, string> Plans { get; set; }
+        public List<AwardPlanDTO> Plans { get; set; }
         public List<VestingTemplateDTO> VestingTemplates { get; set; }
         public Dictionary<int, string> GrantPackageCodes { get; set; }
         public List<PerformanceCycleParameterDTO> PerformanceSchedules { get; set; }
@@ -12,7 +12,7 @@ namespace EM.DTO.Awards
 
         public AwardOptionsDTO()
         {
-            Plans = new Dictionary<int, string>();
+            Plans = new List<AwardPlanDTO>();
             VestingTemplates = new List<VestingTemplateDTO>();
             GrantPackageCodes = new Dictionary<int, string>();
             PerformanceSchedules = new List<PerformanceCycleParameterDTO>();
