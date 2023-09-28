@@ -17,6 +17,7 @@ using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using EM.BusinessLogic.Users.Validation;
 using NewRelic.Api.Agent;
+using Microsoft.Extensions.Hosting;
 
 namespace EM.Services.Controllers
 {
@@ -122,20 +123,6 @@ namespace EM.Services.Controllers
             //reset user account password
             var result = _userRepository.ResetUserAccountPassword(bo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
-
-            ////return bad result if the update is not successful
-            //if (!result.Successful)
-            //{
-            //    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            //}
-
-            ////set the user account dto's list to update the selected users
-            //result.UserAccountDtos = Mapper.Map<List<UserAccountDTO>>(result.UserAccountResults);
-
-            ////create response
-            //var response = Request.CreateResponseMessage(result);
-            ////return response
-            //return response;
         }
 
         /// <summary>
@@ -176,28 +163,19 @@ namespace EM.Services.Controllers
             if (validateResult.IsValid)
             {
                 //send notifiation
-                var result = _userRepository.SendNotification(bo.UserIds, SessionVars.CompanyID, bo.FromEmailAddress,
-                    bo.Subject, bo.EmailBody, bo.TargetGroup);
+                var result = _userRepository.SendNotification(
+                    bo.UserIds, 
+                    SessionVars.CompanyID, 
+                    bo.FromEmailAddress,
+                    bo.Subject, 
+                    bo.EmailBody, 
+                    bo.TargetGroup,
+                    GetCurrentUrl());
                 return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
             }
 
             var errResult = new ResultErrorFactory();
             return Request.CreateResponse(HttpStatusCode.OK, errResult.GetErrorResult(validateResult));
-
-
-            ////return bad result if the update is not successful
-            //if (!result.Successful)
-            //{
-            //    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            //}
-
-            ////set the user account dto's list to update the selected users
-            //result.UserAccountDtos = Mapper.Map<List<UserAccountDTO>>(result.UserAccountResults);
-
-            ////create response
-            //var response = Request.CreateResponseMessage(result);
-            ////return response
-            //return response;
         }
     }
 }

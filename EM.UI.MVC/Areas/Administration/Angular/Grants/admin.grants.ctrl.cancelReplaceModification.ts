@@ -18,6 +18,8 @@
         vm.validationContext.createReplaceForm = true;
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
+        vm.isPIULast = false;
+
         // IRC 422 validation flag for new ISO
         vm.isIRC422Validated = false;
 
@@ -26,6 +28,14 @@
         }
 
         vm.grantTypeUpdate = () => {
+            if (vm.newGrant.awardType === 'PIU') {
+                vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                vm.isPIULast = true;
+            }
+            else if (vm.isPIULast) {
+                vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans;
+                vm.isPIULast = false;
+            }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
         }
@@ -68,14 +78,22 @@
                     vm.alertsService.addNewAlert(alert);
                     return;
                 }
-                if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
+                if (vm.newGrant.awardType === "PIU" && !vm.enablePiu) {
+                    alert = {
+                        type: "danger",
+                        message: "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
+                    }
+                    vm.alertsService.addNewAlert(alert);
+                    return;
+                }
+                else if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
                     alert = {
                         type: "danger",
                         message: "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
                     }
                     vm.alertsService.addNewAlert(alert);
                     return;
-                } 
+                }
                 alert = {
                     type: "info",
                     message: "Saving changes..."
@@ -132,7 +150,7 @@
                         const isoCreatePromise =
                             createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
 
-                        isoCreatePromise.then(function() {
+                        isoCreatePromise.then(function () {
                             vm.alertsService.clearAlerts();
                             vm.aNewGrantCreated = true;
                             if (shouldExitAfterSave) {
@@ -142,7 +160,7 @@
 
                             vm.alertsService.createSavedAlert();
                         });
-                        isoCreatePromise.catch(function(err) {
+                        isoCreatePromise.catch(function (err) {
                             vm.alertsService.clearAlerts();
                             vm.alertsService.createErrorAlert(err);
                         });
@@ -196,6 +214,15 @@
         }
 
         vm.loadDefaultGrantAction = () => {
+            let index = vm.grantSvc.awardOptions.grantTypes.findIndex(item => item === 'PIU');
+            if (vm.grantSvc.awardOptions.basePlans.filter(plan => plan.id == vm.newGrant.planId).at(0).enablePiu == 'N') {
+                if (index >= 0)
+                    vm.grantSvc.awardOptions.grantTypes.splice(index, 1);
+            }
+            else {
+                if (index < 0)
+                    vm.grantSvc.awardOptions.grantTypes.push('PIU');
+            }
             if (vm.newGrant.planId !== 0) {
                 vm.isIRC422Validated = false;
                 const planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);
@@ -209,6 +236,13 @@
                     }
                     if (plan && plan.piuVestingType) {
                         vm.newGrant.piuVestingType = plan.piuVestingType;
+                    }
+                    if (plan && plan.enablePiu) {
+                        vm.newGrant.enablePiu = plan.enablePiu;
+                        vm.enablePiu = plan.enablePiu;
+                    } else {
+                        vm.newGrant.enablePiu = null;
+                        vm.enablePiu = null;
                     }
                     if (plan && plan.piuDistributionMethod) {
                         vm.newGrant.piuDistributionMethod = plan.piuDistributionMethod;
@@ -257,9 +291,9 @@
         }
 
         vm.newGrantDateChanged = () => {
-            $timeout(function() {
+            $timeout(function () {
                 let sharesOutstandingPromise: any;
-                    vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
+                vm.newGrant.accountingCreateDate = vm.newGrant.grantDate;
                 if (vm.newGrant.grantDate) {
                     if (vm.grantSvc.isOptionGrant(vm.grantSvc.grant.awardType)) {
                         sharesOutstandingPromise = vm.grantSvc.getOptionsSharesOutstanding(vm.grantSvc.grantId, vm.newGrant.grantDate);

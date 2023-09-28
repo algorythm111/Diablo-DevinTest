@@ -49,6 +49,11 @@
             var rsc = gatewaySvc.createResourceWithParams("/em/api/account/password");
             return rsc.update(changePasswordDto).$promise;
         };
+
+        me.resetPassword = resetPasswordDto => {
+            var rsc = gatewaySvc.createResourceWithParams("/em/api/account/reset-password");
+            return rsc.update(resetPasswordDto).$promise;
+        };
     }
 
     profileGatewayService.$inject = ["$resource", "gatewaySvc", "$q", "accountSvc"];

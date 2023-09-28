@@ -144,7 +144,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="optionPlanList">PLAN</label>
                                     <select name="optionPlanList" ng-model="ctrl.grantService.grant.planId" class="form-control input-sm" required element-modifier="inputValModifier" ng-change="ctrl.loadDefaultGrantAction()"
-                                            ng-options="item.id * 1 as item.value for item in ctrl.grantService.awardOptions.plans | orderBy: 'value'" id="optionPlanList">
+                                            ng-options="item.id * 1 as item.name for item in ctrl.grantService.awardOptions.plans | orderBy: 'value'" id="optionPlanList">
                                         <option></option>
                                     </select>
                                 </div>

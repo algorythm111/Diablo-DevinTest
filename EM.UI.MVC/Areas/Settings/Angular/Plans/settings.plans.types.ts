@@ -67,6 +67,7 @@
         vestingOccurs: boolean;
         volatilityLookbackYears?: number;
         whenToApplyDefaultRSTaxPaymentMethod: string;
+        enablePiu: boolean;
     }
 
     export interface IVestingTemplateSlice {

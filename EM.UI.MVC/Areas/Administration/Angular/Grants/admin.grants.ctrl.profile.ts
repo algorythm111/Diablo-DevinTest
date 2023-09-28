@@ -1,5 +1,5 @@
 ﻿(function () {
-    angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn); 
+    angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn);
 
     ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$window", "uiAlertsService", "$uibModal", "$localStorage"];
     function ctrlFn(grantService, grantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal, $localStorage) {
@@ -34,9 +34,9 @@
                     me.rsDefaultsSection.open =
                     me.pricingDetailsSection.open =
                     me.planProvisionSection.open =
-                me.brokerSettings.open =
-                me.grantCodesSection.open =
-                me.connectorKeyValuesSection.open = false;
+                    me.brokerSettings.open =
+                    me.grantCodesSection.open =
+                    me.connectorKeyValuesSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
                 me.profileSection.open =
@@ -182,12 +182,17 @@
             if (me.grantService.grant.planId !== 0) {
                 var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
                 planPromise.then(function (result) {
-                    var plan = result;                
+                    var plan = result;
+                    if (plan && plan.enablePiu) {
+                        me.grantService.enablePiu = plan.enablePiu;
+                    } else {
+                        me.grantService.enablePiu = null;
+                    }
                     if (plan && plan.piuDistributionMethod) {
                         me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
                     } else {
                         me.grantService.piuPlanDistributionMethod = null;
-                    }            
+                    }
                 });
             }
         }
@@ -223,6 +228,14 @@
                 }
             }
         });
+        $scope.$watch(function () {
+            return me.grantService.grant.awardType;
+        },
+            function () {
+                if (me.grantService.grant.awardType == 'PIU') {
+                    me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                }
+            });
         $scope.$on('manualValidation', function (event) {
             validationService.setFormDirty($scope.detailForm.profileForm);
         });

@@ -32,13 +32,15 @@ using Microsoft.Owin.Security.OAuth;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Log;
-using EM.Entities.Results;
 using EM.DTO.Brokers;
 using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
 using Certent.EM.Logging;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Users.Validation;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -56,6 +58,7 @@ namespace EM.Services.Controllers
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IUserValidationRepository _userValidationRepository;
         private readonly ILogger<AccountController> _logger;
 
         /// <summary>
@@ -69,7 +72,8 @@ namespace EM.Services.Controllers
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IFeatureService featureService,
             IFeatureRepository featureRepository,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IUserValidationRepository userValidationRepository)
         {
             _userRepo = userRepository;
             _companyRepo = companyRepository;
@@ -80,6 +84,7 @@ namespace EM.Services.Controllers
             _featureService = featureService;
             _featureRepository = featureRepository;
             _logger = logger;
+            _userValidationRepository = userValidationRepository;
         }
 
 
@@ -164,7 +169,7 @@ namespace EM.Services.Controllers
             _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
             _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
             _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
-            
+
             return response;
         }
 
@@ -360,8 +365,8 @@ namespace EM.Services.Controllers
             {
                 host = host.Replace("easiadmin", "certent");
             }
-            string url = Request.RequestUri.Scheme + @"://" + host + "/em/Account/ChangePassword";
-            string message = _userRepo.ResetPassword(loginId, url);
+            string url = Request.RequestUri.Scheme + @"://" + host;
+            string message = _userRepo.ForgotPassword(loginId, url);
 
 
             _logger.LogDebug("Result from password reset DB call: {message}", message);
@@ -381,19 +386,42 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
-            ISaveResult result;
-            if (dto.NewPassword != dto.ConfirmPassword)
+            var validator = new ChangePasswordDtoValidator(_userValidationRepository);
+            var validateResult = validator.Validate(dto);
+
+            if (!validateResult.IsValid)
             {
-                result = new SaveResult();
-                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
-                return Request.CreateResponse(result);
+                return CreateErrorResponse(validateResult);
             }
-            result = _userRepo.ChangePassword(dto.LoginId.ToUpper(), dto.OldPassword, dto.NewPassword);
-            if (result.Successful)
+
+            var result = _userRepo.ChangePassword(dto);
+            return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Resets password for the specified login ID.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>        
+        [Route("reset-password")]
+        [HttpPut]
+        [AllowAnonymous]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
+        {
+            _logger.LogDebug($"Reset password attemt; LoginId: {dto.LoginId};");
+
+            var validator = new ResetPasswordDtoValidator(_userValidationRepository);
+            var validateResult = validator.Validate(dto);
+
+            if (!validateResult.IsValid)
             {
-                return Request.CreateResponse(HttpStatusCode.OK, result);
+                return CreateErrorResponse(validateResult);
             }
-            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
+            var result = _userRepo.ResetPassword(dto);
+            return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
         /// <summary>

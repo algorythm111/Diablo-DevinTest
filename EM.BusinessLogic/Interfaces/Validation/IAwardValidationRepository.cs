@@ -23,5 +23,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool ValidateIfOriginalGrantCancelled(int awardId, string awardType);
         bool ValidateNewOptionExpirationDate(DateTime newExpirationDate, DateTime grantDate);
         ISaveResult Validate422ISOForNewISO(int companyId, int userId, IStockOption model);
+        bool ValidateEnablePiu(int planId);
     }
 }

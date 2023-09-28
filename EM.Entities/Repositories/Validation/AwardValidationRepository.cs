@@ -358,6 +358,12 @@ namespace EM.Entities.Repositories.Validation
         {
             return newExpirationDate > grantDate;
         }
+
+        [Transaction]
+        public bool ValidateEnablePiu(int planId)
+        {
+            return context.BS__EMS_STOCK_OPTION_PLANS.Any(x => x.STOCKOPTIONPLANID == planId && x.ENABLEPIU.Equals("Y"));
+        }
     }
 }
 
