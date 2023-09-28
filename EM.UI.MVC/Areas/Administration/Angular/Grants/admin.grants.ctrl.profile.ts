@@ -229,10 +229,10 @@
             }
         });
         $scope.$watch(function () {
-            return me.grantService.grant.awardType;
+            return me.grantService.awardOptions.basePlans;
         },
             function () {
-                if (me.grantService.grant.awardType == 'PIU') {
+                if (me.grantService.grant && me.grantService.grant.awardType == 'PIU') {
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                 }
             });
