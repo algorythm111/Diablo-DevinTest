@@ -215,7 +215,7 @@
 
         vm.loadDefaultGrantAction = () => {
             let index = vm.grantSvc.awardOptions.grantTypes.findIndex(item => item === 'PIU');
-            if (vm.grantSvc.awardOptions.basePlans.filter(plan => plan.id == vm.newGrant.planId).at(0).enablePiu == 'N') {
+            if (vm.newGrant.planId && vm.grantSvc.awardOptions.basePlans.filter(plan => plan.id == vm.newGrant.planId).at(0).enablePiu == 'N') {
                 if (index >= 0)
                     vm.grantSvc.awardOptions.grantTypes.splice(index, 1);
             }
