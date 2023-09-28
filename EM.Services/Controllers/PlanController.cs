@@ -10,6 +10,7 @@ using AutoMapper;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.DTO;
 using EM.DTO.Awards;
@@ -33,7 +34,7 @@ namespace EM.Services.Controllers
         private readonly IPlanRepository _planRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IFeatureRepository _featureRepository;
+        private readonly IPlanValidationRepository _planValidationRepository;
 
         private int UserId
         {
@@ -84,13 +85,13 @@ namespace EM.Services.Controllers
             IPlanRepository planRepository,
             ICompanyRepository companyRepository,
             IUserRepository userRepository,
-            IFeatureRepository featureRepository
+            IPlanValidationRepository planValidationRepository
         )
         {
             _planRepository = planRepository;
             _companyRepository = companyRepository;
             _userRepository = userRepository;
-            _featureRepository = featureRepository;
+            _planValidationRepository = planValidationRepository;
         }
 
 
@@ -419,7 +420,7 @@ namespace EM.Services.Controllers
             }
             
             plan.CompanyId = SessionVars.CompanyID;
-            var validationResult = plan.Validate(_featureRepository);
+            var validationResult = plan.Validate(_planValidationRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
@@ -470,7 +471,7 @@ namespace EM.Services.Controllers
 
             var plan = Mapper.Map<StockIncentivePlan>(planDTO);
             plan.CompanyId = SessionVars.CompanyID;
-            var validationResult = plan.Validate(_featureRepository);
+            var validationResult = plan.Validate(_planValidationRepository);
             if (!validationResult.IsValid)
             {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();

@@ -62,7 +62,7 @@
                     && this.validationContext.roundingForm
                     && this.validationContext.transactionsForm
                     && this.validationContext.accountingForm
-                    && this.validationContext.profitInterestForm
+                    && (this.validationContext.profitInterestForm || !this.planDetail.enablePiu)
                     && this.validationContext.rightsForm;
             }
         }

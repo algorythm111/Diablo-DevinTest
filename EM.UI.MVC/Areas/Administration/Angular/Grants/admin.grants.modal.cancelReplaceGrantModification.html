@@ -134,7 +134,7 @@
                 <div class="form-group">
                     <label class="form-label" for="plan">PLAN</label>
                     <select class="form-control input-sm" id="plan" name="plan" element-modifier="inputValModifier" ng-model="ctrl.newGrant.planId" ng-change="ctrl.loadDefaultGrantAction()"
-                            required ng-options="option.id as option.value for option in ctrl.grantSvc.awardOptions.plans"></select>
+                            required ng-options="option.id as option.name for option in ctrl.grantSvc.awardOptions.crmPlans"></select>
                 </div>
             </div>
 

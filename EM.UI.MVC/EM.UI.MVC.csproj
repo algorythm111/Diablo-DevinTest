@@ -424,6 +424,7 @@
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.dropdown.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.filter.multi.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.dir.searchAndAdd.ts" />
+<<<<<<< HEAD
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentage.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentageDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.svc.esppforfeiturepercentageGateway.ts" />

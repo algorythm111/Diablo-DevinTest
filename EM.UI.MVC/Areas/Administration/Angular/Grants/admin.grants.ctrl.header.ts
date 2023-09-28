@@ -516,7 +516,7 @@
                 if (!idFound) {
                     const divequivalentsids = $scope.selectedRecords.rows.filter(item => item.id === row.id).map(item => item.divEquivalentsId)
                         .filter((value, index, self) => self.indexOf(value) === index);
-                    const award = { id: row.id, eventDate: row.vestDate, divequivalentsids: divequivalentsids};
+                    const award = { id: row.id, eventDate: row.vestDate, divequivalentsids: divequivalentsids };
                     awards.push(award);
                 }
             });
@@ -1040,6 +1040,9 @@
                 else if (grantType === 'ISO' && isAnyNonemployee()) {
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
                 }
+                else if (grantType === 'PIU' && !me.grantService.enablePiu) {
+                    alert.message = "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs.";
+                }
                 else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
                     alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
                 }
@@ -1055,7 +1058,7 @@
                         newGrants.push(angular.copy(newGrantDTO));
                     });
 
-                    var selectedPlan = _.findWhere<any>(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
+                    var selectedPlan = me.grantService.awardOptions.plans.filter(plan => plan.id = newGrantDTO.planId).at(0).name;
                     var selectedTemplate = _.findWhere<any>(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
 
                     if (grantType === 'ISO') {
@@ -1245,7 +1248,16 @@
                 return;
             }
             // check piu plan settings
-            if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+            if (grantType === 'PIU' && !me.grantService.enablePiu) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    "type": "danger",
+                    "message": "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
+                });
+                me.grantService.isInitialized.initialized = true;
+                return;
+            }
+            else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
                     "type": "danger",

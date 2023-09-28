@@ -7,6 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
@@ -107,6 +108,7 @@ namespace EM.BusinessLogic.Plans
         public bool VestingAccelerates { get; set; }
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
+        public bool EnablePiu { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
@@ -140,15 +142,15 @@ namespace EM.BusinessLogic.Plans
             TaxPaymentConfigurations = new List<TaxPaymentConfiguration>();
             DividendEquivalentConfigurations = new List<DividendEquivalentConfiguration>();
             TerminationConfigurations = new List<AwardTerminationConfiguration>();
-            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();            
+            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
         }
 
         [Transaction]
-        public ValidationResult Validate(IFeatureRepository featureRepository)
+        public ValidationResult Validate(IPlanValidationRepository planValidationRepository)
         {
             CorrectNamingLevel();
 
-            var validator = new StockIncentivePlanValidator(featureRepository);
+            var validator = new StockIncentivePlanValidator(planValidationRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

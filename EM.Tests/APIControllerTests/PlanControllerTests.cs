@@ -28,7 +28,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, _testRole, _testCompany);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new PlanController(PlanRepository, CompanyRepository, UserRepository, FeatureRepository) { ControllerContext = context };
+            var controller = new PlanController(PlanRepository, CompanyRepository, UserRepository, PlanValidationRepository) { ControllerContext = context };
 
             var response = controller.PlanValidation();
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;
@@ -46,7 +46,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, _testRole, _testCompany);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new PlanController(PlanRepository, CompanyRepository, UserRepository, FeatureRepository) { ControllerContext = context };
+            var controller = new PlanController(PlanRepository, CompanyRepository, UserRepository, PlanValidationRepository) { ControllerContext = context };
 
             var response = controller.GetPlanList();
             var result = response.Content.ReadAsAsync<MetaData<List<StockIncentivePlanDTO>>>().Result;

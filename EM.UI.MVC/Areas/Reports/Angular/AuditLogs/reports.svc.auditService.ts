@@ -38,7 +38,7 @@
             var tempFilterValues = {};
             angular.forEach(vm.filterValues, function (value, key) {
                 if (value && (vm.filters.includes(key) || vm.defaultFilters.includes(key))) {
-                    if (key.toLowerCase() !== 'transdate') {
+                    if (key.toString().toLowerCase() !== 'transdate') {
                         tempFilterValues[key] = value;
                     } else if (value[0] || value[1]) {
                         tempFilterValues[key] = value;

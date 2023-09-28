@@ -443,6 +443,7 @@
     <Compile Include="ToDTO\Awards\Enums\ToVestFrequencyEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToAwardPlanDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBaseAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBrokerDataDTOProfile.cs" />
