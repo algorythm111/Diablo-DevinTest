@@ -55,7 +55,7 @@
         me.loadDefaultGrantAction = function () {
 
             let index = me.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
-            if (me.grantService.awardOptions.basePlans.filter(plan => plan.id == me.grantService.grant.planId).at(0).enablePiu == 'N') {
+            if (me.grantService.grant.planId && me.grantService.awardOptions.basePlans.filter(plan => plan.id == me.grantService.grant.planId).at(0).enablePiu == 'N') {
                 if (index >= 0)
                     me.grantService.awardOptions.grantTypes.splice(index, 1);
             }
