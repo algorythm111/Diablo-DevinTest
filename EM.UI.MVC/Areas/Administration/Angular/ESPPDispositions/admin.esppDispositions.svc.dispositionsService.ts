@@ -59,8 +59,10 @@
         }
 
         me.initDispositionDetail = function (dispositionId) { 
-            var promises = {};
-            promises.dispositionDetail = me.getDispositionDetail(dispositionId);
+            const promises = {
+                dispositionDetail: me.getDispositionDetail(dispositionId)
+            };
+
             $q.all(promises)
                 .then(function (results) {
                     
