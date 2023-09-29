@@ -503,3 +503,5 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/*.js.map
 /EM.UI.MVC/Areas/Administration/Angular/ESPPEnrollments/*.js
 /EM.UI.MVC/Areas/Administration/Angular/ESPPEnrollments/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/*.js.map

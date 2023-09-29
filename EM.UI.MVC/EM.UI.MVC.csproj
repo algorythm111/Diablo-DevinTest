@@ -416,6 +416,13 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.administration.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.editNotification.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.history.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.profile.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
@@ -859,7 +866,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.ts" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationService.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.activateOfferingPeriod.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.electionSettings.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.eligibilityDetail.js" />
@@ -1004,14 +1010,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processRSEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.prorateContinueVestConfirm.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.proratecontinuevestconfirmController.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.editNotification.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.header.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.history.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.administration.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.route.ts" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationGateway.js" />
-    <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.ctrl.profile.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.history.html" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.administration.html" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.profile.html" />
