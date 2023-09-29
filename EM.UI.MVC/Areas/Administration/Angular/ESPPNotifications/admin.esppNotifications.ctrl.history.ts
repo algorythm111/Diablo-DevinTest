@@ -3,8 +3,8 @@
 
     angular.module("admin.esppNotifications").controller("historyController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "esppNotificationSvc"];
-    function headerControlFunction($scope, esppNotificationSvc) {
+    headerControlFunction.$inject = ["$scope", "esppNotificationSvc", '$state'];
+    function headerControlFunction($scope, esppNotificationSvc, $state) {
 
         var vm = this;
         
