@@ -409,6 +409,10 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Views\Account\ResetPassword.cshtml" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
@@ -853,12 +857,8 @@
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsService.js" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.detail.js" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.list.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.ts" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsGateway.js" />
-    <Content Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsService.js" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationService.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.activateOfferingPeriod.js" />
     <Content Include="Areas\Administration\Angular\ESPPOfferingPeriods\admin.esppOfferingPeriods.ctrl.electionSettings.js" />
