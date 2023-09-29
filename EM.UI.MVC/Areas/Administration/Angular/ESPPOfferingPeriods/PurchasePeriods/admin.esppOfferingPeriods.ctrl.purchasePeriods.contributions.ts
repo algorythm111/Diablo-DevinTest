@@ -1,0 +1,228 @@
+﻿(function () {
+
+    'use strict';
+
+    angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsContributionsController", ctrlFn);
+
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "listpageSvc"];
+
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, listpageSvc) {
+
+        
+        var vm = this;
+        vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.listpageSvc = listpageSvc;
+        vm.dataPager = getDataPager();
+        vm.spinner = { active: false };
+        vm.selectedRows = [];
+
+        //check to see if we should show or hide participant id for espp roles
+        vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
+
+        var defer = $q.defer();
+        var filterOptionsObj = [];
+        filterOptionsObj.push({ id: 'transactionType', value: ['Employee Contribution', 'Carry Forward', 'Share Fraction Residual', 'Share Limit Residual'] });
+        vm.serverFilters = defer.promise;
+        defer.resolve(filterOptionsObj);
+
+        vm.columnDefs = [
+            {
+                field: "displayName", displayName: "PARTICIPANT NAME", visible: true, filterCellFiltered: true
+            },
+            { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+            {
+                field: "contributionDate", displayName: "CONTRIBUTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date",
+                cellClass: "grid-align-center"
+            },
+            {
+                field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
+            },
+            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' }
+
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            {
+                field: "lastModifiedDate", displayName: "LAST MODIFIED DATE", visible: false, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'",
+                filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+            }
+           
+        ];
+
+        vm.rowOnClick = function (rowEntity) {
+            createNewContribution(rowEntity);
+        }
+
+        vm.showParticipantId = function () {
+            vm.selectedRows.forEach(function (item) {
+                item.equityHolderCode = item.equityHolderCodeActual;
+            });
+        }
+
+        vm.actionList = [
+            {
+                displayName: "NEW CONTRIBUTION",
+                action: createNewContribution,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "DELETE ALL",
+                action: deleteAll,
+                disabled: vm.totalRecords === 0,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "DELETE SELECTED",
+                action: deleteSelected,
+                disabled: true,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "REVEAL PARTICIPANT ID",
+                action: vm.showParticipantId,
+                hide: vm.eqhCodeVisible,
+                disabled: true
+            }
+        ];
+
+        function getDataPager() {
+            return function (pageSize, pageNum, asOfDate, filters, sort) {
+                var deferredValue = $q.defer();
+                if (angular.isUndefined(filters) || filters === null) {
+                    filters = {}
+                }
+
+                var promise = vm.offeringPeriodsSvc.getContributions(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, pageSize, pageNum, filters, sort);
+                promise.then(function (result) {
+
+                    // hide participant ID if flag is set
+                    if (!vm.eqhCodeVisible) {
+                        result.data.forEach(function(item) {
+                            item.equityHolderCodeActual = item.equityHolderCode;
+                            item.equityHolderCode = vm.listpageSvc.EqhBuffer;
+                        });
+                    }
+
+                    deferredValue.resolve(result);
+                });
+                return deferredValue.promise;
+            }
+        }
+
+        function createNewContribution(rowEntity) {
+            uiAlertsService.clearAlerts();
+            var isCreatingNew = !angular.isDefined(rowEntity);
+
+            var uibModalInsance = $uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/admin.esppOfferingPeriods.modal.contributionDetails.html",
+                controller: "adminEOPPurchasePeriodsContributionDetailsController",
+                controllerAs: "ctrl",
+                size: "contribution",
+                backdrop: 'static',
+                keyboard: false,
+                resolve: {
+                    contribution: function () {
+                        return angular.copy(rowEntity);
+                    },
+                    isCreatingNew: function () {
+                        return isCreatingNew;
+                    }
+                }
+            });
+
+            uibModalInsance.result.then(function (isSaved) {
+                if (isSaved) {
+                    uiAlertsService.createSavedAlert();
+                }
+
+                $state.reload();
+            });
+        }
+
+        function deleteAll() {
+            $confirm({ text: "All contributions will be deleted. This cannot be reversed." },
+             { size: "sm" })
+             .then(function () {
+                 uiAlertsService.clearAlerts();
+                 vm.spinner.active = true;
+                 var promise = vm.offeringPeriodsSvc.deleteAllContributions(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+                 promise.then(function (result) {
+                     var alert = {};
+                     alert.message = "All Contributions deleted successfully";
+                     alert.type = "success";
+                     uiAlertsService.addNewAlert(alert);
+                     $state.reload();
+                 });
+                 promise.catch(function (errors) {
+                     uiAlertsService.clearAlerts();
+                     uiAlertsService.createErrorAlert(errors);
+                 });
+                 promise.finally(function () {
+                     vm.spinner.active = false;
+                 });
+             });
+        }
+
+        function deleteSelected() {
+            $confirm({ text: "Selected contributions will be deleted. This cannot be reversed." },
+             { size: "sm" })
+             .then(function () {
+                 uiAlertsService.clearAlerts();
+                 vm.spinner.active = true;
+
+                 var alert = {
+                     type: 'info',
+                     message: 'Deleting ' + vm.selectedRows.length + ' contributions...'
+                 }
+                 uiAlertsService.addNewAlert(alert);
+                 var promises = [];
+                 vm.selectedRows.forEach(function (contribution) {
+                     promises.push(adminEsppOfferingPeriodsService.deleteContribution(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, contribution.id));
+                 });
+
+                 $q.all(promises)
+                     .then(function (results) {
+                         var successfulCount = 0;
+
+                         results.forEach(function (result) {
+                             if (result.successful) successfulCount++;
+                         });
+
+                         if (successfulCount === vm.selectedRows.length) {
+                             alert.type = 'success';
+                             alert.message = 'Deleted ' + successfulCount + ' contributions.';
+                         } else {
+                             alert.type = 'success';
+                             alert.message = 'Unable to delete all the selected contributions.';
+                         }
+
+                         uiAlertsService.clearAlerts();
+
+                         uiAlertsService.addNewAlert(alert);
+
+                         vm.spinner.active = false;
+
+                         $state.reload();
+
+                     }, function (err) {
+                         uiAlertsService.clearAlerts(alert);
+                         uiAlertsService.createErrorAlert(err);
+                         vm.spinner.active = false;
+                     });
+             });
+        }
+
+
+        $scope.$watch(function () {
+            return vm.selectedRows;
+        },
+        function (newVal, oldVal) {
+            vm.actionList.forEach(function (action) {
+                if (action.displayName === "DELETE SELECTED") {
+                    action.disabled = newVal.length === 0;
+                } else if (action.displayName === "REVEAL PARTICIPANT ID") {
+                    action.disabled = vm.selectedRows.length === 0;
+                }
+            });
+        });
+
+    }
+})();
