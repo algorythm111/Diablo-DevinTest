@@ -413,6 +413,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.svc.dispositionsService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.route.ts" />
@@ -853,10 +856,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.js" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
-    <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
-    <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
-    <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsService.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.ts" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.svc.esppNotificationService.js" />
