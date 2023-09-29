@@ -1,10 +1,9 @@
-﻿(function () {
+"use strict";
+(function () {
     'use strict';
-
     angular.module('admin.comms').service('preclearanceAttestationSvc', preclearanceAttestationSvcFn);
-
-    preclearanceAttestationSvcFn.$inject = ['preclearanceAttestationGatewaySvc','gatewaySvc', 'profileState', '$q'];
-    function preclearanceAttestationSvcFn(preclearanceAttestationGatewaySvc,gatewaySvc,profileState, $q) {
+    preclearanceAttestationSvcFn.$inject = ['preclearanceAttestationGatewaySvc', 'gatewaySvc', 'profileState', '$q'];
+    function preclearanceAttestationSvcFn(preclearanceAttestationGatewaySvc, gatewaySvc, profileState, $q) {
         var me = this;
         me.gateway = preclearanceAttestationGatewaySvc;
         me.profile = profileState;
@@ -25,14 +24,13 @@
                     item.id = item.id;
                     item.fileName = item.fileName;
                     me.documentNameList.push(item);
-                })
+                });
             });
             promise.finally(function () {
                 me.isInitialized = true;
-            })
+            });
             return promise;
         };
-
         me.getAttestationMessage = function () {
             me.isInitialized = false;
             var promise = me.gateway.getAttestationMessage();
@@ -43,9 +41,9 @@
             });
             promise.finally(function () {
                 me.isInitialized = true;
-            })
+            });
             return promise;
-        }
+        };
     }
-
 })();
+//# sourceMappingURL=admin.comms.tmpl.svc.preclearanceAttestationService.js.map

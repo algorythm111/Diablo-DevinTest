@@ -1,9 +1,9 @@
-﻿(function () {
+"use strict";
+(function () {
     'use strict';
     angular.module("admin.status").controller("statusBrokerErrModalController", modalCtrl);
-
     modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "brokerlog"];
-    function modalCtrl(statusGateway, $q,$scope, $uibModalInstance, gatewaySvc,brokerlog) {
+    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, brokerlog) {
         var me = this;
         me.statusGateway = statusGateway;
         me.gateway = gatewaySvc;
@@ -16,36 +16,31 @@
         me.columns.push({ id: -1, value: 'Type' });
         me.columns.push({ id: -1, value: 'Key' });
         me.columns.push({ id: -1, value: 'Message' });
-
         var dataPromise = statusGateway.getTransferErrors(me.transferId, me.connectorFileId);
         dataPromise.then(function (result) {
             me.data = result.data;
             me.initialized = true;
         });
-
-
         me.ok = function () {
             $uibModalInstance.close(null);
-        }
-
+        };
         me.getExportData = function () {
             var exportData = [];
-            me.data.forEach(function(item) {
+            me.data.forEach(function (item) {
                 var exportItem = {
                     field: item.field,
                     type: item.errorType,
                     key: item.errorKey,
                     message: item.message
-                }
+                };
                 exportData.push(exportItem);
             });
             return exportData;
-        }
-
-        me.getExportHeader = function() {
-            var header = ["Field","Type","Key","Message"];
+        };
+        me.getExportHeader = function () {
+            var header = ["Field", "Type", "Key", "Message"];
             return header;
-        }
+        };
     }
-
 })();
+//# sourceMappingURL=admin.status.ctrl.brokerinterface.errormodal.js.map

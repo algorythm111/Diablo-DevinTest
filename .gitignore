@@ -227,6 +227,26 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.addressHistory.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.bulkEdit.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.cancellationNotification.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.closingStatementReportCtrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.compensation.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.employment.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.employmentRelationConfirmController.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.tax.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.dir.list.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.trustedHtml.js
+
+# double-check below file to ensure correctness
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.export.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.history.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.import.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.updateapproval.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.exportfilter.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.js
+
+
 
 # Communication files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.module.js
@@ -239,6 +259,33 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.svc.notificationService.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docList.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.svc.docLibGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.svc.docLibService.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.administration.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.activationNotifications.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.automatedNotifications.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.editNotification.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.notificationNew.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.profile.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/Grants/admin.comms.ctrl.grantsList.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/SeedCapital/admin.comms.ctrl.seedCapitalList.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/SeedCapital/admin.comms.SeedCapitalGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/SeedCapital/admin.comms.svc.SeedCapitalList.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.ctrl.ogcMain.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.ctrl.ogcNew.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.ctrl.ogcSendNotification.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.svc.ogcGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.svc.ogcService.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/PreclearanceAttestation/admin.comms.tmpl.svc.preclearanceAttestationGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/PreclearanceAttestation/admin.comms.tmpl.svc.preclearanceAttestationService.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/PreclearanceAttestation/admin.comms.tmpl.ctrl.preclearanceAttestation.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.ctrl.notificationcenter.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.ctrl.ogc.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsMainService.js
+
 
 # Scripts files converted to TypeScript
 /EM.UI.MVC/Scripts/Angular/modules/*.js
@@ -339,6 +386,13 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.configure.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.errormodal.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.esppfiles.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.enabledisablefile.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.import.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.exerapprovals.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.hrpcintegrations.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.integrations.errormodal.js
 
 # Long Share stuff that's in Typescript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js

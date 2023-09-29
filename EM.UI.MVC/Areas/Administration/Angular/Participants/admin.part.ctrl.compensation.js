@@ -1,7 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("admin.participants")
-    .controller("adminParticipantCompensationController", ctrlFn);
-
+        .controller("adminParticipantCompensationController", ctrlFn);
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "$localStorage"];
     function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, $localStorage) {
@@ -15,23 +15,19 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
                 vm.participantService.validationContext.compensationForm = value;
-
                 //Force the field validation
                 if (vm.participantService.validationContext.persistTabErrors) {
                     vm.valSvc.setFormDirty($scope.compensationForm);
                 }
             }
         });
-
         $scope.$on("manualValidation", function (event, data) {
             vm.valSvc.setFormDirty($scope.compensationForm);
         });
-
         vm.setCompensation = function () {
             uiAlertsService.clearAlerts();
             // check for dupes, and if none add to the grid
@@ -47,7 +43,8 @@
                 //vm.gridOptions.data.push(vm.compEntry);
                 vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
                 vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
-            } else {
+            }
+            else {
                 uiAlertsService.clearAlerts();
                 var err = vm.compEntry.taxYear + " Tax year already exists.";
                 uiAlertsService.createErrorAlert(err);
@@ -57,46 +54,42 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
-        }
-
-
+        };
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 { field: 'amount', displayName: 'YTD Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', enableCellEdit: vm.safeForReadOnly },
                 { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly }
             ]
-        }
-
-
+        };
         // Save changes to a withholding
         vm.saveChangesFn = function (rowEntity, oldValue) {
             uiAlertsService.createSavingAlert();
             var savingItem = rowEntity;
             delete savingItem.$$hashKey;
             var savePromise = vm.participantService.saveCompensationEntry(savingItem);
-            savePromise.then(function(result) {
+            savePromise.then(function (result) {
                 if (result.successful) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                 }
             });
-            savePromise.catch(function(err) {
+            savePromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
-        }
-        
-
+        };
         // Get Data
         if (angular.isDefined(vm.participantService.equityHolder.compensationHistory) && vm.participantService.equityHolder.compensationHistory.length > 0) {
             vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
-        } else {
+        }
+        else {
             var dataPromise = vm.participantService.getCompensationHistory(vm.participantService.equityHolderId);
             dataPromise.then(function (data) {
                 vm.gridOptions.data = data.data;
             });
         }
-
-    };
+    }
+    ;
 })();
+//# sourceMappingURL=admin.part.ctrl.compensation.js.map

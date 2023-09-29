@@ -1,18 +1,15 @@
-﻿(function() {
+"use strict";
+(function () {
     'use strict';
     angular.module("admin.status").controller("esppExportFilterController", ctrl);
-
-
     ctrl.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window", "$state"];
     function ctrl($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window, $state) {
-    
         var vm = this;
         vm.gateway = statusGateway;
         vm.profileState = profileState;
         vm.connectorCompanyId = 0;
         vm.esppProfile = {};
         vm.defaultConfig = {};
-
         // initialize our profile
         var profilePromise = vm.profileState.reload();
         profilePromise.then(function () {
@@ -23,22 +20,18 @@
                 vm.connectorCompanyId = result.connectorCompanyId;
             });
         });
-        
         vm.pageName = "ESPP Integration > Export Filters";
         vm.spinner = {
             active: true
         };
-
         // data for the list page
         vm.dataPager = function () {
             var deferredValue = $q.defer();
             var connectorId = vm.esppProfile.connectorId;
-            var promises = {};
-
-            promises.filterPromise = vm.gateway.getEsppFilters(vm.connectorCompanyId);
-
+            var promises = {
+                filterPromise: vm.gateway.getEsppFilters(vm.connectorCompanyId)
+            };
             $q.all(promises).then(function (results) {
-
                 // build the UI for existing filters
                 var combined = { data: [], totalResults: results.filterPromise.data.filters.length };
                 results.filterPromise.data.filters.forEach(function (item) {
@@ -48,23 +41,18 @@
                     item.headerFooterDisplay = item.headerFooter ? vm.buildHeaderFooterDisplay(item.headerFooter === "Y") : "";
                     combined.data.push(item);
                 });
-                
                 // sets the default filter configuration
                 if (results.filterPromise.data.defaultFilter != null) {
                     vm.defaultConfig = results.filterPromise.data.defaultFilter;
                 }
-
                 // sets the user restrictions 
                 if (results.filterPromise.data.defaultConfiguration != null) {
                     vm.defaultConfiguration = results.filterPromise.data.defaultConfiguration;
                 }
-
                 deferredValue.resolve(combined);
             });
-
             return deferredValue.promise;
-        }
-
+        };
         // column definitions to be passed into the list page directive
         vm.columnDefs = [
             { field: 'fileID', minWidth: 250, displayName: 'FILE IDENTIFIER', visible: true, enableColumnMenu: false },
@@ -77,15 +65,12 @@
             { field: 'headerFooterDisplay', width: 150, displayName: 'HEADER/FOOTER?', visible: true, enableColumnMenu: false },
             { field: 'holidayProcessing', width: 200, displayName: 'HOLIDAY PROCESSING', visible: true, enableColumnMenu: false }
         ];
-
         vm.onFileConfigListClick = function (row) {
             vm.updateFileConfig("Edit", row);
         };
-
         vm.refresh = function () {
             $state.reload();
-        }
-
+        };
         // builds the string shown on the grid for siteID
         vm.buildSiteDisplay = function (siteId) {
             var siteDisplay = "";
@@ -95,10 +80,8 @@
                 }
                 siteDisplay = siteDisplay.concat(id);
             });
-
             return siteDisplay;
-        }
-
+        };
         // builds the string shown on the grid for filter
         vm.buildFilterDisplay = function (filter) {
             var filterDisplay = "";
@@ -112,43 +95,40 @@
                 filterDisplay = filterDisplay.concat(id);
             });
             return filterDisplay;
-        }
-
+        };
         // builds the string to show on grid for schedule
-        vm.buildScheduleDisplay = function(scheduleType, scheduleDay) {
+        vm.buildScheduleDisplay = function (scheduleType, scheduleDay) {
             if (scheduleDay && scheduleDay.length > 0) {
                 if (scheduleType && "Weekly" === scheduleType) {
                     return scheduleType + ", on " + scheduleDay + "s";
-                } else if (scheduleType && "Monthly" === scheduleType) {
-                    var s = ["th", "st", "nd", "rd"],
-                        v = scheduleDay % 100;
+                }
+                else if (scheduleType && "Monthly" === scheduleType) {
+                    var s = ["th", "st", "nd", "rd"], v = scheduleDay % 100;
                     var suffix = (s[(v - 20) % 10] || s[v] || s[0]);
                     return scheduleType + ", on the " + scheduleDay + suffix;
-                } else {
+                }
+                else {
                     return scheduleType;
                 }
-            } else {
+            }
+            else {
                 return scheduleType;
             }
-        }
-
+        };
         // builds the string to show on grid for header/footer
         vm.buildHeaderFooterDisplay = function (headerFooter) {
             return headerFooter ? "Yes" : "No";
-        }
-
-        vm.addFileConfig = function() {
+        };
+        vm.addFileConfig = function () {
             vm.updateFileConfig("New", vm.defaultConfig);
-        }
-
+        };
         vm.updateFileConfig = function (type, item) {
             uiAlertsService.clearAlerts();
-
+            var alert;
             // template locator
             var protocol = $location.protocol();
             var host = $location.host();
             var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.newesppexportfilter.html";
-
             var modalInstance = $uibModal.open({
                 templateUrl: configureTemplate,
                 controller: 'newEsppExportFilterController',
@@ -158,37 +138,34 @@
                 resolve: {
                     connectorCompanyId: vm.connectorCompanyId,
                     filterConfig: angular.copy(item),
-                    modalPageName: function () { return type === "New" ? "Add New File Configuration" : "Edit File Configuration" },
+                    modalPageName: function () { return type === "New" ? "Add New File Configuration" : "Edit File Configuration"; },
                     defaultConfiguration: vm.defaultConfiguration
                 }
             });
-
             modalInstance.result.then(function (result) {
                 uiAlertsService.clearAlerts();
                 vm.spinner.active = true;
                 alert.type = "info";
                 alert.message = type === "New" ? "Adding Configuration..." : "Updating Configuration...";
                 uiAlertsService.addNewAlert(alert);
-
                 var savePromise = vm.gateway.updateEsppFilter(vm.connectorCompanyId, result);
                 savePromise.then(function () {
-                        uiAlertsService.clearAlerts();
-                        alert.type = "success";
-                        alert.message = type === "New" ? "Configuration Added Successfully" : "Update Successful";
-                        uiAlertsService.addNewAlert(alert);
-                        vm.refresh();
-                    })
+                    uiAlertsService.clearAlerts();
+                    alert.type = "success";
+                    alert.message = type === "New" ? "Configuration Added Successfully" : "Update Successful";
+                    uiAlertsService.addNewAlert(alert);
+                    vm.refresh();
+                })
                     .catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                        vm.spinner.active = false;
-                    });
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                    vm.spinner.active = false;
+                });
                 return;
             });
-            
         };
-
         vm.deleteFileConfig = function () {
+            var alert;
             uiAlertsService.clearAlerts();
             var deleteItems = [];
             vm.selectedFileConfigs.forEach(function (item) {
@@ -199,28 +176,25 @@
                 uiAlertsService.createErrorAlert("No File Configurations Selected.");
                 return;
             }
-
             alert.type = "info";
             alert.message = "Deleting Selected...";
             uiAlertsService.addNewAlert(alert);
             vm.spinner.active = true;
-
             var delPromise = vm.gateway.deleteEsppFilter(vm.connectorCompanyId, deleteItems);
             delPromise.then(function () {
-                    uiAlertsService.clearAlerts();
-                    alert.type = "success";
-                    alert.message = "Delete Successful";
-                    uiAlertsService.addNewAlert(alert);
-                    vm.spinner.active = false;
-                    vm.refresh();
-                })
+                uiAlertsService.clearAlerts();
+                alert.type = "success";
+                alert.message = "Delete Successful";
+                uiAlertsService.addNewAlert(alert);
+                vm.spinner.active = false;
+                vm.refresh();
+            })
                 .catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                    vm.spinner.active = false;
-                });
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+                vm.spinner.active = false;
+            });
         };
-
         vm.actionList = [
             {
                 displayName: 'Add New File Configuration',
@@ -231,6 +205,6 @@
                 action: vm.deleteFileConfig
             }
         ];
-
     }
 })();
+//# sourceMappingURL=admin.status.ctrl.esppintegrations.exportfilter.js.map

@@ -1,27 +1,19 @@
-﻿(function () {
-
+"use strict";
+(function () {
     'use strict';
-
     angular.module('admin.participants').controller('adminParticipantBulkEditController', ctrlFn);
-
     ctrlFn.$inject = ["participantSvc", "$uibModalInstance", "$scope", "$localStorage"];
     function ctrlFn(participantSvc, $uibModalInstance, $scope, $localStorage) {
-
         var vm = this;
-
         vm.participantService = participantSvc;
         vm.participantService.isInitialized.initialized = false;
         vm.participantService.loadDefaultsBulkEdit();
-
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
         };
-
         vm.bulkEditAsOfDate = new Date();
-
         vm.equityHolderItems = {
-
             compensationSource: { id: "compensationSource", value: "" },
             citizenship: { id: "citizenship", value: "" },
             exerciseTaxTreatment: { id: "exerciseTaxTreatment", value: "" },
@@ -52,42 +44,32 @@
             prohibitOptionLongShares: { id: "prohibitOptionLongShares", value: "" },
             prohibitRsLongShares: { id: "prohibitRsLongShares", value: "" }
         };
-
         // reset termination date and type when status is not Terminated
         vm.updateTermDates = function () {
-
             if (vm.equityHolderItems.status !== 't') {
                 vm.equityHolderItems.terminationDate.value = "";
                 vm.equityHolderItems.terminationType.value = "";
                 $scope.partBulkEditForm.terminationDate.$setPristine();
                 $scope.partBulkEditForm.terminationType.$setPristine();
-                
             }
-        }
-
+        };
         vm.save = function () {
-
-            var results = {};
+            var results = {
+                map: updatedInfo,
+                asOfDate: vm.bulkEditAsOfDate
+            };
             var updatedInfo = {};
-
             for (var itemId in vm.equityHolderItems) {
                 var curItem = vm.equityHolderItems[itemId];
-
                 if (curItem.value || curItem.value === false) {
                     updatedInfo[curItem.id] = curItem.value;
                 }
             }
-            results.map = updatedInfo;
-            results.asOfDate = vm.bulkEditAsOfDate;
             $uibModalInstance.close(results);
-        }
-
+        };
         vm.cancel = function () {
-
             $uibModalInstance.dismiss();
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=admin.part.ctrl.bulkEdit.js.map
