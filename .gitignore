@@ -237,18 +237,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.tax.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.dir.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.trustedHtml.js
-
-# double-check below file to ensure correctness
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.export.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.history.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.import.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.updateapproval.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.exportfilter.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.integrations.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.issuerinterface.configure.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
-
 
 
 # Communication files converted to TypeScript
@@ -407,6 +396,14 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.uploadstatus.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.uploadStatusNoDataReport.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.svc.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.export.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.import.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.updateapproval.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.exportfilter.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.integrations.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.issuerinterface.configure.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
 
 # Long Share stuff that's in Typescript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js
