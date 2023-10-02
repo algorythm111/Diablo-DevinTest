@@ -67,10 +67,6 @@
 
         vm.save = function () {
 
-            var results = {
-                map: updatedInfo,
-                asOfDate: vm.bulkEditAsOfDate
-            };
             var updatedInfo = {};
 
             for (var itemId in vm.equityHolderItems) {
@@ -80,6 +76,10 @@
                     updatedInfo[curItem.id] = curItem.value;
                 }
             }
+            var results = {
+                map: updatedInfo,
+                asOfDate: vm.bulkEditAsOfDate
+            };
             $uibModalInstance.close(results);
         }
 
