@@ -232,4 +232,4 @@ angular.module("admin.comms").controller("activationNotificationsController", di
         });
 
     }
-});
+})();

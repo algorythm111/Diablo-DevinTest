@@ -1,4 +1,4 @@
-﻿
+﻿(() => {
     angular.module("admin.comms").controller("docLibraryCtrl", controllerFn);
 
     controllerFn.$inject = ["commsMainSvc", "docLibSvc", "$scope", "$state", "deleteService", "uiAlertsService", "$uibModal"];
@@ -214,4 +214,4 @@
         ];
 
 
-    };
+    }})();

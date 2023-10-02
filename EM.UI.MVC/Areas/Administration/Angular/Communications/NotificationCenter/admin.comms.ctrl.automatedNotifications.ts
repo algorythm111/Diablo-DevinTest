@@ -1,4 +1,5 @@
-﻿function automatedNotificationsController(notificationService, $uibModal, uiAlertsService) {
+﻿(() => {
+function automatedNotificationsController(notificationService, $uibModal, uiAlertsService) {
         this.notificationService = notificationService;
         var vm = this;
 
@@ -54,4 +55,4 @@
     automatedNotificationsController.$inject = ["notificationService", "$uibModal", "uiAlertsService"];
 
     angular.module("admin.comms").controller("automatedNotificationsController", automatedNotificationsController);
-;
+})();

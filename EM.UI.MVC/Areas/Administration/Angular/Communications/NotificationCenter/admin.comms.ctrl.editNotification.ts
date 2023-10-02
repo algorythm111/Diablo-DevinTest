@@ -315,4 +315,4 @@ angular.module("admin.comms").controller("editNotificationController", headerCon
             $uibModalInstance.dismiss('cancel');
         }
 
-    }});
+    }})();

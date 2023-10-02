@@ -1,4 +1,5 @@
-﻿angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
+﻿(() => {
+angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
 
     docLibSvcFn.$inject = ["docLibGatewaySvc", "profileState", "$q", "downloadFileSvc"];
     function docLibSvcFn(docLibGatewaySvc, profileState, $q, downloadFileSvc) {
@@ -176,4 +177,4 @@
             var promise = me.gateway.runSearch(selection, searchText);
             return promise;
         };
-    };
+    }})();

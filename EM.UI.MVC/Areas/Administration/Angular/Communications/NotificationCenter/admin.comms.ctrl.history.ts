@@ -57,4 +57,4 @@ angular.module("admin.comms").controller("historyController", headerControlFunct
             });
             return data;
         };
-    }});
+    }})();

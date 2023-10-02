@@ -177,4 +177,4 @@ angular.module("admin.comms").controller("notificationAdministrationController",
             }
         ];
 
-    }});
+    }})();

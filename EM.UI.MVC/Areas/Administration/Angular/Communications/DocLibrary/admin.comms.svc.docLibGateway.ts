@@ -1,4 +1,4 @@
-﻿
+﻿(() => {
     angular.module('admin.comms').service('docLibGatewaySvc', gatewaySvcFunction);
 
     gatewaySvcFunction.$inject = ["$resource", "gatewaySvc", "$q"];
@@ -79,4 +79,4 @@
             var search = gatewaySvc.createResourceWithParams("/EM/api/search/" + selection, { searchText: searchText });
             return search.query().$promise;
         };
-    };
+    }})();
