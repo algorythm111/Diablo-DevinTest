@@ -63,10 +63,7 @@
         }
 
         function GetDurationIntervalForDisplay(days) {
-            var result = {
-                duration: days,
-                interval: 'D'
-            };
+            let result;
             if (days > 0) {
                 if (days >= 365) {
                     if ((days % 365) == 0) {

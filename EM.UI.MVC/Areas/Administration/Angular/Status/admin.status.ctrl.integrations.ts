@@ -15,7 +15,7 @@
             active: true
         };
 
-        var alert = {};
+        let alert;
         uiAlertsService.clearAlerts();
 
         // initialize our profile

@@ -1,5 +1,4 @@
 ﻿(function () {
-    'use strict';
     angular.module("admin.status").controller("newEsppExportFilterController", ctrl);
 
 
