@@ -145,7 +145,7 @@
                  vm.spinner.active = true;
                  var promise = vm.offeringPeriodsSvc.deleteAllContributions(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
                  promise.then(function (result) {
-                     var alert = {};
+                     var alert = {} as IAlert;
                      alert.message = "All Contributions deleted successfully";
                      alert.type = "success";
                      uiAlertsService.addNewAlert(alert);

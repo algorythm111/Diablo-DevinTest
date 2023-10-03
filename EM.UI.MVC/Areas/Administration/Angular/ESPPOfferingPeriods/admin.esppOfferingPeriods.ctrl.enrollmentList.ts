@@ -90,6 +90,7 @@
                     var promise;
                     promise = adminEsppOfferingPeriodsService.updateResidualSettingToPlan(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
                     promise.then(function (results) {
+                        const alert = {} as IAlert;
                         alert.type = 'success';
                         alert.message = 'Residual settings on all enrollment records updated with plan setting successfully.';
                         uiAlertsService.clearAlerts();

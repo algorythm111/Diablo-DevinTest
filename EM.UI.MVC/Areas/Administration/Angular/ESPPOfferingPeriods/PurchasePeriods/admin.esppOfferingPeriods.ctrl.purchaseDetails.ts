@@ -261,13 +261,13 @@
                 var discountrate = vm.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.discountRate;
                 discountrate = (100 - discountrate) / 100;
                 if (pricebasis == "Lookback (lower Grant or Purchase Date FMV)") {
-                    purchaseprice = (discountrate * Math.min(opbeginfmv, purchasedatefmv)).toFixed(4);
+                    purchaseprice = Number((discountrate * Math.min(opbeginfmv, purchasedatefmv)).toFixed(4));
                 }
                 else if (pricebasis == "Beginning of Offering Period FMV") {
-                    purchaseprice = (discountrate * opbeginfmv ).toFixed(4);
+                    purchaseprice = Number((discountrate * opbeginfmv ).toFixed(4));
                 }
                 else if (pricebasis == "Purchase Date FMV") {
-                    purchaseprice = (discountrate * purchasedatefmv).toFixed(4);
+                    purchaseprice = Number((discountrate * purchasedatefmv).toFixed(4));
                 }
                 vm.purchase.purchasePrice = purchaseprice*1.0;
                 
