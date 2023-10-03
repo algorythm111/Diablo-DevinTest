@@ -32,7 +32,7 @@
 
         vm.save = function() {
             uiAlertsService.clearAlerts();
-            var alert = {};
+            const alert = {} as IAlert;
             // validation
             var activeForm = $scope.purchasePeriodProfileForm;
             if (activeForm.$valid) {
@@ -86,10 +86,14 @@
             uiAlertsService.clearAlerts();
             vm.loadingFMVatGrant = true;
             if (vm.purchasePeriod.beginDate > Date.now()) {
-                alert.type = "warning";
-                alert.message = "Purchase Period Begin Date is in the Future, can't get FMV now.  Return after '" +
-                    vm.purchasePeriod.beginDate.toLocaleDateString() +
-                    "' to update the FMV.  It will be set to 0 for now.";
+
+                const alert: IAlert = {
+                    type: "warning", 
+                    message: "Purchase Period Begin Date is in the Future, can't get FMV now.  Return after '" +
+                        vm.purchasePeriod.beginDate.toLocaleDateString() +
+                        "' to update the FMV.  It will be set to 0 for now."
+                };
+
                 uiAlertsService.addNewAlert(alert);
                 vm.purchasePeriod.fairMarketValueAtGrant = 0;
                 vm.loadingFMVatGrant = false;
@@ -124,10 +128,13 @@
             uiAlertsService.clearAlerts();
             vm.isloadingPurchaseDateFMV = true;
             if (vm.purchasePeriod.purchaseDate > Date.now()) {
-                alert.type = "warning";
-                alert.message = "Purchase Date is in the Future, can't get FMV now.  Return after '" +
+                const alert: IAlert = {
+                    type: "warning",
+                    message: "Purchase Date is in the Future, can't get FMV now.  Return after '" +
                     vm.purchasePeriod.purchaseDate.toLocaleDateString() +
-                    "' to update the FMV.  It will be set to 0 for now.";
+                    "' to update the FMV.  It will be set to 0 for now."
+                };
+
                 uiAlertsService.addNewAlert(alert);
                 vm.purchasePeriod.purchaseDateFMV = 0;
                 vm.isloadingPurchaseDateFMV = false;

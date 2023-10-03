@@ -294,20 +294,21 @@
                     var provider;
 
                     for (var i = 0; i < result.data.length; i++) {
-                        var data = {};
-                        data.provider = result.data[i].providerName;
-                        data.company = result.data[i].companyName;
-                        data.companyId = result.data[i].companyId;
-                        data.file = result.data[i].fileName;
-                        data.fileTemplate = result.data[i].fileNameTemplate;
-                        data.fileId = result.data[i].fileId;
-                        data.source = result.data[i].manuallyQueued ? 'Manual' : 'Automatic';
-                        data.type = result.data[i].transferType;
-                        data.status = result.data[i].transferStatus;
-                        data.retries = result.data[i].retryCount + '/' + result.data[i].maxRetryCount;
-                        data.destination = result.data[i].destination;
-                        data.asofdate = moment(result.data[i].asOfDate).format("M/D/YYYY");
-                        data.time = moment(result.data[i].transferTime).format("M/D/YYYY h:mm:ss a");
+                        var data = {
+                            provider: result.data[i].providerName,
+                            company: result.data[i].companyName,
+                            companyId: result.data[i].companyId,
+                            file: result.data[i].fileName,
+                            fileTemplate: result.data[i].fileNameTemplate,
+                            fileId: result.data[i].fileId,
+                            source: result.data[i].manuallyQueued ? 'Manual' : 'Automatic',
+                            type: result.data[i].transferType,
+                            status: result.data[i].transferStatus,
+                            retries: result.data[i].retryCount + '/' + result.data[i].maxRetryCount,
+                            destination: result.data[i].destination,
+                            asofdate: moment(result.data[i].asOfDate).format("M/D/YYYY"),
+                            time: moment(result.data[i].transferTime).format("M/D/YYYY h:mm:ss a")
+                        };
 
                         $scope.gridOptions.data.push(data);
 
@@ -321,7 +322,6 @@
                     me.spinnerActive = false;
                 },
                 function (err) {
-                    error = true;
                     var alert = {
                         type: 'danger',
                         message: err.data && err.data.exceptionMessage
@@ -331,7 +331,6 @@
                                 : 'Unexpected exception received from server'
                     }
                     uiAlertsService.addNewAlert(alert);
-                    vm.spinnerActive = false;
                 });
         }
 
@@ -344,25 +343,25 @@
                 .then(function (result) {
 
                     for (var i = 0; i < result.data.length; i++) {
-                        var data = {};
-                        data.provider = result.data[i].providerName;
-                        data.company = result.data[i].companyName;
-                        data.companyId = result.data[i].companyId;
-                        data.file = result.data[i].fileName;
-                        data.fileTemplate = result.data[i].fileNameTemplate;
-                        data.fileId = result.data[i].fileId;
-                        data.event = result.data[i].eventName;
-                        data.status = result.data[i].eventStatus;
-                        data.retries = result.data[i].retryCount + '/' + result.data[i].maxRetryCount;
-                        data.time = moment(result.data[i].eventTime).format("M/D/YYYY h:mm:ss a");
-                        data.message = result.data[i].eventMessage;
+                        var data = {
+                            provider: result.data[i].providerName,
+                            company: result.data[i].companyName,
+                            companyId: result.data[i].companyId,
+                            file: result.data[i].fileName,
+                            fileTemplate: result.data[i].fileNameTemplate,
+                            fileId: result.data[i].fileId,
+                            event: result.data[i].eventName,
+                            status: result.data[i].eventStatus,
+                            retries: result.data[i].retryCount + '/' + result.data[i].maxRetryCount,
+                            time: moment(result.data[i].eventTime).format("M/D/YYYY h:mm:ss a"),
+                            message: result.data[i].eventMessage
+                        };
 
                         $scope.gridOptions.data.push(data);
                     }
                     me.spinnerActive = false;
                 },
                 function (err) {
-                    error = true;
                     var alert = {
                         type: 'danger',
                         message: err.data && err.data.exceptionMessage
@@ -372,7 +371,6 @@
                                 : 'Unexpected exception received from server'
                     }
                     uiAlertsService.addNewAlert(alert);
-                    vm.spinnerActive = false;
                 });
         }
 

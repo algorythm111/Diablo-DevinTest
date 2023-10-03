@@ -115,10 +115,10 @@
             var isValid = vm.offeringPeriodsSvc.validationContext.isValid();
             var alert = { type: "", message: "" };
             var alert1 = { type: "", message: "" };
-            var alert3 = {};
-            var alert4 = {};
-            var alert5 = {};
-            var alert6 = {};
+            var alert3 = {} as IAlert;
+            var alert4 = {} as IAlert;
+            var alert5 = {} as IAlert;
+            var alert6 = {} as IAlert;
             uiAlertsService.clearAlerts();
             // general validation for both save and update
            isValid = vm.offeringPeriodsSvc.validationContext.isValid();
@@ -251,8 +251,11 @@
             var promise;
             promise = adminEsppOfferingPeriodsService.setGrantDateMV(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
             promise.then(function (results) {
-                alert.type = 'success';
-                alert.message = 'Grant Date and Grant Date FMV successfully set.';
+                const alert: IAlert = {
+                    type: 'success',
+                    message: 'Grant Date and Grant Date FMV successfully set.'
+                };
+
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
             },
@@ -268,8 +271,11 @@
             getEnrollmentPeriods.then(function(result) {
                 if (result.data.length === 0) {
                     uiAlertsService.clearAlerts();
-                    alert.type = "danger";
-                    alert.message = "ERROR: Can't Activate Offering Period. There must be an Enrollment Period associated with the beginning of this Offering Period.";
+                    const alert: IAlert = {
+                        type: "danger",
+                        message: "ERROR: Can't Activate Offering Period. There must be an Enrollment Period associated with the beginning of this Offering Period."
+                    };
+
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
                 } else {
@@ -301,14 +307,15 @@
                     var promise;
                     promise = adminEsppOfferingPeriodsService.deleteActivation(vm.offeringPeriodsSvc
                         .selectedOfferingPeriodId);
-                    promise.then(function(results) {
-                            alert.type = 'success';
-                            alert.message = 'Undo Activation Successful.';
-                            uiAlertsService.clearAlerts();
-                            uiAlertsService.addNewAlert(alert);
-                            window.location.reload(true);
+                    promise.then(function (results) {
+                        alert.type = 'success';
+                        alert.message = 'Undo Activation Successful.';
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
 
-                        },
+                        // reload(true) depactured
+                        (window.location as any).reload(true);
+                    },
                         function(err) {
                             uiAlertsService.clearAlerts(alert);
                             uiAlertsService.createErrorAlert(err);

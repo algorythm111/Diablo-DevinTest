@@ -198,7 +198,7 @@
                         vm.noparticipantFound = true;
                         vm.isParticipantEditable = true;
                     } else {
-                        vm.enrollment.equityHolder = ($item);
+                        vm.enrollment.equityHolder = null;
                         modalAlertService.clearAlerts();
                     }
 
