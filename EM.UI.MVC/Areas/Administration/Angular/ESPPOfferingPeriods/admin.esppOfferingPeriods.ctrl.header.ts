@@ -292,40 +292,6 @@
             });
         };
 
-
-        function undoActivateOP() {
-
-            $confirm({ text: 'The activation on the offering period will be undone.' }, { size: 'sm' }).then(
-                function() {
-                    uiAlertsService.clearAlerts();
-                    var alert = {
-                        type: 'info',
-                        message: 'Undoing activate Offering period...'
-                    }
-                    uiAlertsService.addNewAlert(alert);
-
-                    var promise;
-                    promise = adminEsppOfferingPeriodsService.deleteActivation(vm.offeringPeriodsSvc
-                        .selectedOfferingPeriodId);
-                    promise.then(function (results) {
-                        alert.type = 'success';
-                        alert.message = 'Undo Activation Successful.';
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
-
-                        // reload(true) depactured
-                        (window.location as any).reload(true);
-                    },
-                        function(err) {
-                            uiAlertsService.clearAlerts(alert);
-                            uiAlertsService.createErrorAlert(err);
-                        });
-                    //promise.finally(function() {
-                    //    window.location.reload(true);
-                    //});
-                });
-        }
-
         $scope.$watch(function () {
             return vm.currentState;
         },
