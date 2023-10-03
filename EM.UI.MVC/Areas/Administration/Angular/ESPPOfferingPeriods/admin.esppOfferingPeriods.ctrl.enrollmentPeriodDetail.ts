@@ -58,7 +58,7 @@
         }
 
         vm.save = function () {
-            var alert = {};
+            var alert = {} as IAlert;
             modalAlertService.clearAlerts();
             // validation
             var activeForm = $scope.enrollmentPeriodForm;

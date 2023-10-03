@@ -98,9 +98,10 @@
             initEnrollmentPeriodOptions();
             vm.isLoadingModal = false;
         } else {
-            var promises = {}
-            promises.options = loadeligibilityoptions();
-            promises.enrollmentperiod = initEnrollmentPeriodOptions();
+            var promises = {
+                options: loadeligibilityoptions(),
+                enrollmentperiod: initEnrollmentPeriodOptions()
+            };
             $q.all(promises).then(function (result) {
                 var promise = vm.offeringPeriodsSvc.getEligiblity(eligibility.id);
                 promise.then(function (data) {
@@ -233,7 +234,7 @@
 
 
         vm.save = function () {
-            var alert = {};
+            var alert = {} as IAlert;
             modalAlertService.clearAlerts();
             // validation
             var activeForm = $scope.eligibilityForm;

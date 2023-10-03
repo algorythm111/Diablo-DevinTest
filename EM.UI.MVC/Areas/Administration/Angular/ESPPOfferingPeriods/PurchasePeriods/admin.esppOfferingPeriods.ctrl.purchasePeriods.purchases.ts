@@ -198,7 +198,7 @@
                 if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-1")
                 {
                     uiAlertsService.clearAlerts();
-                    var alert = {};
+                    var alert = {} as IAlert;
                     alert.message = "Please create upcoming offering period (with enrollment period) to complete the purchase";
                     alert.type = "warning";
                     vm.offeringPeriodsSvc.approvePurchase = false;
@@ -206,7 +206,7 @@
                 }
                 if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-2") {
                     uiAlertsService.clearAlerts();
-                    var alert = {};
+                    var alert = {} as IAlert;
                     alert.message = "There is a reset of the offering period. Please create an offering period (with enrollment period) after the purchase date to complete the purchase.";
                     alert.type = "warning";
                     vm.offeringPeriodsSvc.approvePurchase = false;
@@ -314,7 +314,7 @@
             uiAlertsService.createSavingAlert();
             promise.then(function (result) {
                 uiAlertsService.clearAlerts();
-                var alert = {};                
+                var alert = {} as IAlert;                
                 alert.message = result.messages[0];
                 alert.type = "success";
                 vm.offeringPeriodsSvc.previewPurchase = null;
@@ -345,7 +345,7 @@
                     vm.spinner.active = true;
                     var promise = vm.offeringPeriodsSvc.deleteEntirePurchase(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
                     promise.then(function (result) {
-                        var alert = {};
+                        var alert = {} as IAlert;
                         alert.message = "Entire Purchase deleted successfully";
                         alert.type = "success";
                         uiAlertsService.addNewAlert(alert);

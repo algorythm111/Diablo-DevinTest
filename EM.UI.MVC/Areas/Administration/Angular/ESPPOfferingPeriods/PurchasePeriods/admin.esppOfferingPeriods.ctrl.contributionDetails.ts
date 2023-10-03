@@ -123,7 +123,7 @@
         }
 
         vm.save = function () {
-            var alert = {};
+            var alert = {} as IAlert;
             modalAlertService.clearAlerts();
             var activeForm = $scope.contributionForm;
             if (activeForm.$valid) {

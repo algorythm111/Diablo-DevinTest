@@ -198,7 +198,7 @@
                         vm.noparticipantFound = true;
                         vm.isParticipantEditable = true;
                     } else {
-                        vm.enrollment.equityHolder = $item;
+                        vm.enrollment.equityHolder = ($item);
                         modalAlertService.clearAlerts();
                     }
 
@@ -258,7 +258,7 @@
             if (vm.enrollment.payrollElections[0].electionContributionMethod == "Percentage" && vm.op.electionSettings.allowPercentBasedContributions) {
                 if (vm.enrollment.payrollElections[0].electionAmount > vm.op.electionSettings.maximumPercentBasedContribution ||
                     vm.enrollment.payrollElections[0].electionAmount < vm.op.electionSettings.minimumPercentBasedContribution) {
-                    var alert1 = {};
+                    var alert1 = {} as IAlert;
                     alert1.type = "danger";
                     alert1.message = "The election amount should be between " +vm.op.electionSettings.minimumPercentBasedContribution + "% and " +vm.op.electionSettings.maximumPercentBasedContribution +"%";
                     modalAlertService.addNewAlert(alert1);
@@ -270,7 +270,7 @@
             if (vm.enrollment.payrollElections[0].electionContributionMethod == "Dollar" && vm.op.electionSettings.allowAmountBasedContributions) {
                 if (vm.enrollment.payrollElections[0].electionAmount > vm.op.electionSettings.maximumAmountBasedContribution ||
                     vm.enrollment.payrollElections[0].electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
-                    var alert2 = {};
+                    var alert2 = {} as IAlert;
                     alert2.type = "danger";
                     alert2.message = "The election amount should be between $" +vm.op.electionSettings.minimumAmountBasedContribution + " and $" + vm.op.electionSettings.maximumAmountBasedContribution;
                     modalAlertService.addNewAlert(alert2);
@@ -281,7 +281,7 @@
             }
             if (vm.enrollment.asOfDate > vm.op.endDate || vm.enrollment.asOfDate < vm.op.beginDate) 
             {
-                var alert3 = {};
+                var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The Enrollment Date should be between " + vm.formatdatetime(vm.op.beginDate) + " and " + vm.formatdatetime(vm.op.endDate);
                 modalAlertService.addNewAlert(alert3);
@@ -291,7 +291,7 @@
             }
             if ((vm.enrollment.payrollElections[0].electionDate > vm.enrollmentEnddate) ||(vm.enrollment.payrollElections[0].electionDate < vm.enrollmentBegindate)) 
             {
-                var alert4 = {};
+                var alert4 = {} as IAlert;
                 alert4.type = "danger";
                 alert4.message = "The election date should be between " + vm.formatdatetime(vm.enrollmentBegindate) + " and " + vm.formatdatetime(vm.enrollmentEnddate);
                 modalAlertService.addNewAlert(alert4);
@@ -350,6 +350,7 @@
                 }
             }
             else {
+                const alert = {} as IAlert;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See fields indicated below.";
                 modalAlertService.clearAlerts();
@@ -365,9 +366,10 @@
         function initEnrollmentOptions() {
             vm.isLoadingModal = true;
 
-            var promises = {};
-            promises.enrollmentPeriodPromise = adminEsppOfferingPeriodsService.getEnrollmentPeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
-            promises.purchasePeriodPromise = adminEsppOfferingPeriodsService.getPurchasePeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
+            var promises = {
+                enrollmentPeriodPromise: adminEsppOfferingPeriodsService.getEnrollmentPeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId),
+                purchasePeriodPromise: adminEsppOfferingPeriodsService.getPurchasePeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId)
+            };
 
             $q.all(promises)
                 .then(function(results) {

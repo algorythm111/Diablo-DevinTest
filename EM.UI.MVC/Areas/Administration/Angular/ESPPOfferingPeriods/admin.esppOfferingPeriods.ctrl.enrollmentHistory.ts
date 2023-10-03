@@ -70,7 +70,7 @@
                         else {
                             election.electionType = election.electionType.slice(0, -2);
                             if (election.electionType != "Payroll Change")
-                                election.electionType = election.electionType.replace("Payroll Change, " / "");
+                                election.electionType = election.electionType.replace(("Payroll Change, " as any) / ("" as any));
                             if (election.enrollmentType == "Initial") {
                                 election.electionType = election.enrollmentType;
                             }

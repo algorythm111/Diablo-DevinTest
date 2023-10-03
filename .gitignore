@@ -507,3 +507,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/*.js.map
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/*.js
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/*.js.map
+

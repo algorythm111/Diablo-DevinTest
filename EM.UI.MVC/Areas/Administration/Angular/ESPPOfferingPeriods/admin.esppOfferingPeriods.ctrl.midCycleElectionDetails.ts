@@ -31,9 +31,10 @@
         function initEnrollmentOptions() {
             vm.isLoadingModal = true;
 
-            var promises = {};
-            promises.enrollmentPeriodPromise = adminEsppOfferingPeriodsService.getEnrollmentPeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
-            promises.purchasePeriodPromise = adminEsppOfferingPeriodsService.getPurchasePeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
+            var promises = {
+                enrollmentPeriodPromise: adminEsppOfferingPeriodsService.getEnrollmentPeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId),
+                purchasePeriodPromise: adminEsppOfferingPeriodsService.getPurchasePeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId)
+            };
 
             $q.all(promises)
                 .then(function (results) {
@@ -115,7 +116,7 @@
                 vm.op.electionSettings.allowPercentBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumPercentBasedContribution ||
                     vm.payrollElection.electionAmount < vm.op.electionSettings.minimumPercentBasedContribution) {
-                    var alert1 = { };
+                    var alert1 = { } as IAlert;
                     alert1.type = "danger";
                     alert1.message = "The election amount should be between " +vm.op.electionSettings.minimumPercentBasedContribution + "% and " +vm.op.electionSettings.maximumPercentBasedContribution +"%";
                     modalAlertService.addNewAlert(alert1);
@@ -127,7 +128,7 @@
             if (vm.payrollElection.electionContributionMethod == "Dollar" && vm.op.electionSettings.allowAmountBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumAmountBasedContribution ||
                 vm.payrollElection.electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
-                    var alert2 = { };
+                    var alert2 = { } as IAlert;
                     alert2.type = "danger";
                     alert2.message = "The election amount should be between $" +vm.op.electionSettings.minimumAmountBasedContribution + " and $" +vm.op.electionSettings.maximumAmountBasedContribution;
                     modalAlertService.addNewAlert(alert2);
@@ -138,7 +139,7 @@
             }
             if ((vm.type === "enrollment") && (vm.payrollElection.electionDate < vm.enrollment.enrollmentPeriodBeginDate || vm.payrollElection.electionDate > vm.enrollment.enrollmentPeriodEndDate))
             {
-                var alert3 = {};
+                var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The election date should be between " + vm.formatdatetime(vm.enrollment.enrollmentPeriodBeginDate) + " - " + vm.formatdatetime(vm.enrollment.enrollmentPeriodEndDate);
                 modalAlertService.addNewAlert(alert3);
@@ -154,7 +155,7 @@
             }
             if ((vm.type === "midcycle") && (vm.payrollElection.electionDate < midcyclestartdate || vm.payrollElection.electionDate > vm.enrollment.purchasePeriodEndDate))
             {
-                var alert3 = {};
+                var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The election date should be between " + vm.formatdatetime(midcyclestartdate) + " - " + vm.formatdatetime(vm.enrollment.purchasePeriodEndDate);
                 modalAlertService.addNewAlert(alert3);
@@ -166,7 +167,7 @@
         }
         vm.save = function () {
             modalAlertService.clearAlerts();
-            var alert = {};
+            var alert = {} as IAlert;
             var activeForm = $scope.midCycleElectionForm;
             if (activeForm.$valid) {
                 if (vm.formValidation()) {

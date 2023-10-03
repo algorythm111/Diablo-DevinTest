@@ -187,7 +187,7 @@
                     });
                     promise.finally(function() {
                         vm.isLoadingModal = false;
-                        window.location.reload(true);
+                        (window.location as any).reload(true);
                     });
                 });
         }

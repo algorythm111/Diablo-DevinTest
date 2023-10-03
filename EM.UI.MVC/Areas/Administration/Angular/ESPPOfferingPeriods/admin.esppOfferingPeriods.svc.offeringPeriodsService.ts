@@ -270,8 +270,9 @@
         }
 
         me.initEsppOptions = function() {
-            var dataPromises = {};
-            dataPromises.planOptions = me.getEsppPlans();
+            var dataPromises = {
+                planOptions: me.getEsppPlans()
+            };
             $q.all(dataPromises)
                 .then(function (response) {
                     me.options.plans = response.planOptions.data;
@@ -282,8 +283,10 @@
         }
 
         me.initPreviousOfferingPeriods = function() {
-            var dataPromises = {};
-            dataPromises.previousOfferingPeriods = me.getPreviousOfferingPeriods();
+            var dataPromises = {
+                previousOfferingPeriods: me.getPreviousOfferingPeriods()
+            };
+
             $q.all(dataPromises)
                 .then(function (response) {
                     me.options.previousOfferingPeriods = response.previousOfferingPeriods.data;
@@ -292,11 +295,12 @@
 
                 });
         }
-
         
         me.initEsppSubscriptionLookUp = function () {
-            var dataPromises = { };
-            dataPromises.esppSubscriptionLookup = me.getlookupListByCategoryId();
+            var dataPromises = {
+                esppSubscriptionLookup: me.getlookupListByCategoryId()
+            };
+
             $q.all(dataPromises)
                 .then(function (response) {                    
                     me.esppSubsLookUp = response.esppSubscriptionLookup.data.lookupValues;
@@ -356,8 +360,9 @@
             me.isLoading = true;
             me.initEsppSubscriptionLookUp();
             // getting offering period detail
-            var promises = {};
-            promises.offeringPeriodDetail = me.getOfferingPeriodDetail(offeringPeriodId);
+            var promises = {
+                offeringPeriodDetail: me.getOfferingPeriodDetail(offeringPeriodId)
+            };
 
             $q.all(promises)
                 .then(function (results) {
