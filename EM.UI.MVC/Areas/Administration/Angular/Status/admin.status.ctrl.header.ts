@@ -6,7 +6,9 @@
     headerControlFunction.$inject = ["$scope", "$localStorage", "statusGateway", "$q"];
     function headerControlFunction($scope, $localStorage, statusGateway,  $q) {
         var me = this;
-        let promises;
+        var promises = {
+            brokerPromise: statusGateway.getBrokerProfile()
+        };
 
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
