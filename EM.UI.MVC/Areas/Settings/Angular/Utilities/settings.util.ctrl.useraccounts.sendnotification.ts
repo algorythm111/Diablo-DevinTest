@@ -30,7 +30,7 @@
 
             //get is valid flag to check validation
             var isValid = vm.userAccountService.validationContext.isValid();
-            let alert;
+            const alert = {} as IAlert;
             //variable to store alerts
             if (isValid) {
                 alert.type = "info";
