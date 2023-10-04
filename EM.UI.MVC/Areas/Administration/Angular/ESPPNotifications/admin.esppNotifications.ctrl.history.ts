@@ -3,8 +3,8 @@
 
     angular.module("admin.esppNotifications").controller("historyController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "esppNotificationSvc", '$state'];
-    function headerControlFunction($scope, esppNotificationSvc, $state) {
+    headerControlFunction.$inject = ["$scope", "esppNotificationSvc"];
+    function headerControlFunction($scope, esppNotificationSvc) {
 
         var vm = this;
         
@@ -14,10 +14,6 @@
         vm.spinner = {
             active: false
         };
-
-        vm.refresh = function () {
-            $state.reload();
-        }
 
         vm.actionList = [];
         vm.datasource = { data: [] };
