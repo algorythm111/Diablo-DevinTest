@@ -234,6 +234,7 @@
             function () {
                 if (me.grantService.grant && me.grantService.grant.awardType == 'PIU') {
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                    me.grantService.enablePiu = 'Y';
                 }
             });
         $scope.$watch(function () {
@@ -242,6 +243,7 @@
             function () {
                 if (me.grantService.awardOptions.basePlans && me.grantService.grant.awardType == 'PIU') {
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                    me.grantService.enablePiu = 'Y';
                 }
             });
         $scope.$on('manualValidation', function (event) {
