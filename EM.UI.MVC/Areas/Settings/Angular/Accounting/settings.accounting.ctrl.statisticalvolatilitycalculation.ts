@@ -167,7 +167,7 @@
         }
 
         vm.UseCalculatedValue = function() {
-            let result;
+            let result: { calculatedValue?: any } = {};
             result.calculatedValue = vm.calculatedValue;
             return $uibModalInstance.close(result);
         }

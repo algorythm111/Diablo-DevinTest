@@ -115,7 +115,7 @@
             var activeForm = $scope.SalaryDetailForm;
             var isInValid = activeForm.$invalid;
             me.settingsEsppSalariesService.isInitialized.initialized = false;
-            let alert;
+            const alert = {} as IAlert;
             if (isInValid) {
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See fields indicated below.";
@@ -143,7 +143,7 @@
             var promise = settingsEsppSalariesService.createEsppSalary(vr);
 
             promise.then(function result(resp) {
-                let alert;
+                const alert = {} as IAlert;
 
                 alert.message = "Salary created successfully";
                 me.isNewVolatilityRate = false;
@@ -172,12 +172,11 @@
         }
         me.updateEsppSalary = function () {
             me.settingsEsppSalariesService.isInitialized.initialized = false;
-            let vr;
-            vr = me.salary;
-            
+            let vr = { ...me.salary };
+
             var promise = settingsEsppSalariesService.updateEsppSalary(vr, vr.payrollDataId);
             promise.then(function result(resp) {
-                let alert;
+                const alert = {} as IAlert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);

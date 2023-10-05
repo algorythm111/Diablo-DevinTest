@@ -30,7 +30,7 @@
             var pp = vm.participantportal;
             var promise = settingsEsppParticipantPortalService.updateEsppParticipantPortal(pp);
             promise.then(function result(resp) {
-                let alert;
+                const alert = {} as IAlert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);
