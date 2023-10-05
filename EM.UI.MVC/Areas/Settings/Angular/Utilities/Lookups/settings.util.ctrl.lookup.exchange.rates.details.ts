@@ -124,7 +124,7 @@
         vm.persistExchange = function (shouldExit) {
 
             var isValid = vm.lookupService.validationContext.isValid();
-            let alert;
+            const alert = {} as IAlert;
             //variable to store alerts
             if (isValid) {
 

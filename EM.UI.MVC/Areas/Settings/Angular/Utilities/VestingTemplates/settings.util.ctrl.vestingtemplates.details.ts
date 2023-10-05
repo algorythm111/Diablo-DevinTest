@@ -8,7 +8,7 @@
     function ctrlFn($stateParams, vestingTemplateSvc, uiAlertsService, $state, $scope, validationService, $confirm, $timeout) {
 
         var vm = this;
-        let alert;
+        const alert = {} as IAlert;
         vm.templateId = $stateParams.id;
         vm.templateSvc = vestingTemplateSvc;
         vm.valSvc = validationService;
