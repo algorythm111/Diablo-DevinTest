@@ -207,7 +207,7 @@
 
         vm.saveAndClose = function () {
             modalAlertService.clearAlerts();
-            let alert;
+            const alert = {} as IAlert;
             if(!vm.period.name) {
                 alert.type = "danger";
                 alert.message = "Name is required";

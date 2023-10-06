@@ -18,7 +18,7 @@
         vm.addNew = function () {
             var isValid = vm.securitySvc.validationContext.newAuthShareForm;
 
-            let alert;
+            const alert = {} as IAlert;
             if (isValid) {
                 uiAlertsService.clearAlerts();
                 var duplicate = false;

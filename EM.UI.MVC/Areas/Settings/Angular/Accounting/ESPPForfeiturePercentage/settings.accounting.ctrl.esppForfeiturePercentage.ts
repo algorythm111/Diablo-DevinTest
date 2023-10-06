@@ -45,7 +45,7 @@
             var activeForm = $scope.esppForfeiturePercentageForm;
             var isInValid = activeForm.$invalid;
             //settingsEsppForfeiturePercentageService.isInitialized.initialized = false;
-            let alert;
+            const alert = {} as IAlert;
             if (isInValid) {
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save or erroneous entry. See fields indicated below.";
@@ -78,7 +78,7 @@
             }            
             var createPromise = settingsEsppForfeiturePercentageService.createEsppForfeiturePercentage(forfeiturepercent);
             createPromise.then(function (resp) {
-                let alert;
+                const alert = {} as IAlert;
 
                 alert.message = "Forfeiture Percentage created successfully";
                 alert.type = "success";
@@ -179,7 +179,7 @@
             var savePromise = settingsEsppForfeiturePercentageService.updateEsppForfeiturePercentage(forfeiturepercent);
             savePromise.then(function (resp) {
                 //var alert = {};
-                let alert;
+                const alert = {} as IAlert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 vm.reloadData();                  

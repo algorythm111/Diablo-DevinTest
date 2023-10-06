@@ -67,7 +67,7 @@
 
         vm.persistLookup = function (shouldExit, isNew) {
             var isValid = vm.lookupService.validationContext.isValid();
-            let alert;
+            const alert = {} as IAlert;
             //variable to store alerts
             if (isValid) {
                 vm.lookupService.lookupDetail.id = vm.lookupService.lookupDetail.categorySelection;

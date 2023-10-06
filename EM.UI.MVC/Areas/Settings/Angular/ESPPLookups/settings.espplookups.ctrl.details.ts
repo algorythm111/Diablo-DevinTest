@@ -52,7 +52,7 @@
 
         vm.persistLookup = function (shouldExit, isNew) {
             var isValid = vm.settingsEsppLookupsService.validationContext.isValid();
-            let alert;
+            const alert = {} as IAlert;
             //variable to store alerts
             if (isValid) {
                 vm.settingsEsppLookupsService.lookupDetail.id = vm.settingsEsppLookupsService.lookupDetail.categorySelection;

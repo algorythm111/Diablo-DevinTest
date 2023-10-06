@@ -277,6 +277,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.ctrl.ogc.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsMainService.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.history.js
+
+
 
 
 # Scripts files converted to TypeScript
@@ -404,6 +407,10 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.integrations.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.issuerinterface.configure.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
+
+
 
 # Long Share stuff that's in Typescript
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.newLongShareTransaction.js

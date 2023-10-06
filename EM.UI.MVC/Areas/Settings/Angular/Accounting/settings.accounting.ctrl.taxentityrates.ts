@@ -261,20 +261,20 @@
 
         vm.createErrorAlert = function (response) {
             if (response.status === 500) {
-                let alert;
+                const alert = {} as IAlert;
                 alert.type = "danger";
                 alert.message = "Error while saving.";
                 vm.alerts.push(alert);
             } else {
                 if (angular.isDefined(response.data)) {
                     response.data.errors.forEach(function (item) {
-                        let alert;
+                        const alert = {} as IAlert;
                         alert.type = "danger";
                         alert.message = item;
                         vm.alerts.push(alert);
                     });
                 } else {
-                    let singlealert;
+                    const singlealert = {} as IAlert;
                     singlealert.type = "danger";
                     singlealert.message = response;
                     vm.alerts.push(singlealert);

@@ -93,7 +93,7 @@
         vm.persistSchedule = function (exitAfterSave) {
 
             var activeForm = $scope.scheduleDetailForm.segmentForm;
-            let alert;
+            const alert = {} as IAlert;
 
             if (activeForm.$invalid) {
                 uiAlertsService.clearAlerts();
