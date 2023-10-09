@@ -1,13 +1,11 @@
-﻿(function() {
+"use strict";
+(function () {
     "use strict";
-
     newConversionIssuancesController.$inject = ["newConversionService", "$q", "$scope", "$sessionStorage", "$timeout", "$window", "uiGridConstants"];
     angular.module("admin.transactions.seedcapital").controller("newConversionIssuancesController", newConversionIssuancesController);
-
     var constants = {
         formName: "conversionIssuancesForm"
     };
-
     /**
      * Constructor function creates a new instance of the newConversionIssuancesController angular controller.
      * @constructor
@@ -20,74 +18,58 @@
         this.isDataLoaded = true;
         this.service = newConversionService;
         this.viewName = "Issuance Selection";
-
         this.service.validator.context.activeForm = constants.formName;
-
         $scope.$watch(getSelectedIssuances, onSelectedIssuancesChange);
         $scope.$on("filtersChanged", onFiltersChanged);
-        
         var vm = this;
-        
         //#region public functions
-
-        vm.dataTransformer = function(originalData) {
+        vm.dataTransformer = function (originalData) {
             // filter response so that only "Active" issuances are displayed
-            return originalData.filter(function(issuance) {
+            return originalData.filter(function (issuance) {
                 return issuance.status === "Active";
             });
         };
-
         //#endregion
-        
         //#region private functions
-
         function dataPager(pageSize, pageNumber, dateFilter, filters, sort) {
             var dateFilterLocal;
             if (angular.isUndefined(dateFilter)) {
                 dateFilterLocal = new Date();
-            } else {
+            }
+            else {
                 dateFilterLocal = dateFilter;
             }
-
             if (angular.isUndefined(filters)) {
                 filters = {};
             }
-
             filters.status = ["A"];
-
             return vm.service.getSeedCapitalIssuances(pageSize, pageNumber, dateFilterLocal, filters, sort);
         }
-
         function getSelectedIssuances() {
             return vm.service.model.selectedIssuances;
         }
-
         function onFiltersChanged() {
             vm.isDataLoaded = false;
             vm.dataPager = dataPager;
-            vm.$timeout(function() {
+            vm.$timeout(function () {
                 vm.isDataLoaded = true;
             });
         }
-
         function onSelectedIssuancesChange(newValue, oldValue) {
             if (newValue === oldValue) {
                 return;
             }
-
             if (newValue.length > 0) {
                 vm.service.validator.context.issuanceTabIsValid = true;
                 vm.service.issuancesListTouched = true;
-            } else if (vm.service.issuancesListTouched) {
+            }
+            else if (vm.service.issuancesListTouched) {
                 vm.service.validator.context.issuanceTabIsValid = false;
             }
         }
-
         //#endregion
     }
-
     //#region utility functions
-
     function createColumnDefinitions(uiGridConstants) {
         return [
             {
@@ -297,6 +279,6 @@
             }
         ];
     }
-
     //#endregion
 })();
+//# sourceMappingURL=newConversion.issuances.ctrl.js.map

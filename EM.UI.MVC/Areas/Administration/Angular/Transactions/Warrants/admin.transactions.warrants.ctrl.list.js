@@ -1,8 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("admin.transactions").controller("adminTransactionsWarrantListController", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$state", "$scope", "deleteService", "uiAlertsService", "$q"];
-
     function ctrlFn(transactionSvc, $state, $scope, deleteService, uiAlertsService, $q) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
@@ -16,11 +15,9 @@
             { displayName: "EXPIRATION DATE", field: "expirationDate", cellFilter: "date: 'MM/dd/yyyy'", filterCellFilter: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', type: "date", visible: true },
             { displayName: "STATUS", field: "warrantStatus", visible: true }
         ];
-
         vm.onclickfunc = function (rowEntity) {
             $state.go("Transactions.Warrants.Detail", { id: rowEntity.id });
-        }
-
+        };
         vm.datasourcePromise = vm.transactionSvc.getWarrants();
         vm.dataTransformer = function (data) {
             var transformedData = [];
@@ -30,26 +27,13 @@
                 transformedData.push(row);
             });
             return transformedData;
-        }
-
-        vm.createNew = function() {
+        };
+        vm.createNew = function () {
             $state.go("Transactions.Warrants.NewWarrant");
-        }
-        
-        vm.deleteSelected = function() {
-
-            var success = deleteService.confirmAndDelete(
-                    'Deleting the selected warrants cannot be reversed. Continue?',
-                    'sm',
-                    vm.selectedWarrants,
-                    'warrant (s)',
-                    vm,
-                    vm.transactionSvc.isInitialized.initialized,
-                    uiAlertsService,
-                    vm.transactionSvc.deleteWarrant
-                );
-        }
-
+        };
+        vm.deleteSelected = function () {
+            var success = deleteService.confirmAndDelete('Deleting the selected warrants cannot be reversed. Continue?', 'sm', vm.selectedWarrants, 'warrant (s)', vm, vm.transactionSvc.isInitialized.initialized, uiAlertsService, vm.transactionSvc.deleteWarrant);
+        };
         vm.actionList = [
             {
                 displayName: "New Warrant",
@@ -63,11 +47,11 @@
                 safeForReadOnly: false
             }
         ];
-        $scope.$watch(function() {
-                return vm.selectedWarrants;
-            },
-            function() {
-                vm.actionList[1].disabled = vm.selectedWarrants.length === 0;
-            });
+        $scope.$watch(function () {
+            return vm.selectedWarrants;
+        }, function () {
+            vm.actionList[1].disabled = vm.selectedWarrants.length === 0;
+        });
     }
 })();
+//# sourceMappingURL=admin.transactions.warrants.ctrl.list.js.map

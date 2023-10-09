@@ -1,6 +1,6 @@
-﻿(function() {
+"use strict";
+(function () {
     "use strict";
-
     /** Default and constant values used by the New Issuance Service */
     var constants = {
         /** New issuance model default values */
@@ -15,7 +15,6 @@
             seedCapitalSecurities: []
         }
     };
-
     /**
      * Initalizes a new instance of the newConversionService service.
      * @constructor
@@ -35,7 +34,6 @@
         this.issuancesListTouched = false;
         /** Total issuances available; Used by the issuance list page */
         this.totalAvailableIssuances = 0;
-
         this.uiAlertsService = uiAlertsService;
         this.validator = {
             context: {
@@ -47,9 +45,7 @@
                 persistTabErrors: false
             }
         };
-
         var svc = this;
-
         /**
          * Determines if the service model content is valid or not.
          * @returns {boolean} true if the model state is valid; otherwise false.
@@ -59,120 +55,102 @@
                 svc.validator.context.detailsTabIsValid &&
                 svc.validator.context.issuanceTabIsValid;
         }
-
         initializeSecurityOptions(svc, newConversionGateway);
     }
-
     /**
      * Calculates interest accrued to the specified date for a specific Seed Capital issuance.
      * @param {number} id The ID of the issuance to calculate interest for.
      * @param {Date} asOfDate Represents the date to calculate interest accrued to.
      */
-    NewConversionService.prototype.calculateInterestAccruedToDate = function(id, asOfDate) {
+    NewConversionService.prototype.calculateInterestAccruedToDate = function (id, asOfDate) {
         var deferred = this.$q.defer(), svc = this;
-
         this.isLoadingData = true;
         this.gateway.calculateInterestAccruedToDatePromise(id, asOfDate)
-            .then(function(result) {
-                deferred.resolve(result);
-            })
-            .catch(function(error) {
-                deferred.reject(error);
-            })
-            .finally(function() {
-                svc.isLoadingData = false;
-            });
-
+            .then(function (result) {
+            deferred.resolve(result);
+        })
+            .catch(function (error) {
+            deferred.reject(error);
+        })
+            .finally(function () {
+            svc.isLoadingData = false;
+        });
         return deferred.promise;
     };
-
     /**
      * Gets a list of Seed Capital issuances for the current company optionally filtered by the specified
      * paramters.
      */
-    NewConversionService.prototype.getSeedCapitalIssuances = function(pageSize, pageNumber, asOfDate, filters, sort) {
+    NewConversionService.prototype.getSeedCapitalIssuances = function (pageSize, pageNumber, asOfDate, filters, sort) {
         return this.gateway.getSeedCapitalIssuancesPromise(pageSize, pageNumber, asOfDate, filters, sort);
     };
-
     /**
      * Converts the currently selected issuances.
      * @returns A promise representing the eventual result of the operation.
      */
-    NewConversionService.prototype.convertSelectedIssuances = function() {
-        var conversions = createSeedCapitalConversionData(this.model.issuanceDetails),
-            deferred = this.$q.defer(),
-            svc = this;
-
+    NewConversionService.prototype.convertSelectedIssuances = function () {
+        var conversions = createSeedCapitalConversionData(this.model.issuanceDetails), deferred = this.$q.defer(), svc = this;
         this.isLoadingData = true;
-
         this.gateway.createSeedCapitalConversionsPromise(conversions)
-            .then(function(result) {
-                deferred.resolve(result);
-            })
-            .catch(function(error) {
-                deferred.reject(error);
-            })
-            .finally(function() {
-                svc.isLoadingData = false;
-            });
-
+            .then(function (result) {
+            deferred.resolve(result);
+        })
+            .catch(function (error) {
+            deferred.reject(error);
+        })
+            .finally(function () {
+            svc.isLoadingData = false;
+        });
         return deferred.promise;
     };
-
     /**
      * Utility function used to massage model data prior to sending the create/post request to web API.
      * @param {Array<IssuanceDetails>} issuances An array of issuance model data to transform.
      */
     function createSeedCapitalConversionData(issuances) {
         var selectedIssuances = typeof issuances === "undefined" || issuances === null || issuances.length === 0
-                                    ? []
-                                    : issuances.filter(function(issuance) {
-                                        return typeof issuance !== "undefined" &&
-                                            issuance !== null &&
-                                            typeof issuance.isSelected === "boolean" &&
-                                            issuance.isSelected;
-                                    });
-
-        return selectedIssuances.map(function(issuance) {
-            return Object.assign(
-                {
-                    calculatedPricePerShare: issuance.discountPurchasePrice(),
-                    conversionInterest: issuance.conversionInterest(),
-                    conversionInterestOverridden: issuance.conversionInterestOverridden,
-                    conversionResidual: issuance.conversionResidual(),
-                    conversionShares: issuance.conversionShares(),
-                    conversionSharesOverridden: issuance.conversionSharesOverridden,
-                    discountPurchasePrice: issuance.discountPurchasePriceFixed(),
-                    pricePerShare: issuance.pricePerShare,
-                    registeredOwnerName: issuance.equityHolderName,
-                    totalConversionAmount: issuance.totalConversionAmount()
-                },
-                issuance);
+            ? []
+            : issuances.filter(function (issuance) {
+                return typeof issuance !== "undefined" &&
+                    issuance !== null &&
+                    typeof issuance.isSelected === "boolean" &&
+                    issuance.isSelected;
+            });
+        return selectedIssuances.map(function (issuance) {
+            return Object.assign({
+                calculatedPricePerShare: issuance.discountPurchasePrice(),
+                conversionInterest: issuance.conversionInterest(),
+                conversionInterestOverridden: issuance.conversionInterestOverridden,
+                conversionResidual: issuance.conversionResidual(),
+                conversionShares: issuance.conversionShares(),
+                conversionSharesOverridden: issuance.conversionSharesOverridden,
+                discountPurchasePrice: issuance.discountPurchasePriceFixed(),
+                pricePerShare: issuance.pricePerShare,
+                registeredOwnerName: issuance.equityHolderName,
+                totalConversionAmount: issuance.totalConversionAmount()
+            }, issuance);
         });
     }
-
     /**
      * Initializes the newConversionService options property using data obtained from a web service.
      */
     function initializeSecurityOptions(service, gateway) {
         gateway.getSeedCapitalOptionsPromise()
-            .then(function(result) {
-                service.options = angular.extend(constants.options,
-                    {
-                        conversionSecurities: gateway.convertToArray(result.conversionSecurities),
-                        seedCapitalSecurities: gateway.convertToArray(result.seedCapitalSecurities)
-                    });
-            })
-            .catch(function(error) {
-                service.uiAlertsService.clearAlerts();
-                service.uiAlertsService.createErrorAlert(error);
-            })
-            .finally(function() {
-                service.isLoadingData = false;
+            .then(function (result) {
+            service.options = angular.extend(constants.options, {
+                conversionSecurities: gateway.convertToArray(result.conversionSecurities),
+                seedCapitalSecurities: gateway.convertToArray(result.seedCapitalSecurities)
             });
+        })
+            .catch(function (error) {
+            service.uiAlertsService.clearAlerts();
+            service.uiAlertsService.createErrorAlert(error);
+        })
+            .finally(function () {
+            service.isLoadingData = false;
+        });
     }
-
     NewConversionService.$inject = ["newConversionGateway", "$q", "uiAlertsService"];
     angular.module("admin.transactions.seedcapital").service("newConversionService", NewConversionService);
-
 })();
+//# sourceMappingURL=newConversion.service.js.map

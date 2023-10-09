@@ -1,4 +1,5 @@
-﻿(function () {
+"use strict";
+(function () {
     'user strict';
     window.angular.module("admin.transactions").factory("exerciseStatusEnum", exerciseStatusEnum);
     function exerciseStatusEnum() {
@@ -11,5 +12,7 @@
             cancelled: 'Cancelled',
             pending: 'Pending'
         };
-    };
+    }
+    ;
 })();
+//# sourceMappingURL=admin.transactions.exerciseStatusEnum.js.map

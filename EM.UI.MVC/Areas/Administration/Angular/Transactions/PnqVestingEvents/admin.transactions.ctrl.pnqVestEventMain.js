@@ -1,8 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("admin.transactions").controller("adminTransactionspnqVestEventMainController", serviceFn);
-
     serviceFn.$inject = ["pnqVestEventService", "$window", "$scope", "uiAlertsService", "$confirm", "$state", "$q"];
-
     function serviceFn(pnqVestEventService, $window, $scope, uiAlertsService, $confirm, $state, $q) {
         var vm = this;
         vm.pageName = "Events";
@@ -10,7 +9,7 @@
         vm.selectedEvents = [];
         vm.spinnerStatus = {
             active: false
-        }
+        };
         vm.columnDefs = [
             { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
             { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
@@ -22,8 +21,6 @@
             { field: 'performanceIncrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.pnqVestEventService.formatShareNumber() },
             { field: 'performanceCancelledShares', displayName: 'PERFORMANCE CANCELLED SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.pnqVestEventService.formatShareNumber() }
         ];
-
-
         vm.resetSelected = function () {
             $confirm({ text: "Deleting the selected PNQ vesting event is permanent and cannot be undone. Continue?" }, { size: "sm" }).then(function () {
                 vm.spinnerStatus.active = true;
@@ -33,17 +30,14 @@
                 var alert = {
                     type: "info",
                     message: "Deleting " + vm.selectedEvents.length + " event(s)."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
-
                 promise.then(function () {
                     uiAlertsService.clearAlerts();
                     alert.type = 'success';
                     alert.message = 'Deleted the selected event(s) successfully.';
                     uiAlertsService.addNewAlert(alert);
-
                     vm.callingDataPagerDirFn();
-
                 });
                 promise.catch(function (err) {
                     uiAlertsService.clearAlerts();
@@ -54,7 +48,6 @@
                 });
             });
         };
-
         vm.actionList = [
             {
                 displayName: 'DELETE SELECTED',
@@ -63,38 +56,30 @@
                 safeForReadOnly: false
             }
         ];
-
         vm.viewDetail = function (rowEntity) {
             var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.id;
             $window.open(url, '_blank');
-        }
-
-
+        };
         vm.setRefreshAfterDelFn = function (directiveFn) {
             vm.callingDataPagerDirFn = directiveFn;
-        }
-
-
+        };
         if ($state.is("Transactions.PNQVestingEvents")) {
             vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
                 var promise = vm.pnqVestEventService.getpnqVestEvents(pageSize, pageNum, filters, sort);
                 return promise;
-            }
-        } else {
+            };
+        }
+        else {
             vm.dataPager = function () {
                 var def = $q.defer();
                 return def.promise;
-            }
+            };
         }
-
         $scope.$watch(function () {
             return vm.selectedEvents;
         }, function () {
-
             vm.actionList[0].disabled = vm.selectedEvents.length === 0;
         });
-
-
-
     }
 })();
+//# sourceMappingURL=admin.transactions.ctrl.pnqVestEventMain.js.map

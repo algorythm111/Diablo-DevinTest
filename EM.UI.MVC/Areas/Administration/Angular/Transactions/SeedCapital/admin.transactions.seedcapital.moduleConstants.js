@@ -1,6 +1,6 @@
-﻿(function() {
+"use strict";
+(function () {
     "use strict";
-
     angular.module("admin.transactions.seedcapital").constant("seedCapitalConstants", {
         eventTypes: {
             securityConversion: "Security Conversion"
@@ -242,7 +242,7 @@
             {
                 displayName: "SEED CAPITAL ID",
                 field: "seedCapitalIdNumber",
-                filter: { },
+                filter: {},
                 name: "seedCapitalIdNumber",
                 visible: true
             },
@@ -335,3 +335,4 @@
         }
     });
 })();
+//# sourceMappingURL=admin.transactions.seedcapital.moduleConstants.js.map

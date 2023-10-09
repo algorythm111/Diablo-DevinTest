@@ -1,12 +1,9 @@
-﻿(function() {
+"use strict";
+(function () {
     "use strict";
-
     angular.module("admin.transactions").controller("adminTransactionsSecurityTransactionsDetailController", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$state", "$stateParams", "uiAlertsService", "validationService", "$scope", "$localStorage", "$q", "lookupService"];
-
     function ctrlFn(transactionSvc, $state, $stateParams, uiAlertsService, validationService, $scope, $localStorage, $q, lookupService) {
-
         var vm = this;
         vm.transactionId = Number($stateParams.id);
         var profileStorage = $localStorage["userProfileLocal"];
@@ -22,36 +19,30 @@
         vm.spinnerStatus = {
             active: false
         };
-
         uiAlertsService.clearAlerts();
-
-        vm.certificateDetail = function(targetSecurityIssueId) {
+        vm.certificateDetail = function (targetSecurityIssueId) {
             $state.go("Transactions.SecurityTransactions.Details", { id: targetSecurityIssueId, securityTranscation: "Details" });
         };
-
-        vm.toggleAll = function() {
+        vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.stockIssueDetail.open = vm.securityOwner.open = vm.transferDetails.open = false;
                 vm.toggleAllText = "Expand All";
-            } else {
+            }
+            else {
                 vm.stockIssueDetail.open = vm.securityOwner.open = vm.transferDetails.open = true;
                 vm.toggleAllText = "Collapse All";
             }
         };
-
-        vm.save = function() {
+        vm.save = function () {
             vm.persistTransaction(false);
         };
-
-        vm.saveAndExit = function() {
+        vm.saveAndExit = function () {
             vm.persistTransaction(true);
         };
-
-        vm.exit = function() {
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions", { selectedUsers: [1, 2, 3] });
         };
-
-        vm.uncancel = function() {
+        vm.uncancel = function () {
             vm.spinnerStatus.active = true;
             var uncancelPromise = transactionSvc.uncancelSecurityTransaction([vm.securityTransaction.id]);
             uiAlertsService.clearAlerts();
@@ -77,8 +68,7 @@
                 vm.spinnerStatus.active = false;
             });
         };
-
-        vm.persistTransaction = function(shouldExit) {
+        vm.persistTransaction = function (shouldExit) {
             var activeForm = $scope.securityTransactionsDetailForm;
             var alert;
             if (activeForm.$valid) {
@@ -86,30 +76,29 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
                 var savePromise = vm.transactionSvc.saveSecurityTransaction(vm.securityTransaction, vm.transactionId);
-                savePromise.then(function(result) {
+                savePromise.then(function (result) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                     if (result.successful && shouldExit) {
                         vm.exit();
                     }
                 });
-                savePromise.catch(function(response) {
+                savePromise.catch(function (response) {
                     uiAlertsService.createErrorAlert(response);
                 });
-                savePromise.finally(function() {
+                savePromise.finally(function () {
                     vm.transactionSvc.isInitialized.initialized = true;
                 });
-            } else {
+            }
+            else {
                 uiAlertsService.clearAlerts();
                 alert = {};
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
             }
         };
-
         vm.actionList = [
             {
                 displayName: "Save",
@@ -132,14 +121,12 @@
                 action: vm.exit
             }
         ];
-
         var promises = {
             detailsPromise: vm.transactionSvc.getsecurityTransactionDetails($stateParams.id),
             securitiesPromise: vm.transactionSvc.getSecurities(),
             certificateLocationsPromise: lookupService.getCertificateLocations()
         };
-
-        $q.all(promises).then(function(results) {
+        $q.all(promises).then(function (results) {
             vm.certificateLocations = results.certificateLocationsPromise.data.lookupValues;
             vm.securityTransaction = results.detailsPromise.data;
             vm.securityTransaction.issueDate = new Date(vm.securityTransaction.issueDate);
@@ -156,26 +143,22 @@
                 };
                 uiAlertsService.addNewAlert(alert);
             }
-        }, function() {
+        }, function () {
             vm.transactionSvc.isInitialized.initialized = true;
         });
-
         $scope.$watch(function () {
             return vm.transactionSvc.isInitialized.initialized;
-        },
-            function () {
-                vm.actionList.forEach(function (action) {
-                    if (action.displayName === "UNCANCEL") {
-                        action.disabled = vm.securityTransaction ? vm.securityTransaction.issueStatus !== "Cancelled" : true;
-                    }
-
-                });
+        }, function () {
+            vm.actionList.forEach(function (action) {
+                if (action.displayName === "UNCANCEL") {
+                    action.disabled = vm.securityTransaction ? vm.securityTransaction.issueStatus !== "Cancelled" : true;
+                }
             });
-
+        });
         // validation
-
-        $scope.$on("manualValidation", function(event, data) {
+        $scope.$on("manualValidation", function (event, data) {
             vm.valSvc.setFormDirty($scope.securityTransactionsDetailForm);
         });
     }
 })();
+//# sourceMappingURL=admin.transactions.SecurityTransactionsDetail.js.map

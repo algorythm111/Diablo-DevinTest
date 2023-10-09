@@ -1,9 +1,8 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module("admin.transactions")
         .controller("adminTransactionsSecurityTransactionsTransferSharesController", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "$q", "uiAlertsService", "validationService", "$scope"];
-
     function ctrlFn(transactionSvc, $stateParams, $state, $q, uiAlertsService, validationService, $scope) {
         $scope.transferSharesForm = {};
         var vm = this;
@@ -20,7 +19,6 @@
         vm.noMoreTransferAllowed = false;
         vm.isTransferBeforeIssue = false;
         vm.issueDate;
-
         vm.addSelectedUsersToReceiversList = function () {
             vm.selectedUsers.forEach(function (user) {
                 var alreadySelectedUser = _.findWhere(vm.shareReceivers, { id: user.id });
@@ -28,22 +26,20 @@
                     vm.shareReceivers.push(user);
                 }
             });
-        }
-
+        };
         vm.processTransfer = function () {
-
             var isAllSharesGreaterThan0 = isAllSharesGreaterThanZero(vm.shareReceivers);
             var alert;
             if (vm.isTransferBeforeIssue) {
-	            uiAlertsService.clearAlerts();
-	            alert = {
-		            type: "danger",
-		            message: "The transfer date " +
-			            vm.transferDate.toLocaleDateString() +
-			            " cannot be before the issue date " +
-			            vm.issueDate.toLocaleDateString() +
-			            "."
-	            };
+                uiAlertsService.clearAlerts();
+                alert = {
+                    type: "danger",
+                    message: "The transfer date " +
+                        vm.transferDate.toLocaleDateString() +
+                        " cannot be before the issue date " +
+                        vm.issueDate.toLocaleDateString() +
+                        "."
+                };
                 uiAlertsService.addNewAlert(alert);
                 return;
             }
@@ -53,33 +49,30 @@
                 alert = {
                     type: "info",
                     message: "Processing Transfer."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
                 var transferPromises = [];
                 var transfers = [];
-
-                vm.shareReceivers.forEach(function(receiver) {
+                vm.shareReceivers.forEach(function (receiver) {
                     var transferDetails = {
                         transferDate: vm.transferDate,
                         sharesTransferred: receiver.sharesToTransfer,
                         targetEquityholderId: receiver.id
-                    }
+                    };
                     transfers.push(transferDetails);
                 });
                 var promise = vm.transactionSvc.transferShares(vm.transactionId, transfers);
-                promise.then(function(results) {
+                promise.then(function (results) {
                     uiAlertsService.clearAlerts();
                     vm.transactionSvc.isInitialized.initialized = true;
                     var alert = {
                         type: "success",
                         message: "Shares Transferred Successfully."
-                    }
+                    };
                     uiAlertsService.addNewAlert(alert);
-
                     $state.go("Transactions.SecurityTransactions.Details", {
                         id: vm.selectedTransaction.id, securityTranscation: "Details", type: "success", message: "Shares Transferred Successfully."
                     });
-
                     // After the first successful transfer, this issuer cannot do any more transfer. Disable Process Transfer and Add Selected To List buttons.
                     for (var i = 0, m = vm.usersActionList.length; i < m; i++) {
                         if (vm.usersActionList[i].displayName === "ADD SELECTED TO LIST") {
@@ -87,7 +80,6 @@
                             break;
                         }
                     }
-
                     for (var j = 0, n = vm.actionList.length; j < n; j++) {
                         if (vm.actionList[j].displayName === "PROCESS SECURITY TRANSFER") {
                             vm.actionList[j].disabled = true;
@@ -95,63 +87,64 @@
                         }
                     }
                     vm.noMoreTransferAllowed = true;
-
                 });
-                promise.catch(function(response) {
+                promise.catch(function (response) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(response);
                 });
-                promise.finally(function() {
+                promise.finally(function () {
                     vm.transactionSvc.isInitialized.initialized = true;
                 });
-            } else {
+            }
+            else {
                 uiAlertsService.clearAlerts();
                 alert = {};
                 alert.type = "danger";
                 if (vm.shareReceivers.length <= 0) {
                     alert.message = "Please fill out details for the share receivers.";
-                } else if (vm.sharesRunningTotal > vm.selectedTransaction.sharesIssued) {
+                }
+                else if (vm.sharesRunningTotal > vm.selectedTransaction.sharesIssued) {
                     alert.message = "Shares transfer total cannot exceed shares Issued";
-                } else if (!isAllSharesGreaterThan0) {
+                }
+                else if (!isAllSharesGreaterThan0) {
                     alert.message = "All Shares transferred must be greater than 0.";
-                } else {
+                }
+                else {
                     alert.message = "There are missing fields required for save. See the fields indicated below.";
                 }
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
             }
-        }
-
+        };
         vm.calculateRunningTotal = function () {
             vm.sharesRunningTotal = 0;
-            vm.shareReceivers.forEach(function(receiver) {
+            vm.shareReceivers.forEach(function (receiver) {
                 if (receiver.sharesToTransfer) {
                     vm.sharesRunningTotal += Number(receiver.sharesToTransfer);
                 }
             });
-        }
-
+        };
         vm.loadRelevantTransactions = function () {
             vm.loadingTransactions = true;
             var filters = {};
             filters["id"] = [vm.transactionId];
             filters["issueDate"] = [vm.transferDate];
             var transactionPromise = vm.transactionSvc.getFilteredSecurityTransaction(1, filters);
-            transactionPromise.then(function(result) {
-	            vm.selectedTransaction = result.data[0];
-	            vm.issueDate = new Date(vm.selectedTransaction.issueDate);
+            transactionPromise.then(function (result) {
+                vm.selectedTransaction = result.data[0];
+                vm.issueDate = new Date(vm.selectedTransaction.issueDate);
                 vm.isTransferBeforeIssue = vm.transferDate < vm.issueDate;
                 if (vm.isTransferBeforeIssue) {
-	                uiAlertsService.clearAlerts();
-	                var alert = {
-		                type: "danger",
-		                message: "The transfer date " +
-			                vm.transferDate.toLocaleDateString() +
-			                " cannot be before the issue date " +
+                    uiAlertsService.clearAlerts();
+                    var alert = {
+                        type: "danger",
+                        message: "The transfer date " +
+                            vm.transferDate.toLocaleDateString() +
+                            " cannot be before the issue date " +
                             vm.issueDate.toLocaleDateString() +
-			                "."
-	                };
-	                uiAlertsService.addNewAlert(alert);
+                            "."
+                    };
+                    uiAlertsService.addNewAlert(alert);
                 }
             });
             transactionPromise.catch(function (response) {
@@ -159,17 +152,16 @@
                 var alert = {
                     type: "danger",
                     message: "There was an error loading transactions."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
             });
             transactionPromise.finally(function () {
                 vm.loadingTransactions = false;
             });
-        }
-
-        vm.exit = function() {
+        };
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions");
-        }
+        };
         vm.actionList = [
             {
                 displayName: "Process Security Transfer",
@@ -180,7 +172,6 @@
                 action: vm.exit
             }
         ];
-
         vm.usersActionList = [
             {
                 displayName: "Add Selected To List",
@@ -188,7 +179,6 @@
                 disabled: true
             }
         ];
-
         vm.columnDefs = [
             // visible columns
             { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, name: 'NAME' },
@@ -200,7 +190,6 @@
             { field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.branch' },
             { field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.section' },
             { field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.experienceGroup' },
-
             // hidden first columns
             { field: 'firstName', displayName: 'FIRST NAME', visible: false, name: 'firstName' },
             { field: 'middleName', displayName: 'MIDDLE NAME', visible: false, name: 'middleName' },
@@ -236,38 +225,28 @@
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.suspendAwardVestUponTerm' },
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false, name: 'equityHolderCompanyInfo.ownershipPercent' }
         ];
-
-        vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort ) {
+        vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
             var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize, asOfDate, filters, sort);
             return promise;
-        }
-
+        };
         function isAllSharesGreaterThanZero(shareReceivers) {
-            return shareReceivers.every(function(shareReceiver) {
+            return shareReceivers.every(function (shareReceiver) {
                 return shareReceiver.sharesToTransfer > 0;
             });
         }
-
         //Validation
-
-
-
-        $scope.$watch(function() {
-                return vm.selectedUsers;
-            },
-            function (newVal, oldVal) {
-
-                if (newVal !== oldVal && vm.selectedTransaction) { //check vm.selectedTransaction because it is null when we refresh the page
-
-                    for (var i = 0, m = vm.usersActionList.length; i < m; i++) {
-                            if (vm.usersActionList[i].displayName.toUpperCase() === "ADD SELECTED TO LIST") {
-
-                                vm.usersActionList[i].disabled = newVal.length === 0 || angular.isDefined(_.findWhere(newVal, { id: vm.selectedTransaction.equityholderId }));
-                                break;
-                            }
+        $scope.$watch(function () {
+            return vm.selectedUsers;
+        }, function (newVal, oldVal) {
+            if (newVal !== oldVal && vm.selectedTransaction) { //check vm.selectedTransaction because it is null when we refresh the page
+                for (var i = 0, m = vm.usersActionList.length; i < m; i++) {
+                    if (vm.usersActionList[i].displayName.toUpperCase() === "ADD SELECTED TO LIST") {
+                        vm.usersActionList[i].disabled = newVal.length === 0 || angular.isDefined(_.findWhere(newVal, { id: vm.selectedTransaction.equityholderId }));
+                        break;
                     }
                 }
-            });
-
+            }
+        });
     }
 })();
+//# sourceMappingURL=admin.transactions.transfershares.js.map

@@ -1,6 +1,6 @@
-﻿(function () {
+"use strict";
+(function () {
     "use strict";
-
     var constants = {
         defaults: {
             issuance: null,
@@ -9,7 +9,6 @@
             payments: []
         }
     };
-
     function SeedCapitalService(seedCapitalGateway) {
         this.gateway = seedCapitalGateway;
         /** Will contain issuance details model data */
@@ -22,70 +21,57 @@
         this.paymentsListData = constants.defaults.payments;
         this.validationContext = {};
     }
-
-    SeedCapitalService.prototype.activateIssuance = function(issuanceId) {
+    SeedCapitalService.prototype.activateIssuance = function (issuanceId) {
         return this.gateway.activateIssuancePromise(issuanceId);
     };
-
-    SeedCapitalService.prototype.createPayments = function(payments) {
+    SeedCapitalService.prototype.createPayments = function (payments) {
         return this.gateway.createPaymentsPromise(payments);
     };
-
-    SeedCapitalService.prototype.deleteIssuance = function(issuanceId) {
+    SeedCapitalService.prototype.deleteIssuance = function (issuanceId) {
         return this.gateway.deleteIssuancePromise(issuanceId);
     };
-
-    SeedCapitalService.prototype.deletePayments = function(paymentIds) {
+    SeedCapitalService.prototype.deletePayments = function (paymentIds) {
         return this.gateway.deletePaymentsPromise(paymentIds);
     };
-
-    SeedCapitalService.prototype.getIssuanceDetails = function(id) {
+    SeedCapitalService.prototype.getIssuanceDetails = function (id) {
         return this.gateway.getIssuanceDetailsPromise(id);
     };
-
-    SeedCapitalService.prototype.getIssuanceOptions = function() {
+    SeedCapitalService.prototype.getIssuanceOptions = function () {
         return this.gateway.getIssuanceOptionsPromise();
     };
-
-    SeedCapitalService.prototype.getPayments = function(pageSize, page, filters, sort) {
+    SeedCapitalService.prototype.getPayments = function (pageSize, page, filters, sort) {
         return this.gateway.getPaymentsPromise(pageSize, page, filters, sort);
     };
-
-    SeedCapitalService.prototype.getTransactions = function(pageSize, pageNumber, filters, sort) {
+    SeedCapitalService.prototype.getTransactions = function (pageSize, pageNumber, filters, sort) {
         return this.getTransactionsResource(pageSize, pageNumber, filters, sort).query().$promise;
     };
-
-    SeedCapitalService.prototype.getTransactionsResource = function(pageSize, pageNumber, filters, sort) {
+    SeedCapitalService.prototype.getTransactionsResource = function (pageSize, pageNumber, filters, sort) {
         return this.gateway.getTransactionsResource(pageSize, pageNumber, filters, sort);
     };
-
-    SeedCapitalService.prototype.objectConvertToArray = function(object) {
+    SeedCapitalService.prototype.objectConvertToArray = function (object) {
         var result = [], property;
         if (typeof object === "undefined" || object === null) {
             return result;
         }
-
         for (property in object) {
             if (object.hasOwnProperty(property)) {
                 if (isNaN(property)) {
                     result.push({ id: property, value: object[property] });
-                } else {
+                }
+                else {
                     result.push({ id: +property, value: object[property] });
                 }
             }
         }
-
         return result;
     };
-
-    SeedCapitalService.prototype.reverseConvertedIssuance = function(issuanceId) {
+    SeedCapitalService.prototype.reverseConvertedIssuance = function (issuanceId) {
         return this.gateway.reverseConvertedIssuancePromise(issuanceId);
     };
-
-    SeedCapitalService.prototype.saveSeedCapitalIssuance = function(issuance) {
+    SeedCapitalService.prototype.saveSeedCapitalIssuance = function (issuance) {
         return this.gateway.saveSeedCapitalIssuancePromise(issuance);
     };
-
     SeedCapitalService.$inject = ["seedCapitalGateway"];
     angular.module("admin.transactions.seedcapital").service("seedCapitalService", SeedCapitalService);
 })();
+//# sourceMappingURL=seedcapital.service.js.map

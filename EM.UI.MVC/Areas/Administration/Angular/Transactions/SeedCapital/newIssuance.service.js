@@ -1,9 +1,8 @@
-﻿(function () {
+"use strict";
+(function () {
     "use strict";
-
     newIssuanceService.$inject = ["newIssuanceGateway", "newIssuanceValidationService", "$q"];
     angular.module("admin.transactions.seedcapital").service("newIssuanceService", newIssuanceService);
-
     /** Default and constant values used by the New Issuance Service */
     var constants = {
         /** New issuance model default values */
@@ -39,7 +38,6 @@
             "SAFE": "SAFE Issuance"
         }
     };
-
     /**
      * Initalizes a new instance of the newIssuanceService service.
      * @constructor
@@ -65,127 +63,108 @@
         this.totalAvailableParticipants = 0;
         /** Validation service/context */
         this.validator = newIssuanceValidationService;
-
         //#region private functions
-
         var svc = this;
         initializeAwardAndSecurityOptions(newIssuanceGateway, $q)
-            .then(function(result) {
-                svc.options = result;
-            })
-            .finally(function() {
-                svc.isLoadingData = false;
-            });
-
+            .then(function (result) {
+            svc.options = result;
+        })
+            .finally(function () {
+            svc.isLoadingData = false;
+        });
         //#endregion
     }
-
-    newIssuanceService.prototype.createSeedCapitalTransactions = function() {
-        var deferred = this.$q.defer(),
-            self = this,
-            transactions = createSeedCapitalTransactionData(this.model);
-
+    newIssuanceService.prototype.createSeedCapitalTransactions = function () {
+        var deferred = this.$q.defer(), self = this, transactions = createSeedCapitalTransactionData(this.model);
         self.isLoadingData = true;
-
         this.gateway.createSeedCapitalTransactionsPromise(transactions)
-            .then(function(result) {
-                deferred.resolve(result);
-            })
-            .catch(function(error) {
-                deferred.reject(error);
-            })
-            .finally(function() {
-                self.isLoadingData = false;
-            });
-
+            .then(function (result) {
+            deferred.resolve(result);
+        })
+            .catch(function (error) {
+            deferred.reject(error);
+        })
+            .finally(function () {
+            self.isLoadingData = false;
+        });
         return deferred.promise;
     };
-
-    newIssuanceService.prototype.getParticipantsList = function(pageSize, pageNumber, asOfDate, filters, sort) {
+    newIssuanceService.prototype.getParticipantsList = function (pageSize, pageNumber, asOfDate, filters, sort) {
         return this.gateway.getParticipantsListPromise(pageSize, pageNumber, asOfDate, filters, sort);
     };
-
-    newIssuanceService.prototype.getParticipantsListFilters = function() {
+    newIssuanceService.prototype.getParticipantsListFilters = function () {
         var deferred = this.$q.defer(), formatFunction = this.gateway.convertToArray;
-
         this.getParticipantsListOptions()
-            .then(function(result) {
-                var filters = [
-                    {
-                        id: "equityHolderInfo.securityHolderCategory",
-                        value: formatParticipantFilterValue(result.securityHolderCategories, formatFunction)
-                    },
-                    {
-                        id: "equityHolderInfo.compensationSource",
-                        value: formatParticipantFilterValue(result.compensationSources, formatFunction)
-                    },
-                    {
-                        id: "equityHolderInfo.exerciseTaxTreatment", 
-                        value: formatParticipantFilterValue(result.exerciseTaxTreatments, formatFunction)
-                    },
-                    {
-                        id: "equityHolderInfo.expatriateTaxStatus", 
-                        value: formatParticipantFilterValue(result.expatriateTaxStatuses, formatFunction)
-                    },
-                    {
-                        id: "equityHolderInfo.homeCountry", 
-                        value: formatParticipantFilterValue(result.homeCountries, formatFunction)
-                    },
-                    {
-                        id: "equityHolderInfo.hostCountry",
-                        value: formatParticipantFilterValue(result.hostCountries, formatFunction)
-                    },
-                    { id: "equityHolderCompanyInfo.relationship", value: ["Employee", "Non-Employee"] },
-                    { id: "equityHolderCompanyInfo.status", value: ["Active", "Terminated"] },
-                    {
-                        id: "equityHolderCompanyInfo.branch", 
-                        value: formatParticipantFilterValue(result.branches, formatFunction)
-                    },
-                    {
-                        id: "equityHolderCompanyInfo.section",
-                        value: formatParticipantFilterValue(result.sections, formatFunction)
-                    },
-                    {
-                        id: "equityHolderCompanyInfo.subsidiary", 
-                        value: formatParticipantFilterValue(result.subsidiaries, formatFunction)
-                    },
-                    { 
-                        id: "equityHolderCompanyInfo.taxEntityCode", 
-                        value: formatParticipantFilterValue(result.taxEntities, formatFunction)
-                    },
-                    {
-                        id: "equityHolderCompanyInfo.experienceGroup", 
-                        value: formatParticipantFilterValue(result.experienceGroups, formatFunction)
-                    },
-                    { 
-                        id: "equityHolderCompanyInfo.terminationType", 
-                        value: formatParticipantFilterValue(result.terminationTypes, formatFunction)
-                    },
-                    { id: "equityHolderCompanyInfo.isBlackoutInsider", value: ["Yes", "No"] },
-                    { id: "equityHolderCompanyInfo.isSection16Insider", value: ["Yes", "No"] },
-                    { id: "equityHolderCompanyInfo.isOfficer", value: ["Yes", "No"] },
-                    { id: "equityHolderCompanyInfo.isNamedExecutive", value: ["Yes", "No"] },
-                    { id: "equityHolderCompanyInfo.isOver10PercentOwner", value: ["Yes", "No"] },
-                    { id: "equityHolderCompanyInfo.isDirector", value: ["Yes", "No"] }
-                ];
-
-                deferred.resolve(filters);
-            });
-
+            .then(function (result) {
+            var filters = [
+                {
+                    id: "equityHolderInfo.securityHolderCategory",
+                    value: formatParticipantFilterValue(result.securityHolderCategories, formatFunction)
+                },
+                {
+                    id: "equityHolderInfo.compensationSource",
+                    value: formatParticipantFilterValue(result.compensationSources, formatFunction)
+                },
+                {
+                    id: "equityHolderInfo.exerciseTaxTreatment",
+                    value: formatParticipantFilterValue(result.exerciseTaxTreatments, formatFunction)
+                },
+                {
+                    id: "equityHolderInfo.expatriateTaxStatus",
+                    value: formatParticipantFilterValue(result.expatriateTaxStatuses, formatFunction)
+                },
+                {
+                    id: "equityHolderInfo.homeCountry",
+                    value: formatParticipantFilterValue(result.homeCountries, formatFunction)
+                },
+                {
+                    id: "equityHolderInfo.hostCountry",
+                    value: formatParticipantFilterValue(result.hostCountries, formatFunction)
+                },
+                { id: "equityHolderCompanyInfo.relationship", value: ["Employee", "Non-Employee"] },
+                { id: "equityHolderCompanyInfo.status", value: ["Active", "Terminated"] },
+                {
+                    id: "equityHolderCompanyInfo.branch",
+                    value: formatParticipantFilterValue(result.branches, formatFunction)
+                },
+                {
+                    id: "equityHolderCompanyInfo.section",
+                    value: formatParticipantFilterValue(result.sections, formatFunction)
+                },
+                {
+                    id: "equityHolderCompanyInfo.subsidiary",
+                    value: formatParticipantFilterValue(result.subsidiaries, formatFunction)
+                },
+                {
+                    id: "equityHolderCompanyInfo.taxEntityCode",
+                    value: formatParticipantFilterValue(result.taxEntities, formatFunction)
+                },
+                {
+                    id: "equityHolderCompanyInfo.experienceGroup",
+                    value: formatParticipantFilterValue(result.experienceGroups, formatFunction)
+                },
+                {
+                    id: "equityHolderCompanyInfo.terminationType",
+                    value: formatParticipantFilterValue(result.terminationTypes, formatFunction)
+                },
+                { id: "equityHolderCompanyInfo.isBlackoutInsider", value: ["Yes", "No"] },
+                { id: "equityHolderCompanyInfo.isSection16Insider", value: ["Yes", "No"] },
+                { id: "equityHolderCompanyInfo.isOfficer", value: ["Yes", "No"] },
+                { id: "equityHolderCompanyInfo.isNamedExecutive", value: ["Yes", "No"] },
+                { id: "equityHolderCompanyInfo.isOver10PercentOwner", value: ["Yes", "No"] },
+                { id: "equityHolderCompanyInfo.isDirector", value: ["Yes", "No"] }
+            ];
+            deferred.resolve(filters);
+        });
         return deferred.promise;
     };
-
-    newIssuanceService.prototype.getParticipantsListOptions = function() {
+    newIssuanceService.prototype.getParticipantsListOptions = function () {
         return this.gateway.getParticipantsListOptionsPromise();
     };
-
     //#region private utility functions
-
     function createSeedCapitalTransactionData(model) {
-        var isSecurityTypeSafe = model.securityIssued.securityType.toLowerCase().trim() === "safe",
-            transactions = [];
-
-        model.participantIssuanceDetails.forEach(function(participant) {
+        var isSecurityTypeSafe = model.securityIssued.securityType.toLowerCase().trim() === "safe", transactions = [];
+        model.participantIssuanceDetails.forEach(function (participant) {
             if (participant.isSelected) {
                 transactions.push({
                     additionalConversionCost: model.securityIssued.additionalConversionCost,
@@ -202,8 +181,8 @@
                     interestPaymentMethod: isSecurityTypeSafe ? null : model.securityIssued.interestPaymentMethod,
                     interestRate: isSecurityTypeSafe ? null : participant.interestRate,
                     interestRateVariesOverTime: isSecurityTypeSafe
-                                                    ? false
-                                                    : model.securityIssued.interestRateVariesOverTime,
+                        ? false
+                        : model.securityIssued.interestRateVariesOverTime,
                     interestStartDate: isSecurityTypeSafe ? null : model.interestStartDate,
                     issuanceType: getIssuanceTypeFromSecurityType(model),
                     principalIssued: participant.debtIssued,
@@ -214,17 +193,14 @@
                 });
             }
         });
-
         return transactions;
     }
-
     /**
      * Gets the issuance type based on the associated Seed Capital security type
      * @param {any} model The view model containing new issuance data.
      */
     function getIssuanceTypeFromSecurityType(model) {
         var key, securityType = model.securityIssued.securityType.trim();
-        
         for (key in constants.securityTypeToIssueTypeMappings) {
             if (constants.securityTypeToIssueTypeMappings.hasOwnProperty(key)) {
                 if (securityType === key) {
@@ -232,10 +208,8 @@
                 }
             }
         }
-
         return securityType;
     }
-
     /**
      * Formats the specified option object for use in a list page column filter.
      * @param {Object} option The object containing key/value pairs whose values will be the filter values
@@ -247,34 +221,29 @@
      */
     function formatParticipantFilterValue(option, formatFunction) {
         var filterValues = [];
-        formatFunction(option).forEach(function(item) {
+        formatFunction(option).forEach(function (item) {
             filterValues.push(item.value);
         });
         return filterValues;
     }
-
     function initializeAwardAndSecurityOptions(gateway, $q) {
         var deferred = $q.defer(), options = constants.options;
-
         gateway.getSeedCapitalOptionsPromise()
-            .then(function(result) {
-                options = angular.extend(options,
-                    {
-                        conversionSecurities: gateway.convertToArray(result.conversionSecurities),
-                        grantActionSetup: gateway.convertToArray(result.grantActionSetup),
-                        grantPackageCodes: gateway.convertToArray(result.grantPackageCodes),
-                        seedCapitalList: result.seedCapitalSecurities,
-                        specialInstructions: gateway.convertToArray(result.specialInstructions)
-                    });
-
-                deferred.resolve(options);
-            })
-            .catch(function(data) {
-                deferred.reject(data);
+            .then(function (result) {
+            options = angular.extend(options, {
+                conversionSecurities: gateway.convertToArray(result.conversionSecurities),
+                grantActionSetup: gateway.convertToArray(result.grantActionSetup),
+                grantPackageCodes: gateway.convertToArray(result.grantPackageCodes),
+                seedCapitalList: result.seedCapitalSecurities,
+                specialInstructions: gateway.convertToArray(result.specialInstructions)
             });
-
+            deferred.resolve(options);
+        })
+            .catch(function (data) {
+            deferred.reject(data);
+        });
         return deferred.promise;
     }
-
     //#endregion
 })();
+//# sourceMappingURL=newIssuance.service.js.map

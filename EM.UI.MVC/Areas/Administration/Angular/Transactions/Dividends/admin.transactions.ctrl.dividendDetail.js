@@ -1,8 +1,7 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module("admin.transactions").controller("adminTransactionsDividendDetailsController", ctrlFn);
-
     ctrlFn.$inject = ["dividendsService", "$stateParams", "transactionSvc", "uiAlertsService", "$state", "$scope", "$confirm", "$q", "$localStorage", "divConstants"];
-
     function ctrlFn(dividendsService, $stateParams, transactionSvc, uiAlertsService, $state, $scope, $confirm, $q, $localStorage, divConstants) {
         uiAlertsService.clearAlerts();
         //this controller is for deu detail
@@ -18,9 +17,8 @@
         vm.dividend = {};
         vm.save = function () {
             vm.persistDividend(false);
-        }
+        };
         vm.constants = divConstants;
-
         // this function should no longer be used
         vm.persistDividend = function (shouldExit) {
             vm.transactionSvc.isInitialized.initialized = false;
@@ -34,24 +32,20 @@
                     vm.exit();
                 }
             });
-            savePromise.catch(function(response) {
+            savePromise.catch(function (response) {
                 uiAlertsService.createErrorAlert(response);
             });
-            savePromise.finally(function() {
+            savePromise.finally(function () {
                 vm.transactionSvc.isInitialized.initialized = true;
             });
-        }
-
-        vm.saveAndExit = function() {
+        };
+        vm.saveAndExit = function () {
             vm.persistDividend(true);
-        }
-
-        vm.exit = function() {
+        };
+        vm.exit = function () {
             $state.go("Transactions.Dividends");
-        }
-
+        };
         vm.deleteSelectedDivs = function () {
-
             var confirmStr = " Dividend equivalent transaction(s) will be deleted. Continue?";
             var infoStr = "Deleting selected divdend equivalent transaction(s)...";
             var alertStr = "Successfully deleted selected dividend equivalent transaction(s)";
@@ -60,64 +54,54 @@
                 infoStr = "Deleting selected divdend transaction(s)...";
                 alertStr = "Successfully deleted selected dividend transaction(s)";
             }
-
             $confirm({
                 text: vm.selectedRows.length + confirmStr
-            },
-            {
+            }, {
                 size: "sm"
             })
-            .then(function () {
+                .then(function () {
                 vm.transactionSvc.isInitialized.initialized = false;
                 var alert = {
                     type: "info",
                     message: infoStr
-                }
+                };
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
                 var promises = [];
                 vm.selectedRows.forEach(function (row) {
                     if (vm.divOrDe === "DIV") {
                         promises.push(dividendsService.deleteDividendTransaction(row.id));
-                    } else {
+                    }
+                    else {
                         promises.push(dividendsService.deleteDivEquivalentTransaction(row.id));
-
                     }
                 });
                 $q.all(promises)
                     .then(function (results) {
-                        vm.transactionSvc.isInitialized.initialized = true;
-                        uiAlertsService.clearAlerts();
-                        alert = {
-                            type: "success",
-                            message: alertStr
-                        }
-                        vm.reloadData();
-                        uiAlertsService.addNewAlert(alert);
-                    }, function (response) {
-                        vm.transactionSvc.isInitialized.initialized = true;
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(response);
-                    });
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    alert = {
+                        type: "success",
+                        message: alertStr
+                    };
+                    vm.reloadData();
+                    uiAlertsService.addNewAlert(alert);
+                }, function (response) {
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(response);
+                });
             });
-        }
-
+        };
         vm.reloadData = function () {
             vm.reloadAfterDelete();
-        }
-
+        };
         vm.reloadAfterDeleteFn = function (directiveFn) {
             vm.reloadAfterDelete = directiveFn;
-        }
-
+        };
         vm.goToGrantDetail = function (rowEntity) {
-                window.open(
-                    "/em/Administration/Grants/Detail/" + rowEntity.grantType + "/" + rowEntity.awardId,
-                    "_blank"
-                );
-        }
-
-
+            window.open("/em/Administration/Grants/Detail/" + rowEntity.grantType + "/" + rowEntity.awardId, "_blank");
+        };
         vm.actionsList = [
             //{
             //    displayName: "Save",
@@ -145,17 +129,17 @@
                     { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber()},
+                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2", type: "number", minWidth: 150 },
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() }
                 ]
-            }
-
-        } else {
-            vm.gridOptions = { // if it is not secuirty, it is grant. Then it could be dividend or deu
+            };
+        }
+        else {
+            vm.gridOptions = {
                 columnDefs: [
                     { field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
@@ -163,27 +147,25 @@
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellEditableCondition: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                     { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber()  },
+                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber() },
                     { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2", type: "number", minWidth: 150 },
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() }
                 ]
-            }
+            };
         }
-
         function formatNumber() {
-            return 'formatNumberLocale:' + vm.precision; 
+            return 'formatNumberLocale:' + vm.precision;
         }
-
         vm.gridOptions.enableFiltering = true;
         if (vm.divOrDe === "DIV") {
             dataPromise = dividendsService.getDividendDetails(vm.id);
-        } else {
+        }
+        else {
             dataPromise = dividendsService.getDividendEquivalentDetails(vm.id);
         }
-
         dataPromise.then(function (result) {
             var alert = {};
             alert.type = "danger";
@@ -196,10 +178,9 @@
                 dividend.paymentMethod = vm.constants.paymentMethod.cash;
             }
             if (angular.isDefined(dividend.paymentAmountPerUnit)) {
-                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
+                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit); //.toFixed(2);
             }
             vm.dividend = dividend;
-
             result.transactions.forEach(function (transaction) {
                 if (angular.isDefined(transaction.totalPayment)) {
                     transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -207,13 +188,11 @@
                 transaction.isCheckboxRemoved = transaction.isProcessed;
             });
             vm.gridOptions.data = result.transactions;
-
             var plansOptionPromise = dividendsService.getPlanList();
             plansOptionPromise.then(function (result) {
-                var stockIncentivePlan = _.find(result,
-                    function (plan) {
-                        return plan.id === vm.dividend.stockOptionPlanId;
-                    });
+                var stockIncentivePlan = _.find(result, function (plan) {
+                    return plan.id === vm.dividend.stockOptionPlanId;
+                });
                 vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";
             });
             plansOptionPromise.catch(function (err) {
@@ -223,29 +202,27 @@
             plansOptionPromise.finally(function () {
                 vm.transactionSvc.isInitialized.initialized = true;
             });
-
             if (vm.divOrDe === "DIV") {
                 vm.transactionSvc.isInitialized.initialized = true;
-            } else {
+            }
+            else {
                 vm.transactionSvc.isInitialized.initialized = true;
-
             }
         });
-        dataPromise.catch(function(err) {
+        dataPromise.catch(function (err) {
             uiAlertsService.clearAlerts();
             uiAlertsService.addNewAlert(alert);
             vm.transactionSvc.isInitialized.initialized = true;
         });
-
-        $scope.$watch(function() {
-                return vm.selectedRows;
-            },
-            function(newVal, oldVal) {
-                vm.actionsList.forEach(function (action) {
-                    if (action.displayName === "DELETE SELECTED") {
-                        action.disabled = newVal.length === 0;
-                    }
-                });
+        $scope.$watch(function () {
+            return vm.selectedRows;
+        }, function (newVal, oldVal) {
+            vm.actionsList.forEach(function (action) {
+                if (action.displayName === "DELETE SELECTED") {
+                    action.disabled = newVal.length === 0;
+                }
             });
+        });
     }
 })();
+//# sourceMappingURL=admin.transactions.ctrl.dividendDetail.js.map

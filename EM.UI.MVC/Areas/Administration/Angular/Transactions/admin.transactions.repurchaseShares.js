@@ -1,25 +1,22 @@
-﻿(function() {
+"use strict";
+(function () {
     "use strict";
     angular.module("admin.transactions")
         .controller("adminTransactionsSecurityTransactionsRepurchaseSharesController", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "$q", "uiAlertsService", "validationService", "$scope"];
-
     function ctrlFn(transactionSvc, $stateParams, $state, $q, uiAlertsService, validationService, $scope) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
         uiAlertsService.clearAlerts();
         vm.valSvc = validationService;
-        
-
         vm.validationContext = {
             repurchaseSharesForm: true
-        }
+        };
         vm.selectedTransactions = $stateParams.selectedTransactions;
         if (!vm.selectedTransactions) {
             $state.go("Transactions.SecurityTransactions");
         }
-        vm.selectedTransactions.forEach(function(transaction) {
+        vm.selectedTransactions.forEach(function (transaction) {
             transaction.repurchasePrice = transaction.sharePrice;
         });
         vm.processRepurchase = function () {
@@ -30,50 +27,47 @@
                 alert = {
                     type: "info",
                     message: "Processing repurchase."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
                 vm.transactionSvc.isInitialized.initialized = false;
                 var repurchasePromises = [];
-                vm.selectedTransactions.forEach(function(transaction) {
+                vm.selectedTransactions.forEach(function (transaction) {
                     var repurchaseDetails = {
                         repurchaseDate: vm.repurchaseDate,
                         sharesToRepurchase: transaction.sharesToRepurchase,
                         repurchasePrice: transaction.repurchasePrice
-                    }
+                    };
                     var promise = vm.transactionSvc.repurchaseShares(transaction.id, repurchaseDetails);
                     repurchasePromises.push(promise);
                 });
                 $q.all(repurchasePromises)
-                    .then(
-                        function(results) {
-                            vm.transactionSvc.isInitialized.initialized = true;
-                            uiAlertsService.clearAlerts();
-                            alert = {
-                                type: "success",
-                                message: "Shares Repurchased Successfully."
-                            }
-                            uiAlertsService.addNewAlert(alert);
-                        },
-                        function(response) {
-                            vm.transactionSvc.isInitialized.initialized = true;
-                            uiAlertsService.clearAlerts();
-                            uiAlertsService.createErrorAlert(response);
-                        });
-            } else {
+                    .then(function (results) {
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    alert = {
+                        type: "success",
+                        message: "Shares Repurchased Successfully."
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                }, function (response) {
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(response);
+                });
+            }
+            else {
                 uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
-                alert = {};
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-                
-                uiAlertsService.addNewAlert(alert);
+                var alert_1 = {};
+                alert_1.type = "danger";
+                alert_1.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                uiAlertsService.addNewAlert(alert_1);
                 $scope.$broadcast("manualValidation", true);
             }
-        }
-
-        vm.exit = function() {
+        };
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions");
-        }
+        };
         vm.actionList = [
             {
                 displayName: "Process Repurchase",
@@ -84,18 +78,15 @@
                 action: vm.exit
             }
         ];
-
-
         // validation
-
         $scope.$watch('repurchaseSharesForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
                 vm.validationContext.repurchaseSharesForm = value;
             }
         });
-
         $scope.$on("manualValidation", function (event, data) {
             vm.valSvc.setFormDirty($scope.repurchaseSharesForm);
         });
     }
 })();
+//# sourceMappingURL=admin.transactions.repurchaseShares.js.map

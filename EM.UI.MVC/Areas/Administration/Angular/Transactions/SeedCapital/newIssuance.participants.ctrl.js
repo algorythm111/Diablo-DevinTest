@@ -1,5 +1,14 @@
-﻿"use strict";
-(function() {
+"use strict";
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+(function () {
     var constants = {
         formName: "Participants"
     };
@@ -18,47 +27,37 @@
         this.serverFilters = newIssuanceService.getParticipantsListFilters();
         this.service = newIssuanceService;
         this.viewName = "Participants Selection";
-
         this.service.validator.context.activeForm = constants.formName;
-
         $window.onbeforeunload = onBeforeWindowUnload;
         $scope.$watch(getSelectedParticipants, onSelectedParticipantsChange);
         $scope.$on("filtersChanged", onFiltersChanged);
-
         //#region private functions
-
         var vm = this;
-
         function dataPager(pageSize, pageNumber, dateFilter, filters, sort) {
             var dateFilterLocal;
             if (angular.isUndefined(dateFilter)) {
                 dateFilterLocal = new Date();
-            } else {
+            }
+            else {
                 dateFilterLocal = dateFilter;
             }
-
             if (angular.isUndefined(filters)) {
                 filters = {};
             }
-
             filters.status = ["A"];
-
             var equityHolderIds = vm.$storage["participant_ids"];
             if (typeof equityHolderIds !== "undefined" && equityHolderIds !== null && equityHolderIds.length > 0) {
                 filters.id = equityHolderIds;
             }
-
             return vm.service.getParticipantsList(pageSize, pageNumber, dateFilterLocal, filters, sort);
         }
-
         function dataTransformer(originalData) {
             var equityHolderIds = vm.$storage["participant_ids"], newData = [];
-
-            originalData.forEach(function(item) {
+            originalData.forEach(function (item) {
                 newData.push(item);
                 if (typeof equityHolderIds !== "undefined" && equityHolderIds !== null) {
-                    vm.$timeout(function() {
-                        equityHolderIds.forEach(function(equityHolderId) {
+                    vm.$timeout(function () {
+                        equityHolderIds.forEach(function (equityHolderId) {
                             if (item.id === equityHolderId) {
                                 vm.service.selectedParticipants.push(item);
                             }
@@ -66,47 +65,38 @@
                     });
                 }
             });
-
             return newData;
         }
-
         function getSelectedParticipants() {
             return vm.service.model.selectedParticipants;
         }
-
         function onBeforeWindowUnload() {
             vm.$storage["participant_ids"] = null;
             vm.$storage.$apply();
         }
-
         function onFiltersChanged() {
             vm.isDataLoaded = false;
             vm.dataPager = dataPager;
-            vm.$timeout(function() {
+            vm.$timeout(function () {
                 vm.isDataLoaded = true;
             });
         }
-
         function onSelectedParticipantsChange(newValue, oldValue) {
             if (newValue === oldValue) {
                 return;
             }
-
             if (newValue.length > 0) {
                 vm.service.validator.context.participantsTabIsValid = true;
                 vm.service.participantsListTouched = true;
-            } else if (vm.service.participantsListTouched) {
+            }
+            else if (vm.service.participantsListTouched) {
                 vm.service.validator.context.participantsTabIsValid = false;
             }
         }
-
         //#endregion
     }
-
     //#region utility functions
-
     function getColumnDefinitions(uiGridConstants) {
-
         // #region Default visible columns
         var visible = [
             {
@@ -178,7 +168,6 @@
             }
         ];
         // #endregion
-
         // #region Default hidden columns
         var hidden = [
             {
@@ -421,14 +410,11 @@
             }
         ];
         // #endregion
-
-        return visible.concat(hidden);
+        return __spreadArray(__spreadArray([], visible, true), hidden, true);
     }
-
     //#endregion
-
     newIssuanceParticipantsController.$inject = ["newIssuanceService", "$q", "$scope", "$sessionStorage", "$timeout", "$window", "uiGridConstants"];
-
     angular.module("admin.transactions.seedcapital")
         .controller("newIssuanceParticipantsController", newIssuanceParticipantsController);
 })();
+//# sourceMappingURL=newIssuance.participants.ctrl.js.map

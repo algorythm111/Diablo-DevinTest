@@ -1,13 +1,11 @@
-(function() {
+"use strict";
+(function () {
     "use strict";
-
     newIssuanceConfirmController.$inject = ["newIssuanceService", "$scope", "$state"];
     angular.module("admin.transactions.seedcapital").controller("newIssuanceConfirmController", newIssuanceConfirmController);
-
     var constants = {
         formName: "Confirm"
     };
-
     /** @constructor */
     function ParticipantIssuanceDetails(id, debtIssued, discountPercentage, interestRate, issueDate, name) {
         this.debtIssued = debtIssued;
@@ -19,52 +17,36 @@
         this.issueDate = issueDate;
         this.name = name;
     }
-
     function newIssuanceConfirmController(newIssuanceService, $scope, $state) {
         this.$scope = $scope;
         this.service = newIssuanceService;
         this.service.validator.context.activeForm = constants.formName;
-
         if (this.service.model.selectedParticipants.length === 0) {
             $state.go("Issuance.Participants", null, { reload: false });
             return;
         }
-
-        this.service.model.participantIssuanceDetails = 
+        this.service.model.participantIssuanceDetails =
             angular.copy(createSelectedParticipantIssuanceDetails(this.service.model));
     }
-
     //#region utility functions
-
     function createSelectedParticipantIssuanceDetails(model) {
         var details = [];
-
-        model.selectedParticipants.forEach(function(participant) {
+        model.selectedParticipants.forEach(function (participant) {
             if (!participantDetailsExist(participant, details)) {
-                details.push(new ParticipantIssuanceDetails(participant.id,
-                    model.debtIssued,
-                    model.discountPercentage,
-                    model.interestRate,
-                    model.issueDate,
-                    participant.displayName));
+                details.push(new ParticipantIssuanceDetails(participant.id, model.debtIssued, model.discountPercentage, model.interestRate, model.issueDate, participant.displayName));
             }
         });
-
         return details;
     }
-
     function participantDetailsExist(participant, details) {
         if (typeof details === "undefined" || details === null) {
             return false;
         }
-
-        var result = details.filter(function(detail) {
+        var result = details.filter(function (detail) {
             return detail.id === participant.id;
         });
-
         return result.length > 0;
     }
-
     //#endregion
-
 })();
+//# sourceMappingURL=newIssuance.confirm.ctrl.js.map

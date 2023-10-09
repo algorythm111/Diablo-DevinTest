@@ -1,9 +1,8 @@
-﻿(function() {
+"use strict";
+(function () {
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsPrintSummaryController", ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$uibModalInstance"];
-
     function ctrlFn(transactionSvc, $uibModalInstance) {
         var vm = this;
         vm.printMode = true;
@@ -25,23 +24,23 @@
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.participantDetail.open = vm.grantDetail.open =
-                vm.exerciseDetail.open = vm.taxes.open =
-                vm.exerciseSettlementDetails.open = vm.securityIssuances.open = vm.rsEventDetailSection.open = false;
+                    vm.exerciseDetail.open = vm.taxes.open =
+                        vm.exerciseSettlementDetails.open = vm.securityIssuances.open = vm.rsEventDetailSection.open = false;
                 vm.toggleAllText = "Expand All";
                 vm.brokerageFirmInformation.open = vm.saleInformation.open =
-                vm.participantTransactionCosts.open = vm.distributedMethod.open =
-                vm.generalInformation.open = vm.otherInformation.open = false;
-            } else {
+                    vm.participantTransactionCosts.open = vm.distributedMethod.open =
+                        vm.generalInformation.open = vm.otherInformation.open = false;
+            }
+            else {
                 vm.participantDetail.open = vm.grantDetail.open =
-                vm.exerciseDetail.open = vm.taxes.open =
-                vm.exerciseSettlementDetails.open = vm.securityIssuances.open = vm.rsEventDetailSection.open = true;
+                    vm.exerciseDetail.open = vm.taxes.open =
+                        vm.exerciseSettlementDetails.open = vm.securityIssuances.open = vm.rsEventDetailSection.open = true;
                 vm.brokerageFirmInformation.open = vm.saleInformation.open =
-                vm.participantTransactionCosts.open = vm.distributedMethod.open =
-                vm.generalInformation.open = vm.otherInformation.open = true;
+                    vm.participantTransactionCosts.open = vm.distributedMethod.open =
+                        vm.generalInformation.open = vm.otherInformation.open = true;
                 vm.toggleAllText = "Collapse All";
             }
-        }
-
+        };
         vm.print = function () {
             var divContents = $("#htmlToPrint").clone();
             //detatch DOM body
@@ -56,37 +55,31 @@
             $("html body").remove();
             //attach original body
             body.appendTo($("html"));
-        }
-
-        vm.close = function() {
+        };
+        vm.close = function () {
             $uibModalInstance.close("cancel");
-        }
-
+        };
         function printElement(elem, append, delimiter) {
             var domClone = elem.cloneNode(true);
-
             var printSection = document.getElementById("htmlToPrint");
-
             if (!printSection) {
                 var $printSection = document.createElement("div");
                 $printSection.id = "printSection";
                 document.body.appendChild(printSection);
             }
-
             if (append !== true) {
                 printSection.innerHTML = "";
             }
-
             else if (append === true) {
                 if (typeof (delimiter) === "string") {
                     printSection.innerHTML += delimiter;
                 }
                 else if (typeof (delimiter) === "object") {
-                    printSection.appendChlid(delimiter);
+                    printSection.appendChild(delimiter);
                 }
             }
-
             printSection.appendChild(domClone);
         }
     }
 })();
+//# sourceMappingURL=admin.transactions.ctrl.printTransactionSummary.js.map

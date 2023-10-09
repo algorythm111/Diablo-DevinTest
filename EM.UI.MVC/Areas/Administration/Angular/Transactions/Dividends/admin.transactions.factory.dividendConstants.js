@@ -1,4 +1,5 @@
-﻿(function () {
+"use strict";
+(function () {
     'user strict';
     window.angular.module("admin.transactions").factory("divConstants", fn);
     function fn() {
@@ -41,5 +42,7 @@
             ],
             accrualDays: [360, 365]
         };
-    };
+    }
+    ;
 })();
+//# sourceMappingURL=admin.transactions.factory.dividendConstants.js.map

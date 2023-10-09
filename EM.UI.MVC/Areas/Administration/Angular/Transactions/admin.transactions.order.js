@@ -1,12 +1,11 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module('admin.transactions').controller('adminTransactionsOrderController', ctrlFn);
     ctrlFn.$inject = ["transactionSvc", "uiAlertsService"];
     function ctrlFn(transactionSvc, uiAlertsService) {
         var vm = this;
         // accordion controls
-
         uiAlertsService.clearAlerts();
-
         vm.transactionSvc = transactionSvc;
         if (!vm.transactionSvc.isInitialized.initialized) {
             vm.transactionSvc.initializeExercise();
@@ -21,16 +20,17 @@
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.brokerageFirmInformation.open = vm.saleInformation.open =
-                vm.participantTransactionCosts.open = vm.distributedMethod.open =
-                vm.generalInformation.open = vm.otherInformation.open = false;
+                    vm.participantTransactionCosts.open = vm.distributedMethod.open =
+                        vm.generalInformation.open = vm.otherInformation.open = false;
                 vm.toggleAllText = "Expand All";
-            } else {
+            }
+            else {
                 vm.brokerageFirmInformation.open = vm.saleInformation.open =
-                vm.participantTransactionCosts.open = vm.distributedMethod.open =
-                vm.generalInformation.open = vm.otherInformation.open = true;
+                    vm.participantTransactionCosts.open = vm.distributedMethod.open =
+                        vm.generalInformation.open = vm.otherInformation.open = true;
                 vm.toggleAllText = "Collapse All";
             }
-        }
-        
+        };
     }
 })();
+//# sourceMappingURL=admin.transactions.order.js.map

@@ -1,12 +1,9 @@
-﻿(function () {
-
+"use strict";
+(function () {
     'use strict';
-
     angular.module('admin.transactions').controller('adminTransactionsSecurityTransactionsNewTransactionHeaderController', ctrlFn);
-
     ctrlFn.$inject = ["transactionSvc", "$scope", "uiAlertsService", "$state", "validationService", "$q"];
     function ctrlFn(transactionSvc, $scope, uiAlertsService, $state, validationService, $q) {
-
         var vm = this;
         vm.newTransaction = { issueType: 'Stock Sale' };
         vm.certificatePrefix = "";
@@ -15,7 +12,7 @@
         vm.pageName = "Participants Selection";
         vm.validationContext = {
             newSecurityTransactionForm: true
-        }
+        };
         vm.spinner = {
             active: false
         };
@@ -24,30 +21,24 @@
         vm.goToSelectUsers = function () {
             vm.selectingUsers = true;
             $state.go("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner");
-        }
-
-        vm.goToCompleteDetails = function() {
+        };
+        vm.goToCompleteDetails = function () {
             vm.selectingUsers = false;
             $state.go("Transactions.SecurityTransactions.NewTransaction.CompleteDetails");
-        }
+        };
         if (!angular.isDefined(vm.selectingUsers)) {
             vm.goToSelectUsers();
         }
-
-        vm.save = function() {
+        vm.save = function () {
             vm.persist(false);
-        }
-
-        vm.saveAndExit = function() {
+        };
+        vm.saveAndExit = function () {
             vm.persist(true);
-        }
-
-        vm.exit = function() {
+        };
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions");
-        }
-
-        vm.persist = function(shouldExit) {
-            
+        };
+        vm.persist = function (shouldExit) {
             var isValid = vm.validationContext.newSecurityTransactionForm;
             var alert;
             if (isValid && vm.selectedSecurityOwners.length > 0) {
@@ -68,37 +59,38 @@
                     promises.push(savePromise);
                 });
                 $q.all(promises)
-                    .then(function() {
-                            vm.transactionSvc.isInitialized.initialized = true;
-                            uiAlertsService.clearAlerts();
-                            var alert = {
-                                type: "success",
-                                message: "Transaction Saved."
-                            }
-                            uiAlertsService.addNewAlert(alert);
-                            if (shouldExit) {
-                                vm.exit();
-                            }
-                        },
-                        function(response) {
-                            vm.transactionSvc.isInitialized.initialized = true;
-                            uiAlertsService.clearAlerts();
-                            uiAlertsService.createErrorAlert(response);
-                        });
-            } else {
+                    .then(function () {
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    var alert = {
+                        type: "success",
+                        message: "Transaction Saved."
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                    if (shouldExit) {
+                        vm.exit();
+                    }
+                }, function (response) {
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(response);
+                });
+            }
+            else {
                 uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
                 alert = {};
                 alert.type = "danger";
                 if (vm.selectedSecurityOwners.length === 0) {
                     alert.message = "A Security Owner must be selected";
-                } else {
+                }
+                else {
                     alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 }
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
             }
-        }
+        };
         vm.actionList = [
             {
                 displayName: 'Save',
@@ -113,10 +105,8 @@
                 action: vm.exit
             }
         ];
-
         // column definitions to be passed into the list page directive
         vm.columnDefs = [
-
             // visible columns
             { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, name: 'NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, name: 'equityHolderCode' },
@@ -127,7 +117,6 @@
             { field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.branch' },
             { field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.section' },
             { field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.experienceGroup' },
-
             // hidden first columns
             { field: 'firstName', displayName: 'FIRST NAME', visible: false, name: 'firstName' },
             { field: 'middleName', displayName: 'MIDDLE NAME', visible: false, name: 'middleName' },
@@ -163,25 +152,21 @@
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.suspendAwardVestUponTerm' },
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false, name: 'equityHolderCompanyInfo.ownershipPercent' }
         ];
-
         vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
             var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize, asOfDate, filters, sort);
             return promise;
-        }
-
-        vm.updateCertificateNumberFromSecurity = function() {
+        };
+        vm.updateCertificateNumberFromSecurity = function () {
             var selectedSecurity = _.findWhere(vm.securities, { id: vm.newTransaction.security.id });
             vm.newTransaction.certificateNumber = selectedSecurity.nextCertificateNumber;
             vm.certificatePrefix = selectedSecurity.certificatePrefix;
-        }
-
-        vm.loadSecurities = function() {
+        };
+        vm.loadSecurities = function () {
             var promise = vm.transactionSvc.getSecurities();
-            promise.then(function(result) {
+            promise.then(function (result) {
                 vm.securities = result.data;
             });
         }();
-
         // validation
         $scope.$watch('newSecurityTransactionForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
@@ -189,9 +174,9 @@
                 vm.valSvc.setFormDirty($scope.newSecurityTransactionForm);
             }
         });
-
         $scope.$on("manualValidation", function (event, data) {
             vm.valSvc.setFormDirty($scope.newSecurityTransactionForm);
         });
     }
 })();
+//# sourceMappingURL=admin.transactions.newSecurityTransaction.js.map
