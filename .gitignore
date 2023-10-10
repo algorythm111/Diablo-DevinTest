@@ -207,10 +207,71 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longshares.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.securityTransactionsList.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.printTransactionSummary.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.details.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.exerciseStatusEnum.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.list.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.lookupService.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newSecurityTransaction.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.admin.transactions.order.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.admin.transactions.repurchaseShares.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.admin.transactions.rsEventDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.admin.transactions.SecurityTransactionsDetail.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.admin.transactions.transfershares.js
 # Seed Capital Transactions
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedcapital.module.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.routes.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapital.list.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedcapital.moduleConstants.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapitalGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.seedCapitalSvc.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/admin.transactions.SeedCapSecurityTransactionsDetail.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.confirm.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.details.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.header.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.issuanceDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.issuances.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newConversion.service.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.confirm.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.participants.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.service.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/newIssuance.validation.svc.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/seedcapital.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/seedcapital.service.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/transaction.details.header.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/transaction.details.newpayments.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/transaction.details.payments.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/transaction.details.profile.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/SeedCapital/transaction.payments.ctrl.js
+# Banking Cycle Events
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleMain.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleService.js
+# Cap Controls
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/CapControls/admin.transactions.capcontrols.ctrl.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/CapControls/admin.transactions.capcontrols.svc.capGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/CapControls/admin.transactions.capcontrols.svc.capService.js
+# Dividends
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.dividendDetail.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.dividendsDetailList.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.dividendsList.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.newDividend.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.previewDividend.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.warningForPSU.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.dividends.svc.dividendsGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.dividends.svc.dividendsService.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.factory.dividendConstants.js
+# Pnq Vesting Events 
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PnqVestingEvents/admin.transactions.ctrl.pnqVestEventMain.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PnqVestingEvents/admin.transactions.svc.pnqVestEventGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/PnqVestingEvents/admin.transactions.svc.pnqVestEventService.js
+# Warrants
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrant.ctrl.detail.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.ctrl.list.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.ctrl.newWarrant.js
+
 
 # Participant files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
