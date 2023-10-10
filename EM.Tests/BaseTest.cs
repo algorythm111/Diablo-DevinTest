@@ -72,6 +72,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Net.Http;
+using EM.BusinessLogic.DomainServices.XIgnite;
 using Xunit.Abstractions;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 

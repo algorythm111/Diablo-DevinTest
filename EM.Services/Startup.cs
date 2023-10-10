@@ -92,6 +92,7 @@ using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
+using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.Utilities.Middleware;
@@ -317,7 +318,7 @@ namespace EM.Services
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
-            collection.AddScoped<IXignite, Xignite>();
+            
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
             collection.AddScoped<IAccountingValidationRepository, AccountingValidationRepository>();
@@ -495,6 +496,12 @@ namespace EM.Services
                     }));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
+            // Xignite
+            collection.AddScoped<IXignite, Xignite>();
+            collection.AddHttpClient<IXigniteClient, XigniteClient>();
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("XigniteConfiguration").Get<XigniteConfiguration>()));
+            collection.AddScoped(isp => isp.GetRequiredService<IOptions<XigniteConfiguration>>().Value);
+            
             // Validators
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();

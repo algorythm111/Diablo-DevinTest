@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "16.4.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.7.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -30,16 +30,6 @@ namespace EM.BusinessLogic.Properties {
         public string EM_BusinessLogic_com_netsuite_webservices_NetSuiteService {
             get {
                 return ((string)(this["EM_BusinessLogic_com_netsuite_webservices_NetSuiteService"]));
-            }
-        }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
-        [global::System.Configuration.DefaultSettingValueAttribute("http://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx")]
-        public string EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical {
-            get {
-                return ((string)(this["EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical"]));
             }
         }
         
