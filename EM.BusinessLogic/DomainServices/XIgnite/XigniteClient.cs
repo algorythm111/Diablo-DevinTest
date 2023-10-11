@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using EM.BusinessLogic.DomainServices.XIgnite.Models;
 using EM.BusinessLogic.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace EM.BusinessLogic.DomainServices.XIgnite;
 
@@ -13,12 +14,14 @@ public class XigniteClient : IXigniteClient
 
     private readonly HttpClient _client;
     private readonly string _token;
+    private readonly ILogger<XigniteClient> _logger;
 
-    public XigniteClient(HttpClient client, XigniteConfiguration configuration)
+    public XigniteClient(HttpClient client, XigniteConfiguration configuration, ILogger<XigniteClient> logger)
     {
         _client = client;
         _client.BaseAddress = new Uri(configuration.GlobalHistoricalBaseUrl);
         _token = configuration.Token;
+        _logger = logger;
     }
 
     public async Task<XigniteGlobalHistoricalQuote[]> GetGlobalHistoricalQuotes(
@@ -34,10 +37,13 @@ public class XigniteClient : IXigniteClient
         queryString.Add("_token", _token);
 
         var response = await _client.GetAsync($"GetGlobalHistoricalQuotes?{queryString}").ConfigureAwait(false);
-
+        
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadAsAsync<XigniteGlobalHistoricalQuote[]>().ConfigureAwait(false);
+        var result = await response.Content.ReadAsAsync<XigniteGlobalHistoricalQuote[]>().ConfigureAwait(false);
+        _logger.LogDebug("GetGlobalHistoricalQuotes({Identifiers}) returned {QuoteCount} quotes", identifiers, result.Length);
+
+        return result;
     }
 
     public async Task<XigniteGlobalHistoricalQuotes> GetGlobalHistoricalQuotesRange(
@@ -56,7 +62,10 @@ public class XigniteClient : IXigniteClient
         var response = await _client.GetAsync($"GetGlobalHistoricalQuotesRange?{queryString}").ConfigureAwait(false);
 
         response.EnsureSuccessStatusCode();
-
-        return await response.Content.ReadAsAsync<XigniteGlobalHistoricalQuotes>().ConfigureAwait(false);
+        
+        var result = await response.Content.ReadAsAsync<XigniteGlobalHistoricalQuotes>().ConfigureAwait(false);
+        _logger.LogDebug("GetGlobalHistoricalQuotesRange({Identifier}) returned {QuoteCount} quotes", tickerSymbol, result.HistoricalQuotes.Length);
+        
+        return result;
     }
 }
