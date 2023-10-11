@@ -1,7 +1,8 @@
-namespace EM.BusinessLogic.DomainServices.XIgnite;
-
-public class XigniteConfiguration
+namespace EM.BusinessLogic.DomainServices.XIgnite
 {
-    public string GlobalHistoricalBaseUrl { get; set; }
-    public string Token { get; set; }
+    public class XigniteConfiguration
+    {
+        public string GlobalHistoricalBaseUrl { get; set; }
+        public string Token { get; set; }
+    }
 }

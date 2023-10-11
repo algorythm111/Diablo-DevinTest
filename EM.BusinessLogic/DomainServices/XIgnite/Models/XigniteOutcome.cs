@@ -1,9 +1,10 @@
-namespace EM.BusinessLogic.DomainServices.XIgnite.Models;
-
-public enum XigniteOutcome
+namespace EM.BusinessLogic.DomainServices.XIgnite.Models
 {
-    Success,
-    SystemError,
-    RequestError,
-    RegistrationError
+    public enum XigniteOutcome
+    {
+        Success,
+        SystemError,
+        RequestError,
+        RegistrationError
+    }
 }

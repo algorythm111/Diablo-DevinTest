@@ -1,8 +1,9 @@
-namespace EM.BusinessLogic.DomainServices.XIgnite.Models;
-
-public enum XigniteAdjustmentMethod
+namespace EM.BusinessLogic.DomainServices.XIgnite.Models
 {
-    All,
-    PriceReturn,
-    None
+    public enum XigniteAdjustmentMethod
+    {
+        All,
+        PriceReturn,
+        None
+    }
 }

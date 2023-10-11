@@ -1,12 +1,13 @@
-namespace EM.BusinessLogic.DomainServices.XIgnite.Models;
-
-public enum XigniteIdentifierType
+namespace EM.BusinessLogic.DomainServices.XIgnite.Models
 {
-    CUSIP,
-    Symbol,
-    SEDOL,
-    ISIN,
-    Valoren,
-    FIGI,
-    CompositeFIGI
+    public enum XigniteIdentifierType
+    {
+        CUSIP,
+        Symbol,
+        SEDOL,
+        ISIN,
+        Valoren,
+        FIGI,
+        CompositeFIGI
+    }
 }
