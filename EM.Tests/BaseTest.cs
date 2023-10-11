@@ -255,7 +255,6 @@ namespace EM.Tests
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
-            collection.AddScoped<IXignite, Xignite>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IAccountingValidationRepository, AccountingValidationRepository>();
@@ -427,6 +426,12 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            
+            // Xignite
+            collection.AddScoped<IXignite, Xignite>();
+            collection.AddHttpClient<IXigniteClient, XigniteClient>();
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("XigniteConfiguration").Get<XigniteConfiguration>()));
+            collection.AddScoped(isp => isp.GetRequiredService<IOptions<XigniteConfiguration>>().Value);
 
             #region Imports
             collection.AddScoped<IHangfireJobs, HangfireJobManager>();
