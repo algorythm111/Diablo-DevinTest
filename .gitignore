@@ -825,4 +825,18 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Reports/Angular/*/*.js
 /EM.UI.MVC/Areas/Reports/Angular/*.js.map
 /EM.UI.MVC/Areas/Reports/Angular/*/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPDispositions/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPEnrollments/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPEnrollments/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPNotifications/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js
+/EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js.map
 
