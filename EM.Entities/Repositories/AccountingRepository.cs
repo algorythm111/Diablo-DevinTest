@@ -15,6 +15,7 @@ using EM.BusinessLogic.Accounting;
 using EM.BusinessLogic.Accounting.Enums;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.DomainServices.XIgnite.Models;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
@@ -1019,22 +1020,7 @@ namespace EM.Entities.Repositories
             if (newXIExchangeId == "FIND")
                 newXIExchangeId = null;
 
-            var xignite = new
-            {
-                xigniteInfo =
-                    context.EMS_APP_DEPLOYMENTS.Where(
-                        x => x.KEYNAME == "XIGNITEUSERNAME" || x.KEYNAME == "XIGNITEPASSWORD")
-                        .Select(x => new
-                        {
-                            keyName = x.KEYNAME,
-                            keyValue = x.KEYVALUE
-                        }).ToList()
-            };
-
-            var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
-            var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
-
-            var tickerExchange = _xignite.GetTickerExchange(xigniteUserName, xignitePassword, newTickerSymbol, newXIExchangeId);
+            var tickerExchange = _xignite.GetTickerExchange(newTickerSymbol, newXIExchangeId);
 
             if (tickerExchange == null)
             {
@@ -1156,26 +1142,11 @@ namespace EM.Entities.Repositories
             var xiExchangeID = string.Empty;
             var marketName = string.Empty;
 
-            var xignite = new
-            {
-                xigniteInfo =
-                    context.EMS_APP_DEPLOYMENTS.Where(
-                        x => x.KEYNAME == "XIGNITEUSERNAME" || x.KEYNAME == "XIGNITEPASSWORD")
-                        .Select(x => new
-                        {
-                            keyName = x.KEYNAME,
-                            keyValue = x.KEYVALUE
-                        }).ToList()
-            };
-
-            var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
-            var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
-
             FormatTickerAndExchange(ref tickerSymbol, ref xiExchangeID, marketName);
 
             var originalExchangeID = xiExchangeID;
 
-            if (_xignite.IsTickerSymbolValid(xigniteUserName, xignitePassword, tickerSymbol, xiExchangeID, ref securityName, ref marketName))
+            if (_xignite.IsTickerSymbolValid(tickerSymbol, xiExchangeID, ref securityName, ref marketName))
             {
                 FormatTickerAndExchange(ref tickerSymbol, ref xiExchangeID, marketName);
 
@@ -1539,21 +1510,6 @@ namespace EM.Entities.Repositories
         {
             var xigniteNoServiceErrorMessage = "XIgnite global historical service is not available.";
 
-            var xignite = new
-            {
-                xigniteInfo =
-                context.EMS_APP_DEPLOYMENTS.Where(
-                x => x.KEYNAME == "XIGNITEUSERNAME" || x.KEYNAME == "XIGNITEPASSWORD")
-                    .Select(x => new
-                    {
-                        keyName = x.KEYNAME,
-                        keyValue = x.KEYVALUE
-                    }).ToList()
-            };
-
-            var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
-            var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
-
             var companyProfileTickers = context.EMS_PEER_GROUP_PROFILES.Where(a => a.COMPANYID == companyId).Select(a =>
                 new
                 {
@@ -1569,13 +1525,13 @@ namespace EM.Entities.Repositories
                 var priceDates = "";
                 var combinedTickerSymbol = _xignite.Combine(ticker.tickerSymbol, ticker.xiExchangeID);
 
-                var quotes = _xignite.GetPricesForTickerUsingV3(xigniteUserName, xignitePassword, combinedTickerSymbol, beginDate, endDate);
+                var quotes = _xignite.GetPricesForTickerUsingV3(combinedTickerSymbol, beginDate, endDate);
 
                 if (quotes == null)
                 {
                     if (!warningMessages.Contains(xigniteNoServiceErrorMessage)) warningMessages.Add(xigniteNoServiceErrorMessage);
                 }
-                else if (quotes.Outcome != BusinessLogic.xiGlobalHistoricalV3.OutcomeTypes.Success || quotes.HistoricalQuotes == null)
+                else if (quotes.Outcome != XigniteOutcome.Success || quotes.HistoricalQuotes == null)
                 {
                     warningMessages.Add($"{ticker.tickerSymbol} - {quotes.Message}");
                 }
@@ -1583,8 +1539,7 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var quote in quotes.HistoricalQuotes)
                     {
-                        var date = DateTime.ParseExact(quote.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-                        priceDates += date.ToString("MM/dd/yyyy") + "|";
+                        priceDates += quote.Date?.ToString("MM/dd/yyyy") + "|";
                         prices += quote.Close + "|";
                     }
                 }

@@ -394,7 +394,7 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(validateResult);
             }
 
-            var result = _userRepo.ChangePassword(dto);
+            var result = _userRepo.ChangePassword(dto.LoginId, dto.ConfirmPassword);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
@@ -420,7 +420,7 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(validateResult);
             }
 
-            var result = _userRepo.ResetPassword(dto);
+            var result = _userRepo.ResetPassword(dto.LoginId, dto.ResetPasswordToken, dto.NewPassword);
             return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
