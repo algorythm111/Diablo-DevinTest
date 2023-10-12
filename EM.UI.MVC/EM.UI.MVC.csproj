@@ -2119,11 +2119,6 @@
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsMainService.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilGateway.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.route.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.module.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
