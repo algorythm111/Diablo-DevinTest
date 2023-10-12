@@ -146,7 +146,7 @@
         vm.onSharesChange();
 
         vm.addNewSegments = function (index) {
-            let segment;
+            let segment = {} as any;
             
             segment.segmentNumber = vm.templateSvc.templateDetail.vestingTemplateSegments.length + 1;
             segment.vestFrequency = '';
