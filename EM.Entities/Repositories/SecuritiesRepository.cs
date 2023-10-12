@@ -121,22 +121,8 @@ namespace EM.Entities.Repositories
                     companyRepId = 0;
                     break;
             }
-            var xignite = new
-            {
-                xigniteInfo =
-                    context.EMS_APP_DEPLOYMENTS.Where(
-                        x => x.KEYNAME == "XIGNITEUSERNAME" || x.KEYNAME == "XIGNITEPASSWORD")
-                        .Select(x => new
-                        {
-                            keyName = x.KEYNAME,
-                            keyValue = x.KEYVALUE
-                        }).ToList()
-            };
 
-            var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
-            var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
-
-            if (!string.IsNullOrEmpty(security.TickerSymbol) && !_xignite.IsTickerSymbolValid(xigniteUserName, xignitePassword, security.TickerSymbol, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            if (!string.IsNullOrEmpty(security.TickerSymbol) && !_xignite.IsTickerSymbolValid(security.TickerSymbol, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();
                 result.Errors.Add("Ticker symbol is not valid.");
@@ -150,14 +136,14 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(xigniteUserName, xignitePassword, security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();
                 result.Errors.Add("ISIN is not valid.");
                 return result;
             }
 
-            if (!string.IsNullOrEmpty(security.TickerSymbol) && !string.IsNullOrEmpty(security.ISIN) && !_xignite.IsTickerISINComboValid(xigniteUserName, xignitePassword, security.TickerSymbol, security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            if (!string.IsNullOrEmpty(security.TickerSymbol) && !string.IsNullOrEmpty(security.ISIN) && !_xignite.IsTickerISINComboValid(security.TickerSymbol, security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();
                 result.Errors.Add("Ticker symbol and ISIN do not identify the same security.");

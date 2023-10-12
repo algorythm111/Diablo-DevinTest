@@ -5,9 +5,6 @@
     <Setting Name="EM_BusinessLogic_com_netsuite_webservices_NetSuiteService" Type="(Web Service URL)" Scope="Application">
       <Value Profile="(Default)">https://webservices.na3.netsuite.com/services/NetSuitePort_2_5</Value>
     </Setting>
-    <Setting Name="EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx</Value>
-    </Setting>
     <Setting Name="EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical" Type="System.String" Scope="Application">
       <Value Profile="(Default)">https://www.xignite.com/xGlobalHistorical.asmx</Value>
     </Setting>
