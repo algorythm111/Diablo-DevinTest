@@ -24,7 +24,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool MeetsHistoryRequirements(string newPassword, string loginId)
         {
-            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId, newPassword);
+            var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId.ToUpper(), newPassword);
             var count = result.FirstOrDefault();
             return count == 0;
         }
@@ -49,7 +49,7 @@ namespace EM.Entities.Repositories.Validation
         {
             var user = GetUserByLoginId(loginId).FirstOrDefault();
 
-            return loginId != null && TempPasswordExpired(user.USERID);
+            return user != null && TempPasswordExpired(user.USERID);
         }
 
         [Transaction]

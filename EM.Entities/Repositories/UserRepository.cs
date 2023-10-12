@@ -23,7 +23,6 @@ using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
-using EM.DTO.Users;
 
 namespace EM.Entities.Repositories
 {
@@ -48,10 +47,10 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<UserRepository>();
 
         public UserRepository(
-            IOracleContext databaseContext, 
+            IOracleContext databaseContext,
             ICompanyRepository companyRepository,
-            IEquityHolderRepository equityHolderRepository, 
-            ILegacyRepository legacyRepository, 
+            IEquityHolderRepository equityHolderRepository,
+            ILegacyRepository legacyRepository,
             IWorkflowRepository workflowRepository) : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -1295,12 +1294,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ChangePassword(ChangePasswordDTO dto)
+        public ISaveResult ChangePassword(string loginId, string newPassword)
         {
-            var loginId = dto.LoginId.ToUpper();
+            loginId = loginId.ToUpper();
             var user = GetUserByLoginId(loginId).First();
 
-            var result = (SaveResult)ResetPassword(dto.NewPassword, user);
+            var result = (SaveResult)ChnageUserPassword(newPassword, user);
             context.SaveChanges();
 
             return result;
@@ -2569,17 +2568,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool SetPassword(string loginId, string password)
+        private bool SetPassword(BS__EMS_USER user, string password)
         {
-            var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == loginId);
-            if (user != null)
-            {
-                var p1 = new OracleParameter("password", password);
-                var p2 = new OracleParameter("loginid", loginId);
-                var parameters = new object[] { p1, p2 };
-                var result = context.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT(:password) WHERE UPPER(LOGINID) = :loginid", parameters);
-                if (result > 0) return true;
-            }
+            var p1 = new OracleParameter("password", password);
+            var p2 = new OracleParameter("loginid", user.LOGINID.ToUpper());
+            var parameters = new object[] { p1, p2 };
+            var result = context.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT(:password) WHERE UPPER(LOGINID) = :loginid", parameters);
+            if (result > 0) return true;
+
             return false;
         }
 
@@ -2752,19 +2748,19 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ResetPassword(ResetPasswordDTO dto)
+        public ISaveResult ResetPassword(string loginId, string resetPasswordToken, string newPassword)
         {
             var result = new SaveResult();
-            var user = GetUserByLoginId(dto.LoginId).First();
-              
+            var user = GetUserByLoginId(loginId).First();
+
             // Made intentioanlly; To prevent token brutforce;
-            if(user.RESETPASSWORDKEY != dto.ResetPasswordToken)
+            if (user.RESETPASSWORDKEY != resetPasswordToken)
             {
-                log.Error($"Reset password attempt with wrong token; LoginId: {dto.LoginId}; Token: {dto.ResetPasswordToken}");
+                log.Error($"Reset password attempt with wrong token; LoginId: {loginId}; Token: {resetPasswordToken}");
                 return result;
             }
 
-            var resetResult = ResetPassword(dto.NewPassword, user);
+            var resetResult = ChnageUserPassword(newPassword, user);
             user.RESETPASSWORDKEY = null;
             user.RESETPASSWORDKEYGENERATEDATE = null;
 
@@ -2821,11 +2817,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private ISaveResult ResetPassword(string newPassword, BS__EMS_USER user)
+        private ISaveResult ChnageUserPassword(string newPassword, BS__EMS_USER user)
         {
-            var result = new SaveResult();  
+            var result = new SaveResult();
 
-            var success = SetPassword(user.LOGINID, newPassword);
+            var success = SetPassword(user, newPassword);
             if (!success)
             {
                 result.Errors.Add(PasswordResetResult.NotFound);
@@ -2837,8 +2833,18 @@ namespace EM.Entities.Repositories
 
             // update the password history. max rememberance is 24 passwords
             int maxPasswords = 24;
-            context.Database.ExecuteSqlCommand("INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))", user.LOGINID, newPassword);
-            context.Database.ExecuteSqlCommand("DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ", user.LOGINID, maxPasswords);
+            var loginId = user.LOGINID.ToUpper();
+            context.Database.ExecuteSqlCommand(
+                "INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))",
+                loginId, 
+                newPassword
+            );
+
+            context.Database.ExecuteSqlCommand(
+                "DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ",
+                loginId, 
+                maxPasswords
+            );
 
             return result;
         }
