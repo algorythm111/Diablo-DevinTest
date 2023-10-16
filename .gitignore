@@ -249,6 +249,15 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleMain.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.ctrl.bankingCycleService.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.svc.bankingCycleGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/BankingCycleEvents/admin.transactions.svc.bankingCycleService.js
+#  Admin Transactions
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.printTransactionSummary.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.order.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.repurchaseShares.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.rsEventDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.SecurityTransactionsDetail.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transfershares.js
 # Cap Controls
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/CapControls/admin.transactions.capcontrols.ctrl.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/CapControls/admin.transactions.capcontrols.svc.capGateway.js
