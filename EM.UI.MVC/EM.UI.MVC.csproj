@@ -514,6 +514,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPTransactions\admin.esppTransactions.svc.transactionsService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.svc.fileManagerService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForBanking.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForIso422Cancellation.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.addressHistory.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.bulkEdit.ts" />
@@ -1166,7 +1169,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.cancellations.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.createGrantCancellation.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.details.html" />
@@ -1191,7 +1193,6 @@
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.modal.editNotification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.perfCycleSegmentDetails.js" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForIso422Cancellation.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.edit.cancellation.detail.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.edit.cancellationDetail.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />
@@ -1282,7 +1283,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.tmpl.bankingCycleMain.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.svc.bankingCycleService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.dividendDetail.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForBanking.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.factory.dividendConstants.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.warningForPSU.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.warningForBanking.html" />
@@ -2113,12 +2113,6 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.general.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.svc.utilMainService.ts" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docList.html" />
-    <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docList.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.ogc.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsGateway.js" />
-    <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsMainService.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
