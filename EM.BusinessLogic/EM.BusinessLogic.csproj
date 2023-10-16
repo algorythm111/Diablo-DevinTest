@@ -310,6 +310,17 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuote.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuotes.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteHistoricalQuote.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteIdentifierType.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteOutcome.cs" />
+    <Compile Include="DomainServices\XIgnite\Models\XigniteSecurity.cs" />
+    <Compile Include="DomainServices\XIgnite\Xignite.cs" />
+    <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
+    <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
@@ -1604,7 +1615,6 @@
     <Compile Include="DomainServices\ErrorResult.cs" />
     <Compile Include="DomainServices\ResultErrorFactory.cs" />
     <Compile Include="DomainServices\ServerPathProvider.cs" />
-    <Compile Include="DomainServices\Xignite.cs" />
     <Compile Include="Equityholders\Enums\EquityHolderRelationship.cs" />
     <Compile Include="Equityholders\Enums\EquityHolderStatus.cs" />
     <Compile Include="Equityholders\EquityHolderOptions.cs" />
@@ -1728,11 +1738,6 @@
     <Compile Include="Users\Validation\UserValidator.cs" />
     <Compile Include="Vendors\Vendor.cs" />
     <Compile Include="Web References\xiBATSRealTime\Reference.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Reference.map</DependentUpon>
-    </Compile>
-    <Compile Include="Web References\xiGlobalHistoricalV3\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.map</DependentUpon>
@@ -2070,47 +2075,6 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\xiBATSRealTime\xBATSRealTime.wsdl" />
-    <None Include="Web References\xiGlobalHistoricalV3\AdjustmentFactors1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\CashDividendHistory1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\ChartBarsSet1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\ExchangeDividendsList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\ExchangeList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\ExchangeSplitsList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\GlobalHistoricalQuote1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\GlobalHistoricalQuotes1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\Reference.map">
-      <Generator>MSDiscoCodeGenerator</Generator>
-      <LastGenOutput>Reference.cs</LastGenOutput>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\SecurityCoverageList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\SplitHistory1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\SymbolChangeList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\SymbolList1.datasource">
-      <DependentUpon>Reference.map</DependentUpon>
-    </None>
-    <None Include="Web References\xiGlobalHistoricalV3\xGlobalHistorical.wsdl" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
@@ -2136,17 +2100,6 @@
       </CachedDynamicPropName>
       <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
       <CachedSettingsPropName>EM_BusinessLogic_xiBATSRealTime_XigniteBATSRealTime</CachedSettingsPropName>
-    </WebReferenceUrl>
-    <WebReferenceUrl Include="https://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx%3fwsdl">
-      <UrlBehavior>Dynamic</UrlBehavior>
-      <RelPath>Web References\xiGlobalHistoricalV3\</RelPath>
-      <UpdateFromURL>https://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx%3fwsdl</UpdateFromURL>
-      <ServiceLocationURL>
-      </ServiceLocationURL>
-      <CachedDynamicPropName>
-      </CachedDynamicPropName>
-      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
-      <CachedSettingsPropName>EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical</CachedSettingsPropName>
     </WebReferenceUrl>
     <WebReferenceUrl Include="https://webservices.na3.netsuite.com/wsdl/v2_5_0/netsuite.wsdl">
       <UrlBehavior>Dynamic</UrlBehavior>
@@ -2195,7 +2148,6 @@
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
