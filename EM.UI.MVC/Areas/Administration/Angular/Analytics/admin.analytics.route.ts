@@ -163,5 +163,11 @@
 
     }
 
-    analyticsModule.config(($stateProvider, $urlRouterProvider) => new AdminAnalyticsRouter($stateProvider, $urlRouterProvider));
+    analyticsModule.config(
+        [
+            '$stateProvider',
+            '$urlRouterProvider',
+            ($stateProvider, $urlRouterProvider) => new AdminAnalyticsRouter($stateProvider, $urlRouterProvider)
+        ]
+    );
 }
