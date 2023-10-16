@@ -1,5 +1,5 @@
 ﻿(function() {
-    'use strict';
+
     angular.module("admin.status").controller("esppExportFilterController", ctrl);
 
 
@@ -193,7 +193,6 @@
         };
 
         vm.deleteFileConfig = function () {
-            let alert;
             uiAlertsService.clearAlerts();
             var deleteItems = [];
             vm.selectedFileConfigs.forEach(function (item) {
@@ -205,8 +204,11 @@
                 return;
             }
 
-            alert.type = "info";
-            alert.message = "Deleting Selected...";
+            let alert: IAlert = {
+                message: "Deleting Selected...",
+                type: "info"
+            };
+
             uiAlertsService.addNewAlert(alert);
             vm.spinner.active = true;
 
