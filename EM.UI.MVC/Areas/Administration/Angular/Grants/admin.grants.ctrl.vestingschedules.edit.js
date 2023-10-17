@@ -36,13 +36,13 @@
                     return 0;
                 }
 
-                const arr = num.toString().split('.');
+                var arr = num.toString().split('.');
 
                 return arr[1].length;
             }
 
-            const totalLength = digitsAfterDecimal(total);
-            const sharesLength = digitsAfterDecimal(vm.data.schedule.shares);
+            var totalLength = digitsAfterDecimal(total);
+            var sharesLength = digitsAfterDecimal(vm.data.schedule.shares);
             vm.remainingShares = parseFloat((vm.data.schedule.shares - total).toFixed( sharesLength > totalLength ? sharesLength : totalLength));
             if (vm.remainingShares < 0) {
                 vm.data.schedule.vestingSegments[index].shares += vm.remainingShares;
