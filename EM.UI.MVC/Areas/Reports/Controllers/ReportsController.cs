@@ -549,5 +549,29 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             return result;
         }
+
+        [Route("dundasReport")]
+        [Transaction(Web = true)]
+        public ActionResult DundasReport()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
+            var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
+                ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
+                : -1;
+
+            var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
+
+            var request = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                new KeyValuePair<string, string>("ReportCode", reportCode)
+            };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
     }
 }

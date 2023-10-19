@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService", "reportPopupSvc", "$location"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService, reportPopupSvc, $location) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -24,10 +24,13 @@
 
         vm.catSaveState = "SAVE CATEGORIZATION";
 
+        var protocol = $location.protocol();
+        var host = $location.host();
+        var dundasReportUrl = protocol + "://" + host + "/em/Reports/DundasReport";
+
         //for keepAlive
         vm.lastTimeUpdate = new Date();
         vm.waitingTime = 15 * 60000;
-
 
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
@@ -278,6 +281,25 @@
             });
         };
 
+        vm.runDundas = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 6)) {
+                    return;
+                }
+
+            var isValid = validateFields();
+            if (!isValid) return;
+
+            reportPopupSvc.popUpPrint("", dundasReportUrl);
+
+            //$uibModal.open({
+            //    templateUrl: "/em/Areas/Reports/Angular/reports.modal.runHandsFree.html",
+            //    controller: "handsFreeCtrl",
+            //    controllerAs: "ctrl",
+            //    size: "sm",
+            //});
+        };
+
         vm.keepAlive = function(noCompareTime, action) {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime || noCompareTime) {
@@ -309,6 +331,11 @@
                         case 5:
                             {
                                 vm.runHandsFree(true);
+                                break;
+                            }
+                        case 6:
+                            {
+                                vm.runDundas(true);
                                 break;
                             }
                         default:
@@ -409,6 +436,12 @@
             {
                 displayName: "RUN HANDS-FREE",
                 action: vm.runHandsFree,
+                disabled: true,
+                origDisable: true
+            },
+            {
+                displayName: "RUN DUNDAS",
+                action: vm.runDundas,
                 disabled: true,
                 origDisable: true
             },
@@ -593,6 +626,13 @@
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
                             action.disabled = !isDeleted;
+                        } else if (action.displayName === "RUN DUNDAS") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run DUNDAS' for all report in new interactive tool
+                            //If it is a BIRT report and not new Interactive then disable New Standard reports
+                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                            //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
+                            if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
+                                action.hide = true;
                         } else {
                             // action.displayName === "RUN HANDS-FREE"
                             action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
