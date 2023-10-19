@@ -46,5 +46,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetExerciseAgreementType(int companyId);
         bool IsUtxEnabled(int companyId);
         bool IsSetFMVWithDBJobEnabled(int companyId);
+
+        Dictionary<string, string> GetCurrencies(int companyId);
     }
 }

@@ -18,6 +18,7 @@ using Hangfire;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -781,6 +782,7 @@ namespace EM.Entities.Repositories
             securityOptions.Branches = GetLookupTableOptions(companyId, LookupCategory.Branch);
             securityOptions.Sections = GetLookupTableOptions(companyId, LookupCategory.Section);
             securityOptions.ExperienceGroups = GetLookupTableOptions(companyId, LookupCategory.ExperienceGroup);
+            securityOptions.StockExchangeCurrencies = companyRepository.GetCurrencies(companyId);
             return securityOptions;
         }
 
@@ -1106,6 +1108,7 @@ namespace EM.Entities.Repositories
                 security.DividendPaidUponRedemption = entity.DividendPaidUponRedemption;
                 security.DividendPaymentPriceCalc = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(entity.DividendPaymentPriceCalc);
                 security.DividendFixedValuePerShare = entity.DividendFixedValuePerShare;
+                security.IsMultiCurrencyEnabled =  this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId).Enabled; //EnableForeignExchangeRate : this feature is being used for foreign exchange rate and multi currency both.
 
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)

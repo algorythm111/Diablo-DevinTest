@@ -511,6 +511,7 @@
                     this.securityOptions.fractionalSharePayoutMethods = SecuritySvc.constants.fractionalSharePayoutMethods;
                     this.securityOptions.interestCalculationFrequencies = SecuritySvc.constants.interestCalculationFrequencies;
                     this.securityOptions.interestPaymentMethods = SecuritySvc.constants.interestPaymentMethods;
+                    this.securityOptions.stockExchangeCurrencies = this.gatewaySvc.propToArray(result.stockExchangeCurrencies);
                 });
         }
 

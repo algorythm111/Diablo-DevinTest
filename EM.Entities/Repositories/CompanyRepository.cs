@@ -1678,7 +1678,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <returns></returns>
         [Trace]
-        private Dictionary<string, string> GetCurrencies(int companyId)
+        public Dictionary<string, string> GetCurrencies(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES

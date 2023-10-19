@@ -100,6 +100,8 @@ namespace EM.DTO.Securities
 
         public bool IsProposed { get; set; }
 
+        public bool IsMultiCurrencyEnabled { get; set; }
+
         public SecurityDTO()
         {
             MarketPrices = new List<MarketPriceDTO>();

@@ -14,5 +14,7 @@ namespace EM.BusinessLogic.Securities
         public Dictionary<int, string> ExperienceGroups { get; set; }
         public Dictionary<string, string> DividendsPaidUponTypes { get; set; }
         public Dictionary<string, string> DividendsAccrualFrequencyTypes { get; set; }
+        public Dictionary<string, string> StockExchangeCurrencies { get; set; }
+        
     }
 }

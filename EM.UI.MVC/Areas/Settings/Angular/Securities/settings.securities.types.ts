@@ -72,6 +72,8 @@ declare namespace settings.securities {
         dividendsPaidIn: DividendsPaidIn;
         dividendPaymentPriceCalc: PaymentPriceCalculation;
         dividendFixedValuePerShare: number;
+        isMultiCurrencyEnabled: boolean;
+        stockExchangeCurrency: any;
     }
 
     export interface ISeedCapital extends ISecurityOrSeedCapital {
@@ -113,6 +115,7 @@ declare namespace settings.securities {
         experienceGroups: { [K: number]: string }[];
         dividendsPaidUponTypes: { [K: string]: string }[];
         dividendsAccrualFrequencyTypes: { [K: string]: string }[];
+        stockExchangeCurrencies: { [K: string]: string }[];
     }
 
     export interface ISecurtiySchedule {

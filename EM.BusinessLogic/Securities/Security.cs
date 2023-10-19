@@ -91,6 +91,8 @@ namespace EM.BusinessLogic.Securities
 
         public bool IsProposed { get; set; }
 
+        public bool IsMultiCurrencyEnabled { get; set; }
+
         public Security()
         {
             MarketPrices = new List<MarketPrice>();
