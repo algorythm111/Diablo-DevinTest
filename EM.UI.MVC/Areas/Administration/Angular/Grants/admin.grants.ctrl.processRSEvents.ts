@@ -157,7 +157,7 @@
                     { field: 'vestAfterRetirementEligibilityDate', displayName: 'VEST AFTER RETIREMENT ELIGIILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
             }
-            vm.gridOptions.columnDefs = columnDefSet1.concat(columns, columnDefSet2);
+            vm.gridOptions.columnDefs = columnDefSet1.concat(columns, columnDefSet2 as any);
         };
 
 

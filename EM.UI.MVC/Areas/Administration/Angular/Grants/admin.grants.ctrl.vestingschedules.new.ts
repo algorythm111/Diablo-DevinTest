@@ -28,8 +28,6 @@
 
 
         vm.save = function () {
-            var alert = {};
-
             if (vm.results.alerts.length > 0) {
                 vm.results.alerts.splice(0, vm.results.alerts.length);
             }
@@ -41,16 +39,22 @@
                 originalCancellation.sort(function (a, b) { return b.cancellationDate - a.cancellationDate; });
 
                 if (vm.asOf.setHours(0, 0, 0, 0) <= originalCancellation[0].cancellationDate) {
-                    alert.type = "danger";
-                    alert.message = "The as of date is prior to or equal to the latest cancellation - " + originalCancellation[0].cancellationDate.toLocaleDateString() + ". Please enter a different as of date to proceed.";
+                    const alert: IAlert = {
+                        type: "danger",
+                        message: "The as of date is prior to or equal to the latest cancellation - " + originalCancellation[0].cancellationDate.toLocaleDateString() + ". Please enter a different as of date to proceed."
+                    };
+
                     vm.results.alerts.push(alert);
                 }
             }
 
             vm.data.every(function (date) {
                 if (date === vm.asOf.setHours(0, 0, 0, 0)) {
-                    alert.type = "danger";
-                    alert.message = "The date selected is already used for a schedule.";
+                    const alert: IAlert = {
+                        type: "danger",
+                        message: "The date selected is already used for a schedule."
+                    };
+
                     vm.results.alerts.push(alert);
                     return false;
                 }
@@ -60,14 +64,13 @@
             if (vm.results.alerts.length > 0) return;
 
             var isValid = vm.validationContext.isValid();
+            const alert: IAlert = {} as IAlert;
             if (isValid) {
-                alert = {};
                 alert.type = "info";
                 alert.message = "Saving  ...";
                 vm.results.alerts.push(alert);
                 $uibModalInstance.close(vm.asOf);
             } else {
-                alert = {};
                 alert.type = "danger";
                 alert.message = "Please fix all the issues before saving the modified schedule.";
                 vm.results.alerts.push(alert);

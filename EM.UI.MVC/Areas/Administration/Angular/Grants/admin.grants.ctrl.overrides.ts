@@ -19,19 +19,19 @@
             if (me.toggleAllText === "Collapse All") {
                 me.expSection.open = me.frSection
                     .open = me.fvoSection
-                    .open = me.spoSection.open = me.grantDetailSection.open = me.RSFVSection.open = false;
+                        .open = me.spoSection.open = me.grantDetailSection.open = me.RSFVSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
                 me.expSection.open = me.frSection
                     .open = me.fvoSection
-                    .open = me.spoSection.open = me.grantDetailSection.open = me.RSFVSection.open = true;
+                        .open = me.spoSection.open = me.grantDetailSection.open = me.RSFVSection.open = true;
                 me.toggleAllText = "Collapse All";
             }
         }
 
         /*
          * expense override section
-         */ 
+         */
         me.newExpenseOverride = {
             asOfDate: null,
             expenseToDate: null,
@@ -61,9 +61,9 @@
         me.expenseGridOptions.data = grantService.grant.expenseOverrides;
 
         // expense delete functions
-        me.deleteExpenseOverride = function() {
+        me.deleteExpenseOverride = function () {
 
-            me.selectedExpenses.forEach(function(expense) {
+            me.selectedExpenses.forEach(function (expense) {
                 me.expenseGridOptions.data.splice(me.expenseGridOptions.data.indexOf(expense), 1);
             });
 
@@ -73,7 +73,7 @@
         }
 
         // expense add functions
-        me.addExpenseOverride = function() {
+        me.addExpenseOverride = function () {
 
             var activeForm = $scope.detailForm.overridesForm.addExpenseForm;
 
@@ -86,8 +86,11 @@
                 for (var i = 0, j = me.expenseGridOptions.data.length; i < j; i++) {
                     if (new Date(me.expenseGridOptions.data[i].asOfDate).getTime() === newOverrideTime) {
                         uiAlertsService.clearAlerts();
-                        alert.type = "warning";
-                        alert.message = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
+                        const alert: IAlert = {
+                            type: "warning",
+                            message: "An override already exists for that date. The existing record must be deleted to add a new record for that date."
+                        };
+
                         uiAlertsService.addNewAlert(alert);
                         return;
                     }
@@ -146,8 +149,11 @@
 
                 if (new Date(me.forfeitureGridOptions.data[i].asOfDate).getTime() === newOverrideTime) {
                     uiAlertsService.clearAlerts();
-                    alert.type = "warning";
-                    alert.message = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
+                    const alert: IAlert = {
+                        type: "warning",
+                        message: "An override already exists for that date. The existing record must be deleted to add a new record for that date."
+                    };
+
                     uiAlertsService.addNewAlert(alert);
                     return;
                 }
@@ -163,7 +169,7 @@
             }
 
             activeForm.$setPristine();
-            
+
         }
 
         // forfeiture rate delete functions
@@ -227,15 +233,14 @@
         me.optionFVOGridOptions.data = grantService.grant.fairValueOverrides;
 
         // add new FVO for options
-        me.addNewOptionFVO = function() {
-            
+        me.addNewOptionFVO = function () {
             var activeForm = $scope.detailForm.overridesForm.addOptionFVOForm;
 
             if (activeForm.$invalid) {
                 setInactive(activeForm);
             }
             else {
-                
+
                 var newOverrideTime = me.newOptionFVO.asOfDate.getTime();
                 for (var i = 0, j = me.optionFVOGridOptions.data.length; i < j; i++) {
                     var trancheDateCheck = true;
@@ -247,13 +252,17 @@
                     }
                     if (new Date(me.optionFVOGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
                         uiAlertsService.clearAlerts();
-                        alert.type = "warning";
-                        alert.message = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
+
+                        const alert: IAlert = {
+                            type: "warning",
+                            message: "An override already exists for that date. The existing record must be deleted to add a new record for that date."
+                        } as IAlert;
+
                         uiAlertsService.addNewAlert(alert);
                         return;
                     }
                 }
-                
+
                 me.optionFVOGridOptions.data.push(angular.copy(me.newOptionFVO));
                 grantService.grant.fairValueOverrides = me.optionFVOGridOptions.data;
 
@@ -274,7 +283,7 @@
         }
 
         // delete FVO for options
-        me.deleteOptionFVO = function() {
+        me.deleteOptionFVO = function () {
             me.selectedOptionFVOs.forEach(function (fvo) {
                 me.optionFVOGridOptions.data.splice(me.optionFVOGridOptions.data.indexOf(fvo), 1);
             });
@@ -299,7 +308,7 @@
         me.RSFairValueGridOptions = {};
         me.selectedRSFairValues = [];
 
-        me.RSFairValueGridOptions.columnDefs =[
+        me.RSFairValueGridOptions.columnDefs = [
             {
                 field: "asOfDate", displayName: "As of Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', enableCellEdit: false, type: "date", minWidth: 100
             },
@@ -340,8 +349,12 @@
                     }
                     if (new Date(me.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
                         uiAlertsService.clearAlerts();
-                        alert.type = "warning";
-                        alert.message = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
+
+                        const alert: IAlert = {
+                            type: "warning",
+                            message: "An override already exists for that date. The existing record must be deleted to add a new record for that date."
+                        };
+
                         uiAlertsService.addNewAlert(alert);
                         return;
                     }
@@ -360,20 +373,20 @@
                     trancheDate: null
                 }
 
-                 activeForm.$setPristine();
+                activeForm.$setPristine();
             }
         }
 
         // delete FVO for RS
         me.deleteRSFairValue = function () {
 
-            me.selectedRSFairValues.forEach(function(fairValue) {
+            me.selectedRSFairValues.forEach(function (fairValue) {
                 me.RSFairValueGridOptions.data.splice(me.RSFairValueGridOptions.data.indexOf(fairValue), 1);
             });
 
             grantService.grant.fairValueOverrides = me.RSFairValueGridOptions.data;
 
-            me.selectedRSFairValues =[];
+            me.selectedRSFairValues = [];
         }
 
         /*
@@ -404,18 +417,18 @@
                 field: 'recognizeUnamortizedExpenseStraightline', displayName: 'Recognize Unamortized Expense Straightline from the As of Date', enableColumnMenu: false, enableCellEdit: false,
                 cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
                 cellTemplate: '<div class="checkbox">' +
-                                '<input disabled type="checkbox" ng-model="row.entity.recognizeUnamortizedExpenseStraightline" ng-checked="{{COL_FIELD}}"/>' +
-                                '<label></label>' +
-                              '</div>',
+                    '<input disabled type="checkbox" ng-model="row.entity.recognizeUnamortizedExpenseStraightline" ng-checked="{{COL_FIELD}}"/>' +
+                    '<label></label>' +
+                    '</div>',
                 editableCellTemplate:
-                        "<div style=\"padding: 0;\"><form name=\"inputForm\">" +
-                            "<div class=\"checkbox\" style=\"padding: 0; top: -10px; left: 5px;\">" +
-                            "<input type=\"checkbox\" style=\"top: -15px;-ms-transform: scale(2);-moz-transform: scale(2);-webkit-transform: scale(2);\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
-                            "ng-model=\"MODEL_COL_FIELD\">" +
-                            "<label></label>" +
-                            "</form>" +
-                            "</div>" +
-                        "</div>",
+                    "<div style=\"padding: 0;\"><form name=\"inputForm\">" +
+                    "<div class=\"checkbox\" style=\"padding: 0; top: -10px; left: 5px;\">" +
+                    "<input type=\"checkbox\" style=\"top: -15px;-ms-transform: scale(2);-moz-transform: scale(2);-webkit-transform: scale(2);\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
+                    "ng-model=\"MODEL_COL_FIELD\">" +
+                    "<label></label>" +
+                    "</form>" +
+                    "</div>" +
+                    "</div>",
                 cellFilter: 'friendlyBoolFilter',
                 filter: {
                     type: uiGridConstants.filter.SELECT,
@@ -427,10 +440,10 @@
         ];
 
         me.servicePeriodOptions.data = grantService.grant.servicePeriodOverrides;
-        
+
         // add new service period
         me.addServicePeriod = function () {
-
+            const alert: IAlert = {} as IAlert;
             var activeForm = $scope.detailForm.overridesForm.addNewServicePeriodForm;
 
             if (activeForm.$invalid) {
@@ -486,7 +499,10 @@
 
         function setInactive(activeForm) {
             uiAlertsService.clearAlerts();
-            alert.type = "danger";
+            const alert: IAlert = {
+                type: "danger"
+            } as IAlert;
+
             if (activeForm.$name === "addExpenseForm") {
                 alert.message = "There are missing fields required for save. AsOfdate and at least one of the expense field is required.";
             } else {

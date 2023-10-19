@@ -102,9 +102,10 @@
 
                 vm.isInitialized = false;
                 uiAlertsService.clearAlerts();
-                var alert = {};
-                alert.type = "info";
-                alert.message = "Saving...";
+                var alert: IAlert = {
+                    type: "info",
+                    message: "Saving..."
+                };
                 uiAlertsService.addNewAlert(alert);
 
                 var grantId = vm.grantService.grant.id;
@@ -149,10 +150,12 @@
         vm.deleteISODDs = function() {
             uiAlertsService.clearAlerts();
             vm.isInitialized = false;
-            var alert = {};
+            const alert: IAlert = {
+                type: "info",
+                message: "Deleting..."
+            };
+
             var deleteTable = {};
-            alert.type = "info";
-            alert.message = "Deleting...";
             uiAlertsService.addNewAlert(alert);
 
             var deletePromises = [];
@@ -195,7 +198,7 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
 
-                    var getPromise = grantService.getISODDs(grantId);
+                    var getPromise = grantService.getISODDs();
                     getPromise.then(function (result) {
                         vm.gridOptions.data = result.data;
                     });

@@ -47,7 +47,7 @@
             }
         ];
 
-        vm.onClickToDetail = function(rowEntity) {
+        vm.onClickToDetail = function (rowEntity) {
             var url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" +
                 rowEntity.id +
                 "/Detail";
@@ -85,9 +85,10 @@
             $confirm({ text: confirmMessage }, { size: 'sm' }).then(function () {
                 vm.isInitialized = false;
 
-                var alert = {};
-                alert.type = "info";
-                alert.message = "Deleting...";
+                const alert = {
+                    type: "info",
+                    message: "Deleting..."
+                };
                 uiAlertsService.addNewAlert(alert);
 
                 var deletePromises = [];
@@ -130,7 +131,7 @@
 
         setupDateForExercises();
 
-        $scope.$on("grantDataReady", function() {
+        $scope.$on("grantDataReady", function () {
             setupDateForExercises();
         });
 

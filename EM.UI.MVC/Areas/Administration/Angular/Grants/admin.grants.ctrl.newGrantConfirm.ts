@@ -33,7 +33,6 @@
 
         vm.grantService.validateAndCreate = function (isValidateOnly, isCancelReplace, alsoValidateIRC422) {
 
-            var alert = {};
             vm.isLoading = true;
 
             var newGrants = [];
@@ -48,8 +47,11 @@
             var activeForm = $scope.confirmBodyForm.grantConfirmDetailForm;
 
             if (activeForm.$invalid) {
-                alert.type = "danger";
-                alert.message = "There are missing fields or fields that should be entered in a correct format before taking an action.";
+                const alert: IAlert = {
+                    type: "danger",
+                    message: "There are missing fields or fields that should be entered in a correct format before taking an action."
+                };
+
                 uiAlertsService.addNewAlert(alert);
                 return;
             }
@@ -70,12 +72,13 @@
 
         function processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants) {
             var promise;
-            var alert = {};
+            const alert: IAlert = {} as IAlert;
 
             uiAlertsService.clearAlerts();
             if (isValidateOnly) {
                 alert.type = 'info';
                 alert.message = 'Validating new grant(s)...';
+
                 uiAlertsService.addNewAlert(alert);
                 promise = createMethodCaller(vm.grantService.grantType, newGrants, true, false, alsoValidateIRC422);
 

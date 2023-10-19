@@ -43,7 +43,7 @@
         };
 
         vm.executeDelete = function () {
-            var alert = {};
+            var alert = {} as IAlert;
 
             // validation
             console.log($scope);

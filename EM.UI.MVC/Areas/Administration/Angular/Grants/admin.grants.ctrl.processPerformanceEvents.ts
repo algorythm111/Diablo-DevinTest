@@ -150,7 +150,7 @@
                     { field: 'deferredDate', displayName: 'DEFERRAL RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
             }
-            vm.eventGridOptions.columnDefs = columnDefSet1.concat(columns, columnDefSetVisibleFalse, columnDefSetlast);
+            vm.eventGridOptions.columnDefs = columnDefSet1.concat(columns, columnDefSetVisibleFalse as any, columnDefSetlast);
         }
 
         function formatNumber() {

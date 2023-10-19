@@ -21,9 +21,11 @@
 
         function initData() {
             vm.isLoadingModal = true;
-            var promises = {};
-            promises.getDocumentPromise = grantService.getDocuments(packageCodeId);
-            promises.getAddressPromise = grantService.getResidenceAddressHistory(grantService.grant.equityHolder.id);
+            var promises = {
+                getDocumentPromise: grantService.getDocuments(packageCodeId),
+                getAddressPromise: grantService.getResidenceAddressHistory(grantService.grant.equityHolder.id)
+            };
+
             $q.all(promises).then(function (results) {
                 vm.documentList = results.getDocumentPromise.data.documents;
                 vm.equityResidenceInfo = results.getAddressPromise.data.reduce(function (result, current) { return new Date(result.asOfDate) > new Date(current.asOfDate) ? result : current; }, '');
@@ -52,11 +54,11 @@
                 var contentType = headers["content-type"];
                 downloadFileSvc.downloadFile(data.data, fileName, contentType, isMergeType);
             });
-            getPromise.catch(function() {
+            getPromise.catch(function () {
                 modalAlertService.createErrorAlert("Error getting the document.");
 
             });
-            getPromise.finally(function() {
+            getPromise.finally(function () {
                 vm.isLoadingModal = false;
             });
 
@@ -86,14 +88,14 @@
 
                     vm.grantService.grantPackageModels.shouldUpdatePackageData = true;
 
-                    var promises = {};
+                    var promises: { activateGrantPromise: any, responsePromise: any } = {
+                        responsePromise: responseMethodCaller(vm.grantService.grant.awardType, vm.grantService.grantId, vm.grantService.grantPackageModels.specialInstructions, actionStatusCode)
+                    } as any;
 
                     // if actin setup is not none, will activate the grant
                     if (vm.grantService.grant.grantActionSetup !== "None") {
                         promises.activateGrantPromise = activateMethodCaller(vm.grantService.grant.awardType, vm.grantService.grantId);
                     }
-
-                    promises.responsePromise = responseMethodCaller(vm.grantService.grant.awardType, vm.grantService.grantId, vm.grantService.grantPackageModels.specialInstructions, actionStatusCode);
 
                     $q.all(promises).then(function (results) {
                         if (results.activateGrantPromise && results.activateGrantPromise.successful) {
@@ -106,7 +108,7 @@
                             .grantActionStatusChangedByName = packageResponse.grantActionStatusChangedByName;
                         vm.grantService.grantPackageModels
                             .grantActionStatusChangedByDate = moment(new Date(packageResponse.grantActionStatusChangedByDate))
-                            .format('MM/DD/YYYY h:mm a');
+                                .format('MM/DD/YYYY h:mm a');
                         vm.isLoadingModal = false;
                     }, function (err) {
                         modalAlertService.clearAlerts();

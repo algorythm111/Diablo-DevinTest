@@ -30,7 +30,7 @@
 
 
         vm.onSharesChange = function (index) {
-            var total = _.initial(vm.data.schedule.vestingSegments).reduce(function (a, b) { return a + parseFloat(b.shares, 10); }, 0);
+            var total = _.initial(vm.data.schedule.vestingSegments).reduce(function (a, b) { return a + (parseFloat as any)(b.shares, 10); }, 0);
             function digitsAfterDecimal(num) {
                 if (Number.isInteger(num)) {
                     return 0;
@@ -65,7 +65,8 @@
                 vm.results.alerts.splice(0, vm.results.alerts.length);
             }
 
-            var alert = {};
+            var alert = {} as IAlert;
+
             if (vm.totalShares !== vm.data.schedule.shares) {
                 alert.type = "danger";
                 alert.message = "The total shares should be equal to the shares granted";
@@ -81,15 +82,12 @@
                 item.segmentNumber = i;
             });
 
-
-
-
             for (i = 0; i < vm.data.schedule.vestingSegments.length - 1; i++) {
                 var date1 = vm.data.schedule.vestingSegments[i].vestDate;
                 var date2 = vm.data.schedule.vestingSegments[i + 1].vestDate;
 
                 if ((date1 && date2) && (date1.getTime() >= date2.getTime())) {
-                    alert = {};
+                    alert = {} as IAlert;
                     alert.type = "danger";
                     alert.message = "The vestdate for segment - " + vm.data.schedule.vestingSegments[i].segmentNumber + " should be less than vestdate for segment " + vm.data.schedule.vestingSegments[i + 1].segmentNumber + ".";
                     vm.results.alerts.push(alert);
@@ -100,13 +98,13 @@
 
             var isValid = vm.validationContext.isValid();
             if (isValid) {
-                alert = {};
+                alert = {} as IAlert;
                 alert.type = "info";
                 alert.message = "Saving  ...";
                 vm.results.alerts.push(alert);
                 $uibModalInstance.close(vm.data);
             } else {
-                alert = {};
+                alert = {} as IAlert;
                 alert.type = "danger";
                 alert.message = "Please fix all the issues before saving the modified schedule.";
                 vm.results.alerts.push(alert);
