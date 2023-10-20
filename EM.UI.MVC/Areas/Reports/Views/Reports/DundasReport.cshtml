@@ -2,16 +2,15 @@
 @using System.Web.Optimization
 @using EM.UI.MVC.Helpers
 @{
-    ViewBag.Title = "Dundas Report";
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"].ToLower() : "";
 }
 <!DOCTYPE html>
-<html>
+<html class="height100Percent">
 <head>
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
-    <title>@ViewBag.Title</title>
+    <title>Dundas Report</title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
     <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
@@ -26,10 +25,15 @@
             @Styles.Render("~/Areas/Reports/JQWidgets/styles/css");
         }
     }
+    <style type="text/css">
+        .height100Percent {
+            height: 100%;
+        }
+    </style>
     <script src="../Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
 </head>
-<body class="@companytype">
-    <div class="dundas-bi-embed"
+<body class="@companytype height100Percent">
+    <div class="dundas-bi-embed height100Percent"
          data-dundas-bi-url="https://engspl5.certent.com/PocInstance/"
          data-controller-type="Report"
          data-file-system-id="ccf2f1dd-110a-4c3a-aab5-00acc27e35d3">
