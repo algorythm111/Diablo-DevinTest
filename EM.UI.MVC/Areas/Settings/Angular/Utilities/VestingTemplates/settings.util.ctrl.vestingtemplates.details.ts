@@ -8,7 +8,7 @@
     function ctrlFn($stateParams, vestingTemplateSvc, uiAlertsService, $state, $scope, validationService, $confirm, $timeout) {
 
         var vm = this;
-        let alert;
+        const alert = {} as IAlert;
         vm.templateId = $stateParams.id;
         vm.templateSvc = vestingTemplateSvc;
         vm.valSvc = validationService;
@@ -146,7 +146,7 @@
         vm.onSharesChange();
 
         vm.addNewSegments = function (index) {
-            let segment;
+            let segment = {} as any;
             
             segment.segmentNumber = vm.templateSvc.templateDetail.vestingTemplateSegments.length + 1;
             segment.vestFrequency = '';

@@ -51,6 +51,8 @@
                     if (result.successful) {
                         vm.passwordChangedSuccessfully = true;
                     }
+                }).catch((result: any) => {
+                    vm.errMessage = result.data.errors[0];
                 }).finally(() => {
                     vm.changeDisabled = false;
                     vm.spinnerActive = false;

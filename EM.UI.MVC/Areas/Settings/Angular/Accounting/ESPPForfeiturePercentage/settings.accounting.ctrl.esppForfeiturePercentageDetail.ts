@@ -28,7 +28,11 @@
         }
 
         vm.loadData = function () {
-            let promises;
+            let promises: {
+                feiturePercentage?: Promise<any>,
+                options?: Promise<any>
+            } = {};
+
             promises.feiturePercentage = settingsEsppForfeiturePercentageService.getEsppForfeiturePercentage(vm.forfPercent.id);
             promises.options = vm.loadforfeitureoptions();
             $q.all(promises).then(function (results) {

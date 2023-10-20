@@ -36,13 +36,13 @@
             var isValid = vm.esppPlansService.validationContext.isValid();
 
 
-            let alert;
-            let alert1;
-            let alert2;
-            let alert3;
-            let alert4;
-            let alert5;
-            let alert6;
+            const alert = {} as IAlert;
+            const alert1 = {} as IAlert;
+            const alert2 = {} as IAlert;
+            const alert3 = {} as IAlert;
+            const alert4 = {} as IAlert;
+            const alert5 = {} as IAlert;
+            const alert6 = {} as IAlert;
             if (isValid) {
                 vm.esppPlansService.validationContext.persistTabErrors = false;
                 if (vm.esppPlansService.esppPlanDetail.enableLockout && vm.esppPlansService.esppPlanDetail.lockoutPriortoPP < 1) {
@@ -186,7 +186,7 @@
                     window.location.href = './Index';
                 }
 
-                let alert;
+                const alert = {} as IAlert;
 
                 alert.message = "Plan created successfully";
                 vm.isNewPlan = false;
@@ -236,7 +236,7 @@
                     }
 
                 }
-                let alert;
+                const alert = {} as IAlert;
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);

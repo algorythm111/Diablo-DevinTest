@@ -348,7 +348,7 @@
         vm.addNewPrice = function () {
             var isValid = vm.securitySvc.validationContext.newPriceForm;
 
-            let alert;
+            const alert = {} as IAlert;
             if (isValid) {
                 // For a new security we can't save the price right away because correct security Id won't be available
                 if (securitySvc.securityId === -1) {

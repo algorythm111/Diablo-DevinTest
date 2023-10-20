@@ -41,7 +41,7 @@
                 vm.convertedCycleSegments = [];
                 vm.perfcycle = result;
                 result.performanceCycleSegments.forEach(function (cycle) {
-                    let perfcycleSegmentObj;
+                    let perfcycleSegmentObj: any = {};
                     perfcycleSegmentObj.cycleNumber = cycle.cycleNumber;
                     perfcycleSegmentObj.percentSharesGranted = cycle.percentSharesGranted;
                     perfcycleSegmentObj.timePeriod = cycle.time + " " + cycle.unit;
@@ -93,7 +93,7 @@
         vm.persistSchedule = function (exitAfterSave) {
 
             var activeForm = $scope.scheduleDetailForm.segmentForm;
-            let alert;
+            const alert = {} as IAlert;
 
             if (activeForm.$invalid) {
                 uiAlertsService.clearAlerts();

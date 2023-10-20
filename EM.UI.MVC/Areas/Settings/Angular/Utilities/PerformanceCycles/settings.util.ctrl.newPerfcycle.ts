@@ -93,7 +93,7 @@
             var activeForm = $scope.forms.parameterForm;
             var cycleSegmentForm = $scope.forms.perfcycleSegmentForm;
             var metricSegmentForm = $scope.forms.perfmetricForm;
-            let alert;
+            const alert = {} as IAlert;
 
             if (activeForm.$invalid || cycleSegmentForm.$invalid || metricSegmentForm.$invalid) { // check for basic parameter info
 
@@ -260,7 +260,7 @@
         vm.addCycles = function () {
 
             var activeForm = $scope.forms.addPerfcycleForm;
-            let alert;
+            const alert = {} as IAlert;
 
             if (activeForm.$invalid) {
 
@@ -312,7 +312,7 @@
         vm.addMetric = function() {
 
             var activeForm = $scope.forms.addPerfmetricForm;
-            let alert;
+            const alert = {} as IAlert;
 
             if (activeForm.$invalid) {
 

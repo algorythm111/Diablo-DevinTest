@@ -17,20 +17,19 @@
                 },
                 name: routeNames.detailsRoot,
                 resolve: {
-                    issuancePromise: ($stateParams: ng.ui.IStateParamsService, seedCapitalGateway: any) => {
+                    issuancePromise: ['$stateParams', 'seedCapitalGateway', ($stateParams: ng.ui.IStateParamsService, seedCapitalGateway: any) => {
                         var issuanceId = Number($stateParams.id);
                         return seedCapitalGateway.getIssuanceDetailsPromise(issuanceId);
-                    },
-                    optionsPromise: (seedCapitalGateway: any) => {
+                    }],
+                    optionsPromise: ['seedCapitalGateway', (seedCapitalGateway: any) => {
                         return seedCapitalGateway.getIssuanceOptionsPromise();
-                    },
-                    paymentsCount: (seedCapitalGateway: any) => {
+                    }],
+                    paymentsCount: ['seedCapitalGateway', (seedCapitalGateway: any) => {
                         return seedCapitalGateway.getPaymentsCountPromise();
-                    },
-                    issuanceId: ($stateParams: ng.ui.IStateParamsService) => {
+                    }],
+                    issuanceId: ['$stateParams', ($stateParams: ng.ui.IStateParamsService) => {
                         return $stateParams.id;
-                    },
-                    seedCapitalGateway: "seedCapitalGateway"
+                    }]
                 },
                 templateUrl: "/em/areas/administration/angular/transactions/seedcapital/transaction.details.header.tmpl.html",
                 url: "/Details/{id:[0-9]+}"
