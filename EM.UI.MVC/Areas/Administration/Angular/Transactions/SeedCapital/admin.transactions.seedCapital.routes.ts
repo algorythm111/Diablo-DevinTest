@@ -27,7 +27,7 @@
                     paymentsCount: ['seedCapitalGateway', (seedCapitalGateway: any) => {
                         return seedCapitalGateway.getPaymentsCountPromise();
                     }],
-                    issuanceId: ['seedCapitalGateway', ($stateParams: ng.ui.IStateParamsService) => {
+                    issuanceId: ['$stateParams', ($stateParams: ng.ui.IStateParamsService) => {
                         return $stateParams.id;
                     }]
                 },
