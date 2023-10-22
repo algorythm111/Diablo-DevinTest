@@ -105,6 +105,8 @@ namespace EM.Entities.Securities
         [StringLength(20)]
         public string XIEXCHANGEID { get; set; }
 
+        public string STOCKEXCHANGECURRENCY { get; set; }
+
         [StringLength(20)]
         public string TICKERSYMBOL { get; set; }
 

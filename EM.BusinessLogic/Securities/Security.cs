@@ -93,6 +93,8 @@ namespace EM.BusinessLogic.Securities
 
         public bool IsMultiCurrencyEnabled { get; set; }
 
+        public string StockExchangeCurrency { get; set; }
+
         public Security()
         {
             MarketPrices = new List<MarketPrice>();
