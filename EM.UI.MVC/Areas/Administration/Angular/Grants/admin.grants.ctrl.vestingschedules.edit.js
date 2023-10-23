@@ -114,6 +114,18 @@
             }
         };
 
+        vm.getIconClass = function (type) {
+            switch (type) {
+                case "warning":
+                case "danger":
+                    return "exclamation-triangle";
+                case "success":
+                    return vm.check;
+                case "info":
+                    return "spinner fa-spin";
+            }
+        }
+
         vm.addRow = function () {
 
             if (vm.results.alerts.length > 0) {

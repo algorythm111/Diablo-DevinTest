@@ -1,7 +1,8 @@
 ﻿<!-- send notification header -->
 <div class="modal-header">
     <h3 class="modal-title">Modify Vesting Schedule</h3>
-
+</div>
+<div class="vesting-schedule-modal">
     <div ng-repeat="alert in ctrl.results.alerts" role="alert" class="ng-cloak">
         <div class="col-sm-10 col-sm-offset-1 alert alert-{{alert.type}}">
             <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
@@ -9,7 +10,6 @@
         </div>
     </div>
 </div>
-
 <div class="modal-body">
     <div class="card card-default" ng-form="adminGrantVestingScheduleModificationForm">
         <div class="card-heading grant_card-header">
