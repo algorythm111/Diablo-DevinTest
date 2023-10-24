@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Companies
             CompanyBrokers = new List<CompanyBrokerSettings>();
             PossibleBrokers = new Dictionary<int, string>();
             ExerciseRule = new Dictionary<string, string>();
-            PossibleMinPriceIncrement = new Dictionary< string,string>();
+            PossibleMinPriceIncrement = new Dictionary<string, string>();
             StcBufferAmountValues = CompanyBrokerSettingsValidator.ValidStcBufferAmountValues;
         }
 
@@ -34,6 +34,8 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<int, string> StatesOfIncorporation { get; set; }
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
+        public IDictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
+        public List<CurrencyInfo> ExchangeCurrencies { get; set; } = new List<CurrencyInfo>();
         //executivecompdisclosureinfo
         public Dictionary<int, string> FMVBasis { get; set; }
         public Dictionary<int, string> PriceDays { get; set; }
@@ -46,7 +48,7 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<int, string> PossibleBrokers { get; set; }
         public Dictionary<string, string> ExerciseRule { get; set; }
         public bool HasSeedCapital { get; set; }
-        public Dictionary< string , string> PossibleMinPriceIncrement { get; set; }
+        public Dictionary<string, string> PossibleMinPriceIncrement { get; set; }
         public int[] StcBufferAmountValues { get; }
     }
 }

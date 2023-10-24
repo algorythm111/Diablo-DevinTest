@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.CompanyName).NotEmpty();
             RuleFor(x => x.TaxId).Matches("[0-9]{2}-[0-9]{7}").Unless(x => string.IsNullOrEmpty(x.TaxId));
             RuleFor(x => x.CompanyAddress).SetValidator(new AddressValidator());
+            RuleFor(x => x.CurrencySettings).SetValidator(x => new CurrencySettingsValidator(repo, x));
             RuleFor(x => x.PrimaryContactInfo).SetValidator(new ContactInfoValidator());
             RuleFor(x => x.SecondaryContactInfo).SetValidator(new ContactInfoValidator());
             RuleFor(x => x.FtpProfile).SetValidator(new FtpProfileValidator());

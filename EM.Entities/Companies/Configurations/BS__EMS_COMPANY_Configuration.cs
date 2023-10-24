@@ -251,98 +251,98 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.PARTICIPANTAIAPENABLED)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.PARTICIPANTLTIPENABLED)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.PARTICIPANTAIAPENABLED)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.UDBIFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.IGNOREIFRSTAXBENEFIT)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.PARTICIPANTLTIPENABLED)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.ALLOWSTCFIX)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.USESALEPRICEONPROXYREPORTS)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.UDBIFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.ALLOWPASSWORDRESETONPPTPORTAL)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.ALLOWONLINEAUTHENTICATION)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.IGNOREIFRSTAXBENEFIT)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.INCLUDEDEU)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.DEUPRECISION)
-                .HasPrecision(38, 0);
+            Property(e => e.ALLOWSTCFIX)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.DBIAUTOMATICAPPROVALFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.DBISAAUTOMATICAPPROVALFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.USESALEPRICEONPROXYREPORTS)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.RETURNFORFCREDITAFTERSPO)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.DTAREVERSALTAXRATEASOF)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.ALLOWPASSWORDRESETONPPTPORTAL)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.ENABLEPARTIALDEFERRALS)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.SECTION16FILERFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Property(e => e.ALLOWONLINEAUTHENTICATION)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.SENDRSRELEASESTOBROKERFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
 
-            
-                Property(e => e.ALLOW_ESPP_FVO)
-                .HasPrecision(38, 0);
+            Property(e => e.INCLUDEDEU)
+            .IsFixedLength()
+            .IsUnicode(false);
 
-            
-                Property(e => e.CAPTABLEANALYTICSFLAG)
-                .IsFixedLength()
-                .IsUnicode(false);
+
+            Property(e => e.DEUPRECISION)
+            .HasPrecision(38, 0);
+
+
+            Property(e => e.DBIAUTOMATICAPPROVALFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.DBISAAUTOMATICAPPROVALFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.RETURNFORFCREDITAFTERSPO)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.DTAREVERSALTAXRATEASOF)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.ENABLEPARTIALDEFERRALS)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.SECTION16FILERFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.SENDRSRELEASESTOBROKERFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+
+            Property(e => e.ALLOW_ESPP_FVO)
+            .HasPrecision(38, 0);
+
+
+            Property(e => e.CAPTABLEANALYTICSFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
 
             Property(e => e.EXERCISEPRECISION)
                 .HasPrecision(38, 0);
@@ -377,110 +377,110 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
+
             HasOptional(e => e.EMS_BROKER)
                 .WithRequired(e => e.BS__EMS_COMPANY)
                 .WillCascadeOnDelete();
 
 
-                HasMany(e => e.BS__EMS_OPTION_GRANT)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.BS__EMS_OPTION_GRANT)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.BS__EMS_ROLE_MENU_ITEM)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.BS__EMS_ROLE_MENU_ITEM)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
-          HasMany(e => e.EMS_BROKER_VALIDATION_ERROR)
-          .WithRequired(e => e.BS__EMS_COMPANY)
-          .WillCascadeOnDelete(false);
+            HasMany(e => e.EMS_BROKER_VALIDATION_ERROR)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete(false);
 
             HasMany(e => e.EASIMGT_COMPANY_PRODUCT)
                 .WithOptional(e => e.BS__EMS_COMPANY)
                 .WillCascadeOnDelete();
 
 
-                HasOptional(e => e.EMS_AUTOEX_COMPANY_CONFIG)
-                .WithRequired(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasOptional(e => e.EMS_AUTOEX_COMPANY_CONFIG)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_AUTOEXSVC)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_AUTOEXSVC)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_AWARD)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_AWARD)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasOptional(e => e.EMS_COMPANY_PRICE_FEED_CONFIG)
-                .WithRequired(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
-
-            
-                HasMany(e => e.BS__EMS_COMPANY1)
-                .WithOptional(e => e.BS__EMS_COMPANY2)
-                .HasForeignKey(e => e.COMPANYDEDICATEDFIXBROKER);
+            HasOptional(e => e.EMS_COMPANY_PRICE_FEED_CONFIG)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.BS__LOOKUP_VALUE)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .HasForeignKey(e => e.COMPANYID)
-                .WillCascadeOnDelete();
-
-            
-                HasMany(e => e.BS__EMS_COMPANY11)
-                .WithOptional(e => e.BS__EMS_COMPANY3)
-                .HasForeignKey(e => e.TRANSFERAGENTID);
+            HasMany(e => e.BS__EMS_COMPANY1)
+            .WithOptional(e => e.BS__EMS_COMPANY2)
+            .HasForeignKey(e => e.COMPANYDEDICATEDFIXBROKER);
 
 
-                HasMany(e => e.EMS_WORKFLOW_NOTIFICATION)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.BS__LOOKUP_VALUE)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .HasForeignKey(e => e.COMPANYID)
+            .WillCascadeOnDelete();
 
 
-                HasOptional(e => e.EMS_COMPANY_CLONED)
-                .WithRequired(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.BS__EMS_COMPANY11)
+            .WithOptional(e => e.BS__EMS_COMPANY3)
+            .HasForeignKey(e => e.TRANSFERAGENTID);
 
 
-                HasMany(e => e.EASIMGT_COMPANY_BILLING_EVENT)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_WORKFLOW_NOTIFICATION)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.BS__EMS_CONTACT_INFO1)
-                .WithOptional(e => e.BS__EMS_COMPANY1)
-                .HasForeignKey(e => e.COMPANYID)
-                .WillCascadeOnDelete();
-
-            
-                HasMany(e => e.EMS_EQUITYHOLDER)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasOptional(e => e.EMS_COMPANY_CLONED)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                //HasMany(e => e.BS__EMS_VARIABLE_OPTION_SCHED)
-                //    .WithOptional(e => e.BS__EMS_COMPANY)
-                //    .WillCascadeOnDelete();
+            HasMany(e => e.EASIMGT_COMPANY_BILLING_EVENT)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                //HasMany(e => e.EMS_CE_PERFORMANCE)
-                //.WithOptional(e => e.BS__EMS_COMPANY)
-                //.WillCascadeOnDelete();
+            HasMany(e => e.BS__EMS_CONTACT_INFO1)
+            .WithOptional(e => e.BS__EMS_COMPANY1)
+            .HasForeignKey(e => e.COMPANYID)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_EXPECTED_VEST_FACTOR)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_EQUITYHOLDER)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGE)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            //HasMany(e => e.BS__EMS_VARIABLE_OPTION_SCHED)
+            //    .WithOptional(e => e.BS__EMS_COMPANY)
+            //    .WillCascadeOnDelete();
+
+
+            //HasMany(e => e.EMS_CE_PERFORMANCE)
+            //.WithOptional(e => e.BS__EMS_COMPANY)
+            //.WillCascadeOnDelete();
+
+
+            HasMany(e => e.EMS_EXPECTED_VEST_FACTOR)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
+
+
+            HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGE)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
             HasMany(e => e.EMS_OPTION_EXPECTED_LIFE)
@@ -503,29 +503,29 @@ namespace EM.Entities.Companies.Configurations
                 .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_SCHEDULE)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_SCHEDULE)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.BS__EMS_SECURITIES)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.BS__EMS_SECURITIES)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasOptional(e => e.EMS_SSO_PROVIDER)
-                .WithRequired(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasOptional(e => e.EMS_SSO_PROVIDER)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_TAX_ENTITY)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_TAX_ENTITY)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_TRANCHE_ACCELERATION)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_TRANCHE_ACCELERATION)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
             HasMany(e => e.EMS_TRANSACTION)
@@ -548,9 +548,9 @@ namespace EM.Entities.Companies.Configurations
                 .WillCascadeOnDelete();
 
 
-                HasMany(e => e.ESPP_YR_CONTRIBS)
-                .WithOptional(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasMany(e => e.ESPP_YR_CONTRIBS)
+            .WithOptional(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
             //    HasMany(e => e.EMS_FIX_ORDER_TRANSFORMATION)
@@ -572,15 +572,15 @@ namespace EM.Entities.Companies.Configurations
                 .WithRequired(e => e.BS__EMS_COMPANY)
                 .WillCascadeOnDelete();
 
-            
+
             //    HasMany(e => e.EMS_SORT_BUCKETS)
             //    .WithOptional(e => e.BS__EMS_COMPANY)
             //    .WillCascadeOnDelete();
 
 
-                HasOptional(e => e.EMS_COMPANY_EXTENDED)
-                .WithRequired(e => e.BS__EMS_COMPANY)
-                .WillCascadeOnDelete();
+            HasOptional(e => e.EMS_COMPANY_EXTENDED)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
 
 
             HasMany(e => e.EMS_EQUITYHOLDER_YTD_COMP)
@@ -611,6 +611,16 @@ namespace EM.Entities.Companies.Configurations
             .WithRequired(e => e.BS__EMS_COMPANY)
             .HasForeignKey(e => e.COMPANYID)
             .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_COMPANY_CURRENCIES)
+                .WithRequired(e => e.BS__EMS_COMPANY)
+                .HasForeignKey(e => e.COMPANYID)
+                .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_FEATURE_COMPANY)
+                .WithRequired(e => e.BS__EMS_COMPANY)
+                .HasForeignKey(e => e.COMPANYID)
+                .WillCascadeOnDelete();
 
             HasMany(e => e.EMS_SSO_PROVIDER1)
                 .WithMany(e => e.BS__EMS_COMPANY1)

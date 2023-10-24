@@ -32,5 +32,12 @@ namespace EM.Entities.Repositories.Validation
         {
             return _companyRepository.IsExerciseAgreementTypeChanged(companyId, exerciseAgreementType);
         }
+
+        [Transaction]
+        public string GetBaselineCurrencySymbol(int companyId, string countryCode)
+        {
+            _companyRepository.GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out var symbol);
+            return symbol;
+        }
     }
 }

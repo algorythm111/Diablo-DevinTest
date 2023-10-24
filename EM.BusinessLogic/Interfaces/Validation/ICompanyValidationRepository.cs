@@ -5,5 +5,6 @@
         bool IsGrantPackageLinked(int companyId);
         bool IsPlanLinked(int companyId);
         bool IsExerciseAgreementTypeChanged(int companyId, string v);
+        string GetBaselineCurrencySymbol(int companyId, string countryCode);
     }
 }

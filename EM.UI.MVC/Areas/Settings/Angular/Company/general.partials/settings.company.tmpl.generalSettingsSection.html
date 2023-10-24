@@ -12,10 +12,11 @@
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
-                <label class="control-label" for="currency">CURRENCY</label>
+                <label class="control-label" for="currency">BASELINE CURRENCY</label>
                 <select name="currency" id="currency" class="input-sm form-control" element-modifier="inputValModifier"
                         ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.currency"
+                        ng-change="ctrl.changeBaselineCurrency('{{ctrl.companySvc.company.currency}}')"
                         ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.currencies | orderBy:'value'" required>
                 </select>
             </div>
@@ -136,7 +137,100 @@
                 </div>
             </div>
         </div>
-
     </div>
+    <div class="row" ng-if="ctrl.showMultiCurrencyFields">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="allowMultiCurrency"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-change="ctrl.changeAllowMultiCurrency()"
+                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
+                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <fieldset ng-if="ctrl.companySvc.company.currencySettings.allowMultiCurrency && ctrl.showMultiCurrencyFields"
+              ng-disabled="headerCtrl.isNewAdvisorRole()">
+        <div class="row">
+            <div class="col-sm-4 col-md-3">
+                <div class="form form-group">
+                    <!--<label class="control-label" for="exchangeCurrencies">CURRENCY</label>-->
+                    <multiselect id="exchangeCurrencies"
+                                 name="exchangeCurrencies"
+                                 class="multiselect"
+                                 ng-model="ctrl.companySvc.company.currencySettings.currencies"
+                                 options="item as item.displayName disable when ctrl.isBaselineCurrency(item.isoSymbol) for item in ctrl.companySvc.options.exchangeCurrencies | orderBy:'isoSymbol' track by item.isoSymbol"
+                                 header="-- Select Currencies --"
+                                 multiple="true"
+                                 complex-models="true"
+                                 enable-filter="true"
+                                 show-all="true"
+                                 selected-header="currencies selected"
+                                 filter-placeholder="Search currency..."
+                                 element-modifier="inputValModifier"
+                                 required></multiselect>
+                </div>
+            </div>
+            <div class="col-sm-3 col-lg-2" ng-if="ctrl.isDeleteSelectedExchangeCurrencyDisplayed">
+                <div class="form form-group">
+                    <!--<label class="control-label" for="deleteSelectedCurrencies">&nbsp;</label>-->
+                    <button id="deleteSelectedCurrencies"
+                            type="button"
+                            class="btn btn-destructive form-control"
+                            ng-click="ctrl.deleteSelectedExchangeCurrencies()">
+                        DELETE SELECTED
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.companySvc.company.currencySettings.currencies.length">
+            <div class="col-sm-12">
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="width:0"></th>
+                            <th style="width:200px">Currency</th>
+                            <th>Currency Description</th>
+                            <th>Currency Symbol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="x in ctrl.companySvc.company.currencySettings.currencies | orderBy:'isoSymbol'">
+                            <td>
+                                <div class="checkbox checkbox-primary checkbox-inline">
+                                    <input type="checkbox"
+                                           id="select-{{x.isoSymbol}}"
+                                           name="select-{{x.isoSymbol}}"
+                                           ng-disabled="ctrl.isBaselineCurrency(x.isoSymbol)"
+                                           ng-model="ctrl.currencySelection[x.isoSymbol]" />
+                                    <label class="control-label" for="select-{{x.isoSymbol}}"></label>
+                                </div>
+                            </td>
+                            <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">BASELINE</span></td>
+                            <td>{{x.englishName}}</td>
+                            <td>{{x.symbol}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4 col-md-3">
+                <div class="form form-group">
+                    <label class="control-label" for="exchangeRateBasis">DEFAULT EXCHANGE RATES</label>
+                    <select name="exchangeRateBasis"
+                            id="exchangeRateBasis"
+                            class="input-sm form-control"
+                            element-modifier="inputValModifier"
+                            ng-disabled="headerCtrl.isNewAdvisorRole()"
+                            ng-model="ctrl.companySvc.company.currencySettings.exchangeRateBasis"
+                            ng-options="key as value for (key, value) in ctrl.companySvc.options.exchangeRateBasis" required></select>
+                </div>
+            </div>
+        </div>
+    </fieldset>
 </div>
 <!-- end: Settings/Angular/Company/general.partials/settings.company.tmpl.generalSettingsSection.html -->

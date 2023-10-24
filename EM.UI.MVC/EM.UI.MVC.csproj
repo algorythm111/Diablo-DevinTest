@@ -643,6 +643,7 @@
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.filter.trustedHtml.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.svc.reportGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.ts" />

@@ -31,6 +31,9 @@ namespace EM.DTO.Companies
         public Dictionary<int, string> StatesOfIncorporation { get; set; }
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
+        public Dictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
+        public List<CurrencyInfoDTO> ExchangeCurrencies { get; set; } = new List<CurrencyInfoDTO>();
+
         //executivecompdisclosureinfo
         public Dictionary<int, string> FMVBasis { get; set; }
         public Dictionary<int, string> PriceDays { get; set; }
