@@ -12,7 +12,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.accordions.apf" ng-if="ctrl.capTableAnalyticsEnabled">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Analytics Performance Factor (APF)</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.apfSection.open, 'glyphicon-chevron-right': !ctrl.apfSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.apf, 'glyphicon-chevron-right': !ctrl.accordions.apf}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctAnalyticsPerformanceFactorController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
@@ -106,7 +106,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.accordions.evf">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Expense Performance Factor (EVF)</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.evfSection.open, 'glyphicon-chevron-right': !ctrl.evfSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.evf, 'glyphicon-chevron-right': !ctrl.accordions.evf}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctExpectedVestFactorController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
@@ -225,7 +225,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.accordions.epf">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">EPS Performance Factor (EPF)</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.epfSection.open, 'glyphicon-chevron-right': !ctrl.epfSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.epf, 'glyphicon-chevron-right': !ctrl.accordions.epf}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div ng-controller="settingsAcctExpectedPerformanceFactorController as ctrl">
@@ -346,7 +346,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.accordions.flags">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Performance Flags</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.flagsSection.open, 'glyphicon-chevron-right': !ctrl.flagsSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.flags, 'glyphicon-chevron-right': !ctrl.accordions.flags}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div ng-controller="settingsAcctPerformanceFlagsController as ctrl">

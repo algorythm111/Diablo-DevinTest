@@ -9,10 +9,10 @@
         <uib-accordion close-others="false">
             <!-- Basic information -->
             <!-- Expected Term --->
-            <uib-accordion-group class="card card-default" is-open="ctrl.expectedTermSection.open" ng-if="!ctrl.isEsppRole">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.expectedTermSection" ng-if="!ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Expected Term</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expectedTermSection.open, 'glyphicon-chevron-right': !ctrl.expectedTermSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.expectedTermSection, 'glyphicon-chevron-right': !ctrl.accordions.expectedTermSection}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctExpectedLifeController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
@@ -96,10 +96,10 @@
             </uib-accordion-group>
 
             <!-- dividend Yield -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.dividendSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.dividendSection">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Dividend Yield</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dividendSection.open, 'glyphicon-chevron-right': !ctrl.dividendSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.dividendSection, 'glyphicon-chevron-right': !ctrl.accordions.dividendSection}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctDividendRatesController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
@@ -164,10 +164,10 @@
             </uib-accordion-group>
 
             <!-- Volatility Rates -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.volatilitiesSection.open" ng-if="!ctrl.isEsppRole">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.volatilitiesSection" ng-if="!ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Volatility Percentage</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.volatilitiesSection.open, 'glyphicon-chevron-right': !ctrl.volatilitiesSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.volatilitiesSection, 'glyphicon-chevron-right': !ctrl.accordions.volatilitiesSection}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctVolatilityRatesController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
@@ -260,10 +260,10 @@
             </uib-accordion-group>
 
             <!-- Peer Group Volatility -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open" ng-if="ctrl.enablePGV">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.peerGroupProfile" ng-if="ctrl.enablePGV">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Peer Group Profile</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.peerGroupProfile.open, 'glyphicon-chevron-right': !ctrl.peerGroupProfile.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.peerGroupProfile, 'glyphicon-chevron-right': !ctrl.accordions.peerGroupProfile}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row" ng-controller="settingsAcctPeerGroupProfileController as ctrl">
@@ -315,10 +315,10 @@
                     </div>
                 </div>
             </uib-accordion-group>
-            <uib-accordion-group class="card card-default" is-open="ctrl.pgvSection.open" ng-if="ctrl.enablePGV">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.pgvSection" ng-if="ctrl.enablePGV">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Peer Group Volatility Rate</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.pgvSection.open, 'glyphicon-chevron-right': !ctrl.pgvSection.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.pgvSection, 'glyphicon-chevron-right': !ctrl.accordions.pgvSection}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row" ng-controller="settingsAcctPeerGroupVolatilityController as ctrl">
@@ -374,10 +374,10 @@
 
             </uib-accordion-group>
             <!-- ESPP Volatility Rates -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.esppVolatilityRates.open" ng-if="ctrl.isEsppRole">
+            <uib-accordion-group class="card card-default" is-open="ctrl.accordions.esppVolatilityRates" ng-if="ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Volatility Rates</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.esppVolatilityRates.open, 'glyphicon-chevron-right': !ctrl.esppVolatilityRates.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.accordions.esppVolatilityRates, 'glyphicon-chevron-right': !ctrl.accordions.esppVolatilityRates}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctEsppVolatilityRatesController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
