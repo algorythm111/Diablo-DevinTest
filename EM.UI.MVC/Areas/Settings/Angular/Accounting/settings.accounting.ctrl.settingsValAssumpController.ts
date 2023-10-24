@@ -60,14 +60,6 @@
                 $timeout(() => {
                     $(".ui-grid").parent().trigger("resize");
                 }, 10);
-                if ((newValue.expectedTermSection && !oldValue.expectedTermSection) || (newValue.dividendSection && !oldValue.dividendSection) || 
-                    (newValue.volatilitiesSection && !oldValue.volatilitiesSection) || (newValue.esppVolatilityRates && !oldValue.esppVolatilityRates) 
-                    || (newValue.pgvSection && !oldValue.pgvSection)
-                    || (newValue.peerGroupProfile && !oldValue.peerGroupProfile)) {
-                        $timeout(() => {
-                            $(".ui-grid").parent().trigger("resize");
-                        }, 0);
-                }
             }
         );
         $timeout(() => { this.toggleAll(); }, 0);
