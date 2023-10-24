@@ -1,50 +1,77 @@
-﻿(function () {
-    angular.module('settings.accounting').controller('settingsValAssumpController', ctrlFn);
+﻿(() => {
+    interface AccordionSections {
+        expectedTermSection: boolean;
+        dividendSection: boolean;
+        volatilitiesSection: boolean;
+        esppVolatilityRates:boolean;
+        pgvSection: boolean;
+        peerGroupProfile: boolean;
+    }
+    
+    const collapseAllText = "Collapse All";
+    const expandAllText = "Expand All";
 
-    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "$localStorage", "roleEnum", "uiAlertsService"];
     function ctrlFn(accountingSvc, $scope, $timeout, $localStorage, roleEnum, uiAlertsService) {
-        var vm = this;
+
         uiAlertsService.clearAlerts();
 
         accountingSvc.isInitialized.initialized = true;
-        vm.expectedTermSection = {};
-        vm.expectedTermSection.open = true;
-        vm.dividendSection = {};
-        vm.dividendSection.open = true;
-        vm.volatilitiesSection = {};
-        vm.volatilitiesSection.open = true;
-        vm.esppVolatilityRates = {};
-        vm.esppVolatilityRates.open = true;
-        vm.pgvSection = {};
-        vm.pgvSection.open = true;
-        vm.peerGroupProfile = {};
-        vm.peerGroupProfile.open = true;
-        vm.toggleAllText = "Collapse All";
-        vm.isEsppRole = false;
-        vm.enablePGV = $localStorage.userProfileLocal.enablePGV;
+
+        this.accordions = {
+            expectedTermSection: true,
+            dividendSection: true,
+            volatilitiesSection: true,
+            esppVolatilityRates: true,
+            pgvSection: true,
+            peerGroupProfile: true
+
+        } as AccordionSections;
+
+
+        this.isEsppRole = false;
 
         if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
             (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) || 
             (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
-            vm.isEsppRole = true;
+            this.isEsppRole = true;
         }
 
-        $timeout(function() {
-            vm.toggleAll();
-        },0);
-        vm.toggleAll = function () {
-            if (vm.toggleAllText == "Collapse All") {
-                vm.expectedTermSection.open = vm.dividendSection.open = vm.esppVolatilityRates.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = false;
-                vm.toggleAllText = "Expand All";
+        this.toggleAllText = collapseAllText;
+        this.enablePGV = $localStorage.userProfileLocal.enablePGV;
+
+        this.toggleAll = (): void => {
+            if (this.toggleAllText == collapseAllText) {
+                this.accordions.expectedTermSection = this.accordions.dividendSection = this.accordions.esppVolatilityRates = this.accordions.volatilitiesSection = this.accordions.pgvSection = this.accordions.peerGroupProfile = false;
+                this.toggleAllText = expandAllText;
             } else {
-                vm.expectedTermSection.open = vm.dividendSection.open = vm.esppVolatilityRates.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = true;
-                vm.toggleAllText = "Collapse All";
+                this.accordions.expectedTermSection = this.accordions.dividendSection = this.accordions.esppVolatilityRates = this.accordions.volatilitiesSection = this.accordions.pgvSection = this.accordions.peerGroupProfile = true;
+                this.toggleAllText = collapseAllText;
             }
-        }
+        };
 
         $scope.$on('AnExpectedTermAdded', function () {
             $scope.$broadcast('refreshVolatilityRates');
         });
 
+        $scope.$watchCollection(
+            () => { return this.accordions; },
+            (newValue: AccordionSections, oldValue: AccordionSections) => {
+                
+                $timeout(() => {
+                    $(".ui-grid").parent().trigger("resize");
+                }, 10);
+                if ((newValue.expectedTermSection && !oldValue.expectedTermSection) || (newValue.dividendSection && !oldValue.dividendSection) || 
+                    (newValue.volatilitiesSection && !oldValue.volatilitiesSection) || (newValue.esppVolatilityRates && !oldValue.esppVolatilityRates) 
+                    || (newValue.pgvSection && !oldValue.pgvSection)
+                    || (newValue.peerGroupProfile && !oldValue.peerGroupProfile)) {
+                        $timeout(() => {
+                            $(".ui-grid").parent().trigger("resize");
+                        }, 0);
+                }
+            }
+        );
+        $timeout(() => { this.toggleAll(); }, 0);
     }
+    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "$localStorage", "roleEnum", "uiAlertsService"];
+    angular.module('settings.accounting').controller('settingsValAssumpController', ctrlFn);
 })();
