@@ -848,4 +848,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/*.js.map
 /EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js
 /EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/Grants/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 
