@@ -128,6 +128,18 @@
     height: 100px !important;
 }
 
+.vesting-schedule-modal {
+    align-items: center;
+    position: absolute;
+    z-index: 999;
+    width: 100%;
+    .alert-danger {
+        white-space: normal;
+        left: 50%;
+        transform: translate(-53%, -60%);
+    }
+}
+
 .grant-card-header {
     font-size: 14px;
     font-weight: 600;
