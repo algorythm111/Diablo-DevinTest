@@ -28,6 +28,17 @@
         vm.noOfRows = 0;
         vm.isOriginal = true;
 
+        vm.getIconClass = function (type) {
+            switch (type) {
+                case "warning":
+                case "danger":
+                    return "exclamation-triangle";
+                case "success":
+                    return vm.check;
+                case "info":
+                    return "spinner fa-spin";
+            }
+        }
 
         vm.onSharesChange = function (index) {
             var total = _.initial(vm.data.schedule.vestingSegments).reduce(function (a, b) { return a + (parseFloat as any)(b.shares, 10); }, 0);
