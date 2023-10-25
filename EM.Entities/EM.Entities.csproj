@@ -428,6 +428,7 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
     <Compile Include="Connectors\Configurations\CDI_CACHE_TABLE_Configuration.cs" />

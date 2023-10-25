@@ -53,6 +53,7 @@ namespace EM.BusinessLogic.Companies
         public ContactInfo PrimaryContactInfo { get; set; }
         public ContactInfo SecondaryContactInfo { get; set; }
 
+        public CurrencySettings CurrencySettings { get; set; }
         public FtpProfile FtpProfile { get; set; }
         public LabelInfo GrantLabelInfo { get; set; }
         public LabelInfo ParticipantLabelInfo { get; set; }

@@ -54,10 +54,6 @@
         cellPhone: string;
     }
 
-    export interface ICompanyDto {
-        companyName: string
-    }
-
     export interface IEquityHolderCompanyInfo {
         title: string;
         relationship: string;
