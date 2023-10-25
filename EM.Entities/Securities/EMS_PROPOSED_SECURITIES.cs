@@ -209,6 +209,8 @@ namespace EM.Entities.Securities
 
         public decimal? PREMONEYVALUATION { get; set; }
 
+        public string STOCKEXCHANGECURRENCY { get; set; }
+
         public virtual ICollection<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
             = new HashSet<EMS_PROPOSED_SECURITY_AUTH_SHARES>();
 

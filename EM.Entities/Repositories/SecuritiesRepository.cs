@@ -1623,7 +1623,10 @@ namespace EM.Entities.Repositories
                 entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
                 SetSecurityDividendPropertyValues(security, entity);
                 SetSecuritySchedules(security, entity);
-
+                if (security.IsMultiCurrencyEnabled)
+                {
+                    entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
+                }
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
