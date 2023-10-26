@@ -108,3 +108,4 @@ declare var $uibModalInstance;
 declare var ej;
 declare var actuate: any;
 declare var ActiveXObject: any;
+//declare var dundas: any;
