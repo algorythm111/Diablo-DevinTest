@@ -20,6 +20,7 @@ namespace EM.DTO.Companies
         public string HideEquityholderCode { get; set; }
         public bool IsCapTableAnalyticsCompany { get; set; }
         public bool PubliclyTradedFlag { get; set; }
+        public CurrencySettingsDTO CurrencySettings { get; set; }
 
 
         public bool ShowChat { get; set; }

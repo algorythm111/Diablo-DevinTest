@@ -118,7 +118,10 @@ namespace EM.Entities.Repositories
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
-                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
+                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
+                c.ALLOWMULTICURRENCY,
+                c.EXCHANGERATEBASIS,
+                c.EMS_COMPANY_CURRENCIES
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -145,6 +148,14 @@ namespace EM.Entities.Repositories
                 {
                     City = entity.City,
                     State = entity.State
+                },
+                CurrencySettings = new CurrencySettings()
+                {
+                    AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
+                    ExchangeRateBasis = entity.EXCHANGERATEBASIS,
+                    Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
+                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .ToList(),
                 },
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,

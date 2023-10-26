@@ -93,6 +93,7 @@ interface BasicCompanyDTO {
     showBrokerJurisdiction: boolean;
     deuPrecision: number;
     companyAddress: Address;
+    currencySettings: CurrencySettings;
     channelPartnerId: number;
     hideEquityholderCode: string;
     isCapTableAnalyticsCompany: boolean;
