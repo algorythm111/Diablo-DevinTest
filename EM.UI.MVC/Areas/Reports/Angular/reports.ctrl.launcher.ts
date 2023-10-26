@@ -13,6 +13,7 @@
         vm.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
         vm.reportDundasId = '';
+        vm.dundasLogonToken = '';
 
         currentContext.set("REPORTS.RUNREPORTS");
 
@@ -50,6 +51,7 @@
                     action.hide = false;
                 }
                 vm.reportDundasId = response.dundasReportId;
+                vm.dundasLogonToken = response.logonToken;
             }
         });
 
@@ -303,7 +305,7 @@
             if (!isValid) return;
             reportSvc.isInitialized.initialized = false;
             vm.totangoLogging(reportSvc.reportCode);
-            var script = "listenDundasReport('" + vm.reportDundasId + "', '" + reportSvc.reportCode + "');";
+            var script = "listenDundasReport('" + vm.dundasLogonToken + "', '" + vm.reportDundasId + "', '" + reportSvc.reportCode + "');";
             reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
             reportSvc.isInitialized.initialized = true;
 

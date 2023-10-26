@@ -8,8 +8,6 @@
         var vm = this;
         vm.reportDundasId = "";
 
-        //vm.ViewOnly = dundas.embed.ViewOptions.VIEW_ONLY;
-
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
         if (reportCode === "") {

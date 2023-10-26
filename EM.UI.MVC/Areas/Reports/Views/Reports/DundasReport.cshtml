@@ -10,7 +10,7 @@
 <head>
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
-    <title id="title">Dundas Report</title>
+    <title id="title"></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
     <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
@@ -38,15 +38,16 @@
     <script type="text/javascript">
         var dundasBIUrl = 'https://engspl5.certent.com/PocInstance/';
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasReportId, reportName) {
+        function listenDundasReport(dundasLogonToken, dundasReportId, reportName) {
             var embedOptions = {
                 dundasBIUrl: dundasBIUrl,
                 controllerType: dundas.embed.ControllerType.REPORT,
                 fileSystemId: dundasReportId,
+                logonTokenId: dundasLogonToken,
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY
             };
 
-            document.getElementById("title").innerHTML += " - " + reportName;
+            document.getElementById("title").innerHTML = "Dundas Report" + " - " + reportName;
             var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
             dundasApp.load();
         };

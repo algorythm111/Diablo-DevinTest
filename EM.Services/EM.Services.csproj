@@ -544,6 +544,7 @@
     <Compile Include="Attributes\SkipReadOnlyCheckAttribute.cs" />
     <Compile Include="Background\HangfireJobManager.cs" />
     <Compile Include="Background\LogJobAttribute.cs" />
+    <Compile Include="Constants\Constants.cs" />
     <Compile Include="Controllers\AnalyticsController.cs" />
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />

@@ -28,6 +28,7 @@ using System.Net.Http.Formatting;
 using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
+using System.Web.Script.Serialization;
 
 namespace EM.Services.Controllers
 {
@@ -2085,10 +2086,73 @@ namespace EM.Services.Controllers
                         response.DundasReportId = null;
                         break;
                 }
+                response.LogonToken = GetDundasLogonToken();
                 response.ReportCode = reportCode;
             }
             return Request.CreateResponse(response);
         }
+
+        private string GetDundasLogonToken()
+        {
+            var logOnTokenOptions =
+                new
+                {
+                    accountName = Constants.Constants.DundasBIViewerUsername,
+                    password = Constants.Constants.DundasBIViewerPassword,
+                };
+
+            // Create the REST logon endpoint URI.
+            UriBuilder uriBuilder = new UriBuilder(Constants.Constants.DundasBIServerUri);
+            uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
+            Uri logonEndpoint = uriBuilder.Uri;
+
+            // Create string used in request body.
+            JavaScriptSerializer javaScriptSerializer = new JavaScriptSerializer();
+            string logOnTokenOptionsAsString =
+                javaScriptSerializer.Serialize(logOnTokenOptions);
+
+            // Create the HttpWebRequest.
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(logonEndpoint);
+            request.Method = "POST";
+            request.UseDefaultCredentials = true;
+            request.ContentType = "application/json";
+            request.ContentLength = logOnTokenOptionsAsString.Length;
+
+            // Write the request body to the stream.
+            using (StreamWriter requestWriter = new StreamWriter(request.GetRequestStream(), System.Text.Encoding.ASCII))
+            {
+                requestWriter.Write(logOnTokenOptionsAsString);
+            }
+
+            // Send the request and get the response.
+            string responseString;
+            using (WebResponse webResponse = request.GetResponse())
+            {
+                Stream webStream = webResponse.GetResponseStream();
+                using (StreamReader responseReader = new StreamReader(webStream))
+                {
+                    responseString = responseReader.ReadToEnd();
+                }
+            }
+
+            // Process the response.
+            Dictionary<string, object> responseData =
+                (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
+
+            string logOnFailureReason = responseData["logOnFailureReason"].ToString();
+            string message = responseData["message"].ToString();
+
+            if (logOnFailureReason != "None")
+            {
+                // Logon error.
+                throw new Exception(logOnFailureReason + ": " + message);
+            }
+
+            // Authentication successful - return the logon token.
+            Guid logOnToken = new Guid(responseData["logOnToken"].ToString());
+            return logOnToken.ToString();
+        }
+
         #endregion
     }
 }
