@@ -2078,7 +2078,7 @@ namespace EM.Services.Controllers
             {
                 switch (reportCode)
                 {
-                    case Constants.Constants.DundasReportId.NameAndAddress:
+                    case "ADMIN006":
                         response.DundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
                         break;
                     default:
