@@ -396,6 +396,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="exerciseTaxTreatment">EXERCISE TAX TREATMENT</label>
                                     <select name="exerciseTaxTreatment" id="exerciseTaxTreatment" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-required="true"
                                             ng-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment" ng-change="ctrl.ctSvc.register('exerciseTaxTreatment')"
                                             ng-disabled="ctrl.particiantInfoDisabled"
                                             ng-options="item.value as item.value for item in ctrl.participantService.options.exerciseTaxTreatments | orderBy: 'value'"></select>

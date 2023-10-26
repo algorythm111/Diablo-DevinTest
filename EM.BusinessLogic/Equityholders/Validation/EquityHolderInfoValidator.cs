@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using System.Linq;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -7,6 +8,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
         public EquityHolderInfoValidator()
         {
             RuleFor(x => x.AnnualSalary).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.ExerciseTaxTreatment).Must(x => new string[] { "Pay With Exercise", "Payroll Withholding", "Form 1099" }.Contains(x)).WithMessage("Incorrect Exercise Tax Treatment value.");
         }
     }
 }
