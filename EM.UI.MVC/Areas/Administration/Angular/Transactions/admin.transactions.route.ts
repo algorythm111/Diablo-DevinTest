@@ -521,6 +521,12 @@
         }
     }
 
-    transactionsModule.config(($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) => 
-        new TransactionsRouteConfig($stateProvider, $urlRouterProvider));
+    transactionsModule.config(
+        [
+            '$stateProvider',
+            '$urlRouterProvider',
+            ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) =>
+                new TransactionsRouteConfig($stateProvider, $urlRouterProvider)
+        ]
+    );
 }

@@ -346,6 +346,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_COMPANY_ROLE> BS__EMS_COMPANY_ROLES { get; set; }
         public DbSet<BS__EMS_COMPANY_ROLE_USER> BS__EMS_COMPANY_ROLE_USERS { get; set; }
         public DbSet<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORIES { get; set; }
+        public DbSet<EMS_COMPANY_CURRENCY> EMS_COMPANY_CURRENCIES { get; set; }
         public DbSet<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public DbSet<EMS_COMPANY_CONTACT> EMS_COMPANY_CONTACTS { get; set; }
         public DbSet<EMS_ONLINE_TEXT_PURPOSE> EMS_ONLINE_TEXT_PURPOSES { get; set; }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Companies;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -9,6 +10,7 @@ namespace EM.BusinessLogic.Awards
         public Dictionary<int, string> GrantPackageCodes { get; set; }
         public List<PerformanceCycleParameter> PerformanceSchedules { get; set; }
         public List<string> AwardLabels { get; set; }
+        public List<CurrencyInfo> ExchangeCurrencies { get; set; } = new List<CurrencyInfo>();
 
         public AwardOptions()
         {

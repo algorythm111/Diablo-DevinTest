@@ -18,8 +18,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         Address GetCompanyAddress(int companyId);
 
-        ISaveResult Create(Company company, int userId);
-        ISaveResult Update(Company company, int userId);
+        ISaveResult Create(Company company, int userId, int roleId);
+        ISaveResult Update(Company company, int userId, int roleId);
 
         ISaveResult Delete(int companyId);
         CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId);
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         BrokerPartner GetBrokerPartnerByCompanyId(int companyId);
         ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId);
         int GetMaxPlanSharePrecision(int companyId);
-        
+
         ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);
         ISaveResult DeleteLogo(int companyID, int userID);
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
@@ -46,6 +46,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetExerciseAgreementType(int companyId);
         bool IsUtxEnabled(int companyId);
         bool IsSetFMVWithDBJobEnabled(int companyId);
+        IDictionary<string, string> GetCurrencySymbols(int companyId);
 
         Dictionary<string, string> GetCurrencies(int companyId);
     }

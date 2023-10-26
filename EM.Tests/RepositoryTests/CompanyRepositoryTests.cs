@@ -132,13 +132,13 @@ namespace EM.Tests.RepositoryTests
             var initialWs = company.WebAddress;
             company.WebAddress = "www.diablo.com";
 
-            var result = CompanyRepository.Update(company, userId);
+            var result = CompanyRepository.Update(company, userId, 0);
             company = CompanyRepository.GetCompanyById(companyId);
 
             Assert.NotEqual(initialWs, company.WebAddress);
             company.WebAddress = initialWs;
 
-            result = CompanyRepository.Update(company, userId);
+            result = CompanyRepository.Update(company, userId, 0);
         }
 
         [Fact(Skip = "Ignore")]
@@ -147,7 +147,7 @@ namespace EM.Tests.RepositoryTests
         {
             var userId = SessionScaffolder.GetUserId("ENGR");
             Company company = CreateTestCompany();
-            var creationResult = CompanyRepository.Create(company, userId);
+            var creationResult = CompanyRepository.Create(company, userId, 0);
             Assert.True(creationResult.Successful);
 
             try

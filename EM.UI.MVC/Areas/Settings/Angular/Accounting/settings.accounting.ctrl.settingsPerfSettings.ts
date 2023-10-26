@@ -43,7 +43,7 @@
                     (newValue.evf && !oldValue.evf) || (newValue.flags && !oldValue.flags)) {
                     $timeout(() => {
                         $(".ui-grid").parent().trigger("resize");
-                    }, 200);
+                    }, 0);
                 }
             }
         );

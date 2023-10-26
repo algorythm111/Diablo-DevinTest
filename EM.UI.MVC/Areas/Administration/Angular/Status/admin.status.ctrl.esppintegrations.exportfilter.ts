@@ -1,5 +1,5 @@
 ﻿(function() {
-    'use strict';
+
     angular.module("admin.status").controller("esppExportFilterController", ctrl);
 
 
@@ -143,7 +143,6 @@
 
         vm.updateFileConfig = function (type, item) {
             uiAlertsService.clearAlerts();
-            let alert;
             // template locator
             var protocol = $location.protocol();
             var host = $location.host();
@@ -166,8 +165,12 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.clearAlerts();
                 vm.spinner.active = true;
-                alert.type = "info";
-                alert.message = type === "New" ? "Adding Configuration..." : "Updating Configuration...";
+                
+                let alert: IAlert = {
+                    message: type === "New" ? "Adding Configuration..." : "Updating Configuration...",
+                    type: "info"
+                };
+
                 uiAlertsService.addNewAlert(alert);
 
                 var savePromise = vm.gateway.updateEsppFilter(vm.connectorCompanyId, result);
@@ -181,6 +184,7 @@
                     .catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
+                    }).finally(() => {
                         vm.spinner.active = false;
                     });
                 return;
@@ -189,7 +193,6 @@
         };
 
         vm.deleteFileConfig = function () {
-            let alert;
             uiAlertsService.clearAlerts();
             var deleteItems = [];
             vm.selectedFileConfigs.forEach(function (item) {
@@ -201,8 +204,11 @@
                 return;
             }
 
-            alert.type = "info";
-            alert.message = "Deleting Selected...";
+            let alert: IAlert = {
+                message: "Deleting Selected...",
+                type: "info"
+            };
+
             uiAlertsService.addNewAlert(alert);
             vm.spinner.active = true;
 

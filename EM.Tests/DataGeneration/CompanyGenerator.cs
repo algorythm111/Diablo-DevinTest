@@ -102,9 +102,9 @@ namespace EM.Tests.DataGeneration
             company.SecondaryContactInfo = company.PrimaryContactInfo;
 
 
-            var result = _companyRepo.Create(company, 0);
+            var result = _companyRepo.Create(company, 0, 0);
             company.Id = result.CreatedIds.First();
-            _companyRepo.Update(company, 0);
+            _companyRepo.Update(company, 0, 0);
 
             //var rolemap = new BS__EMS_COMPANY_ROLE();
             //rolemap.ROLEID = 22;

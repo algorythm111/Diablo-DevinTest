@@ -18,6 +18,8 @@ using EM.DTO.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using EM.Services.Providers.CurrencyRates;
+using EM.Utilities.Helpers;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
@@ -32,6 +34,7 @@ namespace EM.Services.Controllers
         private readonly ICompanyRepository _companyRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
         private readonly ICompanyValidationRepository _companyValidationRepository;
+        private readonly ICurrencyRatesProvider _currencyRatesProvider;
 
         /// <summary>
         ///
@@ -39,11 +42,17 @@ namespace EM.Services.Controllers
         /// <param name="companyRepository"></param>
         /// <param name="seedCapitalRepository"></param>
         /// <param name="companyValidationRepository"></param>
-        public CompanyController(ICompanyRepository companyRepository, ISeedCapitalRepository seedCapitalRepository, ICompanyValidationRepository companyValidationRepository)
+        /// <param name="currencyRatesProvider"></param>
+        public CompanyController(
+            ICompanyRepository companyRepository,
+            ISeedCapitalRepository seedCapitalRepository,
+            ICompanyValidationRepository companyValidationRepository,
+            ICurrencyRatesProvider currencyRatesProvider)
         {
             _companyRepository = companyRepository;
             _seedCapitalRepository = seedCapitalRepository;
             _companyValidationRepository = companyValidationRepository;
+            _currencyRatesProvider = currencyRatesProvider;
         }
 
         /// <summary>
@@ -81,11 +90,22 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
             int? brokerId = null;
-            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
             {
                 brokerId = SessionVars.AdvisorCompanyId;
             }
-            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
+            return GetResponse<CompanyOptionsDTO>(() =>
+            {
+                var companyOptions = _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup, brokerId);
+                var availableCurrencies = _currencyRatesProvider.GetAvailableCurrencies();
+                if (availableCurrencies != null)
+                {
+                    companyOptions.ExchangeCurrencies = availableCurrencies
+                        .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.Symbol))
+                        .ToList();
+                }
+                return companyOptions;
+            });
         }
 
         /// <summary>
@@ -122,7 +142,7 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(errors);
             }
 
-            var result = _companyRepository.Create(company, SessionVars.UserID);
+            var result = _companyRepository.Create(company, SessionVars.UserID, SessionVars.RoleID);
             return !result.Successful
                 ? CreateErrorResponse(result.Errors.ToList())
                 : Request.CreateResponseMessage(result);
@@ -144,21 +164,23 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
-            if (SessionVars.CompanyID != companyDTO.Id) {
+            if (SessionVars.CompanyID != companyDTO.Id)
+            {
                 //var errors = new List<string> { "Company ID mismatch" };
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
             var company = Mapper.Map<Company>(companyDTO);
             var validationResult = company.Validate(_companyValidationRepository);
-            if (!validationResult.IsValid) {
+            if (!validationResult.IsValid)
+            {
                 var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
                 return CreateErrorResponse(errors);
             }
 
             var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
-                : _companyRepository.Update(company, SessionVars.UserID);
+                : _companyRepository.Update(company, SessionVars.UserID, SessionVars.RoleID);
 
             if (!result.Successful)
             {
@@ -252,7 +274,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteLogo(int companyId)
         {
-            if(companyId != SessionVars.CompanyID)
+            if (companyId != SessionVars.CompanyID)
                 return Request.CreateResponse(HttpStatusCode.BadRequest);
 
             var result = _companyRepository.DeleteLogo(SessionVars.CompanyID, SessionVars.UserID);

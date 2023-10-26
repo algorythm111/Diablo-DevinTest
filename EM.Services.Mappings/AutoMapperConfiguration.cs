@@ -229,6 +229,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
                 config.AddProfile(new ToEquityHolderSliceDTOProfile());
                 config.AddProfile(new ToCompanyContactDTOProfile());
+                config.AddProfile(new ToCurrencyInfoDTOProfile());
+                config.AddProfile(new ToCurrencySettingsDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
@@ -747,6 +749,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new FromDecimalizationSettingsDTOProfile());
                 config.AddProfile(new FromCompanyContactDTOProfile());
+                config.AddProfile(new FromCurrencySettingsDTOProfile());
+                config.AddProfile(new FromCurrencyInfoDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

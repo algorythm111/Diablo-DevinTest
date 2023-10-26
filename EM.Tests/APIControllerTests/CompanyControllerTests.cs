@@ -29,7 +29,7 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, testRole.ToInt(), testCompany.ToInt());
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new CompanyController(CompanyRepository, SeedCapitalRepository, CompanyValidationRepository) { ControllerContext = context };
+            var controller = new CompanyController(CompanyRepository, SeedCapitalRepository, CompanyValidationRepository, null) { ControllerContext = context };
 
             var response = controller.GetCompany(testCompany);
             var result = response.Content.ReadAsAsync<CompanyDTO>().Result;

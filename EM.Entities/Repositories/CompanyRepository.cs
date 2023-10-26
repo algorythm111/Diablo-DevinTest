@@ -36,8 +36,13 @@
 *****************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
@@ -45,6 +50,8 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Enums;
@@ -54,17 +61,10 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities.Extensions;
-using LinqKit;
-using Oracle.ManagedDataAccess.Client;
-using System.Data;
-using System.Data.Entity;
-using System.Security.Cryptography;
-using System.Text;
-using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Brokers.Enums;
-using EM.BusinessLogic.Transactions.Enums;
 using Isopoh.Cryptography.Argon2;
+using LinqKit;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -439,7 +439,10 @@ namespace EM.Entities.Repositories
                         DS_ActivityStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_ACTIVITYSTARTDATE ?? null,
                         DS_TransactionsStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_TRANSACTIONSTARTDATE ?? null,
                         HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
-                        HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1
+                        HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
+                        x.ALLOWMULTICURRENCY,
+                        x.EXCHANGERATEBASIS,
+                        x.EMS_COMPANY_CURRENCIES
                     }).ToList();
 
                 var companies = new List<Company>();
@@ -491,7 +494,15 @@ namespace EM.Entities.Repositories
                         IsBamlOrFidelity = companyBrokerInterface != null && (companyBrokerInterface.BROKERID == 107051 || companyBrokerInterface.BROKERID == 153064),
                         FixExerciseSettings = CreateFixExerciseSettings(entity),
                         ParticipantPortalConfiguration = CreateNewParticipantPortalConfiguration(entity),
-                        EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, entity.Id.ToInt()).Enabled
+                        EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, entity.Id.ToInt()).Enabled,
+                        CurrencySettings = new CurrencySettings()
+                        {
+                            AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
+                            ExchangeRateBasis = entity.EXCHANGERATEBASIS,
+                            Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
+                                .ToList(),
+                        },
                     };
 
                     companies.Add(c);
@@ -573,12 +584,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult Create(Company company, int userId)
+        public ISaveResult Create(Company company, int userId, int roleId)
         {
             var result = new SaveResult();
             try
             {
-                result = PersistCompany(company, userId, true);
+                result = PersistCompany(company, userId, roleId, true);
             }
             catch (Exception ex)
             {
@@ -591,12 +602,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult Update(Company company, int userId)
+        public ISaveResult Update(Company company, int userId, int roleId)
         {
             var result = new SaveResult();
             try
             {
-                result = PersistCompany(company, userId, false);
+                result = PersistCompany(company, userId, roleId, false);
             }
             catch (Exception ex)
             {
@@ -735,6 +746,7 @@ namespace EM.Entities.Repositories
             options.StatesOfIncorporation = GetStatesOfIncorporation(companyId);
             options.CountriesOfIncorporation = GetCountries(companyId);
             options.Currencies = GetCurrencies(companyId);
+            options.CurrencySymbols = GetCurrencySymbols(companyId);
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
             options.ExchangeClosedRules = GetExchangeClosedRules();
@@ -866,7 +878,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool IsSetFMVWithDBJobEnabled(int companyid) 
+        public bool IsSetFMVWithDBJobEnabled(int companyid)
         {
             return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyid)
                 .Select(x => x.SETFMVWITHDBJOB).FirstOrDefault()?.ToUpper() == "Y";
@@ -1026,7 +1038,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistCompany(Company company, int userId, bool createNew)
+        private SaveResult PersistCompany(Company company, int userId, int roleId, bool createNew)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -1143,10 +1155,31 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
+                entity.ALLOWMULTICURRENCY = company.CurrencySettings.AllowMultiCurrency ? "Y" : "N";
+                entity.EXCHANGERATEBASIS = company.CurrencySettings.ExchangeRateBasis;
+
+                // Remove deselected currencies
+                context.EMS_COMPANY_CURRENCIES.RemoveRange(
+                    entity.EMS_COMPANY_CURRENCIES
+                        .Where(x => !company.CurrencySettings.Currencies.Any(c => c.IsoSymbol == x.ISOCURRENCYSYMBOL)));
+
+                // Add newly selected currencies
+                var existingCurrencies = entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList();
+                var newCurrencies = company.CurrencySettings.Currencies
+                    .Where(x => !existingCurrencies.Contains(x.IsoSymbol))
+                    .Select(x => new EMS_COMPANY_CURRENCY() { 
+                        ISOCURRENCYSYMBOL = x.IsoSymbol,
+                        LASTMODROLEID = roleId,
+                        LASTMODUSERID = userId,
+                    })
+                    .ToList();
+                entity.EMS_COMPANY_CURRENCIES.AddRange(newCurrencies);
+
                 if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
                     entity.LASTMODUSERID = userId;
+                    entity.LASTMODROLEID = roleId;
                 }
                 // must save here before saving the contact to create the id for the FK
                 result.RecordsChanged += context.SaveChanges();
@@ -1161,6 +1194,7 @@ namespace EM.Entities.Repositories
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
                     entity.LASTMODUSERID = userId;
+                    entity.LASTMODROLEID = roleId;
                 }
                 result.RecordsChanged += context.SaveChanges();
 
@@ -1178,7 +1212,7 @@ namespace EM.Entities.Repositories
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
                     result.RecordsChanged += context.SaveChanges();
-                    
+
                     UpdateServUAccount(oldClientCompanyId, company, entity.OVERRIDEEXPIREFTPPASSWORD == "Y");
 
                     trans.Commit();
@@ -1684,8 +1718,8 @@ namespace EM.Entities.Repositories
                         join curr in context.BS__LOOKUP_VALUES
                             on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
                         where co.COMPANYID == companyId
-                              && curr.LOOKUPCATEGORYID == 21
-                              && co.LOOKUPCATEGORYID == 6
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
                               && curr.DESCRIPTION != null
                               && co.VALUE != "USA"
                         orderby co.DESCRIPTION
@@ -1706,6 +1740,32 @@ namespace EM.Entities.Repositories
             dict.Add("USA", "United States Dollar ($)");
 
             return dict;
+        }
+
+        [Trace]
+        public IDictionary<string, string> GetCurrencySymbols(int companyId)
+        {
+            var query = context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId)
+                .Where(x => x.LOOKUPCATEGORYID == 21) // 21 = CountryCurrency
+                .Where(x => x.DESCRIPTION != null)
+                .Where(x => x.VALUE != "USA")
+                .Select(x => new { x.VALUE, x.DESCRIPTION })
+                .OrderBy(x => x.VALUE)
+                .Distinct();
+
+            var entities = query.AsEnumerable();
+
+            var result = entities.ToSafeDictionary(x => x.VALUE, x =>
+            {
+                var currencyData = x.DESCRIPTION.Split('|');
+                return currencyData.Length > 1 ? currencyData[1] : null;
+            }, x => x.VALUE?.Length == 3);
+
+            result.Add("USA", "USD");
+            result = result.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
+
+            return result;
         }
 
         /// <summary>
@@ -1815,7 +1875,7 @@ namespace EM.Entities.Repositories
                     if (entity == null)
                     {
                         var ex = new Exception("No company extended for company: " + company.Id);
-                        Log.Error(ex , "No company extended for company");
+                        Log.Error(ex, "No company extended for company");
                         throw ex;
                     }
                 }
@@ -1878,10 +1938,10 @@ namespace EM.Entities.Repositories
                 entity.COMPANYBROKERID = companyBrokerId;
                 context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Add(entity);
             }
-            else if(companyBroker.LimitPriceChange.ContainsKey(false) && entity != null)
+            else if (companyBroker.LimitPriceChange.ContainsKey(false) && entity != null)
             {
                 context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Remove(entity);
-            }   
+            }
         }
 
         /// <summary>
@@ -2160,7 +2220,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InFullName", OracleDbType.Varchar2, company.CompanyName, ParameterDirection.Input),
                 new OracleParameter("InPasswordNeverExpires", OracleDbType.Char, passwordNeverExpires ? "Y" : "N", ParameterDirection.Input)
             };
-            
+
             context.Database.ExecuteSqlCommand("begin pkg_ems_serv_u.SyncUserAccount(:InOldLoginID, :InNewLoginID, :InPasswordHash, :InFullName, :InPasswordNeverExpires); end;", oracleParams);
         }
 
@@ -2203,7 +2263,7 @@ namespace EM.Entities.Repositories
 
             return passwordHash;
         }
-        
+
         /// <summary>
         /// Create or update Contact Info based on primary contact info
         /// </summary>
@@ -2651,7 +2711,7 @@ namespace EM.Entities.Repositories
                 SplashScreenMessage = entity.EMS_COMPANY_EXTENDED.SPLASHSCREENMESSAGE,
                 ShowActionsWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_ACTIONS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowNewsAndUpdatesWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_NEWS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                DisplayBlackoutPeriodBanner = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_BLACKOUT_PERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),                
+                DisplayBlackoutPeriodBanner = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_BLACKOUT_PERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ActivityStartDate = (DateTime?)entity.DS_ActivityStartDate ?? new DateTime(0),
                 ShowActivityWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_ACTIVITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowChartWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_CHART, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2941,7 +3001,7 @@ namespace EM.Entities.Repositories
                 HDEstimatedGain = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDESTGAIN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedProceed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDESTPROCEED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDAvailableSaleDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_HDAVAILABLESALEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                
+
                 // Cash Dividends
                 DIDivId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIDIVID, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DITransactionId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITRANSACTIONID, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -3288,4 +3348,3 @@ namespace EM.Entities.Repositories
         #endregion
     }
 }
-

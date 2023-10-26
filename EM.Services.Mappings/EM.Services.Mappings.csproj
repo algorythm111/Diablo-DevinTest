@@ -161,6 +161,7 @@
     <Compile Include="FromDTO\Companies\FromCompanyContactDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCurrencyInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDashboardSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromEsppColumnsSettingsDTOProfile.cs" />
@@ -169,6 +170,7 @@
     <Compile Include="FromDTO\Companies\FromFixSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromLabelInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromLegacyPortalOptionsDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCurrencySettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromOtherSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalSettingsDTOProfile.cs" />
@@ -566,6 +568,8 @@
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyContactDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCurrencySettingsDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCurrencyInfoDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEquityHolderSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />
