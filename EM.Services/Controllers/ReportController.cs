@@ -2059,5 +2059,36 @@ namespace EM.Services.Controllers
         #endregion`
 
 
+        #region DundasReport
+
+        /// <summary>
+        /// Gets a report by report code
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("DundasReport/ReportId/{reportCode}")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetDundasReportId(string reportCode)
+        {
+            DundasReportDTO response = new DundasReportDTO();
+            if (!string.IsNullOrEmpty(reportCode))
+            {
+                switch (reportCode)
+                {
+                    case Constants.Constants.DundasReportId.NameAndAddress:
+                        response.DundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
+                        break;
+                    default:
+                        response.DundasReportId = null;
+                        break;
+                }
+                response.ReportCode = reportCode;
+            }
+            return Request.CreateResponse(response);
+        }
+        #endregion
     }
 }

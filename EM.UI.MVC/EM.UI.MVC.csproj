@@ -583,6 +583,7 @@
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportBuilder\reports.builder.service.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.all.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.favorite.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\Dundas\reports.ctrl.reportDundas.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.formReportLauncher.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.handsFreeCtrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.interactiveViewCtrl.ts" />

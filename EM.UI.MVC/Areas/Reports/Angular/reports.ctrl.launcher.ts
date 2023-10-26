@@ -12,6 +12,7 @@
         vm.hideInteractive = profileStorage["hideInteractive"] === "Y";
         vm.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
+        vm.reportDundasId = '';
 
         currentContext.set("REPORTS.RUNREPORTS");
 
@@ -40,6 +41,17 @@
         if (vm.reportService.reportCode !== reportCode) {
             vm.reportService.initializeData(reportCode);
         };
+
+        var promise = reportSvc.getDundasReportId(reportSvc.reportCode);
+        promise.then(function (response) {
+            if (response.dundasReportId != null) {
+                var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN DUNDAS"; });
+                if (action) {
+                    action.hide = false;
+                }
+                vm.reportDundasId = response.dundasReportId;
+            }
+        });
 
         vm.quickLook = function () {
             var cshid = vm.reportService.getCSHID(vm.reportService.reportCode);
@@ -282,15 +294,18 @@
         };
 
         vm.runDundas = function (withOutKeepAlive) {
-            if (!withOutKeepAlive)
+            if (!withOutKeepAlive) {
                 if (vm.keepAlive(true, 6)) {
                     return;
                 }
-
+            }
             var isValid = validateFields();
             if (!isValid) return;
-
-            reportPopupSvc.popUpPrint("", dundasReportUrl);
+            reportSvc.isInitialized.initialized = false;
+            vm.totangoLogging(reportSvc.reportCode);
+            var script = "listenDundasReport('" + vm.reportDundasId + "', '" + reportSvc.reportCode + "');";
+            reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
+            reportSvc.isInitialized.initialized = true;
 
             //$uibModal.open({
             //    templateUrl: "/em/Areas/Reports/Angular/reports.modal.runHandsFree.html",
@@ -442,6 +457,7 @@
             {
                 displayName: "RUN DUNDAS",
                 action: vm.runDundas,
+                hide: true,
                 disabled: true,
                 origDisable: true
             },

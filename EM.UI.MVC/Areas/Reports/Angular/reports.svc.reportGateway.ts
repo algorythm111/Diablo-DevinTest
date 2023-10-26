@@ -130,6 +130,12 @@
             return deleteReport.query().$promise;
         };
 
+        me.getDundasReportId = function (reportCode) {
+            var getDundasReportId = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/DundasReport/ReportId/:code", { code: reportCode }, null, false);
+            return getDundasReportId.query().$promise;
+        };
+
     }
 
 })();

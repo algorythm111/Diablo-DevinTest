@@ -49,7 +49,7 @@
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
         me.criteriaName = "",
-            me.reportCode = "";
+        me.reportCode = "";
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -985,6 +985,12 @@
                 pageTitle: ""
             };
         }
+
+        me.getDundasReportId = function (reportCode: any) {
+            var getDundasReportIdPromise = me.gateway.getDundasReportId(reportCode);
+            getDundasReportIdPromise.then(function (response) {});
+            return getDundasReportIdPromise;
+        };
     }
 
 })();
