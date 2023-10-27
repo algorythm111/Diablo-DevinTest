@@ -789,7 +789,7 @@ namespace EM.Entities.Repositories
             securityOptions.Branches = GetLookupTableOptions(companyId, LookupCategory.Branch);
             securityOptions.Sections = GetLookupTableOptions(companyId, LookupCategory.Section);
             securityOptions.ExperienceGroups = GetLookupTableOptions(companyId, LookupCategory.ExperienceGroup);
-            securityOptions.StockExchangeCurrencies = companyRepository.GetCurrencies(companyId);
+            securityOptions.StockExchangeCurrencies = companyRepository.GetCompanyCurriencies(companyId);
             return securityOptions;
         }
 

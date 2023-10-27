@@ -520,6 +520,43 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public Dictionary<string, string> GetCompanyCurriencies(int companyId)
+        {
+            try
+            {
+                var predicate = PredicateBuilder.True<BS__EMS_COMPANY>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+
+                var entity = context.BS__EMS_COMPANIES
+                        .AsExpandable()
+                        .Where(predicate)
+                        .Select(x => new { x.EMS_COMPANY_CURRENCIES })
+                        .FirstOrDefault();
+
+                var currencyInfo = entity.EMS_COMPANY_CURRENCIES
+                     .Select(curr => CurrencyInfo.FromIsoCurrencySymbol(curr.ISOCURRENCYSYMBOL))
+                     .OrderBy(x => x.EnglishName).ToList();
+
+                Dictionary<string, string> currencies = new Dictionary<string, string>();
+
+                foreach (var curr in currencyInfo)
+                {
+                    if (!currencies.ContainsKey(curr.IsoSymbol))
+                    {
+                        currencies.Add(curr.IsoSymbol, $"{curr.IsoSymbol} ({curr.Symbol}) - {curr.EnglishName}");
+                    }
+                }
+                return currencies;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "GetCompanyCurriencies errored.");
+                Log.Error(ex.InnerException, "GetCompanyCurriencies errored. Inner exception");
+            }
+            return new Dictionary<string, string>();
+        }
+
+        [Transaction]
         public int GetCompanyIdByURL(string vanityUrl)
         {
             int companyId = 0;
@@ -1167,7 +1204,8 @@ namespace EM.Entities.Repositories
                 var existingCurrencies = entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList();
                 var newCurrencies = company.CurrencySettings.Currencies
                     .Where(x => !existingCurrencies.Contains(x.IsoSymbol))
-                    .Select(x => new EMS_COMPANY_CURRENCY() { 
+                    .Select(x => new EMS_COMPANY_CURRENCY()
+                    {
                         ISOCURRENCYSYMBOL = x.IsoSymbol,
                         LASTMODROLEID = roleId,
                         LASTMODUSERID = userId,
@@ -1712,7 +1750,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <returns></returns>
         [Trace]
-        public Dictionary<string, string> GetCurrencies(int companyId)
+        private Dictionary<string, string> GetCurrencies(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES

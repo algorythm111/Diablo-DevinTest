@@ -48,6 +48,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSetFMVWithDBJobEnabled(int companyId);
         IDictionary<string, string> GetCurrencySymbols(int companyId);
 
-        Dictionary<string, string> GetCurrencies(int companyId);
+        Dictionary<string, string> GetCompanyCurriencies(int companyId);
     }
 }
