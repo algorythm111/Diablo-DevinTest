@@ -16,5 +16,7 @@ namespace EM.Services.Models
         public decimal AverageRate { get; set; }
         public string CurrencySymbol { get; set; }
         public string CurrencyName { get; set; }
+        public decimal SpecialRate { get; set; }
+        public decimal DefaultRate { get; set; }
     }
 }
