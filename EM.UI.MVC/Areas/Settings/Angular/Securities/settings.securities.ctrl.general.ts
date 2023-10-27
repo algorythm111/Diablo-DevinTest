@@ -3,8 +3,7 @@
 
     angular.module('settings.securities').controller('settingsSecuritiesGeneralController', controllerFn);
 
-    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage"];
-
+    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage","$uibModal"];
     var constants = {
         convertibleTypeRegex: /^.*\bconvertible$/i,
         neitherDividendsPaidRegex: /^\s*neither\s*$/i
@@ -12,7 +11,7 @@
 
     var conversionPriceDescription = "Conversion Price";
 
-    function controllerFn(securitySvc, validationService, $scope, $localStorage) {
+    function controllerFn(securitySvc, validationService, $scope, $localStorage, $uibModal) {
         var vm = this;
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";
@@ -128,6 +127,16 @@
             if (!vm.securitySvc.securityDetail.liquidationPrefMultiple) {
                 vm.securitySvc.securityDetail.liquidationPrefMultiple = 1;
             }
+        };
+
+        vm.showWarningForCurrency = () => {
+            $uibModal.open({
+                templateUrl:
+                    '/em/Areas/Settings/Angular/Securities/settings.securities.modal.warningForCurrency.html',
+                controller: 'settingsSecuritiesStockCurrencyWarningCtrl',
+                controllerAs: 'ctrl',
+                size: 'sm'
+            });
         };
 
         function setCapAnalyticsParameterDefaults() {

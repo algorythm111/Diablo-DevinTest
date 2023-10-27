@@ -71,7 +71,8 @@
                                 <label class="form-label">
                                     CURRENCY
                                 </label>
-                               <select class="form-control input-sm" ng-required="ctrl.securitySvc.securityDetail.isMultiCurrencyEnabled === true"
+                                <span class="pull-right icon-btn fa fa-info-circle fa-md" ng-click="ctrl.showWarningForCurrency()" title="View Warning" tooltip></span>
+                                <select class="form-control input-sm" ng-required="ctrl.securitySvc.securityDetail.isMultiCurrencyEnabled === true"
                                         ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"
                                         ng-options="currency.id.toUpperCase() as currency.value for currency in ctrl.securitySvc.securityOptions.stockExchangeCurrencies">
                                     <option value=""></option>
