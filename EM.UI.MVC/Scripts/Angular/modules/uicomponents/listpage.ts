@@ -44,7 +44,7 @@
 
         // control the all/filter drop down
         vm.filterPicker = "all";
-        
+
         // force loading all pages. needed for filtering and exports
         vm.allDataLoaded = false;
 
@@ -524,7 +524,7 @@
                             }
 
                             if (selectOptions === undefined) {
-                                selectOptions = [];   
+                                selectOptions = [];
                             }
 
                             column.filter.selectOptions = selectOptions.sort((a: any, b: any): number => {
@@ -643,12 +643,12 @@
                     if (vm.gridOptions.allRowsSelected && $scope.data.length < vm.totalAvailableRows) {
                         vm.loadAllGridData()
                             .then(() => {
-                                $timeout(() => { 
-                                    gridApi.selection.selectAllVisibleRows(); 
+                                $timeout(() => {
+                                    gridApi.selection.selectAllVisibleRows();
                                 }, 100)
                             })
                             .finally(() => {
-                                 vm.gridSpinner.active = false;
+                                vm.gridSpinner.active = false;
                             });
                     }
 
@@ -751,8 +751,8 @@
                         $scope.data = result.data;
                         deferredPromise.resolve();
                     })
-                    .finally(() => { 
-                        vm.gridSpinner.active = false; 
+                    .finally(() => {
+                        vm.gridSpinner.active = false;
                     });
 
                 return deferredPromise.promise;
@@ -899,7 +899,7 @@
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/customcolumns.template.html"
             });
 
-            modalInstance.result.then((result: { availableColumns: UiGridColumn[], selectedColumns: UiGridColumn[]}) => {
+            modalInstance.result.then((result: { availableColumns: UiGridColumn[], selectedColumns: UiGridColumn[] }) => {
                 applyColumnSelection(result.selectedColumns, result.availableColumns);
             });
         };
@@ -1133,7 +1133,7 @@
                 vm.onclickfunc()(row.entity);
                 return;
             }
-            
+
             let targetId = row.entity.id;
 
             if (angular.isDefined(vm.pagesource)) {
@@ -1312,10 +1312,15 @@
 
         function exportFunction(): void {
             // 'this' contextually references the action menu object (see UiGridAction TS interface)
-            if (this.dataExportFormat === "csv") {
-                $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
-            } else if (this.dataExportFormat === "pdf") {
-                $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
+            if ($scope.gridApi.selection.getSelectAllState()) {
+                exportAllFunction();
+            }
+            else {
+                if (this.dataExportFormat === "csv") {
+                    $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
+                } else if (this.dataExportFormat === "pdf") {
+                    $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
+                }
             }
         }
 
@@ -1387,7 +1392,7 @@
             const originalCols = [...vm.columnDefs];
             const sessionCols = getFromLocalStorage<UiGridColumnDef[]>("columnDefs");
             let isColsUnchanged = true;
-            
+
             if (sessionCols && sessionCols.length > 0 && sessionCols.length === originalCols.length) {
                 for (let index = 0; index < sessionCols.length; index++) {
                     let foundCol = false;
@@ -1448,7 +1453,7 @@
         function applyColumnSelection(selectedColumns: UiGridColumn[], availableColumns: UiGridColumn[]): void {
             const sortedDefinitions: UiGridColumnDef[] = [];
             const columnLocations: number[] = [];
-            
+
             selectedColumns.forEach((col: UiGridColumn) => {
                 const definitionIndex = findWithAttr(vm.columnDefs, "displayName", col);
                 const definition = vm.columnDefs[definitionIndex];
@@ -1483,7 +1488,7 @@
                         }
                     });
                 }
-             });
+            });
         };
 
         // date filter functions
@@ -1520,8 +1525,8 @@
         }
 
         function convertDateToProperFormat(value: string): Date {
-            const dateFormat = angular.isDefined($localStorage.companyDateFormat) 
-                ? $localStorage.companyDateFormat.toUpperCase() 
+            const dateFormat = angular.isDefined($localStorage.companyDateFormat)
+                ? $localStorage.companyDateFormat.toUpperCase()
                 : "MM/DD/YYYY";
 
             const formatItems = dateFormat.toLowerCase().split("/");
@@ -1536,7 +1541,7 @@
 
         function filterSelected(term: string | KeyValuePair[], value: any): boolean {
             let flag = false;
-            
+
             if (term.length === 0) {
                 flag = true;
             }
@@ -1605,7 +1610,7 @@
                     controller
                 ],
                 controllerAs: "vm",
-                restrict: "EA",             
+                restrict: "EA",
                 scope: {
                     actionlist: "=actionlist", // array of actions that can be done on this page. Key = display name, Value = function to fire
                     appscopeprovider: "=?appscopeprovider", // optional link to an external scope
