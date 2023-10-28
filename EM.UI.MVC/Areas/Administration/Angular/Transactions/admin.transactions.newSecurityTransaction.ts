@@ -46,6 +46,24 @@
             $state.go("Transactions.SecurityTransactions");
         }
 
+        vm.validateSelectedUsers = function() {
+            let alert;
+            if(vm.selectedSecurityOwners.length > 0) {                
+                uiAlertsService.clearAlerts();
+                vm.goToCompleteDetails();
+            }
+            else {
+                uiAlertsService.clearAlerts();
+                vm.validationContext.persistTabErrors = true;
+                alert = {};
+                alert.type = "danger";
+                if (vm.selectedSecurityOwners.length === 0) {
+                    alert.message = "A Security Owner must be selected";
+                }
+                uiAlertsService.addNewAlert(alert);
+            }
+        }
+
         vm.persist = function(shouldExit) {
             
             var isValid = vm.validationContext.newSecurityTransactionForm;

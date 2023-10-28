@@ -7,11 +7,6 @@
                     <span>New Security Transaction</span>
                 </h1>
             </div>
-
-            <!-- actions -->
-            <div class="col-sm-2 pull-right">
-                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
-            </div>
         </div>
 
         <div class="row">
@@ -21,20 +16,38 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-12">
+            <div class="col-sm-9">
                 <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                     <li role="presentation">
-                        <a role="tab" ng-click="ctrl.goToSelectUsers()"
-                           ui-sref="Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner"
+                        <a role="tab" class="click-disabled" ng-class="ctrl.selectingUsers ? 'tab-title-active' : ''"
                            ui-sref-active="tab-title-active">Select Security Owner</a>
                     </li>
                     <li role="presentation" ng-class="ctrl.transactionSvc.validationContext.newSecurityTransactionFrom|| !ctrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                        <a role="tab" ng-click="ctrl.goToCompleteDetails()"
-                           ui-sref="Transactions.SecurityTransactions.NewTransaction.CompleteDetails"
+                        <a role="tab" class="click-disabled" ng-class="ctrl.selectingUsers ? '' : 'tab-title-active'"
                            ui-sref-active="tab-title-active">Complete Details</a>
                     </li>
                 </ul>
 
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group pull-right">
+                    <button type="button" class="btn btn-secondary"
+                            ng-disabled="ctrl.selectingUsers"
+                            ng-click="ctrl.goToSelectUsers()">
+                        Back
+                    </button>
+                    <button type="button" class="btn btn-primary"
+                            ng-show="ctrl.selectingUsers"
+                            ng-click="ctrl.validateSelectedUsers()">
+                        Next
+                    </button>
+                    <button type="button" class="btn btn-primary"
+                            ng-disabled="false"
+                            ng-show="!ctrl.selectingUsers"
+                            ng-click="ctrl.saveAndExit()">
+                        Create
+                    </button>
+                </div>
             </div>
         </div>
 </div><!-- End title bar -->
