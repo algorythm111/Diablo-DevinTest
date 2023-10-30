@@ -1,99 +1,99 @@
-﻿(function () {
+﻿(() => {
+    class AdminGrantsNewGrantConfirmController {
 
-    'use strict';
+        public awardLabels = "";
+        public isLoading = false;
 
-    angular.module('admin.grants').controller('adminGrantsNewGrantConfirmController', ctrlFn);
+        static readonly $inject = [
+            "$scope",
+            "grantService",
+            "uiAlertsService",
+            "$state",
+            "$stateParams",
+            '$confirm'
+        ];
 
-    ctrlFn.$inject = ["$scope", "grantService", "uiAlertsService", "$state", "$stateParams", '$confirm'];
-    function ctrlFn($scope, grantService, uiAlertsService, $state, $stateParams, $confirm) {
-        uiAlertsService.clearAlerts();
-        if (!$stateParams.grantType) {
-            $state.go("Grantees");
-        }
-        var vm = this;
-
-        // set values
-        vm.$state = $state;
-        vm.grantService = grantService;
-        vm.grantService.selectedPlan = $stateParams.selectedPlan;
-        vm.grantService.selectedTemplate = $stateParams.selectedTemplate;
-        vm.grantService.grantType = $stateParams.grantType;
-        vm.grantService.newGrants = $stateParams.newGrants;
-        vm.grantService.awardLabels = $stateParams.awardLabels;
-        vm.grantService.planId = $stateParams.planId;
-
-        vm.grantService.isValidNewGrants = false;
-        vm.grantService.securityName = "";
-        vm.awardLabels = "";
-        vm.isLoading = false;
-
-        createLabelsString();
-
-        getSecurityName();
-
-        vm.grantService.validateAndCreate = function (isValidateOnly, isCancelReplace, alsoValidateIRC422) {
-
-            vm.isLoading = true;
-
-            var newGrants = [];
-            vm.grantService.newGrants.forEach(function (newGrant) {
-                if (newGrant.isSelectedToCreate) {
-                    newGrants.push(newGrant);
-                }
-            });
-
-
-            //validation
-            var activeForm = $scope.confirmBodyForm.grantConfirmDetailForm;
-
-            if (activeForm.$invalid) {
-                const alert: IAlert = {
-                    type: "danger",
-                    message: "There are missing fields or fields that should be entered in a correct format before taking an action."
-                };
-
-                uiAlertsService.addNewAlert(alert);
-                return;
+        constructor(
+            private readonly $scope,
+            private readonly grantService: GrantService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $state,
+            private readonly $stateParams: ng.ui.IStateParamsService,
+            private readonly $confirm: IConfirmFactory,
+        ) {
+            this.uiAlertsService.clearAlerts();
+            if (!this.$stateParams.grantType) {
+                this.$state.go("Grantees");
             }
 
-            if (vm.grantService.grantType === "PIU" && !isValidateOnly && newGrants.some(function (newGrant) {
-                return newGrant.marketPriceAtAward === 0;
-            })) {
-                $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
-                    processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
-                }).catch(function () {
-                    vm.isLoading = false;
+            this.grantService.selectedPlan = this.$stateParams.selectedPlan;
+            this.grantService.selectedTemplate = this.$stateParams.selectedTemplate;
+            this.grantService.grantType = this.$stateParams.grantType;
+            this.grantService.newGrants = this.$stateParams.newGrants;
+            this.grantService.awardLabels = this.$stateParams.awardLabels;
+            this.grantService.planId = this.$stateParams.planId;
+            this.grantService.isValidNewGrants = false;
+            this.grantService.securityName = "";
+
+            this.createLabelsString();
+            this.getSecurityName();
+
+            this.grantService.validateAndCreate = (isValidateOnly, isCancelReplace, alsoValidateIRC422) => {
+                this.isLoading = true;
+                const newGrants = [];
+                this.grantService.newGrants.forEach((newGrant) => {
+                    if (newGrant.isSelectedToCreate) {
+                        newGrants.push(newGrant);
+                    }
                 });
-            }
-            else {
-                processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
+
+                //validation
+                var activeForm = this.$scope.confirmBodyForm.grantConfirmDetailForm;
+
+                if (activeForm.$invalid) {
+                    this.uiAlertsService.addDanger("There are missing fields or fields that should be entered in a correct format before taking an action.");
+                    return;
+                }
+
+                if (this.grantService.grantType === "PIU" && !isValidateOnly && newGrants.some((newGrant) => {
+                    return newGrant.marketPriceAtAward === 0;
+                })) {
+                    this.$confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(() => {
+                        this.processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
+                    }).catch(() => {
+                        this.isLoading = false;
+                    });
+                }
+                else {
+                    this.processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants);
+                }
             }
         }
 
-        function processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants) {
+        private processValidateOrCreate(isValidateOnly, alsoValidateIRC422, newGrants) {
             var promise;
             const alert: IAlert = {} as IAlert;
 
-            uiAlertsService.clearAlerts();
+            this.uiAlertsService.clearAlerts();
             if (isValidateOnly) {
                 alert.type = 'info';
                 alert.message = 'Validating new grant(s)...';
 
-                uiAlertsService.addNewAlert(alert);
-                promise = createMethodCaller(vm.grantService.grantType, newGrants, true, false, alsoValidateIRC422);
+                this.uiAlertsService.addNewAlert(alert);
+                promise = this.createMethodCaller(this.grantService.grantType, newGrants, true, false, alsoValidateIRC422);
 
             } else {
 
-                uiAlertsService.createSavingAlert();
-                promise = createMethodCaller(vm.grantService.grantType, newGrants, false, false, alsoValidateIRC422);
+                this.uiAlertsService.createSavingAlert();
+                promise = this.createMethodCaller(this.grantService.grantType, newGrants, false, false, alsoValidateIRC422);
             }
 
-            promise.then(function (result) {
+            promise.then((result) => {
 
-                uiAlertsService.clearAlerts();
+                this.uiAlertsService.clearAlerts();
 
                 if (isValidateOnly) {
-                    vm.grantService.isValidNewGrants = true;
+                    this.grantService.isValidNewGrants = true;
                 }
 
                 else {
@@ -102,7 +102,7 @@
                     alert.type = 'success';
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';
 
-                    uiAlertsService.addNewAlert(alert);
+                    this.uiAlertsService.addNewAlert(alert);
 
                     // totango tracking
                     if (useTotango) {
@@ -114,12 +114,12 @@
 
 
             });
-            promise.catch(function (err) {
+            promise.catch((err) => {
 
-                vm.grantService.isValidNewGrants = false;
+                this.grantService.isValidNewGrants = false;
                 var errResponse = err.data.errors;
                 var granteeIds = err.data.createdIds;
-                uiAlertsService.clearAlerts();
+                this.uiAlertsService.clearAlerts();
 
                 if (isValidateOnly) {
 
@@ -130,14 +130,14 @@
                     alert.message =
                         "No grants can be created due to errors. Please correct all errors; if making edits on this page, please press validate to enable the 'Create' button.";
                 }
-                uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.addNewAlert(alert);
 
                 var lookupTable = {};
                 for (var i = 0, j = granteeIds.length; i < j; i++) {
                     lookupTable[granteeIds[i]] = errResponse[i];
                 }
 
-                vm.grantService.newGrants.forEach(function (newGrant) {
+                this.grantService.newGrants.forEach((newGrant) => {
                     if (newGrant.isSelectedToCreate) {
                         var message = lookupTable[newGrant.equityHolder.id];
                         if (message) {
@@ -147,101 +147,95 @@
                 });
 
             });
-            promise.finally(function () {
-                vm.isLoading = false;
-
+            promise.finally(() => {
+                this.isLoading = false;
             });
         }
 
+        private createMethodCaller(grantType, newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
 
-
-        function createMethodCaller(grantType, newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
-
-            if (grantType === "ISO") return grantService.createISO(newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422);
-            if (grantType === 'NQSO') return grantService.createNQSO(newGrants, isValidateOnly);
-            if (grantType === 'SSAR') return grantService.createSSAR(newGrants, isValidateOnly);
-            if (grantType === 'CSAR') return grantService.createCSAR(newGrants, isValidateOnly);
-            if (grantType === 'RSU') return grantService.createRSU(newGrants, isValidateOnly);
-            if (grantType === 'RSA') return grantService.createRSA(newGrants, isValidateOnly);
-            if (grantType === 'RSP') return grantService.createRSP(newGrants, isValidateOnly);
-            if (grantType === 'CRSU') return grantService.createCRSU(newGrants, isValidateOnly);
+            if (grantType === "ISO") return this.grantService.createISO(newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422);
+            if (grantType === 'NQSO') return this.grantService.createNQSO(newGrants, isValidateOnly);
+            if (grantType === 'SSAR') return this.grantService.createSSAR(newGrants, isValidateOnly);
+            if (grantType === 'CSAR') return this.grantService.createCSAR(newGrants, isValidateOnly);
+            if (grantType === 'RSU') return this.grantService.createRSU(newGrants, isValidateOnly);
+            if (grantType === 'RSA') return this.grantService.createRSA(newGrants, isValidateOnly);
+            if (grantType === 'RSP') return this.grantService.createRSP(newGrants, isValidateOnly);
+            if (grantType === 'CRSU') return this.grantService.createCRSU(newGrants, isValidateOnly);
 
             if (grantType === 'CPSU') {
-                if (grantService.grant.performanceAwardType === "Multiplier") {
-                    return grantService.createCPSUM(newGrants, isValidateOnly);
-                } else if (grantService.grant.performanceAwardType === "Banking") {
+                if (this.grantService.grant.performanceAwardType === "Multiplier") {
+                    return this.grantService.createCPSUM(newGrants, isValidateOnly);
+                } else if (this.grantService.grant.performanceAwardType === "Banking") {
 
-                    return grantService.createCPSUB(newGrants, isValidateOnly);
+                    return this.grantService.createCPSUB(newGrants, isValidateOnly);
                 }
             }
 
             if (grantType === 'PSS') {
-                if (grantService.grant.performanceAwardType === "Multiplier") {
-                    return grantService.createPSSM(newGrants, isValidateOnly);
-                } else if (grantService.grant.performanceAwardType === "Banking") {
-                    return grantService.createPSSB(newGrants, isValidateOnly);
+                if (this.grantService.grant.performanceAwardType === "Multiplier") {
+                    return this.grantService.createPSSM(newGrants, isValidateOnly);
+                } else if (this.grantService.grant.performanceAwardType === "Banking") {
+                    return this.grantService.createPSSB(newGrants, isValidateOnly);
                 }
             }
 
             if (grantType === 'PSU') {
-                if (grantService.grant.performanceAwardType === "Multiplier") {
-                    return grantService.createPSUM(newGrants, isValidateOnly);
-                } else if (grantService.grant.performanceAwardType === "Banking") {
-                    return grantService.createPSUB(newGrants, isValidateOnly);
+                if (this.grantService.grant.performanceAwardType === "Multiplier") {
+                    return this.grantService.createPSUM(newGrants, isValidateOnly);
+                } else if (this.grantService.grant.performanceAwardType === "Banking") {
+                    return this.grantService.createPSUB(newGrants, isValidateOnly);
                 }
             }
 
             if (grantType === 'PNQ') {
-                newGrants.forEach(function (newGrant) {
+                newGrants.forEach((newGrant) => {
                     newGrant.performanceAwardType = "Banking";
                 });
 
-                return grantService.createPNQ(newGrants, isValidateOnly);
+                return this.grantService.createPNQ(newGrants, isValidateOnly);
             }
 
             if (grantType === 'PIU') {
-                if (grantService.grant.piuVestingType === "Time Based") {
-                    return grantService.createPIU(newGrants, isValidateOnly);
-                } else if (grantService.grant.piuVestingType === "Performance Based") {
-                    return grantService.createPPIU(newGrants, isValidateOnly);
+                if (this.grantService.grant.piuVestingType === "Time Based") {
+                    return this.grantService.createPIU(newGrants, isValidateOnly);
+                } else if (this.grantService.grant.piuVestingType === "Performance Based") {
+                    return this.grantService.createPPIU(newGrants, isValidateOnly);
                 }
             }
 
             return "";
-        };
+        }
 
-
-        function getSecurityName() {
-            vm.isLoading = true;
-            var getPlanPromise = grantService.getPlan(vm.grantService.planId);
-            getPlanPromise.then(function (result) {
-                vm.grantService.securityName = result.security.displaySecurityName;
+        private getSecurityName() {
+            this.isLoading = true;
+            var getPlanPromise = this.grantService.getPlan(this.grantService.planId);
+            getPlanPromise.then((result) => {
+                this.grantService.securityName = result.security.displaySecurityName;
             });
-            getPlanPromise.catch(function (err) {
+            getPlanPromise.catch((err) => {
 
             });
-            getPlanPromise.finally(function () {
+            getPlanPromise.finally(() => {
                 // 1st param: isValidateOnly
                 // 2nd param: isCancelReplace
                 // 3rd param: alsoValidateIRC422, special case for new ISO
-                vm.grantService.validateAndCreate(true, false, true);
+                this.grantService.validateAndCreate(true, false, true);
             });
         }
 
-        function createLabelsString() {
+        private createLabelsString() {
             var labelString = "";
-            for (var i = 0, j = vm.grantService.grant.awardLabels.length; i < j; i++) {
+            for (var i = 0, j = this.grantService.grant.awardLabels.length; i < j; i++) {
                 if (i !== (j - 1)) {
-                    labelString += vm.grantService.grant.awardLabels[i] + ", ";
+                    labelString += this.grantService.grant.awardLabels[i] + ", ";
                 } else {
-                    labelString += vm.grantService.grant.awardLabels[i];
+                    labelString += this.grantService.grant.awardLabels[i];
                 }
             }
-            vm.awardLabels = labelString;
-
+            this.awardLabels = labelString;
         }
-
     }
 
-
+    angular.module('admin.grants').controller('adminGrantsNewGrantConfirmController', AdminGrantsNewGrantConfirmController);
 })();

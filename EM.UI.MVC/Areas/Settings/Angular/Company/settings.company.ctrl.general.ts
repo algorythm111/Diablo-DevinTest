@@ -71,10 +71,6 @@
                 });
             }
 
-            public get showMultiCurrencyFields() {
-                return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled;
-            }
-
             public get isDeleteSelectedExchangeCurrencyDisplayed() {
                 return Object.entries(this.currencySelection).some(
                     ([isoSymbol, isSelected]) => isSelected

@@ -262,7 +262,7 @@ $btn-border-radius-small:        $border-radius-small !default;
 //** `<input>` background color
 $input-bg:                       #fff !default;
 //** `<input disabled>` background color
-$input-bg-disabled:              $gray-lighter !default;
+$input-bg-disabled:              $isw-disabled-gray !default;
 
 //** Text color for `<input>`s
 $input-color:                    $gray !default;
@@ -298,7 +298,7 @@ $legend-color:                   $gray-dark !default;
 $legend-border-color:            #e5e5e5 !default;
 
 //** Background color for textual input addons
-$input-group-addon-bg:           $gray-lighter !default;
+$input-group-addon-bg:           $isw-disabled-gray !default;
 //** Border color for textual input addons
 $input-group-addon-border-color: $input-border !default;
 

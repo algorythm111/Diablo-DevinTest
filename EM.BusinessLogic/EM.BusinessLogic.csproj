@@ -310,6 +310,7 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuote.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuotes.cs" />
