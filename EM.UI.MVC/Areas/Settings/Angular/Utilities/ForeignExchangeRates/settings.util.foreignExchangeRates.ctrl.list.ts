@@ -22,7 +22,7 @@
         vm.exchangeRate = {};
         vm.canWrite = $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin;
         vm.canDelete = canDelete();
-        vm.canExport = canDelete();
+        vm.canExport = canExport();
        
         vm.gridOptions = {
             columnDefs: [
@@ -127,7 +127,7 @@
                 },
             ]
         };
-        vm.gridOptions.selectionRowHeaderWidth = 80;
+        //vm.gridOptions.selectionRowHeaderWidth = 80;
         vm.gridOptions.rowHeight = 40;
 
         vm.canWrite ? vm.gridOptions.enableRowHeaderSelection = true : vm.gridOptions.enableRowSelection = false;
@@ -135,6 +135,7 @@
         vm.gridOptions.enableSelectAll = true;
         vm.gridOptions.enableFiltering = true;
 
+        vm.gridOptions.exporterCsvFilename = 'ForeignExchangeRate.csv';
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = true;
 
@@ -154,7 +155,7 @@
         });
 
         vm.exportSelected = function () {
-
+            $scope.gridApi.exporter.csvExport('selected','visible');
         }
 
         vm.addNewExchangeRate = function () {
@@ -246,6 +247,7 @@
                 function () {
                     vm.selectedRows = gridApi.selection.getSelectedRows();
                     canDelete();
+                    canExport();
                 });
             gridApi.selection.on.rowSelectionChangedBatch($scope,
                 function () {
@@ -263,6 +265,7 @@
 
                     vm.selectedRows = gridApi.selection.getSelectedRows();
                     canDelete();
+                    canExport();
                 });
 
             gridApi.core.on.sortChanged($scope, function (grid, sort) {
@@ -293,6 +296,10 @@
 
         function canDelete() {
             vm.canDelete = vm.canWrite && vm.selectedRows.length > 0;
+        }
+
+        function canExport() {
+            vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
         }
         function reloadData() {
             var dateFrom = new Date();
