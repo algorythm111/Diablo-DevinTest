@@ -14,7 +14,7 @@
 
         constructor(
             private $scope: ng.IScope,
-            private grantService: IGrantService) {
+            private grantService: GrantService) {
 
             this.gridOptions = {
                 enableCellEdit: false,

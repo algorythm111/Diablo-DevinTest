@@ -6,7 +6,7 @@
         "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout",
         "customModalTemplateProvider"
     ];
-    function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
+    function ctrlFn(grantValidationService: GrantValidationService, grantService: GrantService, uiAlertsService, $confirm, $scope, $state, $q,
         validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         uiAlertsService.clearAlerts();
 

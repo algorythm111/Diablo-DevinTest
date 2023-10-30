@@ -9,7 +9,9 @@ namespace EM.DTO.Awards
         public DateTime? ExerciseExpirationDate { get; set; }
         public DateTime? ExpirationDate { get; set; }
         public decimal SharesGranted { get; set; }
-        public decimal GrantPrice { get; set; }        
+        public decimal GrantPrice { get; set; }
+        public string StockExchangeCurrency { get; set; }
+        public CurrencyInputDTO GrantPriceInput { get; set; }
         public decimal ExercisableShares { get; set; }
         public decimal SharesPendingExercise { get; set; }
         public decimal UnvestedShares { get; set; }
