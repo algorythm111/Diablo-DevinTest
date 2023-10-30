@@ -30,6 +30,7 @@
     public companyName = "";
     public configCompanyName = "";
     public companyDateFormat = ""
+    public companyCurrencySettings = null;
     public hasBoxApiKey = false;
     public rootDirectory = ""; //<- get
     public version = "";
@@ -126,6 +127,7 @@
         this.companyName = "";
         this.configCompanyName = "";
         this.companyDateFormat = "";
+        this.companyCurrencySettings = null;
         this.isCapTableAnalyticsCompany = false;
         this.proxyCompanyId = 0;
         this.proxyEquityholderId = 0;
@@ -219,6 +221,7 @@
                 this.companyName = result.company.companyName;
                 this.configCompanyName = result.configCompanyName;
                 this.companyDateFormat = result.company.dateFormat;
+                this.companyCurrencySettings = result.company.currencySettings;
                 this.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
                 this.proxyCompanyId = result.proxyCompanyId;
                 this.proxyEquityholderId = result.proxyEquityholderId;
@@ -304,6 +307,7 @@
         this.companyName = this.storage["companyName"];
         this.configCompanyName = this.storage["configCompanyName"];
         this.companyDateFormat = this.storage["companyDateFormat"];
+        this.companyCurrencySettings = this.storage["companyCurrencySettings"];
         this.isCapTableAnalyticsCompany = this.storage["isCapTableAnalyticsCompany"];
         this.proxyCompanyId = this.storage["proxyCompanyId"];
         this.proxyEquityholderId = this.storage["proxyEquityholderId"];
@@ -369,6 +373,7 @@
         this.storage["companyName"] = this.companyName;
         this.storage["configCompanyName"] = this.configCompanyName;
         this.storage["companyDateFormat"] = this.companyDateFormat;
+        this.storage["companyCurrencySettings"] = this.companyCurrencySettings;
         this.storage["isCapTableAnalyticsCompany"] = this.isCapTableAnalyticsCompany;
         this.storage["proxyCompanyId"] = this.proxyCompanyId;
         this.storage["proxyEquityholderId"] = this.proxyEquityholderId;

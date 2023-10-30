@@ -118,7 +118,10 @@ namespace EM.Entities.Repositories
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
-                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
+                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
+                c.ALLOWMULTICURRENCY,
+                c.EXCHANGERATEBASIS,
+                c.EMS_COMPANY_CURRENCIES
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -145,6 +148,14 @@ namespace EM.Entities.Repositories
                 {
                     City = entity.City,
                     State = entity.State
+                },
+                CurrencySettings = new CurrencySettings()
+                {
+                    AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
+                    ExchangeRateBasis = entity.EXCHANGERATEBASIS,
+                    Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
+                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .ToList(),
                 },
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
@@ -1090,6 +1101,7 @@ namespace EM.Entities.Repositories
                     entity.INCLUDEDEU = "N";
                     entity.HIDEPARTICIPANTID = "N";
                     entity.BLOCKESPPFINANCIALREPORTS = "N";
+                    entity.ALLOWMULTICURRENCY = "N";
                     context.BS__EMS_COMPANIES.Add(entity);
                 }
                 else
@@ -1155,25 +1167,36 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
-                entity.ALLOWMULTICURRENCY = company.CurrencySettings.AllowMultiCurrency ? "Y" : "N";
-                entity.EXCHANGERATEBASIS = company.CurrencySettings.ExchangeRateBasis;
 
-                // Remove deselected currencies
-                context.EMS_COMPANY_CURRENCIES.RemoveRange(
-                    entity.EMS_COMPANY_CURRENCIES
-                        .Where(x => !company.CurrencySettings.Currencies.Any(c => c.IsoSymbol == x.ISOCURRENCYSYMBOL)));
+                if (company.CurrencySettings != null && (createNew || IsForeignExchangeRateEnable(company.Id)))
+                {
+                    entity.ALLOWMULTICURRENCY = company.CurrencySettings.AllowMultiCurrency ? "Y" : "N";
+                    entity.EXCHANGERATEBASIS = company.CurrencySettings.ExchangeRateBasis;
 
-                // Add newly selected currencies
-                var existingCurrencies = entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList();
-                var newCurrencies = company.CurrencySettings.Currencies
-                    .Where(x => !existingCurrencies.Contains(x.IsoSymbol))
-                    .Select(x => new EMS_COMPANY_CURRENCY() { 
-                        ISOCURRENCYSYMBOL = x.IsoSymbol,
-                        LASTMODROLEID = roleId,
-                        LASTMODUSERID = userId,
-                    })
-                    .ToList();
-                entity.EMS_COMPANY_CURRENCIES.AddRange(newCurrencies);
+                    var existingCurrencies = new List<string>();
+                    if (entity.EMS_COMPANY_CURRENCIES != null)
+                    {
+                        // Remove deselected currencies
+                        context.EMS_COMPANY_CURRENCIES.RemoveRange(
+                            entity.EMS_COMPANY_CURRENCIES.Where(
+                                x => !company.CurrencySettings.Currencies.Any(
+                                    c => c.IsoSymbol == x.ISOCURRENCYSYMBOL)));
+
+                        existingCurrencies = entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList();
+                    }
+
+                    // Add newly selected currencies
+                    var newCurrencies = company.CurrencySettings.Currencies
+                        .Where(x => !existingCurrencies.Contains(x.IsoSymbol))
+                        .Select(x => new EMS_COMPANY_CURRENCY()
+                        {
+                            ISOCURRENCYSYMBOL = x.IsoSymbol,
+                            LASTMODROLEID = roleId,
+                            LASTMODUSERID = userId,
+                        })
+                        .ToList();
+                    entity.EMS_COMPANY_CURRENCIES.AddRange(newCurrencies);
+                }
 
                 if (EntityAddedOrHasChanges(entity))
                 {
