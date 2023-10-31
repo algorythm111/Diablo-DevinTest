@@ -13,6 +13,8 @@
         }
         me.localStorage = $localStorage["userProfileLocal"];
         me.accessibleMenus = me.localStorage["accessibleMenus"];
+
+        me.showExchageRateTab = userProfile?.foreignExchangeRateEnabled && userProfile?.companyCurrencySettings?.allowMultiCurrency;
     }
 
 })();

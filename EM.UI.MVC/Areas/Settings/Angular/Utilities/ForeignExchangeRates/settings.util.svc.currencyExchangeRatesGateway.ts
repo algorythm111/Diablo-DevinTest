@@ -6,6 +6,10 @@
     function svcFn($resource, gatewaySvc, $q) {
         var me = this;
 
+        //me.validationContext = {
+        //    newExchangeRateForm: true,
+        //};
+
         //get user account details - gateway
         me.getCurrencyRateByDateRange = function (companyId, currencySymbols, dateFrom, dateTo, filters, sort) {
             var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams('/em/api/currency/getCurrencyRateByDateRange', { dateFrom: dateFrom, dateTo: dateTo });
@@ -17,13 +21,13 @@
             return deferredValue.promise;
         };
         me.deleteExchangeRate = function (exchangeRateId) {
-            //let deleteSecurityMarketPricePromise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/marketprices', { id: securityId, priceDate: priceDate });
+            //let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/marketprices', { id: securityId, priceDate: priceDate });
             //return deleteSecurityMarketPricePromise.delete().$promise;
         }
 
-        me.createExchangeRate = function (exchangeRate) {
-            //var createSecurityMarketPricePromise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/marketprices', { id: securityId });
-            //return createSecurityMarketPricePromise.set(exchangeRate).$promise;
+        me.createExchangeRate = function (companyId, exchangeRate) {
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/createExchangeRate', { companyId: companyId });
+            return createExchangeRatePromise.set(exchangeRate).$promise;
         }
     };
 

@@ -42,7 +42,7 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.PERFORMANCECYCLES') > -1">
                             <a href="#" role="tab" ui-sref="PerformanceCycles" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Performance Cycles</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.FOREIGNEXCHANGERATES') > -1">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.FOREIGNEXCHANGERATES') > -1 && headerCtrl.showExchageRateTab">
                             <a href="#" role="tab" ui-sref="ForeignExchangeRates" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Foreign Exchange Rates</a>
                         </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.IMPORTERTEMPLATES') > -1">

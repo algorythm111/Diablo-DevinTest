@@ -124,12 +124,12 @@ namespace EM.Services.Controllers
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpPost]
-        [Route("createExchangeRate")]
+        [Route("{companyId:decimal}/createExchangeRate")]
         [ResponseType(typeof(CurrencyRatesDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CreateExchangeRate(CurrencyRatesDTO fsd)
+        public HttpResponseMessage CreateExchangeRate(decimal companyId, CurrencyRatesDTO fsd)
         {
-            return Ok();
+            return Request.CreateResponse(HttpStatusCode.OK);
         }
     }
 

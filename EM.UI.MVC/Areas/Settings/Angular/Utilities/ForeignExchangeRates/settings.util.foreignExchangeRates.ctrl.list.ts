@@ -4,26 +4,33 @@
     angular.module("settings.util").controller("settingsUtilitiesForeignExchangeRatesListController", ctrlFn);
 
     ctrlFn.$inject = ["utilitiesMainSvc", "currencyExchangeRatesGateway", "$scope", "$q", "$localStorage", "$confirm",
-        "uiAlertsService", "roleEnum", "uiGridConstants", "$timeout"];
+        "uiAlertsService", "roleEnum", "uiGridConstants", "$timeout", "validationService"];
 
     function ctrlFn(utilitiesMainSvc, currencyExchangeRatesGateway, $scope, $q, $localStorage, $confirm,
-        uiAlertsService, roleEnum, uiGridConstants, $timeout) {
+        uiAlertsService, roleEnum, uiGridConstants, $timeout, validationService) {
 
         var vm = this;
-       
+
         var userProfile = $localStorage["userProfileLocal"] || {};
-        vm.foreignExchangeRateEnabled = userProfile.foreignExchangeRateEnabled;
-        vm.allowMultiCurrency = userProfile.foreignExchangeRateEnabled; //userProfile?.companyCurrencySettings?.allowMultiCurrency //Need to be updated by company settings
+        vm.foreignExchangeRateEnabled = userProfile?.foreignExchangeRateEnabled;
+        vm.allowMultiCurrency = userProfile?.companyCurrencySettings?.allowMultiCurrency;
+        vm.companyCurrencies = userProfile?.companyCurrencySettings?.currencies.map(m => m.isoSymbol);
+        vm.targetCurrencies = userProfile?.companyCurrencySettings?.currencies.map(m => m.isoSymbol);
+        let companyId = userProfile?.companyId;
+        vm.exchangeRate = {
+            fromCurrency: '',
+            toCurrency: ''
+        };
         if (vm.foreignExchangeRateEnabled && vm.allowMultiCurrency) {
+
             reloadData();
         }
-
         vm.selectedRows = [];
-        vm.exchangeRate = {};
+
         vm.canWrite = $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin;
         vm.canDelete = canDelete();
         vm.canExport = canExport();
-       
+
         vm.gridOptions = {
             columnDefs: [
                 {
@@ -127,43 +134,61 @@
                 },
             ]
         };
-        //vm.gridOptions.selectionRowHeaderWidth = 80;
+        vm.gridOptions.selectionRowHeaderWidth = 80;
         vm.gridOptions.rowHeight = 40;
 
         vm.canWrite ? vm.gridOptions.enableRowHeaderSelection = true : vm.gridOptions.enableRowSelection = false;
 
-        vm.gridOptions.enableSelectAll = true;
+        //vm.gridOptions.enableSelectAll = true;
         vm.gridOptions.enableFiltering = true;
 
         vm.gridOptions.exporterCsvFilename = 'ForeignExchangeRate.csv';
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = true;
 
+        vm.targetCurrencyChange = function (newCurrency, oldCurrency) {
+            vm.exchangeRate.toCurrency = newCurrency;
+        }
+        vm.sourceCurrencyChange = function (newCurrency, oldCurrency) {
+            vm.exchangeRate.fromCurrency = newCurrency;
+            console.log('newCurrency' + "  ----  " + 'oldCurrency');
+            //vm.securitySvc.changeSecurityType(newTypeSelected, oldTypeSelected);
+            //vm.securitySvc.securityDetail.minConversionPrice = newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible ? 0.000001 : 0;
+            //if (newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible || vm.securitySvc.securityDetail.conversionPrice !== undefined) {
+            //    $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
+            //}
+            //else {
+            //    $scope.generalForm.conversionPrice.$setValidity('min', true);
+            //}
+        }
+
         // validation
-        $scope.$watch('newExchangeRateForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.securitySvc.validationContext.newExchangeRateForm = value;
-            }
-        });
+        //$scope.$watch('newExchangeRateForm.$valid', function (value) {
+        //    if (!angular.isUndefined(value)) {
+        //        currencyExchangeRatesGateway.validationContext.newExchangeRateForm = value;
+        //    }
+        //});
 
         $scope.$on("newExchangeRateManualValidation", function (event, data) {
-            vm.validationService.setFormDirty($scope.newExchangeRateForm);
+            validationService.setFormDirty($scope.newExchangeRateForm);
         });
 
         $scope.$on("setFormPristine", function (event, data) {
-            vm.validationService.setFormPristine($scope.newExchangeRateForm);
+            validationService.setFormPristine($scope.newExchangeRateForm);
         });
 
         vm.exportSelected = function () {
-            $scope.gridApi.exporter.csvExport('selected','visible');
+            $scope.gridApi.exporter.csvExport('selected', 'visible');
         }
 
         vm.addNewExchangeRate = function () {
-            var isValid = vm.securitySvc.validationContext.newExchangeRateForm;
+
+            //newExchangeRateForm
+            var isValid = $scope.newExchangeRateForm.$valid;// currencyExchangeRatesGateway.validationContext.newExchangeRateForm;
 
             const alert = {} as IAlert;
             if (isValid) {
-                var createPromise = currencyExchangeRatesGateway.createExchangeRate(vm.exchangeRate);
+                var createPromise = currencyExchangeRatesGateway.createExchangeRate(companyId, vm.exchangeRate);
                 createPromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
@@ -181,11 +206,11 @@
                 });
             } else {
                 uiAlertsService.clearAlerts();
-                vm.securitySvc.validationContext.persistTabErrors = true;
+                //currencyExchangeRatesGateway.validationContext.newExchangeRateForm = true;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save.";
                 uiAlertsService.addNewAlert(alert);
-                $scope.$broadcast("newPriceManualValidation", true);
+                $scope.$broadcast("newExchangeRateManualValidation", true);
             }
         }
 
