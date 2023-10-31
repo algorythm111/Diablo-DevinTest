@@ -123,7 +123,8 @@
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
             this.allowMultiCurrency = this.isMulticurrencyEnabled;
-           
+            debugger
+            
 
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
@@ -133,19 +134,21 @@
         }
 
         public get isMulticurrencyEnabled() {
-            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled;
-            ////&& this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
-            // && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
+            && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+            && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
 
         public get getSecurityCurencyFromCache() {
             var securityCurency = [];
+            //var securityCurency = new Map<string, string>();
             if (this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0) {
                 this.$localStorage.userProfileLocal.companyCurrencySettings.currencies.forEach(function (curr) {
                     securityCurency.push({
                         id: curr.isoSymbol,
                         value: `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`
                     });
+                    //securityCurency.set(curr.isoSymbol, `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`);
                 }); 
             }
             return securityCurency;

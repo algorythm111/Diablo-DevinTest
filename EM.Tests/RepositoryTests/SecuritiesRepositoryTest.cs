@@ -104,7 +104,7 @@ namespace EM.Tests.RepositoryTests
             security.ParticipationCapMultiple = 1;
             try
             {
-                result = security.Save(SecuritiesRepository, 0, 22, 123, FeatureRepository);
+                result = security.Save(SecuritiesRepository, 0, 22, 123, FeatureRepository,CompanyRepository);
                 Assert.True(result.Successful);
                 Assert.Single(result.CreatedIds);
                 Assert.Equal(0, result.Errors.Count);
@@ -141,7 +141,7 @@ namespace EM.Tests.RepositoryTests
             security.InterestRate = 2.2m;
             security.TermMonths = 3;
             security.ParticipationCapMultiple = 1;
-            result = security.Save(SecuritiesRepository, 0, 22, 123,FeatureRepository);
+            result = security.Save(SecuritiesRepository, 0, 22, 123,FeatureRepository, CompanyRepository);
             Assert.True(result.Successful);
             Assert.Single(result.CreatedIds);
             Assert.Empty(result.Errors);

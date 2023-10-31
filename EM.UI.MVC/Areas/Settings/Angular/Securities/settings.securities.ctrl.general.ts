@@ -128,16 +128,6 @@
             }
         };
 
-        vm.showWarningForCurrency = () => {
-            $uibModal.open({
-                templateUrl:
-                    '/em/Areas/Settings/Angular/Securities/settings.securities.modal.warningForCurrency.html',
-                controller: 'settingsSecuritiesStockCurrencyWarningCtrl',
-                controllerAs: 'ctrl',
-                size: 'sm'
-            });
-        };
-
         function setCapAnalyticsParameterDefaults() {
             vm.capAnalyticsParameterDefaults = {
                 closedDate: null,

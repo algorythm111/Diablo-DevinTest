@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Securities.Validation
 {
     public class SecurityValidator : AbstractValidator<Security>
     {
-        public SecurityValidator(IFeatureRepository featureRepository)
+        public SecurityValidator(IFeatureRepository featureRepository, ICompanyRepository companyRepository)
         {
             RuleFor(x => x.OriginalPrice).NotEmpty();
             RuleFor(x => x.GeneralBasis).NotNull();
@@ -68,8 +68,13 @@ namespace EM.BusinessLogic.Securities.Validation
 
 
             RuleFor(x => x.StockExchangeCurrency).
-                NotEmpty().When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId))
+                NotEmpty().When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId, companyRepository))
                 .WithMessage("Currency is required when Multicurrency is enabled.");
+
+            RuleFor(x => x.StockExchangeCurrency)
+                .Must((modal, curr)=> ValidateSecurityCurrencyInCompanycurrency(companyRepository, modal.CompanyId,curr))
+                .When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId, companyRepository))
+                .WithMessage("Currency is not in the list of company currency.");
         }
 
         [Trace]
@@ -85,10 +90,18 @@ namespace EM.BusinessLogic.Securities.Validation
         }
 
         [Trace]
-        private bool ValidateSecurityCurrency(IFeatureRepository featureRepository, int companyId)
+        private bool ValidateSecurityCurrency(IFeatureRepository featureRepository, int companyId, ICompanyRepository companyRepository)
         {
-            // Need to add other validation if present in story
-            return featureRepository.IsFeatureEnabled(Features.Enums.FeatureCode.EnableForeignExchangeRate, companyId).Enabled;
+            var currencySettings = companyRepository.GetBasicCompanyById(companyId).CurrencySettings;
+            return featureRepository.IsFeatureEnabled(Features.Enums.FeatureCode.EnableForeignExchangeRate, companyId).Enabled
+                && currencySettings.AllowMultiCurrency
+                && currencySettings.Currencies.Count > 0;
+        }
+
+        [Trace]
+        private bool ValidateSecurityCurrencyInCompanycurrency(ICompanyRepository companyRepository, int companyId, string value)
+        {
+           return companyRepository.GetBasicCompanyById(companyId).CurrencySettings.Currencies.Any(curr => curr.IsoSymbol == value);
         }
     }
 }

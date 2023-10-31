@@ -340,7 +340,7 @@ namespace EM.Services.Controllers
             }
             security.CompanyId = SessionVars.CompanyID;
 
-            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID,featureRepository);
+            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID,featureRepository,companyRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -380,7 +380,7 @@ namespace EM.Services.Controllers
             security.CompanyId = SessionVars.CompanyID;
 
             var isSaveSecurityRights = SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !model.IsProposed;
-            var result = isSaveSecurityRights ? security.SaveRights(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID,featureRepository) : security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, featureRepository);
+            var result = isSaveSecurityRights ? security.SaveRights(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID,featureRepository, companyRepository) : security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, featureRepository,companyRepository);
 
             if (!result.Successful)
             {

@@ -121,6 +121,7 @@
             "roleEnum",
             "securitySvc",
             "uiAlertsService",
+            "$confirm"
         ];
 
         constructor(
@@ -132,6 +133,7 @@
             private roleEnum: RoleEnum,
             private securitySvc: SecuritySvc,
             private uiAlertsService: uic.UiAlertsService,
+            private $confirm,
         ) {
             var securityId = $window.location.pathname.split("/").pop();
             this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId);
@@ -403,11 +405,15 @@
         }
 
         private saveSecurity(shouldExit: boolean) {
-            if (this.$state.current.name === "SeedCapital") {
-                this.persistConvertibleSecurity(shouldExit);
-            } else {
-                this.persistSecurity(shouldExit);
-            }
+            this.$confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
+                .then(() => {
+                    if (this.$state.current.name === "SeedCapital") {
+                        this.persistConvertibleSecurity(shouldExit);
+                    } else {
+                        this.persistSecurity(shouldExit);
+                    }
+                }
+                );
         }
 
         private resetNonSafeFields() {
