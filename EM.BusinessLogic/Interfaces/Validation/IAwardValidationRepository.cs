@@ -24,5 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool ValidateNewOptionExpirationDate(DateTime newExpirationDate, DateTime grantDate);
         ISaveResult Validate422ISOForNewISO(int companyId, int userId, IStockOption model);
         bool ValidateEnablePiu(int planId);
+        bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
+        bool IsMulticurrencyEnabled(int companyId);
     }
 }

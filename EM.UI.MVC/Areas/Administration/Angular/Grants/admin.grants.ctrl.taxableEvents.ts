@@ -10,16 +10,16 @@
             safeForReadOnly: boolean;
             isInitialized: boolean;
             selectedTaxableEvents: any[];
-            constructor(private grantService: any,
+            constructor(
+                private grantService: GrantService,
                 private $scope: IGrantsTaxEventsControllerScope,
                 private uiAlertsService: uic.UiAlertsService,
                 private $q: ng.IQService,
                 private $window: ng.IWindowService,
                 private $confirm: IConfirmFactory,
                 private $localStorage: Storage,
-                private uiMessageProvider: util.interfaces.IUiMessageProvider) {
-
-
+                private uiMessageProvider: util.interfaces.IUiMessageProvider
+            ) {
                 this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
                 const precision = $localStorage.userProfileLocal.deuPrecision;
                 this.isInitialized = false;
@@ -51,7 +51,7 @@
                         { field: "deuSharesTaxed", displayName: "DE Shares Taxed", enableColumnMenu: false, enableCellEdit: false, type: "number", cellFilter: formatNumber(), cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: "fairMarketValueAtEvent", displayName: "Market Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
                         { field: "tradePrice", displayName: "Purchase Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
-                        { field: "withheldSharesForTaxes", displayName: "Shares Withheld", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter:  this.grantService.formatShareNumber() },
+                        { field: "withheldSharesForTaxes", displayName: "Shares Withheld", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
                         { field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
                         { field: "taxAmount", displayName: "Tax", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
                         { field: "netCashAmount", displayName: "Net Cash Amount", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 }
@@ -63,7 +63,7 @@
                 this.$scope.$on("grantDataReady", () => setupDataForTaxEvents());
 
                 this.isInitialized = true;
-            } 
+            }
 
             isLongSharesEnabled = (): boolean => {
                 return typeof this.$localStorage.userProfileLocal.enableLongShares === "boolean" &&
@@ -101,31 +101,31 @@
                     });
 
                     this.$q.all(deletePromises).then(results => {
-                            let deleteNum = 0;
-                            results.forEach(result => {
-                                if (result.successful) deleteNum++;
-                            });
+                        let deleteNum = 0;
+                        results.forEach(result => {
+                            if (result.successful) deleteNum++;
+                        });
 
-                            if (deleteNum === this.selectedTaxableEvents.length) {
+                        if (deleteNum === this.selectedTaxableEvents.length) {
 
-                                alert.type = 'success';
-                                alert.message = 'Deleted all selected taxable event(s).';
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert(alert);
-                            } else {
-                                alert.type = 'warning';
-                                alert.message = 'Unable to delete all selected taxable event(s).';
-                                this.uiAlertsService.clearAlerts();
-                                this.uiAlertsService.addNewAlert(alert);
-                            }
-                            this.selectedTaxableEvents = [];
-                            this.isInitialized = true;
-                            this.grantService.isInitialized.initialized = false;
-                            this.$scope.$emit('finishUpdatingInGrantsIndependentTab', true);
-                        }, err => {
+                            alert.type = 'success';
+                            alert.message = 'Deleted all selected taxable event(s).';
                             this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(err);
-                            this.isInitialized = true;
+                            this.uiAlertsService.addNewAlert(alert);
+                        } else {
+                            alert.type = 'warning';
+                            alert.message = 'Unable to delete all selected taxable event(s).';
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert(alert);
+                        }
+                        this.selectedTaxableEvents = [];
+                        this.isInitialized = true;
+                        this.grantService.isInitialized.initialized = false;
+                        this.$scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                    }, err => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                        this.isInitialized = true;
                     }).finally(() => {
                         this.isInitialized = true;
                     });

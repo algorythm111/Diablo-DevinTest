@@ -54,6 +54,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
+using EM.Entities.DataAccess;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -101,7 +102,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {
-            var entity = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(c => new
+            var isFxRatesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
+            var entity = context.BS__EMS_COMPANIES.AsExpandable().Where(x => x.COMPANYID == companyId).Select(c => new
             {
                 Id = c.COMPANYID,
                 CompanyName = c.COMPANYNAME,
@@ -119,6 +121,7 @@ namespace EM.Entities.Repositories
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
                 EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
+                FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
                 c.EMS_COMPANY_CURRENCIES
@@ -149,14 +152,14 @@ namespace EM.Entities.Repositories
                     City = entity.City,
                     State = entity.State
                 },
-                CurrencySettings = new CurrencySettings()
+                CurrencySettings = entity.FxRatesEnabled ? new CurrencySettings()
                 {
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
                                 .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
-                },
+                } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
@@ -377,6 +380,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<Company> QueryCompanies(int? companyId)
         {
+            var isFxRatesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
             try
             {
                 var predicate = PredicateBuilder.True<BS__EMS_COMPANY>();
@@ -451,6 +455,7 @@ namespace EM.Entities.Repositories
                         DS_TransactionsStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_TRANSACTIONSTARTDATE ?? null,
                         HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                         HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
+                        FxRatedEnabled = isFxRatesEnabled.Invoke(x),
                         x.ALLOWMULTICURRENCY,
                         x.EXCHANGERATEBASIS,
                         x.EMS_COMPANY_CURRENCIES
@@ -506,14 +511,14 @@ namespace EM.Entities.Repositories
                         FixExerciseSettings = CreateFixExerciseSettings(entity),
                         ParticipantPortalConfiguration = CreateNewParticipantPortalConfiguration(entity),
                         EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, entity.Id.ToInt()).Enabled,
-                        CurrencySettings = new CurrencySettings()
+                        CurrencySettings = entity.FxRatedEnabled ? new CurrencySettings()
                         {
                             AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                             ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                             Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
-                                .ToList(),
-                        },
+                                    .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
+                                    .ToList(),
+                        } : null,
                     };
 
                     companies.Add(c);

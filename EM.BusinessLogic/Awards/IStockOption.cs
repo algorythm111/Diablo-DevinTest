@@ -12,7 +12,9 @@ namespace EM.BusinessLogic.Awards
         DateTime OptionExpirationDate { get; set; }
         DateTime? ExerciseExpirationDate { get; set; }
         decimal SharesGranted { get; set; }
-        decimal GrantPrice { get; set; }        
+        decimal GrantPrice { get; set; }
+        string StockExchangeCurrency { get; set; }
+        CurrencyInput GrantPriceInput { get; set; }        
         decimal ExercisableShares { get; set; }
         decimal SharesPendingExercise { get; set; }
         decimal ExercisedShares { get; set; }

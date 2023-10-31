@@ -1,28 +1,5 @@
 ﻿namespace admin.grants {
 
-    export interface IGrantService {
-        // TODO: finish typing admin.grants.grantService
-        grant: {
-            piuRepurchaseEvents?: IPiuRepurchaseEventDTO[];
-            dividendEquivalentsCashAccrued?: IDividendEquivalentCashAccruedDTO[]
-
-            // Catch-all property. Remove once this interface is fully implemented
-            [prop: string]: any;
-        };
-        formatShareNumber: () => string;
-        deletePiuRepurchase: (eventId: number) => ng.IPromise<any>;
-        isInitialized: {
-            /**
-             * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead
-             */
-            intialized: boolean; // TODO: this is spelled incorrectly, but it's EVERYWHERE. FIX IT then do regression testing...
-            initialized: boolean; // This is the CORRECT property. Some consumers use this one.
-        };
-
-        // Catch-all property. Remove once this interface is fully implemented
-        [prop: string]: any;
-    }
-
     export interface IGrantPromise {
         grant: Promise<any>;
         taxableEvents: Promise<any>;
@@ -73,7 +50,7 @@
         periodicUnitType: string;
         periodicUnits: number;
         segmentNumber: number;
-        vestFreqency: string;
+        vestFrequency: string;
         vestingPercent: number;
     }
 
@@ -194,18 +171,117 @@
     }
 
     export interface IGrant {
-        id: number,
+        accountingCreateDate: string | Date,
+        awardComment: string;
+        awardLabels: Array<any>;
         awardNumber: string,
+        awardProcessingDefaults: Array<any>;
+        awardStatus: string;
+        awardSuspensionType: string;
         awardType: admin.grants.AwardType,
-        grantDate: string | Date,
-        grantStatus: string,
-        planName: string,
+        cancellations: any;
+        cancelledShares: number,
+        connectorKeyValues: Array<any>;
+        stockExchangeCurrency: string;
+        deferCertificateUntilPurchase: boolean;
+        dividendEquivalents: Array<any>;
+        dividendEquivalentsCashAccrued: any;
+        dividendEquivalentType: any;
+        dividenEquivalentIsStockDeuAvailable: boolean;
+        employeeAwardAccountingMethod: string;
+        enablePiu: any;
         equityHolder: IGrantEquityHolder;
+        exercisableSharesVested: number,
+        exerciseExpirationDate: string | Date,
+        exerciseRequiresApproval: boolean;
+        exercises: any;
+        expenseOverrides: Array<any>;
+        expenseStartType: string;
+        fairValueOverrides: Array<any>;
+        filingDate83b: string | Date,
+        fmVatGrant: number,
+        forfeitureRateOverrides: Array<any>;
+        grantActionDate: string | Date,
+        grantActionSetup: string;
+        grantActionStatus: string;
+        grantActionStatusChangedBy: any;
+        grantActionStatusChangedByDate: string | Date,
+        grantActionStatusChangedByName: any;
+        grantCodes: Array<any>;
+        grantDate: string | Date,
+        grantIdModified: number,
+        grantPackageCode: any;
+        grantPrice: number,
+        grantPriceInput: CurrencyInput,
+        grantStatus: string,
+        id: number,
+        incrementalShares: number,
+        isoDisqualifyingDispositions: any;
+        linkedCancelledGrant: string;
+        linkedGAAPModifiedCancelledOptions: Array<any>;
+        linkedRegrant: string;
+        marketPrice: number,
+        marketPriceAtAward: number,
+        maximumPerformanceFactor: number,
+        minimumPerformanceFactor: number,
+        opted83bElection: boolean;
+        optionExpirationDate: string | Date,
+        originalSharesAwarded: number,
+        originalSharesGranted: number,
+        originaVestingTemplateId: number | "",
+        originialPerformanceScheduleId: number | "",
+        performanceAwardType: any;
+        performanceCycleSegments: Array<any>;
+        performanceMetricSegments: Array<any>;
+        performanceSchedule: any;
+        performanceScheduleId: number | "",
+        performanceTreatmentType: string;
+        piuDistributionMethod: any;
+        piuPerformanceTrueUpProcessedDate: string | Date,
+        piuRepurchaseEvents: any;
+        piuReq100PctVesting: boolean,
+        piuVestingType: string,
+        planId: number | "",
+        planName: string,
+        planProvisionOverride: any;
+        purchasePrice: number,
+        releaseAtTermination: boolean;
+        releaseDateAfterDeferral: string | Date,
+        repurchases: Array<any>;
+        retirementEligibilityDate: string | Date,
+        securityTransactions: any;
+        servicePeriodOverrides: Array<any>;
+        shareBalance: number,
+        sharesCancelled: number,
+        sharesCancelledDueToPerformance: number,
+        sharesGranted: number,
+        sharesScheduledToVest: number,
+        sharesWithheldForTaxes: number,
+        specialInstructions: string;
+        supportsEarlyExercise: boolean;
+        suspenseEffectiveDate: string | Date,
+        suspenseReleaseDate: string | Date,
+        systemEntryDate: string | Date,
+        targetSharesGranted: number,
+        taxableEvents: any;
+        treatmentOfUnvestedSharesOnTerm: any;
+        validationMessage: string;
+        vestingScheduleId: number,
+        vestingSchedules: Array<any>;
+        vestingStartDate: string | Date,
+        vestingTemplateId: number | "",
+    }
+
+    export interface CurrencyInput {
+        value: number;
+        currency: string;
     }
 
     interface IGrantEquityHolder {
+        id: number;
         displayName: string,
         equityHolderCode: string,
+        equityHolderCompanyInfo?: any,
     }
 
     export interface IRestrictedAwardDto extends IGrant {

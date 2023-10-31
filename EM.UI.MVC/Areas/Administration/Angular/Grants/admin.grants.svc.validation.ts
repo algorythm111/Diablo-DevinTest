@@ -1,24 +1,29 @@
-﻿(function() {
-    angular.module('admin.grants').service('grantValidationService', svcFn);
+﻿class GrantValidationService {
 
-    svcFn.$inject = [];
-    function svcFn() {
-        var me = this;
-        me.validationContext = {};
-        me.validationContext.activeForm = "Profile"; // which form are we looking at?
-        me.validationContext.persistTabErrors = false; // should the tabs stay an ugly red due to errors?
-        me.validationContext.profileForm = true;
-        me.validationContext.overridesForm = true;
-        me.validationContext.transactionsForm = true;
-        me.validationContext.cancellationsForm = true;
-        me.validationContext.performanceForm = true;
-        me.validationContext.isValid = function () {
-            return me.validationContext.profileForm && me.validationContext.overridesForm && me.validationContext.transactionsForm && me.validationContext.cancellationsForm && me.validationContext.performanceForm;
-        }
+    public validationContext = {
+        activeForm: "Profile", // which form are we looking at?
+        persistTabErrors: false, // should the tabs stay an ugly red due to errors?
+        profileForm: true,
+        overridesForm: true,
+        transactionsForm: true,
+        cancellationsForm: true,
+        performanceForm: true,
+        isValid: () => this.validationContext.profileForm
+            && this.validationContext.overridesForm
+            && this.validationContext.transactionsForm
+            && this.validationContext.cancellationsForm
+            && this.validationContext.performanceForm,
 
         // new Grant
-        me.validationContext.isValidGranteesTab = false;
-        me.validationContext.newGrantDetailsForm = false;
+        isValidGranteesTab: false,
+        newGrantDetailsForm: false,
     }
-        
+
+    constructor() {
+
+    }
+}
+
+(() => {
+    angular.module('admin.grants').service('grantValidationService', GrantValidationService);
 })();

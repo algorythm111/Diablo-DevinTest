@@ -1238,7 +1238,7 @@
                                             displayName: value.equityHolder.displayName,
                                             equityHolderCode: value.equityHolder.equityHolderCode
                                         }
-                                    },
+                                    } as admin.grants.IGrant,
                                     entityId: value.id,
                                     id: null,
                                     type: this.getGrantTypeLinkType(value.awardType)

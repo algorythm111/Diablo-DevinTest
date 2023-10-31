@@ -35,7 +35,11 @@
                 <div class="col-sm-4">
                     <div class="form form-group">
                         <label class="control-label" for="grantDate">GRANT DATE</label>
-                        <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true" date-change="ctrl.resettingDates()"></date-picker-input>
+                        <date-picker-input input-id="grantDate"
+                                           input-name="grantDate"
+                                           date-model="ctrl.grantService.grant.grantDate"
+                                           is-required="true"
+                                           date-change="ctrl.resettingDates()"></date-picker-input>
                     </div>
                 </div>
 
@@ -81,7 +85,7 @@
             <hr />
 
             <p ng-show="ctrl.grantService.grant.awardType">{{ctrl.grantService.grant.awardType}} Grant Details</p>
-            
+
             <div class="row">
                 <div ng-if="ctrl.grantService.grant.awardType === 'PIU'">
                     <!-- Profit Interest Vesting Types -->
@@ -99,8 +103,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="grantPrice">GRANT PRICE</label>
                             <div class="input-group grants-input">
-                                <input type="number" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
+                                <input type="number" step="any" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
                                        ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" required />
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                             </div>
                         </div>
                     </div>
@@ -117,8 +122,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="marketPriceAtAward">MARKET PRICE AT GRANT</label>
                             <div class="input-group grants-input">
-                                <input type="number" class="form-control input-sm text-right" id="marketPriceAtAward" name="marketPriceAtAward"
+                                <input type="number" step="any" class="form-control input-sm text-right" id="marketPriceAtAward" name="marketPriceAtAward"
                                        ng-model="ctrl.grantService.grant.marketPriceAtAward" element-modifier="inputValModifier" required />
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                 <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
                                     <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
                                 </span>
@@ -143,7 +149,7 @@
                 <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'RSP'">
                     <div class="form form-group">
                         <label class="control-label" for="purchasePrice">PURCHASE PRICE</label>
-                        <input type="number" class="form-control input-sm text-right" id="purchasePrice" name="purchasePrice" ng-model="ctrl.grantService.grant.purchasePrice" element-modifier="inputValModifier" required />
+                        <input type="number" step="any" class="form-control input-sm text-right" id="purchasePrice" name="purchasePrice" ng-model="ctrl.grantService.grant.purchasePrice" element-modifier="inputValModifier" required />
                     </div>
                 </div>
 
@@ -169,19 +175,71 @@
 
                 </div>
 
-                <!-- Grant Price -->
-                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'">
-                    <div class="form form-group">
-                        <label class="control-label" for="grantPrice">GRANT PRICE</label>
-                        <div class="input-group grants-input">
-                            <input type="number" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
-                                   ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" required />
-                            <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
-                                <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
-                            </span>
-                            <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
-                                <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
-                            </span>
+                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'">
+                    <!-- Grant Price Input -->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.useMulticurrencyLayout">
+                        <div class="form form-group">
+                            <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
+                            <div class="input-group">
+                                <input type="number"
+                                       step="any"
+                                       class="form-control input-sm text-right"
+                                       id="grantPriceInput"
+                                       name="grantPriceInput"
+                                       ng-disabled="ctrl.loadingRate || ctrl.loadingMarketPrice"
+                                       ng-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)"
+                                       ng-model="ctrl.grantService.grant.grantPriceInput.value"
+                                       element-modifier="inputValModifier"
+                                       required />
+                                <span role="button"
+                                      class="input-group-addon input-group-addon-dropdown"
+                                      tabindex="0"
+                                      ng-if="ctrl.grantService.grant.grantPriceInput.currency"
+                                      data-toggle="dropdown"
+                                      aria-haspopup="true"
+                                      aria-expanded="false">
+                                    {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
+                                </span>
+                                <ul class="dropdown-menu dropdown-menu-right">
+                                    <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
+                                        <a role="button"
+                                           href=""
+                                           ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.grantService.grant.grantPriceInput.currency}"
+                                           ng-click="ctrl.grantService.selectGrantInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
+                                    </li>
+                                </ul>
+                                <span class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
+                                    <span class="glyphicon"
+                                          ng-class="ctrl.loadingMarketPrice ? 'glyphicon-refresh glyphicon-refresh-animate' : 'glyphicon-import'"
+                                          title="Load Market Price"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grant Price -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="grantPrice">GRANT PRICE</label>
+                            <div class="grants-input" ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency || !ctrl.grantService.grant.grantPriceInput}">
+                                <input type="number"
+                                       step="any"
+                                       class="form-control input-sm text-right"
+                                       id="grantPrice"
+                                       name="grantPrice"
+                                       ng-disabled="ctrl.grantService.grant.grantPriceInput"
+                                       ng-model="ctrl.grantService.grant.grantPrice"
+                                       element-modifier="inputValModifier"
+                                       required />
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                <span class="input-group-addon grants-input-btn"
+                                      ng-if="!ctrl.grantService.grant.grantPriceInput"
+                                      ng-click="ctrl.loadMarketPrice()">
+                                    <span class="glyphicon"
+                                          ng-class="ctrl.loadingMarketPrice ? 'glyphicon-refresh glyphicon-refresh-animate' : 'glyphicon-import'"
+                                          title="Load Market Price"></span>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -83,6 +83,7 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBaseAwardDTOProfile.cs" />
@@ -447,6 +448,7 @@
     <Compile Include="ToDTO\Awards\ToAwardOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardPlanDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardProcessingDefaultDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToCurrencyInputDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBaseAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBrokerDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToCancellationSegmentDTOProfile.cs" />

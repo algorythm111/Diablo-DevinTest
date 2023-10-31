@@ -912,10 +912,13 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\datePickerInput.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\disableStepAttributeValidation.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.factory.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.formater.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formatted-numbers.parser.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.dir.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\forminput.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formselect.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
