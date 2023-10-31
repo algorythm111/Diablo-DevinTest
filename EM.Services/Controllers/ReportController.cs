@@ -2082,6 +2082,12 @@ namespace EM.Services.Controllers
                     case "ADMIN006":
                         response.DundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
                         break;
+                    case "ACT_OPT_GRANTED":
+                        response.DundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
+                        break;
+                    case "SA_Vesting_Detail":
+                        response.DundasReportId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
+                        break;
                     default:
                         response.DundasReportId = null;
                         break;
