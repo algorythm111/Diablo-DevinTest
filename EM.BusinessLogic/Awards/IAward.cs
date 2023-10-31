@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Awards
         int VestingTemplateId { get; set; }
         string VestingTemplateName { get; set; }
         string AwardComment { get; set; }
+        string StockExchangeCurrency { get; set; }
 
         /// <summary>
         /// Fixed or Variable.
