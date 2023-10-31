@@ -91,8 +91,6 @@ namespace EM.BusinessLogic.Securities
 
         public bool IsProposed { get; set; }
 
-        public bool IsMultiCurrencyEnabled { get; set; }
-
         public string StockExchangeCurrency { get; set; }
 
         public Security()
@@ -106,16 +104,16 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, IFeatureRepository featureRepository)
         {
             if (IsValid)
             {
                 return securityRepository.SaveSecurity(this, userId, roleId, equityHolderId);
             }
-            var result = Validate();
+            var result = Validate(featureRepository);
             if (IsValid)
             {
-                return Save(securityRepository, userId, roleId, equityHolderId);
+                return Save(securityRepository, userId, roleId, equityHolderId, featureRepository);
             }
 
             var errFac = new ResultErrorFactory();
@@ -123,16 +121,16 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, IFeatureRepository featureRepository)
         {
             if (IsValid)
             {
                 return securityRepository.PersistSecurityRights(this, userId, roleId, userId, 0);
             }
-            var result = Validate();
+            var result = Validate(featureRepository);
             if (IsValid)
             {
-                return SaveRights(securityRepository, userId, roleId, equityHolderId);
+                return SaveRights(securityRepository, userId, roleId, equityHolderId,featureRepository);
             }
 
             var errFac = new ResultErrorFactory();
@@ -140,9 +138,9 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ValidationResult Validate()
+        public ValidationResult Validate(IFeatureRepository featureRepository)
         {
-            var validator = new SecurityValidator();
+            var validator = new SecurityValidator(featureRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

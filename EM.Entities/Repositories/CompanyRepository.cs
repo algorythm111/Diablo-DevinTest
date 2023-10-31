@@ -154,7 +154,7 @@ namespace EM.Entities.Repositories
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
                 },
                 HideInteractive = entity.HideInteractive,
@@ -528,43 +528,6 @@ namespace EM.Entities.Repositories
             }
 
             return new List<Company>();
-        }
-
-        [Transaction]
-        public Dictionary<string, string> GetCompanyCurriencies(int companyId)
-        {
-            try
-            {
-                var predicate = PredicateBuilder.True<BS__EMS_COMPANY>();
-                predicate = predicate.And(x => x.COMPANYID == companyId);
-
-                var entity = context.BS__EMS_COMPANIES
-                        .AsExpandable()
-                        .Where(predicate)
-                        .Select(x => new { x.EMS_COMPANY_CURRENCIES })
-                        .FirstOrDefault();
-
-                var currencyInfo = entity.EMS_COMPANY_CURRENCIES
-                     .Select(curr => CurrencyInfo.FromIsoCurrencySymbol(curr.ISOCURRENCYSYMBOL))
-                     .OrderBy(x => x.EnglishName).ToList();
-
-                Dictionary<string, string> currencies = new Dictionary<string, string>();
-
-                foreach (var curr in currencyInfo)
-                {
-                    if (!currencies.ContainsKey(curr.IsoSymbol))
-                    {
-                        currencies.Add(curr.IsoSymbol, $"{curr.IsoSymbol} ({curr.Symbol}) - {curr.EnglishName}");
-                    }
-                }
-                return currencies;
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "GetCompanyCurriencies errored.");
-                Log.Error(ex.InnerException, "GetCompanyCurriencies errored. Inner exception");
-            }
-            return new Dictionary<string, string>();
         }
 
         [Transaction]

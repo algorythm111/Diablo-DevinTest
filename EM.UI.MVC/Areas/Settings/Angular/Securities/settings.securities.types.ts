@@ -72,7 +72,6 @@ declare namespace settings.securities {
         dividendsPaidIn: DividendsPaidIn;
         dividendPaymentPriceCalc: PaymentPriceCalculation;
         dividendFixedValuePerShare: number;
-        isMultiCurrencyEnabled: boolean;
         stockExchangeCurrency: string;
     }
 

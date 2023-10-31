@@ -66,15 +66,15 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-2" ng-if="ctrl.securitySvc.securityDetail.isMultiCurrencyEnabled === true">
+                        <div class="col-sm-2" ng-if="ctrl.securitySvc.allowMultiCurrency === true">
                             <div class="form-group">
                                 <label class="form-label">
                                     CURRENCY
                                 </label>
                                 <span class="pull-right icon-btn fa fa-info-circle fa-md" ng-click="ctrl.showWarningForCurrency()" title="View Warning" tooltip></span>
-                                <select class="form-control input-sm" ng-required="ctrl.securitySvc.securityDetail.isMultiCurrencyEnabled === true"
+                                <select class="form-control input-sm" ng-required="ctrl.securitySvc.allowMultiCurrency === true"
                                         ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"
-                                        ng-options="currency.id.toUpperCase() as currency.value for currency in ctrl.securitySvc.securityOptions.stockExchangeCurrencies">
+                                        ng-options="currency as currency.value for currency in ctrl.securitySvc.securityOptions.stockExchangeCurrencies track by currency.id">
                                     <option value=""></option>
                                 </select>
                             </div>

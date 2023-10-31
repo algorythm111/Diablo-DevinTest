@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Securities.Enums;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Securities.Enums;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
@@ -9,7 +10,7 @@ namespace EM.BusinessLogic.Securities.Validation
 {
     public class SecurityValidator : AbstractValidator<Security>
     {
-        public SecurityValidator()
+        public SecurityValidator(IFeatureRepository featureRepository)
         {
             RuleFor(x => x.OriginalPrice).NotEmpty();
             RuleFor(x => x.GeneralBasis).NotNull();
@@ -64,8 +65,11 @@ namespace EM.BusinessLogic.Securities.Validation
 
             RuleFor(x => x.DividendRightsSchedules).Empty().Unless(x => x.DividendRights);
             RuleFor(x => x.DividendRightsSchedules).NotEmpty().When(x => x.DividendRights);
+
+
             RuleFor(x => x.StockExchangeCurrency).
-                NotEmpty().When(x => x.IsMultiCurrencyEnabled).WithMessage("Currency is required when Multicurrency is enabled.");
+                NotEmpty().When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId))
+                .WithMessage("Currency is required when Multicurrency is enabled.");
         }
 
         [Trace]
@@ -78,6 +82,13 @@ namespace EM.BusinessLogic.Securities.Validation
                         && p.a.ExpirationDate < p.b.StartDate
                         && p.b.StartDate.Date - p.a.ExpirationDate.Value.Date == TimeSpan.FromDays(1);
                 });
+        }
+
+        [Trace]
+        private bool ValidateSecurityCurrency(IFeatureRepository featureRepository, int companyId)
+        {
+            // Need to add other validation if present in story
+            return featureRepository.IsFeatureEnabled(Features.Enums.FeatureCode.EnableForeignExchangeRate, companyId).Enabled;
         }
     }
 }

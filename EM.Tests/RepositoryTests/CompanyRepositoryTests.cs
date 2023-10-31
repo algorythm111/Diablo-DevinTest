@@ -124,17 +124,6 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void Test_GetCompanyCurrencies()
-        {
-            int companyId = 111751;
-            var result = CompanyRepository.GetCompanyCurriencies(companyId);
-
-            Assert.True(result.Count > 0);
-        }
-
-
-        [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateCompany()
         {
             var userId = SessionScaffolder.GetUserId("ENGR");

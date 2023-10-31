@@ -18,7 +18,6 @@ using Hangfire;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -151,7 +150,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (security.IsMultiCurrencyEnabled && string.IsNullOrWhiteSpace(security.StockExchangeCurrency))
+            if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled && string.IsNullOrWhiteSpace(security.StockExchangeCurrency))
             {
                 result = new SaveResult();
                 result.Errors.Add("Currency is required when Multicurrency is enabled.");
@@ -789,7 +788,6 @@ namespace EM.Entities.Repositories
             securityOptions.Branches = GetLookupTableOptions(companyId, LookupCategory.Branch);
             securityOptions.Sections = GetLookupTableOptions(companyId, LookupCategory.Section);
             securityOptions.ExperienceGroups = GetLookupTableOptions(companyId, LookupCategory.ExperienceGroup);
-            securityOptions.StockExchangeCurrencies = companyRepository.GetCompanyCurriencies(companyId);
             return securityOptions;
         }
 
@@ -1116,7 +1114,6 @@ namespace EM.Entities.Repositories
                 security.DividendPaidUponRedemption = entity.DividendPaidUponRedemption;
                 security.DividendPaymentPriceCalc = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(entity.DividendPaymentPriceCalc);
                 security.DividendFixedValuePerShare = entity.DividendFixedValuePerShare;
-                security.IsMultiCurrencyEnabled =  this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId).Enabled; //EnableForeignExchangeRate : this feature is being used for foreign exchange rate and multi currency both.
                 security.StockExchangeCurrency = entity.StockExchangeCurrency;
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
@@ -1399,7 +1396,7 @@ namespace EM.Entities.Repositories
                     entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
                     entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
 
-                    if (security.IsMultiCurrencyEnabled)
+                    if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled)
                     {
                         entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
                     }
@@ -1623,7 +1620,7 @@ namespace EM.Entities.Repositories
                 entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
                 SetSecurityDividendPropertyValues(security, entity);
                 SetSecuritySchedules(security, entity);
-                if (security.IsMultiCurrencyEnabled)
+                if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled)
                 {
                     entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
                 }

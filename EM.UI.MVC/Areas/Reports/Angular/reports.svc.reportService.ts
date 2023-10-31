@@ -502,7 +502,6 @@
         }
 
         me.runStandardReport = function () {
-            debugger
             var runTime = [];
             //runTime.push({
             //    "Click event triggered : ": new Date().toLocaleString()

@@ -47,7 +47,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsUtxEnabled(int companyId);
         bool IsSetFMVWithDBJobEnabled(int companyId);
         IDictionary<string, string> GetCurrencySymbols(int companyId);
-
-        Dictionary<string, string> GetCompanyCurriencies(int companyId);
     }
 }

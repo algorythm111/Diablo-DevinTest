@@ -100,8 +100,6 @@ namespace EM.DTO.Securities
 
         public bool IsProposed { get; set; }
 
-        public bool IsMultiCurrencyEnabled { get; set; }
-
         public string StockExchangeCurrency { get; set; }
 
         public SecurityDTO()

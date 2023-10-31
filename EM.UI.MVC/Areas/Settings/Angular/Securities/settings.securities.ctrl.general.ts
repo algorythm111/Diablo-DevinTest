@@ -16,7 +16,6 @@
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";
         vm.valSvc = validationService;
-
         vm.securitySvc.securityDetail.minConversionPrice = 0.000001;
         vm.printstuff = function (stuff) {
             console.log(stuff);

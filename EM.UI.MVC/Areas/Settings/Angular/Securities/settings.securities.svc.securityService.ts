@@ -46,7 +46,6 @@
                 { id: "2", value: "Paid in Cash" }
             ]
         };
-
         public validationContext = {
             /** which form are we looking at? */
             activeForm: "General",
@@ -62,8 +61,8 @@
                     && this.validationContext.blackoutPeriodsForm
                     && this.validationContext.rightsForm)
                     && (this.securityDetail.securityType.toLowerCase() === "convertible debt"
-                    ? this.validationContext.newInterestRateScheduleForm
-                    : true);
+                        ? this.validationContext.newInterestRateScheduleForm
+                        : true);
             },
             newVariableInterestRateForm: true,
             newInterestRateScheduleForm: true,
@@ -86,11 +85,12 @@
         public isCreatingNewSecurity = false;
         public capTableAnalyticsEnabled: boolean;
         public VariableInterestRate: any;
-        public isProposed = this.$location.search().proposed; 
+        public isProposed = this.$location.search().proposed;
 
         private securityList = [];
         private sharePrecision: number;
         private accessibleMenus: any;
+        private allowMultiCurrency: boolean = false;
 
         /** Injection notation needed for proper minification */
         public static $inject = [
@@ -121,14 +121,34 @@
             private variableInterestRate,
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
-
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
+            this.allowMultiCurrency = this.isMulticurrencyEnabled;
+           
 
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
-            
+
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
+        }
+
+        public get isMulticurrencyEnabled() {
+            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled;
+            ////&& this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+            // && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
+        public get getSecurityCurencyFromCache() {
+            var securityCurency = [];
+            if (this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0) {
+                this.$localStorage.userProfileLocal.companyCurrencySettings.currencies.forEach(function (curr) {
+                    securityCurency.push({
+                        id: curr.isoSymbol,
+                        value: `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`
+                    });
+                }); 
+            }
+            return securityCurency;
         }
 
         public get isAuthorizedSharesTabAllowed() {
@@ -511,7 +531,7 @@
                     this.securityOptions.fractionalSharePayoutMethods = SecuritySvc.constants.fractionalSharePayoutMethods;
                     this.securityOptions.interestCalculationFrequencies = SecuritySvc.constants.interestCalculationFrequencies;
                     this.securityOptions.interestPaymentMethods = SecuritySvc.constants.interestPaymentMethods;
-                    this.securityOptions.stockExchangeCurrencies = this.gatewaySvc.propToArray(result.stockExchangeCurrencies);
+                    this.securityOptions.stockExchangeCurrencies = this.getSecurityCurencyFromCache;
                 });
         }
 
@@ -588,7 +608,7 @@
                 securityType: data.securityType,
                 seedCapitalStartingNumber: data.seedCapitalStartingNumber,
                 sequenceNumber: data.sequenceNumber || null,
-                singleInterestRate: data.singleInterestRate, 
+                singleInterestRate: data.singleInterestRate,
                 valuationCap: data.valuationCap || null,
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
