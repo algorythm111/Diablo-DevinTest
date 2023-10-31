@@ -270,6 +270,9 @@
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
+
+        /** @deprecated Does not belong to grant. */
+        addNewServicePeriodForm: any, // set in adminGrantsOverridesController
     }
 
     export interface CurrencyInput {
