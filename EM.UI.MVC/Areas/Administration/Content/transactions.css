@@ -40,7 +40,7 @@
     padding-right: 10px;
 }
 
-.click-disabled {
+.pe-none {
     pointer-events: none;
 }
 

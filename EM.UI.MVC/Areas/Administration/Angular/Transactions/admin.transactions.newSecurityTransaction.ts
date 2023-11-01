@@ -55,12 +55,7 @@
             else {
                 uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
-                alert = {};
-                alert.type = "danger";
-                if (vm.selectedSecurityOwners.length === 0) {
-                    alert.message = "A Security Owner must be selected";
-                }
-                uiAlertsService.addNewAlert(alert);
+                uiAlertsService.addDanger("A Security Owner must be selected");
             }
         }
 
