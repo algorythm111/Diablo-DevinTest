@@ -452,7 +452,7 @@
             return taxPromise;
         }
 
-        var initializeOptions = function () {
+        var initializeOptions = function (isBulkEdit=false) {
             var optionsPromise = me.getOptions();
             optionsPromise.then(function (result) {
                 me.options.citizenship = gatewaySvc.propToArray(result.citizenship);
@@ -490,7 +490,8 @@
                 me.options.citizenship.unshift({ id: 0, value: "" });
                 me.options.expatriateTaxStatuses.unshift({ id: 0, value: "" });
                 me.options.compensationSources.unshift({ id: 0, value: "--None--" });
-                me.options.exerciseTaxTreatments.unshift({ id: 0, value: "" });
+                if (isBulkEdit)
+                    me.options.exerciseTaxTreatments.unshift({ id: 0, value: "" });
                 me.options.homeCountries.unshift({ id: 0, value: "" });
                 me.options.hostCountries.unshift({ id: 0, value: "" });
                 me.options.titles.unshift({ id: 0, value: "" });
@@ -634,7 +635,7 @@
         me.loadDefaultsBulkEdit = function () {
             var deferredValue = $q.defer();
             var promise1 = initializeTaxItemOptions();
-            var promise2 = initializeOptions();
+            var promise2 = initializeOptions(true);
             // everything in here will run after all data loads have finished
             $q.all([promise1, promise2]).then(function () {
                 me.isInitialized.initialized = true;
@@ -828,7 +829,7 @@
                     annualSalary: 0,
                     compensationSource: '',
                     citizenship: '',
-                    exerciseTaxTreatment: '',
+                    exerciseTaxTreatment: 'Pay With Exercise',
                     expatriateTaxStatus: '',
                     homeCountry: '',
                     hostCountry: '',
