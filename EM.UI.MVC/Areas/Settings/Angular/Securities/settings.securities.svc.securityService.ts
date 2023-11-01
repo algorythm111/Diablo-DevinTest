@@ -104,7 +104,6 @@
             "seedCapitalGateway",
             "uiAlertsService",
             "variableInterestRate",
-            "$confirm"
         ];
 
         constructor(
@@ -119,7 +118,6 @@
             private seedCapitalGateway: SeedCapitalGateway,
             private uiAlertsService: uic.UiAlertsService,
             private variableInterestRate,
-            private $confirm
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
@@ -204,13 +202,6 @@
                     this.securityDetail.securityType = oldTypeSelected;
                 }
             }
-        }
-
-        public showConfirmation(oldValue: string) {
-            this.$confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
-                .catch(() => {
-                    this.securityDetail.stockExchangeCurrency = oldValue;
-                });
         }
 
         public updateModelConversionPrice() {

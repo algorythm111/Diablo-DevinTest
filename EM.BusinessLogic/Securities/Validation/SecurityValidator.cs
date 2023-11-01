@@ -66,15 +66,15 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.DividendRightsSchedules).Empty().Unless(x => x.DividendRights);
             RuleFor(x => x.DividendRightsSchedules).NotEmpty().When(x => x.DividendRights);
 
-
-            RuleFor(x => x.StockExchangeCurrency).
-                NotEmpty().When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId, companyRepository))
+            When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId, companyRepository), () =>
+            {
+                RuleFor(x=>x.StockExchangeCurrency).NotEmpty()
                 .WithMessage("Currency is required when Multicurrency is enabled.");
 
-            RuleFor(x => x.StockExchangeCurrency)
-                .Must((modal, curr)=> ValidateSecurityCurrencyInCompanycurrency(companyRepository, modal.CompanyId,curr))
-                .When(x => ValidateSecurityCurrency(featureRepository, x.CompanyId, companyRepository))
+                RuleFor(x => x.StockExchangeCurrency)
+                .Must((modal, curr) => ValidateSecurityCurrencyInCompanycurrency(companyRepository, modal.CompanyId, curr))
                 .WithMessage("Currency is not in the list of company currency.");
+            });
         }
 
         [Trace]

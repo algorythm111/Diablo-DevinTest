@@ -92,8 +92,6 @@ namespace EM.BusinessLogic.Securities
 
         public bool IsProposed { get; set; }
 
-        public string StockExchangeCurrency { get; set; }
-
         public Security()
         {
             MarketPrices = new List<MarketPrice>();

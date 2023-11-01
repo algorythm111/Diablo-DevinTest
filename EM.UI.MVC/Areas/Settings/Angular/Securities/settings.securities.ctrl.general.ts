@@ -3,7 +3,7 @@
 
     angular.module('settings.securities').controller('settingsSecuritiesGeneralController', controllerFn);
 
-    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage"];
+    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage", "$confirm"];
     var constants = {
         convertibleTypeRegex: /^.*\bconvertible$/i,
         neitherDividendsPaidRegex: /^\s*neither\s*$/i
@@ -11,7 +11,7 @@
 
     var conversionPriceDescription = "Conversion Price";
 
-    function controllerFn(securitySvc, validationService, $scope, $localStorage) {
+    function controllerFn(securitySvc, validationService, $scope, $localStorage,$confirm) {
         var vm = this;
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";
@@ -103,6 +103,14 @@
                 vm.securitySvc.securityDetail.participationCapMultiple = 1;
             }
         };
+
+        vm.showConfirmation = function (oldValue: string) {
+            debugger
+            $confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
+                .catch(() => {
+                    this.securityDetail.stockExchangeCurrency = oldValue;
+                });
+        }
 
         vm.initDividendsAccrualFrequency = function () {
             if (!vm.securitySvc.securityDetail.dividendsAccrualFrequency) {

@@ -101,8 +101,6 @@ namespace EM.DTO.Securities
 
         public bool IsProposed { get; set; }
 
-        public string StockExchangeCurrency { get; set; }
-
         public SecurityDTO()
         {
             MarketPrices = new List<MarketPriceDTO>();
