@@ -104,11 +104,10 @@
             }
         };
 
-        vm.showConfirmation = function (oldValue: string) {
-            debugger
+        vm.showConfirmation = function (oldValue) {
             $confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
                 .catch(() => {
-                    this.securityDetail.stockExchangeCurrency = oldValue;
+                    vm.securitySvc.securityDetail.stockExchangeCurrency = oldValue;
                 });
         }
 
