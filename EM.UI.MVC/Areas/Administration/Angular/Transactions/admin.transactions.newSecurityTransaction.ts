@@ -47,15 +47,13 @@
         }
 
         vm.validateSelectedUsers = function() {
-            let alert;
             if(vm.selectedSecurityOwners.length > 0) {                
                 uiAlertsService.clearAlerts();
                 vm.goToCompleteDetails();
             }
             else {
-                uiAlertsService.clearAlerts();
                 vm.validationContext.persistTabErrors = true;
-                uiAlertsService.addDanger("A Security Owner must be selected");
+                uiAlertsService.danger("A Security Owner must be selected");
             }
         }
 
