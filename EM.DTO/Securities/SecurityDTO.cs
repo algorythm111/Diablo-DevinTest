@@ -12,6 +12,7 @@ namespace EM.DTO.Securities
         public string TickerSymbol { get; set; }
         public string ISIN { get; set; }
         public StockExchangeDTO StockExchange { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public string SecurityName { get; set; }
         public int? NextCertificateNumber { get; set; }
         public DateTime? DateCreated { get; set; }

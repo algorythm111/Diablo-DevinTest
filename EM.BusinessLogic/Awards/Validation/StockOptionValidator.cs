@@ -13,6 +13,15 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
             RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
             RuleForEach(x => x.FairValueOverrides).SetValidator(new OptionFairValueOverrideValidator());
+
+            When(x => repo.IsMulticurrencyEnabled(x.CompanyId), () =>
+            {
+                RuleFor(x => x.GrantPriceInput).NotNull();
+                RuleFor(x => x.GrantPriceInput.Value).GreaterThan(0);
+                RuleFor(x => x.GrantPriceInput.Currency)
+                    .Must((stockOption, currency) => repo.IsCompanyCurrency(stockOption.CompanyId, currency))
+                    .WithMessage("Invalid currency code.");
+            });
         }
     }
 }

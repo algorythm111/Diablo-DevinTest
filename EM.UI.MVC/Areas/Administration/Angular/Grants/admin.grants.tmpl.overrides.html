@@ -91,7 +91,9 @@
                                 <!-- Expense to date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="expenseToDate">EXPENSE TO DATE</label>
+                                        <label class="control-label" for="expenseToDate">
+                                            EXPENSE TO DATE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
+                                        </label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="expenseToDate"
@@ -107,7 +109,9 @@
                                 <!-- CE Expense to date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="ceExpenseToDate">CE EXPENSE TO DATE</label>
+                                        <label class="control-label" for="ceExpenseToDate">
+                                            CE EXPENSE TO DATE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
+                                        </label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="ceExpenseToDate"
@@ -123,7 +127,9 @@
                                 <!-- Vested expense -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="vestedExpense">VESTED EXPENSE</label>
+                                        <label class="control-label" for="vestedExpense">
+                                            VESTED EXPENSE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
+                                        </label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="vestedExpense"
@@ -190,7 +196,10 @@
                             <!-- Fair Value -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fvoOptionFairValue">FAIR VALUE</label>
+                                    <label class="control-label" for="fvoOptionFairValue" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
+                                        <span ng-switch-when="true">FAIR VALUE ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
+                                        <span ng-switch-default>FAIR VALUE</span>
+                                    </label>
                                     <input type="number"
                                            class="form-control input-sm"
                                            name="fvoOptionFairValue"
@@ -238,7 +247,10 @@
                             <!-- Market Price -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fvoOptionMPatGrant">MARKET PRICE AT GRANT</label>
+                                    <label class="control-label" for="fvoOptionMPatGrant" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
+                                        <span ng-switch-when="true">MARKET PRICE AT GRANT ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
+                                        <span ng-switch-default>MARKET PRICE AT GRANT</span>
+                                    </label>
                                     <input type="number"
                                            class="form-control input-sm"
                                            name="fvoOptionMPatGrant"

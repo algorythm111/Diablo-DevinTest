@@ -3,7 +3,7 @@
 
 
     ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage", "uiMessageProvider"];
-    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage, uiMessageProvider: util.interfaces.IUiMessageProvider) {
+    function ctrlFn(grantGateway, $q, $scope, grantService: GrantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage, uiMessageProvider: util.interfaces.IUiMessageProvider) {
         var me = this;
         currentContext.set("ADMINISTRATION.GRANTS");
 
@@ -477,7 +477,8 @@
             { field: 'suffix', displayName: 'SUFFIX', visible: false },
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
-            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
+            { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.grantPriceInput.currency' },
+            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.stockExchangeCurrency' },
             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
@@ -525,7 +526,14 @@
             { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
             { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-        ];
+        ] as uiGrid.IColumnDef[];
+
+        // Take out the GRANT PRICE INPUT column if multicurrency is off.
+        if (!grantService.isMultiCurrencyEnabled) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const idx = columnDefs.findIndex(x => x.field === 'grantPriceInput.value');
+            columnDefs.splice(idx, 1);
+        }
 
         $scope.$watch('selectedGrants', function () {
             me.actionList.forEach(function (item) {

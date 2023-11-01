@@ -15,10 +15,11 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
-    public class AwardValidationRepository : BaseRepository,IAwardValidationRepository
+    public class AwardValidationRepository : BaseRepository, IAwardValidationRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardValidationRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
@@ -96,11 +97,11 @@ namespace EM.Entities.Repositories.Validation
             if (_equityHolder == null)
             {
                 _equityHolder = _equityHolderRepository.FindById(equityHolderId, companyId, grantDate);
-            } else if (_equityHolder.Id != equityHolderId)
+            }
+            else if (_equityHolder.Id != equityHolderId)
             {
                 _equityHolder = _equityHolderRepository.FindById(equityHolderId, companyId, grantDate);
             }
-            
         }
 
         [Transaction]
@@ -181,7 +182,7 @@ namespace EM.Entities.Repositories.Validation
 
                     // create vesting scheudles
                     _awardRepository.CreateVestingSchedules(newGrantId, userId, "GRT");
-                    
+
                     var invalid422dISO = Validate422dISO(newGrantId);
                     var invalid422bISO = model.GrantPrice < model.MarketPriceAtAward;
                     if (invalid422dISO && invalid422bISO)
@@ -212,7 +213,7 @@ namespace EM.Entities.Repositories.Validation
                                         OptionTypeCode = p.NEXTGRANTNBRLOCATION == "P" ? "Plan" : g.OPTIONTYPECODE,
                                         VestingScheduleId = g.VESTINGSCHEDULEID,
                                         VestingStartDate = g.VESTINGSTARTDATE
-                                        
+
                                     }).ToList();
                     //Deduct one from grantnumber automatically incremented by create temp grant
                     foreach (var entity in entities)
@@ -284,7 +285,7 @@ namespace EM.Entities.Repositories.Validation
         {
             var p1 = new OracleParameter("RSAWARDID", awardId);
             var p2 = new OracleParameter("ASOFDATE", asOf);
-            var parameters = new object[] { p1, p2};
+            var parameters = new object[] { p1, p2 };
 
             var errorCode =
                 context.Database.SqlQuery<int?>(
@@ -363,6 +364,30 @@ namespace EM.Entities.Repositories.Validation
         public bool ValidateEnablePiu(int planId)
         {
             return context.BS__EMS_STOCK_OPTION_PLANS.Any(x => x.STOCKOPTIONPLANID == planId && x.ENABLEPIU.Equals("Y"));
+        }
+
+        [Transaction]
+        public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                x => x.COMPANYID == companyId
+                  && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+        }
+
+        // TODO same method AwardRepository.IsMulticurrencyEnabled
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
     }
 }

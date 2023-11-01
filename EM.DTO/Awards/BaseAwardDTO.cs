@@ -20,6 +20,7 @@ namespace EM.DTO.Awards
         public int VestingTemplateId { get; set; }
         public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public string EmployeeAwardAccountingMethod { get; set; } // enum
         public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
