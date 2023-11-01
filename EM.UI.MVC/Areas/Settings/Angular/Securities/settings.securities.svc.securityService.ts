@@ -90,7 +90,6 @@
         private securityList = [];
         private sharePrecision: number;
         private accessibleMenus: any;
-        private allowMultiCurrency: boolean = false;
 
         /** Injection notation needed for proper minification */
         public static $inject = [
@@ -105,6 +104,7 @@
             "seedCapitalGateway",
             "uiAlertsService",
             "variableInterestRate",
+            "$confirm"
         ];
 
         constructor(
@@ -119,13 +119,10 @@
             private seedCapitalGateway: SeedCapitalGateway,
             private uiAlertsService: uic.UiAlertsService,
             private variableInterestRate,
+            private $confirm
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
-            this.allowMultiCurrency = this.isMulticurrencyEnabled;
-            debugger
-            
-
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
 
@@ -135,21 +132,18 @@
 
         public get isMulticurrencyEnabled() {
             return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
-            && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
-            && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+                && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
         }
 
         public get getSecurityCurencyFromCache() {
             var securityCurency = [];
-            //var securityCurency = new Map<string, string>();
-            if (this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0) {
-                this.$localStorage.userProfileLocal.companyCurrencySettings.currencies.forEach(function (curr) {
-                    securityCurency.push({
+            if (this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0) {
+                securityCurency = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies
+                    .map(curr => ({
                         id: curr.isoSymbol,
                         value: `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`
-                    });
-                    //securityCurency.set(curr.isoSymbol, `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`);
-                }); 
+                    }));
             }
             return securityCurency;
         }
@@ -210,6 +204,13 @@
                     this.securityDetail.securityType = oldTypeSelected;
                 }
             }
+        }
+
+        public showConfirmation(oldValue: string) {
+            this.$confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
+                .catch(() => {
+                    this.securityDetail.stockExchangeCurrency = oldValue;
+                });
         }
 
         public updateModelConversionPrice() {

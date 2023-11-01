@@ -92,16 +92,14 @@ namespace EM.BusinessLogic.Securities.Validation
         [Trace]
         private bool ValidateSecurityCurrency(IFeatureRepository featureRepository, int companyId, ICompanyRepository companyRepository)
         {
-            var currencySettings = companyRepository.GetBasicCompanyById(companyId).CurrencySettings;
             return featureRepository.IsFeatureEnabled(Features.Enums.FeatureCode.EnableForeignExchangeRate, companyId).Enabled
-                && currencySettings.AllowMultiCurrency
-                && currencySettings.Currencies.Count > 0;
+                && companyRepository.IsMulticurrencyEnabled(companyId);
         }
 
         [Trace]
-        private bool ValidateSecurityCurrencyInCompanycurrency(ICompanyRepository companyRepository, int companyId, string value)
+        private bool ValidateSecurityCurrencyInCompanycurrency(ICompanyRepository companyRepository, int companyId, string IsoSymbol)
         {
-           return companyRepository.GetBasicCompanyById(companyId).CurrencySettings.Currencies.Any(curr => curr.IsoSymbol == value);
+            return companyRepository.IsCompanyCurrency(companyId, IsoSymbol);
         }
     }
 }

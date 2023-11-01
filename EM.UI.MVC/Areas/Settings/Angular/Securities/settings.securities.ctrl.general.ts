@@ -3,7 +3,7 @@
 
     angular.module('settings.securities').controller('settingsSecuritiesGeneralController', controllerFn);
 
-    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage","$uibModal"];
+    controllerFn.$inject = ["securitySvc", "validationService", "$scope", "$localStorage"];
     var constants = {
         convertibleTypeRegex: /^.*\bconvertible$/i,
         neitherDividendsPaidRegex: /^\s*neither\s*$/i
@@ -11,7 +11,7 @@
 
     var conversionPriceDescription = "Conversion Price";
 
-    function controllerFn(securitySvc, validationService, $scope, $localStorage, $uibModal) {
+    function controllerFn(securitySvc, validationService, $scope, $localStorage) {
         var vm = this;
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";

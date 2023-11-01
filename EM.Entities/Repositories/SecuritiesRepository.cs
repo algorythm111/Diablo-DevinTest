@@ -150,10 +150,21 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled && string.IsNullOrWhiteSpace(security.StockExchangeCurrency))
+            if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled
+                && companyRepository.IsMulticurrencyEnabled(security.CompanyId)
+                && string.IsNullOrWhiteSpace(security.StockExchangeCurrency))
             {
                 result = new SaveResult();
                 result.Errors.Add("Currency is required when Multicurrency is enabled.");
+                return result;
+            }
+
+            if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled
+                && companyRepository.IsMulticurrencyEnabled(security.CompanyId)
+                && !companyRepository.IsCompanyCurrency(security.CompanyId, security.StockExchangeCurrency))
+            {
+                result = new SaveResult();
+                result.Errors.Add("Currency is not in the list of company currency.");
                 return result;
             }
 

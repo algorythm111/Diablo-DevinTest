@@ -1030,6 +1030,22 @@ namespace EM.Entities.Repositories
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
         }
 
+        [Transaction]
+        public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId
+                    && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+        }
+
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
+                    && x.EMS_COMPANY_CURRENCIES.Count > 0);
+        }
+
         [Trace]
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
