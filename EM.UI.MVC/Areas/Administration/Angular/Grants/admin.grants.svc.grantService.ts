@@ -19,13 +19,13 @@
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
          */
         get intialized(): boolean {
-            return this.isInitialized.initialized;
+            return this.initialized;
         },
         /**
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
          */
         set intialized(value: boolean) {
-            this.isInitialized.initialized = value;
+            this.initialized = value;
         },
         initialized: false
     };
