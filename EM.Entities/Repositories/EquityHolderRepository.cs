@@ -2540,7 +2540,48 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
-            return DeleteDataLookup(equityHolderId, companyId, asOfDate, "EXERCISETAXTREATMENTLOOKUPID");
+            var result = new SaveResult();
+            try
+            {
+                var prevEntity =
+                    context.EMS_EQUITYHOLDER_DATA.AsNoTracking().First(x =>
+                                x.EQUITYHOLDERID == equityHolderId &&
+                                x.ASOFDATE == context.EMS_EQUITYHOLDER_DATA.Where(
+                                    y => y.ASOFDATE < asOfDate.Date && y.EQUITYHOLDERID == equityHolderId &&
+                                         y.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                                    .Max(y => y.ASOFDATE) && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+
+                var sortedEntities = context.EMS_EQUITYHOLDER_DATA
+                                                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE >= asOfDate.Date && x.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                                                .OrderBy(x => x.ASOFDATE)
+                                                .ToList();
+                decimal? prevValue = default;
+                foreach (var item in sortedEntities.Select((value, i) => new { i, value }))
+                {
+                    if (item.i == 0)
+                    {
+                        prevValue = item.value.EXERCISETAXTREATMENTLOOKUPID;
+                        item.value.EXERCISETAXTREATMENTLOOKUPID = prevEntity.EXERCISETAXTREATMENTLOOKUPID;
+                        continue;
+                    }
+                    if (item.value.EXERCISETAXTREATMENTLOOKUPID == prevValue || item.value.EXERCISETAXTREATMENTLOOKUPID == null)
+                    {
+                        item.value.EXERCISETAXTREATMENTLOOKUPID = prevEntity.EXERCISETAXTREATMENTLOOKUPID;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+                CleanDuplicateAsOfDateRecords(equityHolderId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure deleting Exercise Tax Treatment item");
+                result.AddError("Unable to delete Exercise Tax Treatment item");
+            }
+            return result;
         }
 
         [Transaction]

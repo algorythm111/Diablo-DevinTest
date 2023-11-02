@@ -506,6 +506,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.suffix.js
 
 
 # Multiselect area

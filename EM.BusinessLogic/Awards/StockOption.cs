@@ -7,7 +7,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
@@ -23,10 +22,12 @@ namespace EM.BusinessLogic.Awards
 
         public decimal SharesGranted { get; set; }
         public decimal GrantPrice { get; set; }
+        public string StockExchangeCurrency { get; set; }
+        public CurrencyInput GrantPriceInput { get; set; }
         public decimal ExercisableShares { get; set; }
         public decimal SharesPendingExercise { get; set; }
         public decimal ExercisedShares { get; set; }
-        public decimal UnvestedShares => Math.Max(0,SharesGranted - ExercisedShares - ExercisableShares - SharesPendingExercise - CancelledShares);
+        public decimal UnvestedShares => Math.Max(0, SharesGranted - ExercisedShares - ExercisableShares - SharesPendingExercise - CancelledShares);
         public decimal VestedAndExercisedShares => PlanProvisionOverride.AllowEarlyExercise ? Math.Min(ExercisedShares, SharesVested ?? 0) : ExercisedShares;
         public decimal UnvestedAndExercisedShares => PlanProvisionOverride.AllowEarlyExercise ? Math.Max(0, ExercisedShares - SharesVested ?? 0) : 0;
         public List<OptionFairValueOverride> FairValueOverrides { get; set; }
@@ -41,7 +42,7 @@ namespace EM.BusinessLogic.Awards
         public abstract void Reprice();
 
         protected StockOption()
-        {            
+        {
             FairValueOverrides = new List<OptionFairValueOverride>();
             Cancellations = new List<StockOptionCancellation>();
         }
@@ -104,7 +105,7 @@ namespace EM.BusinessLogic.Awards
             var result = Validate(valRepo);
             if (result.IsValid)
             {
-                var saveResult = Save(repo, valRepo,planRepo, userId, companyId);
+                var saveResult = Save(repo, valRepo, planRepo, userId, companyId);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();
@@ -122,7 +123,7 @@ namespace EM.BusinessLogic.Awards
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
-            repo.UnwindModification(Id,"O");
+            repo.UnwindModification(Id, "O");
 
             // delete the record
             var result = repo.DeleteStockOption(companyId, Id, userId);
@@ -199,7 +200,7 @@ namespace EM.BusinessLogic.Awards
                 PlanProvisionOverride.AllowEarlyExercise = prov.AllowEarlyExercise;
                 PlanProvisionOverride.RequireExerciseApproval = prov.RequireExerciseApproval;
             }
-            
+
         }
     }
 }

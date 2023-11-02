@@ -406,6 +406,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToProfitInterestDTOProfile());
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new ToPreclearanceRequestDTO());
+                config.AddProfile(new ToCurrencyInputDTOProfile());
 
 
                 // users
@@ -812,6 +813,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProfitInterestDTOProfile());
                 config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new FromRestrictedAwardRepurchaseDTOProfile());
+                config.AddProfile(new FromCurrencyInputDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());
