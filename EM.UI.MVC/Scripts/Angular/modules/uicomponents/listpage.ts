@@ -1312,15 +1312,10 @@
 
         function exportFunction(): void {
             // 'this' contextually references the action menu object (see UiGridAction TS interface)
-            if ($scope.gridApi.selection.getSelectAllState()) {
-                exportAllFunction();
-            }
-            else {
-                if (this.dataExportFormat === "csv") {
-                    $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
-                } else if (this.dataExportFormat === "pdf") {
-                    $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
-                }
+            if (this.dataExportFormat === "csv") {
+                $scope.gridApi.exporter.csvExport(this.dataExportRows, this.dataExportColumns);
+            } else if (this.dataExportFormat === "pdf") {
+                $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
             }
         }
 
@@ -1354,7 +1349,7 @@
                 dataExportColumns: "all",
                 dataExportFormat: "csv",
                 dataExportRows: $scope.selectedrows.length <= 0 ? "visible" : "selected",
-                disabled: $scope.selectedrows.length <= 0,
+                disabled: $scope.selectedrows.length <= 0 || vm.gridSpinner.active,
                 displayName: "EXPORT SELECTED"
             });
 
