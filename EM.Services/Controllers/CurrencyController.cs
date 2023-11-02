@@ -1,9 +1,11 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.Services.Models;
 using EM.Services.Providers.CurrencyRates;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -20,14 +22,16 @@ namespace EM.Services.Controllers
     public class CurrencyController : BaseController
     {
         private readonly ICurrencyRatesProvider _currencyRatesProvider;
+        private readonly ICompanyRepository _companyRepo;
 
         /// <summary>
         /// Currency FX Rates API
         /// </summary>
         /// <param name="currencyRatesProvider"></param>
-        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider)
+        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider, ICompanyRepository companyRepo)
         {
             _currencyRatesProvider = currencyRatesProvider;
+            _companyRepo = companyRepo;
         }
 
         /// <summary>
@@ -40,53 +44,27 @@ namespace EM.Services.Controllers
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
-        [Route("getCurrencyRateByDateRange")]
+        [Route("{companyId:decimal}/getExchangeRate")]
         [ResponseType(typeof(CurrencyRatesDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
+        public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(decimal companyId, DateTime dateFrom, DateTime dateTo)
         {
-            //var baseCurrencyCode = _currencyRatesProvider.BaseCurrencyCode;
-            var response = new List<CurrencyRate>()
-            {
-                new CurrencyRate
-                {
-                    CreateDate =DateTime.UtcNow,
-                    AsOfDate = DateTime.UtcNow,
-                    OpenRate = 7.2M,
-                    HighRate = 7.9M,
-                    LowRate = 6.9M,
-                    CloseRate = 7.7M,
-                    AverageRate = 7.3M,
-                    CurrencySymbol = "USD",
-                    CurrencyName = "United State Dollar"
-                 },
-                new CurrencyRate
-                {
-                    CreateDate =DateTime.UtcNow,
-                    AsOfDate = DateTime.UtcNow,
-                    OpenRate = 8.2M,
-                    HighRate = 8.9M,
-                    LowRate = 7.9M,
-                    CloseRate = 8.7M,
-                    AverageRate = 8.3M,
-                    CurrencySymbol = "USD",
-                    CurrencyName = "United State Dollar"
-                }
-            };
-            //var availableCurrencies = _currencyRatesProvider.GetAvailableCurrencies().Where(x => x.Symbol != baseCurrencyCode);
-            //foreach (var availableCurrency in availableCurrencies)
-            //{
-            //    var res = await _currencyRatesProvider.GetCurrencyRateByDateRange(availableCurrency, dateFrom, dateTo);
-            //    if (res != null)
-            //    {
-            //        if (res.Error != null)
-            //        {
-            //            throw res.Error;
-            //        }
-            //        response.AddRange(res.Rates);
-            //    }
-            //}
-            return Request.CreateResponse(new { response });
+            var companyData = await _companyRepo.GetCompanyCurrencyData(companyId);
+            if (companyData is null)
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid company.");
+
+            var currencySettings = companyData.CurrencySettings;
+            if (currencySettings is null)
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Currency setting is not configured for this company.");
+
+            if (!currencySettings.AllowMultiCurrency)
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Multi currency is not allowed for this company.");
+
+            var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
+
+            var exchangeRates = await _companyRepo.GetExchangeRates(availableCurrencies, dateFrom, dateTo);
+
+            return Request.CreateResponse(exchangeRates);
         }
 
         /// <summary>
@@ -99,14 +77,14 @@ namespace EM.Services.Controllers
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpDelete]
-        [Route("deleteExchangeRate")]
+        [Route("{companyId:decimal}/deleteExchangeRate")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteExchangeRate(int[] exchageIds)
+        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, int[] rateIds)
         {
-            var deleteOperations = new Task[exchageIds.Length];
+            var deleteOperations = new Task[rateIds.Length];
 
-            foreach (var exchangeId in exchageIds)
+            foreach (var exchangeId in rateIds)
             {
             }
 
@@ -127,7 +105,7 @@ namespace EM.Services.Controllers
         [Route("{companyId:decimal}/createExchangeRate")]
         [ResponseType(typeof(CurrencyRatesDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CreateExchangeRate(decimal companyId, CurrencyRatesDTO fsd)
+        public HttpResponseMessage CreateExchangeRate(decimal companyId, NewCurrencyRate newCurrencyRate)
         {
             return Request.CreateResponse(HttpStatusCode.OK);
         }

@@ -82,6 +82,7 @@ using EM.Entities.Migrations.Configurations;
 using NewRelic.Api.Agent;
 using System.Runtime.CompilerServices;
 using EM.BusinessLogic.Helpers;
+using EM.Entities.FxRates;
 using EM.Entities.InvestorView;
 using EM.Entities.InvestorView.Configurations;
 using EntityFramework.Functions;
@@ -700,6 +701,19 @@ namespace EM.Entities
         public DbSet<V_EMS_ALL_AWARDS> V_EMS_ALL_AWARDS { get; set; }
         public DbSet<V_EMS_ALL_AWARDS_CALCS> V_EMS_ALL_AWARDS_CALCS { get; set; }
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
+        #endregion
+
+        //Foreign Currency Exchange Rates
+        #region FxRates 
+        public DbSet<EmsFxRate> EmsFxRates { get; set; }
+        public DbSet<EmsFxRateOverride> EmsFxRateOverrides { get; set; }
+
+        #region FxRates Views
+
+        public DbSet<V_EMS_ALL_FX_RATES> VEmsAllFxRates { get; set; }
+
+        #endregion
+       
         #endregion
 
         //home
@@ -1611,7 +1625,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
-            modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
+        modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }
 
         [Transaction]

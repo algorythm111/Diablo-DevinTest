@@ -6,13 +6,8 @@
     function svcFn($resource, gatewaySvc, $q) {
         var me = this;
 
-        //me.validationContext = {
-        //    newExchangeRateForm: true,
-        //};
-
-        //get user account details - gateway
-        me.getCurrencyRateByDateRange = function (companyId, currencySymbols, dateFrom, dateTo, filters, sort) {
-            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams('/em/api/currency/getCurrencyRateByDateRange', { dateFrom: dateFrom, dateTo: dateTo });
+        me.getExchangeRate = function (companyId, dateFrom, dateTo, filters, sort) {
+            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/getExchangeRate', { companyId: companyId, dateFrom: dateFrom, dateTo: dateTo });
             var deferredValue = $q.defer();
             var promise = getCurrencyRateByDateRangeResource.query().$promise;
             promise.then(function (result) {
@@ -20,9 +15,9 @@
             });
             return deferredValue.promise;
         };
-        me.deleteExchangeRate = function (exchangeRateId) {
-            //let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/marketprices', { id: securityId, priceDate: priceDate });
-            //return deleteSecurityMarketPricePromise.delete().$promise;
+        me.deleteExchangeRate = function (companyId, rateIds) {
+            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/deleteExchangeRate', { companyId: companyId });
+            return deleteSecurityMarketPricePromise.delete(rateIds).$promise;
         }
 
         me.createExchangeRate = function (companyId, exchangeRate) {

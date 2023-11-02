@@ -34,13 +34,6 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -48,6 +41,7 @@ using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -65,6 +59,14 @@ using Isopoh.Cryptography.Argon2;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -98,6 +100,61 @@ namespace EM.Entities.Repositories
             return company;
         }
 
+        [Transaction]
+        public async Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
+        {
+            if (currencies is null)
+                return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
+
+            var rates = await context.VEmsAllFxRates
+                .Select((s => new CurrencyExchangeRateResponse
+                {
+                    Id = s.Id,
+                    CompanyId = s.CompanyId,
+                    CurrencyCode = s.CurrencyCode,
+                    TargetCurrencyCode = s.TargetCurrencyCode,
+                    OpenRate = s.OpenRate,
+                    CloseRate = s.CloseRate,
+                    HighRate = s.HighRate,
+                    LowRate = s.LowRate,
+                    AverageRate = s.AverageRate,
+                    SpecialRate = s.SpecialRate,
+                    IsOverrideRate = s.IsOverrideRate
+                }))
+                .Where(r => currencies.Contains(r.CurrencyCode) && currencies.Contains(r.TargetCurrencyCode))
+                .ToListAsync();
+            return rates;
+        }
+
+        [Transaction]
+        public async Task<Company> GetCompanyCurrencyData(decimal companyId)
+        {
+            var entity = await context.BS__EMS_COMPANIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => new
+                {
+                    CompanyName = c.COMPANYNAME,
+                    Status = c.STATUS,
+                    c.ALLOWMULTICURRENCY,
+                    c.EXCHANGERATEBASIS,
+                    c.EMS_COMPANY_CURRENCIES
+                }).FirstOrDefaultAsync();
+            return new Company()
+            {
+                CompanyName = entity.CompanyName,
+                IsActive = entity.Status == "A",
+
+                CurrencySettings = new CurrencySettings()
+                {
+                    AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
+                    ExchangeRateBasis = entity.EXCHANGERATEBASIS,
+                    Currencies = entity.EMS_COMPANY_CURRENCIES
+                        .OrderBy(x => x.ISOCURRENCYSYMBOL)
+                        .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                        .ToList(),
+                }
+            };
+        }
         [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {

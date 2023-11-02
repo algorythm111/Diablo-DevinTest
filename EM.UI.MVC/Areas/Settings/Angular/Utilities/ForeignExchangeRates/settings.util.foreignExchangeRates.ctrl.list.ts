@@ -218,40 +218,41 @@
 
             $confirm({ text: "Deleting exchange rate cannot be reversed.  Continue?" }, { size: "sm" })
                 .then(function () {
-                    var deletePromises = [];
-                    vm.selectedRows.forEach(function (row) {
-                        var promise = currencyExchangeRatesGateway.deleteExchangeRate(1);
-                        deletePromises.push(promise);
-                    });
-                    $q.all(deletePromises)
-                        .then(function (results) {
-                            uiAlertsService.clearAlerts();
-                            var deletedCount = 0;
-                            results.forEach(function (result) {
-                                if (result.successful) {
-                                    deletedCount += 1;
-                                }
-                            });
-                            var alert;
-                            vm.selectedRows = [];
-                            if (deletedCount === results.length) {
-                                alert = {
-                                    type: "success",
-                                    message: "Deleted selected exchange rate(s)."
-                                }
-                            } else {
-                                alert = {
-                                    type: "warning",
-                                    message: "Unable to delete all exchange rats."
-                                }
+                    //var deletePromises = [];
+                    let selectedIds = vm.selectedRows.map(m => m.Id);
+                    //.forEach(function (row) {
+                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(selectedIds);
+                    //    deletePromises.push(promise);
+                    //});
+                    //$q.all(deletePromises)
+                    promise.then(function (results) {
+                        uiAlertsService.clearAlerts();
+                        var deletedCount = 0;
+                        results.forEach(function (result) {
+                            if (result.successful) {
+                                deletedCount += 1;
                             }
-                            uiAlertsService.addNewAlert(alert);
-                            reloadData();
-
-                        }, function (err) {
-                            uiAlertsService.clearAlerts();
-                            uiAlertsService.createErrorAlert(err);
                         });
+                        var alert;
+                        vm.selectedRows = [];
+                        if (deletedCount === results.length) {
+                            alert = {
+                                type: "success",
+                                message: "Deleted selected exchange rate(s)."
+                            }
+                        } else {
+                            alert = {
+                                type: "warning",
+                                message: "Unable to delete all exchange rats."
+                            }
+                        }
+                        uiAlertsService.addNewAlert(alert);
+                        reloadData();
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
                 });
         }
 
@@ -332,14 +333,14 @@
             var dateTo = new Date();
             dateTo.setMonth(dateTo.getMonth() - (1 - 1));
 
-            let currencySymbols = ['UAH', 'USD'];//userProfile?.companyCurrencySettings?.currencySymbols //Need to be updated by company settings
+            //let currencySymbols = ['UAH', 'USD'];//userProfile?.companyCurrencySettings?.currencySymbols //Need to be updated by company settings
             let companyId = userProfile.companyId;
             let filters = null;
             let sort = null;
             //securitySvc.isInitialized.initialized = false;
             vm.nextPage = 1;
             vm.pageSize = 500;
-            var dataPromise = currencyExchangeRatesGateway.getCurrencyRateByDateRange(companyId, currencySymbols, dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
+            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(companyId, dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
             //var dataPromise = securitySvc.getSecurityMarketPrices(vm.securitySvc.securityId, vm.nextPage, vm.pageSize, vm.filterObj, vm.sortObj);
             dataPromise.then(function (result) {
                 result.response.forEach(function (item) {
