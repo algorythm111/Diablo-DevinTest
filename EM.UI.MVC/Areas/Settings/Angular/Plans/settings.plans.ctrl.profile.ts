@@ -52,13 +52,15 @@
         public static readonly $inject = [
             'planSvc',
             '$scope',
-            'validationService'
+            'validationService',
+            '$localStorage',
         ];
 
         constructor(
             private planSvc: PlanService,
             private $scope,
-            private validationService: ValidationService
+            private validationService: ValidationService,
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'Profile';
             /*const pathArray = window.location.pathnathis.split('/');

@@ -154,7 +154,7 @@ namespace EM.Entities.Repositories
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
                 },
                 HideInteractive = entity.HideInteractive,

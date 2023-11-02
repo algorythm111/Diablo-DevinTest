@@ -109,6 +109,7 @@ namespace EM.BusinessLogic.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
+        public string Currency { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
