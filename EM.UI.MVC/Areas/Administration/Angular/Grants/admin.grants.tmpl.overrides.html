@@ -91,9 +91,8 @@
                                 <!-- Expense to date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="expenseToDate" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
-                                            <span ng-switch-when="true">EXPENSE TO DATE ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
-                                            <span ng-switch-default>EXPENSE TO DATE</span>
+                                        <label class="control-label" for="expenseToDate">
+                                            EXPENSE TO DATE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
                                         </label>
                                         <input type="number"
                                                class="form-control input-sm"
@@ -110,9 +109,8 @@
                                 <!-- CE Expense to date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="ceExpenseToDate" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
-                                            <span ng-switch-when="true">CE EXPENSE TO DATE ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
-                                            <span ng-switch-default>CE EXPENSE TO DATE</span>
+                                        <label class="control-label" for="ceExpenseToDate">
+                                            CE EXPENSE TO DATE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
                                         </label>
                                         <input type="number"
                                                class="form-control input-sm"
@@ -129,9 +127,8 @@
                                 <!-- Vested expense -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="vestedExpense" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
-                                            <span ng-switch-when="true">VESTED EXPENSE ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
-                                            <span ng-switch-default>VESTED EXPENSE</span>
+                                        <label class="control-label" for="vestedExpense">
+                                            VESTED EXPENSE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
                                         </label>
                                         <input type="number"
                                                class="form-control input-sm"
