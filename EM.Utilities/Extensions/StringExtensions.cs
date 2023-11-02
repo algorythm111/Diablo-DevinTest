@@ -250,7 +250,7 @@ namespace EM.Utilities.Extensions
         [Transaction]
         public static bool? ToNullableBoolean(this string value)
         {
-            switch(value)
+            switch (value)
             {
                 case "Y":
                 case "y":
@@ -261,6 +261,20 @@ namespace EM.Utilities.Extensions
                 default:
                     return null;
             }
+        }
+
+        [Transaction]
+        public static string TakeLetters(this string value)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+            return new string(value.Where(x => char.IsLetter(x)).ToArray());
+        }
+
+        [Transaction]
+        public static string TakeDigits(this string value)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+            return new string(value.Where(x => char.IsDigit(x)).ToArray());
         }
     }
 }
