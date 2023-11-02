@@ -89,7 +89,7 @@
                             </div>
 
                             <!--GRANT PRICE INPUT-->
-                            <div class="col-sm-3" ng-if="ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.useMulticurrencyLayout">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
                                     <div ng-class="{'input-group': ctrl.grantService.grant.grantPriceInput.currency}">
@@ -130,7 +130,7 @@
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
                                     <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                         <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
-                                               ng-readonly="ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency"
+                                               ng-readonly="ctrl.grantService.useMulticurrencyLayout"
                                                ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
                                         <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                     </div>
