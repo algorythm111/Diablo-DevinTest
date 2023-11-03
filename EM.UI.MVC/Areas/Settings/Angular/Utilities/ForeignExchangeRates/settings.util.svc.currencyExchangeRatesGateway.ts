@@ -16,8 +16,8 @@
             return deferredValue.promise;
         };
         me.deleteExchangeRate = function (companyId, rateIds) {
-            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/deleteExchangeRate', { companyId: companyId });
-            return deleteSecurityMarketPricePromise.delete(rateIds).$promise;
+            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/deleteExchangeRate', { companyId: companyId, rateIds: rateIds });
+            return deleteSecurityMarketPricePromise.delete().$promise;
         }
 
         me.createExchangeRate = function (companyId, exchangeRate) {

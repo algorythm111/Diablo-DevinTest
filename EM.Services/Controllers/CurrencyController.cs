@@ -45,7 +45,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
         [Route("{companyId:decimal}/getExchangeRate")]
-        [ResponseType(typeof(CurrencyRatesDTO))]
+        [ResponseType(typeof(CurrencyRate))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(decimal companyId, DateTime dateFrom, DateTime dateTo)
         {
@@ -63,8 +63,8 @@ namespace EM.Services.Controllers
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
             var exchangeRates = await _companyRepo.GetExchangeRates(availableCurrencies, dateFrom, dateTo);
-
-            return Request.CreateResponse(exchangeRates);
+            
+            return Request.CreateResponse(new { exchangeRates });
         }
 
         /// <summary>
@@ -80,7 +80,7 @@ namespace EM.Services.Controllers
         [Route("{companyId:decimal}/deleteExchangeRate")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, int[] rateIds)
+        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, [FromUri] int[] rateIds)
         {
             var deleteOperations = new Task[rateIds.Length];
 
@@ -103,19 +103,19 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpPost]
         [Route("{companyId:decimal}/createExchangeRate")]
-        [ResponseType(typeof(CurrencyRatesDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateExchangeRate(decimal companyId, NewCurrencyRate newCurrencyRate)
         {
             return Request.CreateResponse(HttpStatusCode.OK);
         }
-    }
 
-    public class CurrencyRateRequestDTO
-    {
-        public int CompanyId { get; set; }
-        public IEnumerable<string> CurrencySymbols { get; set; }
-        public DateTime DateFrom { get; set; }
-        public DateTime DateTo { get; set; }
+        [HttpPost]
+        [Route("{companyId:decimal}/updateExchangeRate")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateExchangeRate(decimal companyId, NewCurrencyRate newCurrencyRate)
+        {
+            return Request.CreateResponse(HttpStatusCode.OK);
+        }
+
     }
 }

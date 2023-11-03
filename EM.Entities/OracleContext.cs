@@ -1458,6 +1458,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_STATUS_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_CALC_Configuration());
+            modelBuilder.Configurations.Add(new V_EMS_ALL_FX_RATES_CONFIGURATION());
             #endregion
 
             //home

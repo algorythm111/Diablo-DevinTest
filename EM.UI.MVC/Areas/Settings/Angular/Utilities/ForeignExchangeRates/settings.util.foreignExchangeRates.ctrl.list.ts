@@ -34,6 +34,10 @@
         vm.gridOptions = {
             columnDefs: [
                 {
+                    field: "id",
+                    visible:false
+                },
+                {
                     field: "asOfDate",
                     displayName: "Date",
                     enableColumnMenu: false,
@@ -184,8 +188,7 @@
         vm.addNewExchangeRate = function () {
 
             //newExchangeRateForm
-            var isValid = $scope.newExchangeRateForm.$valid;// currencyExchangeRatesGateway.validationContext.newExchangeRateForm;
-
+            var isValid = $scope.newExchangeRateForm.$valid;
             const alert = {} as IAlert;
             if (isValid) {
                 var createPromise = currencyExchangeRatesGateway.createExchangeRate(companyId, vm.exchangeRate);
@@ -206,7 +209,6 @@
                 });
             } else {
                 uiAlertsService.clearAlerts();
-                //currencyExchangeRatesGateway.validationContext.newExchangeRateForm = true;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save.";
                 uiAlertsService.addNewAlert(alert);
@@ -215,40 +217,18 @@
         }
 
         vm.deleteSelected = function () {
-
             $confirm({ text: "Deleting exchange rate cannot be reversed.  Continue?" }, { size: "sm" })
                 .then(function () {
-                    //var deletePromises = [];
-                    let selectedIds = vm.selectedRows.map(m => m.Id);
-                    //.forEach(function (row) {
-                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(selectedIds);
-                    //    deletePromises.push(promise);
-                    //});
-                    //$q.all(deletePromises)
+                    let rateIds = vm.selectedRows.map(m => m.id);
+                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(companyId, rateIds);
                     promise.then(function (results) {
                         uiAlertsService.clearAlerts();
-                        var deletedCount = 0;
-                        results.forEach(function (result) {
-                            if (result.successful) {
-                                deletedCount += 1;
-                            }
-                        });
-                        var alert;
-                        vm.selectedRows = [];
-                        if (deletedCount === results.length) {
-                            alert = {
-                                type: "success",
-                                message: "Deleted selected exchange rate(s)."
-                            }
-                        } else {
-                            alert = {
-                                type: "warning",
-                                message: "Unable to delete all exchange rats."
-                            }
-                        }
+                        var alert = {
+                            type: "success",
+                            message: "Selected exchange rate(s) deleted."
+                        };
                         uiAlertsService.addNewAlert(alert);
                         reloadData();
-
                     }, function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);

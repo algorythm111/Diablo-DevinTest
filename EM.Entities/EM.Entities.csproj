@@ -1374,6 +1374,7 @@
     <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_CALC_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
+    <Compile Include="Views\Configurations\V_EMS_ALL_FX_RATES_CONFIGURATION.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />

@@ -7,6 +7,7 @@ namespace EM.Services.Models
 {
     public class CurrencyRate
     {
+        public decimal Id { get; set; }
         public DateTime CreateDate { get; set; }
         public DateTime AsOfDate { get; set; }
         public decimal OpenRate { get; set; }

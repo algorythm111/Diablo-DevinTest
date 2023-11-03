@@ -108,7 +108,7 @@ namespace EM.Entities.Repositories
                 return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
 
             var rates = await context.VEmsAllFxRates
-                .Select((s => new CurrencyExchangeRateResponse
+                .Select(s => new CurrencyExchangeRateResponse
                 {
                     Id = s.Id,
                     CompanyId = s.CompanyId,
@@ -121,8 +121,9 @@ namespace EM.Entities.Repositories
                     AverageRate = s.AverageRate,
                     SpecialRate = s.SpecialRate,
                     IsOverrideRate = s.IsOverrideRate
-                }))
-                .Where(r => currencies.Contains(r.CurrencyCode) && currencies.Contains(r.TargetCurrencyCode))
+                })
+                .Take(10)
+                //.Where(r => currencies.Contains(r.CurrencyCode) && currencies.Contains(r.TargetCurrencyCode))
                 .ToListAsync();
             return rates;
         }

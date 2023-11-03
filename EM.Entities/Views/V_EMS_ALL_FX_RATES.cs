@@ -5,6 +5,7 @@ namespace EM.Entities.Views
 {
     public class V_EMS_ALL_FX_RATES
     {
+        [Key]
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
         public DateTime AsOfDate { get; set; }
