@@ -80,6 +80,7 @@
         /** we track which security ID we are on */
         public securityId = 0;
         public securityOptions = {} as any;
+        private companyCurrencyList = [];
         /** seedCapital is the object containing the model values related to SAFE/Convertible Debt */
         public seedCapital = {} as ISeedCapital;
         public isCreatingNewSecurity = false;
@@ -526,7 +527,7 @@
                     this.securityOptions.fractionalSharePayoutMethods = SecuritySvc.constants.fractionalSharePayoutMethods;
                     this.securityOptions.interestCalculationFrequencies = SecuritySvc.constants.interestCalculationFrequencies;
                     this.securityOptions.interestPaymentMethods = SecuritySvc.constants.interestPaymentMethods;
-                    this.securityOptions.stockExchangeCurrencies = this.getSecurityCurencyFromCache;
+                    this.companyCurrencyList = this.getSecurityCurencyFromCache;
                 });
         }
 

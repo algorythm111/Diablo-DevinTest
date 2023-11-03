@@ -150,24 +150,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-
-            if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled
-                && companyRepository.IsMulticurrencyEnabled(security.CompanyId))
-            {
-                if (string.IsNullOrWhiteSpace(security.StockExchangeCurrency))
-                {
-                    result = new SaveResult();
-                    result.Errors.Add("Currency is required when Multicurrency is enabled.");
-                    return result;
-                }
-                else if (!companyRepository.IsCompanyCurrency(security.CompanyId, security.StockExchangeCurrency))
-                {
-                    result = new SaveResult();
-                    result.Errors.Add("Currency is not in the list of company currency.");
-                    return result;
-                }
-            }
-
             if (security.IsProposed)
             {
                 if (!companyRepository.IsCapTableAnalyticsEnabled(security.CompanyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
@@ -1407,7 +1389,7 @@ namespace EM.Entities.Repositories
                     entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
                     entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
 
-                    if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled)
+                    if (this.companyRepository.IsMulticurrencyEnabled(security.CompanyId))
                     {
                         entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
                     }

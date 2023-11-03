@@ -11,7 +11,7 @@
 
     var conversionPriceDescription = "Conversion Price";
 
-    function controllerFn(securitySvc, validationService, $scope, $localStorage,$confirm) {
+    function controllerFn(securitySvc, validationService, $scope, $localStorage, $confirm) {
         var vm = this;
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";

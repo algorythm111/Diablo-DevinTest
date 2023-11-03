@@ -75,7 +75,7 @@
                                         ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"
                                         ng-change="ctrl.showConfirmation('{{ctrl.securitySvc.securityDetail.stockExchangeCurrency}}')">
                                     <option value=""></option>
-                                    <option ng-repeat="curr in ctrl.securitySvc.securityOptions.stockExchangeCurrencies" value="{{curr.id}}">{{curr.value}}</option>
+                                    <option ng-repeat="curr in ctrl.securitySvc.companyCurrencyList" value="{{curr.id}}">{{curr.value}}</option>
                                 </select>
                             </div>
                         </div>

@@ -34,13 +34,6 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -56,6 +49,7 @@ using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
+using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
@@ -66,6 +60,13 @@ using Isopoh.Cryptography.Argon2;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -1046,9 +1047,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool IsMulticurrencyEnabled(int companyId)
         {
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate);
+
             return context.BS__EMS_COMPANIES.Any(
                     x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
-                    && x.EMS_COMPANY_CURRENCIES.Count > 0);
+                    && x.EMS_COMPANY_CURRENCIES.Count > 0
+                    && x.EMS_FEATURE_COMPANY.Any(featureCompany => featureCompany.EMS_FEATURE.FEATURECODE == featureCode
+                    && featureCompany.ENABLED == "Y")
+                    );
         }
 
         [Trace]
