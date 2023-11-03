@@ -6,7 +6,7 @@
 
     controllerFn.$inject = ["grantService", "grantGateway", "validationService", "$scope", "uiAlertsService", "$q", "$timeout", "$localStorage"];
 
-    function controllerFn(grantService, grantGateway, validationService, $scope, uiAlertsService, $q, $timeout, $localStorage) {
+    function controllerFn(grantService: GrantService, grantGateway, validationService, $scope, uiAlertsService, $q, $timeout, $localStorage) {
 
         var vm = this;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -19,9 +19,11 @@
         vm.selectedISODDs = [];
         vm.gridOptions = {};
         vm.exerSeqNos = [];
+        vm.stockExchangeCurrency = grantService.grant.stockExchangeCurrency;  // TODO won't set if grant is loading
         vm.gridOptions.columnDefs = [
             {
-                field: "dispositionNumber", displayName: "Disposition Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 150 },
+                field: "dispositionNumber", displayName: "Disposition Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 150
+            },
             {
                 field: "exerciseSequenceNumber", displayName: "Exercise Sequence Number", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 200
             },
@@ -32,12 +34,12 @@
                 field: "exerciseDate", displayName: "Exercise Date", enableColumnMenu: false, filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', enableCellEdit: true, type: "date",
                 minWidth: 150, cellClass: 'grid-align-center',
                 editableCellTemplate:
-                     "<div><form name=\"inputForm\">" +
+                    "<div><form name=\"inputForm\">" +
                     "<date-picker-inline-edit input-id=\"exerciseDate\" input-name=\"exerciseDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                     "</form></div>"
             },
             {
-                field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 200
+                field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${vm.stockExchangeCurrency}'`, minWidth: 200
             },
             {
                 field: "dispositionDate", displayName: "Disposition Date", enableColumnMenu: false, filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', enableCellEdit: true, type: "date",
@@ -48,7 +50,7 @@
                     "</form></div>"
             },
             {
-                field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 250
+                field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${vm.stockExchangeCurrency}'`, minWidth: 250
             },
             {
                 field: "sharesDisposed", displayName: "Shares Disposed", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 150, cellFilter: vm.grantService.formatShareNumber()
@@ -61,21 +63,21 @@
                     { id: 'At Exercise (SDS/WHTC)', value: 'At Exercise (SDS/WHTC)' },
                     { id: 'Sale', value: 'Sale' },
                     { id: 'Gift', value: 'Gift' },
-                    { id: 'Other', value: 'Other'}
+                    { id: 'Other', value: 'Other' }
                 ],
                 filter: { type: 'select' }
             },
             {
-                field: "ordinaryIncome", displayName: "Ordinary Income", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150
+                field: "ordinaryIncome", displayName: "Ordinary Income", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${vm.stockExchangeCurrency}'`, minWidth: 150
             },
             {
-                field: "transactionAmount", displayName: "Transaction Amount", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150
+                field: "transactionAmount", displayName: "Transaction Amount", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${vm.stockExchangeCurrency}'`, minWidth: 150
             }
         ];
 
         function setupDataForISODD() {
             if (vm.grantService.grant.isoDisqualifyingDispositions) {
-                vm.gridOptions.data = vm.grantService.grant.isoDisqualifyingDispositions.forEach(function(item) {
+                vm.gridOptions.data = vm.grantService.grant.isoDisqualifyingDispositions.forEach(function (item) {
                     if (item.exerciseSequenceNumber === 0) {
                         item.exerciseSequenceNumber = null;
                     }
@@ -89,7 +91,7 @@
         setupDataForISODD();
 
         // add new ISO DD 
-        vm.addNewISODD = function() {
+        vm.addNewISODD = function () {
 
             var activeForm = $scope.isoddForm;
 
@@ -111,7 +113,7 @@
                 var grantId = vm.grantService.grant.id;
                 var savePromise = grantService.createISODD(grantId, vm.newISODD);
 
-                savePromise.then(function(result) {
+                savePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
@@ -119,14 +121,14 @@
                         var getPromise = grantService.getISODDs(grantId);
                         getPromise.then(function (result) {
 
-                            result.data.forEach(function(item) {
+                            result.data.forEach(function (item) {
                                 item.exerciseDate = item.exerciseDate ? new Date(item.exerciseDate) : null;
                                 item.dispositionDate = item.dispositionDate ? new Date(item.dispositionDate) : null;
                             });
 
                             vm.gridOptions.data = result.data;
                         });
-                        getPromise.catch(function(err) {
+                        getPromise.catch(function (err) {
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(err);
                         });
@@ -147,7 +149,7 @@
         }
 
         // delete selected isodds
-        vm.deleteISODDs = function() {
+        vm.deleteISODDs = function () {
             uiAlertsService.clearAlerts();
             vm.isInitialized = false;
             const alert: IAlert = {
@@ -159,7 +161,7 @@
             uiAlertsService.addNewAlert(alert);
 
             var deletePromises = [];
-            vm.selectedISODDs.forEach(function(isodd) {
+            vm.selectedISODDs.forEach(function (isodd) {
                 deletePromises.push(grantService.deleteISODD(vm.grantService.grant.id, isodd.id));
                 if (!deleteTable[isodd.id]) {
                     deleteTable[isodd.id] = true;
@@ -170,7 +172,7 @@
 
                 var deleteNum = 0;
 
-                results.forEach(function(result) {
+                results.forEach(function (result) {
                     if (result.successful) {
                         deleteNum++;
                     }
@@ -198,7 +200,7 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
 
-                    var getPromise = grantService.getISODDs();
+                    var getPromise = grantService.getISODDs(void 0); // TODO check param
                     getPromise.then(function (result) {
                         vm.gridOptions.data = result.data;
                     });
@@ -240,7 +242,7 @@
         var exerPromise = vm.grantGateway.getExercises(vm.grantService.grant.id);
         exerPromise.then(function (result) {
             vm.exerSeqNos = [];
-            result.data.forEach(function(exer) {
+            result.data.forEach(function (exer) {
                 vm.exerSeqNos.push(exer.sequenceNumber);
             });
         });
@@ -249,7 +251,7 @@
             validationService.setFormDirty($scope.transactionsForm);
         });
 
-        $scope.$on("grantDataReady", function() {
+        $scope.$on("grantDataReady", function () {
             setupDataForISODD();
         });
 

@@ -68,7 +68,7 @@
                             </div>
                         </div>
 
-                        <!-- row 2: All Types -->
+                        <!-- multiple rows -->
                         <div class="row">
 
                             <!--GRANT DATE-->
@@ -88,28 +88,70 @@
                                 </div>
                             </div>
 
+                            <!--GRANT PRICE INPUT-->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.useMulticurrencyLayout">
+                                <div class="form form-group">
+                                    <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.grantPriceInput.currency}">
+                                        <input type="text"
+                                               class="form-control input-sm text-right"
+                                               name="grantPriceInput"
+                                               id="grantPriceInput"
+                                               required
+                                               element-modifier="inputValModifier"
+                                               ng-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)"
+                                               ng-model="ctrl.grantService.grant.grantPriceInput.value"
+                                               format-numbers />
+                                        <span ng-if="ctrl.grantService.grant.grantPriceInput.currency"
+                                              role="button"
+                                              class="input-group-addon input-group-addon-dropdown"
+                                              tabindex="0"
+                                              data-toggle="dropdown"
+                                              aria-haspopup="true"
+                                              aria-expanded="false">
+                                            {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
+                                        </span>
+                                        <ul class="dropdown-menu dropdown-menu-right">
+                                            <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
+                                                <a role="button"
+                                                   href=""
+                                                   ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.grantService.grant.grantPriceInput.currency}"
+                                                   ng-click="ctrl.grantService.selectGrantInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!--GRANT PRICE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
                                  ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
-                                    <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
-
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                        <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
+                                               ng-readonly="ctrl.grantService.useMulticurrencyLayout"
+                                               ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
+                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                    </div>
                                 </div>
                             </div>
-
 
                             <!--MARKET PRICE-->
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="marketPrice">MARKET PRICE AT GRANT</label>
-                                    <input type="text" class="form-control input-sm text-right" name="marketPrice" id="marketPrice" element-modifier="inputValModifier"
-                                           ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.awardType !== 'ISO' &&
-                                 ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR'"
-                                           ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
-                                 ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'"
-                                           ng-model="ctrl.grantService.grant.marketPriceAtAward" format-numbers valuetype="price" precision="6" />
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                        <input type="text" class="form-control input-sm text-right"
+                                               name="marketPrice"
+                                               id="marketPrice"
+                                               element-modifier="inputValModifier"
+                                               ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.awardType !== 'ISO' && ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR'"
+                                               ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'"
+                                               ng-model="ctrl.grantService.grant.marketPriceAtAward"
+                                               format-numbers valuetype="price" precision="6" />
+                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -131,13 +173,6 @@
                                            ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.grantStatus !== 'Pending' || ctrl.grantService.grant.vestingTemplateId === 0" />
                                 </div>
                             </div>
-
-
-
-                        </div>
-
-                        <!-- row 3: All types -->
-                        <div class="row">
 
                             <!--PLAN-->
                             <div class="col-sm-3">
@@ -176,11 +211,7 @@
                                 </div>
                             </div>
 
-                        </div>
-
-                        <!-- row 4: Some Types -->
-                        <div class="row">
-
+                            <!-- section: Some Types -->
                             <div ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
 
                                 <!-- VESTED BALANCE-->
@@ -239,33 +270,32 @@
                                 </div>
                             </div>
 
-                        </div>
+                            <!-- row 5: Some Types -->
+                            <div ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
 
-                        <!-- row 5: Some Types -->
-                        <div class="row" ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
-
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="totalExercised">TOTAL EXERCISED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="totalExercised" name="totalExercised" ng-init="ctrl.totalExercise = ctrl.grantService.grant.vestedAndExercisedShares + ctrl.grantService.grant.unvestedAndExercisedShares"
-                                           ng-model="ctrl.totalExercise" readonly valuetype="shares" format-numbers />
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="totalExercised">TOTAL EXERCISED</label>
+                                        <input type="text" class="form-control input-sm text-right" id="totalExercised" name="totalExercised" ng-init="ctrl.totalExercise = ctrl.grantService.grant.vestedAndExercisedShares + ctrl.grantService.grant.unvestedAndExercisedShares"
+                                               ng-model="ctrl.totalExercise" readonly valuetype="shares" format-numbers />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="vestedExercised">VESTED EXERCISED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="vestedExercised" name="vestedExercised" ng-model="ctrl.grantService.grant.vestedAndExercisedShares" readonly valuetype="shares" format-numbers />
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="vestedExercised">VESTED EXERCISED</label>
+                                        <input type="text" class="form-control input-sm text-right" id="vestedExercised" name="vestedExercised" ng-model="ctrl.grantService.grant.vestedAndExercisedShares" readonly valuetype="shares" format-numbers />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="unvestedExercised">UNVESTED EXERCISED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="unvestedExercised" name="unvestedExercised" ng-model="ctrl.grantService.grant.unvestedAndExercisedShares" readonly valuetype="shares" format-numbers />
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="unvestedExercised">UNVESTED EXERCISED</label>
+                                        <input type="text" class="form-control input-sm text-right" id="unvestedExercised" name="unvestedExercised" ng-model="ctrl.grantService.grant.unvestedAndExercisedShares" readonly valuetype="shares" format-numbers />
+                                    </div>
                                 </div>
-                            </div>
 
+                            </div>
                         </div>
 
                         <!-- row 6 : Some Types -->
@@ -890,25 +920,27 @@
                                 </div>
                             </div>
                             <!-- Commented out in case it's decided in the future to allow usage of broker codes 2 - 10.'
-                    <div ng-repeat="brokerCode in ctrl.grantService.grant.brokerData.brokerCodes track by $index">
-                    <div class="clearfix" ng-if="$index % 3 == 0"></div>
-                    <div class="col-sm-4">
-                        <div class="form form-group" ng-if="brokerCode.controlType === 'text'">
-                            <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
-                            <input class="form-control input-sm" type="text" id="brokerCode.objectKey-{{$index}}" maxlength="250" ng-model="brokerCode.valueFromCode" ng-required="brokerCode.isRequired" element-modifier="inputValModifier">
-                        </div>
-                        <div class="form form-group" ng-if="brokerCode.controlType === 'checkbox'">
-                            <label>&nbsp;</label>
-                            <div class="checkbox checkbox-primary">
-                                <input type="checkbox" id="brokerCode.objectKey-{{$index}}" ng-model="brokerCode.checkboxValueFromCode">
-                                <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
+                                <div ng-repeat="brokerCode in ctrl.grantService.grant.brokerData.brokerCodes track by $index">
+                                <div class="clearfix" ng-if="$index % 3 == 0"></div>
+                                <div class="col-sm-4">
+                                    <div class="form form-group" ng-if="brokerCode.controlType === 'text'">
+                                        <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
+                                        <input class="form-control input-sm" type="text" id="brokerCode.objectKey-{{$index}}" maxlength="250" ng-model="brokerCode.valueFromCode" ng-required="brokerCode.isRequired" element-modifier="inputValModifier">
+                                    </div>
+                                    <div class="form form-group" ng-if="brokerCode.controlType === 'checkbox'">
+                                        <label>&nbsp;</label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="brokerCode.objectKey-{{$index}}" ng-model="brokerCode.checkboxValueFromCode">
+                                            <label class="control-label" for="brokerCode.objectKey-{{$index}}">{{brokerCode.objectValue}}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> -->
                         </div>
                     </div>
                 </uib-accordion-group>
+
+
 
                 <!-- User Grant Codes -->
                 <uib-accordion-group class="card card-default" ng-if="ctrl.grantService.grant.grantCodes && ctrl.grantService.grant.grantCodes.length > 0" is-open="ctrl.grantCodesSection.open">

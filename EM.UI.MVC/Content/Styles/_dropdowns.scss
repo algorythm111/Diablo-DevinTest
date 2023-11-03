@@ -39,7 +39,7 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
 .dropdown-menu > .active > a,
 .dropdown-menu > .active > a:hover,
 .dropdown-menu > .active > a:focus,
-.dropdown-menu > li > a:hover, 
+.dropdown-menu > li > a:hover,
 .dropdown-menu > li > a:focus {
     color: $isw-primary;
     background-color: $isw-state-blue-lighter;
@@ -65,5 +65,30 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-size: 1.4em;
-    font-weight:600;
+    font-weight: 600;
+}
+
+.dropdown-item-checked::before {
+    position: absolute;
+    left: .4rem;
+    content: '✓';
+    font-weight: 600;
+}
+
+.input-group-addon-dropdown {
+    // something is wrong bootstrap setup, patch here as temp solution
+    border-left: none;
+
+    &:focus {
+        border-color: $input-group-addon-border-color;
+    }
+    // patch the caret as the global one feels too big
+    .caret {
+        font-size: 1.2rem;
+        margin-right: -1.1rem;
+
+        &:before {
+            font-weight: 400;
+        }
+    }
 }

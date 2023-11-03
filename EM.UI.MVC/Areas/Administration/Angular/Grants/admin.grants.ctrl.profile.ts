@@ -2,7 +2,7 @@
     angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn);
 
     ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$window", "uiAlertsService", "$uibModal", "$localStorage"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal, $localStorage) {
+    function ctrlFn(grantService, grantValidationService: GrantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal, $localStorage) {
         var me = this;
         me.grantService = grantService;
 

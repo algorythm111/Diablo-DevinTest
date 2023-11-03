@@ -10,6 +10,7 @@ declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection' | 'PlanExerc
 interface UserProfileLocalStorage extends Storage, UserProfileDTO {
     companyCity: string;
     companyDateFormat: string;
+    companyCurrencySettings: CurrencySettings;
     companyId: number;
     companyName: string;
     companyState: string;

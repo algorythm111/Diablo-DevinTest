@@ -397,6 +397,17 @@
             // done intializing to do any post wire-up
             vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
                 $scope.gridApi = gridApi;
+
+                vm.gridOptions.columnDefs.forEach(col => {
+                    if (col.sortingAlgorithm === void 0 && col.type === "number") {
+                        // adjust sort algorithm for 'number' columns to place empty value to the bottom when sorting DESC
+                        col.sortingAlgorithm = (a, b) => {
+                            const nulls = gridApi.core.sortHandleNulls(b, a);
+                            return (nulls !== null) ? nulls : a - b;
+                        }
+                    }
+                });
+
                 $scope.gridApi.core.on.sortChanged($scope, (grid: UiGrid, sort: UiGridColumn[]) => {
                     vm.sortChanged(grid, sort);
                     $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);

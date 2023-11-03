@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Securities
         public string TickerSymbol { get; set; }
         public string ISIN { get; set; }
         public StockExchange StockExchange { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public int? NextCertificateNumber { get; set; }
         public DateTime? DateCreated { get; set; }
         public decimal? OriginalPrice { get; set; }
