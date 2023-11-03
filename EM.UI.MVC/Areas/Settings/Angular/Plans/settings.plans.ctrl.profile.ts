@@ -50,7 +50,6 @@
         }
 
         private getCurrencySettings() {
-            debugger
             this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency;
             this.currencySettings.currencies = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies;
             return this.currencySettings;
