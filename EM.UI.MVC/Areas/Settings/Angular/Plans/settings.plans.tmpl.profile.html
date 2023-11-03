@@ -118,11 +118,11 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-sm-2"  ng-if="ctrl.planService.planDetail.currencySettings.allowMultiCurrency">
+                            <div class="col-sm-2"  ng-if="ctrl.currencySettings.allowMultiCurrency">
                                 <div class="form form-group">
                                     <label class="control-label" for="baselineCurrency">BASELINE CURRENCY</label>
                                     <select class="form-control input-sm" id="baselineCurrency" ng-model="ctrl.planService.planDetail.currency" >
-                                        <option ng-repeat="x in ctrl.planService.planDetail.currencySettings.currencies" value="{{x.isoSymbol}}">
+                                        <option ng-repeat="x in ctrl.currencySettings.currencies" value="{{x.isoSymbol}}">
                                                 {{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}} 
                                             
                                         </option>

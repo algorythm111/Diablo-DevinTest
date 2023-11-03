@@ -33,7 +33,7 @@
         rshareComment: string;
         rshareShares: number;
         grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
-
+        currencySettings = {} as CurrencySettings;
         //#region ng-options
 
         rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
@@ -49,6 +49,12 @@
             return this.planSvc;
         }
 
+        private getCurrencySettings() {
+            debugger
+            this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency;
+            this.currencySettings.currencies = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies;
+            return this.currencySettings;
+        }
         public static readonly $inject = [
             'planSvc',
             '$scope',
@@ -87,6 +93,7 @@
 
             $scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
+            this.getCurrencySettings();
 
         }
 

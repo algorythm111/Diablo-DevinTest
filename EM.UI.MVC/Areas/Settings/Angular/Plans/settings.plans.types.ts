@@ -68,7 +68,6 @@
         volatilityLookbackYears?: number;
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
-        currencySettings: CurrencySettings;
     }
 
     export interface IVestingTemplateSlice {

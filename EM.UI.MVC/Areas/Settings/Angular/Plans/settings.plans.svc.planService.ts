@@ -27,6 +27,7 @@
         planTerminationConfigs = [];
         planExercisePaymentShareElections = [];
         planExercisePackageList = [];
+        currencySettings = {} as CurrencySettings;
 
         //UIFlags
         hasISO = false;
@@ -404,7 +405,6 @@
 
             this.clearUIFlags();
             this.setAwardGroupings();
-            this.initializeBaselineCurrency();
             this.isInitialized.initialized = true;
         }
 
@@ -434,7 +434,6 @@
                 }
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
-                this.initializeBaselineCurrency();
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;
@@ -673,12 +672,6 @@
                 }
             });
             return promise;
-        }
-
-        private initializeBaselineCurrency(){
-            this.planDetail.currencySettings = {} as CurrencySettings;
-            this.planDetail.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency;
-            this.planDetail.currencySettings.currencies = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies;
         }
 
         // synchronizer that will wait for all async promises to resolve
