@@ -167,19 +167,19 @@
                                         <p>{{grant.grantNumberWithPrefixAndSuffix}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-xs-1">
                                     <div class="form-group">
                                         <p>{{grant.awardType}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-xs-1">
                                     <div class="form-group grid-align-number-right">
                                         <p>{{grant.grantDate | date: "MM/dd/yyyy"}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-sm-1 no-gutters">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                        <p data-tooltip="{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -187,21 +187,23 @@
                                         <p>${{grant.grantPrice | number: 2}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
-                                    <div class="form-group grid-align-number-right">
-                                        <p>{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                <div class="col-sm-1 no-gutters">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p data-tooltip="{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-sm-1 no-gutters">
                                     <div class="form-group transaction-new-exercise-number-align">
                                         <p>{{grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
-                                    <div class="form-group align-right">
-                                        <p>{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                <div class="col-sm-1 no-gutters">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p data-tooltip="{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}">
+                                            {{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}
+                                        </p>
                                     </div>
-                                </div>
+                                </div>                                
                                 <div class="col-sm-1">
                                     <div class="form-group align-right">
                                         <p>{{grant.sharesPendingExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
@@ -233,9 +235,9 @@
                                         <p>{{ctrl.grant.grantDate | date: "MM/dd/yyyy"}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-sm-1 no-gutters">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{ctrl.grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                        <p data-tooltip="{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -243,21 +245,23 @@
                                         <p>${{ctrl.grant.grantPrice | number: 2}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
-                                    <div class="form-group grid-align-number-right">
-                                        <p>{{ctrl.grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                <div class="col-sm-1 no-gutters">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p data-tooltip="{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-sm-1 no-gutters">
                                     <div class="form-group transaction-new-exercise-number-align">
                                         <p>{{ctrl.grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
-                                    <div class="form-group align-right">
-                                        <p>{{ctrl.grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                <div class="col-sm-1 no-gutters">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p data-tooltip="{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}">
+                                            {{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}
+                                        </p>
                                     </div>
-                                </div>
+                                </div>   
                                 <div class="col-sm-1">
                                     <div class="form-group align-right">
                                         <p>{{ctrl.grant.sharesPendingExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
