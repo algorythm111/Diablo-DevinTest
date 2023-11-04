@@ -114,7 +114,6 @@ declare namespace settings.securities {
         experienceGroups: { [K: number]: string }[];
         dividendsPaidUponTypes: { [K: string]: string }[];
         dividendsAccrualFrequencyTypes: { [K: string]: string }[];
-        stockExchangeCurrencies: { [K: string]: string }[];
     }
 
     export interface ISecurtiySchedule {

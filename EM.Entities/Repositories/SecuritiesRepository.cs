@@ -1613,7 +1613,7 @@ namespace EM.Entities.Repositories
                 entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
                 SetSecurityDividendPropertyValues(security, entity);
                 SetSecuritySchedules(security, entity);
-                if (this.featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, security.CompanyId).Enabled)
+                if (this.companyRepository.IsMulticurrencyEnabled(security.CompanyId))
                 {
                     entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
                 }
