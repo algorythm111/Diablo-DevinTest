@@ -322,11 +322,13 @@
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="FxRates\CurrencyExchangeRateResponse.cs" />
+    <Compile Include="FxRates\FxRateCreateRequest.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />

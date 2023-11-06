@@ -1,7 +1,8 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.FxRates;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
 using EM.Services.Models;
-using EM.Services.Providers.CurrencyRates;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,6 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using Task = System.Threading.Tasks.Task;
 
 namespace EM.Services.Controllers
 {
@@ -21,17 +21,19 @@ namespace EM.Services.Controllers
     [RoutePrefix("currency")]
     public class CurrencyController : BaseController
     {
-        private readonly ICurrencyRatesProvider _currencyRatesProvider;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<CurrencyController>();
+        //private readonly ICurrencyRatesProvider _currencyRatesProvider;
         private readonly ICompanyRepository _companyRepo;
+        private readonly IFxRateRepository _fxRateRepo;
 
         /// <summary>
         /// Currency FX Rates API
         /// </summary>
         /// <param name="currencyRatesProvider"></param>
-        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider, ICompanyRepository companyRepo)
+        public CurrencyController(ICompanyRepository companyRepo, IFxRateRepository fxRateRepo)
         {
-            _currencyRatesProvider = currencyRatesProvider;
             _companyRepo = companyRepo;
+            _fxRateRepo = fxRateRepo;
         }
 
         /// <summary>
@@ -62,9 +64,37 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            var exchangeRates = await _companyRepo.GetExchangeRates(availableCurrencies, dateFrom, dateTo);
-            
-            return Request.CreateResponse(new { exchangeRates });
+            //var exchangeRates = await _companyRepo.GetExchangeRates(availableCurrencies, dateFrom, dateTo);
+            var response = new List<CurrencyRate>()
+            {
+                new CurrencyRate
+                {
+                    Id=1,
+                    CreateDate =DateTime.UtcNow,
+                    AsOfDate = DateTime.UtcNow,
+                    OpenRate = 7.2M,
+                    HighRate = 7.9M,
+                    LowRate = 6.9M,
+                    CloseRate = 7.7M,
+                    AverageRate = 7.3M,
+                    CurrencySymbol = "USD",
+                    CurrencyName = "United State Dollar"
+                },
+                new CurrencyRate
+                {
+                    Id=2,
+                    CreateDate =DateTime.UtcNow,
+                    AsOfDate = DateTime.UtcNow,
+                    OpenRate = 8.2M,
+                    HighRate = 8.9M,
+                    LowRate = 7.9M,
+                    CloseRate = 8.7M,
+                    AverageRate = 8.3M,
+                    CurrencySymbol = "USD",
+                    CurrencyName = "United State Dollar"
+                }
+            };
+            return Request.CreateResponse(new { response });
         }
 
         /// <summary>
@@ -80,16 +110,23 @@ namespace EM.Services.Controllers
         [Route("{companyId:decimal}/deleteExchangeRate")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, [FromUri] int[] rateIds)
+        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, [FromUri] decimal[] rateIds)
         {
-            var deleteOperations = new Task[rateIds.Length];
 
-            foreach (var exchangeId in rateIds)
+            ISaveResult result;
+            try
             {
+                result = await _fxRateRepo.DeleteOverrideRatesAsync(companyId, rateIds);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Unexpected error while deleting Fx override rate(s).");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting Fx override rate(s).");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            await Task.WhenAll(deleteOperations);
-            return Request.CreateResponse(HttpStatusCode.OK);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -104,9 +141,22 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{companyId:decimal}/createExchangeRate")]
         [Transaction(Web = true)]
-        public HttpResponseMessage CreateExchangeRate(decimal companyId, NewCurrencyRate newCurrencyRate)
+        public async Task<HttpResponseMessage> CreateExchangeRate(decimal companyId, FxRateCreateRequest newCurrencyRate)
         {
-            return Request.CreateResponse(HttpStatusCode.OK);
+            ISaveResult result;
+            try
+            {
+                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, companyId, newCurrencyRate);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "There was an error saving the Fx override rate(s).");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an issue saving the Fx override rate(s).");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
         }
 
         [HttpPost]
