@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Common;
@@ -27,7 +28,7 @@ namespace EM.Tests.RepositoryTests
         {
             int companyId = 106371; // abcc
             var status = CompanyRepository.GetCompanyStatus(companyId);
-            Assert.Equal("A",status);
+            Assert.Equal("A", status);
         }
 
         [Fact]
@@ -54,7 +55,7 @@ namespace EM.Tests.RepositoryTests
         {
             string clientCompanyId = "ABCC1234";
             var company = CompanyRepository.GetCompanyByClientCompanyID(clientCompanyId);
-            Assert.Equal(106371,company.Id);
+            Assert.Equal(106371, company.Id);
         }
 
         [Fact]
@@ -115,12 +116,11 @@ namespace EM.Tests.RepositoryTests
         {
             int companyId = 106371;
             bool hasSeedCapitalSetup = true;
-            var companyOptions = CompanyRepository.GetCompanyOptions(companyId, hasSeedCapitalSetup,null);
+            var companyOptions = CompanyRepository.GetCompanyOptions(companyId, hasSeedCapitalSetup, null);
 
             Assert.Equal(106371, 106371);
             Assert.False(companyOptions.HasSeedCapital);
         }
-
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
