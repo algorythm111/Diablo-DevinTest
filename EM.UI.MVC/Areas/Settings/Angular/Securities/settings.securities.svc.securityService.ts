@@ -135,7 +135,7 @@
                 && this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
         }
 
-        public get getSecurityCurencyFromCache() {
+        public getSecurityCurencyFromCache() {
             var securityCurency = [];
             if (this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0) {
                 securityCurency = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies
@@ -378,6 +378,8 @@
             this.initializeSecurityOptions().then(() => {
                 this.isInitialized.initialized = true;
             });
+
+            this.companyCurrencyList = this.getSecurityCurencyFromCache();
         }
 
         public saveStockSplits(securityId: number, splits) {
@@ -527,7 +529,6 @@
                     this.securityOptions.fractionalSharePayoutMethods = SecuritySvc.constants.fractionalSharePayoutMethods;
                     this.securityOptions.interestCalculationFrequencies = SecuritySvc.constants.interestCalculationFrequencies;
                     this.securityOptions.interestPaymentMethods = SecuritySvc.constants.interestPaymentMethods;
-                    this.companyCurrencyList = this.getSecurityCurencyFromCache;
                 });
         }
 

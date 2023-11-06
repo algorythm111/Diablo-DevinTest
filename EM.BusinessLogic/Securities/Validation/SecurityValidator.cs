@@ -72,7 +72,7 @@ namespace EM.BusinessLogic.Securities.Validation
                 .WithMessage("Currency is required when Multicurrency is enabled.");
 
                 RuleFor(x => x.StockExchangeCurrency)
-                .Must((model, isoSymbol) => ValidateSecurityCurrencyInCompanycurrency(companyRepository, model.CompanyId, isoSymbol))
+                .Must((model, isoSymbol) => companyRepository.IsCompanyCurrency(model.CompanyId, isoSymbol))
                 .WithMessage("Currency is not in the list of company currency.");
             });
         }
@@ -87,12 +87,6 @@ namespace EM.BusinessLogic.Securities.Validation
                         && p.a.ExpirationDate < p.b.StartDate
                         && p.b.StartDate.Date - p.a.ExpirationDate.Value.Date == TimeSpan.FromDays(1);
                 });
-        }
-
-        [Trace]
-        private bool ValidateSecurityCurrencyInCompanycurrency(ICompanyRepository companyRepository, int companyId, string IsoSymbol)
-        {
-            return companyRepository.IsCompanyCurrency(companyId, IsoSymbol);
         }
     }
 }
