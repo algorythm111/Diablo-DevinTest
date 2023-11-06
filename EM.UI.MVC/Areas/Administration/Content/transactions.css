@@ -38,6 +38,8 @@
 .transaction-new-exercise-number-align {
     text-align: right;
     padding-right: 10px;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 @media (min-width: 992px) {
