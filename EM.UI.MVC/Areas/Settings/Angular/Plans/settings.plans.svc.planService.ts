@@ -27,7 +27,6 @@
         planTerminationConfigs = [];
         planExercisePaymentShareElections = [];
         planExercisePackageList = [];
-        currencySettings = {} as CurrencySettings;
 
         //UIFlags
         hasISO = false;

@@ -1243,7 +1243,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
-                entity.CURRENCY = plan.Currency;
+                entity.PLANCURRENCY = plan.PlanCurrency;
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -2160,7 +2160,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     SecurityId = x.SECURITYID ?? 0,
                     PlanName = x.STOCKOPTIONPLANNAME,
-                    PlanCurrency = "EUR", // TODO pull from plan table, default to security currency
+                    PlanCurrency = x.PLANCURRENCY, // TODO pull from plan table, default to security currency
                     CompanyPlanId = x.CLIENTOPTIONPLANID,
                     EffectiveDate = x.EFFECTIVEDATE,
                     PlanExpirationYears = x.EXPIRATIONYEARS,
@@ -2217,8 +2217,7 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    EnablePiu = x.ENABLEPIU == "Y",
-                    Currency = x.CURRENCY
+                    EnablePiu = x.ENABLEPIU == "Y"
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2285,7 +2284,6 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-                plan.Currency = entity.Currency;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
