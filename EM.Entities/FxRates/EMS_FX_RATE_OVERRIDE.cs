@@ -6,11 +6,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace EM.Entities.FxRates
 {
 
-    [Table("EMS_FX_RATE_OVERRIDE")]
+    [Table("EMS_FXRATE_OVERRIDE")]
     public class EmsFxRateOverride
     {
         [Key]
-        public decimal FxRateOverrideId { get; set; }
+        public decimal FXRATEOVERRIDEID { get; set; }
 
         [ForeignKey("BS__EMS_COMPANY")]
         public decimal CompanyId { get; set; }

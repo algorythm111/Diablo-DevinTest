@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.FxRates
 {
-    [Table("EMS_FX_RATE")]
+    [Table("EMS_FXRATE")]
     public class EmsFxRate
     {
         [Key]

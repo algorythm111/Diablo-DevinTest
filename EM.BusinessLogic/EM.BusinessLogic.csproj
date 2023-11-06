@@ -323,6 +323,7 @@
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="FxRates\CurrencyExchangeRateResponse.cs" />
     <Compile Include="FxRates\FxRateCreateRequest.cs" />
+    <Compile Include="FxRates\FxRateUpdateRequest.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />

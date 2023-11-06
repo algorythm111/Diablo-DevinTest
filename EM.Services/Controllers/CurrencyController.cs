@@ -159,12 +159,25 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(result);
         }
 
-        [HttpPost]
+        [HttpPut]
         [Route("{companyId:decimal}/updateExchangeRate")]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateExchangeRate(decimal companyId, NewCurrencyRate newCurrencyRate)
+        public async Task<HttpResponseMessage> UpdateExchangeRate(decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
         {
-            return Request.CreateResponse(HttpStatusCode.OK);
+            ISaveResult result;
+            try
+            {
+                result = await _fxRateRepo.UpdateOverrideRateAsync(SessionVars.UserID, companyId, updatedCurrencyRate);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "There was an error updating the Fx override rate(s).");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an issue updating the Fx override rate(s).");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
         }
 
     }

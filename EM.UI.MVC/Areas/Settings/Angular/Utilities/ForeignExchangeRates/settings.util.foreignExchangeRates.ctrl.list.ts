@@ -35,7 +35,7 @@
             columnDefs: [
                 {
                     field: "id",
-                    visible:false
+                    visible: false
                 },
                 {
                     field: "asOfDate",
@@ -236,14 +236,42 @@
                 });
         }
 
+        vm.updateExchangeRate = function (rowEntity, oldValue, colDef) {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createSavingAlert();
+            var price = {
+                id: rowEntity.id,
+                asOfDate: rowEntity.asOfDate,
+                fromCurrency: rowEntity.fromCurrency,
+                toCurrency: rowEntity.toCurrency,
+                highRate: rowEntity.highRate,
+                lowRate: rowEntity.lowRate,
+                averageRate: rowEntity.averageRate,
+                openingRate: rowEntity.openingRate,
+                closingRate: rowEntity.closingRate,
+                specialRate: rowEntity.specialRate,
+            }
+            var updatePromise = currencyExchangeRatesGateway.updateExchangeRate(companyId, price);
+            updatePromise.then(function (result) {
+                if (result.successful) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createSavedAlert();
+                }
+            });
+            updatePromise.catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+        }
+
         vm.gridOptions.onRegisterApi = function (gridApi) {
             $scope.gridApi = gridApi;
             gridApi.edit.on.afterCellEdit($scope,
                 function (rowEntity, colDef, newValue, oldValue) {
                     $timeout(function () {
-                        if (!$scope.gridApi.validate.isInvalid(rowEntity, colDef)) {
-                            vm.saveChangesFn(rowEntity, oldValue, colDef);
-                        };
+                        //if (!$scope.gridApi.validate.isInvalid(rowEntity, colDef)) {
+                        vm.updateExchangeRate(rowEntity, oldValue, colDef);
+                        //};
                     }, 0);
                 });
             gridApi.infiniteScroll.on.needLoadMoreData($scope, function () { vm.nextPage = vm.pagesLoaded + 1; $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false); }

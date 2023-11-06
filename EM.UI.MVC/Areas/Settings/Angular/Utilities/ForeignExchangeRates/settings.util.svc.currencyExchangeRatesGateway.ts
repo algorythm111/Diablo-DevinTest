@@ -11,7 +11,7 @@
             var deferredValue = $q.defer();
             var promise = getCurrencyRateByDateRangeResource.query().$promise;
             promise.then(function (result) {
-                deferredValue.resolve(result); // not using .data as we want the metadata
+                deferredValue.resolve(result);
             });
             return deferredValue.promise;
         };
@@ -23,6 +23,11 @@
         me.createExchangeRate = function (companyId, exchangeRate) {
             var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/createExchangeRate', { companyId: companyId });
             return createExchangeRatePromise.set(exchangeRate).$promise;
+        }
+
+        me.updateExchangeRate = function (companyId, exchangeRate) {
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/updateExchangeRate', { companyId: companyId });
+            return createExchangeRatePromise.update(exchangeRate).$promise;
         }
     };
 

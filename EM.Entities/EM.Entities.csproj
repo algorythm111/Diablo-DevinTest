@@ -630,6 +630,7 @@
     <Compile Include="Extensions\ExpressionExtensions.cs" />
     <Compile Include="Extensions\IOrderedQueryableExtensions.cs" />
     <Compile Include="Extensions\IQueryableExtensions.cs" />
+    <Compile Include="Features\Configurations\EmsFxRateOverrideConfiguration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />

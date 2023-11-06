@@ -713,7 +713,7 @@ namespace EM.Entities
         public DbSet<V_EMS_ALL_FX_RATES> VEmsAllFxRates { get; set; }
 
         #endregion
-       
+
         #endregion
 
         //home
@@ -1466,6 +1466,13 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());
             #endregion
 
+            //Fx Rates
+            #region Fx Rates
+
+            modelBuilder.Configurations.Add(new EmsFxRateOverrideConfiguration());
+
+            #endregion
+
             //features
             #region features
             modelBuilder.Configurations.Add(new EMS_FEATURE_COMPANY_Configuration());
@@ -1626,7 +1633,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
-        modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
+            modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }
 
         [Transaction]
