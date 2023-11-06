@@ -1360,7 +1360,7 @@
                 dataExportColumns: "all",
                 dataExportFormat: "csv",
                 dataExportRows: $scope.selectedrows.length <= 0 ? "visible" : "selected",
-                disabled: $scope.selectedrows.length <= 0,
+                disabled: $scope.selectedrows.length <= 0 || vm.gridSpinner.active,
                 displayName: "EXPORT SELECTED"
             });
 

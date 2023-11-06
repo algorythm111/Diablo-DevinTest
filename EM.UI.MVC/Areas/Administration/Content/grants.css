@@ -130,13 +130,14 @@
 
 .vesting-schedule-modal {
     align-items: center;
-    position: absolute;
+    display: grid;
     z-index: 999;
     width: 100%;
     .alert-danger {
         white-space: normal;
+        margin: 0px;
         left: 50%;
-        transform: translate(-53%, -60%);
+        transform: translate(-50%, -18%);
     }
 }
 
