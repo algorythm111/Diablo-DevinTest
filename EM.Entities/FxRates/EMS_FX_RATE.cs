@@ -1,13 +1,9 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.FxRates
 {
-    [Table("EMS_FXRATE")]
     public class EmsFxRate
     {
-        [Key]
         public decimal FxRateId { get; set; }
 
         public DateTime CreateDate { get; set; }

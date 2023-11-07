@@ -1,5 +1,7 @@
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
+using EM.Entities.Analytics;
+using EM.Entities.Analytics.Configurations;
 using EM.Entities.Audits;
 using EM.Entities.Audits.Configurations;
 using EM.Entities.Awards;
@@ -25,6 +27,7 @@ using EM.Entities.Exercises.Configurations;
 using EM.Entities.Features;
 using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
+using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -32,6 +35,8 @@ using EM.Entities.Importer;
 using EM.Entities.Importer.Configurations;
 using EM.Entities.Integrations;
 using EM.Entities.Integrations.Configurations;
+using EM.Entities.InvestorView;
+using EM.Entities.InvestorView.Configurations;
 using EM.Entities.LongShares;
 using EM.Entities.LongShares.Configurations;
 using EM.Entities.Lookups;
@@ -42,12 +47,16 @@ using EM.Entities.Menus;
 using EM.Entities.Menus.Configurations;
 using EM.Entities.Metrics;
 using EM.Entities.Metrics.Configurations;
+using EM.Entities.Migrations;
+using EM.Entities.Migrations.Configurations;
 using EM.Entities.Notifications;
 using EM.Entities.Notifications.Configurations;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
+using EM.Entities.Preclearance;
+using EM.Entities.Preclearance.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
 using EM.Entities.SchemaProperties;
@@ -66,26 +75,16 @@ using EM.Entities.Views;
 using EM.Entities.Views.Configurations;
 using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
+using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
+using System.Data;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
-using EM.Entities.Preclearance;
-using EM.Entities.Preclearance.Configurations;
-using System.Data;
-using EM.Entities.Analytics;
-using EM.Entities.Analytics.Configurations;
-using EM.Entities.Migrations;
-using EM.Entities.Migrations.Configurations;
-using NewRelic.Api.Agent;
 using System.Runtime.CompilerServices;
-using EM.BusinessLogic.Helpers;
-using EM.Entities.FxRates;
-using EM.Entities.InvestorView;
-using EM.Entities.InvestorView.Configurations;
-using EntityFramework.Functions;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -1470,6 +1469,7 @@ namespace EM.Entities
             #region Fx Rates
 
             modelBuilder.Configurations.Add(new EmsFxRateOverrideConfiguration());
+            modelBuilder.Configurations.Add(new EmsFxRateConfiguration());
 
             #endregion
 

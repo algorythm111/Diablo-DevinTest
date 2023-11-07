@@ -1,18 +1,12 @@
 ﻿using EM.Entities.Companies;
 using System;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.FxRates
 {
-
-    [Table("EMS_FXRATE_OVERRIDE")]
     public class EmsFxRateOverride
     {
-        [Key]
         public decimal FxRateOverrideId { get; set; }
 
-        [ForeignKey("BS__EMS_COMPANY")]
         public decimal CompanyId { get; set; }
 
         public DateTime AsOfDate { get; set; }

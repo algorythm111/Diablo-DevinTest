@@ -27,9 +27,6 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
         {
             var result = new SaveResult();
-
-            //using (var trans = context.Database.BeginTransaction())
-            //{
             try
             {
                 var entity = CreateNewEntity(userId, roleId, companyId, newFxRate);
@@ -38,22 +35,17 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                //trans.Rollback();
                 result.Errors.Add("There was an issue saving the Fx override rate(s).");
                 Log.Error(ex, "There was an error saving the Fx override rate(s).");
                 return result;
             }
             return result;
-            //}
         }
 
         [Transaction]
-        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
+        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId,decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
         {
             var result = new SaveResult();
-
-            //using (var trans = context.Database.BeginTransaction())
-            //{
             try
             {
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
@@ -72,19 +64,18 @@ namespace EM.Entities.Repositories
                 updateRate.CloseRate = updatedCurrencyRate.ClosingRate;
                 updateRate.SpecialRate = updatedCurrencyRate.SpecialRate;
                 updateRate.LastModUserId = userId;
-                updateRate.LastModDateTime = DateTime.UtcNow;
+                updateRate.LastModRoleId = roleId;
+                updateRate.LastModDateTime = DateTime.Now;
 
                 result.RecordsChanged += await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
-                //trans.Rollback();
                 result.Errors.Add("There was an issue saving the Fx override rate(s).");
                 Log.Error(ex, "There was an error saving the Fx override rate(s).");
                 return result;
             }
             return result;
-            //}
         }
 
 
@@ -119,10 +110,12 @@ namespace EM.Entities.Repositories
         #region Private Method
 
         [Trace]
-        private static EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
+        private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
         {
+            var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_FXRATE_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefault();//.ToInt();
             return new EmsFxRateOverride
             {
+                FxRateOverrideId = key,
                 AsOfDate = newFxRate.AsOfDate,
                 CurrencyCode = newFxRate.FromCurrency,
                 TargetCurrencyCode = newFxRate.ToCurrency,
@@ -133,7 +126,7 @@ namespace EM.Entities.Repositories
                 AverageRate = newFxRate.AverageRate,
                 SpecialRate = newFxRate.SpecialRate,
                 CompanyId = companyId,
-                LastModDateTime = DateTime.UtcNow,
+                LastModDateTime = DateTime.Now,
                 LastModUserId = userId,
                 LastModRoleId = roleId,
             };
@@ -144,9 +137,12 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EmsFxRateOverride>();
             predicate = predicate.And(x => x.CompanyId == companyId);
-            return await context.EmsFxRateOverrides.Where(predicate).AsExpandable().ToListAsync();
+            predicate = predicate.And(x => rateIds.Contains(x.FxRateOverrideId));
+            var overrideRates = await context.EmsFxRateOverrides.AsExpandable().Where(predicate).ToListAsync();
+            return overrideRates;
         }
 
         #endregion
     }
 }
+
