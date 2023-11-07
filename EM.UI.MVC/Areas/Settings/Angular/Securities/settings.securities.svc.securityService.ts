@@ -377,8 +377,6 @@
             this.initializeSecurityOptions().then(() => {
                 this.isInitialized.initialized = true;
             });
-
-            this.companyCurrencyList = this.getSecurityCurencyFromCache();
         }
 
         public saveStockSplits(securityId: number, splits) {
