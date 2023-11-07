@@ -72,6 +72,7 @@ declare namespace settings.securities {
         dividendsPaidIn: DividendsPaidIn;
         dividendPaymentPriceCalc: PaymentPriceCalculation;
         dividendFixedValuePerShare: number;
+        stockExchangeCurrency: string;
     }
 
     export interface ISeedCapital extends ISecurityOrSeedCapital {

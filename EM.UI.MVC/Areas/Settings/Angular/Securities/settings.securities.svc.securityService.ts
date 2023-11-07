@@ -46,7 +46,6 @@
                 { id: "2", value: "Paid in Cash" }
             ]
         };
-
         public validationContext = {
             /** which form are we looking at? */
             activeForm: "General",
@@ -62,8 +61,8 @@
                     && this.validationContext.blackoutPeriodsForm
                     && this.validationContext.rightsForm)
                     && (this.securityDetail.securityType.toLowerCase() === "convertible debt"
-                    ? this.validationContext.newInterestRateScheduleForm
-                    : true);
+                        ? this.validationContext.newInterestRateScheduleForm
+                        : true);
             },
             newVariableInterestRateForm: true,
             newInterestRateScheduleForm: true,
@@ -81,12 +80,13 @@
         /** we track which security ID we are on */
         public securityId = 0;
         public securityOptions = {} as any;
+        private companyCurrencyList = [];
         /** seedCapital is the object containing the model values related to SAFE/Convertible Debt */
         public seedCapital = {} as ISeedCapital;
         public isCreatingNewSecurity = false;
         public capTableAnalyticsEnabled: boolean;
         public VariableInterestRate: any;
-        public isProposed = this.$location.search().proposed; 
+        public isProposed = this.$location.search().proposed;
 
         private securityList = [];
         private sharePrecision: number;
@@ -121,14 +121,30 @@
             private variableInterestRate,
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
-
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
-
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
                 && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
-            
+
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
+        }
+
+        public get isMulticurrencyEnabled() {
+            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
+        public getSecurityCurencyFromCache() {
+            var securityCurency = [];
+            if (this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0) {
+                securityCurency = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies
+                    .map(curr => ({
+                        id: curr.isoSymbol,
+                        value: `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`
+                    }));
+            }
+            return securityCurency;
         }
 
         public get isAuthorizedSharesTabAllowed() {
@@ -361,6 +377,8 @@
             this.initializeSecurityOptions().then(() => {
                 this.isInitialized.initialized = true;
             });
+
+            this.companyCurrencyList = this.getSecurityCurencyFromCache();
         }
 
         public saveStockSplits(securityId: number, splits) {
@@ -587,7 +605,7 @@
                 securityType: data.securityType,
                 seedCapitalStartingNumber: data.seedCapitalStartingNumber,
                 sequenceNumber: data.sequenceNumber || null,
-                singleInterestRate: data.singleInterestRate, 
+                singleInterestRate: data.singleInterestRate,
                 valuationCap: data.valuationCap || null,
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
