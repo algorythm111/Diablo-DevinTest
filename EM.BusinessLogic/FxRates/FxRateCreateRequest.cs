@@ -1,17 +1,19 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace EM.BusinessLogic.FxRates
 {
-    public class FxRateCreateRequest
+    public class FxRateCreateRequest: FxRateBase
     {
+        [Required]
         public DateTime AsOfDate { get; set; }
+
+        [Required]
+        [StringLength(3)]
         public string FromCurrency { get; set; }
+
+        [Required]
+        [StringLength(3)]
         public string ToCurrency { get; set; }
-        public decimal HighRate { get; set; }
-        public decimal LowRate { get; set; }
-        public decimal AverageRate { get; set; }
-        public decimal OpeningRate { get; set; }
-        public decimal ClosingRate { get; set; }
-        public decimal? SpecialRate { get; set; }
     }
 }

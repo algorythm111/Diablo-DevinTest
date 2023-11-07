@@ -1,8 +1,10 @@
 ﻿using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.ChainOfResponsibility.FxRate;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
+using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
@@ -29,9 +31,22 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
+                ValidateCreateOverrideRate(newFxRate);
+                var overrideRate = await FetchOverrideRateAsync(companyId, newFxRate);
+                if (overrideRate != null)
+                {
+                    result.Errors.Add("Override rate is already exists.");
+                    return result;
+                }
                 var entity = CreateNewEntity(userId, roleId, companyId, newFxRate);
                 context.EmsFxRateOverrides.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
+            }
+            catch (ValidationException validationException)
+            {
+                result.Errors.Add(validationException.Message);
+                Log.Error(validationException, "There was an error saving the Fx override rate(s).");
+                return result;
             }
             catch (Exception ex)
             {
@@ -43,11 +58,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId,decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
+        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
         {
             var result = new SaveResult();
             try
             {
+                ValidateCreateOverrideRate(updatedCurrencyRate);
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
                 if (!overrideRates.Any())
                 {
@@ -108,6 +124,29 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Private Method
+
+        [Trace]
+        private void ValidateCreateOverrideRate(FxRateCreateRequest fxRate)
+        {
+            var fxOverrideRateHandler = new CurrencyCodeHandler();
+            fxOverrideRateHandler
+                .SetSuccessor(new HighRateHandler())
+                .SetSuccessor(new LowRateHandler());
+            fxOverrideRateHandler.Handle(fxRate);
+        }
+
+        [Trace]
+        private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateCreateRequest fxRate)
+        {
+            var predicate = PredicateBuilder.True<EmsFxRateOverride>();
+            predicate = predicate.And(x => x.CompanyId == companyId);
+            predicate = predicate.And(x => x.CurrencyCode == fxRate.FromCurrency);
+            predicate = predicate.And(x => x.TargetCurrencyCode == fxRate.ToCurrency);
+            predicate = predicate.And(x => x.AsOfDate == fxRate.AsOfDate);
+            var overrideRates = await context.EmsFxRateOverrides.AsExpandable().FirstOrDefaultAsync(predicate);
+            return overrideRates;
+        }
+
 
         [Trace]
         private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)

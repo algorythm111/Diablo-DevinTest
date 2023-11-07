@@ -424,6 +424,10 @@
     <Compile Include="Brokers\EMS_TIER_SCHEDULE.cs" />
     <Compile Include="Brokers\Configurations\EMS_TIER_SCHEDULE_Configuration.cs" />
     <Compile Include="Brokers\EMS_TIER_SCHEDULE_TYPE.cs" />
+    <Compile Include="ChainOfResponsibility\FxRate\CurrencyCodeHandler.cs" />
+    <Compile Include="ChainOfResponsibility\FxRate\HighRateHandler.cs" />
+    <Compile Include="ChainOfResponsibility\FxRate\LowRateHandler.cs" />
+    <Compile Include="ChainOfResponsibility\Interfaces\IHandler.cs" />
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_FIELDS_Configuration.cs" />
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
