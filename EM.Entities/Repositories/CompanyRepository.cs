@@ -56,6 +56,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
+using EM.Entities.Views;
 using EM.Utilities.Extensions;
 using Isopoh.Cryptography.Argon2;
 using LinqKit;
@@ -69,7 +70,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using EM.Entities.Views;
 
 namespace EM.Entities.Repositories
 {
@@ -111,7 +111,7 @@ namespace EM.Entities.Repositories
 
             var currenciesList = currencies.ToList();
             var predicate = PredicateBuilder.True<VEmsFxRate>();
-            
+
             //hard coding to the company id qa-lego team 1
             //company id = 0 is for baseline data
             predicate = predicate.And(x => x.CompanyId == 153560 || x.CompanyId == 0);
@@ -134,10 +134,15 @@ namespace EM.Entities.Repositories
                     SpecialRate = rate.SpecialRate,
                     IsOverrideRate = rate.IsOverrideRate.Equals("Y")
                 }).OrderByDescending(rate => rate.AsOfDate).Take(10).ToListAsync();
-            
+
             return rates;
         }
 
+        /// <summary>
+        /// Get Company basic data along with currency settings.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<Company> GetCompanyCurrencyData(decimal companyId)
         {

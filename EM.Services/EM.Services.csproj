@@ -557,6 +557,7 @@
     <Compile Include="Controllers\CurrencyController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
+    <Compile Include="Controllers\FxRateController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
@@ -660,6 +661,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Views\FxRate\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>

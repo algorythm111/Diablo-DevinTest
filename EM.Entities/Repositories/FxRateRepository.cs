@@ -25,6 +25,14 @@ namespace EM.Entities.Repositories
 
         #region Public Method
 
+        /// <summary>
+        /// Create a new Fx override rate
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="newFxRate"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
         {
@@ -57,6 +65,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Update Fx override rate.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="updatedCurrencyRate"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
         {
@@ -94,7 +110,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        /// <summary>
+        /// Delete Fx override rate(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="rateIds"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<ISaveResult> DeleteOverrideRatesAsync(decimal companyId, decimal[] rateIds)
         {
@@ -126,7 +147,7 @@ namespace EM.Entities.Repositories
         #region Private Method
 
         [Trace]
-        private void ValidateCreateOverrideRate(FxRateCreateRequest fxRate)
+        private static void ValidateCreateOverrideRate(FxRateCreateRequest fxRate)
         {
             var fxOverrideRateHandler = new CurrencyCodeHandler();
             fxOverrideRateHandler

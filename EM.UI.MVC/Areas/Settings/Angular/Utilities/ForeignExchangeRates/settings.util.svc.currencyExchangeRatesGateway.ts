@@ -7,7 +7,7 @@
         var me = this;
 
         me.getExchangeRate = function (companyId, dateFrom, dateTo, filters, sort) {
-            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/getExchangeRate', { companyId: companyId, dateFrom: dateFrom, dateTo: dateTo });
+            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams('/em/api/fxrate/company/:companyId/getExchangeRate', { companyId: companyId, dateFrom: dateFrom, dateTo: dateTo });
             var deferredValue = $q.defer();
             var promise = getCurrencyRateByDateRangeResource.query().$promise;
             promise.then(function (result) {
@@ -16,17 +16,17 @@
             return deferredValue.promise;
         };
         me.deleteExchangeRate = function (companyId, rateIds) {
-            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/deleteExchangeRate', { companyId: companyId, rateIds: rateIds });
+            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams('/em/api/fxrate/company/:companyId/deleteExchangeRate', { companyId: companyId, rateIds: rateIds });
             return deleteSecurityMarketPricePromise.delete().$promise;
         }
 
         me.createExchangeRate = function (companyId, exchangeRate) {
-            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/createExchangeRate', { companyId: companyId });
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/fxrate/company/:companyId/createExchangeRate', { companyId: companyId });
             return createExchangeRatePromise.set(exchangeRate).$promise;
         }
 
         me.updateExchangeRate = function (companyId, exchangeRate) {
-            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/currency/:companyId/updateExchangeRate', { companyId: companyId });
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams('/em/api/fxrate/company/:companyId/updateExchangeRate', { companyId: companyId });
             return createExchangeRatePromise.update(exchangeRate).$promise;
         }
     };
