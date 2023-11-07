@@ -50,9 +50,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsUtxEnabled(int companyId);
         bool IsSetFMVWithDBJobEnabled(int companyId);
         IDictionary<string, string> GetCurrencySymbols(int companyId);
+        bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
+        bool IsMulticurrencyEnabled(int companyId);
         Task<Company> GetCompanyCurrencyData(decimal companyId);
-
-        Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(IEnumerable<string> currencies,
-            DateTime startDate, DateTime endDate);
+        Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(IEnumerable<string> currencies, DateTime startDate, DateTime endDate);
     }
 }

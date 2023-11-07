@@ -518,7 +518,7 @@ namespace EM.Entities
 
         #region FxRates Views
 
-        DbSet<V_EMS_ALL_FX_RATES> VEmsAllFxRates { get; set; }
+        DbSet<VEmsFxRate> VEmsFxRates { get; set; }
 
         #endregion
         #endregion

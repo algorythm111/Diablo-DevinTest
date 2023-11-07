@@ -709,11 +709,11 @@ namespace EM.Entities
 
         #region FxRates Views
 
-        public DbSet<V_EMS_ALL_FX_RATES> VEmsAllFxRates { get; set; }
+        public DbSet<VEmsFxRate> VEmsFxRates { get; set; }
 
-        #endregion
+        #endregion  FxRates Views
 
-        #endregion
+        #endregion FxRates
 
         //home
         #region Home
@@ -1457,7 +1457,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_STATUS_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_CALC_Configuration());
-            modelBuilder.Configurations.Add(new V_EMS_ALL_FX_RATES_CONFIGURATION());
+            modelBuilder.Configurations.Add(new VEmsFxRateConfiguration());
             #endregion
 
             //home
