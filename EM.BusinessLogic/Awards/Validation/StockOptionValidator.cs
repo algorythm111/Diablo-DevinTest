@@ -16,11 +16,8 @@ namespace EM.BusinessLogic.Awards.Validation
 
             When(x => repo.IsMulticurrencyEnabled(x.CompanyId), () =>
             {
-                RuleFor(x => x.GrantPriceInput).NotNull();
-                RuleFor(x => x.GrantPriceInput.Value).GreaterThan(0);
-                RuleFor(x => x.GrantPriceInput.Currency)
-                    .Must((stockOption, currency) => repo.IsCompanyCurrency(stockOption.CompanyId, currency))
-                    .WithMessage("Invalid currency code.");
+                RuleFor(x => x.GrantPriceInput).NotNull().When(x => repo.HasSecurityCurrency(x.CompanyId, x.PlanId));
+                RuleFor(x => x.GrantPriceInput).SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
             });
         }
     }

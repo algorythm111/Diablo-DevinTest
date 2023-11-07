@@ -22,7 +22,7 @@
             public readonly grantService: GrantService, // used in html template!
             private readonly valSvc: GrantValidationService,
             private readonly $scope,
-            private readonly validationService,
+            private readonly validationService: ValidationService,
             private readonly $timeout: ng.ITimeoutService,
             private readonly grantGateway,
             private readonly $localStorage: LocalStorageService,
@@ -54,7 +54,10 @@
         }
 
         public loadMarketPrice() {
-            if (this.loadingMarketPrice) return;
+            if (this.loadingMarketPrice
+                || (this.grantService.useMulticurrencyLayout
+                    && !(this.grantService.grant.stockExchangeCurrency
+                        && this.grantService.grant.grantPriceInput.currency))) return;
             const planField = this.$scope.newGrantDetailsForm.stockIncentivePlan;
             const grantDateField = this.$scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
@@ -98,21 +101,22 @@
                     this.grantService.awardOptions.grantTypes.push('PIU');
             }
 
+            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", true);
+
             if (this.grantService.grant.planId) {
                 const planPromise = this.grantGateway.getPlan(this.grantService.grant.planId);
                 planPromise.then((result) => {
                     const plan = result;
-                    if (this.grantService.isMultiCurrencyEnabled) {
-                        if (plan?.security?.stockExchangeCurrency
-                            && this.grantService.grant.stockExchangeCurrency !== plan.security.stockExchangeCurrency) {
-                            this.grantService.grant.stockExchangeCurrency = plan.security.stockExchangeCurrency;
-                            this.grantService.changeGrantPriceInput(this.grantService.grant);
+                    if (plan && this.grantService.isMultiCurrencyEnabled) {
+                        this.grantService.grant.grantPriceInput.currency = plan.planCurrency
+                            || this.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+                        this.grantService.grant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
+
+                        if (!this.grantService.grant.stockExchangeCurrency) {
+                            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", false);
                         }
-                        if (plan?.planCurrency && !this.grantService.grant.grantPriceInput.currency
-                            && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies.some(x => x.isoSymbol === plan.planCurrency)) {
-                            this.grantService.grant.grantPriceInput.currency = plan.planCurrency;
-                            this.grantService.changeGrantPriceInput(this.grantService.grant);
-                        }
+
+                        this.grantService.changeGrantPriceInput(this.grantService.grant);
                     }
                     if (plan && plan.amortizeExpenseAsOf) {
                         this.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;

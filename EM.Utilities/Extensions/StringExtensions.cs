@@ -266,15 +266,20 @@ namespace EM.Utilities.Extensions
         [Transaction]
         public static string TakeLetters(this string value)
         {
-            if (string.IsNullOrEmpty(value)) return value;
-            return new string(value.Where(x => char.IsLetter(x)).ToArray());
+            return value.TakeWhere(x => char.IsLetter(x));
         }
 
         [Transaction]
-        public static string TakeDigits(this string value)
+        public static string WithoutLetters(this string value)
+        {
+            return value.TakeWhere(x => !char.IsLetter(x));
+        }
+
+        [Transaction]
+        public static string TakeWhere(this string value, Func<char, bool> predicate)
         {
             if (string.IsNullOrEmpty(value)) return value;
-            return new string(value.Where(x => char.IsDigit(x)).ToArray());
+            return new string(value.Where(predicate).ToArray());
         }
     }
 }

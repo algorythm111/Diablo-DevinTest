@@ -196,9 +196,8 @@
                             <!-- Fair Value -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fvoOptionFairValue" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
-                                        <span ng-switch-when="true">FAIR VALUE ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
-                                        <span ng-switch-default>FAIR VALUE</span>
+                                    <label class="control-label" for="fvoOptionFairValue">
+                                        FAIR VALUE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
                                     </label>
                                     <input type="number"
                                            class="form-control input-sm"
@@ -247,9 +246,8 @@
                             <!-- Market Price -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fvoOptionMPatGrant" ng-switch="!!ctrl.grantService.grant.stockExchangeCurrency">
-                                        <span ng-switch-when="true">MARKET PRICE AT GRANT ({{ctrl.grantService.grant.stockExchangeCurrency}})</span>
-                                        <span ng-switch-default>MARKET PRICE AT GRANT</span>
+                                    <label class="control-label" for="fvoOptionMPatGrant">
+                                        MARKET PRICE AT GRANT{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}
                                     </label>
                                     <input type="number"
                                            class="form-control input-sm"
@@ -354,7 +352,7 @@
                                 <!-- Fair Value -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoAwardFairValue">FAIR VALUE</label>
+                                        <label class="control-label" for="fvoAwardFairValue">FAIR VALUE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}</label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="fvoAwardFairValue"
@@ -370,7 +368,7 @@
                                 <!--TODO: Fair Market Value -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoAwardFairMarketValue">MARKET PRICE</label>
+                                        <label class="control-label" for="fvoAwardFairMarketValue">MARKET PRICE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}</label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="fvoAwardFairMarketValue"
@@ -385,7 +383,7 @@
                                 <!-- Purchase Price -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoAwardPurchasePrice">PURCHASE PRICE</label>
+                                        <label class="control-label" for="fvoAwardPurchasePrice">PURCHASE PRICE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')' : ''}}</label>
                                         <input type="number"
                                                class="form-control input-sm"
                                                name="fvoAwardPurchasePrice"
@@ -400,7 +398,7 @@
                                 <!-- Tranche Date -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoAwardTrancheDate">Tranche Date</label>
+                                        <label class="control-label" for="fvoAwardTrancheDate">TRANCHE DATE</label>
                                         <date-picker-input input-id="fvoAwardTrancheDate" input-name="fvoAwardTrancheDate" date-model="ctrl.newFairValueForRS.trancheDate" is-required="false"></date-picker-input>
                                     </div>
                                 </div>

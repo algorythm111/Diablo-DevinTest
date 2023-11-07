@@ -101,7 +101,9 @@ namespace EM.Entities.DataAccess
 
         public static Expression<Func<BS__EMS_OPTION_GRANT, decimal?>> GrantPriceInputSelector()
         {
-            return x => x.OPTIONTYPECODE == "SSAR" || x.OPTIONTYPECODE == "CSAR"
+            return x => x.OPTIONTYPECODE == "SSAR" 
+                     || x.OPTIONTYPECODE == "CSAR" 
+                     || x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY == null
                 ? null
                 : x.GRANTPRICEINPUT.HasValue
                     ? x.GRANTPRICEINPUT.Value
@@ -114,7 +116,7 @@ namespace EM.Entities.DataAccess
                 ? null
                 : x.GRANTPRICEINPUTCURRENCY != null
                     ? x.GRANTPRICEINPUTCURRENCY.ToUpper()
-                    : "USD"; // TODO x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                    : x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.ToUpper();
         }
     }
 }
