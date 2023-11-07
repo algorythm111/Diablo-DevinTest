@@ -347,7 +347,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.ctrl.ogc.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/admin.comms.svc.commsMainService.js
-/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.history.js
+#/EM.UI.MVC/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.ctrl.history.js
 
 
 
@@ -431,7 +431,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpService.js
@@ -477,8 +476,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.integrations.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.issuerinterface.configure.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
+#/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
+#/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
 
 
 
