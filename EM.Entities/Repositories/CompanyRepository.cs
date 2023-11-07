@@ -68,6 +68,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Entities.Views;
 
 namespace EM.Entities.Repositories
 {
@@ -107,24 +108,32 @@ namespace EM.Entities.Repositories
             if (currencies is null)
                 return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
 
-            var rates = await context.VEmsAllFxRates
-                .Select(s => new CurrencyExchangeRateResponse
+            var currenciesList = currencies.ToList();
+            var predicate = PredicateBuilder.True<VEmsFxRate>();
+            
+            //hard coding to the company id qa-lego team 1
+            //company id = 0 is for baseline data
+            predicate = predicate.And(x => x.CompanyId == 153560 || x.CompanyId == 0);
+            predicate = predicate.And(x =>
+                currenciesList.Contains(x.CurrencyCode) || currenciesList.Contains(x.TargetCurrencyCode));
+
+            var rates = await context.VEmsFxRates.AsExpandable().Where(predicate).Select(rate =>
+                new CurrencyExchangeRateResponse
                 {
-                    Id = s.Id,
-                    CompanyId = s.CompanyId,
-                    CurrencyCode = s.CurrencyCode,
-                    TargetCurrencyCode = s.TargetCurrencyCode,
-                    OpenRate = s.OpenRate,
-                    CloseRate = s.CloseRate,
-                    HighRate = s.HighRate,
-                    LowRate = s.LowRate,
-                    AverageRate = s.AverageRate,
-                    SpecialRate = s.SpecialRate,
-                    IsOverrideRate = s.IsOverrideRate
-                })
-                .Take(10)
-                //.Where(r => currencies.Contains(r.CurrencyCode) && currencies.Contains(r.TargetCurrencyCode))
-                .ToListAsync();
+                    Id = rate.FxRateId,
+                    CompanyId = rate.CompanyId,
+                    AsOfDate = rate.AsOfDate,
+                    CurrencyCode = rate.CurrencyCode,
+                    TargetCurrencyCode = rate.TargetCurrencyCode,
+                    OpenRate = rate.OpenRate,
+                    CloseRate = rate.CloseRate,
+                    HighRate = rate.HighRate,
+                    LowRate = rate.LowRate,
+                    AverageRate = rate.AverageRate,
+                    SpecialRate = rate.SpecialRate,
+                    IsOverrideRate = rate.IsOverrideRate.Equals("Y")
+                }).OrderByDescending(rate => rate.AsOfDate).Take(10).ToListAsync();
+            
             return rates;
         }
 
