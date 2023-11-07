@@ -10,7 +10,7 @@ namespace EM.Entities.FxRates
     public class EmsFxRateOverride
     {
         [Key]
-        public decimal FXRATEOVERRIDEID { get; set; }
+        public decimal FxRateOverrideId { get; set; }
 
         [ForeignKey("BS__EMS_COMPANY")]
         public decimal CompanyId { get; set; }
@@ -38,6 +38,7 @@ namespace EM.Entities.FxRates
         public DateTime? LastModDateTime { get; set; }
 
         public decimal? LastModUserId { get; set; }
+        public decimal? LastModRoleId { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
     }

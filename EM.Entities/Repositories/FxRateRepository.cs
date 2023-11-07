@@ -6,6 +6,8 @@ using EM.Entities.Results;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
+using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -22,27 +24,27 @@ namespace EM.Entities.Repositories
         #region Public Method
 
         [Transaction]
-        public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal companyId, FxRateCreateRequest newFxRate)
+        public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
         {
             var result = new SaveResult();
 
-            using (var trans = context.Database.BeginTransaction())
+            //using (var trans = context.Database.BeginTransaction())
+            //{
+            try
             {
-                try
-                {
-                    var entity = CreateNewEntity(userId, companyId, newFxRate);
-                    context.EmsFxRateOverrides.Add(entity);
-                    result.RecordsChanged += await context.SaveChangesAsync();
-                }
-                catch (Exception ex)
-                {
-                    trans.Rollback();
-                    result.Errors.Add("There was an issue saving the Fx override rate(s).");
-                    Log.Error(ex, "There was an error saving the Fx override rate(s).");
-                    return result;
-                }
+                var entity = CreateNewEntity(userId, roleId, companyId, newFxRate);
+                context.EmsFxRateOverrides.Add(entity);
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                //trans.Rollback();
+                result.Errors.Add("There was an issue saving the Fx override rate(s).");
+                Log.Error(ex, "There was an error saving the Fx override rate(s).");
                 return result;
             }
+            return result;
+            //}
         }
 
         [Transaction]
@@ -50,39 +52,39 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            using (var trans = context.Database.BeginTransaction())
+            //using (var trans = context.Database.BeginTransaction())
+            //{
+            try
             {
-                try
+                var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
+                if (!overrideRates.Any())
                 {
-                    var overrideRates = GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id }).AsExpandable();
-                    if (!overrideRates.Any())
-                    {
-                        result.Errors.Add("Could not find the Fx override rate(s) to delete.");
-                        return result;
-                    }
-                    var updateRate = overrideRates.First();
-                    updateRate.CurrencyCode = updatedCurrencyRate.FromCurrency;
-                    updateRate.TargetCurrencyCode = updatedCurrencyRate.ToCurrency;
-                    updateRate.HighRate = updatedCurrencyRate.HighRate;
-                    updateRate.LowRate = updatedCurrencyRate.LowRate;
-                    updateRate.AverageRate = updatedCurrencyRate.AverageRate;
-                    updateRate.OpenRate = updatedCurrencyRate.OpeningRate;
-                    updateRate.CloseRate = updatedCurrencyRate.ClosingRate;
-                    updateRate.SpecialRate = updatedCurrencyRate.SpecialRate;
-                    updateRate.LastModUserId = userId;
-                    updateRate.LastModDateTime = DateTime.UtcNow;
-
-                    result.RecordsChanged += await context.SaveChangesAsync();
-                }
-                catch (Exception ex)
-                {
-                    trans.Rollback();
-                    result.Errors.Add("There was an issue saving the Fx override rate(s).");
-                    Log.Error(ex, "There was an error saving the Fx override rate(s).");
+                    result.Errors.Add("Could not find the Fx override rate(s) to delete.");
                     return result;
                 }
+                var updateRate = overrideRates.First();
+                updateRate.CurrencyCode = updatedCurrencyRate.FromCurrency;
+                updateRate.TargetCurrencyCode = updatedCurrencyRate.ToCurrency;
+                updateRate.HighRate = updatedCurrencyRate.HighRate;
+                updateRate.LowRate = updatedCurrencyRate.LowRate;
+                updateRate.AverageRate = updatedCurrencyRate.AverageRate;
+                updateRate.OpenRate = updatedCurrencyRate.OpeningRate;
+                updateRate.CloseRate = updatedCurrencyRate.ClosingRate;
+                updateRate.SpecialRate = updatedCurrencyRate.SpecialRate;
+                updateRate.LastModUserId = userId;
+                updateRate.LastModDateTime = DateTime.UtcNow;
+
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                //trans.Rollback();
+                result.Errors.Add("There was an issue saving the Fx override rate(s).");
+                Log.Error(ex, "There was an error saving the Fx override rate(s).");
                 return result;
             }
+            return result;
+            //}
         }
 
 
@@ -93,7 +95,7 @@ namespace EM.Entities.Repositories
             try
             {
 
-                var overrideRates = GetOverrideRates(companyId, rateIds).AsExpandable();
+                var overrideRates = await GetOverrideRates(companyId, rateIds);
                 if (!overrideRates.Any())
                 {
                     result.Errors.Add("Could not find the Fx override rate(s) to delete.");
@@ -117,7 +119,7 @@ namespace EM.Entities.Repositories
         #region Private Method
 
         [Trace]
-        private static EmsFxRateOverride CreateNewEntity(decimal userId, decimal companyId, FxRateCreateRequest newFxRate)
+        private static EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
         {
             return new EmsFxRateOverride
             {
@@ -130,18 +132,19 @@ namespace EM.Entities.Repositories
                 LowRate = newFxRate.LowRate,
                 AverageRate = newFxRate.AverageRate,
                 SpecialRate = newFxRate.SpecialRate,
-                //CompanyId = companyId,
+                CompanyId = companyId,
                 LastModDateTime = DateTime.UtcNow,
-                LastModUserId = userId
+                LastModUserId = userId,
+                LastModRoleId = roleId,
             };
         }
 
         [Trace]
-        private IQueryable<EmsFxRateOverride> GetOverrideRates(decimal companyId, decimal[] rateIds)
+        private async Task<IList<EmsFxRateOverride>> GetOverrideRates(decimal companyId, decimal[] rateIds)
         {
             var predicate = PredicateBuilder.True<EmsFxRateOverride>();
-            predicate = predicate.And(x => rateIds.Contains(x.FXRATEOVERRIDEID));
-            return context.EmsFxRateOverrides.Where(predicate);
+            predicate = predicate.And(x => x.CompanyId == companyId);
+            return await context.EmsFxRateOverrides.Where(predicate).AsExpandable().ToListAsync();
         }
 
         #endregion

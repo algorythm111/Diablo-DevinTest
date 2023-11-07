@@ -146,7 +146,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
-                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, companyId, newCurrencyRate);
+                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, newCurrencyRate);
             }
             catch (Exception ex)
             {
