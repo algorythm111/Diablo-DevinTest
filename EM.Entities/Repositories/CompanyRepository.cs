@@ -50,6 +50,7 @@ using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
+using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
@@ -224,7 +225,7 @@ namespace EM.Entities.Repositories
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
                 } : null,
                 HideInteractive = entity.HideInteractive,
@@ -1100,6 +1101,28 @@ namespace EM.Entities.Repositories
         public bool IsUtxEnabled(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
+        }
+
+        [Transaction]
+        public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId
+                    && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+        }
+
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate);
+
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
+                    && x.EMS_COMPANY_CURRENCIES.Count > 0
+                    && x.EMS_FEATURE_COMPANY.Any(featureCompany => featureCompany.EMS_FEATURE.FEATURECODE == featureCode
+                    && featureCompany.ENABLED == "Y")
+                    );
         }
 
         [Trace]
