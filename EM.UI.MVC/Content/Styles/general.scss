@@ -375,11 +375,11 @@ div.form.vertical-align-checkbox {
 }
 
 .hyperlink-text {
-    color: #FF7934;
+    color: $isw-primary-blue;
 
     &:hover {
         text-decoration: underline;
-        color: #F37130;
+        color: $isw-primary-blue;
     }
 }
 

@@ -128,6 +128,11 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group no-margin-bottom">
+                                        <label for="">Grant Price Input</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
                                         <label for="">Grant Price</label>
                                     </div>
                                 </div>
@@ -184,7 +189,12 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group grid-align-number-right">
-                                        <p>${{grant.grantPrice | number: 2}}</p>
+                                        <p>{{grant.grantPriceInput.value | number: 2}} {{grant.grantPriceInput.currency}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>{{grant.grantPrice | number: 2}} {{grant.stockExchangeCurrency}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -242,7 +252,12 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group grid-align-number-right">
-                                        <p>${{ctrl.grant.grantPrice | number: 2}}</p>
+                                        <p>{{ctrl.grant.grantPrice | number: 2}} {{ctrl.grant.grantPriceInput.currency}}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="form-group grid align-number-right">
+                                        <p>${{ctrl.grant.grantPriceInput.currency}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -417,7 +432,7 @@
                     <div class="row">
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label for="fmvForExerciseDate" class="form-label">FMV FOR EXERCISE</label>
+                                <label for="fmvForExerciseDate" class="form-label">FMV FOR EXERCISE{{ctrl.grant.stockExchangeCurrency ? ' (' + ctrl.grant.stockExchangeCurrency + ')' : ''}}</label>
                                 <input type="text" id="fmvForExerciseDate" name="fmvForExerciseDate" class="form-control input-sm" ng-model="ctrl.exercise.fmvForExerciseDate"
                                        format-numbers required="required" element-modifier="inputValModifier" ng-change="vm.getQuote" />
                                 <i class="fa fa-spin fa-refresh" aria-hidden="true" ng-show="ctrl.loadingFmvForExerciseDate"></i>
@@ -426,7 +441,7 @@
                         <div class="col-sm-2"
                              ng-if="ctrl.visibility.fmvForSharePayment">
                             <div class="form-group">
-                                <label for="sharesToExercise">FMV FOR SHARE PAYMENT</label>
+                                <label for="sharesToExercise">FMV FOR SHARE PAYMENT{{ctrl.grant.stockExchangeCurrency ? ' (' + ctrl.grant.stockExchangeCurrency + ')' : ''}}</label>
                                 <input type="text" id="fmvForSharePayment" name="fmvForSharePayment" class="form-control input-sm" ng-model="ctrl.exercise.fmvForSharePayment"
                                        format-numbers />
                             </div>
@@ -449,7 +464,7 @@
                     <div class="row" ng-if="ctrl.visibility.salePrice">
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label for="salePrice" class="form-label">SALE PRICE</label>
+                                <label for="salePrice" class="form-label">SALE PRICE{{ctrl.grant.stockExchangeCurrency ? ' (' + ctrl.grant.stockExchangeCurrency + ')' : ''}}</label>
                                 <input type="text" class="form-control input-sm" id="salePrice" name="salePrice"
                                        ng-required="['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.awardPaymentMethod) > -1 || ['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.taxPaymentMethod) > -1 || ctrl.exercise.sellRemaining"
                                        ng-model="ctrl.exercise.salePrice" />
