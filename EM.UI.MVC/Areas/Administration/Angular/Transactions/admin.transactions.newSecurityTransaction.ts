@@ -110,20 +110,6 @@
                 $scope.$broadcast("manualValidation", true);
             }
         }
-        vm.actionList = [
-            {
-                displayName: 'Save',
-                action: vm.save
-            },
-            {
-                displayName: 'Save and Exit',
-                action: vm.saveAndExit
-            },
-            {
-                displayName: 'Exit Without Saving',
-                action: vm.exit
-            }
-        ];
 
         // column definitions to be passed into the list page directive
         vm.columnDefs = [
