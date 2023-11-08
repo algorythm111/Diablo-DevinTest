@@ -986,10 +986,15 @@
             };
         }
 
-        me.getDundasReportId = function (reportCode: any) {
-            var getDundasReportIdPromise = me.gateway.getDundasReportId(reportCode);
-            getDundasReportIdPromise.then(function (response) {});
-            return getDundasReportIdPromise;
+        me.getDundasReport = function (reportCode: any) {
+            var filterObj: any = null;
+            filterObj = getCleanFilters();
+
+            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
+            getDundasReportPromise.then(function (response) {
+                console.log(response);
+            });
+            return getDundasReportPromise;
         };
     }
 

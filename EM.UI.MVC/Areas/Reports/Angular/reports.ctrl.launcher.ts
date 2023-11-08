@@ -43,7 +43,7 @@
             vm.reportService.initializeData(reportCode);
         };
 
-        var promise = reportSvc.getDundasReportId(reportSvc.reportCode);
+        var promise = reportSvc.getDundasReport(reportSvc.reportCode);
         promise.then(function (response) {
             if (response.dundasReportId != null) {
                 var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN DUNDAS"; });
@@ -52,6 +52,8 @@
                 }
                 vm.reportDundasId = response.dundasReportId;
                 vm.dundasLogonToken = response.logonToken;
+                vm.sessionId = response.sessionId;
+                vm.companyId = response.companyId;
             }
         });
 
@@ -305,16 +307,13 @@
             if (!isValid) return;
             reportSvc.isInitialized.initialized = false;
             vm.totangoLogging(reportSvc.reportCode);
-            var script = "listenDundasReport('" + vm.dundasLogonToken + "', '" + vm.reportDundasId + "', '" + reportSvc.reportCode + "');";
-            reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
-            reportSvc.isInitialized.initialized = true;
-
-            //$uibModal.open({
-            //    templateUrl: "/em/Areas/Reports/Angular/reports.modal.runHandsFree.html",
-            //    controller: "handsFreeCtrl",
-            //    controllerAs: "ctrl",
-            //    size: "sm",
-            //});
+            var promise = reportSvc.getDundasReport(reportSvc.reportCode);
+            promise.then(function (response) {
+                var script = "listenDundasReport('" + vm.dundasLogonToken + "', '" + vm.reportDundasId + "', '" + reportSvc.reportCode
+                    + "', '" + vm.sessionId + "', '" + vm.companyId + "', '" + vm.beginDate + "', '" + vm.endDate + "');";
+                reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
+                reportSvc.isInitialized.initialized = true;
+            });
         };
 
         vm.keepAlive = function(noCompareTime, action) {

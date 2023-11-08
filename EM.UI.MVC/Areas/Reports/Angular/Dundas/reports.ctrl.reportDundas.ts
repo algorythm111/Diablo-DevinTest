@@ -14,7 +14,7 @@
             reportCode = pathArray.pop();
         }
         vm.reportService = reportSvc;
-        vm.reportDundasId = reportSvc.getDundasReportId(reportCode);
+        vm.reportDundasId = reportSvc.getDundasReport(reportCode);
 
         //vm.dundasIntegration = function () {
         //    var dundasBIUrl = 'https://engspl5.certent.com/PocInstance/';

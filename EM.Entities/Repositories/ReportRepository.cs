@@ -9164,5 +9164,222 @@ namespace EM.Entities.Repositories
             var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
             return reportCode + "_" + seqNumber.ToString();
         }
+
+        [Transaction]
+        public ISaveResult RunDundasReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
+        {
+            var result = new ReportResult
+            {
+                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+                                    reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, reportResponseFormat)
+                {
+                    CompanyName =
+                        context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? "",
+                    CurrencySymbol = GetCurrencySymbol(companyId)
+                },
+                ReportSupport = new ReportSupport("N")
+                {
+                    PrmAcctStandard = "Y",
+                    PrmTwoClass = "Y",
+                    BlnSummaryOnly = filterGraph.IsSummary,
+                    StrReportCode = filterGraph.ReportCode
+                }
+            };
+
+            result.BuildReportResultWithFilterGraphV1(filterGraph, companyId, validFilters: validFilters);
+
+            //// if !empty, return now, it is a VB report.
+            //if (_vbReports.Contains(filterGraph.ReportCode.ToUpper()))
+            //{
+            //    var vbReportResult = RunVBReport(result, sessionId, userId, companyId, reportResponseFormat);
+
+            //    return vbReportResult;
+
+            //}
+
+            using (var ctx = context.Database.Connection)
+            {
+                ctx.Open();
+
+                #region SAVING INTO EMS_REPORT_XML_PARAMS
+
+                CreateNewEvent(sessionId, "E_View in browser button click", filterGraph.ReportCode, userId,
+                    result.Conditions);
+
+                SaveReportParameters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
+
+                CreateNewEvent(sessionId, "E_report filters saved", result.Report.ReportCode, userId);
+
+                #endregion
+
+                //// LoadReportParameters Report_Page.aspx.vb    ln.259
+
+                //#region LoadReportParameters 
+
+                //var emsReport = context.EMS_REPORTS.First(x => x.REPORTCODE == result.Report.ReportCode);
+
+                //if (emsReport == null)
+                //{
+                //    result.Errors.Add("Report not found!");
+                //    return result;
+                //}
+
+                //result.Report.Name = emsReport.REPORTNAME;
+                //result.Report.Title = emsReport.REPORTTITLE;
+                //result.Report.Description = emsReport.REPORTDESCRIPTION;
+                //result.Report.ReportType = "standard";
+                //result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
+                //result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+                //result.Report.CcsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}Custom.csv";
+                //result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
+                //result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
+                //result.Report.ReportParametersOnCsv =
+                //    context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.REPORTPARAMETERSONCSV ??
+                //    "None";
+                //result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
+                //result.Report.IncludeColumnTitles = true;
+                //result.Report.RequiresExclusion = false;
+
+                //var dateParam = GetDateParameter();
+                //if (dateParam.Equals("E"))
+                //    result.Report.Title += " - By Entry Date";
+
+                //if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
+                //{
+                //    result.Report.Title += " (Compressed)";
+                //}
+                //// PageVars("NoActivityAwds")   < --- where is it set? where does it come from? Report_Page.aspx.vb  ln.1008
+                ////if (!String.IsNullOrEmpty("NoActivityAwds")) 
+                ////    result.Report.Title += " (Compressed)";
+
+                //var reportSql = string.Join("",
+                //    context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
+                //                            .OrderBy(x => x.SEQUENCENBR)
+                //                            .Select(x => x.SQLSEGMENT).ToArray());
+
+                //#endregion
+
+                //// Load Column Information  Report_Page.aspx.vb    ln.260
+
+                //#region LoadColumnInformation
+
+                //result.ColumnInformation =
+                //    context.EMS_REPORT_COLUMNS.Where(
+                //        x =>
+                //            x.REPORTCODE == result.Report.ReportCode && x.SHOWONREPORT == "Y").Select(x => new ReportColumnInformation()
+                //            {
+                //                AutoAdjustDecimalPlaces = x.AUTOADJUSTDECIMALPLACES,
+                //                ColumnHeading = x.COLUMNHEADING,
+                //                ColumnAlignmentCode = x.COLUMNALIGNMENTCODE,
+                //                ColumnTypeCode = x.COLUMNTYPECODE,
+                //                ColumnOrder = x.COLUMNORDER,
+                //                ControlBreakLevel = x.CONTROLBREAKLEVEL ?? 0,
+                //                DisplayInHeader = x.DISPLAYINHEADER == "Y",
+                //                DontPrintRepeatingValuesKey = x.DONTPRINTREPEATINGVALUESKEY,
+                //                DontPrintRepeatingValues = x.DONTPRINTREPEATINGVALUES == "Y",
+                //                LinkUrl = x.LINKURL != null && x.LINKURL.IndexOf("=") > -1 ? x.LINKURL.Substring(x.LINKURL.IndexOf("=") + 1, x.LINKURL.Length) : "",
+                //                LinkUrlParam = x.LINKURLPARAM ?? "",
+                //                LinkUrlXmlParam = x.LINKURLXMLPARAM ?? "",
+                //                PageBreakBeforeValue = x.PAGEBREAKBEFOREVALUE,
+                //                PageBreak = x.PAGEBREAK,
+                //                ShowOnReport = x.SHOWONREPORT == "Y",
+                //                SortOrder = x.SORTORDER ?? "",
+                //                SqlColumnName = x.SQLCOLUMNNAME,
+                //                SubTotalFlag = x.SUBTOTALFLAG,
+                //                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION,
+                //                FeatureId = x.FEATUREID
+                //            }).OrderBy(x => x.ColumnOrder).ToList();
+
+                //var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
+
+                //result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
+
+                //var sqlColumn =
+                //    context.EMS_REPORT_COLUMNS.Where(
+                //        x => x.REPORTCODE == result.Report.ReportCode && x.SORTORDER != null)
+                //        .OrderBy(x => x.SORTORDER).ToList();
+
+                //if (sqlColumn.Count > 0)
+                //{
+                //    result.Report.ReportOrderBy += " order by ";
+                //    var orderByList =
+                //        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))
+                //            .ToList();
+                //    result.Report.ReportOrderBy += string.Join(", ", orderByList);
+                //}
+
+                //#endregion
+
+                //// Load Exclusions Columns Report_Page.aspx.vb ln.1051
+
+                //#region LoadExclusionColumns
+
+                //var excludedColumnList = new List<string>();
+                //var requiresExclusion = false;
+
+                //var groupVisibility = context.EMS_REPORT_GROUP_VISIBILITY
+                //                                .Where(x => x.GROUPID == 1 && x.REPORTCODE == result.Report.ReportCode)
+                //                                .Select(x => x.ISVISIBLEDEFAULT).FirstOrDefault();
+
+                //if (!string.IsNullOrEmpty(groupVisibility) && groupVisibility.Equals("N")) requiresExclusion = true;
+
+
+                //// CHECK IF EMPNAMEVISIBLE (OVERRIDEN IN XML PARAMS) Report_Page.aspx.vb lns.1067-1073 where does PageVars("EmpNameVisible") come from?
+                //if (!requiresExclusion)
+                //{
+                //    var parentRoles =
+                //        context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId).Select(x => x.PARENTROLEID ?? -1).ToList();
+
+                //    var roleVisibility = context.EMS_REPORT_ROLE_VISIBILITY
+                //                                .Where(x => x.GROUPID == 1 && x.COMPANYID == result.Report.CompanyId)
+                //                                .Where(x => x.ROLEID == roleId || parentRoles.Contains(x.ROLEID))
+                //                                .Select(x => x.ISVISIBLE).FirstOrDefault();
+
+                //    if (!string.IsNullOrEmpty(roleVisibility) && roleVisibility.Equals("N")) requiresExclusion = true;
+                //}
+
+                //if (requiresExclusion)
+                //{
+                //    var columnString =
+                //        context.EMS_REPORT_COLUMN_GROUPS.Where(x => x.GROUPID == 1)
+                //            .Select(x => x.COLUMNLIST.Trim().ToLower())
+                //            .FirstOrDefault();
+                //    if (!string.IsNullOrEmpty(columnString))
+                //        excludedColumnList =
+                //            columnString.Split(new[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                //}
+                //result.Report.RequiresExclusion = requiresExclusion;
+                //result.Report.ExcludedColumns = excludedColumnList;
+
+                //#endregion
+
+                //var reportErrors = "";
+                //if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+                //    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+                //        reportResponseFormat);
+                //else
+                //    result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId,
+                //        out reportErrors);
+
+                //if (!string.IsNullOrEmpty(reportErrors))
+                //{
+                //    var arr = reportErrors.Split('|');
+                //    foreach (var s in arr)
+                //    {
+                //        if (!result.Warnings.Contains(s)) result.Warnings.Add(s);
+                //    }
+
+                //}
+
+                CreateNewEvent(sessionId, "E_Report Data Retrieved", result.Report.ReportCode, userId);
+                //context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_parameter.trunc_report_params; END;");
+
+                ctx.Close();
+            }
+            context.Dispose();
+
+            return result;
+        }
+
     }
 }

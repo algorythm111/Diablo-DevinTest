@@ -7,6 +7,8 @@ namespace EM.DTO.Reports
         public string ReportCode { get; set; }
         public string DundasReportId { get; set; }
         public string LogonToken { get; set; }
+        public string SessionId { get; set; }
+        public long CompanyId { get; set; }
     }
 
 

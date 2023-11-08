@@ -38,18 +38,46 @@
     <script type="text/javascript">
         var dundasBIUrl = 'https://engspl5.certent.com/PocInstance/';
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, dundasReportId, reportName) {
+        function listenDundasReport(dundasLogonToken, dundasReportId, reportName, sessionId, companyId, beginDate, endDate) {
+            var parmaters = [];
+
+            if (isNullAndUndefined(sessionId) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("SessionId", sessionId));
+            }
+            if (isNullAndUndefined(companyId) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
+            }
+            if (isNullAndUndefined(beginDate) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("BeginDate", beginDate));
+            }
+            if (isNullAndUndefined(endDate) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("EndDate", endDate));
+            }
+
             var embedOptions = {
                 dundasBIUrl: dundasBIUrl,
                 controllerType: dundas.embed.ControllerType.REPORT,
                 fileSystemId: dundasReportId,
                 logonTokenId: dundasLogonToken,
-                viewOptions: dundas.embed.ViewOptions.VIEW_ONLY
+                viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
+                parameterValues: parmaters
+                    //[
+                    //new dundas.embed.ParameterValue("SessionId", sessionId),
+                    //new dundas.embed.ParameterValue("CompanyId", companyId),
+                    //new dundas.embed.ParameterValue("BeginDate", beginDate),
+                    //new dundas.embed.ParameterValue("EndDate", endDate),
+                    //]
             };
 
             document.getElementById("title").innerHTML = "Dundas Report" + " - " + reportName;
             var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
             dundasApp.load();
+        };
+        function isNullAndUndefined(value) {
+            if (value == undefined || value == null || value == "undefined")
+                return "Y";
+            else
+                return "N";
         };
     </script>
 </body>
