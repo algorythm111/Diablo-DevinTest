@@ -26,5 +26,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool ValidateEnablePiu(int planId);
         bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
         bool IsMulticurrencyEnabled(int companyId);
+        bool HasSecurityCurrency(int companyId, int planId);
     }
 }

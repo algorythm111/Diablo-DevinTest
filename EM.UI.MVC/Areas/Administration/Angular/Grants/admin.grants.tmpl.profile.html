@@ -75,7 +75,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDate">GRANT DATE</label>
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
+                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" date-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
                                 </div>
                             </div>
 

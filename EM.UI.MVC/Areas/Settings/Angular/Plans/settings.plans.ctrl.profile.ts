@@ -50,8 +50,8 @@
         }
 
         private getCurrencySettings() {
-            this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency;
-            this.currencySettings.currencies = this.$localStorage.userProfileLocal.companyCurrencySettings.currencies;
+            this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
+            this.currencySettings.currencies = this.$localStorage.userProfileLocal?.companyCurrencySettings?.currencies;
             return this.currencySettings;
         }
         public static readonly $inject = [

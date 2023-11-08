@@ -137,6 +137,7 @@
         // Per requirements: Above changes applicable for ISO/NQSO/PNQ.
         // https://insightsoftware.atlassian.net/browse/CEM-20963
         return ["ISO", "NQSO", "PNQ"].indexOf(this.grant.awardType) >= 0
+            && this.grant.stockExchangeCurrency // security currency
             && this.isMultiCurrencyEnabled;
     }
 
@@ -1547,6 +1548,8 @@
         const sourceCurrency = grant.grantPriceInput.currency;
         const targetCurrency = grant.stockExchangeCurrency;
         const date = grant.grantDate as Date;
+
+        if (!(price && sourceCurrency && targetCurrency && date)) return;
 
         grant.grantPrice = null;
         return this.getExchangeRate(sourceCurrency, targetCurrency, date, id)
