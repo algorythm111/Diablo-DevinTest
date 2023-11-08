@@ -179,10 +179,14 @@
         }
 
         me.loadDefaultGrantAction = function () {
-            if (me.grantService.grant.planId !== 0) {
+            if (me.grantService.grant.planId) {
                 var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
                 planPromise.then(function (result) {
                     var plan = result;
+                    if (plan && me.grantService.isMultiCurrencyEnabled) {
+                        me.grantService.grant.stockExchangeCurrency = plan.security.stockExchangeCurrency;
+                        me.grantService.changeGrantPriceInput(me.grantService.grant);
+                    }
                     if (plan && plan.enablePiu) {
                         me.grantService.enablePiu = plan.enablePiu;
                     } else {
