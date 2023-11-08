@@ -71,9 +71,9 @@
                                 <label class="form-label">
                                     CURRENCY
                                 </label>
-                                <select class="form-control input-sm" ng-required="ctrl.securitySvc.isMulticurrencyEnabled"
+                                <select class="form-control input-sm" ng-required="ctrl.securitySvc.isMulticurrencyEnabled" element-modifier="inputValModifier"
                                         ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"
-                                        ng-change="ctrl.showConfirmation('{{ctrl.securitySvc.securityDetail.stockExchangeCurrency}}')">
+                                        ng-change="ctrl.showConfirmation(ctrl.securitySvc.securityDetail.stockExchangeCurrency,'{{ctrl.securitySvc.securityDetail.stockExchangeCurrency}}')">
                                     <option value=""></option>
                                     <option ng-repeat="curr in ctrl.securitySvc.companyCurrencyList" value="{{curr.id}}">{{curr.value}}</option>
                                 </select>

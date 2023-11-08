@@ -104,8 +104,8 @@
             }
         };
 
-        vm.showConfirmation = function (oldValue) {
-            if (!vm.securitySvc.isCreatingNewSecurity) {
+        vm.showConfirmation = function (newValue, oldValue) {
+            if (!vm.securitySvc.isCreatingNewSecurity && newValue && oldValue) {
                 $confirm({ text: 'Change in Security Currency will not apply/update exchange rate to existing grants, however selected currency sign will be updated to all underlying grants.' }, { size: 'sm' })
                     .catch(() => {
                         vm.securitySvc.securityDetail.stockExchangeCurrency = oldValue;
