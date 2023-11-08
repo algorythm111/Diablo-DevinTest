@@ -16,7 +16,7 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-9">
+            <div class="col-sm-12">
                 <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                     <li role="presentation">
                         <a role="tab" class="pe-none" ng-class="ctrl.selectingUsers ? 'tab-title-active' : ''"
@@ -26,28 +26,25 @@
                         <a role="tab" class="pe-none" ng-class="ctrl.selectingUsers ? '' : 'tab-title-active'"
                            ui-sref-active="tab-title-active">Complete Details</a>
                     </li>
+                    <li role="presentation" class="pull-right">
+                        <button type="button" class="btn btn-secondary"
+                                ng-disabled="ctrl.selectingUsers"
+                                ng-click="ctrl.goToSelectUsers()">
+                            Back
+                        </button>
+                        <button type="button" class="btn btn-primary"
+                                ng-show="ctrl.selectingUsers"
+                                ng-click="ctrl.validateSelectedUsers()">
+                            Next
+                        </button>
+                        <button type="button" class="btn btn-primary"
+                                ng-disabled="false"
+                                ng-show="!ctrl.selectingUsers"
+                                ng-click="ctrl.saveAndExit()">
+                            Create
+                        </button>
+                    </li>
                 </ul>
-
-            </div>
-            <div class="col-sm-3">
-                <div class="form-group pull-right">
-                    <button type="button" class="btn btn-secondary"
-                            ng-disabled="ctrl.selectingUsers"
-                            ng-click="ctrl.goToSelectUsers()">
-                        Back
-                    </button>
-                    <button type="button" class="btn btn-primary"
-                            ng-show="ctrl.selectingUsers"
-                            ng-click="ctrl.validateSelectedUsers()">
-                        Next
-                    </button>
-                    <button type="button" class="btn btn-primary"
-                            ng-disabled="false"
-                            ng-show="!ctrl.selectingUsers"
-                            ng-click="ctrl.saveAndExit()">
-                        Create
-                    </button>
-                </div>
             </div>
         </div>
 </div><!-- End title bar -->
