@@ -1243,6 +1243,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
+                entity.PLANCURRENCY = plan.PlanCurrency;
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -2159,6 +2160,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     SecurityId = x.SECURITYID ?? 0,
                     PlanName = x.STOCKOPTIONPLANNAME,
+                    PlanCurrency = x.PLANCURRENCY, // TODO Default Currency Value - Company Baseline Currency [ Setting>Company>General ]
                     CompanyPlanId = x.CLIENTOPTIONPLANID,
                     EffectiveDate = x.EFFECTIVEDATE,
                     PlanExpirationYears = x.EXPIRATIONYEARS,
@@ -2197,6 +2199,7 @@ namespace EM.Entities.Repositories
                     PortalChangeTax = x.RSPORTALCURRENTTAXELECTIONMSG,
                     PortalSubmitTax = x.RSPORTALSUBMITTAXELECTIONMSG,
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                    SecurityStockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y => y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
@@ -2227,8 +2230,14 @@ namespace EM.Entities.Repositories
                 plan.Id = entity.Id.ToInt();
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
+                plan.PlanCurrency = entity.PlanCurrency;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
-                plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
+                plan.Security = new Security
+                {
+                    Id = entity.SecurityId.ToInt(),
+                    SecurityName = entity.SecurityName,
+                    StockExchangeCurrency = entity.SecurityStockExchangeCurrency,
+                };
                 plan.EffectiveDate = entity.EffectiveDate?.Date ?? new DateTime();
                 plan.PricingModel = translator.TranslatePricingModel(entity.PricingModel);
                 plan.UseDividendsInPricing = entity.UseDividendsInPricing;
@@ -2275,7 +2284,6 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {

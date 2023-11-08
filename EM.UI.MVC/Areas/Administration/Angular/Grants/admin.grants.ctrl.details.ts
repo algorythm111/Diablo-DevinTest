@@ -1,206 +1,242 @@
-﻿(function () {
+﻿(() => {
+    class AdminGrantsDetailsController {
+        public loadingMarketPrice = false;
+        public loadingRate = false;
+        public isPerformanceCycleDisabled = true;
+        public isPIULast = false;
+        public newGrant = {};
+        public employeeAwardAccountingMethods = ["Fixed", "Variable"];
+        public asOfDateBuffer = new Date();
 
-    'use strict';
+        static readonly $inject = [
+            "grantService",
+            "grantValidationService",
+            "$scope",
+            "validationService",
+            "$timeout",
+            "grantGateway",
+            "$localStorage",
+        ];
 
-    angular.module('admin.grants').controller('adminGrantsDetailsController', ctrlFn);
+        constructor(
+            public readonly grantService: GrantService, // used in html template!
+            private readonly valSvc: GrantValidationService,
+            private readonly $scope,
+            private readonly validationService: ValidationService,
+            private readonly $timeout: ng.ITimeoutService,
+            private readonly grantGateway,
+            private readonly $localStorage: LocalStorageService,
+        ) {
+            // validation
+            this.$scope.$watch('newGrantDetailsForm.$valid', (value) => {
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "grantGateway", "$state"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $timeout, grantGateway, $state) {
-        var me = this;
-        me.grantService = grantService;
-        me.grantGateway = grantGateway;
-        me.valSvc = grantValidationService;
-        me.loadingMarketPrice = false;
-        me.isPerformanceCycleDisabled = true;
-        me.isPIULast = false;
-        me.newGrant = {};
-        me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
+                if (angular.isDefined(value)) {
+                    this.valSvc.validationContext.newGrantDetailsForm = value;
 
-        me.show = function () {
-            console.log(me.grantService);
+                    //Force the field validation
+                    if (this.valSvc.validationContext.persistTabErrors) {
+                        validationService.setFormDirty($scope.newGrantDetailsForm);
+                    }
+                }
+            });
+
+            this.$scope.$on("manualValidation", () => {
+                validationService.setFormDirty($scope.newGrantDetailsForm);
+            });
         }
 
-        me.nextStep = function () {
-            me.grantService.persistAward(false);
+        public show() {
+            console.log(this.grantService);
         }
 
-        me.previousStep = function () {
-            $state.go("Grantees");
+        public selectGrantPriceInputCurrency(isoSymbol: string) {
+            this.grantService.grant.grantPriceInput.currency = isoSymbol;
         }
 
-        me.asOfDateBuffer = new Date();
-
-        me.loadMarketPrice = function () {
-            var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
-            var grantDateField = $scope.newGrantDetailsForm.grantDate;
+        public loadMarketPrice() {
+            if (this.loadingMarketPrice
+                || (this.grantService.useMulticurrencyLayout
+                    && !(this.grantService.grant.stockExchangeCurrency
+                        && this.grantService.grant.grantPriceInput.currency))) return;
+            const planField = this.$scope.newGrantDetailsForm.stockIncentivePlan;
+            const grantDateField = this.$scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
-                me.loadingMarketPrice = true;
-                var marketPricePromise = grantService
-                    .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
-                marketPricePromise.then(function (result) {
-                    me.grantService.grant.marketPriceAtAward = result.value;
-                    if (me.grantService.grant.awardType !== "PIU") {
-                        me.grantService.grant.grantPrice = result.value;
+                this.loadingMarketPrice = true;
+                const marketPricePromise = this.grantService
+                    .getMarketPrice(this.grantService.grant.grantDate, this.grantService.grant.planId, this.grantService.grant.awardType);
+                marketPricePromise.then((result) => {
+                    this.grantService.grant.marketPriceAtAward = result.value;
+                    if (this.grantService.grant.awardType !== "PIU") {
+                        this.grantService.grant.grantPrice = result.value;
+                    }
+                    if (this.grantService.useMulticurrencyLayout) {
+                        this.loadingRate = true;
+                        this.grantService.getExchangeRate(
+                            this.grantService.grant.grantPriceInput.currency,
+                            this.grantService.grant.stockExchangeCurrency,
+                            this.grantService.grant.grantDate as Date
+                        ).then(rate => this.grantService.grant.grantPriceInput.value = result.value / rate)
+                            .catch(() => this.grantService.grant.grantPriceInput.value = null)
+                            .finally(() => this.loadingRate = false);
                     }
                 });
-                marketPricePromise.finally(function () {
-                    me.loadingMarketPrice = false;
+                marketPricePromise.finally(() => {
+                    this.loadingMarketPrice = false;
                 });
             } else {
-                validationService.setFieldDirty(planField);
-                validationService.setFieldDirty(grantDateField);
+                this.validationService.setFieldDirty(planField);
+                this.validationService.setFieldDirty(grantDateField);
             }
         }
 
-        me.loadDefaultGrantAction = function () {
+        public loadDefaultGrantAction() {
 
-            let index = me.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
-            if (me.grantService.grant.planId && me.grantService.awardOptions.basePlans.filter(plan => plan.id == me.grantService.grant.planId).at(0).enablePiu == 'N') {
+            const index = this.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
+            if (this.grantService.grant.planId && this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].enablePiu == 'N') {
                 if (index >= 0)
-                    me.grantService.awardOptions.grantTypes.splice(index, 1);
+                    this.grantService.awardOptions.grantTypes.splice(index, 1);
             }
             else {
                 if (index < 0)
-                    me.grantService.awardOptions.grantTypes.push('PIU');
+                    this.grantService.awardOptions.grantTypes.push('PIU');
             }
 
-            if (me.grantService.grant.planId !== 0) {
-                var planPromise = me.grantGateway.getPlan(me.grantService.grant.planId);
-                planPromise.then(function (result) {
-                    var plan = result;
+            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", true);
+
+            if (this.grantService.grant.planId) {
+                const planPromise = this.grantGateway.getPlan(this.grantService.grant.planId);
+                planPromise.then((result) => {
+                    const plan = result;
+                    if (plan && this.grantService.isMultiCurrencyEnabled) {
+                        this.grantService.grant.grantPriceInput.currency = plan.planCurrency
+                            || this.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+                        this.grantService.grant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
+
+                        if (!this.grantService.grant.stockExchangeCurrency) {
+                            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", false);
+                        }
+
+                        this.grantService.changeGrantPriceInput(this.grantService.grant);
+                    }
                     if (plan && plan.amortizeExpenseAsOf) {
-                        me.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
+                        this.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
                     }
                     if (plan && plan.piuVestingType) {
-                        me.grantService.grant.piuVestingType = plan.piuVestingType;
+                        this.grantService.grant.piuVestingType = plan.piuVestingType;
                     }
                     if (plan && plan.enablePiu) {
-                        me.grantService.grant.enablePiu = plan.enablePiu;
-                        me.grantService.enablePiu = plan.enablePiu;
+                        this.grantService.grant.enablePiu = plan.enablePiu;
+                        this.grantService.enablePiu = plan.enablePiu;
                     } else {
-                        me.grantService.grant.enablePiu = null;
-                        me.grantService.enablePiu = null;
+                        this.grantService.grant.enablePiu = null;
+                        this.grantService.enablePiu = null;
                     }
                     if (plan && plan.piuDistributionMethod) {
-                        me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
-                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
+                        this.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
+                        this.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
                     } else {
-                        me.grantService.grant.piuDistributionMethod = null;
-                        me.grantService.piuPlanDistributionMethod = null;
+                        this.grantService.grant.piuDistributionMethod = null;
+                        this.grantService.piuPlanDistributionMethod = null;
                     }
                     if (plan && plan.piuReq100PctVesting) {
-                        me.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
+                        this.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
                     } else {
-                        me.grantService.grant.piuReq100PctVesting = false;
+                        this.grantService.grant.piuReq100PctVesting = false;
                     }
-                    if (plan && me.grantService.grant.awardType == "PIU") {
-                        if (plan.piuDistributionMethod === "Cash" && plan.piuCashDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuCashDistAccountingMethod) > -1) {
-                            me.grantService.grant.employeeAwardAccountingMethod = plan.piuCashDistAccountingMethod;
-                        } else if (plan.piuDistributionMethod === "Stock" && plan.piuStockDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
-                            me.grantService.grant.employeeAwardAccountingMethod = plan.piuStockDistAccountingMethod;
+                    if (plan && this.grantService.grant.awardType == "PIU") {
+                        if (plan.piuDistributionMethod === "Cash" && plan.piuCashDistAccountingMethod && this.employeeAwardAccountingMethods.indexOf(plan.piuCashDistAccountingMethod) > -1) {
+                            this.grantService.grant.employeeAwardAccountingMethod = plan.piuCashDistAccountingMethod;
+                        } else if (plan.piuDistributionMethod === "Stock" && plan.piuStockDistAccountingMethod && this.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
+                            this.grantService.grant.employeeAwardAccountingMethod = plan.piuStockDistAccountingMethod;
                         }
                     }
-                    me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
+                    this.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
         }
 
-        me.filterForSelectedPlan = function () {
-            return function (cycle) {
-                if (!me.grantService.grant.planId) {
+        public filterForSelectedPlan() {
+            return (cycle) => {
+                if (!this.grantService.grant.planId) {
                     return true;
                 }
-                return Object.keys(cycle.stockOptionPlans).indexOf(me.grantService.grant.planId.toString()) > -1;
+                return Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1;
             }
         }
 
-        me.performanceCycleSelector = function () {
+        public performanceCycleSelector() {
 
-            var templateId = me.grantService.grant.vestingTemplateId;
-            var invalidTemplateId = true;
-            var invalidPerformanceScheduleId = true;
+            const templateId = this.grantService.grant.vestingTemplateId as number;
+            let invalidTemplateId = true;
+            let invalidPerformanceScheduleId = true;
 
-            if (me.grantService.grant.performanceAwardType === 'Multiplier' && templateId == null) {
-                me.isPerformanceCycleDisabled = true;
-                me.grantService.grant.vestingTemplateId = me.grantService.grant.performanceScheduleId;
+            if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId == null) {
+                this.isPerformanceCycleDisabled = true;
+                this.grantService.grant.vestingTemplateId = this.grantService.grant.performanceScheduleId;
             }
 
-            if (me.grantService.grant.performanceAwardType === 'Multiplier' && templateId >= 0) {
+            if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId >= 0) {
 
-                me.isPerformanceCycleDisabled = true;
-                me.grantService.grant.performanceScheduleId = templateId;
+                this.isPerformanceCycleDisabled = true;
+                this.grantService.grant.performanceScheduleId = templateId;
             }
-            else if (me.grantService.grant.performanceAwardType === 'Banking') {
+            else if (this.grantService.grant.performanceAwardType === 'Banking') {
 
-                me.isPerformanceCycleDisabled = false;
+                this.isPerformanceCycleDisabled = false;
 
                 // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.
-                for (var i = 0, j = me.grantService.awardOptions.singleSegmentVestingTemplates.length; i < j; i++) {
-                    if (me.grantService.grant.vestingTemplateId ===
-                        me.grantService.awardOptions.singleSegmentVestingTemplates[i].id) {
+                for (let i = 0, j = this.grantService.awardOptions.singleSegmentVestingTemplates.length; i < j; i++) {
+                    if (this.grantService.grant.vestingTemplateId ===
+                        this.grantService.awardOptions.singleSegmentVestingTemplates[i].id) {
                         invalidTemplateId = false;
                         break;
                     }
                 }
 
                 if (invalidTemplateId) {
-                    me.grantService.grant.vestingTemplateId = null;
+                    this.grantService.grant.vestingTemplateId = null;
                 }
 
                 // reset performance schedule(cycle) id if the id is not in the current option list. Doing so triggers the validation when click save.
-                for (var k = 0, m = me.grantService.awardOptions.performanceSchedules.length; k < m; k++) {
-                    if (me.grantService.grant.performanceScheduleId ===
-                        me.grantService.awardOptions.performanceSchedules[k].id) {
+                for (let k = 0, m = this.grantService.awardOptions.performanceSchedules.length; k < m; k++) {
+                    if (this.grantService.grant.performanceScheduleId ===
+                        this.grantService.awardOptions.performanceSchedules[k].id) {
                         invalidPerformanceScheduleId = false;
                         break;
                     }
                 }
 
                 if (invalidPerformanceScheduleId) {
-                    me.grantService.grant.performanceScheduleId = null;
+                    this.grantService.grant.performanceScheduleId = null;
                 }
             }
         }
 
-        me.resettingDates = function () {
-            $timeout(function () {
-                me.grantService.grant.vestingStartDate = angular.copy(me.grantService.grant.grantDate);
-                me.grantService.grant.accountingCreateDate = angular.copy(me.grantService.grant.grantDate);
+        /** On grantDate change */
+        public resettingDates() {
+            this.$timeout(() => {
+                this.grantService.grant.vestingStartDate = angular.copy(this.grantService.grant.grantDate);
+                this.grantService.grant.accountingCreateDate = angular.copy(this.grantService.grant.grantDate);
+                this.grantService.changeGrantPriceInput(this.grantService.grant);
             }, 0);
         }
 
-        me.resettingFields = function () {
-            if (me.grantService.grant.awardType === 'PIU') {
-                me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
-                me.isPIULast = true;
+        /** On grantType change */
+        public resettingFields() {
+            if (this.grantService.grant.awardType === 'PIU') {
+                this.grantService.awardOptions.plans = this.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                this.isPIULast = true;
             }
-            else if (me.isPIULast) {
-                me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans;
-                me.isPIULast = false;
+            else if (this.isPIULast) {
+                this.grantService.awardOptions.plans = this.grantService.awardOptions.basePlans;
+                this.isPIULast = false;
             }
-            me.grantService.grant.performanceAwardType = null;
-            me.grantService.grant.performanceScheduleId = null;
-            me.grantService.grant.vestingTemplateId = null;
-            me.grantService.grant.employeeAwardAccountingMethod = "Fixed";
+            this.grantService.grant.performanceAwardType = null;
+            this.grantService.grant.performanceScheduleId = null;
+            this.grantService.grant.vestingTemplateId = null;
+            this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
         }
-
-        // validation
-        $scope.$watch('newGrantDetailsForm.$valid', function (value) {
-
-            if (angular.isDefined(value)) {
-                me.valSvc.validationContext.newGrantDetailsForm = value;
-
-                //Force the field validation
-                if (me.valSvc.validationContext.persistTabErrors) {
-                    validationService.setFormDirty($scope.newGrantDetailsForm);
-                }
-            }
-        });
-
-        $scope.$on("manualValidation", function () {
-            validationService.setFormDirty($scope.newGrantDetailsForm);
-        });
-
     }
 
+    angular.module('admin.grants').controller('adminGrantsDetailsController', AdminGrantsDetailsController);
 })();

@@ -22,7 +22,7 @@
             private $localStorage: { userProfileLocal: any },
             private $window: ng.IWindowService,
             private $confirm: IConfirmFactory,
-            private grantService: IGrantService,
+            private grantService: GrantService,
             private uiAlertService: uic.UiAlertsService) {
 
             this.isInitialized = false;

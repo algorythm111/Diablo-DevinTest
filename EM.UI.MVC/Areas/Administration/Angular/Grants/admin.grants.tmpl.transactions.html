@@ -28,7 +28,7 @@
                                 </div>
                             </div>
                             <!--<grant-list options="ctrl.gridOptions"></grant-list>-->
-                            <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedExercises"  onclickfunc="ctrl.onClickToDetail" enablerowselection="true" enableselectall="true"></grant-list>
+                            <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedExercises" onclickfunc="ctrl.onClickToDetail" enablerowselection="true" enableselectall="true"></grant-list>
                         </treasure-overlay-spinner>
 
                     </div>
@@ -51,7 +51,7 @@
                                         <div class="form form-group">
 
                                             <label class="control-label" for="dispositionNumber">DISPOSITION NUMBER</label>
-                                            <input class="form-control input-sm" id="dispositionNumber" type="number" placeholder="Auto-generated" readonly/>
+                                            <input class="form-control input-sm" id="dispositionNumber" type="number" placeholder="Auto-generated" readonly />
                                         </div>
                                     </div>
 
@@ -67,7 +67,7 @@
                                     <!-- Market Price on Dispostion Date -->
                                     <div class="col-sm-3">
                                         <div class="form form-group">
-                                            <label class="control-label" for="marketPriceOnDispositionDate">MARKET PRICE ON DISPOSITION DATE</label>
+                                            <label class="control-label" for="marketPriceOnDispositionDate">MARKET PRICE ON DISPOSITION DATE{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
                                             <input type="number" class="form-control input-sm" id="marketPriceOnDispositionDate" name="marketPriceOnDispositionDate" element-modifier="inputValModifier" ng-model="ctrl.newISODD.marketPriceOnDispositionDate" required />
                                         </div>
                                     </div>
@@ -77,7 +77,7 @@
                                         <div class="form form-group">
 
                                             <label class="control-label" for="sharesDisposed">SHARES DISPOSED</label>
-                                            <input type="number" class="form-control input-sm" id="sharesDisposed" name="sharesDisposed" element-modifier="inputValModifier" ng-model="ctrl.newISODD.sharesDisposed" required/>
+                                            <input type="number" class="form-control input-sm" id="sharesDisposed" name="sharesDisposed" element-modifier="inputValModifier" ng-model="ctrl.newISODD.sharesDisposed" required />
                                         </div>
                                     </div>
 
@@ -104,15 +104,15 @@
                                     <div class="col-sm-3">
                                         <div class="form form-group">
                                             <label class="control-label" for="clientDispositionNumber">CLIENT DISPOSITION NUMBER</label>
-                                            <input type="text" class="form-control input-sm" id="clientDispositionNumber" ng-model="ctrl.newISODD.clientDispositionNumber"/>
+                                            <input type="text" class="form-control input-sm" id="clientDispositionNumber" ng-model="ctrl.newISODD.clientDispositionNumber" />
                                         </div>
                                     </div>
 
                                     <!-- Ordinary Income -->
                                     <div class="col-sm-3">
                                         <div class="form form-group">
-                                            <label class="control-label" for="ordinaryIncome">ORDINARY INCOME</label>
-                                            <input type="number" class="form-control input-sm" id="ordinaryIncome" ng-model="ctrl.newISODD.ordinaryIncome"/>
+                                            <label class="control-label" for="ordinaryIncome">ORDINARY INCOME{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
+                                            <input type="number" class="form-control input-sm" id="ordinaryIncome" ng-model="ctrl.newISODD.ordinaryIncome" />
                                         </div>
                                     </div>
 
@@ -120,8 +120,8 @@
                                     <div class="col-sm-3">
                                         <div class="form form-group">
 
-                                            <label class="control-label" for="transactionAmount">TRANSACTION AMOUNT</label>
-                                            <input type="number" class="form-control input-sm" id="transactionAmount" ng-model="ctrl.newISODD.transactionAmount"/>
+                                            <label class="control-label" for="transactionAmount">TRANSACTION AMOUNT{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
+                                            <input type="number" class="form-control input-sm" id="transactionAmount" ng-model="ctrl.newISODD.transactionAmount" />
                                         </div>
                                     </div>
 
@@ -145,7 +145,7 @@
 
                                 <hr />
 
-                                <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true" 
+                                <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                             enableselectall="true" selectedrows="ctrl.selectedISODDs" higherfixedheight="ctrl.changeGridHeight" savechanges="ctrl.saveChangedISODD"></grant-list>
                             </treasure-overlay-spinner>
 

@@ -138,7 +138,7 @@
             </div>
         </div>
     </div>
-    <div class="row" ng-if="ctrl.showMultiCurrencyFields">
+    <div class="row" ng-if="ctrl.companySvc.company.currencySettings">
         <div class="col-sm-12">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
@@ -152,7 +152,7 @@
             </div>
         </div>
     </div>
-    <fieldset ng-if="ctrl.companySvc.company.currencySettings.allowMultiCurrency && ctrl.showMultiCurrencyFields"
+    <fieldset ng-if="ctrl.companySvc.company.currencySettings && ctrl.companySvc.company.currencySettings.allowMultiCurrency"
               ng-disabled="headerCtrl.isNewAdvisorRole()">
         <div class="row">
             <div class="col-sm-4 col-md-3">

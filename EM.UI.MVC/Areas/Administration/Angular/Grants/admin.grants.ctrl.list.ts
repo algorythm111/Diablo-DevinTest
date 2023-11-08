@@ -2,8 +2,32 @@
     angular.module('admin.grants').controller('adminGrantListController', ctrlFn);
 
 
-    ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage", "uiMessageProvider"];
-    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage, uiMessageProvider: util.interfaces.IUiMessageProvider) {
+    ctrlFn.$inject = [
+        "grantGateway",
+        "$q",
+        "$scope",
+        "grantService",
+        "uiAlertsService",
+        "$confirm",
+        "$sessionStorage",
+        "$timeout",
+        "uiGridConstants",
+        "$localStorage",
+        "uiMessageProvider"
+    ];
+    function ctrlFn(
+        grantGateway,
+        $q: ng.IQService,
+        $scope,
+        grantService: GrantService,
+        uiAlertsService: uic.UiAlertsService,
+        $confirm: IConfirmFactory,
+        $sessionStorage,
+        $timeout: ng.ITimeoutService,
+        uiGridConstants: uiGrid.IUiGridConstants,
+        $localStorage/*: LocalStorageService*/,
+        uiMessageProvider: util.interfaces.IUiMessageProvider
+    ) {
         var me = this;
         currentContext.set("ADMINISTRATION.GRANTS");
 
@@ -74,11 +98,7 @@
             );
 
             if (grantsWithLongSharesLots.length > 0) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.addNewAlert({
-                    message: uiMessageProvider.AwardsWithActiveLotsWarning,
-                    type: "warning"
-                });
+                uiAlertsService.warning(uiMessageProvider.AwardsWithActiveLotsWarning);
                 return;
             }
             let confirmationText = 'Selected grant(s) will be deleted. This cannot be reversed.';
@@ -88,16 +108,11 @@
             }
 
             $confirm({ text: confirmationText }, { size: 'sm' }).then(function () {
-                uiAlertsService.clearAlerts();
                 me.spinnerStatus.active = true;
 
-                var alert = {
-                    type: 'info',
-                    message: 'Deleting ' + $scope.selectedGrants.length + ' grant(s)...'
-                }
-                uiAlertsService.addNewAlert(alert);
+                uiAlertsService.info('Deleting ' + $scope.selectedGrants.length + ' grant(s)...');
 
-                var promises = [];
+                const promises = [];
                 var originalSelectedGrantsCount = $scope.selectedGrants.length;
                 var selectedNQSO = $scope.selectedGrants.filter(x => x.awardType === 'NQSO');
                 selectedNQSO.forEach(function (grant) {
@@ -112,9 +127,9 @@
                 });
 
                 $q.all(promises).then(function (results) {
-                    var successfulCount = 0;
-                    var warningArray = [];
-                    var originalGrantIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
+                    let successfulCount = 0;
+                    const warningArray = [];
+                    const originalGrantIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
                     results.forEach(function (result) {
                         if (result.successful) successfulCount++;
 
@@ -130,19 +145,12 @@
                     });
 
                     if (originalGrantIds.length > 0) {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to delete ' + originalGrantIds.length + ' grant(s).';
+                        uiAlertsService.warning('Unable to delete ' + originalGrantIds.length + ' grant(s).');
                     } else if (successfulCount === $scope.selectedGrants.length) {
-                        alert.type = 'success';
-                        alert.message = 'Deleted ' + originalSelectedGrantsCount + ' grant(s).';
+                        uiAlertsService.success('Deleted ' + originalSelectedGrantsCount + ' grant(s).');
                     } else {
-                        alert.type = 'danger';
-                        alert.message = 'Error deleting grant(s).';
+                        uiAlertsService.danger('Error deleting grant(s).');
                     }
-
-                    uiAlertsService.clearAlerts();
-
-                    uiAlertsService.addNewAlert(alert);
 
                     if (warningArray.length > 0) {
                         uiAlertsService.createWarningAlerts(warningArray);
@@ -153,7 +161,7 @@
                     me.spinnerStatus.active = false;
 
                 }, function (err) {
-                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
                     me.spinnerStatus.active = false;
 
@@ -189,10 +197,7 @@
                 });
 
                 if (pendingselectedGrants.length === 0) {
-                    uiAlertsService.clearAlerts();
-                    alert.type = 'success';
-                    alert.message = "0 grant activated.";
-                    uiAlertsService.addNewAlert(alert);
+                    uiAlertsService.success("0 grant activated.");
                     me.spinnerStatus.active = false;
                     return;
                 }
@@ -219,23 +224,19 @@
                     });
 
                     if (successfulCount === pendingselectedGrants.length) {
-                        alert.type = 'success';
-                        alert.message = 'Activated ' + successfulCount + ' grant(s).';
+                        uiAlertsService.success('Activated ' + successfulCount + ' grant(s).');
                     }
                     else {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to activate all the selected grant(s).';
+                        uiAlertsService.warning('Unable to activate all the selected grant(s).');
                     }
 
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
                     me.spinnerStatus.active = false;
 
                     me.callingDataPagerDirFn();
 
 
                 }, function (err) {
-                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
                     me.spinnerStatus.active = false;
                 });
@@ -261,16 +262,12 @@
 
                 $q.all(activationPromises).then(function (result) {
                     if (result[0].successful && result[1].successful) {
-                        alert.type = 'success';
-                        alert.message = 'All pending grants have been activated.';
-
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
+                        uiAlertsService.success('All pending grants have been activated.');
                         me.callingDataPagerDirFn();
                         me.spinnerStatus.active = false;
                     }
                 }, function (err) {
-                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
                     me.spinnerStatus.active = false;
                 });
@@ -477,7 +474,8 @@
             { field: 'suffix', displayName: 'SUFFIX', visible: false },
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
-            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
+            { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.grantPriceInput.currency' },
+            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.stockExchangeCurrency' },
             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
@@ -525,7 +523,14 @@
             { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
             { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-        ];
+        ] as uiGrid.IColumnDef[];
+
+        // Take out the GRANT PRICE INPUT column if multicurrency is off.
+        if (!grantService.isMultiCurrencyEnabled) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const idx = columnDefs.findIndex(x => x.field === 'grantPriceInput.value');
+            columnDefs.splice(idx, 1);
+        }
 
         $scope.$watch('selectedGrants', function () {
             me.actionList.forEach(function (item) {

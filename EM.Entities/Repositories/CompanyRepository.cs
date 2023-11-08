@@ -34,13 +34,6 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -54,7 +47,9 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
+using EM.Entities.DataAccess;
 using EM.Entities.Enums;
+using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
@@ -65,6 +60,13 @@ using Isopoh.Cryptography.Argon2;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -101,7 +103,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {
-            var entity = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(c => new
+            var isFxRatesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
+            var entity = context.BS__EMS_COMPANIES.AsExpandable().Where(x => x.COMPANYID == companyId).Select(c => new
             {
                 Id = c.COMPANYID,
                 CompanyName = c.COMPANYNAME,
@@ -119,6 +122,7 @@ namespace EM.Entities.Repositories
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
                 EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
+                FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
                 c.EMS_COMPANY_CURRENCIES
@@ -149,14 +153,14 @@ namespace EM.Entities.Repositories
                     City = entity.City,
                     State = entity.State
                 },
-                CurrencySettings = new CurrencySettings()
+                CurrencySettings = entity.FxRatesEnabled ? new CurrencySettings()
                 {
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
-                },
+                } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
@@ -377,6 +381,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<Company> QueryCompanies(int? companyId)
         {
+            var isFxRatesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
             try
             {
                 var predicate = PredicateBuilder.True<BS__EMS_COMPANY>();
@@ -451,6 +456,7 @@ namespace EM.Entities.Repositories
                         DS_TransactionsStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_TRANSACTIONSTARTDATE ?? null,
                         HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                         HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
+                        FxRatedEnabled = isFxRatesEnabled.Invoke(x),
                         x.ALLOWMULTICURRENCY,
                         x.EXCHANGERATEBASIS,
                         x.EMS_COMPANY_CURRENCIES
@@ -506,14 +512,14 @@ namespace EM.Entities.Repositories
                         FixExerciseSettings = CreateFixExerciseSettings(entity),
                         ParticipantPortalConfiguration = CreateNewParticipantPortalConfiguration(entity),
                         EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, entity.Id.ToInt()).Enabled,
-                        CurrencySettings = new CurrencySettings()
+                        CurrencySettings = entity.FxRatedEnabled ? new CurrencySettings()
                         {
                             AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                             ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                             Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
-                                .ToList(),
-                        },
+                                    .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
+                                    .ToList(),
+                        } : null,
                     };
 
                     companies.Add(c);
@@ -1028,6 +1034,28 @@ namespace EM.Entities.Repositories
         public bool IsUtxEnabled(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
+        }
+
+        [Transaction]
+        public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId
+                    && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+        }
+
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate);
+
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
+                    && x.EMS_COMPANY_CURRENCIES.Count > 0
+                    && x.EMS_FEATURE_COMPANY.Any(featureCompany => featureCompany.EMS_FEATURE.FEATURECODE == featureCode
+                    && featureCompany.ENABLED == "Y")
+                    );
         }
 
         [Trace]

@@ -31,6 +31,7 @@ namespace EM.BusinessLogic.Awards
         public int VestingTemplateId { get; set; }
         public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
         public DateTime AccountingCreateDate { get; set; } 
         public DateTime? RetirementEligibilityDate { get; set; }

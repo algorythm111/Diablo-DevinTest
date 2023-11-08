@@ -1,5 +1,7 @@
-﻿using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -13,6 +15,22 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
             RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
             RuleForEach(x => x.FairValueOverrides).SetValidator(new OptionFairValueOverrideValidator());
+
+            When(x => HasGrantPriceInput(repo, x), () =>
+            {
+                RuleFor(x => x.GrantPriceInput)
+                    .NotNull()
+                    .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
+            });
+        }
+
+        [Trace]
+        private bool HasGrantPriceInput(IAwardValidationRepository repo, StockOption stockOption)
+        {
+            return stockOption.AwardType != AwardType.CSAR
+                && stockOption.AwardType != AwardType.SSAR
+                && repo.IsMulticurrencyEnabled(stockOption.CompanyId)
+                && repo.HasSecurityCurrency(stockOption.CompanyId, stockOption.PlanId);
         }
     }
 }
