@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.FxRates
 {
-    public class CurrencyExchangeRateResponse
+    public class FxRateViewResult
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }

@@ -39,10 +39,10 @@ namespace EM.Entities.Repositories
         /// <param name="endDate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
+        public async Task<IList<FxRateViewResult>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
         {
             if (currencies is null)
-                return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
+                return Enumerable.Empty<FxRateViewResult>().ToList();
 
             var currenciesList = currencies.ToList();
             var predicate = PredicateBuilder.True<VEmsFxRate>();
@@ -56,7 +56,7 @@ namespace EM.Entities.Repositories
             var rates = await context.VEmsFxRates
                                                         .AsExpandable()
                                                         .Where(predicate)
-                                                        .Select(rate => new CurrencyExchangeRateResponse
+                                                        .Select(rate => new FxRateViewResult
                                                         {
                                                             Id = rate.FxRateId,
                                                             CompanyId = rate.CompanyId,
@@ -88,7 +88,7 @@ namespace EM.Entities.Repositories
         /// <param name="newFxRate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
+        public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
         {
             var result = new SaveResult();
             try
@@ -128,7 +128,7 @@ namespace EM.Entities.Repositories
         /// <param name="updatedCurrencyRate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
+        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToUpdate updatedCurrencyRate)
         {
             var result = new SaveResult();
             try
@@ -204,7 +204,7 @@ namespace EM.Entities.Repositories
         #region Private Method
 
         [Trace]
-        private static void ValidateCreateOverrideRate(FxRateCreateRequest fxRate)
+        private static void ValidateCreateOverrideRate(FxRateToCreate fxRate)
         {
             var fxOverrideRateHandler = new CurrencyCodeHandler();
             fxOverrideRateHandler
@@ -215,9 +215,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static void ValidateOverrideRate(FxRateBase fxRate)
+        private static void ValidateOverrideRate(FxRateToUpdate fxRate)
         {
-            var fxRateCreate = new FxRateCreateRequest
+            var fxRateCreate = new FxRateToCreate
             {
                 HighRate = fxRate.HighRate,
                 LowRate = fxRate.LowRate,
@@ -234,7 +234,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateCreateRequest fxRate)
+        private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
         {
             var predicate = PredicateBuilder.True<EmsFxRateOverride>();
             predicate = predicate.And(x => x.CompanyId == companyId);
@@ -247,7 +247,7 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate)
+        private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
         {
             var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_FXRATE_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefault();//.ToInt();
             return new EmsFxRateOverride

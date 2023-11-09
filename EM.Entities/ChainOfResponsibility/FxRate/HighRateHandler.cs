@@ -4,11 +4,11 @@ using FluentValidation;
 
 namespace EM.Entities.ChainOfResponsibility.FxRate
 {
-    public class HighRateHandler : IHandler<FxRateCreateRequest>
+    public class HighRateHandler : IHandler<FxRateToCreate>
     {
-        private IHandler<FxRateCreateRequest> _successor;
+        private IHandler<FxRateToCreate> _successor;
 
-        public void Handle(FxRateCreateRequest fxRate)
+        public void Handle(FxRateToCreate fxRate)
         {
             if (fxRate.HighRate == 0 || fxRate.HighRate < fxRate.LowRate || fxRate.HighRate < fxRate.ClosingRate
                 || fxRate.HighRate < fxRate.AverageRate || fxRate.HighRate < fxRate.OpeningRate)
@@ -24,7 +24,7 @@ namespace EM.Entities.ChainOfResponsibility.FxRate
             _successor?.Handle(fxRate);
         }
 
-        public IHandler<FxRateCreateRequest> SetSuccessor(IHandler<FxRateCreateRequest> successor)
+        public IHandler<FxRateToCreate> SetSuccessor(IHandler<FxRateToCreate> successor)
         {
             _successor = successor;
             return successor;

@@ -1,11 +1,11 @@
-﻿using EM.BusinessLogic.FxRates;
+﻿using AutoMapper;
+using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.FxRates;
 using EM.Entities.Results;
-using EM.Services.Models;
 using NewRelic.Api.Agent;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -49,7 +49,7 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("getExchangeRate")]
-        [ResponseType(typeof(CurrencyExchangeRateResponse))]
+        [ResponseType(typeof(FxRateViewResultDTO))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(decimal companyId, DateTime dateFrom, DateTime dateTo)
         {
@@ -66,8 +66,9 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            var exchangeRates = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo);
-            
+            var rates = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo);
+            var exchangeRates = Mapper.Map<FxRateViewResultDTO>(rates);
+
             return Request.CreateResponse(new { exchangeRates });
         }
 
@@ -108,7 +109,7 @@ namespace EM.Services.Controllers
         /// Create a new Fx override rate
         /// </summary>
         /// <param name="companyId"></param>
-        /// <param name="newCurrencyRate"></param>
+        /// <param name="fxRateToCreateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
@@ -118,12 +119,13 @@ namespace EM.Services.Controllers
         [Route("createExchangeRate")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateExchangeRate(decimal companyId, FxRateCreateRequest newCurrencyRate)
+        public async Task<HttpResponseMessage> CreateExchangeRate(decimal companyId, FxRateToCreateDTO fxRateToCreateDto)
         {
             ISaveResult result;
             try
             {
-                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, newCurrencyRate);
+                var fxRateToCreate = Mapper.Map<FxRateToCreate>(fxRateToCreateDto);
+                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, fxRateToCreate);
             }
             catch (Exception ex)
             {
@@ -140,7 +142,7 @@ namespace EM.Services.Controllers
         /// Update Fx override rate.
         /// </summary>
         /// <param name="companyId"></param>
-        /// <param name="updatedCurrencyRate"></param>
+        /// <param name="fxRateToUpdateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
@@ -150,12 +152,13 @@ namespace EM.Services.Controllers
         [Route("updateExchangeRate")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateExchangeRate(decimal companyId, FxRateUpdateRequest updatedCurrencyRate)
+        public async Task<HttpResponseMessage> UpdateExchangeRate(decimal companyId, FxRateToUpdateDTO fxRateToUpdateDto)
         {
             ISaveResult result;
             try
             {
-                result = await _fxRateRepo.UpdateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, updatedCurrencyRate);
+                var fxRateToUpdate = Mapper.Map<FxRateToUpdate>(fxRateToUpdateDto);
+                result = await _fxRateRepo.UpdateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, fxRateToUpdate);
             }
             catch (Exception ex)
             {

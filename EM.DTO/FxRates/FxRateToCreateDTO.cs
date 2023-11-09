@@ -1,9 +1,9 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace EM.BusinessLogic.FxRates
+namespace EM.DTO.FxRates
 {
-    public class FxRateCreateRequest: FxRateBase
+    public class FxRateToCreateDTO : FxRateBase
     {
         [Required]
         public DateTime AsOfDate { get; set; }

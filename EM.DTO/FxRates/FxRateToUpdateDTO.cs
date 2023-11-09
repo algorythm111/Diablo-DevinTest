@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace EM.BusinessLogic.FxRates
+namespace EM.DTO.FxRates
 {
-    public class FxRateUpdateRequest : FxRateBase
+    public class FxRateToUpdateDTO : FxRateBase
     {
         [Required]
         public decimal Id { get; set; }

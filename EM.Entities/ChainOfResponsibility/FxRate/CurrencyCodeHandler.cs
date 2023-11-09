@@ -5,11 +5,11 @@ using System;
 
 namespace EM.Entities.ChainOfResponsibility.FxRate
 {
-    public class CurrencyCodeHandler : IHandler<FxRateCreateRequest>
+    public class CurrencyCodeHandler : IHandler<FxRateToCreate>
     {
-        private IHandler<FxRateCreateRequest> _successor;
+        private IHandler<FxRateToCreate> _successor;
 
-        public void Handle(FxRateCreateRequest fxRate)
+        public void Handle(FxRateToCreate fxRate)
         {
             if (fxRate.FromCurrency.Equals(fxRate.ToCurrency, StringComparison.OrdinalIgnoreCase))
             {
@@ -20,7 +20,7 @@ namespace EM.Entities.ChainOfResponsibility.FxRate
             _successor?.Handle(fxRate);
         }
 
-        public IHandler<FxRateCreateRequest> SetSuccessor(IHandler<FxRateCreateRequest> successor)
+        public IHandler<FxRateToCreate> SetSuccessor(IHandler<FxRateToCreate> successor)
         {
             _successor = successor;
             return successor;

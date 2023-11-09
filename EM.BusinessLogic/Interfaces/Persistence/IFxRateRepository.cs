@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <returns></returns>
-        Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies,
+        Task<IList<FxRateViewResult>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies,
             DateTime startDate, DateTime endDate);
 
         /// <summary>
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="newFxRate"></param>
         /// <returns></returns>
-        Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate);
+        Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate);
 
         /// <summary>
         /// Update Fx override rate.
@@ -40,7 +40,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="updatedCurrencyRate"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate);
+        Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToUpdate updatedCurrencyRate);
 
         /// <summary>
         /// Delete Fx override rate(s).
