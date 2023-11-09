@@ -325,6 +325,11 @@
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
     <Compile Include="FxRates\FxRateToUpdate.cs" />
+    <Compile Include="FxRates\IHandler.cs" />
+    <Compile Include="FxRates\Interfaces\IHandler.cs" />
+    <Compile Include="FxRates\Validation\ChainOfResponsibility\CurrencyCodeHandler.cs" />
+    <Compile Include="FxRates\Validation\ChainOfResponsibility\HighRateHandler.cs" />
+    <Compile Include="FxRates\Validation\ChainOfResponsibility\LowRateHandler.cs" />
     <Compile Include="FxRates\Validation\FxRateCreateValidator.cs" />
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
@@ -2160,9 +2165,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="FxRates\Validation\ChainOfResponsibility\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

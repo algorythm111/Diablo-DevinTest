@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.FxRates;
+using EM.BusinessLogic.FxRates.Validation.ChainOfResponsibility;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.ChainOfResponsibility.FxRate;
 using EM.Entities.Extensions;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
@@ -93,7 +93,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                ValidateCreateOverrideRate(newFxRate);
+                //ValidateCreateOverrideRate(newFxRate);
                 var overrideRate = await FetchOverrideRateAsync(companyId, newFxRate);
                 if (overrideRate != null)
                 {
@@ -138,7 +138,7 @@ namespace EM.Entities.Repositories
                     result.Errors.Add("Request tampered.");
                     return result;
                 }
-                ValidateOverrideRate(updatedCurrencyRate);
+                //ValidateOverrideRate(updatedCurrencyRate);
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
                 if (!overrideRates.Any())
                 {
@@ -203,35 +203,35 @@ namespace EM.Entities.Repositories
 
         #region Private Method
 
-        [Trace]
-        private static void ValidateCreateOverrideRate(FxRateToCreate fxRate)
-        {
-            var fxOverrideRateHandler = new CurrencyCodeHandler();
-            fxOverrideRateHandler
-                .SetSuccessor(new HighRateHandler())
-                .SetSuccessor(new LowRateHandler());
+        //[Trace]
+        //private static void ValidateCreateOverrideRate(FxRateToCreate fxRate)
+        //{
+        //    var fxOverrideRateHandler = new CurrencyCodeHandler();
+        //    fxOverrideRateHandler
+        //        .SetSuccessor(new HighRateHandler())
+        //        .SetSuccessor(new LowRateHandler());
 
-            fxOverrideRateHandler.Handle(fxRate);
-        }
+        //    fxOverrideRateHandler.Handle(fxRate);
+        //}
 
-        [Trace]
-        private static void ValidateOverrideRate(FxRateToUpdate fxRate)
-        {
-            var fxRateCreate = new FxRateToCreate
-            {
-                HighRate = fxRate.HighRate,
-                LowRate = fxRate.LowRate,
-                AverageRate = fxRate.AverageRate,
-                OpeningRate = fxRate.OpeningRate,
-                ClosingRate = fxRate.ClosingRate,
-                SpecialRate = fxRate.SpecialRate
-            };
-            var fxOverrideRateHandler = new HighRateHandler();
-            fxOverrideRateHandler
-                .SetSuccessor(new LowRateHandler());
+        //[Trace]
+        //private static void ValidateOverrideRate(FxRateToUpdate fxRate)
+        //{
+        //    var fxRateCreate = new FxRateToCreate
+        //    {
+        //        HighRate = fxRate.HighRate,
+        //        LowRate = fxRate.LowRate,
+        //        AverageRate = fxRate.AverageRate,
+        //        OpeningRate = fxRate.OpeningRate,
+        //        ClosingRate = fxRate.ClosingRate,
+        //        SpecialRate = fxRate.SpecialRate
+        //    };
+        //    var fxOverrideRateHandler = new HighRateHandler();
+        //    fxOverrideRateHandler
+        //        .SetSuccessor(new LowRateHandler());
 
-            fxOverrideRateHandler.Handle(fxRateCreate);
-        }
+        //    fxOverrideRateHandler.Handle(fxRateCreate);
+        //}
 
         [Trace]
         private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
