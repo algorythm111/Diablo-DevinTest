@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using System.Collections.Generic;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using NewRelic.Api.Agent;
 
@@ -38,6 +39,12 @@ namespace EM.Entities.Repositories.Validation
         {
             _companyRepository.GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out var symbol);
             return symbol;
+        }
+
+        [Transaction]
+        public ISet<string> GetCurrencySymbolsInUse(int companyId)
+        {
+            return _companyRepository.GetCurrencySymbolsInUse(companyId);
         }
     }
 }
