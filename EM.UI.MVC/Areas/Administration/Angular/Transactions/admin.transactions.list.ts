@@ -113,8 +113,8 @@
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
             { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
             { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'grantPriceInput', displayName: 'GRANT PRICE INPUT', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.grantPriceInput.currency', visible: true },
-            { field: 'grantPrice', displayName: 'GRANT PRICE', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.stockExchangeCurrency', visible: true },
+            { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+            { field: 'grantPrice', displayName: 'GRANT PRICE', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
             { field: 'transactionType', minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
             { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
@@ -124,6 +124,13 @@
             { field: "awardPaymentMethod", displayName: "GRANT PRICE PAYMENT METHOD", filter: { type: 'select' }, visible: false },
             { field: "taxPaymentMethod", displayName: "TAX PAYMENT METHOD", filter: { type: 'select' }, visible: false }
         ];
+        
+        
+        if (!$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const idx = columnDefs.findIndex(x => x.field === 'grantPriceInput.value');
+            columnDefs.splice(idx, 1);
+        }
 
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
