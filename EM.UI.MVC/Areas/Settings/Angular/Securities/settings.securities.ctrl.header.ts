@@ -13,6 +13,7 @@
         private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
         private readonly errorModelingConversionPriceMustBeGreaterThanZero = "'Modeling Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
 
+        private readonly errorStockCurrecnyRequired = "Currency is required when Multicurrency is enabled.";
         public disabledBtnClass = "";
 
         public actionList: uic.types.ICallbackAction[] = [
@@ -209,6 +210,10 @@
                 }
                 else if (this.securitySvc.capTableAnalyticsEnabled && this.securitySvc.securityDetail.conversionPrice <= 0 && this.securitySvc.securityDetail.modelingConversionPrice <= 0) {
                     message = this.errorModelingConversionPriceMustBeGreaterThanZero;
+                }
+                if (this.securitySvc.isMulticurrencyEnabled
+                    && !this.securitySvc.securityDetail.stockExchangeCurrency) {
+                    message = this.errorStockCurrecnyRequired;
                 }
                 else {
                     message = this.errorInvalidFields;
