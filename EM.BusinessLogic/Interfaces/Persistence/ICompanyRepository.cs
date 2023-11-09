@@ -1,9 +1,7 @@
 ﻿using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Results;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -53,6 +51,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
         bool IsMulticurrencyEnabled(int companyId);
         Task<Company> GetCompanyCurrencyData(decimal companyId);
-        Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(IEnumerable<string> currencies, DateTime startDate, DateTime endDate);
     }
 }

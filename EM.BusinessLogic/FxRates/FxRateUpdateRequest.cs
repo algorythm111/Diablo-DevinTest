@@ -6,5 +6,7 @@ namespace EM.BusinessLogic.FxRates
     {
         [Required]
         public decimal Id { get; set; }
+        [Required]
+        public decimal CompanyId { get; set; }
     }
 }

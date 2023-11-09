@@ -49,7 +49,7 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("getExchangeRate")]
-        [ResponseType(typeof(CurrencyRate))]
+        [ResponseType(typeof(CurrencyExchangeRateResponse))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(decimal companyId, DateTime dateFrom, DateTime dateTo)
         {
@@ -66,37 +66,9 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            //var exchangeRates = await _companyRepo.GetExchangeRates(availableCurrencies, dateFrom, dateTo);
-            var response = new List<CurrencyRate>()
-            {
-                new CurrencyRate
-                {
-                    Id=1,
-                    CreateDate =DateTime.UtcNow,
-                    AsOfDate = DateTime.UtcNow,
-                    OpenRate = 7.2M,
-                    HighRate = 7.9M,
-                    LowRate = 6.9M,
-                    CloseRate = 7.7M,
-                    AverageRate = 7.3M,
-                    CurrencySymbol = "USD",
-                    CurrencyName = "United State Dollar"
-                },
-                new CurrencyRate
-                {
-                    Id=2,
-                    CreateDate =DateTime.UtcNow,
-                    AsOfDate = DateTime.UtcNow,
-                    OpenRate = 8.2M,
-                    HighRate = 8.9M,
-                    LowRate = 7.9M,
-                    CloseRate = 8.7M,
-                    AverageRate = 8.3M,
-                    CurrencySymbol = "USD",
-                    CurrencyName = "United State Dollar"
-                }
-            };
-            return Request.CreateResponse(new { response });
+            var exchangeRates = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo);
+            
+            return Request.CreateResponse(new { exchangeRates });
         }
 
         /// <summary>

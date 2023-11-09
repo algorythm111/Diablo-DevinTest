@@ -702,7 +702,7 @@ namespace EM.Entities
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
         #endregion
 
-        //Foreign Currency Exchange Rates
+        //Fx Currency Rates
         #region FxRates 
         public DbSet<EmsFxRate> EmsFxRates { get; set; }
         public DbSet<EmsFxRateOverride> EmsFxRateOverrides { get; set; }
@@ -1457,7 +1457,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_STATUS_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_CALC_Configuration());
-            modelBuilder.Configurations.Add(new VEmsFxRateConfiguration());
             #endregion
 
             //home
@@ -1470,6 +1469,7 @@ namespace EM.Entities
 
             modelBuilder.Configurations.Add(new EmsFxRateOverrideConfiguration());
             modelBuilder.Configurations.Add(new EmsFxRateConfiguration());
+            modelBuilder.Configurations.Add(new VEmsFxRateConfiguration());
 
             #endregion
 

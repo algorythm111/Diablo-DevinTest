@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.FxRates
         public decimal LowRate { get; set; }
         public decimal AverageRate { get; set; }
         public decimal? SpecialRate { get; set; }
-        public decimal DefaultRate { get; set; }
+        public decimal? DefaultRate { get; set; }
         public bool IsOverrideRate { get; set; }
     }
 }

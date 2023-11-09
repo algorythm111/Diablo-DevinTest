@@ -1,11 +1,10 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Views
 {
     public class VEmsFxRate
-    { 
+    {
         public decimal FxRateId { get; set; }
         public decimal CompanyId { get; set; }
         public DateTime AsOfDate { get; set; }
@@ -19,6 +18,7 @@ namespace EM.Entities.Views
         public decimal LowRate { get; set; }
         public decimal AverageRate { get; set; }
         public decimal? SpecialRate { get; set; }
+        //public decimal DefaultRate { get; set; }
         [StringLength(1)]
         public string IsOverrideRate { get; set; }
     }

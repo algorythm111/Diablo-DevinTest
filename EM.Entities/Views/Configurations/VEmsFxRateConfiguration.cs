@@ -20,6 +20,7 @@ namespace EM.Entities.Views.Configurations
         private const string LowRate = "LOWRATE";
         private const string AverageRate = "AVERAGERATE";
         private const string SpecialRate = "SPECIALRATE";
+        //private const string DefaultRate = "DEFAULTRATE";
         private const string IsOverrideRate = "ISOVERRIDERATE";
         public VEmsFxRateConfiguration(string tableName = DefaultTableName)
         {
@@ -38,6 +39,7 @@ namespace EM.Entities.Views.Configurations
             Property(v => v.LowRate).HasColumnName(LowRate).HasPrecision(38, 0).IsRequired();
             Property(v => v.AverageRate).HasColumnName(AverageRate).HasPrecision(38, 0).IsRequired();
             Property(v => v.SpecialRate).HasColumnName(SpecialRate).HasPrecision(38, 0).IsOptional();
+            //Property(v => v.DefaultRate).HasColumnName(DefaultRate).HasPrecision(38, 0).IsRequired();
             Property(v => v.IsOverrideRate).HasColumnName(IsOverrideRate).IsFixedLength().HasMaxLength(1).IsRequired();
         }
     }

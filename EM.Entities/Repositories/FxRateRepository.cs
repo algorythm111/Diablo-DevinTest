@@ -2,8 +2,10 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.ChainOfResponsibility.FxRate;
+using EM.Entities.Extensions;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
+using EM.Entities.Views;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -24,6 +26,48 @@ namespace EM.Entities.Repositories
         }
 
         #region Public Method
+
+        [Transaction]
+        public async Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
+        {
+            if (currencies is null)
+                return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
+
+            var currenciesList = currencies.ToList();
+            var predicate = PredicateBuilder.True<VEmsFxRate>();
+
+            //hard coding to the company id qa-lego team 1
+            //company id = 0 is for baseline data
+            predicate = predicate.And(x => x.CompanyId == companyId || x.CompanyId == 0);
+            predicate = predicate.And(x =>
+                currenciesList.Contains(x.CurrencyCode) || currenciesList.Contains(x.TargetCurrencyCode));
+
+            var rates = await context.VEmsFxRates
+                                                        .AsExpandable()
+                                                        .Where(predicate)
+                                                        .Select(rate => new CurrencyExchangeRateResponse
+                                                        {
+                                                            Id = rate.FxRateId,
+                                                            CompanyId = rate.CompanyId,
+                                                            AsOfDate = rate.AsOfDate,
+                                                            CurrencyCode = rate.CurrencyCode,
+                                                            TargetCurrencyCode = rate.TargetCurrencyCode,
+                                                            OpenRate = rate.OpenRate,
+                                                            CloseRate = rate.CloseRate,
+                                                            HighRate = rate.HighRate,
+                                                            LowRate = rate.LowRate,
+                                                            AverageRate = rate.AverageRate,
+                                                            SpecialRate = rate.SpecialRate,
+                                                            //DefaultRate = rate.DefaultRate,
+                                                            IsOverrideRate = rate.IsOverrideRate.Equals("Y", StringComparison.OrdinalIgnoreCase)
+                                                        })
+                                                        .OrderByDescending(rate => rate.AsOfDate)
+                                                        .ThenByDescending(d => d.CurrencyCode)
+                                                        .Take(10)
+                                                        .ToListAsync();
+
+            return rates;
+        }
 
         /// <summary>
         /// Create a new Fx override rate
@@ -79,6 +123,11 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
+                if (companyId != updatedCurrencyRate.CompanyId)
+                {
+                    result.Errors.Add("Request tampered.");
+                    return result;
+                }
                 ValidateCreateOverrideRate(updatedCurrencyRate);
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
                 if (!overrideRates.Any())

@@ -41,7 +41,6 @@ using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -56,7 +55,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
-using EM.Entities.Views;
 using EM.Utilities.Extensions;
 using Isopoh.Cryptography.Argon2;
 using LinqKit;
@@ -101,41 +99,6 @@ namespace EM.Entities.Repositories
             }
 
             return company;
-        }
-
-        [Transaction]
-        public async Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
-        {
-            if (currencies is null)
-                return Enumerable.Empty<CurrencyExchangeRateResponse>().ToList();
-
-            var currenciesList = currencies.ToList();
-            var predicate = PredicateBuilder.True<VEmsFxRate>();
-
-            //hard coding to the company id qa-lego team 1
-            //company id = 0 is for baseline data
-            predicate = predicate.And(x => x.CompanyId == 153560 || x.CompanyId == 0);
-            predicate = predicate.And(x =>
-                currenciesList.Contains(x.CurrencyCode) || currenciesList.Contains(x.TargetCurrencyCode));
-
-            var rates = await context.VEmsFxRates.AsExpandable().Where(predicate).Select(rate =>
-                new CurrencyExchangeRateResponse
-                {
-                    Id = rate.FxRateId,
-                    CompanyId = rate.CompanyId,
-                    AsOfDate = rate.AsOfDate,
-                    CurrencyCode = rate.CurrencyCode,
-                    TargetCurrencyCode = rate.TargetCurrencyCode,
-                    OpenRate = rate.OpenRate,
-                    CloseRate = rate.CloseRate,
-                    HighRate = rate.HighRate,
-                    LowRate = rate.LowRate,
-                    AverageRate = rate.AverageRate,
-                    SpecialRate = rate.SpecialRate,
-                    IsOverrideRate = rate.IsOverrideRate.Equals("Y")
-                }).OrderByDescending(rate => rate.AsOfDate).Take(10).ToListAsync();
-
-            return rates;
         }
 
         /// <summary>

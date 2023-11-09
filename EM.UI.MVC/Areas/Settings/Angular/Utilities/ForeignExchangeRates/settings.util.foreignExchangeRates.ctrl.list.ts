@@ -9,20 +9,20 @@
     function ctrlFn(utilitiesMainSvc, currencyExchangeRatesGateway, $scope, $q, $localStorage, $confirm,
         uiAlertsService, roleEnum, uiGridConstants, $timeout, validationService) {
 
-        var vm = this;
+        let vm = this;
 
-        var userProfile = $localStorage["userProfileLocal"] || {};
+        let userProfile = $localStorage["userProfileLocal"] || {};
         vm.foreignExchangeRateEnabled = userProfile?.foreignExchangeRateEnabled;
         vm.allowMultiCurrency = userProfile?.companyCurrencySettings?.allowMultiCurrency;
-        vm.companyCurrencies = userProfile?.companyCurrencySettings?.currencies.map(m => m.isoSymbol);
-        vm.targetCurrencies = userProfile?.companyCurrencySettings?.currencies.map(m => m.isoSymbol);
+        let currencies = userProfile?.companyCurrencySettings?.currencies;
+        vm.companyCurrencies = currencies.map(m => m.isoSymbol);
+        vm.targetCurrencies = currencies.map(m => m.isoSymbol);
         let companyId = userProfile?.companyId;
         vm.exchangeRate = {
             fromCurrency: '',
             toCurrency: ''
         };
         if (vm.foreignExchangeRateEnabled && vm.allowMultiCurrency) {
-
             reloadData();
         }
         vm.selectedRows = [];
@@ -38,17 +38,25 @@
                     visible: false
                 },
                 {
+                    field: "companyId",
+                    visible: false
+                },
+                {
+                    field: "isOverrideRate",
+                    visible: false
+                },
+                {
                     field: "asOfDate",
                     displayName: "Date",
-                    enableColumnMenu: false,
+                    //enableColumnMenu: false,
                     filterCellFiltered: true,
-                    type: "date",
-                    cellFilter: "date:'MM/dd/yyyy'",
-                    cellClass: "grid-align-center",
-                    enableCellEdit: vm.canWrite,
-                    editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                        "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
+                    //type: "date",
+                    //cellFilter: "date:'MM/dd/yyyy'",
+                    cellClass: "grid-align-center-read-only",
+                    //enableCellEdit: vm.canWrite,
+                    //editableCellTemplate:
+                    //    "<div><form name=\"inputForm\">" +
+                    //    "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
                     filterHeaderTemplate:
                         '<div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"  type="text" ng-model="col.filters[1].term"/></div>',
                     filters: [{ condition: checkStart }, { condition: checkEnd }],
@@ -56,21 +64,29 @@
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
-                    field: "currencySymbol",
+                    //name: "currencyCode",
+                    field: "currencyCode",
                     displayName: "From Currency",
-                    enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
-                    //cellClass: "grid-align-number-right",
-                    enableCellEdit: vm.canWrite,
+                    //enableCellEdit: vm.canWrite,
+                    //editDropdownValueLabel: '',
+                    //editableCellTemplate: 'ui-grid/dropdownEditor',
+                    //editDropdownOptionsArray: vm.sourceCurrencyChange,
+                    //enableColumnMenu: false,
+                    //cellFilter: "currency :'' : '5'",
+                    cellClass: "grid-align-center-read-only",
+                    //enableCellEdit: vm.canWrite,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
-                    field: "currencyName",
+                    field: "targetCurrencyCode",
                     displayName: "To Currency",
-                    enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
-                    //cellClass: "grid-align-number-right",
-                    enableCellEdit: vm.canWrite,
+                    //enableCellEdit: vm.canWrite,
+                    //editableCellTemplate: 'ui-grid/dropdownEditor',
+                    //editDropdownOptionsArray: vm.targetCurrencyChange,
+                    //enableColumnMenu: false,
+                    //cellFilter: "currency :'' : '5'",
+                    cellClass: "grid-align-center-read-only",
+                    //enableCellEdit: vm.canWrite,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -96,21 +112,21 @@
                     displayName: "Average Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: vm.canWrite ? "grid-align-number-right-read-only" : "grid-align-number-right",
-                    enableCellEdit: false,
-                    sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
-                },
-                {
-                    field: "openingRate",
-                    displayName: "Opening Rate",
-                    enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
-                    cellClass: vm.canWrite ? "grid-align-number-right-read-only" : "grid-align-number-right",
+                    cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
-                    field: "closingPrice",
+                    field: "openRate",
+                    displayName: "Opening Rate",
+                    enableColumnMenu: false,
+                    cellFilter: "currency :'' : '5'",
+                    cellClass: "grid-align-number-right",
+                    enableCellEdit: vm.canWrite,
+                    sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
+                },
+                {
+                    field: "closeRate",
                     displayName: "Closing Price",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
@@ -143,7 +159,6 @@
 
         vm.canWrite ? vm.gridOptions.enableRowHeaderSelection = true : vm.gridOptions.enableRowSelection = false;
 
-        //vm.gridOptions.enableSelectAll = true;
         vm.gridOptions.enableFiltering = true;
 
         vm.gridOptions.exporterCsvFilename = 'ForeignExchangeRate.csv';
@@ -152,26 +167,12 @@
 
         vm.targetCurrencyChange = function (newCurrency, oldCurrency) {
             vm.exchangeRate.toCurrency = newCurrency;
+            vm.companyCurrencies = currencies.filter(f => f.isoSymbol !== newCurrency);
         }
         vm.sourceCurrencyChange = function (newCurrency, oldCurrency) {
             vm.exchangeRate.fromCurrency = newCurrency;
-            console.log('newCurrency' + "  ----  " + 'oldCurrency');
-            //vm.securitySvc.changeSecurityType(newTypeSelected, oldTypeSelected);
-            //vm.securitySvc.securityDetail.minConversionPrice = newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible ? 0.000001 : 0;
-            //if (newTypeSelected === settings.securities.SecurityType.PreferredStockConvertible || vm.securitySvc.securityDetail.conversionPrice !== undefined) {
-            //    $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.conversionPrice >= vm.securitySvc.securityDetail.minConversionPrice);
-            //}
-            //else {
-            //    $scope.generalForm.conversionPrice.$setValidity('min', true);
-            //}
+            vm.targetCurrencies = currencies.filter(f => f.isoSymbol !== newCurrency);
         }
-
-        // validation
-        //$scope.$watch('newExchangeRateForm.$valid', function (value) {
-        //    if (!angular.isUndefined(value)) {
-        //        currencyExchangeRatesGateway.validationContext.newExchangeRateForm = value;
-        //    }
-        //});
 
         $scope.$on("newExchangeRateManualValidation", function (event, data) {
             validationService.setFormDirty($scope.newExchangeRateForm);
@@ -241,14 +242,15 @@
             uiAlertsService.createSavingAlert();
             var price = {
                 id: rowEntity.id,
+                companyId: rowEntity.companyId,
                 asOfDate: rowEntity.asOfDate,
                 fromCurrency: rowEntity.fromCurrency,
                 toCurrency: rowEntity.toCurrency,
                 highRate: rowEntity.highRate,
                 lowRate: rowEntity.lowRate,
                 averageRate: rowEntity.averageRate,
-                openingRate: rowEntity.openingRate,
-                closingRate: rowEntity.closingRate,
+                openingRate: rowEntity.openRate,
+                closingRate: rowEntity.closeRate,
                 specialRate: rowEntity.specialRate,
             }
             var updatePromise = currencyExchangeRatesGateway.updateExchangeRate(companyId, price);
@@ -269,9 +271,10 @@
             gridApi.edit.on.afterCellEdit($scope,
                 function (rowEntity, colDef, newValue, oldValue) {
                     $timeout(function () {
-                        //if (!$scope.gridApi.validate.isInvalid(rowEntity, colDef)) {
-                        vm.updateExchangeRate(rowEntity, oldValue, colDef);
-                        //};
+                        $confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
+                            .then(function () {
+                                vm.updateExchangeRate(rowEntity, oldValue, colDef);
+                            });
                     }, 0);
                 });
             gridApi.infiniteScroll.on.needLoadMoreData($scope, function () { vm.nextPage = vm.pagesLoaded + 1; $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false); }
@@ -341,26 +344,21 @@
             var dateTo = new Date();
             dateTo.setMonth(dateTo.getMonth() - (1 - 1));
 
-            //let currencySymbols = ['UAH', 'USD'];//userProfile?.companyCurrencySettings?.currencySymbols //Need to be updated by company settings
             let companyId = userProfile.companyId;
             let filters = null;
             let sort = null;
-            //securitySvc.isInitialized.initialized = false;
             vm.nextPage = 1;
             vm.pageSize = 500;
             var dataPromise = currencyExchangeRatesGateway.getExchangeRate(companyId, dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
-            //var dataPromise = securitySvc.getSecurityMarketPrices(vm.securitySvc.securityId, vm.nextPage, vm.pageSize, vm.filterObj, vm.sortObj);
             dataPromise.then(function (result) {
-                result.response.forEach(function (item) {
+                result.exchangeRates.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                 });
-                vm.gridOptions.data = result.response;
-                vm.totalResults = result.response.length;
+                vm.gridOptions.data = result.exchangeRates;
+                vm.totalResults = result.exchangeRates.length;
                 vm.pagesLoaded = 1;
 
                 var keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
-
-                //securitySvc.isInitialized.initialized = true;
 
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
             });

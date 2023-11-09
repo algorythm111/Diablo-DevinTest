@@ -8,7 +8,7 @@
                     </label>
                     <date-picker-input input-name="asOfDate" is-required="true" date-model="ctrl.exchangeRate.asOfDate"></date-picker-input>
                 </div>
-                <div class="form-group col-sm-2 no-padding-left">
+                <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         From Currency
                     </label>
@@ -16,7 +16,7 @@
                             ng-options="currency for currency in ctrl.companyCurrencies"
                             ng-change="ctrl.sourceCurrencyChange(ctrl.exchangeRate.fromCurrency,'{{ctrl.exchangeRate.fromCurrency}}')"></select>
                 </div>
-                <div class="form-group col-sm-2 no-padding-left">
+                <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         To Currency
                     </label>
@@ -24,19 +24,55 @@
                             ng-options="currency for currency in ctrl.targetCurrencies"
                             ng-change="ctrl.targetCurrencyChange(ctrl.exchangeRate.toCurrency,'{{ctrl.exchangeRate.toCurrency}}')"></select>
                 </div>
-                <div class="form-group col-sm-2 no-padding-left">
+                <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         High Rate
                     </label>
                     <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.highRate" min="{{ctrl.exchangeRate.lowRate || 0}}" format-numbers />
                 </div>
-                <div class="form-group col-sm-2 no-padding-left">
+                <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Low Rate
                     </label>
                     <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.lowRate" format-numbers />
                 </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Average Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.averageRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Opening Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.openingRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Closing Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.closingRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Special Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.exchangeRate.specialRate" format-numbers />
+                </div>
                 <div class="form-group col-sm-2 no-padding-left">
+                    <button type="button" class="form-control btn btn-primary" ng-click="ctrl.exportSelected()" ng-disabled="!ctrl.canExport">Export Selected</button>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.canWrite">
+            <div class="col-sm-12">
+                <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 float-right">
                     <label></label>
                     <button type="button" class="form-control btn btn-primary" ng-disabled="newExchangeRateForm.$invalid" ng-click="ctrl.addNewExchangeRate()">Add New</button>
                 </div>
@@ -44,40 +80,16 @@
         </div>
         <div class="row" ng-if="ctrl.canWrite">
             <div class="col-sm-12">
-                <div class="form-group col-sm-2 no-padding-left"></div>
-                <div class="form-group col-sm-2 no-padding-left">
-                    <label class="form-label">
-                        Average Rate
-                    </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.averageRate" format-numbers />
-                </div>
-                <div class="form-group col-sm-2 no-padding-left">
-                    <label class="form-label">
-                        Opening Rate
-                    </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.openingRate" format-numbers />
-                </div>
-                <div class="form-group col-sm-2 no-padding-left">
-                    <label class="form-label">
-                        Closing Rate
-                    </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.exchangeRate.closingRate" format-numbers />
-                </div>
-                <div class="form-group col-sm-2 no-padding-left">
-                    <label class="form-label">
-                        Special Rate
-                    </label>
-                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.exchangeRate.specialRate" format-numbers />
-                </div>
-                <div class="form-group col-sm-2 no-padding-left">
+	            <div class="form-group col-sm-2 no-padding-left"></div>
+	            <div class="form-group col-sm-2 no-padding-left"></div>
+	            <div class="form-group col-sm-2 no-padding-left"></div>
+	            <div class="form-group col-sm-2 no-padding-left"></div>
+	            <div class="form-group col-sm-2 no-padding-left"></div>
+                <div class="form-group col-sm-2 float-right">
                     <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteSelected()" ng-disabled="!ctrl.canDelete">Delete Selected</button>
-                </div>
-                <div class="form-group col-sm-2 no-padding-left">
-                    <button type="button" class="form-control btn btn-primary" ng-click="ctrl.exportSelected()" ng-disabled="!ctrl.canExport">Export Selected</button>
                 </div>
             </div>
         </div>
-
         <div class="row">
             <div class="col-sm-12">
                 <div ui-grid="ctrl.gridOptions" ui-grid-infinite-scroll ui-grid-selection ui-grid-edit ui-grid-validate ui-grid-exporter class="accounting-grid"></div>
