@@ -406,7 +406,7 @@
                         <hr ng-if="ctrl.safeForReadOnly" />
                         <!-- Tax item list label group -->
                         <div class="row">
-                            <div class="col-sm-2">
+                            <div class="col-sm-1">
                                 <label class="form-label">TAX ITEM NAME</label>
                             </div>
                             <div class="col-sm-2">
@@ -428,7 +428,7 @@
 
                         <!-- Tax item list -->
                         <div class="row" ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
-                            <div class="col-sm-2">
+                            <div class="col-sm-1">
                                 <div class="form-group">
                                     <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}" disabled="disabled"/>
                                 </div>
