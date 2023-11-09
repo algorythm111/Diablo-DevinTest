@@ -6,12 +6,48 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
+    /// <summary>
+    /// Expose the contract for working with fx rate override.
+    /// </summary>
     public interface IFxRateRepository
     {
+        /// <summary>
+        /// Fetching the Fx rate(s) along with override(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="currencies"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
         Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies,
             DateTime startDate, DateTime endDate);
+
+        /// <summary>
+        /// Create a new Fx override rate
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="newFxRate"></param>
+        /// <returns></returns>
         Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateCreateRequest newFxRate);
+
+        /// <summary>
+        /// Update Fx override rate.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="updatedCurrencyRate"></param>
+        /// <returns></returns>
         Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateUpdateRequest updatedCurrencyRate);
+
+        /// <summary>
+        /// Delete Fx override rate(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="rateIds"></param>
+        /// <returns></returns>
         Task<ISaveResult> DeleteOverrideRatesAsync(decimal companyId, decimal[] rateIds);
     }
 }

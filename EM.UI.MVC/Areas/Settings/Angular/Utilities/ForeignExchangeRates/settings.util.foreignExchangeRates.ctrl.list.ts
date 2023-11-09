@@ -15,6 +15,7 @@
         vm.foreignExchangeRateEnabled = userProfile?.foreignExchangeRateEnabled;
         vm.allowMultiCurrency = userProfile?.companyCurrencySettings?.allowMultiCurrency;
         let currencies = userProfile?.companyCurrencySettings?.currencies;
+        let exchangeRateBasis = userProfile?.companyCurrencySettings?.exchangeRateBasis;
         vm.companyCurrencies = currencies.map(m => m.isoSymbol);
         vm.targetCurrencies = currencies.map(m => m.isoSymbol);
         let companyId = userProfile?.companyId;
@@ -48,15 +49,11 @@
                 {
                     field: "asOfDate",
                     displayName: "Date",
-                    //enableColumnMenu: false,
                     filterCellFiltered: true,
-                    //type: "date",
-                    //cellFilter: "date:'MM/dd/yyyy'",
+                    type: "date",
+                    cellFilter: "date:'MM/dd/yyyy'",
                     cellClass: "grid-align-center-read-only",
-                    //enableCellEdit: vm.canWrite,
-                    //editableCellTemplate:
-                    //    "<div><form name=\"inputForm\">" +
-                    //    "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
+                    enableCellEdit: false,
                     filterHeaderTemplate:
                         '<div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"  type="text" ng-model="col.filters[1].term"/></div>',
                     filters: [{ condition: checkStart }, { condition: checkEnd }],
@@ -64,29 +61,17 @@
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
-                    //name: "currencyCode",
                     field: "currencyCode",
                     displayName: "From Currency",
-                    //enableCellEdit: vm.canWrite,
-                    //editDropdownValueLabel: '',
-                    //editableCellTemplate: 'ui-grid/dropdownEditor',
-                    //editDropdownOptionsArray: vm.sourceCurrencyChange,
-                    //enableColumnMenu: false,
-                    //cellFilter: "currency :'' : '5'",
+                    enableCellEdit: false,
                     cellClass: "grid-align-center-read-only",
-                    //enableCellEdit: vm.canWrite,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
                     field: "targetCurrencyCode",
                     displayName: "To Currency",
-                    //enableCellEdit: vm.canWrite,
-                    //editableCellTemplate: 'ui-grid/dropdownEditor',
-                    //editDropdownOptionsArray: vm.targetCurrencyChange,
-                    //enableColumnMenu: false,
-                    //cellFilter: "currency :'' : '5'",
+                    enableCellEdit: false,
                     cellClass: "grid-align-center-read-only",
-                    //enableCellEdit: vm.canWrite,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -146,9 +131,7 @@
                 {
                     field: "defaultRate",
                     displayName: "Default Rate",
-                    enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
-                    cellClass: vm.canWrite ? "grid-align-number-right-read-only" : "grid-align-number-right",
+                    cellClass: "grid-align-number-right-read-only",
                     enableCellEdit: false,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
@@ -167,11 +150,15 @@
 
         vm.targetCurrencyChange = function (newCurrency, oldCurrency) {
             vm.exchangeRate.toCurrency = newCurrency;
-            vm.companyCurrencies = currencies.filter(f => f.isoSymbol !== newCurrency);
+            vm.companyCurrencies = currencies
+                .filter(f => f.isoSymbol !== newCurrency)
+                .map(s => s.isoSymbol);
         }
         vm.sourceCurrencyChange = function (newCurrency, oldCurrency) {
             vm.exchangeRate.fromCurrency = newCurrency;
-            vm.targetCurrencies = currencies.filter(f => f.isoSymbol !== newCurrency);
+            vm.targetCurrencies = currencies
+                .filter(f => f.isoSymbol !== newCurrency)
+                .map(s => s.isoSymbol);
         }
 
         $scope.$on("newExchangeRateManualValidation", function (event, data) {
@@ -243,9 +230,6 @@
             var price = {
                 id: rowEntity.id,
                 companyId: rowEntity.companyId,
-                asOfDate: rowEntity.asOfDate,
-                fromCurrency: rowEntity.fromCurrency,
-                toCurrency: rowEntity.toCurrency,
                 highRate: rowEntity.highRate,
                 lowRate: rowEntity.lowRate,
                 averageRate: rowEntity.averageRate,
@@ -353,6 +337,7 @@
             dataPromise.then(function (result) {
                 result.exchangeRates.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
+                    item.defaultRate = item[exchangeRateBasis];//TODO: Based on alex local storage key value.
                 });
                 vm.gridOptions.data = result.exchangeRates;
                 vm.totalResults = result.exchangeRates.length;

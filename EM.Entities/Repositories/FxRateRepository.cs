@@ -17,6 +17,9 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
+    /// <summary>
+    /// Implementation of fx rate override.
+    /// </summary>
     public class FxRateRepository : SessionInfoRepository, IFxRateRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
@@ -27,6 +30,14 @@ namespace EM.Entities.Repositories
 
         #region Public Method
 
+        /// <summary>
+        /// Fetching the Fx rate(s) along with override(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="currencies"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
         [Transaction]
         public async Task<IList<CurrencyExchangeRateResponse>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
         {
@@ -58,7 +69,6 @@ namespace EM.Entities.Repositories
                                                             LowRate = rate.LowRate,
                                                             AverageRate = rate.AverageRate,
                                                             SpecialRate = rate.SpecialRate,
-                                                            //DefaultRate = rate.DefaultRate,
                                                             IsOverrideRate = rate.IsOverrideRate.Equals("Y", StringComparison.OrdinalIgnoreCase)
                                                         })
                                                         .OrderByDescending(rate => rate.AsOfDate)
@@ -128,7 +138,7 @@ namespace EM.Entities.Repositories
                     result.Errors.Add("Request tampered.");
                     return result;
                 }
-                ValidateCreateOverrideRate(updatedCurrencyRate);
+                ValidateOverrideRate(updatedCurrencyRate);
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
                 if (!overrideRates.Any())
                 {
@@ -136,8 +146,6 @@ namespace EM.Entities.Repositories
                     return result;
                 }
                 var updateRate = overrideRates.First();
-                updateRate.CurrencyCode = updatedCurrencyRate.FromCurrency;
-                updateRate.TargetCurrencyCode = updatedCurrencyRate.ToCurrency;
                 updateRate.HighRate = updatedCurrencyRate.HighRate;
                 updateRate.LowRate = updatedCurrencyRate.LowRate;
                 updateRate.AverageRate = updatedCurrencyRate.AverageRate;
@@ -202,7 +210,27 @@ namespace EM.Entities.Repositories
             fxOverrideRateHandler
                 .SetSuccessor(new HighRateHandler())
                 .SetSuccessor(new LowRateHandler());
+
             fxOverrideRateHandler.Handle(fxRate);
+        }
+
+        [Trace]
+        private static void ValidateOverrideRate(FxRateBase fxRate)
+        {
+            var fxRateCreate = new FxRateCreateRequest
+            {
+                HighRate = fxRate.HighRate,
+                LowRate = fxRate.LowRate,
+                AverageRate = fxRate.AverageRate,
+                OpeningRate = fxRate.OpeningRate,
+                ClosingRate = fxRate.ClosingRate,
+                SpecialRate = fxRate.SpecialRate
+            };
+            var fxOverrideRateHandler = new HighRateHandler();
+            fxOverrideRateHandler
+                .SetSuccessor(new LowRateHandler());
+
+            fxOverrideRateHandler.Handle(fxRateCreate);
         }
 
         [Trace]

@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.FxRates
 {
-    public class FxRateUpdateRequest : FxRateCreateRequest
+    public class FxRateUpdateRequest : FxRateBase
     {
         [Required]
         public decimal Id { get; set; }
