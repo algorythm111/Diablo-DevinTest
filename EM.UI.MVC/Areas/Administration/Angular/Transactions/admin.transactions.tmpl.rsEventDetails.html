@@ -382,7 +382,7 @@
                             <!-- rate/amount -->
                             <div class="col-sm-2">
                                 <div class="form-group">
-                                    <label class="form-label" for="rateAmount">RATE(%)/AMOUNT{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency ? ' (' + ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency + ')' : ''}}</label>
+                                    <label class="form-label" for="rateAmount">RATE(%)/AMOUNT{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency ? ' (' + ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency + ')' : ''}}</label></label>
                                     <input type="number" id="rateAmount" name="rateAmount" class="form-control input-sm" ng-model="ctrl.newTaxItem.rateOrAmount" required element-modifier="inputValModifier" ng-disabled="!ctrl.newTaxItem.type" />
                                 </div>
                             </div>
@@ -439,11 +439,8 @@
                                 </div>
                             </div>
                             <div class="col-sm-2" ng-if="taxItem.isRate">
-                                <div class="form-group">
                                     <div class="input-group">
                                     <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%" disabled="disabled"/>
-                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
-                                </div>
                                 </div>
                             </div>
                             <div class="col-sm-2" ng-if="!taxItem.isRate">
