@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.FxRates;
-using EM.BusinessLogic.FxRates.Validation.ChainOfResponsibility;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Extensions;

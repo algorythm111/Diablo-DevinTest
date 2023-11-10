@@ -325,11 +325,6 @@
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
     <Compile Include="FxRates\FxRateToUpdate.cs" />
-    <Compile Include="FxRates\IHandler.cs" />
-    <Compile Include="FxRates\Interfaces\IHandler.cs" />
-    <Compile Include="FxRates\Validation\ChainOfResponsibility\CurrencyCodeHandler.cs" />
-    <Compile Include="FxRates\Validation\ChainOfResponsibility\HighRateHandler.cs" />
-    <Compile Include="FxRates\Validation\ChainOfResponsibility\LowRateHandler.cs" />
     <Compile Include="FxRates\Validation\FxRateCreateValidator.cs" />
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
