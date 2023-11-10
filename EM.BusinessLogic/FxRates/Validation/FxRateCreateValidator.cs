@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.FxRates.Validation
                 .Length(3);
             RuleFor(x => x.FromCurrency)
                 .NotEqual(x => x.ToCurrency);
+
             RuleFor(x => x.HighRate)
                 .GreaterThanOrEqualTo(x => x.LowRate);
             RuleFor(x => x.HighRate)
@@ -23,7 +24,8 @@ namespace EM.BusinessLogic.FxRates.Validation
             RuleFor(x => x.HighRate)
                 .GreaterThanOrEqualTo(x => x.AverageRate);
             RuleFor(x => x.SpecialRate.Value)
-                .LessThanOrEqualTo(x => x.HighRate);
+                .LessThanOrEqualTo(x => x.HighRate)
+                .When(x => x.SpecialRate.HasValue);
 
             RuleFor(x => x.LowRate)
                 .LessThanOrEqualTo(x => x.HighRate);
@@ -34,7 +36,8 @@ namespace EM.BusinessLogic.FxRates.Validation
             RuleFor(x => x.LowRate)
                 .GreaterThanOrEqualTo(x => x.AverageRate);
             RuleFor(x => x.SpecialRate.Value)
-                .GreaterThanOrEqualTo(x => x.LowRate);
+                .GreaterThanOrEqualTo(x => x.LowRate)
+                .When(x => x.SpecialRate.HasValue);
         }
     }
 }

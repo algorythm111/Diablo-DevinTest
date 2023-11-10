@@ -92,7 +92,6 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                //ValidateCreateOverrideRate(newFxRate);
                 var overrideRate = await FetchOverrideRateAsync(companyId, newFxRate);
                 if (overrideRate != null)
                 {
@@ -132,12 +131,6 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                if (companyId != updatedCurrencyRate.CompanyId)
-                {
-                    result.Errors.Add("Request tampered.");
-                    return result;
-                }
-                //ValidateOverrideRate(updatedCurrencyRate);
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
                 if (!overrideRates.Any())
                 {
@@ -202,36 +195,6 @@ namespace EM.Entities.Repositories
 
         #region Private Method
 
-        //[Trace]
-        //private static void ValidateCreateOverrideRate(FxRateToCreate fxRate)
-        //{
-        //    var fxOverrideRateHandler = new CurrencyCodeHandler();
-        //    fxOverrideRateHandler
-        //        .SetSuccessor(new HighRateHandler())
-        //        .SetSuccessor(new LowRateHandler());
-
-        //    fxOverrideRateHandler.Handle(fxRate);
-        //}
-
-        //[Trace]
-        //private static void ValidateOverrideRate(FxRateToUpdate fxRate)
-        //{
-        //    var fxRateCreate = new FxRateToCreate
-        //    {
-        //        HighRate = fxRate.HighRate,
-        //        LowRate = fxRate.LowRate,
-        //        AverageRate = fxRate.AverageRate,
-        //        OpeningRate = fxRate.OpeningRate,
-        //        ClosingRate = fxRate.ClosingRate,
-        //        SpecialRate = fxRate.SpecialRate
-        //    };
-        //    var fxOverrideRateHandler = new HighRateHandler();
-        //    fxOverrideRateHandler
-        //        .SetSuccessor(new LowRateHandler());
-
-        //    fxOverrideRateHandler.Handle(fxRateCreate);
-        //}
-
         [Trace]
         private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
         {
@@ -243,7 +206,6 @@ namespace EM.Entities.Repositories
             var overrideRates = await context.EmsFxRateOverrides.AsExpandable().FirstOrDefaultAsync(predicate);
             return overrideRates;
         }
-
 
         [Trace]
         private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)

@@ -1,7 +1,11 @@
-﻿using EM.Entities.FxRates;
+﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity.ModelConfiguration;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace EM.Entities.Features.Configurations
+namespace EM.Entities.FxRates.Configurations
 {
     public class EmsFxRateConfiguration : EntityTypeConfiguration<EmsFxRate>
     {

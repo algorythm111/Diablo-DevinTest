@@ -21,7 +21,8 @@ namespace EM.BusinessLogic.FxRates.Validation
                 .GreaterThanOrEqualTo(x => x.AverageRate);
 
             RuleFor(x => x.SpecialRate.Value)
-                .LessThanOrEqualTo(x => x.HighRate);
+                .LessThanOrEqualTo(x => x.HighRate)
+                .When(x => x.SpecialRate.HasValue);
 
             RuleFor(x => x.LowRate)
                 .LessThanOrEqualTo(x => x.HighRate);
@@ -33,7 +34,8 @@ namespace EM.BusinessLogic.FxRates.Validation
                 .GreaterThanOrEqualTo(x => x.AverageRate);
 
             RuleFor(x => x.SpecialRate.Value)
-                .GreaterThanOrEqualTo(x => x.LowRate);
+                .GreaterThanOrEqualTo(x => x.LowRate)
+                .When(x => x.SpecialRate.HasValue);
         }
     }
 }

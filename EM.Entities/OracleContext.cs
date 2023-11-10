@@ -28,6 +28,7 @@ using EM.Entities.Features;
 using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
+using EM.Entities.FxRates.Configurations;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;

@@ -1,7 +1,7 @@
-﻿using EM.Entities.FxRates;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
-namespace EM.Entities.Features.Configurations
+namespace EM.Entities.FxRates.Configurations
 {
     public class EmsFxRateOverrideConfiguration : EntityTypeConfiguration<EmsFxRateOverride>
     {
@@ -14,6 +14,7 @@ namespace EM.Entities.Features.Configurations
 
             Property(e => e.FxRateOverrideId)
                 .HasColumnName("FXRATEOVERRIDEID")
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .HasPrecision(38, 0)
                 .IsRequired();
             Property(e => e.CompanyId)
@@ -67,6 +68,15 @@ namespace EM.Entities.Features.Configurations
             Property(e => e.LastModRoleId)
                 .HasColumnName("LASTMODROLEID")
                 .HasPrecision(38, 0);
+
+            #endregion
+
+            #region Keys
+
+            HasRequired(e => e.BS__EMS_COMPANY)
+                .WithMany()
+                .HasForeignKey(e => e.CompanyId)
+                .WillCascadeOnDelete();
 
             #endregion
         }

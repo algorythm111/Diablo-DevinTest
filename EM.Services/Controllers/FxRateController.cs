@@ -92,6 +92,10 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                result = ValidateCompany(companyId);
+                if (!result.Successful)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
                 result = await _fxRateRepo.DeleteOverrideRatesAsync(companyId, rateIds);
             }
             catch (Exception ex)
@@ -104,6 +108,7 @@ namespace EM.Services.Controllers
 
             return CreateResponseFromResult(result);
         }
+
 
         /// <summary>
         /// Create a new Fx override rate
@@ -124,8 +129,15 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                result = ValidateCompany(companyId);
+                if (!result.Successful)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
                 var fxRateToCreate = Mapper.Map<FxRateToCreate>(fxRateToCreateDto);
-                result = await _fxRateRepo.CreateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, fxRateToCreate);
+                result = await fxRateToCreate.SaveAsync(_fxRateRepo, SessionVars.CompanyID,
+                   SessionVars.UserID, SessionVars.RoleID);
+
+                return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
             }
             catch (Exception ex)
             {
@@ -157,8 +169,13 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                result = ValidateCompany(companyId);
+                if (!result.Successful)
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
                 var fxRateToUpdate = Mapper.Map<FxRateToUpdate>(fxRateToUpdateDto);
-                result = await _fxRateRepo.UpdateOverrideRateAsync(SessionVars.UserID, SessionVars.RoleID, companyId, fxRateToUpdate);
+                result = await fxRateToUpdate.UpdateAsync(_fxRateRepo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+                return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
             }
             catch (Exception ex)
             {
@@ -171,5 +188,18 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(result);
         }
 
+
+        #region Private Method
+
+        private ISaveResult ValidateCompany(decimal companyId)
+        {
+            var result = new SaveResult();
+            if (companyId != SessionVars.CompanyID)
+                result.Errors.Add("Request tampered.");
+
+            return result;
+        }
+
+        #endregion
     }
 }
