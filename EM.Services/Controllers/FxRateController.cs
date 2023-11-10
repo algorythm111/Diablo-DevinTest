@@ -6,6 +6,7 @@ using EM.DTO.FxRates;
 using EM.Entities.Results;
 using NewRelic.Api.Agent;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -67,7 +68,7 @@ namespace EM.Services.Controllers
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
             var rates = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo);
-            var exchangeRates = Mapper.Map<FxRateViewResultDTO>(rates);
+            var exchangeRates = Mapper.Map<IList<FxRateViewResultDTO>>(rates);
 
             return Request.CreateResponse(new { exchangeRates });
         }

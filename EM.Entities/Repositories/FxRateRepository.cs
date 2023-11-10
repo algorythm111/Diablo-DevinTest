@@ -208,12 +208,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
+        private static EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
         {
-            var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_FXRATE_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefault();//.ToInt();
             return new EmsFxRateOverride
             {
-                FxRateOverrideId = key,
                 AsOfDate = newFxRate.AsOfDate,
                 CurrencyCode = newFxRate.FromCurrency,
                 TargetCurrencyCode = newFxRate.ToCurrency,
