@@ -13,10 +13,6 @@
         vm.grantService = grantService;
         vm.isInitialized = false;
         vm.selectedExercises = [];
-        const currency = grantService.grant.stockExchangeCurrency; // TODO won't set if grant is loading 
-        const priceCellFilter = currency
-            ? `customCurrency | suffix:'${currency}'`
-            : 'customCurrency';
         vm.gridOptions = {};
         vm.gridOptions.columnDefs = [
             {
@@ -29,10 +25,10 @@
                 field: "sharesExercised", displayName: "Shares Exercised", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: 150, cellFilter: vm.grantService.formatShareNumber()
             },
             {
-                field: "grantPrice", displayName: "Grant Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, width: 150
+                field: "grantPrice", displayName: "Grant Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, width: 150
             },
             {
-                field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, width: 150
+                field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, width: 150
             },
             {
                 field: "paymentMethod", displayName: "Grant Price Payment Method", enableColumnMenu: false, enableCellEdit: false, type: "text", width: 220
