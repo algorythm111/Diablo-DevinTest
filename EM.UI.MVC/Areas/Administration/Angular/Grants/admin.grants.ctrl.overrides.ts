@@ -43,18 +43,21 @@
         me.expenseGridOptions = {};
         me.selectedExpenses = [];
         const currency = grantService.grant.stockExchangeCurrency; // TODO won't set if grant is loading 
+        const priceCellFilter = currency
+            ? `customCurrency | suffix:'${currency}'`
+            : 'customCurrency';
         me.expenseGridOptions.columnDefs = [
             {
                 field: "asOfDate", displayName: "As of Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 150
             },
             {
-                field: "expenseToDate", displayName: "Expense To Date", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 150
+                field: "expenseToDate", displayName: "Expense To Date", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 150
             },
             {
-                field: "commonEquivalentExpenseToDate", displayName: "CE Expense To Date", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 150
+                field: "commonEquivalentExpenseToDate", displayName: "CE Expense To Date", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 150
             },
             {
-                field: "vestedExpense", displayName: "Vested Expense", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 150
+                field: "vestedExpense", displayName: "Vested Expense", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 150
             }
         ];
 
@@ -207,7 +210,7 @@
                 field: "asOfDate", displayName: "As of Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
             },
             {
-                field: "fairValue", displayName: "Fair Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `suffix:'${currency}'`, minWidth: 100
+                field: "fairValue", displayName: "Fair Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 100
             },
             {
                 field: "volatilityRate", displayName: "Volatility Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -216,7 +219,7 @@
                 field: "pricingTerm", displayName: "Expected Term", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "marketPriceAtGrant", displayName: "Market Price", enableColumnMenu: false, cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, enableCellEdit: false, type: "number", minWidth: 100
+                field: "marketPriceAtGrant", displayName: "Market Price", enableColumnMenu: false, cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
                 field: "riskFreeInterestRate", displayName: "Risk Free Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -313,13 +316,13 @@
                 field: "asOfDate", displayName: "As of Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', enableCellEdit: false, type: "date", minWidth: 100
             },
             {
-                field: "fairValue", displayName: "Fair Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 100
+                field: "fairValue", displayName: "Fair Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 100
             },
             {
-                field: "fairMarketValue", displayName: "Market Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 100
+                field: "fairMarketValue", displayName: "Market Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 100
             },
             {
-                field: "purchasePrice", displayName: "Purchase Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: `customCurrency | suffix:'${currency}'`, minWidth: 100
+                field: "purchasePrice", displayName: "Purchase Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 100
             },
             {
                 field: "trancheDate", displayName: "Tranche Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", filterCellFiltered: true, cellClass: 'grid-align-center', enableCellEdit: false, type: "date", minWidth: 100

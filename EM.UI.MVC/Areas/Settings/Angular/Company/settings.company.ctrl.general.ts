@@ -81,6 +81,14 @@
                 return isoSymbol && this.getBaselineCurrencySymbol() === isoSymbol.toUpperCase();
             }
 
+            public isCurrencyInUse(isoSymbol: string) {
+                if (!isoSymbol || !this.companySvc.options?.currencySymbolsInUse?.length)
+                    return false;
+
+                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
+                    || this.isBaselineCurrency(isoSymbol);
+            }
+
             public changeAllowMultiCurrency() {
                 if (this.companySvc.company.currencySettings.allowMultiCurrency
                     && !this.companySvc.company.currencySettings.currencies?.length) {

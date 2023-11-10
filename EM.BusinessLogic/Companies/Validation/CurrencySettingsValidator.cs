@@ -17,7 +17,15 @@ namespace EM.BusinessLogic.Companies.Validation
                         var baselineCurrencySymbol = repo.GetBaselineCurrencySymbol(company.Id, company.Currency);
                         return baselineCurrencySymbol != null
                             && currencies.Any(c => c.IsoSymbol == baselineCurrencySymbol);
-                    });
+                    })
+                    .WithMessage("Baseline currency cannot be removed.")
+                    .Must((currencySettings, currencies, context) =>
+                    {
+                        var symbols = currencies.Select(x => x.IsoSymbol);
+                        var symbolsInUse = repo.GetCurrencySymbolsInUse(company.Id);
+                        return !symbolsInUse.Except(symbols).Any();
+                    })
+                    .WithMessage("Currency used in security, plan or grant cannot be removed.");
             });
         }
     }

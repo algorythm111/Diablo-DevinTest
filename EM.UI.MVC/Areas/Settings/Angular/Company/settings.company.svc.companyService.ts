@@ -159,6 +159,7 @@
             this.options.countriesofincorporation = this.gatewaySvc.propToArray(result.countriesOfIncorporation);
             this.options.currencies = this.gatewaySvc.propToArray(result.currencies);
             this.options.currencySymbols = result.currencySymbols;
+            this.options.currencySymbolsInUse = result.currencySymbolsInUse;
             this.options.fmvbasis = this.gatewaySvc.propToArray(result.fmvBasis);
             this.options.pricedays = this.gatewaySvc.propToArray(result.priceDays);
             this.options.exchangeclosedrules = this.gatewaySvc.propToArray(result.exchangeClosedRules);

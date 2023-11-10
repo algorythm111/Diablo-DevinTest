@@ -764,6 +764,7 @@ namespace EM.Entities.Repositories
             options.CountriesOfIncorporation = GetCountries(companyId);
             options.Currencies = GetCurrencies(companyId);
             options.CurrencySymbols = GetCurrencySymbols(companyId);
+            options.CurrencySymbolsInUse = GetCurrencySymbolsInUse(companyId);
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
             options.ExchangeClosedRules = GetExchangeClosedRules();
@@ -1815,6 +1816,27 @@ namespace EM.Entities.Repositories
 
             result.Add("USA", "USD");
             result = result.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
+
+            return result;
+        }
+
+        [Transaction]
+        public ISet<string> GetCurrencySymbolsInUse(int companyId)
+        {
+            var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
+            var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
+
+            var securityCurrencyQuery = securitiesQuery.Select(x => x.STOCKEXCHANGECURRENCY);
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => x.PLANCURRENCY);
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => g.GRANTPRICEINPUTCURRENCY));
+
+            var currencyQuery = securityCurrencyQuery
+                .Union(planCurrencyQuery)
+                .Union(grantCurrenciesQuery)
+                .Where(x => x != null)
+                .Distinct();
+
+            var result = new HashSet<string>(currencyQuery);
 
             return result;
         }
