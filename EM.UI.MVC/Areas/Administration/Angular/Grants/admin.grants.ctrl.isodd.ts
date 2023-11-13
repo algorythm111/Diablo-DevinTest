@@ -19,10 +19,6 @@
         vm.selectedISODDs = [];
         vm.gridOptions = {};
         vm.exerSeqNos = [];
-        vm.stockExchangeCurrency = grantService.grant.stockExchangeCurrency;  // TODO won't set if grant is loading
-        const priceCellFilter = vm.stockExchangeCurrency
-            ? `customCurrency | suffix:'${vm.stockExchangeCurrency}'`
-            : 'customCurrency';
         vm.gridOptions.columnDefs = [
             {
                 field: "dispositionNumber", displayName: "Disposition Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 150
@@ -42,7 +38,7 @@
                     "</form></div>"
             },
             {
-                field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 200
+                field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 200
             },
             {
                 field: "dispositionDate", displayName: "Disposition Date", enableColumnMenu: false, filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', enableCellEdit: true, type: "date",
@@ -53,7 +49,7 @@
                     "</form></div>"
             },
             {
-                field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 250
+                field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 250
             },
             {
                 field: "sharesDisposed", displayName: "Shares Disposed", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 150, cellFilter: vm.grantService.formatShareNumber()
@@ -71,10 +67,10 @@
                 filter: { type: 'select' }
             },
             {
-                field: "ordinaryIncome", displayName: "Ordinary Income", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 150
+                field: "ordinaryIncome", displayName: "Ordinary Income", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
             },
             {
-                field: "transactionAmount", displayName: "Transaction Amount", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: priceCellFilter, minWidth: 150
+                field: "transactionAmount", displayName: "Transaction Amount", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
             }
         ];
 
