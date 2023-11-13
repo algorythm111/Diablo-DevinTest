@@ -126,7 +126,7 @@
         ];
         
         
-        if (typeof $localStorage.userProfileLocal.companyCurrencySettings === 'undefined') {
+        if (!$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
             const idx = columnDefs.findIndex(x => x.field === 'grantPriceInput.value');
             columnDefs.splice(idx, 1);
