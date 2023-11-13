@@ -94,18 +94,7 @@ namespace EM.Services.Controllers
             {
                 brokerId = SessionVars.AdvisorCompanyId;
             }
-            return GetResponse<CompanyOptionsDTO>(() =>
-            {
-                var companyOptions = _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup, brokerId);
-                var availableCurrencies = _currencyRatesProvider.GetAvailableCurrencies();
-                if (availableCurrencies != null)
-                {
-                    companyOptions.ExchangeCurrencies = availableCurrencies
-                        .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.Symbol))
-                        .ToList();
-                }
-                return companyOptions;
-            });
+            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup, brokerId); });
         }
 
         /// <summary>

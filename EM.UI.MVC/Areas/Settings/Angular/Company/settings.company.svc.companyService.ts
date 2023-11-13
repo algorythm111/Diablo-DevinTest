@@ -173,10 +173,17 @@
             this.options.stcBufferAmountValues = result.stcBufferAmountValues;
             this.options.exchangeCurrencies = result.exchangeCurrencies;
 
-            this.options.exchangeCurrencies.forEach(x => x.displayName = `${x.isoSymbol} (${x.symbol}) - ${x.englishName}`);
+            this.options.exchangeCurrencies.forEach(x => x.displayName = this.getCurrencyDisplayName(x));
         });
 
         return optionsPromise;
+    }
+
+    private getCurrencyDisplayName(x: CurrencyInfo) {
+        let displayName = x.isoSymbol;
+        if (x.symbol) displayName += ` (${x.symbol})`;
+        if (x.englishName) displayName += ` - ${x.englishName}`;
+        return displayName;
     }
 
     private initializeSecurities() {

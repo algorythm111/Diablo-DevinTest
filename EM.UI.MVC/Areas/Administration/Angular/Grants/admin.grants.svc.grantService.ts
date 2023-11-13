@@ -1572,11 +1572,12 @@
             this.$timeout.cancel(this._timeoutPromise[key]);
             delete this._timeoutPromise[key];
         }
-        var TSH = s => { for (var i = 0, h = 9; i < s.length;)h = Math.imul(h ^ s.charCodeAt(i++), 9 ** 9); return h ^ h >>> 9 }
+        const TSH = s => { for (var i = 0, h = 9; i < s.length;)h = Math.imul(h ^ s.charCodeAt(i++), 9 ** 9); return h ^ h >>> 9 }
         const hash = (c: string) => TSH(c) + 10000000 / TSH(date.getTime().toString());
+        const roundToTwo = (num: number | string) => +(Math.round(+(num + "e+2")) + "e-2");
         this._timeoutPromise[key] = this.$timeout(() => void 0, 200 + Math.random() * 1000);
         return this._timeoutPromise[key].then(() => {
-            return hash(sourceCurrency) / hash(targetCurrency);
+            return roundToTwo(Math.abs(hash(sourceCurrency) / hash(targetCurrency)));
         });
     }
 }

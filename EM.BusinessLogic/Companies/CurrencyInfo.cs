@@ -9,23 +9,30 @@ namespace EM.BusinessLogic.Companies
         /// <summary>
         /// The three-character ISO 4217 currency symbol, e.g. USD, EUR, UAH, etc.
         /// </summary>
-        public string IsoSymbol { get; private set; }
+        public string IsoSymbol { get; set; }
 
         /// <summary>
         /// The name, in English, of the currency.
         /// </summary>
-        public string EnglishName { get; private set; }
+        public string EnglishName { get; set; }
 
         /// <summary>
         /// The currency symbol, e.g. $, €, ₴, etc.
         /// </summary>
-        public string Symbol { get; private set; }
+        public string Symbol { get; set; }
 
         public CurrencyInfo() { }
 
         public CurrencyInfo(string IsoCurrencySymbol)
         {
             IsoSymbol = IsoCurrencySymbol;
+        }
+
+        private CurrencyInfo(RegionInfo regionInfo)
+        {
+            EnglishName = regionInfo.CurrencyEnglishName;
+            IsoSymbol = regionInfo.ISOCurrencySymbol;
+            Symbol = regionInfo.CurrencySymbol;
         }
 
         private static readonly IDictionary<string, CurrencyInfo> CurrencyInfos;
@@ -48,12 +55,7 @@ namespace EM.BusinessLogic.Companies
                 })
                 .Where(x => x != null)
                 .GroupBy(x => x.ISOCurrencySymbol)
-                .ToDictionary(x => x.Key, x => new CurrencyInfo()
-                {
-                    EnglishName = x.First().CurrencyEnglishName,
-                    IsoSymbol = x.First().ISOCurrencySymbol,
-                    Symbol = x.First().CurrencySymbol,
-                });
+                .ToDictionary(x => x.Key, x => new CurrencyInfo(x.First()));
         }
 
         public static CurrencyInfo FromIsoCurrencySymbol(string ISOCurrencySymbol)
