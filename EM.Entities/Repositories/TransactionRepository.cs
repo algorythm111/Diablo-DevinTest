@@ -244,7 +244,13 @@ namespace EM.Entities.Repositories
                         HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
                         IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
                         AwardPaymentMethod = null,
-                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD)
+                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
+                        GrantPriceInput = new CurrencyInput
+                            {
+                                Currency = null,
+                                Value = 0m
+                            },
+                            StockExchangeCurrency = null
                     });
             return entities;
         }
@@ -299,6 +305,12 @@ namespace EM.Entities.Repositories
                         IsPiuPerformance = false,
                         AwardPaymentMethod = awardPaymentMethodTranslator.Invoke(e.GRANTPRICEPAYMENTMETHOD),
                         TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
+                        GrantPriceInput = new CurrencyInput
+                            {
+                                Currency = e.BS__EMS_OPTION_GRANT == null ? null : e.BS__EMS_OPTION_GRANT.GRANTPRICEINPUTCURRENCY,
+                                Value = e.BS__EMS_OPTION_GRANT.GRANTPRICEINPUT ?? 0m
+                            },
+                            StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.PLANCURRENCY
                     });
 
             return entities;
@@ -345,6 +357,12 @@ namespace EM.Entities.Repositories
                 IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
                 AwardPaymentMethod = null,
                 TaxPaymentMethod = null,
+                GrantPriceInput = new CurrencyInput
+                            {
+                                Currency = null,
+                                Value = 0m
+                            },
+                            StockExchangeCurrency = null
             });
             return entities;
         }

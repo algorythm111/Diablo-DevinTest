@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Awards;
 using System;
 
 namespace EM.BusinessLogic.Transactions
@@ -19,6 +20,9 @@ namespace EM.BusinessLogic.Transactions
         public AwardType AwardType { get; set; }
         public string AwardTypeString { get; set; }
         public decimal? GrantPrice { get; set; }
+        public CurrencyInput GrantPriceInput { get; set; }
+        public string GrantPriceInputCurrency { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? SharesDistributed { get; set; }
         public string TransactionTypeString { get; set; } // To get the string value from DB 

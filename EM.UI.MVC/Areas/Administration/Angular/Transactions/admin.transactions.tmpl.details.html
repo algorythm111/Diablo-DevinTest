@@ -78,7 +78,7 @@
                             <input type="text" name="grantType" id="grantType" class="form-control input-sm" disabled
                                    ng-value="ctrl.transactionSvc.exercise.grant.awardType" />
                         </div>
-                        <div class="form-group col-sm-3">
+                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency">
                             <label for="grantPriceInput" class="form-label">GRANT PRICE INPUT</label>
                                 <div class="input-group">
                                     <input type="text" name="grantPriceInput" id="grantPriceInput" class="form-control input-sm text-right" disabled
