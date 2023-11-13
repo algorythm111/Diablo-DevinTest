@@ -653,6 +653,13 @@
         return 'formatNumberLocale:' + this.sharePrecision;
     }
 
+    public get priceCellFilter() {
+        // TODO won't set if grant is still loading 
+        return this.grant.stockExchangeCurrency
+            ? `customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
+            : 'customCurrency';
+    }
+
     // get participant list
     public getParticipantList(pageSize, pageNum, asOfDate, filters, sort) {
         const participantListPromise =
