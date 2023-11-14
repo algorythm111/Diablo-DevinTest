@@ -1,4 +1,8 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -17,10 +21,6 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace EM.Entities.Repositories
 {

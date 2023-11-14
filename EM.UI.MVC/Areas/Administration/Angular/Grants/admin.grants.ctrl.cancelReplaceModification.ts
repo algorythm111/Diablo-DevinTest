@@ -3,7 +3,7 @@
 
     ctrlFn.$inject = ["grantService", "$scope", "validationService", "modalAlertService", "$uibModalInstance", "uiAlertsService", "$timeout", "$confirm"];
 
-    function ctrlFn(grantService, $scope, validationService, modalAlertService, $uibModalInstance, uiAlertsService, $timeout, $confirm) {
+    function ctrlFn(grantService: GrantService, $scope, validationService, modalAlertService, $uibModalInstance, uiAlertsService, $timeout, $confirm) {
 
         modalAlertService.clearAlerts();
 

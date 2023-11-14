@@ -528,6 +528,8 @@ namespace EM.Entities
         #endregion
         
         DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
+        DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
 
         // Company Contact related properties
         #region Company Contact related properties
