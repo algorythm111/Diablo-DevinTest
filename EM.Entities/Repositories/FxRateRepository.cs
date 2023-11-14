@@ -171,7 +171,6 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-
                 var overrideRates = await GetOverrideRates(companyId, rateIds);
                 if (!overrideRates.Any())
                 {

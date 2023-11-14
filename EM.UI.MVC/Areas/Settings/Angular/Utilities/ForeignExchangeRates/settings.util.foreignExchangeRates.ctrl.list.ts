@@ -18,7 +18,6 @@
         let exchangeRateBasis = userProfile?.companyCurrencySettings?.exchangeRateBasis;
         vm.companyCurrencies = currencies.map(m => m.isoSymbol);
         vm.targetCurrencies = currencies.map(m => m.isoSymbol);
-        let companyId = userProfile?.companyId;
         vm.exchangeRate = {
             fromCurrency: '',
             toCurrency: ''
@@ -133,6 +132,7 @@
                     displayName: "Default Rate",
                     cellClass: "grid-align-number-right-read-only",
                     enableCellEdit: false,
+                    cellFilter: "currency :'' : '5'",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
             ]
@@ -179,7 +179,7 @@
             var isValid = $scope.newExchangeRateForm.$valid;
             const alert = {} as IAlert;
             if (isValid) {
-                var createPromise = currencyExchangeRatesGateway.createExchangeRate(companyId, vm.exchangeRate);
+                var createPromise = currencyExchangeRatesGateway.createExchangeRate(vm.exchangeRate);
                 createPromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
@@ -208,7 +208,7 @@
             $confirm({ text: "Deleting exchange rate cannot be reversed.  Continue?" }, { size: "sm" })
                 .then(function () {
                     let rateIds = vm.selectedRows.map(m => m.id);
-                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(companyId, rateIds);
+                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(rateIds);
                     promise.then(function (results) {
                         uiAlertsService.clearAlerts();
                         var alert = {
@@ -221,6 +221,9 @@
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                     });
+                    vm.selectedRows = [];
+                    canDelete();
+                    canExport();
                 });
         }
 
@@ -229,7 +232,6 @@
             uiAlertsService.createSavingAlert();
             var price = {
                 id: rowEntity.id,
-                companyId: rowEntity.companyId,
                 highRate: rowEntity.highRate,
                 lowRate: rowEntity.lowRate,
                 averageRate: rowEntity.averageRate,
@@ -237,7 +239,7 @@
                 closingRate: rowEntity.closeRate,
                 specialRate: rowEntity.specialRate,
             }
-            var updatePromise = currencyExchangeRatesGateway.updateExchangeRate(companyId, price);
+            var updatePromise = currencyExchangeRatesGateway.updateExchangeRate(price);
             updatePromise.then(function (result) {
                 if (result.successful) {
                     uiAlertsService.clearAlerts();
@@ -248,6 +250,9 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
+            vm.selectedRows = [];
+            canDelete();
+            canExport();
         }
 
         vm.gridOptions.onRegisterApi = function (gridApi) {
@@ -322,22 +327,44 @@
         function canExport() {
             vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
         }
+
+        function getDefaultRate(fxRate) {
+            switch (exchangeRateBasis) {
+                case 'Close':
+                    return fxRate['closeRate'];
+                case 'Average':
+                    return fxRate['averageRate'];
+                case 'High':
+                    return fxRate['highRate'];
+                case 'Low':
+                    return fxRate['lowRate'];
+                case 'Special':
+                    return fxRate['specialeRate'];
+                case 'Open':
+                    return fxRate['openRate'];
+                default:
+                    return '';
+            }
+
+
+            exchangeRateBasis
+        }
+
         function reloadData() {
             var dateFrom = new Date();
             dateFrom.setMonth(dateFrom.getMonth() - 1);
             var dateTo = new Date();
             dateTo.setMonth(dateTo.getMonth() - (1 - 1));
 
-            let companyId = userProfile.companyId;
             let filters = null;
             let sort = null;
             vm.nextPage = 1;
             vm.pageSize = 500;
-            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(companyId, dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
+            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
             dataPromise.then(function (result) {
                 result.exchangeRates.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
-                    item.defaultRate = item[exchangeRateBasis];//TODO: Based on alex local storage key value.
+                    item.defaultRate = getDefaultRate(item);
                 });
                 vm.gridOptions.data = result.exchangeRates;
                 vm.totalResults = result.exchangeRates.length;

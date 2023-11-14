@@ -67,7 +67,6 @@ using System.Data.Entity;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -101,40 +100,6 @@ namespace EM.Entities.Repositories
             return company;
         }
 
-        /// <summary>
-        /// Get Company basic data along with currency settings.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public async Task<Company> GetCompanyCurrencyData(decimal companyId)
-        {
-            var entity = await context.BS__EMS_COMPANIES
-                .Where(x => x.COMPANYID == companyId)
-                .Select(c => new
-                {
-                    CompanyName = c.COMPANYNAME,
-                    Status = c.STATUS,
-                    c.ALLOWMULTICURRENCY,
-                    c.EXCHANGERATEBASIS,
-                    c.EMS_COMPANY_CURRENCIES
-                }).FirstOrDefaultAsync();
-            return new Company()
-            {
-                CompanyName = entity.CompanyName,
-                IsActive = entity.Status == "A",
-
-                CurrencySettings = new CurrencySettings()
-                {
-                    AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
-                    ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                    Currencies = entity.EMS_COMPANY_CURRENCIES
-                        .OrderBy(x => x.ISOCURRENCYSYMBOL)
-                        .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
-                        .ToList(),
-                }
-            };
-        }
         [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {

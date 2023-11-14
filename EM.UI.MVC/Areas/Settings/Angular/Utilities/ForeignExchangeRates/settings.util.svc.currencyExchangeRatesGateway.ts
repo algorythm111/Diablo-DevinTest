@@ -5,15 +5,10 @@
     svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
     function svcFn($resource, gatewaySvc, $q) {
         var me = this;
-        const urls = {
-            GetExchangeRate: '/em/api/fxrate/company/:companyId/getExchangeRate',
-            DeleteExchangeRate: '/em/api/fxrate/company/:companyId/deleteExchangeRate',
-            CreateExchangeRate: '/em/api/fxrate/company/:companyId/createExchangeRate',
-            UpdateExchangeRate: '/em/api/fxrate/company/:companyId/updateExchangeRate'
-        };
+        const fxRateUrl = '/em/api/fxrate';
 
-        me.getExchangeRate = function (companyId, dateFrom, dateTo, filters, sort) {
-            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams(urls.GetExchangeRate, { companyId: companyId, dateFrom: dateFrom, dateTo: dateTo });
+        me.getExchangeRate = function (dateFrom, dateTo, filters, sort) {
+            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams(fxRateUrl, { dateFrom: dateFrom, dateTo: dateTo });
             var deferredValue = $q.defer();
             var promise = getCurrencyRateByDateRangeResource.query().$promise;
             promise.then(function (result) {
@@ -21,16 +16,16 @@
             });
             return deferredValue.promise;
         };
-        me.deleteExchangeRate = function (companyId, rateIds) {
-            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams(urls.DeleteExchangeRate, { companyId: companyId, rateIds: rateIds });
+        me.deleteExchangeRate = function (rateIds) {
+            let deleteSecurityMarketPricePromise = gatewaySvc.createResourceWithParams(fxRateUrl, { rateIds: rateIds });
             return deleteSecurityMarketPricePromise.delete().$promise;
         }
-        me.createExchangeRate = function (companyId, exchangeRate) {
-            var createExchangeRatePromise = gatewaySvc.createResourceWithParams(urls.CreateExchangeRate, { companyId: companyId });
+        me.createExchangeRate = function (exchangeRate) {
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams(fxRateUrl);
             return createExchangeRatePromise.set(exchangeRate).$promise;
         }
-        me.updateExchangeRate = function (companyId, exchangeRate) {
-            var createExchangeRatePromise = gatewaySvc.createResourceWithParams(urls.UpdateExchangeRate, { companyId: companyId });
+        me.updateExchangeRate = function (exchangeRate) {
+            var createExchangeRatePromise = gatewaySvc.createResourceWithParams(fxRateUrl);
             return createExchangeRatePromise.update(exchangeRate).$promise;
         }
     };

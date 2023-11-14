@@ -19,7 +19,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Foreign exchange currency rate APIs.
     /// </summary>
-    [RoutePrefix("FxRate/company/{companyId:decimal}")]
+    [RoutePrefix("FxRate")]
     public class FxRateController : BaseController
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateController>();
@@ -49,12 +49,13 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("getExchangeRate")]
+        [Route("")]
         [ResponseType(typeof(FxRateViewResultDTO))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(decimal companyId, DateTime dateFrom, DateTime dateTo)
+        public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
-            var companyData = await _companyRepo.GetCompanyCurrencyData(companyId);
+            var companyId = SessionVars.CompanyID;
+            var companyData = _companyRepo.GetBasicCompanyById(companyId);
             if (companyData is null)
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid company.");
 
@@ -84,20 +85,16 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
-        [Route("deleteExchangeRate")]
+        [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteExchangeRate(decimal companyId, [FromUri] decimal[] rateIds)
+        public async Task<HttpResponseMessage> DeleteExchangeRate([FromUri] decimal[] rateIds)
         {
 
             ISaveResult result;
             try
             {
-                result = ValidateCompany(companyId);
-                if (!result.Successful)
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-
-                result = await _fxRateRepo.DeleteOverrideRatesAsync(companyId, rateIds);
+                result = await _fxRateRepo.DeleteOverrideRatesAsync(SessionVars.CompanyID, rateIds);
             }
             catch (Exception ex)
             {
@@ -122,18 +119,14 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
-        [Route("createExchangeRate")]
+        [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateExchangeRate(decimal companyId, FxRateToCreateDTO fxRateToCreateDto)
+        public async Task<HttpResponseMessage> CreateExchangeRate(FxRateToCreateDTO fxRateToCreateDto)
         {
             ISaveResult result;
             try
             {
-                result = ValidateCompany(companyId);
-                if (!result.Successful)
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-
                 var fxRateToCreate = Mapper.Map<FxRateToCreate>(fxRateToCreateDto);
                 result = await fxRateToCreate.SaveAsync(_fxRateRepo, SessionVars.CompanyID,
                    SessionVars.UserID, SessionVars.RoleID);
@@ -162,18 +155,14 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
-        [Route("updateExchangeRate")]
+        [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateExchangeRate(decimal companyId, FxRateToUpdateDTO fxRateToUpdateDto)
+        public async Task<HttpResponseMessage> UpdateExchangeRate(FxRateToUpdateDTO fxRateToUpdateDto)
         {
             ISaveResult result;
             try
             {
-                result = ValidateCompany(companyId);
-                if (!result.Successful)
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-
                 var fxRateToUpdate = Mapper.Map<FxRateToUpdate>(fxRateToUpdateDto);
                 result = await fxRateToUpdate.UpdateAsync(_fxRateRepo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
                 return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
@@ -188,19 +177,5 @@ namespace EM.Services.Controllers
 
             return CreateResponseFromResult(result);
         }
-
-
-        #region Private Method
-
-        private ISaveResult ValidateCompany(decimal companyId)
-        {
-            var result = new SaveResult();
-            if (companyId != SessionVars.CompanyID)
-                result.Errors.Add("Request tampered.");
-
-            return result;
-        }
-
-        #endregion
     }
 }
