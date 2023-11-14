@@ -35,14 +35,18 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
         public IDictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
-        public List<CurrencyInfo> ExchangeCurrencies { get; set; } = new List<CurrencyInfo>();
+        public ISet<string> CurrencySymbolsInUse { get; set; } = new HashSet<string>();
+        public IList<CurrencyInfo> ExchangeCurrencies { get; set; } = new List<CurrencyInfo>();
+        
         //executivecompdisclosureinfo
         public Dictionary<int, string> FMVBasis { get; set; }
         public Dictionary<int, string> PriceDays { get; set; }
         public Dictionary<int, string> ExchangeClosedRules { get; set; }
+        
         //fixtickers
         public Dictionary<string, string> FixTickers { get; set; }
         public Dictionary<string, string> ParticipantTaxLocations { get; set; }
+        
         //brokers
         public List<CompanyBrokerSettings> CompanyBrokers { get; set; }
         public Dictionary<int, string> PossibleBrokers { get; set; }

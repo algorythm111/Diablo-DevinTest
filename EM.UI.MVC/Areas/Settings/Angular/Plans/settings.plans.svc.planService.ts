@@ -299,6 +299,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+            
 
             this.planProvisions = [
                 { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },

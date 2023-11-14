@@ -103,16 +103,16 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, ICompanyRepository companyRepository)
         {
             if (IsValid)
             {
                 return securityRepository.SaveSecurity(this, userId, roleId, equityHolderId);
             }
-            var result = Validate();
+            var result = Validate(companyRepository);
             if (IsValid)
             {
-                return Save(securityRepository, userId, roleId, equityHolderId);
+                return Save(securityRepository, userId, roleId, equityHolderId, companyRepository);
             }
 
             var errFac = new ResultErrorFactory();
@@ -120,16 +120,16 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, ICompanyRepository companyRepository)
         {
             if (IsValid)
             {
                 return securityRepository.PersistSecurityRights(this, userId, roleId, userId, 0);
             }
-            var result = Validate();
+            var result = Validate(companyRepository);
             if (IsValid)
             {
-                return SaveRights(securityRepository, userId, roleId, equityHolderId);
+                return SaveRights(securityRepository, userId, roleId, equityHolderId, companyRepository);
             }
 
             var errFac = new ResultErrorFactory();
@@ -137,9 +137,9 @@ namespace EM.BusinessLogic.Securities
         }
 
         [Transaction]
-        public ValidationResult Validate()
+        public ValidationResult Validate(ICompanyRepository companyRepository)
         {
-            var validator = new SecurityValidator();
+            var validator = new SecurityValidator(companyRepository);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

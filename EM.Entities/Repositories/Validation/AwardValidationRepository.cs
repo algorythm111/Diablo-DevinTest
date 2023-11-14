@@ -13,9 +13,8 @@ using EM.BusinessLogic.Plans;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
-using EM.BusinessLogic.Features.Enums;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -369,25 +368,21 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
         {
-            return context.BS__EMS_COMPANIES.Any(
-                x => x.COMPANYID == companyId
-                  && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+            return _companyRepository.IsCompanyCurrency(companyId, isoCurrencySymbol);
         }
 
-        // TODO same method AwardRepository.IsMulticurrencyEnabled
         [Transaction]
         public bool IsMulticurrencyEnabled(int companyId)
         {
-            string featureCode = new FeatureCodeEnumTranslator()
-                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+            return _companyRepository.IsMulticurrencyEnabled(companyId);
+        }
 
-            return context.BS__EMS_COMPANIES.Any(
-                c => c.COMPANYID == companyId
-                  && c.ALLOWMULTICURRENCY == "Y"
-                  && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(
-                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
-                        && f.ENABLED.ToUpper() == "Y"));
+        [Transaction]
+        public bool HasSecurityCurrency(int companyId, int planId)
+        {
+            return context.BS__EMS_STOCK_OPTION_PLANS
+                .Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Any(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY != null);
         }
     }
 }

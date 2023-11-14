@@ -35,7 +35,7 @@
                         this.grantService.grant.taxableEvents.forEach(taxableEvent => {
                             const taxGainDiff = taxableEvent.taxEventType === 'Vest with Release after 83b' ? taxableEvent.sharesTaxed * taxableEvent.fairMarketValueAtEvent
                                 : taxableEvent.taxableGain - taxableEvent.taxAmount;
-                            taxableEvent.netCashAmount = (taxGainDiff >= 0 ? taxGainDiff : 0).toFixed(2);
+                            taxableEvent.netCashAmount = (taxGainDiff >= 0 ? taxGainDiff : 0).toFixed(2); //TODO netCashAmount must be of number type, otherwise the cellFilter is not able to format it as a number of currency with proper thousand delimiter: e.g. 21636.86 USD must be 21,636.86 USD
                         });
                         this.gridOptions.data = this.grantService.grant.taxableEvents;
                     }
@@ -49,12 +49,12 @@
                         { field: "scheduledDate", displayName: "Scheduled Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', enableCellEdit: false, type: "date", minWidth: 150 },
                         { field: "sharesTaxed", displayName: "Award Shares Taxed", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
                         { field: "deuSharesTaxed", displayName: "DE Shares Taxed", enableColumnMenu: false, enableCellEdit: false, type: "number", cellFilter: formatNumber(), cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: "fairMarketValueAtEvent", displayName: "Market Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
-                        { field: "tradePrice", displayName: "Purchase Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
+                        { field: "fairMarketValueAtEvent", displayName: "Market Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.grantService.priceCellFilter, minWidth: 150 },
+                        { field: "tradePrice", displayName: "Purchase Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.grantService.priceCellFilter, minWidth: 150 },
                         { field: "withheldSharesForTaxes", displayName: "Shares Withheld", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.grantService.formatShareNumber() },
-                        { field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
-                        { field: "taxAmount", displayName: "Tax", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 },
-                        { field: "netCashAmount", displayName: "Net Cash Amount", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 150 }
+                        { field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.grantService.priceCellFilter, minWidth: 150 },
+                        { field: "taxAmount", displayName: "Tax", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.grantService.priceCellFilter, minWidth: 150 },
+                        { field: "netCashAmount", displayName: "Net Cash Amount", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.grantService.priceCellFilter, minWidth: 150 }
                     ]
                 };
 

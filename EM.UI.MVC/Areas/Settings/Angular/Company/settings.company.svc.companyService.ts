@@ -159,6 +159,7 @@
             this.options.countriesofincorporation = this.gatewaySvc.propToArray(result.countriesOfIncorporation);
             this.options.currencies = this.gatewaySvc.propToArray(result.currencies);
             this.options.currencySymbols = result.currencySymbols;
+            this.options.currencySymbolsInUse = result.currencySymbolsInUse;
             this.options.fmvbasis = this.gatewaySvc.propToArray(result.fmvBasis);
             this.options.pricedays = this.gatewaySvc.propToArray(result.priceDays);
             this.options.exchangeclosedrules = this.gatewaySvc.propToArray(result.exchangeClosedRules);
@@ -172,10 +173,17 @@
             this.options.stcBufferAmountValues = result.stcBufferAmountValues;
             this.options.exchangeCurrencies = result.exchangeCurrencies;
 
-            this.options.exchangeCurrencies.forEach(x => x.displayName = `${x.isoSymbol} (${x.symbol}) - ${x.englishName}`);
+            this.options.exchangeCurrencies.forEach(x => x.displayName = this.getCurrencyDisplayName(x));
         });
 
         return optionsPromise;
+    }
+
+    private getCurrencyDisplayName(x: CurrencyInfo) {
+        let displayName = x.isoSymbol;
+        if (x.symbol) displayName += ` (${x.symbol})`;
+        if (x.englishName) displayName += ` - ${x.englishName}`;
+        return displayName;
     }
 
     private initializeSecurities() {

@@ -34,13 +34,6 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -56,6 +49,7 @@ using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
+using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
@@ -66,6 +60,13 @@ using Isopoh.Cryptography.Argon2;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -157,7 +158,7 @@ namespace EM.Entities.Repositories
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => new CurrencyInfo(x.ISOCURRENCYSYMBOL))
+                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                 .ToList(),
                 } : null,
                 HideInteractive = entity.HideInteractive,
@@ -763,6 +764,8 @@ namespace EM.Entities.Repositories
             options.CountriesOfIncorporation = GetCountries(companyId);
             options.Currencies = GetCurrencies(companyId);
             options.CurrencySymbols = GetCurrencySymbols(companyId);
+            options.CurrencySymbolsInUse = GetCurrencySymbolsInUse(companyId);
+            options.ExchangeCurrencies = GetExchangeCurrencies();
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
             options.ExchangeClosedRules = GetExchangeClosedRules();
@@ -1033,6 +1036,28 @@ namespace EM.Entities.Repositories
         public bool IsUtxEnabled(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
+        }
+
+        [Transaction]
+        public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
+        {
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId
+                    && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
+        }
+
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate);
+
+            return context.BS__EMS_COMPANIES.Any(
+                    x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
+                    && x.EMS_COMPANY_CURRENCIES.Count > 0
+                    && x.EMS_FEATURE_COMPANY.Any(featureCompany => featureCompany.EMS_FEATURE.FEATURECODE == featureCode
+                    && featureCompany.ENABLED == "Y")
+                    );
         }
 
         [Trace]
@@ -1794,6 +1819,42 @@ namespace EM.Entities.Repositories
             result = result.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
 
             return result;
+        }
+
+        [Transaction]
+        public ISet<string> GetCurrencySymbolsInUse(int companyId)
+        {
+            var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
+            var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
+
+            var securityCurrencyQuery = securitiesQuery.Select(x => x.STOCKEXCHANGECURRENCY);
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => x.PLANCURRENCY);
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => g.GRANTPRICEINPUTCURRENCY));
+
+            var currencyQuery = securityCurrencyQuery
+                .Union(planCurrencyQuery)
+                .Union(grantCurrenciesQuery)
+                .Where(x => x != null)
+                .Distinct();
+
+            var result = new HashSet<string>(currencyQuery);
+
+            return result;
+        }
+
+        [Trace]
+        private IList<CurrencyInfo> GetExchangeCurrencies()
+        {
+            var list = context.EMS_CURRENCIES
+                .Where(x => x.ACTIVE.ToUpper() == "Y")
+                .OrderBy(x => x.SYMBOL)
+                .Select(x => x.SYMBOL)
+                .AsEnumerable()
+                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x))
+                .Where(x => !string.IsNullOrWhiteSpace(x.Symbol))
+                .ToList();
+
+            return list;
         }
 
         /// <summary>

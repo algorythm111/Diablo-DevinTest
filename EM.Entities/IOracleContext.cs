@@ -1,26 +1,37 @@
-﻿using EM.Entities.Accounting;
+﻿using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.Entities.Accounting;
+using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
+using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
+using EM.Entities.InvestorView;
 using EM.Entities.LongShares;
 using EM.Entities.Lookups;
 using EM.Entities.Management;
 using EM.Entities.Menus;
 using EM.Entities.Metrics;
+using EM.Entities.Migrations;
 using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
+using EM.Entities.Preclearance;
 using EM.Entities.Reports;
 using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
@@ -30,17 +41,6 @@ using EM.Entities.TokenStore;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.Entities.CompanyContacts;
-using System.Collections.Generic;
-using EM.Entities.Preclearance;
-using System.Data;
-using EM.Entities.Analytics;
-using EM.Entities.InvestorView;
-using EM.Entities.Migrations;
 
 namespace EM.Entities
 {
@@ -526,6 +526,8 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
+        
+        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
 
         // Company Contact related properties
         #region Company Contact related properties

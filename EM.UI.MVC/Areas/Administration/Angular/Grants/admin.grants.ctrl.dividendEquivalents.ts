@@ -6,7 +6,7 @@
 
     controllerFn.$inject = ["grantService", "$scope", "$uibModal", "$localStorage", "uiAlertsService"];
 
-    function controllerFn(grantService, $scope, $uibModal, $localStorage, uiAlertsService) {
+    function controllerFn(grantService: GrantService, $scope, $uibModal, $localStorage, uiAlertsService) {
 
         var vm = this;
         vm.grantService = grantService;
@@ -27,16 +27,16 @@
                 field: "payoutType", displayName: "Payout Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
             },
             {
-                field: "paymentRate", displayName: "Payment Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 150
+                field: "paymentRate", displayName: "Payment Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", cellFilter: grantService.priceCellFilter, minWidth: 150
             },
             {
                 field: "unvestedAwardSharesOnRecordDate", displayName: "Unvested Award Shares on Record Date", enableColumnMenu: false, filterCellFiltered: true, enableCellEdit: false, type: "number", cellFilter: formatNumber(), cellClass: 'grid-align-number-right', minWidth: 280
             },
             {
-                field: "cashValue", displayName: "Div/DE Cash", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'number', minWidth: 150
+                field: "cashValue", displayName: "Div/DE Cash", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
             },
             {
-                field: "fairMarketValue", displayName: "FMV", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'number', minWidth: 150
+                field: "fairMarketValue", displayName: "FMV", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
             },
             {
                 field: "sharesAwarded", displayName: "Shares Awarded", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: "grid-align-number-right", minWidth: 150
@@ -78,14 +78,14 @@
                         dividendEquivalent.cashValue = parseFloat(dividendEquivalent.cashValue.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
                     }
                 });
-            
+
                 vm.gridOptions.data = vm.grantService.grant.dividendEquivalents;
             }
         }
 
         setupDataForDividend();
 
-        $scope.$on("grantDataReady", function() {
+        $scope.$on("grantDataReady", function () {
             setupDataForDividend();
         });
 

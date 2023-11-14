@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -11,6 +12,7 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -20,6 +22,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
+using EM.Entities.DataAccess;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -28,10 +31,8 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
-using System.Data.Entity;
-using EM.BusinessLogic.Features.Enums;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -2983,6 +2984,8 @@ namespace EM.Entities.Repositories
             var planTrans = new PlanEnumTranslator();
             var asOfDate = DateTime.Now.Date;
             var badExerCodes = new[] { "M", "P", "C" };
+            var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
+            var grantPriceInputCurrencySelector = GrantDal.GrantPriceInputCurrencySelector();
 
             if (filters.ContainsKey("id") && filters["id"].Count > 0)
             {
@@ -3067,10 +3070,44 @@ namespace EM.Entities.Repositories
                 var endDate = filters["grantDate"][1].ToDateTime().Date;
                 predicate = predicate.And(x => x.GRANTDATE >= startDate && x.GRANTDATE <= endDate);
             }
+            if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
+            {
+                var searchItem = filters["grantPriceInput.value"].FirstOrDefault();
+
+                // Filter by price
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => grantPriceInputSelector.Invoke(x) == searchNumber
+                                           || (int)grantPriceInputSelector.Invoke(x) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => grantPriceInputCurrencySelector.Invoke(x).StartsWith(letters));
+                }
+            }
             if (filters.ContainsKey("grantPrice") && filters["grantPrice"].Count > 0)
             {
-                var searchItem = filters["grantPrice"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.GRANTPRICE == searchItem);
+                var searchItem = filters["grantPrice"].FirstOrDefault();
+
+                // Filter by price
+                string digits = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(digits))
+                {
+                    var searchNumber = digits.ToDecimal();
+                    predicate = predicate.And(x => x.GRANTPRICE == searchNumber || (int)x.GRANTPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
             if (filters.ContainsKey("grantStatus") && filters["grantStatus"].Count > 0)
             {
@@ -3483,8 +3520,29 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("grantPrice") && filters["grantPrice"].Count > 0)
             {
-                var searchItem = filters["grantPrice"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.MARKETPRICEATAWARD == searchItem || x.GRANTPRICE == searchItem);
+                var searchItem = filters["grantPrice"].FirstOrDefault();
+
+                // Filter by price
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.MARKETPRICEATAWARD == searchNumber
+                                                || (int)x.MARKETPRICEATAWARD == searchNumber
+                                                || x.GRANTPRICE == searchNumber
+                                                || (int)x.GRANTPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
+            }
+            if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<EMS_RS_AWARD>();
             }
             if (filters.ContainsKey("grantStatus") && filters["grantStatus"].Count > 0)
             {
@@ -3825,6 +3883,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "awardType") sortExpression = x => new { x.AwardType };
             if (sortCol == "grantDate") sortExpression = x => new { x.GrantDate };
             if (sortCol == "grantPrice") sortExpression = x => new { x.GrantPrice };
+            if (sortCol == "grantPriceInput.value") sortExpression = x => new { x.GrantPriceInput };
             if (sortCol == "grantStatus") sortExpression = x => new { x.GrantStatus };
             if (sortCol == "marketPriceAtAward") sortExpression = x => new { x.MarketPriceAtAward };
             if (sortCol == "sharesGranted") sortExpression = x => new { x.SharesGranted };
@@ -3936,6 +3995,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "awardType") return "AwardType";
             if (sortCol == "grantDate") return "GrantDate";
             if (sortCol == "grantPrice") return "GrantPrice";
+            if (sortCol == "grantPriceInput.value") return "GrantPriceInput";
             if (sortCol == "grantStatus") return "OptionStatus";
             if (sortCol == "marketPriceAtAward") return "Id";
             if (sortCol == "sharesGranted") return "SharesGranted";
@@ -4907,6 +4967,8 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false, bool loadVestDateForPnq = false)
             where T : IStockOption
         {
+            var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
+            var grantPriceInputCurrencySelector = GrantDal.GrantPriceInputCurrencySelector();
             var asOfDate = DateTime.Now.Date;
             var badExerCodes = new[] { "M", "P", "C" };
 
@@ -4934,9 +4996,9 @@ namespace EM.Entities.Repositories
                 EquityholderId = x.EQUITYHOLDERID,
                 AwardNumber = x.GRANTNUMBER,
                 PriceAtGrant = x.GRANTPRICE,
-                StockExchangeCurrency = "USD", // TODO load from security: x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.
-                x.GRANTPRICEINPUT,
-                x.GRANTPRICEINPUTCURRENCY,
+                StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                GrantPriceInput = grantPriceInputSelector.Invoke(x),
+                GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
                 MarketPriceAtAward = x.MARKETPRICEATAWARD,
                 GrantSetupCode = x.GRANTACTIONSETUPCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
@@ -5109,16 +5171,12 @@ namespace EM.Entities.Repositories
                 if (isMulticurrencyEnabled)
                 {
                     award.StockExchangeCurrency = entity.StockExchangeCurrency;
-                    var grantPriceInputValue = entity.GRANTPRICEINPUT.HasValue
-                        ? entity.GRANTPRICEINPUT
-                        : entity.PriceAtGrant.HasValue ? entity.PriceAtGrant : null;
-                    var grantPriceInputCurrency = entity.GRANTPRICEINPUTCURRENCY ?? entity.StockExchangeCurrency;
-                    if (grantPriceInputValue.HasValue && grantPriceInputCurrency != null)
+                    if (entity.GrantPriceInput.HasValue)
                     {
                         award.GrantPriceInput = new CurrencyInput()
                         {
-                            Value = grantPriceInputValue.Value,
-                            Currency = grantPriceInputCurrency,
+                            Currency = entity.GrantPriceInputCurrency,
+                            Value = entity.GrantPriceInput.Value,
                         };
                     }
                 }
@@ -6036,6 +6094,7 @@ namespace EM.Entities.Repositories
                 Expression<Func<EMS_RS_AWARD, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, DateTime? cancellationDate = null) where T : IRestrictedAward
         {
             var asOfDate = DateTime.Now.Date;
+            var isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
 
             var entities = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Select(x => new
             {
@@ -6047,6 +6106,7 @@ namespace EM.Entities.Repositories
                 SharesIssues = x.SHARESORUNITSISSUED,
                 PurchasePrice = x.PURCHASEPRICE,
                 MarketPriceAtAward = x.MARKETPRICEATAWARD,
+                StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 VestingTemplateId = x.VESTINGTEMPLATEID,
                 VestingScheduleId = x.VESTINGSCHEDULEID,
                 ReleaseDate = x.RELEASEDATE,
@@ -6196,6 +6256,7 @@ namespace EM.Entities.Repositories
                 award.GrantStatus = awardTranslator.TranslateAwardStatusWithShareBalance(entity.AwardStatus, entity.ShareBalance);
                 award.FilingDate83b = entity.FilingDate83b?.Date;
                 award.MarketPriceAtAward = entity.MarketPriceAtAward ?? 0;
+                award.StockExchangeCurrency = isMulticurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.Opted83bElection = entity.Take83bElection == "Y";
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
@@ -6768,14 +6829,13 @@ namespace EM.Entities.Repositories
                 if (stockOption != null)
                 {
                     stockOption.GrantPrice = entity.GrantPrice.ToDecimal();
-                    if (multicurrencyEnabled && awardType != AwardType.SSAR && awardType != AwardType.CSAR)
+                    if (multicurrencyEnabled && entity.GrantPriceInput.HasValue)
                     {
-                        stockOption.GrantPriceInput = entity.GrantPriceInput
-                            ?? (entity.GrantPrice.HasValue ? new CurrencyInput()
-                            {
-                                Currency = entity.StockExchangeCurrency,
-                                Value = entity.GrantPrice.Value,
-                            } : null);
+                        stockOption.GrantPriceInput = new CurrencyInput()
+                        {
+                            Currency = entity.GrantPriceInputCurrency,
+                            Value = entity.GrantPriceInput.Value
+                        };
                     }
                     stockOption.SharesGranted = entity.SharesGranted.ToDecimal();
                     stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
@@ -6882,6 +6942,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
+            var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
+            var grantPriceInputCurrencySelector = GrantDal.GrantPriceInputCurrencySelector();
             var badExerCodes = new[] { "M", "P", "C" };
             var entities =
                 context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new AwardAndOption()
@@ -6937,12 +6999,9 @@ namespace EM.Entities.Repositories
                     VisibleToParticipant = x.SHOWPENDINGONPARTICIPANTPORTAL == "Y",
                     AutoGenerated = false,
                     GrantPrice = x.GRANTPRICE,
-                    GrantPriceInput = x.GRANTPRICEINPUT.HasValue ? new CurrencyInput()
-                    {
-                        Currency = x.GRANTPRICEINPUTCURRENCY,
-                        Value = x.GRANTPRICEINPUT.Value,
-                    } : null,
-                    StockExchangeCurrency = "USD", // TODO pull from x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                    GrantPriceInput = grantPriceInputSelector.Invoke(x),
+                    GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
+                    StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     SharesGranted = x.SHARESGRANTED.Value,
                     MarketPriceAtAward = OracleFunctions.F_WRAP_GET_MARKET_PRICE(
                         x.GRANTDATE.Value,
@@ -7030,7 +7089,6 @@ namespace EM.Entities.Repositories
                 VestingTemplateName = context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID)
                                                                            .Select(y => y.VESTINGTEMPLATENAME).FirstOrDefault(),
                 AwardComment = x.AWARDCOMMENT,
-                StockExchangeCurrency = "USD",  // TODO load from security: x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.
                 EmployeeAwardAccountingMethod = x.ACCOUNTINGMETHODCODE,
                 AccountingCreateDate = x.CREATEDATE,
                 RetirementEligibilityDate = x.RETELIGIBILITYDATE,
@@ -7056,6 +7114,9 @@ namespace EM.Entities.Repositories
                     context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID)
                         .Max(y => y.AUTOGENERATED) == "Y",
                 GrantPrice = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? x.GRANTPRICE : null,
+                GrantPriceInput = default,
+                GrantPriceInputCurrency = default,
+                StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 MarketPriceAtAward = x.MARKETPRICEATAWARD,
                 //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
@@ -9850,6 +9911,7 @@ namespace EM.Entities.Repositories
         /// and at least one exchange currency is added to company settings, False otherwise.</returns>
         private bool IsMulticurrencyEnabled(int companyId)
         {
+            // TODO same method in companyRepository.IsMulticurrencyEnabled
             string featureCode = new FeatureCodeEnumTranslator()
                 .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
 

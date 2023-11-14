@@ -200,7 +200,7 @@
                                       aria-expanded="false">
                                     {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
                                 </span>
-                                <ul class="dropdown-menu dropdown-menu-right">
+                                <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
                                     <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
                                         <a role="button"
                                            href=""
@@ -227,7 +227,7 @@
                                        class="form-control input-sm text-right"
                                        id="grantPrice"
                                        name="grantPrice"
-                                       ng-disabled="ctrl.grantService.grant.grantPriceInput"
+                                       ng-disabled="ctrl.grantService.useMulticurrencyLayout"
                                        ng-model="ctrl.grantService.grant.grantPrice"
                                        element-modifier="inputValModifier"
                                        required />

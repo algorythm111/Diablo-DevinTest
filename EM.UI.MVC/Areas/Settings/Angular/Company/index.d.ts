@@ -30,6 +30,7 @@ interface CompanyOptionsDTO {
     countriesOfIncorporation: { [key: string]: string };
     currencies: { [key: string]: string };
     currencySymbols: { [key: string]: string };
+    currencySymbolsInUse: Array<string>;
     exchangeCurrencies: any[];
     fmvBasis: { [key: string]: string };
     priceDays: { [key: string]: string };
@@ -52,6 +53,7 @@ interface CompanyOptions {
     countriesofincorporation: { id: number | string, value: string }[];
     currencies: { id: string, value: string }[];
     currencySymbols: { [key: string]: string };
+    currencySymbolsInUse: Array<string>;
     exchangeCurrencies: CurrencyInfo[];
     fmvbasis: { id: number, value: string }[];
     pricedays: { id: number, value: string }[];
