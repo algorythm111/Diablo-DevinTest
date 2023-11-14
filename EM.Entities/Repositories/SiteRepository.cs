@@ -1,26 +1,26 @@
-﻿using System;
+﻿using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Home;
+using EM.BusinessLogic.Home.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Menus;
+using EM.BusinessLogic.Users;
+using EM.Entities.Companies;
+using EM.Entities.Helpers;
+using EM.Entities.Home;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using Serilog;
+using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Text;
-using EM.BusinessLogic.Home;
-using EM.BusinessLogic.Home.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Menus;
-using EM.BusinessLogic.Users;
-using EM.Entities.Helpers;
-using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
-using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.Home;
-using EM.Entities.Results;
-using EM.Entities.Companies;
-using System.Configuration;
-using EM.BusinessLogic.Features.Enums;
-using Serilog;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -28,6 +28,7 @@ namespace EM.Entities.Repositories
     {
         private readonly IUserRepository _userRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ICompanyRepository _companyRepo;
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SiteRepository>();
 
@@ -48,11 +49,12 @@ namespace EM.Entities.Repositories
         public SiteRepository(
             IOracleContext databaseContext,
             IUserRepository userRepository,
-            IFeatureRepository featureRepository)
+            IFeatureRepository featureRepository, ICompanyRepository companyRepo)
             : base(databaseContext)
         {
             _userRepository = userRepository;
             _featureRepository = featureRepository;
+            _companyRepo = companyRepo;
         }
 
         [Transaction]
@@ -78,8 +80,12 @@ namespace EM.Entities.Repositories
 
             if (!foreignExchangeRateFeature.Enabled)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
-                paths.Remove(itemToRemove);
+                var companyData = _companyRepo.GetBasicCompanyById(companyId);
+                if (!(companyData?.CurrencySettings?.AllowMultiCurrency ?? false))
+                {
+                    var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
+                    paths.Remove(itemToRemove);
+                }
             }
 
             var pleclearanceRequestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);

@@ -184,8 +184,6 @@
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
-                        vm.marketPrice = {};
-                        $scope.$broadcast("setFormPristine", true);
                     }
                 });
                 createPromise.catch(function (resp) {
@@ -194,6 +192,8 @@
                 });
                 createPromise.finally(function () {
                     reloadData();
+                    vm.exchangeRate = {};
+                    $scope.$broadcast("setFormPristine", true);
                 });
             } else {
                 uiAlertsService.clearAlerts();
@@ -323,7 +323,8 @@
         }
 
         function canDelete() {
-            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0;
+            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
+                vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
         }
 
         function canExport() {
