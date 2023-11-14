@@ -28,8 +28,8 @@
         vm.selectedRows = [];
 
         vm.canWrite = $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin;
-        vm.canDelete = canDelete();
-        vm.canExport = canExport();
+        vm.canDelete = false;
+        vm.canExport = true;
 
         vm.gridOptions = {
             columnDefs: [
@@ -208,22 +208,24 @@
             $confirm({ text: "Deleting exchange rate cannot be reversed.  Continue?" }, { size: "sm" })
                 .then(function () {
                     let rateIds = vm.selectedRows.map(m => m.id);
-                    var promise = currencyExchangeRatesGateway.deleteExchangeRate(rateIds);
-                    promise.then(function (results) {
-                        uiAlertsService.clearAlerts();
-                        var alert = {
-                            type: "success",
-                            message: "Selected exchange rate(s) deleted."
-                        };
-                        uiAlertsService.addNewAlert(alert);
-                        reloadData();
-                    }, function (err) {
+                    let deletePromise = currencyExchangeRatesGateway.deleteExchangeRate(rateIds);
+                    deletePromise.then(function (result) {
+                        if (result.successful) {
+                            uiAlertsService.clearAlerts();
+                            var alert = {
+                                type: "success",
+                                message: "Selected exchange rate(s) deleted."
+                            };
+                            uiAlertsService.addNewAlert(alert);
+                        }
+                    });
+                    deletePromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                     });
-                    vm.selectedRows = [];
-                    canDelete();
-                    canExport();
+                    deletePromise.finally(function () {
+                        reloadData();
+                    });
                 });
         }
 
@@ -250,9 +252,9 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
-            vm.selectedRows = [];
-            canDelete();
-            canExport();
+            updatePromise.finally(function () {
+                reloadData();
+            });
         }
 
         vm.gridOptions.onRegisterApi = function (gridApi) {
@@ -373,6 +375,10 @@
                 var keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
 
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
+
+                vm.selectedRows = [];
+                canDelete();
+                canExport();
             });
         }
 

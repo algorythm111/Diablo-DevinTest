@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -54,6 +55,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
+            if (!CanRead())
+                return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+
             var companyId = SessionVars.CompanyID;
             var companyData = _companyRepo.GetBasicCompanyById(companyId);
             if (companyData is null)
@@ -94,6 +98,9 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                if (!CanWrite())
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+
                 result = await _fxRateRepo.DeleteOverrideRatesAsync(SessionVars.CompanyID, rateIds);
             }
             catch (Exception ex)
@@ -127,6 +134,9 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                if (!CanWrite())
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+
                 var fxRateToCreate = Mapper.Map<FxRateToCreate>(fxRateToCreateDto);
                 result = await fxRateToCreate.SaveAsync(_fxRateRepo, SessionVars.CompanyID,
                    SessionVars.UserID, SessionVars.RoleID);
@@ -163,6 +173,9 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                if (!CanWrite())
+                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+
                 var fxRateToUpdate = Mapper.Map<FxRateToUpdate>(fxRateToUpdateDto);
                 result = await fxRateToUpdate.UpdateAsync(_fxRateRepo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
                 return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
@@ -177,5 +190,35 @@ namespace EM.Services.Controllers
 
             return CreateResponseFromResult(result);
         }
+
+        #region Private Method
+
+        private bool CanWrite()
+        {
+            return SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin ||
+                 SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin;
+        }
+
+        private bool CanRead()
+        {
+            return SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin ||
+                   SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin ||
+                   SessionVars.RoleID == (int)RoleEnum.EM_TEST_DRIVE ||
+                   //SessionVars.RoleID == (int)RoleEnum.acc //Accouting set-up role.
+
+                   //SessionVars.RoleID == (int)RoleEnum.u|| -- Data uploader role.
+                   SessionVars.RoleID == (int)RoleEnum.Broker ||
+                   SessionVars.RoleID == (int)RoleEnum.Brokerage_Operations ||
+                   SessionVars.RoleID == (int)RoleEnum.Broker_CSR ||
+                   //SessionVars.RoleID == (int)RoleEnum.br||//Broker integrator.
+                   SessionVars.RoleID == (int)RoleEnum.Accounting_Anonymous ||
+                   SessionVars.RoleID == (int)RoleEnum.Accounting_C ||
+                   //SessionVars.RoleID == (int)RoleEnum.Demo_Account_Setup ||//Accounting set-up
+                   SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN ||
+                   SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
+                    SessionVars.RoleID == (int)RoleEnum.Demo_Account_Setup;
+
+        }
+        #endregion
     }
 }
