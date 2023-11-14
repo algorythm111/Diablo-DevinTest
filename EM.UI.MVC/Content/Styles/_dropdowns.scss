@@ -92,3 +92,19 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
         }
     }
 }
+
+.dropdown-menu-short {
+    height: auto;
+    max-height: 220px;
+    overflow-x: hidden;
+    min-width: initial;
+
+    &::-webkit-scrollbar {
+        background-color: $dropdown-bg;
+        -webkit-border-radius: 5px;
+    }
+
+    &::-webkit-scrollbar-track {
+        border-left: 2px solid $dropdown-bg;
+    }
+}

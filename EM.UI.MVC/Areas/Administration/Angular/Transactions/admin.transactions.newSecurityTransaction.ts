@@ -46,6 +46,17 @@
             $state.go("Transactions.SecurityTransactions");
         }
 
+        vm.validateSelectedUsers = function() {
+            if(vm.selectedSecurityOwners.length > 0) {                
+                uiAlertsService.clearAlerts();
+                vm.goToCompleteDetails();
+            }
+            else {
+                vm.validationContext.persistTabErrors = true;
+                uiAlertsService.danger("A Security Owner must be selected");
+            }
+        }
+
         vm.persist = function(shouldExit) {
             
             var isValid = vm.validationContext.newSecurityTransactionForm;
@@ -99,20 +110,6 @@
                 $scope.$broadcast("manualValidation", true);
             }
         }
-        vm.actionList = [
-            {
-                displayName: 'Save',
-                action: vm.save
-            },
-            {
-                displayName: 'Save and Exit',
-                action: vm.saveAndExit
-            },
-            {
-                displayName: 'Exit Without Saving',
-                action: vm.exit
-            }
-        ];
 
         // column definitions to be passed into the list page directive
         vm.columnDefs = [

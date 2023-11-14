@@ -475,7 +475,9 @@
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
             { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.grantPriceInput.currency' },
+            { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, // for export
             { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.stockExchangeCurrency' },
+            { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, // for export
             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },

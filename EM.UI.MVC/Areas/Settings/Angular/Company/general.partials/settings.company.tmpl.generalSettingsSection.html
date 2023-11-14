@@ -162,7 +162,7 @@
                                  name="exchangeCurrencies"
                                  class="multiselect"
                                  ng-model="ctrl.companySvc.company.currencySettings.currencies"
-                                 options="item as item.displayName disable when ctrl.isBaselineCurrency(item.isoSymbol) for item in ctrl.companySvc.options.exchangeCurrencies | orderBy:'isoSymbol' track by item.isoSymbol"
+                                 options="item as item.displayName disable when ctrl.isCurrencyInUse(item.isoSymbol) for item in ctrl.companySvc.options.exchangeCurrencies | orderBy:'isoSymbol' track by item.isoSymbol"
                                  header="-- Select Currencies --"
                                  multiple="true"
                                  complex-models="true"
@@ -204,7 +204,7 @@
                                     <input type="checkbox"
                                            id="select-{{x.isoSymbol}}"
                                            name="select-{{x.isoSymbol}}"
-                                           ng-disabled="ctrl.isBaselineCurrency(x.isoSymbol)"
+                                           ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
                                            ng-model="ctrl.currencySelection[x.isoSymbol]" />
                                     <label class="control-label" for="select-{{x.isoSymbol}}"></label>
                                 </div>

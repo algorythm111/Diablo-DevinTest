@@ -340,7 +340,6 @@
             if (this.isInitialized.initialized === true) {
                 return;
             }
-
             this.securityId = securityId;
             this.securityList = [];
             if (securityId === 0) {
@@ -374,12 +373,10 @@
 
             // load seed capital, convertible security/debt/SAFE defaults
             this.loadConvertibleSecurityDefaults(this.seedCapital);
-
+            this.companyCurrencyList = this.getSecurityCurencyFromCache();
             this.initializeSecurityOptions().then(() => {
                 this.isInitialized.initialized = true;
             });
-
-            this.companyCurrencyList = this.getSecurityCurencyFromCache();
         }
 
         public saveStockSplits(securityId: number, splits) {
@@ -414,6 +411,7 @@
                 ? this.initializeSeedCapitalDetail(securityId, isProposed)
                 : this.initializeSecurityDetail(securityId, isProposed);
 
+            this.companyCurrencyList = this.getSecurityCurencyFromCache();
             let deferredValue = this.$q.defer();
             this.$q.all([promise, this.initializeSecurityOptions()])
                 .then(result => {

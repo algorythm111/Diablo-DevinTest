@@ -81,6 +81,14 @@
                 return isoSymbol && this.getBaselineCurrencySymbol() === isoSymbol.toUpperCase();
             }
 
+            public isCurrencyInUse(isoSymbol: string) {
+                if (!isoSymbol || !this.companySvc.options?.currencySymbolsInUse?.length)
+                    return false;
+
+                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
+                    || this.isBaselineCurrency(isoSymbol);
+            }
+
             public changeAllowMultiCurrency() {
                 if (this.companySvc.company.currencySettings.allowMultiCurrency
                     && !this.companySvc.company.currencySettings.currencies?.length) {
@@ -100,7 +108,8 @@
                         currencies.push(ci);
                         // remove the previous baseline currency
                         const previousBaselineCurrencySymbol = this.getCurrencySymbolByCountryCode(previousCountryCode);
-                        if (previousBaselineCurrencySymbol !== baselineCurrencySymbol) {
+                        if (previousBaselineCurrencySymbol !== baselineCurrencySymbol
+                            && !this.companySvc.options.currencySymbolsInUse.includes(previousBaselineCurrencySymbol)) {
                             const i = currencies.findIndex(x => x.isoSymbol == previousBaselineCurrencySymbol);
                             if (i >= 0) {
                                 currencies.splice(i, 1);

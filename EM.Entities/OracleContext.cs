@@ -1,3 +1,9 @@
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -719,6 +725,10 @@ namespace EM.Entities
         //home
         #region Home
         public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
+        #endregion
+
+        #region FxRates
+        public DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
         #endregion
 
         //features

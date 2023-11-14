@@ -1,4 +1,9 @@
-﻿using EM.Entities.Accounting;
+﻿using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
@@ -538,6 +543,8 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
+        
+        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
 
         // Company Contact related properties
         #region Company Contact related properties

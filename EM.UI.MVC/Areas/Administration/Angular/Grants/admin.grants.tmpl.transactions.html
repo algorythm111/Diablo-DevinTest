@@ -67,7 +67,7 @@
                                     <!-- Market Price on Dispostion Date -->
                                     <div class="col-sm-3">
                                         <div class="form form-group">
-                                            <label class="control-label" for="marketPriceOnDispositionDate">MARKET PRICE ON DISPOSITION DATE{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
+                                            <label class="control-label" for="marketPriceOnDispositionDate">MARKET PRICE ON DISPOSITION DATE{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')': ''}}</label>
                                             <input type="number" class="form-control input-sm" id="marketPriceOnDispositionDate" name="marketPriceOnDispositionDate" element-modifier="inputValModifier" ng-model="ctrl.newISODD.marketPriceOnDispositionDate" required />
                                         </div>
                                     </div>
@@ -111,7 +111,7 @@
                                     <!-- Ordinary Income -->
                                     <div class="col-sm-3">
                                         <div class="form form-group">
-                                            <label class="control-label" for="ordinaryIncome">ORDINARY INCOME{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
+                                            <label class="control-label" for="ordinaryIncome">ORDINARY INCOME{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')': ''}}</label>
                                             <input type="number" class="form-control input-sm" id="ordinaryIncome" ng-model="ctrl.newISODD.ordinaryIncome" />
                                         </div>
                                     </div>
@@ -120,7 +120,7 @@
                                     <div class="col-sm-3">
                                         <div class="form form-group">
 
-                                            <label class="control-label" for="transactionAmount">TRANSACTION AMOUNT{{ctrl.stockExchangeCurrency ? ' (' + ctrl.stockExchangeCurrency + ')': ''}}</label>
+                                            <label class="control-label" for="transactionAmount">TRANSACTION AMOUNT{{ctrl.grantService.grant.stockExchangeCurrency ? ' (' + ctrl.grantService.grant.stockExchangeCurrency + ')': ''}}</label>
                                             <input type="number" class="form-control input-sm" id="transactionAmount" ng-model="ctrl.newISODD.transactionAmount" />
                                         </div>
                                     </div>

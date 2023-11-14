@@ -194,7 +194,7 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                        <p title="{{grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}">{{grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -205,8 +205,8 @@
                                     </div>
                                 </div>                                
                                 <div class="col-sm-1">
-                                    <div class="form-group align-right">
-                                        <p>{{grant.sharesPendingExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p title="{{grant.sharesPendingExercise | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesPendingExercise | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                             </div>
