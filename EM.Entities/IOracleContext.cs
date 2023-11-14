@@ -41,11 +41,6 @@ using EM.Entities.TokenStore;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace EM.Entities
 {
