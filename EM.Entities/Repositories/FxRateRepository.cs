@@ -1,7 +1,7 @@
-﻿using EM.BusinessLogic.FxRates;
+﻿using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.Extensions;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
 using EM.Entities.Views;
@@ -12,7 +12,10 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
+
 
 namespace EM.Entities.Repositories
 {
@@ -38,37 +41,38 @@ namespace EM.Entities.Repositories
         /// <param name="endDate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<IList<FxRateViewResult>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies, DateTime startDate, DateTime endDate)
+        public async Task<IList<FxRateViewResult>> GetExchangeRates(int companyId, IEnumerable<string> currencies,
+            DateTime startDate, DateTime endDate)
         {
             if (currencies is null)
                 return Enumerable.Empty<FxRateViewResult>().ToList();
 
             var currenciesList = currencies.ToList();
-            var predicate = PredicateBuilder.True<VEmsFxRate>();
+            var predicate = PredicateBuilder.True<V_EMS_FX_RATE>();
 
             //hard coding to the company id qa-lego team 1
             //company id = 0 is for baseline data
-            predicate = predicate.And(x => x.CompanyId == companyId || x.CompanyId == 0);
+            predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
             predicate = predicate.And(x =>
-                currenciesList.Contains(x.CurrencyCode) || currenciesList.Contains(x.TargetCurrencyCode));
+                currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
 
             var rates = await context.VEmsFxRates
                                                         .AsExpandable()
                                                         .Where(predicate)
                                                         .Select(rate => new FxRateViewResult
                                                         {
-                                                            Id = rate.FxRateId,
-                                                            CompanyId = rate.CompanyId,
-                                                            AsOfDate = rate.AsOfDate,
-                                                            CurrencyCode = rate.CurrencyCode,
-                                                            TargetCurrencyCode = rate.TargetCurrencyCode,
-                                                            OpenRate = rate.OpenRate,
-                                                            CloseRate = rate.CloseRate,
-                                                            HighRate = rate.HighRate,
-                                                            LowRate = rate.LowRate,
-                                                            AverageRate = rate.AverageRate,
-                                                            SpecialRate = rate.SpecialRate,
-                                                            IsOverrideRate = rate.IsOverrideRate.Equals("Y", StringComparison.OrdinalIgnoreCase)
+                                                            Id = rate.FXRATEID,
+                                                            CompanyId = rate.COMPANYID,
+                                                            AsOfDate = rate.ASOFDATE,
+                                                            CurrencyCode = rate.CURRENCYCODE,
+                                                            TargetCurrencyCode = rate.TARGETCURRENCYCODE,
+                                                            OpenRate = rate.OPENRATE,
+                                                            CloseRate = rate.CLOSERATE,
+                                                            HighRate = rate.HIGHRATE,
+                                                            LowRate = rate.LOWRATE,
+                                                            AverageRate = rate.AVERAGERATE,
+                                                            SpecialRate = rate.SPECIALRATE,
+                                                            IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
                                                         })
                                                         .OrderByDescending(rate => rate.AsOfDate)
                                                         .ThenByDescending(d => d.CurrencyCode)
@@ -87,7 +91,8 @@ namespace EM.Entities.Repositories
         /// <param name="newFxRate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
+        public async Task<ISaveResult> CreateOverrideRateAsync(int userId, int roleId, int companyId,
+            FxRateToCreate newFxRate)
         {
             var result = new SaveResult();
             try
@@ -99,7 +104,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
                 var entity = CreateNewEntity(userId, roleId, companyId, newFxRate);
-                context.EmsFxRateOverrides.Add(entity);
+                context.EMS_FXRATE_OVERRIDES.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
             }
             catch (ValidationException validationException)
@@ -126,7 +131,8 @@ namespace EM.Entities.Repositories
         /// <param name="updatedCurrencyRate"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToUpdate updatedCurrencyRate)
+        public async Task<ISaveResult> UpdateOverrideRateAsync(int userId, int roleId, int companyId,
+            FxRateToUpdate updatedCurrencyRate)
         {
             var result = new SaveResult();
             try
@@ -138,15 +144,15 @@ namespace EM.Entities.Repositories
                     return result;
                 }
                 var updateRate = overrideRates.First();
-                updateRate.HighRate = updatedCurrencyRate.HighRate;
-                updateRate.LowRate = updatedCurrencyRate.LowRate;
-                updateRate.AverageRate = updatedCurrencyRate.AverageRate;
-                updateRate.OpenRate = updatedCurrencyRate.OpeningRate;
-                updateRate.CloseRate = updatedCurrencyRate.ClosingRate;
-                updateRate.SpecialRate = updatedCurrencyRate.SpecialRate;
-                updateRate.LastModUserId = userId;
-                updateRate.LastModRoleId = roleId;
-                updateRate.LastModDateTime = DateTime.Now;
+                updateRate.HIGHRATE = updatedCurrencyRate.HighRate;
+                updateRate.LOWRATE = updatedCurrencyRate.LowRate;
+                updateRate.AVERAGERATE = updatedCurrencyRate.AverageRate;
+                updateRate.OPENRATE = updatedCurrencyRate.OpeningRate;
+                updateRate.CLOSERATE = updatedCurrencyRate.ClosingRate;
+                updateRate.SPECIALRATE = updatedCurrencyRate.SpecialRate;
+                updateRate.LASTMODUSERID = userId;
+                updateRate.LASTMODROLEID = roleId;
+                updateRate.LASTMODDATETIME = DateTime.Now;
 
                 result.RecordsChanged += await context.SaveChangesAsync();
             }
@@ -166,7 +172,7 @@ namespace EM.Entities.Repositories
         /// <param name="rateIds"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<ISaveResult> DeleteOverrideRatesAsync(decimal companyId, decimal[] rateIds)
+        public async Task<ISaveResult> DeleteOverrideRatesAsync(int companyId, decimal[] rateIds)
         {
             var result = new SaveResult();
             try
@@ -178,7 +184,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                context.EmsFxRateOverrides.RemoveRange(overrideRates);
+                context.EMS_FXRATE_OVERRIDES.RemoveRange(overrideRates);
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -188,56 +194,122 @@ namespace EM.Entities.Repositories
                 return result;
             }
             return result;
-        }
+            }
 
         #endregion
 
         #region Private Method
 
         [Trace]
-        private async Task<EmsFxRateOverride> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
+        private async Task<EMS_FXRATE_OVERRIDE> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
         {
-            var predicate = PredicateBuilder.True<EmsFxRateOverride>();
-            predicate = predicate.And(x => x.CompanyId == companyId);
-            predicate = predicate.And(x => x.CurrencyCode == fxRate.FromCurrency);
-            predicate = predicate.And(x => x.TargetCurrencyCode == fxRate.ToCurrency);
-            predicate = predicate.And(x => x.AsOfDate == fxRate.AsOfDate);
-            var overrideRates = await context.EmsFxRateOverrides.AsExpandable().FirstOrDefaultAsync(predicate);
-            return overrideRates;
+            var predicate = PredicateBuilder.True<EMS_FXRATE_OVERRIDE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.CURRENCYCODE == fxRate.FromCurrency);
+            predicate = predicate.And(x => x.TARGETCURRENCYCODE == fxRate.ToCurrency);
+            predicate = predicate.And(x => x.ASOFDATE == fxRate.AsOfDate);
+            var overrideRate = await context.EMS_FXRATE_OVERRIDES.AsExpandable().FirstOrDefaultAsync(predicate);
+            return overrideRate;
         }
 
         [Trace]
-        private static EmsFxRateOverride CreateNewEntity(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate)
+        private static EMS_FXRATE_OVERRIDE CreateNewEntity(int userId, int roleId, int companyId,
+            FxRateToCreate newFxRate)
         {
-            return new EmsFxRateOverride
-            {
-                AsOfDate = newFxRate.AsOfDate,
-                CurrencyCode = newFxRate.FromCurrency,
-                TargetCurrencyCode = newFxRate.ToCurrency,
-                OpenRate = newFxRate.OpeningRate,
-                CloseRate = newFxRate.ClosingRate,
-                HighRate = newFxRate.HighRate,
-                LowRate = newFxRate.LowRate,
-                AverageRate = newFxRate.AverageRate,
-                SpecialRate = newFxRate.SpecialRate,
-                CompanyId = companyId,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = userId,
-                LastModRoleId = roleId,
+            return new EMS_FXRATE_OVERRIDE
+        {
+                ASOFDATE = newFxRate.AsOfDate,
+                CURRENCYCODE = newFxRate.FromCurrency,
+                TARGETCURRENCYCODE = newFxRate.ToCurrency,
+                OPENRATE = newFxRate.OpeningRate,
+                CLOSERATE = newFxRate.ClosingRate,
+                HIGHRATE = newFxRate.HighRate,
+                LOWRATE = newFxRate.LowRate,
+                AVERAGERATE = newFxRate.AverageRate,
+                SPECIALRATE = newFxRate.SpecialRate,
+                COMPANYID = companyId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                LASTMODROLEID = roleId,
             };
         }
 
         [Trace]
-        private async Task<IList<EmsFxRateOverride>> GetOverrideRates(decimal companyId, decimal[] rateIds)
+        private async Task<IList<EMS_FXRATE_OVERRIDE>> GetOverrideRates(int companyId, decimal[] rateIds)
         {
-            var predicate = PredicateBuilder.True<EmsFxRateOverride>();
-            predicate = predicate.And(x => x.CompanyId == companyId);
-            predicate = predicate.And(x => rateIds.Contains(x.FxRateOverrideId));
-            var overrideRates = await context.EmsFxRateOverrides.AsExpandable().Where(predicate).ToListAsync();
+            var predicate = PredicateBuilder.True<EMS_FXRATE_OVERRIDE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => rateIds.Contains(x.FXRATEOVERRIDEID));
+            var overrideRates = await context.EMS_FXRATE_OVERRIDES.AsExpandable().Where(predicate).ToListAsync();
             return overrideRates;
         }
 
         #endregion
+
+        [Transaction]
+        public async Task<decimal?> GetLastKnownRate(string fromCurrency, string toCurrency, DateTime date, int companyId, CancellationToken cancellationToken = default)
+        {
+            fromCurrency = fromCurrency.ToUpperInvariant();
+            toCurrency = toCurrency.ToUpperInvariant();
+
+            IQueryable<ExchangeRateBasis> rateBasisQuery = context.BS__EMS_COMPANIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => x.EXCHANGERATEBASIS);
+            ExchangeRateBasis basis = await rateBasisQuery.FirstOrDefaultAsync(cancellationToken);
+
+            var baseRateSelector = BaseRateSelector(basis);
+            var overrideRateSelector = OverrideRateSelector(basis);
+
+            var overrideRateQuery = context.EMS_FXRATE_OVERRIDES.AsExpandable()
+                .Where(x => x.COMPANYID == companyId
+                         && x.ASOFDATE <= date.Date
+                         && x.TARGETCURRENCYCODE.ToUpper() == toCurrency
+                         && x.CURRENCYCODE.ToUpper() == fromCurrency)
+                .Select(x => new { x.ASOFDATE, Rate = overrideRateSelector.Invoke(x), isOverride = true });
+
+            var baseRateQuery = context.EMS_FXRATES.AsExpandable()
+                .Where(x => x.ASOFDATE <= date.Date
+                         && x.TARGETCURRENCYCODE.ToUpper() == toCurrency
+                         && x.CURRENCYCODE.ToUpper() == fromCurrency)
+                .Select(x => new { x.ASOFDATE, Rate = baseRateSelector.Invoke(x), isOverride = false });
+
+            var result = await overrideRateQuery.Union(baseRateQuery)
+                .OrderByDescending(x => x.ASOFDATE)
+                .Where(x => x.Rate.HasValue)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (result == null)
+            {
+                Log.Warning("Last known exchange rate {FromCurrency}/{ToCurrency} as of {AsOfDate} is not available.",
+                    fromCurrency, toCurrency, date);
+                return default;
+            }
+
+            Log.Debug("{IsOverride} exchange rate {FromCurrency}/{ToCurrency}={Rate} as of {AsOfDate}, requested {Date} for company {CompanyId}",
+                result.isOverride ? "Override" : "Base", fromCurrency, toCurrency, result.Rate, result.ASOFDATE, date, companyId);
+
+            return result.Rate;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_FXRATE, decimal?>> BaseRateSelector(ExchangeRateBasis basis)
+        {
+            return x => basis == ExchangeRateBasis.Low ? x.LOWRATE :
+                        basis == ExchangeRateBasis.High ? x.HIGHRATE :
+                        basis == ExchangeRateBasis.Close ? x.CLOSERATE :
+                        basis == ExchangeRateBasis.Average ? x.AVERAGERATE :
+                        default;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_FXRATE_OVERRIDE, decimal?>> OverrideRateSelector(ExchangeRateBasis basis)
+        {
+            return x => basis == ExchangeRateBasis.Low ? x.LOWRATE :
+                        basis == ExchangeRateBasis.High ? x.HIGHRATE :
+                        basis == ExchangeRateBasis.Close ? x.CLOSERATE :
+                        basis == ExchangeRateBasis.Average ? x.AVERAGERATE :
+                        basis == ExchangeRateBasis.Special ? x.SPECIALRATE :
+                        default;
+        }
     }
 }
-

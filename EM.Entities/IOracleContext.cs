@@ -513,12 +513,13 @@ namespace EM.Entities
 
         //Foreign Currency Exchange Rates
         #region FxRates 
-        DbSet<EmsFxRate> EmsFxRates { get; set; }
-        DbSet<EmsFxRateOverride> EmsFxRateOverrides { get; set; }
+        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
+        DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
 
         #region FxRates Views
 
-        DbSet<VEmsFxRate> VEmsFxRates { get; set; }
+        DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
 
         #endregion
         #endregion
@@ -539,8 +540,6 @@ namespace EM.Entities
 
         #endregion
         
-        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
-
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

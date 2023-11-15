@@ -318,7 +318,7 @@ namespace EM.Services
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
-            
+
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
             collection.AddScoped<IAccountingValidationRepository, AccountingValidationRepository>();
@@ -502,7 +502,7 @@ namespace EM.Services
             collection.AddHttpClient<IXigniteClient, XigniteClient>();
             collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("XigniteConfiguration").Get<XigniteConfiguration>()));
             collection.AddScoped(isp => isp.GetRequiredService<IOptions<XigniteConfiguration>>().Value);
-            
+
             // Validators
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();

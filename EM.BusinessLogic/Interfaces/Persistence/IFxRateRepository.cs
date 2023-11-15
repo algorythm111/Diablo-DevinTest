@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -19,7 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <returns></returns>
-        Task<IList<FxRateViewResult>> GetExchangeRates(decimal companyId, IEnumerable<string> currencies,
+        Task<IList<FxRateViewResult>> GetExchangeRates(int companyId, IEnumerable<string> currencies,
             DateTime startDate, DateTime endDate);
 
         /// <summary>
@@ -30,7 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="newFxRate"></param>
         /// <returns></returns>
-        Task<ISaveResult> CreateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToCreate newFxRate);
+        Task<ISaveResult> CreateOverrideRateAsync(int userId, int roleId, int companyId, FxRateToCreate newFxRate);
 
         /// <summary>
         /// Update Fx override rate.
@@ -40,7 +41,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="updatedCurrencyRate"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateOverrideRateAsync(decimal userId, decimal roleId, decimal companyId, FxRateToUpdate updatedCurrencyRate);
+        Task<ISaveResult> UpdateOverrideRateAsync(int userId, int roleId, int companyId,
+            FxRateToUpdate updatedCurrencyRate);
 
         /// <summary>
         /// Delete Fx override rate(s).
@@ -48,6 +50,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="rateIds"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteOverrideRatesAsync(decimal companyId, decimal[] rateIds);
+        Task<ISaveResult> DeleteOverrideRatesAsync(int companyId, decimal[] rateIds);
+
+        Task<decimal?> GetLastKnownRate(string fromCurrency, string toCurrency, DateTime date, int companyId, CancellationToken cancellationToken = default);
     }
 }

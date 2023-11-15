@@ -5,7 +5,7 @@
     angular.module('admin.grants').controller('adminGrantsGranteesController', ctrlFn);
 
     ctrlFn.$inject = ["grantService", "$scope", "grantValidationService", "uiAlertsService", "$q", "gatewaySvc", "grantGateway", "$sessionStorage", "$timeout", "$state"];
-    function ctrlFn(grantService, $scope, grantValidationService, uiAlertsService, $q, gatewaySvc, grantGateway, $sessionStorage, $timeout, $state) {
+    function ctrlFn(grantService: GrantService, $scope, grantValidationService, uiAlertsService, $q, gatewaySvc, grantGateway: GrantGateway, $sessionStorage, $timeout, $state) {
         var me = this;
         me.grantService = grantService;
         me.gatewaySvc = gatewaySvc;
@@ -20,7 +20,7 @@
         me.storage = $sessionStorage;
         me.isLoaded = true;
         // column definitions to be passed into the list page directive
-        me.nextStep = function() {
+        me.nextStep = function () {
             $state.go("Details");
         }
         me.columnDefs = [
@@ -62,7 +62,7 @@
             { field: 'equityHolderCompanyInfo.taxEntityCode', displayName: 'TAX ENTITY CODE', visible: false, name: 'equityHolderCompanyInfo.taxEntityCode' },
             { field: 'equityHolderCompanyInfo.terminationDate', displayName: 'TERMINATION DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', name: 'equityHolderCompanyInfo.terminationDate' },
             { field: 'equityHolderCompanyInfo.terminationType', displayName: 'TERMINATION TYPE', visible: false, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.terminationType' },
-            { field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true , name: 'equityHolderCompanyInfo.isBlackoutInsider' },
+            { field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, name: 'equityHolderCompanyInfo.isBlackoutInsider' },
             { field: 'equityHolderCompanyInfo.isSection16Insider', displayName: 'SECTION 16 INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, name: 'equityHolderCompanyInfo.isSection16Insider' },
             { field: 'equityHolderCompanyInfo.isOfficer', displayName: 'OFFICER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, name: 'equityHolderCompanyInfo.isOfficer' },
             { field: 'equityHolderCompanyInfo.isNamedExecutive', displayName: 'NAMED EXECUTIVE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, name: 'equityHolderCompanyInfo.isNamedExecutive' },
@@ -73,9 +73,9 @@
         ];
 
         me.dataPager = getDataPager();
-        
+
         function getDataPager() {
-            return function(pageSize, pageNum, theDate, filters, sort) {
+            return function (pageSize, pageNum, theDate, filters, sort) {
                 if (angular.isUndefined(theDate)) {
                     if (angular.isUndefined(me.asOfDate)) {
                         theDate = new Date();
@@ -105,16 +105,16 @@
             origData.forEach(function (item) {
                 // modify data here
                 newData.push(item);
-                    if (equityHolderIds) {
-                $timeout(function() {
-                    equityHolderIds.forEach(function(equityHolderId) {
-                        if (item.id === equityHolderId) {
-                            me.grantService.preselectedGrantees.rows.push(item);
-                        }
-                    });
+                if (equityHolderIds) {
+                    $timeout(function () {
+                        equityHolderIds.forEach(function (equityHolderId) {
+                            if (item.id === equityHolderId) {
+                                me.grantService.preselectedGrantees.rows.push(item);
+                            }
+                        });
 
-                });
-                    }
+                    });
+                }
             });
 
             return newData;
