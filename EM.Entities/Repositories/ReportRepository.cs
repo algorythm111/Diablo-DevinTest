@@ -215,6 +215,7 @@ namespace EM.Entities.Repositories
         public ISaveResult PersistBatchReport(BatchReport batchReport)
         {
             var result = new SaveResult();
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
             EMS_REPORT_BATCH entity = null;
 
             if (batchReport.Id != 0)
@@ -236,7 +237,7 @@ namespace EM.Entities.Repositories
                 ? "RunOnceBatch " + batchReport.BatchName
                 : batchReport.BatchName;
 
-            entity.DESTINATIONFOLDER = batchReport.DestinationFolder;
+            entity.DESTINATIONFOLDER = batchReport.DestinationFolder.Replace("~\\", reportFolder);
             entity.RUNONCEBATCHFLAG = batchReport.RunBatchOnce ? "Y" : "N";
             entity.APPENDJOBNBRFLAG = batchReport.AppendJobNumberInName ? "Y" : "N";
             entity.PREFIXCLIENTCOMPANYIDFLAG = batchReport.PrefixClientCompanyIdInName ? "Y" : "N";
@@ -421,6 +422,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<BatchReport> QueryBatchReports(int companyId, int? roleId = null, int? batchReportId = null)
         {
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
             var predicate = PredicateBuilder.True<EMS_REPORT_BATCH>();
             predicate = predicate.And(x => x.RUNONCEBATCHFLAG == "N");
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -433,7 +435,7 @@ namespace EM.Entities.Repositories
             {
                 ReportBatchId = b.REPORTBATCHID,
                 BatchName = b.BATCHNAME,
-                DestinationFolder = b.DESTINATIONFOLDER,
+                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder, "~\\"),
                 CompanyName = b.BS__EMS_COMPANY.COMPANYNAME,
                 CompanyId = b.COMPANYID,
                 AppendJobNum = b.APPENDJOBNBRFLAG == "Y",

@@ -58,11 +58,7 @@
         me.initializeNewBatchReport = function () {
             me.profileState.reload()
                 .then(function (data) {
-                    var destinationFolder = "";
-                    if (me.profileState.rootDirectory.endsWith('\\'))
-                        destinationFolder = me.profileState.rootDirectory + me.profileState.clientCompanyId;
-                    else
-                        destinationFolder = me.profileState.rootDirectory + "\\" + me.profileState.clientCompanyId;
+                    var destinationFolder = `~\\${me.profileState.clientCompanyId}`;
                     me.batchReport = {
                         id: 0,
                         companyId: me.profileState.companyId,
