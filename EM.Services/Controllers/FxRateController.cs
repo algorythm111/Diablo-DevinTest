@@ -43,8 +43,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get Fx rate(s) along with override rate(s).
         /// </summary>
-        /// <param name="dateFrom"></param>
-        /// <param name="dateTo"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="filters"></param>
@@ -58,7 +56,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(FxRateViewResultDTO))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetExchangeRateAsync(DateTime dateFrom, DateTime dateTo, int pageSize, int page, string filters, string sort)
+        public async Task<HttpResponseMessage> GetExchangeRateAsync(int pageSize, int page, string filters, string sort)
         {
             var deserializedFilters = !string.IsNullOrWhiteSpace(filters) ?
                         JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) :
@@ -82,7 +80,7 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            var (rates, totalResults) = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var (rates, totalResults) = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var exchangeRates = Mapper.Map<IList<FxRateViewResultDTO>>(rates);
 
             return Request.CreateResponseMessage(exchangeRates, totalResults);

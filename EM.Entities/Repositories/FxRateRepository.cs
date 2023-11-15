@@ -38,8 +38,6 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="currencies"></param>
-        /// <param name="startDate"></param>
-        /// <param name="endDate"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="filters"></param>
@@ -48,7 +46,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Transaction]
         public async Task<(IList<FxRateViewResult>, int)> GetExchangeRates(int companyId,
-            IEnumerable<string> currencies, DateTime startDate, DateTime endDate, int pageSize,
+            IEnumerable<string> currencies, int pageSize,
             int page, Dictionary<string, List<string>> filters,
             string sortColumn, bool sortDescending)
         {
@@ -63,15 +61,9 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
             predicate = predicate.And(x =>
                 currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
-            if (filters.Count == 0)
-            {
-                predicate = predicate.And(x => x.ASOFDATE >= startDate && x.ASOFDATE <= endDate);
-            }
-            else
-            {
-                var filterPredicate = BuildFilterPredicate(filters);
-                predicate = predicate.And(filterPredicate);
-            }
+
+            var filterPredicate = BuildFilterPredicate(filters);
+            predicate = predicate.And(filterPredicate);
             var rates = context.VEmsFxRates
                                                         .AsExpandable()
                                                         .Where(predicate)

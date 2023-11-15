@@ -152,10 +152,23 @@
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = true;
 
+        vm.getFromDate = function () {
+            var dateFrom = new Date();
+            dateFrom.setMonth(dateFrom.getMonth() - vm.nextPage);
+            return dateFrom.toISOString().substr(0, 10);
+        }
+        vm.getToDate = function () {
+            var dateTo = new Date();
+            dateTo.setMonth(dateTo.getMonth() - (vm.nextPage - 1));
+            return dateTo.toISOString().substr(0, 10);
+        }
+
         // server side filtering models
         vm.nextPage = 1;
         vm.pageSize = 10;
-        vm.filters = {};
+        vm.filters = {
+            asOfDate: [vm.getFromDate(), vm.getToDate()]
+        };
         vm.sort = {
             sortColumn: "asOfDate",
             sortDescending: true
@@ -167,12 +180,7 @@
         vm.gridOptions.infiniteScrollUp = false;
 
         vm.reloadData = function () {
-            var dateFrom = new Date();
-            dateFrom.setMonth(dateFrom.getMonth() - vm.nextPage);
-            var dateTo = new Date();
-            dateTo.setMonth(dateTo.getMonth() - (vm.nextPage - 1));
-
-            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), vm.nextPage, vm.pageSize, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
+            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(vm.nextPage, vm.pageSize, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
             dataPromise.then(function (result) {
                 result.data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
@@ -375,10 +383,15 @@
                         500);
                 });
         }
-
+        vm.sortChanged = function (grid, sortColumns) {
+            $scope.loadServerData(grid.gridCols, sortColumns, true);
+            vm.columnDefs.forEach(function (col) {
+                col.headerCellClass = applySortStyles;
+            });
+        }
         $scope.loadServerData = function (gridCols, sortCols, initialMode) {
             if (gridCols) {
-                vm.filterObj = {};
+                vm.filters = {};
                 gridCols.forEach(function (col) {
                     if (col.filters[0].term) {
                         var defName = col.field;
@@ -387,9 +400,9 @@
                         if (col.filters.length === 2) {
                             var startDate = col.filters[0].term;
                             var endDate = col.filters[1].term;
-                            vm.filterObj[defName.toLowerCase()] = [startDate, endDate];
+                            vm.filters[defName.toLowerCase()] = [startDate, endDate];
                         } else {
-                            vm.filterObj[defName.toLowerCase()] = [term];
+                            vm.filters[defName.toLowerCase()] = [term];
                         }
                     }
                 });
@@ -397,19 +410,14 @@
 
             // set sorts
             if (sortCols) {
-                vm.sortObj = {};
+                vm.sort = {};
                 sortCols.forEach(function (col) {
-                    vm.sortObj.sortColumn = col.field;
-                    vm.sortObj.sortDescending = col.sort.direction !== 'asc';
+                    vm.sort.sortColumn = col.field;
+                    vm.sort.sortDescending = col.sort.direction !== 'asc';
                 });
             }
 
-            var dateFrom = new Date();
-            dateFrom.setMonth(dateFrom.getMonth() - vm.pageSize);
-            var dateTo = new Date();
-            dateTo.setMonth(dateTo.getMonth() - (vm.pageSize - 1));
-
-            var promise = currencyExchangeRatesGateway.getExchangeRate(dateFrom, dateTo, vm.nextPage, vm.pageSize, vm.filters, vm.sort);
+            var promise = currencyExchangeRatesGateway.getExchangeRate(vm.nextPage, vm.pageSize, vm.filters, vm.sort);
             vm.utilitiesMainService.isInitialized.initialized = false;
 
             promise.then(function (result) {
@@ -429,6 +437,13 @@
             promise.finally(function () {
                 vm.utilitiesMainService.isInitialized.initialized = true;
             });
+        }
+
+        function applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
+            if (col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC) {
+                return 'certent-underline';
+            }
+            return '';
         }
 
         function canDelete() {

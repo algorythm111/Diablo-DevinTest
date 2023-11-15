@@ -7,8 +7,8 @@
         var me = this;
         const fxRateUrl = '/em/api/fxrate';
 
-        me.getExchangeRate = function (dateFrom, dateTo, page, pageSize, filters, sort) {
-            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams(fxRateUrl, { dateFrom: dateFrom, dateTo: dateTo, pageSize: pageSize, page: page, filters: filters, sort: sort });
+        me.getExchangeRate = function (page, pageSize, filters, sort) {
+            var getCurrencyRateByDateRangeResource = gatewaySvc.createResourceWithParams(fxRateUrl, { pageSize: pageSize, page: page, filters: filters, sort: sort });
             var deferredValue = $q.defer();
             var promise = getCurrencyRateByDateRangeResource.query().$promise;
             promise.then(function (result) {

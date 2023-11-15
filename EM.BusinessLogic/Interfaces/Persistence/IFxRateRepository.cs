@@ -17,8 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="currencies"></param>
-        /// <param name="startDate"></param>
-        /// <param name="endDate"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="filters"></param>
@@ -26,7 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         Task<(IList<FxRateViewResult>, int)> GetExchangeRates(int companyId, IEnumerable<string> currencies,
-            DateTime startDate, DateTime endDate, int pageSize, int page,
+             int pageSize, int page,
             Dictionary<string, List<string>> filters, string sortColumn, bool sortDescending);
 
         /// <summary>
