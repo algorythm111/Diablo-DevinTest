@@ -76,16 +76,13 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
-
-            if (!foreignExchangeRateFeature.Enabled)
+            //This code is already checking the fx rate feature flag.
+            //So just checking the company's multi-currency flag.
+            var companyData = _companyRepo.GetBasicCompanyById(companyId);
+            if (!(companyData?.CurrencySettings?.AllowMultiCurrency ?? false))
             {
-                var companyData = _companyRepo.GetBasicCompanyById(companyId);
-                if (!(companyData?.CurrencySettings?.AllowMultiCurrency ?? false))
-                {
-                    var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
-                    paths.Remove(itemToRemove);
-                }
+                var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
+                paths.Remove(itemToRemove);
             }
 
             var pleclearanceRequestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
