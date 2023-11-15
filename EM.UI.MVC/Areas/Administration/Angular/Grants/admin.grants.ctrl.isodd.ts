@@ -6,7 +6,7 @@
 
     controllerFn.$inject = ["grantService", "grantGateway", "validationService", "$scope", "uiAlertsService", "$q", "$timeout", "$localStorage"];
 
-    function controllerFn(grantService: GrantService, grantGateway, validationService, $scope, uiAlertsService, $q, $timeout, $localStorage) {
+    function controllerFn(grantService: GrantService, grantGateway: GrantGateway, validationService, $scope, uiAlertsService, $q, $timeout, $localStorage) {
 
         var vm = this;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;

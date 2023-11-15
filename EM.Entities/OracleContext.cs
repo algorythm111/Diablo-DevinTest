@@ -706,6 +706,7 @@ namespace EM.Entities
 
         //Fx Currency Rates
         #region FxRates 
+        public DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
         public DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
         public DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
 
@@ -720,10 +721,6 @@ namespace EM.Entities
         //home
         #region Home
         public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
-        #endregion
-
-        #region FxRates
-        public DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
         #endregion
 
         //features
@@ -1638,6 +1635,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
+
+            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
+
 
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -50,5 +51,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="rateIds"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteOverrideRatesAsync(int companyId, decimal[] rateIds);
+
+        Task<decimal?> GetLastKnownRate(string fromCurrency, string toCurrency, DateTime date, int companyId, CancellationToken cancellationToken = default);
     }
 }

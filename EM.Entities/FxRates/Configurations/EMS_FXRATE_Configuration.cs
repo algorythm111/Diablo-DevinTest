@@ -17,7 +17,7 @@ namespace EM.Entities.FxRates.Configurations
             //Property Mappings - Mandatory
             Property(e => e.FXRATEID).HasPrecision(38, 0).IsRequired();
             Property(e => e.CREATEDATE).IsRequired();
-            Property(e => e.AsOfDate).IsRequired();
+            Property(e => e.ASOFDATE).IsRequired();
             Property(e => e.CURRENCYCODE).IsUnicode(false).HasMaxLength(3).IsFixedLength().IsRequired();
             Property(e => e.TARGETCURRENCYCODE).IsUnicode(false).HasMaxLength(3).IsFixedLength().IsRequired();
             Property(e => e.OPENRATE).HasPrecision(38, 0).IsRequired();

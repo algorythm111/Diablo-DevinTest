@@ -4,10 +4,17 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Common;
+using EM.Services.Models;
+using EM.Services.Providers.CurrencyRates;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -18,14 +25,17 @@ namespace EM.Services.Controllers
     public class CurrencyController : BaseController
     {
         private readonly ICurrencyRatesProvider _currencyRatesProvider;
+        private readonly IFxRateRepository _fxRateRepository;
 
         /// <summary>
         /// Currency FX Rates API
         /// </summary>
         /// <param name="currencyRatesProvider"></param>
-        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider)
+        /// <param name="fxRateRepository"></param>
+        public CurrencyController(ICurrencyRatesProvider currencyRatesProvider, IFxRateRepository fxRateRepository)
         {
             _currencyRatesProvider = currencyRatesProvider;
+            _fxRateRepository = fxRateRepository;
         }
 
         /// <summary>
@@ -59,6 +69,25 @@ namespace EM.Services.Controllers
                 }
             }
             return Request.CreateResponse(new { response });
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="date"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("rate")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetRate(string from, string to, DateTime date, CancellationToken cancellationToken)
+        {
+            var result = await _fxRateRepository.GetLastKnownRate(from, to, date, SessionVars.CompanyID, cancellationToken);
+            if (result.HasValue) return Request.CreateResponse(new PrimitiveDTO() { Value = result.Value });
+            return Request.CreateResponse(HttpStatusCode.BadRequest);
         }
     }
 }
