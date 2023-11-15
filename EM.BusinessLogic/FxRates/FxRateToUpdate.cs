@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.FxRates
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
 
-        public async Task<ISaveResult> UpdateAsync(IFxRateRepository repo, decimal companyId, decimal userId, decimal roleId)
+        public async Task<ISaveResult> UpdateAsync(IFxRateRepository repo, int companyId, int userId, int roleId)
         {
             var validationResult = Validate();
             if (validationResult.IsValid)

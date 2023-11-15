@@ -706,12 +706,12 @@ namespace EM.Entities
 
         //Fx Currency Rates
         #region FxRates 
-        public DbSet<EmsFxRate> EmsFxRates { get; set; }
-        public DbSet<EmsFxRateOverride> EmsFxRateOverrides { get; set; }
+        public DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        public DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
 
         #region FxRates Views
 
-        public DbSet<VEmsFxRate> VEmsFxRates { get; set; }
+        public DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
 
         #endregion  FxRates Views
 
@@ -1473,9 +1473,9 @@ namespace EM.Entities
             //Fx Rates
             #region Fx Rates
 
-            modelBuilder.Configurations.Add(new EmsFxRateOverrideConfiguration());
-            modelBuilder.Configurations.Add(new EmsFxRateConfiguration());
-            modelBuilder.Configurations.Add(new VEmsFxRateConfiguration());
+            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
+            modelBuilder.Configurations.Add(new V_EMS_FX_RATE_Configuration());
 
             #endregion
 
