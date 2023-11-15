@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
 using EM.Entities.Views;
+using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -39,13 +40,20 @@ namespace EM.Entities.Repositories
         /// <param name="currencies"></param>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortColumn"></param>
+        /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<IList<FxRateViewResult>> GetExchangeRates(int companyId, IEnumerable<string> currencies,
-            DateTime startDate, DateTime endDate)
+        public async Task<(IList<FxRateViewResult>, int)> GetExchangeRates(int companyId,
+            IEnumerable<string> currencies, DateTime startDate, DateTime endDate, int pageSize,
+            int page, Dictionary<string, List<string>> filters,
+            string sortColumn, bool sortDescending)
         {
             if (currencies is null)
-                return Enumerable.Empty<FxRateViewResult>().ToList();
+                return (Enumerable.Empty<FxRateViewResult>().ToList(), 0);
 
             var currenciesList = currencies.ToList();
             var predicate = PredicateBuilder.True<V_EMS_FX_RATE>();
@@ -55,8 +63,16 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
             predicate = predicate.And(x =>
                 currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
-
-            var rates = await context.VEmsFxRates
+            if (filters.Count == 0)
+            {
+                predicate = predicate.And(x => x.ASOFDATE >= startDate && x.ASOFDATE <= endDate);
+            }
+            else
+            {
+                var filterPredicate = BuildFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            var rates = context.VEmsFxRates
                                                         .AsExpandable()
                                                         .Where(predicate)
                                                         .Select(rate => new FxRateViewResult
@@ -74,12 +90,11 @@ namespace EM.Entities.Repositories
                                                             SpecialRate = rate.SPECIALRATE,
                                                             IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
                                                         })
-                                                        .OrderByDescending(rate => rate.AsOfDate)
-                                                        .ThenByDescending(d => d.CurrencyCode)
-                                                        .Take(10)
-                                                        .ToListAsync();
+                                                        .Sort(GetPriceSort(sortColumn), sortDescending);
 
-            return rates;
+            var materializedRates = await rates.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
+
+            return (materializedRates, rates.Count());
         }
 
         /// <summary>
@@ -194,11 +209,96 @@ namespace EM.Entities.Repositories
                 return result;
             }
             return result;
-            }
+        }
 
         #endregion
 
         #region Private Method
+
+        [Trace]
+        private static string GetPriceSort(string sortCol)
+        {
+            switch (sortCol)
+            {
+                case "asOfDate":
+                    return "AsOfDate";
+                case "currencyCode":
+                    return "CurrencyCode";
+                case "targetCurrencyCode":
+                    return "TargetCurrencyCode";
+                case "highRate":
+                    return "HighRate";
+                case "lowRate":
+                    return "LowRate";
+                case "averageRate":
+                    return "AverageRate";
+                case "openRate":
+                    return "OpenRate";
+                case "closeRate":
+                    return "CloseRate";
+                case "specialRate":
+                    return "SpecialRate";
+                default:
+                    return "AsOfDate";
+            }
+        }
+
+        [Trace]
+        private static Expression<Func<V_EMS_FX_RATE, bool>> BuildFilterPredicate(IReadOnlyDictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<V_EMS_FX_RATE>();
+
+            if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
+            {
+                var startDate = filters["asOfDate"][0].ToDateTime();
+                var endDate = filters["asOfDate"][1].ToDateTime();
+
+                predicate = predicate.And(x => x.ASOFDATE >= startDate && x.ASOFDATE <= endDate);
+            }
+            if (filters.ContainsKey("highRate") && filters["highRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["highRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.HIGHRATE == price);
+
+            }
+            if (filters.ContainsKey("lowRate") && filters["lowRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["lowRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.LOWRATE == price);
+            }
+            if (filters.ContainsKey("averageRate") && filters["averageRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["averageRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.AVERAGERATE == price);
+
+            }
+            if (filters.ContainsKey("openRate") && filters["openRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["openRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.OPENRATE == price);
+            }
+            if (filters.ContainsKey("closeRate") && filters["closeRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["closeRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.CLOSERATE == price);
+            }
+            if (filters.ContainsKey("specialRate") && filters["specialRate"].Count > 0)
+            {
+                if (decimal.TryParse(filters["specialRate"].FirstOrDefault(), out var price))
+                    predicate = predicate.And(x => x.SPECIALRATE == price);
+            }
+            if (filters.ContainsKey("currencyCode") && filters["currencyCode"].Count > 0)
+            {
+                var currencyCode = filters["currencyCode"].FirstOrDefault();
+                predicate = predicate.And(x => x.CURRENCYCODE == currencyCode);
+            }
+            if (filters.ContainsKey("targetCurrencyCode") && filters["targetCurrencyCode"].Count > 0)
+            {
+                var targetCurrencyCode = filters["targetCurrencyCode"].FirstOrDefault();
+                predicate = predicate.And(x => x.TARGETCURRENCYCODE == targetCurrencyCode);
+            }
+            return predicate;
+        }
 
         [Trace]
         private async Task<EMS_FXRATE_OVERRIDE> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
@@ -217,7 +317,7 @@ namespace EM.Entities.Repositories
             FxRateToCreate newFxRate)
         {
             return new EMS_FXRATE_OVERRIDE
-        {
+            {
                 ASOFDATE = newFxRate.AsOfDate,
                 CURRENCYCODE = newFxRate.FromCurrency,
                 TARGETCURRENCYCODE = newFxRate.ToCurrency,

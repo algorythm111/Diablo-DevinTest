@@ -712,10 +712,6 @@
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
     <Compile Include="FxRates\EMS_FXRATE.cs" />
     <Compile Include="FxRates\EMS_CURRENCY.cs" />
-    <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
-    <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
-    <Compile Include="FxRates\EMS_FXRATE.cs" />
-    <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
     <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />

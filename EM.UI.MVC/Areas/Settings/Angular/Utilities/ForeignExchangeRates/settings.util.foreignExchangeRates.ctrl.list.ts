@@ -22,9 +22,7 @@
             fromCurrency: '',
             toCurrency: ''
         };
-        if (vm.foreignExchangeRateEnabled && vm.allowMultiCurrency) {
-            reloadData();
-        }
+
         vm.selectedRows = [];
 
         vm.canWrite = $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin;
@@ -52,6 +50,7 @@
                     type: "date",
                     cellFilter: "date:'MM/dd/yyyy'",
                     cellClass: "grid-align-center-read-only",
+                    enableColumnMenu: false,
                     enableCellEdit: false,
                     filterHeaderTemplate:
                         '<div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From" class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/> <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"  type="text" ng-model="col.filters[1].term"/></div>',
@@ -63,6 +62,7 @@
                     field: "currencyCode",
                     displayName: "From Currency",
                     enableCellEdit: false,
+                    enableColumnMenu: false,
                     cellClass: "grid-align-center-read-only",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
@@ -70,6 +70,7 @@
                     field: "targetCurrencyCode",
                     displayName: "To Currency",
                     enableCellEdit: false,
+                    enableColumnMenu: false,
                     cellClass: "grid-align-center-read-only",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
@@ -132,6 +133,9 @@
                     displayName: "Default Rate",
                     cellClass: "grid-align-number-right-read-only",
                     enableCellEdit: false,
+                    enableColumnMenu: false,
+                    enableSorting: false,
+                    enableFiltering: false,
                     cellFilter: "currency :'' : '5'",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
@@ -147,6 +151,53 @@
         vm.gridOptions.exporterCsvFilename = 'ForeignExchangeRate.csv';
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = true;
+
+        // server side filtering models
+        vm.nextPage = 1;
+        vm.pageSize = 10;
+        vm.filters = {};
+        vm.sort = {
+            sortColumn: "asOfDate",
+            sortDescending: true
+        };
+
+        // infinite scroll
+        vm.gridOptions.infiniteScrollRowsFromEnd = 50;
+        vm.gridOptions.infiniteScrollDown = true;
+        vm.gridOptions.infiniteScrollUp = false;
+
+        vm.reloadData = function () {
+            var dateFrom = new Date();
+            dateFrom.setMonth(dateFrom.getMonth() - vm.nextPage);
+            var dateTo = new Date();
+            dateTo.setMonth(dateTo.getMonth() - (vm.nextPage - 1));
+
+            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), vm.nextPage, vm.pageSize, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
+            dataPromise.then(function (result) {
+                result.data.forEach(function (item) {
+                    item.asOfDate = new Date(item.asOfDate);
+                    item.defaultRate = getDefaultRate(item);
+                });
+                vm.gridOptions.data = result.data;
+                vm.totalResults = result.totalResults;
+                vm.pagesLoaded = 1;
+
+                var keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
+
+                vm.utilitiesMainService.isInitialized.initialized = true;
+
+                $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
+
+                vm.selectedRows = [];
+                canDelete();
+                canExport();
+            });
+        }
+
+        if (vm.foreignExchangeRateEnabled && vm.allowMultiCurrency) {
+            vm.reloadData();
+        }
+
 
         vm.targetCurrencyChange = function (newCurrency, oldCurrency) {
             vm.exchangeRate.toCurrency = newCurrency;
@@ -191,7 +242,7 @@
                     uiAlertsService.createErrorAlert(resp);
                 });
                 createPromise.finally(function () {
-                    reloadData();
+                    vm.reloadData();
                     vm.exchangeRate = {};
                     $scope.$broadcast("setFormPristine", true);
                 });
@@ -224,7 +275,7 @@
                         uiAlertsService.createErrorAlert(err);
                     });
                     deletePromise.finally(function () {
-                        reloadData();
+                        vm.reloadData();
                     });
                 });
         }
@@ -253,7 +304,7 @@
                 uiAlertsService.createErrorAlert(err);
             });
             updatePromise.finally(function () {
-                reloadData();
+                vm.reloadData();
             });
         }
 
@@ -268,7 +319,10 @@
                             });
                     }, 0);
                 });
-            gridApi.infiniteScroll.on.needLoadMoreData($scope, function () { vm.nextPage = vm.pagesLoaded + 1; $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false); }
+            gridApi.infiniteScroll.on.needLoadMoreData($scope, function () {
+                vm.nextPage = vm.pagesLoaded + 1;
+                $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false);
+            }
             );
 
             gridApi.selection.on.rowSelectionChanged($scope,
@@ -322,6 +376,61 @@
                 });
         }
 
+        $scope.loadServerData = function (gridCols, sortCols, initialMode) {
+            if (gridCols) {
+                vm.filterObj = {};
+                gridCols.forEach(function (col) {
+                    if (col.filters[0].term) {
+                        var defName = col.field;
+                        var term = col.filters[0].term;
+                        // date filter
+                        if (col.filters.length === 2) {
+                            var startDate = col.filters[0].term;
+                            var endDate = col.filters[1].term;
+                            vm.filterObj[defName.toLowerCase()] = [startDate, endDate];
+                        } else {
+                            vm.filterObj[defName.toLowerCase()] = [term];
+                        }
+                    }
+                });
+            }
+
+            // set sorts
+            if (sortCols) {
+                vm.sortObj = {};
+                sortCols.forEach(function (col) {
+                    vm.sortObj.sortColumn = col.field;
+                    vm.sortObj.sortDescending = col.sort.direction !== 'asc';
+                });
+            }
+
+            var dateFrom = new Date();
+            dateFrom.setMonth(dateFrom.getMonth() - vm.pageSize);
+            var dateTo = new Date();
+            dateTo.setMonth(dateTo.getMonth() - (vm.pageSize - 1));
+
+            var promise = currencyExchangeRatesGateway.getExchangeRate(dateFrom, dateTo, vm.nextPage, vm.pageSize, vm.filters, vm.sort);
+            vm.utilitiesMainService.isInitialized.initialized = false;
+
+            promise.then(function (result) {
+                vm.totalResults = result.totalResults;
+                vm.pagesLoaded = Math.ceil(vm.gridOptions.data.length / vm.pageSize);
+
+                if (initialMode) {
+                    vm.gridOptions.data = result.data;
+                } else {
+                    vm.gridOptions.data = vm.gridOptions.data.concat(result.data);
+                }
+
+                var keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
+                $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
+
+            });
+            promise.finally(function () {
+                vm.utilitiesMainService.isInitialized.initialized = true;
+            });
+        }
+
         function canDelete() {
             vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
                 vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
@@ -351,36 +460,6 @@
 
 
             exchangeRateBasis
-        }
-
-        function reloadData() {
-            var dateFrom = new Date();
-            dateFrom.setMonth(dateFrom.getMonth() - 1);
-            var dateTo = new Date();
-            dateTo.setMonth(dateTo.getMonth() - (1 - 1));
-
-            let filters = null;
-            let sort = null;
-            vm.nextPage = 1;
-            vm.pageSize = 500;
-            var dataPromise = currencyExchangeRatesGateway.getExchangeRate(dateFrom.toISOString().substr(0, 10), dateTo.toISOString().substr(0, 10), filters, sort);
-            dataPromise.then(function (result) {
-                result.exchangeRates.forEach(function (item) {
-                    item.asOfDate = new Date(item.asOfDate);
-                    item.defaultRate = getDefaultRate(item);
-                });
-                vm.gridOptions.data = result.exchangeRates;
-                vm.totalResults = result.exchangeRates.length;
-                vm.pagesLoaded = 1;
-
-                var keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
-
-                $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
-
-                vm.selectedRows = [];
-                canDelete();
-                canExport();
-            });
         }
 
         function checkStart(term, value, row, column) {

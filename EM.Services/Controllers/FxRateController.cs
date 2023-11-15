@@ -2,9 +2,12 @@
 using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
 using EM.DTO.FxRates;
 using EM.Entities.Results;
+using EM.Services.Helpers;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,9 +43,12 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get Fx rate(s) along with override rate(s).
         /// </summary>
-        /// <param name="companyId"></param>
         /// <param name="dateFrom"></param>
         /// <param name="dateTo"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Errors getting the currency exchange rates. See validation results.</response>
@@ -52,8 +58,16 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(FxRateViewResultDTO))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
+        public async Task<HttpResponseMessage> GetExchangeRateAsync(DateTime dateFrom, DateTime dateTo, int pageSize, int page, string filters, string sort)
         {
+            var deserializedFilters = !string.IsNullOrWhiteSpace(filters) ?
+                        JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) :
+                        new Dictionary<string, List<string>>();
+
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ?
+                JsonConvert.DeserializeObject<SortDTO>(sort) :
+                new SortDTO();
+
             var companyId = SessionVars.CompanyID;
             var companyData = _companyRepo.GetBasicCompanyById(companyId);
             if (companyData is null)
@@ -68,16 +82,15 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            var rates = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo);
+            var (rates, totalResults) = await _fxRateRepo.GetExchangeRates(companyId, availableCurrencies, dateFrom, dateTo, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var exchangeRates = Mapper.Map<IList<FxRateViewResultDTO>>(rates);
 
-            return Request.CreateResponse(new { exchangeRates });
+            return Request.CreateResponseMessage(exchangeRates, totalResults);
         }
 
         /// <summary>
         /// Delete Fx override rate(s).
         /// </summary>
-        /// <param name="companyId"></param>
         /// <param name="rateIds"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -88,7 +101,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteExchangeRate([FromUri] decimal[] rateIds)
+        public async Task<HttpResponseMessage> DeleteExchangeRateAsync([FromUri] decimal[] rateIds)
         {
 
             ISaveResult result;
@@ -111,7 +124,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Create a new Fx override rate
         /// </summary>
-        /// <param name="companyId"></param>
         /// <param name="fxRateToCreateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -122,7 +134,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateExchangeRate(FxRateToCreateDTO fxRateToCreateDto)
+        public async Task<HttpResponseMessage> CreateExchangeRateAsync(FxRateToCreateDTO fxRateToCreateDto)
         {
             ISaveResult result;
             try
@@ -147,7 +159,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Update Fx override rate.
         /// </summary>
-        /// <param name="companyId"></param>
         /// <param name="fxRateToUpdateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -158,7 +169,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateExchangeRate(FxRateToUpdateDTO fxRateToUpdateDto)
+        public async Task<HttpResponseMessage> UpdateExchangeRateAsync(FxRateToUpdateDTO fxRateToUpdateDto)
         {
             ISaveResult result;
             try
