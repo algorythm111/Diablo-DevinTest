@@ -1636,10 +1636,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
-            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
-
-
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }
 
