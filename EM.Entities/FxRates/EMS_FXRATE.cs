@@ -1,14 +1,9 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using EM.BusinessLogic.FxRates.Enums;
 
 namespace EM.Entities.FxRates
 {
     public class EMS_FXRATE
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal FXRATEID { get; set; }
 
         public DateTimeOffset CREATEDATE { get; set; }
@@ -19,10 +14,8 @@ namespace EM.Entities.FxRates
 
         public DateTime? ENDDATE { get; set; }
 
-        [StringLength(3)]
         public string CURRENCYCODE { get; set; }
 
-        [StringLength(3)]
         public string TARGETCURRENCYCODE { get; set; }
 
         public decimal OPENRATE { get; set; }
