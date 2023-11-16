@@ -111,7 +111,7 @@
                                 <!-- Grant Price -->
                                 <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType !== 'PIU'">
                                     <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                         <input type="text" name="grantPrice" id="grantPrice" class="form-control input-sm text-right" readonly 
                                            ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.marketPriceAtAward" format-numbers/>
                                            <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -230,7 +230,7 @@
                             <!-- Shares Withheld FMV Override -->
                             <div class="form-group col-sm-3">
                                 <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers valuetype="price" precision="25" />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -240,7 +240,7 @@
                             <!---Sale Price -->
                             <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
                                 <label for="salePrice" class="form-label">SALE PRICE</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="salePrice" id="salePrice" class="form-control input-sm text-right" required element-modifier="inputValModifier"
                                        ng-model="ctrl.transactionSvc.rsEvent.salePrice" format-numbers />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -257,7 +257,7 @@
                             <!-- FMV on Event Date-->
                             <div class="form-group col-sm-3">
                                 <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers valuetype="price" precision="25" />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -267,7 +267,7 @@
                             <!-- Ordinary Income -->
                             <div class="form-group col-sm-3">
                                 <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}"">
                                 <input type="text" name="ordinaryIncome" id="ordinaryIncome" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.transactionSvc.rsEvent.ordinaryIncome" format-numbers />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -277,7 +277,7 @@
                             <!-- Fees and Comissions-->
                             <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
                                 <label for="feesAndCommissions" class="form-label">FEES AND COMISSIONS</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="feesAndCommissions" id="feesAndCommissions" class="form-control input-sm text-right" required element-modifier="inputValModifier"
                                        ng-model="ctrl.transactionSvc.rsEvent.feesAndCommissions" format-numbers />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -287,7 +287,7 @@
                             <!-- Cash Distributed -->
                             <div class="form form-group col-sm-3">
                                 <label for="cashDistributed" class="form-label">CASH DISTRIBUTED</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="cashDistributed" id="cashDistributed" class="form-control input-sm text-right" required element-modifier="inputValModifier"
                                        ng-model="ctrl.transactionSvc.rsEvent.cashDistributed" format-numbers />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -311,7 +311,7 @@
                             <!-- CASH DEU DISTRIBUTIONS -->
                             <div class="form-group col-sm-3">
                                 <label for="cashDEUDistributions" class="form-label">CASH DEU DISTRIBUTIONS</label>
-                                <div class="input-group">
+                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                 <input type="text" name="cashDEUDistributions" id="cashDEUDistributions" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.transactionSvc.rsEvent.cashDEUDistributions" />
                                        <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -439,13 +439,13 @@
                                 </div>
                             </div>
                             <div class="col-sm-2" ng-if="taxItem.isRate">
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%" disabled="disabled"/>
                                 </div>
                             </div>
                             <div class="col-sm-2" ng-if="!taxItem.isRate">
                                 <div class="form-group">
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}" disabled="disabled" />
                                     <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>
@@ -453,7 +453,7 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="form-group">
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers/>
                                     <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>
@@ -461,7 +461,7 @@
                             </div>
                             <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
                                 <div class="form-group">
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
                                     <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>
@@ -469,7 +469,7 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="form-group">
-                                    <div class="input-group">
+                                    <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
                                     <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>

@@ -78,7 +78,7 @@
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                            <div class="input-group">
+                            <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                             <input type="text" name="grantPrice" id="grantPrice" class="form-control input-sm text-right" readonly
                                    ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.grantPrice" format-numbers />
                                    <span ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -137,7 +137,7 @@
                     <div class="row">
                         <div class="form-group col-sm-3">
                             <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
-                            <div class="input-group">
+                            <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                             <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
                                    ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.fmVonEventDate" format-numbers valuetype="price" precision="25" />
                                    <span ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -145,7 +145,7 @@
                             </div>
                         <div class="form form-group col-sm-3">
                             <label for="repurchasePrice" class="form-label">REPURCHASE PRICE</label>
-                            <div class="input-group">
+                            <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                             <input type="text" name="repurchasePrice" id="repurchasePrice" class="form-control input-sm text-right" required element-modifier="inputValModifier"
                                    ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.repurchasePrice" format-numbers />
                                    <span ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -153,7 +153,7 @@
                             </div>
                         <div class="form-group col-sm-3">
                             <label for="repurchaseCost" class="form-label">REPURCHASE COST</label>
-                            <div class="input-group">
+                            <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                             <input type="text" name="repurchaseCost" id="repurchaseCost" class="form-control input-sm text-right" readonly
                                    ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.repurchaseCost" format-numbers />
                                    <span ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}}</span>
