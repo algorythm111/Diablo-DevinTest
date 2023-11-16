@@ -27,7 +27,7 @@
 
         vm.canWrite = $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin;
         vm.canDelete = false;
-        vm.canExport = true;
+        vm.canExport = false;
 
         vm.gridOptions = {
             columnDefs: [
@@ -81,6 +81,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate===true",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -90,6 +91,7 @@
                     cellFilter: "currency : '' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -99,6 +101,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -108,6 +111,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -117,6 +121,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -126,6 +131,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
+                    cellEditableCondition: "row.entity.isOverrideRate",
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -152,27 +158,45 @@
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = true;
 
-        vm.getFromDate = function () {
-            var dateFrom = new Date();
-            dateFrom.setMonth(dateFrom.getMonth() - vm.nextPage);
-            return dateFrom.toISOString().substr(0, 10);
-        }
-        vm.getToDate = function () {
-            var dateTo = new Date();
-            dateTo.setMonth(dateTo.getMonth() - (vm.nextPage - 1));
-            return dateTo.toISOString().substr(0, 10);
-        }
-
         // server side filtering models
         vm.nextPage = 1;
-        vm.pageSize = 10;
-        vm.filters = {
-            asOfDate: [vm.getFromDate(), vm.getToDate()]
-        };
+        vm.pageSize = 500;
+        vm.filters = {};
         vm.sort = {
             sortColumn: "asOfDate",
             sortDescending: true
         };
+
+        function canDelete() {
+            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
+                vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
+        }
+
+        function canExport() {
+            vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
+        }
+
+        vm.getDefaultRate = function (fxRate) {
+            switch (exchangeRateBasis) {
+                case 'Close':
+                    return fxRate['closeRate'];
+                case 'Average':
+                    return fxRate['averageRate'];
+                case 'High':
+                    return fxRate['highRate'];
+                case 'Low':
+                    return fxRate['lowRate'];
+                case 'Special':
+                    return fxRate['specialeRate'];
+                case 'Open':
+                    return fxRate['openRate'];
+                default:
+                    return '';
+            }
+
+
+            exchangeRateBasis
+        }
 
         // infinite scroll
         vm.gridOptions.infiniteScrollRowsFromEnd = 50;
@@ -184,7 +208,7 @@
             dataPromise.then(function (result) {
                 result.data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
-                    item.defaultRate = getDefaultRate(item);
+                    item.defaultRate = vm.getDefaultRate(item);
                 });
                 vm.gridOptions.data = result.data;
                 vm.totalResults = result.totalResults;
@@ -195,10 +219,10 @@
                 vm.utilitiesMainService.isInitialized.initialized = true;
 
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
+                $scope.gridApi.selection.clearSelectedRows();
 
-                vm.selectedRows = [];
-                canDelete();
-                canExport();
+                vm.canDelete();
+                vm.canExport();
             });
         }
 
@@ -336,8 +360,8 @@
             gridApi.selection.on.rowSelectionChanged($scope,
                 function () {
                     vm.selectedRows = gridApi.selection.getSelectedRows();
-                    canDelete();
-                    canExport();
+                    vm.canDelete();
+                    vm.canExport();
                 });
             gridApi.selection.on.rowSelectionChangedBatch($scope,
                 function () {
@@ -354,8 +378,8 @@
                     }
 
                     vm.selectedRows = gridApi.selection.getSelectedRows();
-                    canDelete();
-                    canExport();
+                    vm.canDelete();
+                    vm.canExport();
                 });
 
             gridApi.core.on.sortChanged($scope, function (grid, sort) {
@@ -396,7 +420,7 @@
                     if (col.filters[0].term) {
                         var defName = col.field;
                         var term = col.filters[0].term;
-                        // date filter
+                        // asOfDate filter
                         if (col.filters.length === 2) {
                             var startDate = col.filters[0].term;
                             var endDate = col.filters[1].term;
@@ -444,37 +468,6 @@
                 return 'certent-underline';
             }
             return '';
-        }
-
-        function canDelete() {
-            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
-                vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
-        }
-
-        function canExport() {
-            vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
-        }
-
-        function getDefaultRate(fxRate) {
-            switch (exchangeRateBasis) {
-                case 'Close':
-                    return fxRate['closeRate'];
-                case 'Average':
-                    return fxRate['averageRate'];
-                case 'High':
-                    return fxRate['highRate'];
-                case 'Low':
-                    return fxRate['lowRate'];
-                case 'Special':
-                    return fxRate['specialeRate'];
-                case 'Open':
-                    return fxRate['openRate'];
-                default:
-                    return '';
-            }
-
-
-            exchangeRateBasis
         }
 
         function checkStart(term, value, row, column) {

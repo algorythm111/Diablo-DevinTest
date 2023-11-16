@@ -8,8 +8,6 @@ namespace EM.BusinessLogic.FxRates.Validation
         {
             RuleFor(x => x.Id)
                 .GreaterThan(0);
-            RuleFor(x => x.CompanyId)
-                .GreaterThan(0);
 
             RuleFor(x => x.HighRate)
                 .GreaterThanOrEqualTo(x => x.LowRate);
