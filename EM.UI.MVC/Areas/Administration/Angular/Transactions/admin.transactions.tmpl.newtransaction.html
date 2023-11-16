@@ -187,7 +187,7 @@
                                         <p title="{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}">{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1">
+                                <div class="col-sm-1" ng-if="ctrl.displayGrantPriceInput()">
                                     <div class="form-group grid-align-number-right">
                                         <p>{{grant.grantPriceInput.value | number: 2}} {{grant.grantPriceInput.currency}}</p>
                                     </div>
