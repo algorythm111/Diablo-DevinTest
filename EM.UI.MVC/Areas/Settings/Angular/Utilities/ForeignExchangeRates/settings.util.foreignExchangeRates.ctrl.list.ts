@@ -29,6 +29,10 @@
         vm.canDelete = false;
         vm.canExport = false;
 
+        vm.canEdit = function ($scope) {
+            return $scope.row.entity.isOverrideRate;
+        }
+
         vm.gridOptions = {
             columnDefs: [
                 {
@@ -81,7 +85,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate===true",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -91,7 +95,7 @@
                     cellFilter: "currency : '' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -101,7 +105,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -111,7 +115,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -121,7 +125,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -131,7 +135,7 @@
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: vm.canWrite,
-                    cellEditableCondition: "row.entity.isOverrideRate",
+                    cellEditableCondition: vm.canEdit,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
                 {
@@ -166,15 +170,6 @@
             sortColumn: "asOfDate",
             sortDescending: true
         };
-
-        function canDelete() {
-            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
-                vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
-        }
-
-        function canExport() {
-            vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
-        }
 
         vm.getDefaultRate = function (fxRate) {
             switch (exchangeRateBasis) {
@@ -221,8 +216,8 @@
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
                 $scope.gridApi.selection.clearSelectedRows();
 
-                vm.canDelete();
-                vm.canExport();
+                canDelete();
+                canExport();
             });
         }
 
@@ -360,8 +355,8 @@
             gridApi.selection.on.rowSelectionChanged($scope,
                 function () {
                     vm.selectedRows = gridApi.selection.getSelectedRows();
-                    vm.canDelete();
-                    vm.canExport();
+                    canDelete();
+                    canExport();
                 });
             gridApi.selection.on.rowSelectionChangedBatch($scope,
                 function () {
@@ -378,8 +373,8 @@
                     }
 
                     vm.selectedRows = gridApi.selection.getSelectedRows();
-                    vm.canDelete();
-                    vm.canExport();
+                    canDelete();
+                    canExport();
                 });
 
             gridApi.core.on.sortChanged($scope, function (grid, sort) {
@@ -409,8 +404,8 @@
         }
         vm.sortChanged = function (grid, sortColumns) {
             $scope.loadServerData(grid.gridCols, sortColumns, true);
-            vm.columnDefs.forEach(function (col) {
-                col.headerCellClass = applySortStyles;
+            vm.gridOptions.columnDefs.forEach(function (col) {
+                col.headerCellClass = vm.applySortStyles;
             });
         }
         $scope.loadServerData = function (gridCols, sortCols, initialMode) {
@@ -463,7 +458,17 @@
             });
         }
 
-        function applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
+
+        function canDelete() {
+            vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&
+                vm.selectedRows.filter(f => !f.isOverrideRate).length === 0;
+        }
+
+        function canExport() {
+            vm.canExport = vm.canWrite && vm.selectedRows.length > 0;
+        }
+
+        vm.applySortStyles = function (grid, row, col, rowRenderIndex, colRenderIndex) {
             if (col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC) {
                 return 'certent-underline';
             }
