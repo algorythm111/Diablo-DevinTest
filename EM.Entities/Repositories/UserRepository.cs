@@ -2634,21 +2634,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void LogSsoTestDiabloMessages(string message, int ssoLogId, ref int messageCount)
-        {
-            messageCount++;
-            var sql = "insert into EMS_SSO_TEST_DIABLO_LOG(logentry, message) values(:inLogEntry, :inMessage)";
-            var p1 = new OracleParameter { ParameterName = "inLogEntry", Value = DateTime.Now };
-            var p2 = new OracleParameter { ParameterName = "inMessage", Value = $"LogId - {ssoLogId} - Message - 0000{messageCount} - {message}" };
-
-            var parameters = new object[] { p1, p2 };
-
-            context.Database.ExecuteSqlCommand(sql, parameters);
-
-            log.Debug("SSO: {SsoLogId} - #{SsoMessageIndex} - {Msg}", ssoLogId, messageCount, message);
-        }
-
-        [Transaction]
         public static string LogSsoParamName(System.Reflection.MethodInfo method, int index)
         {
             string retVal = string.Empty;
