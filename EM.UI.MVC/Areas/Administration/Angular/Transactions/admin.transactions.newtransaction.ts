@@ -93,7 +93,8 @@
         };
 
         vm.displayGrantPriceInput = function () { 
-                return $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency;
+                
+                return $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
         }
 
         vm.pickparticipant = function ($item) {
