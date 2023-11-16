@@ -215,7 +215,6 @@ namespace EM.Entities.Repositories
         public ISaveResult PersistBatchReport(BatchReport batchReport)
         {
             var result = new SaveResult();
-            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
             EMS_REPORT_BATCH entity = null;
 
             if (batchReport.Id != 0)
@@ -237,7 +236,7 @@ namespace EM.Entities.Repositories
                 ? "RunOnceBatch " + batchReport.BatchName
                 : batchReport.BatchName;
 
-            entity.DESTINATIONFOLDER = batchReport.DestinationFolder.Replace("~\\", reportFolder);
+            entity.DESTINATIONFOLDER = batchReport.DestinationFolder;
             entity.RUNONCEBATCHFLAG = batchReport.RunBatchOnce ? "Y" : "N";
             entity.APPENDJOBNBRFLAG = batchReport.AppendJobNumberInName ? "Y" : "N";
             entity.PREFIXCLIENTCOMPANYIDFLAG = batchReport.PrefixClientCompanyIdInName ? "Y" : "N";
