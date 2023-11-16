@@ -214,10 +214,10 @@
                 vm.utilitiesMainService.isInitialized.initialized = true;
 
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
-                $scope.gridApi.selection.clearSelectedRows();
+                //$scope.gridApi.selection.clearSelectedRows();
 
-                canDelete();
-                canExport();
+                //canDelete();
+                //canExport();
             });
         }
 
@@ -249,6 +249,9 @@
 
         vm.exportSelected = function () {
             $scope.gridApi.exporter.csvExport('selected', 'visible');
+            $scope.filterTimeout = $timeout(function () {
+                $scope.gridApi.selection.clearSelectedRows();
+            }, 500);
         }
 
         vm.addNewExchangeRate = function () {
@@ -302,6 +305,7 @@
                         uiAlertsService.createErrorAlert(err);
                     });
                     deletePromise.finally(function () {
+                        $scope.gridApi.selection.clearSelectedRows();
                         vm.reloadData();
                     });
                 });
@@ -360,18 +364,6 @@
                 });
             gridApi.selection.on.rowSelectionChangedBatch($scope,
                 function () {
-                    var gridApi = $scope.gridApi;
-                    var selectedCount = gridApi.selection.getSelectedCount();
-
-                    vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length;
-                    if (vm.gridOptions.allRowsSelected && vm.gridOptions.data.length < vm.totalResults) {
-                        vm.loadAllGridData().then(function () {
-                            $timeout(function () {
-                                gridApi.selection.selectAllVisibleRows();
-                            }, 100);
-                        });
-                    }
-
                     vm.selectedRows = gridApi.selection.getSelectedRows();
                     canDelete();
                     canExport();
@@ -457,7 +449,6 @@
                 vm.utilitiesMainService.isInitialized.initialized = true;
             });
         }
-
 
         function canDelete() {
             vm.canDelete = vm.canWrite && vm.selectedRows.length > 0 &&

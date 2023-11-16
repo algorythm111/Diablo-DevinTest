@@ -82,7 +82,9 @@ namespace EM.Entities.Repositories
                                                             SpecialRate = rate.SPECIALRATE,
                                                             IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
                                                         })
-                                                        .Sort(GetPriceSort(sortColumn), sortDescending);
+                                                        .Sort(GetPriceSort(sortColumn), sortDescending)
+                                                        .OrderBy(o => o.CurrencyCode)
+                                                        .ThenBy(o => o.TargetCurrencyCode);
 
             var materializedRates = await rates.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
 
