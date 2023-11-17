@@ -78,20 +78,20 @@
                             <input type="text" name="grantType" id="grantType" class="form-control input-sm" disabled
                                    ng-value="ctrl.transactionSvc.exercise.grant.awardType" />
                         </div>
-                        <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'">
+
                         <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.useMulticurrencyLayout">
                             <label for="grantPriceInput" class="form-label">GRANT PRICE INPUT</label>
                                 <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                    <input type="text" name="grantPriceInput" id="grantPriceInput" class="form-control input-sm text-right" ng-disabled="ctrl.grantService.useMulticurrencyLayout"
+                                    <input type="text" name="grantPriceInput" id="grantPriceInput" class="form-control input-sm text-right"
                                         ng-model="ctrl.transactionSvc.exercise.grant.grantPriceInput.value"
-                                        format-numbers valuetype="price" precision="25" />
+                                        format-numbers valuetype="price" precision="25" disabled />
                                         <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.grantPriceInput.currency}}</span>
                                 </div>
                         </div>
                     </div>
-                    </div>
                     <div class="row">
                         <div class="form form-group col-sm-3">
+                            <div ng-if="ctrl.transactionSvc.exercise.grant.awardType === 'PNQ' || ctrl.transactionSvc.exercise.grant.awardType === 'ISO' || ctrl.transactionSvc.exercise.grant.awardType === 'NQSO' || ctrl.transactionSvc.exercise.grant.awardType === 'SSAR' || ctrl.transactionSvc.exercise.grant.awardType === 'CSAR'"></div>
                             <label for="grantPrice" class="form-label">GRANT PRICE</label>
                             <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" 

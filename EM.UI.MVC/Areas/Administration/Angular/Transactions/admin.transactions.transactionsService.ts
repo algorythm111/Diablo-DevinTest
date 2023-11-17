@@ -11,6 +11,7 @@
         vm.validationContext = {};
         vm.transactionsGateway = transactionsGatewaySvc;
         vm.exercise = {};
+        vm.grant = {} as admin.grants.IGrant;
         vm.exerciseId = 0;
         vm.transactionType = "";
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
@@ -35,6 +36,18 @@
             var participantListPromise = vm.transactionsGateway.getparticipantsPromise(searchTerm);
             return participantListPromise;
         };
+
+        vm.useMulticurrencyLayout = (): boolean => {
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) >= 0
+            && vm.grant.stockExchangeCurrency // security currency
+            && vm.isMultiCurrencyEnabled;
+          };
+
+        vm.isMultiCurrencyEnabled = (): boolean => {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+            && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+            && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+          };
 
         vm.getParticipant = function (equityHolderId, asOfDate) {
             var getParticipantPromise = vm.transactionsGateway.getParticipant(equityHolderId, asOfDate);
