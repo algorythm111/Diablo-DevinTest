@@ -187,7 +187,7 @@
                                        id="grantPriceInput"
                                        name="grantPriceInput"
                                        ng-disabled="ctrl.loadingRate || ctrl.loadingMarketPrice"
-                                       ng-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)"
+                                       ng-change="ctrl.updateGrantPrice()"
                                        ng-model="ctrl.grantService.grant.grantPriceInput.value"
                                        element-modifier="inputValModifier"
                                        required />
@@ -200,12 +200,12 @@
                                       aria-expanded="false">
                                     {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
                                 </span>
-                                <ul class="dropdown-menu dropdown-menu-right">
+                                <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
                                     <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
                                         <a role="button"
                                            href=""
                                            ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.grantService.grant.grantPriceInput.currency}"
-                                           ng-click="ctrl.grantService.selectGrantInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
+                                           ng-click="ctrl.changeGrantPriceInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
                                     </li>
                                 </ul>
                                 <span class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">

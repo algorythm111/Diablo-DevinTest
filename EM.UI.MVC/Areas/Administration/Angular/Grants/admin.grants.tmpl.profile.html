@@ -75,7 +75,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDate">GRANT DATE</label>
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" date-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
+                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" date-change="ctrl.changeGrantDate()" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
                                 </div>
                             </div>
 
@@ -99,8 +99,9 @@
                                                id="grantPriceInput"
                                                required
                                                element-modifier="inputValModifier"
-                                               ng-change="ctrl.grantService.changeGrantPriceInput(ctrl.grantService.grant)"
+                                               ng-change="ctrl.updateGrantPrice()"
                                                ng-model="ctrl.grantService.grant.grantPriceInput.value"
+                                               min="0"
                                                format-numbers />
                                         <span ng-if="ctrl.grantService.grant.grantPriceInput.currency"
                                               role="button"
@@ -111,12 +112,12 @@
                                               aria-expanded="false">
                                             {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
                                         </span>
-                                        <ul class="dropdown-menu dropdown-menu-right">
+                                        <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
                                             <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
                                                 <a role="button"
                                                    href=""
                                                    ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.grantService.grant.grantPriceInput.currency}"
-                                                   ng-click="ctrl.grantService.selectGrantInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
+                                                   ng-click="ctrl.changeGrantPriceInputCurrency(x.isoSymbol)">{{x.isoSymbol}}</a>
                                             </li>
                                         </ul>
                                     </div>

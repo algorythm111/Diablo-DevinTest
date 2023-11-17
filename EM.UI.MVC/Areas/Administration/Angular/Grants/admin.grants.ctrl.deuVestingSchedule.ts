@@ -5,7 +5,7 @@
     angular.module('admin.grants').controller('adminGrantsDeuVestingScheduleController', ctrlFn);
 
     ctrlFn.$inject = ["$uibModalInstance", "$scope", "grantService", "$q", "modalAlertService", "divEquivId", "$localStorage"];
-    function ctrlFn($uibModalInstance, $scope, grantService, $q, modalAlertService, divEquivId, $localStorage) {
+    function ctrlFn($uibModalInstance, $scope, grantService: GrantService, $q, modalAlertService, divEquivId, $localStorage) {
         modalAlertService.clearAlerts();
 
         var alert = { type: "", message: "" };
@@ -45,7 +45,7 @@
                     vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
                     vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
                 });
-                
+
                 vm.totalCashDeuEarned = vm.deuVestingScheduleDetails.earnedCash;
                 vm.totalCashDeuUnEarned = vm.deuVestingScheduleDetails.unearnedCash;
                 vm.totalCancelledCashPlusInterest = vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(2);
@@ -77,7 +77,7 @@
             getPromise.then(function (result) {
                 var deVestingSegments = result.data;
                 vm.totalShares = 0;
-                deVestingSegments.forEach(function(deVestingSegment) {
+                deVestingSegments.forEach(function (deVestingSegment) {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);
                     vm.totalShares += deVestingSegment.shares;
                 });
@@ -98,20 +98,20 @@
         vm.saveVestingSchedule = function () {
             modalAlertService.clearAlerts();
             // validation
-            alert = { type: "danger", message: ""};
-            
+            alert = { type: "danger", message: "" };
+
             var activeForm = $scope.deuScheduleForm;
             if (activeForm.$invalid) {
                 var errorFields = [];
                 for (var error in activeForm.$error) {
                     if (activeForm.$error.hasOwnProperty(error)) {
                         activeForm.$error[error].forEach(function (err) {
-                                var field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
-                                errorFields.push(field);
+                            var field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
+                            errorFields.push(field);
                         });
                     }
                 }
-                errorFields.sort(function(a, b) {
+                errorFields.sort(function (a, b) {
                     return a.segment - b.segment;
                 }).forEach(function (errorField) {
                     var alertError = { type: "danger", message: "" };
@@ -122,7 +122,7 @@
                         case 'required':
                             alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
                             break;
-                        default: 
+                        default:
                     }
 
                     modalAlertService.addNewAlert(alertError);
@@ -130,7 +130,7 @@
                 return;
             }
             var segmentShareTotal = 0;
-            vm.deuVestingScheduleDetails.deVestingSegments.forEach(function(deVestingSegment) {
+            vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
                 segmentShareTotal += deVestingSegment.shares;
             });
 
@@ -152,12 +152,12 @@
             vm.deuVestingScheduleDetails.divEquivId = divEquivId;
             var putPromise = grantService
                 .updateDEUVestingScheduleDetails(vm.deuVestingScheduleDetails);
-            putPromise.then(function(result) {
+            putPromise.then(function (result) {
                 if (result.successful) {
                     $uibModalInstance.close();
                 } else {
                     if (result.errors && result.errors.length > 0) {
-                        result.errors.forEach(function(err) {
+                        result.errors.forEach(function (err) {
                             alert = { type: 'danger', message: err };
                             modalAlertService.addNewAlert(alert);
                         });
@@ -168,7 +168,7 @@
                 modalAlertService.clearAlerts();
                 modalAlertService.createErrorAlert(err);
             });
-            putPromise.finally(function() {
+            putPromise.finally(function () {
                 vm.isLoadingModal = false;
             });
 
@@ -178,7 +178,7 @@
             $uibModalInstance.dismiss();
         }
 
-        vm.onVestingScheduleSharesChange = function(index) {
+        vm.onVestingScheduleSharesChange = function (index) {
             vm.deuVestingScheduleDetails.deVestingSegments[index].shares =
                 +vm.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(vm.precision);
         };

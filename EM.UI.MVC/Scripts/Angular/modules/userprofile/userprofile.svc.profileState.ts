@@ -32,7 +32,6 @@
     public companyDateFormat = ""
     public companyCurrencySettings = null;
     public hasBoxApiKey = false;
-    public rootDirectory = ""; //<- get
     public version = "";
     public securityLevel = 0;
     public isValid = false;
@@ -135,7 +134,6 @@
         this.companyCount = 0;
         this.roleCount = 0;
         this.participantPortalChoice = 0;
-        this.rootDirectory = "";
         this.hasBoxApiKey = null;
         this.version = "";
         this.securityLevel = 0;
@@ -227,7 +225,6 @@
                 this.proxyEquityholderId = result.proxyEquityholderId;
                 this.hasBoxApiKey = result.company.hasBoxApiKey;
                 this.participantPortalChoice = result.company.participantPortalChoice;
-                this.rootDirectory = result.rootDirectory;
                 this.clientCompanyId = result.company.clientCompanyId;
                 this.companyCount = result.companyCount;
                 this.roleCount = result.roleCount;
@@ -315,7 +312,6 @@
         this.companyCount = this.storage["companyCount"];
         this.roleCount = this.storage["roleCount"];
         this.participantPortalChoice = this.storage["participantPortalChoice"];
-        this.rootDirectory = this.storage["rootDirectory"];
         this.hasBoxApiKey = this.storage["hasBoxApiKey"];
         this.version = this.storage["version"];
         this.securityLevel = this.storage["securityLevel"];
@@ -381,7 +377,6 @@
         this.storage["companyCount"] = this.companyCount;
         this.storage["roleCount"] = this.roleCount;
         this.storage["participantPortalChoice"] = this.participantPortalChoice;
-        this.storage["rootDirectory"] = this.rootDirectory;
         this.storage["hasBoxApiKey"] = this.hasBoxApiKey;
         this.storage["version"] = this.version;
         this.storage["securityLevel"] = this.securityLevel;

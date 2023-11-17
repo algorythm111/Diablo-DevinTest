@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyExtendedShallow GetCompanyExtendedById(int companyId);
         string GetCompanyStatus(int companyId);
         string GetCompanyName(int companyId);
+        string GetCompanyClientId(int companyId);
 
         Address GetCompanyAddress(int companyId);
 

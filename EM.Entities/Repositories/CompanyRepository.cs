@@ -580,6 +580,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetCompanyClientId(int companyId)
+        {
+            return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                    .Select(x => x.CLIENTCOMPANYID)
+                    .FirstOrDefault();
+        }
+        [Transaction]
         public Address GetCompanyAddress(int companyId)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId);
@@ -765,6 +772,7 @@ namespace EM.Entities.Repositories
             options.Currencies = GetCurrencies(companyId);
             options.CurrencySymbols = GetCurrencySymbols(companyId);
             options.CurrencySymbolsInUse = GetCurrencySymbolsInUse(companyId);
+            options.ExchangeCurrencies = GetExchangeCurrencies();
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
             options.ExchangeClosedRules = GetExchangeClosedRules();
@@ -1839,6 +1847,21 @@ namespace EM.Entities.Repositories
             var result = new HashSet<string>(currencyQuery);
 
             return result;
+        }
+
+        [Trace]
+        private IList<CurrencyInfo> GetExchangeCurrencies()
+        {
+            var list = context.EMS_CURRENCIES
+                .Where(x => x.ACTIVE.ToUpper() == "Y")
+                .OrderBy(x => x.SYMBOL)
+                .Select(x => x.SYMBOL)
+                .AsEnumerable()
+                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x))
+                .Where(x => !string.IsNullOrWhiteSpace(x.Symbol))
+                .ToList();
+
+            return list;
         }
 
         /// <summary>

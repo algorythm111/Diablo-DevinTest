@@ -21,17 +21,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId, bool isProposed = false);
         List<DividendEquivalentConfiguration> GetPlanDividendEquivalentConfigurations(int planId, int companyId);
         List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId, bool isProposed = false);
-        List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId,int companyId, bool isProposed = false);
+        List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId, bool isProposed = false);
         List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId, bool isProposed = false);
         List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed = false);
         ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId, int userId);
         ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId);
-        ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId);        
-        ISaveResult DeletePlan(int planId, int companyId, int userId , bool isProposed = false);        
+        ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId);
+        ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false);
         List<string> GetPlanNames(int companyId);
         List<string> GetExercisePackages(int companyId);
         int GetFactoredShares(DateTime grantDate, int planId, decimal sharesGranted, AwardType optionType);
         ISaveResult ConvertProposed(StockIncentivePlan planWithRoundingRules, int companyId, int userId);
-
     }
 }

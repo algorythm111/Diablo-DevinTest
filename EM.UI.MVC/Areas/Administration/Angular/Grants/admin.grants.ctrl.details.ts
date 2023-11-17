@@ -116,7 +116,7 @@
                             this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", false);
                         }
 
-                        this.grantService.changeGrantPriceInput(this.grantService.grant);
+                        this.updateGrantPrice();
                     }
                     if (plan && plan.amortizeExpenseAsOf) {
                         this.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
@@ -217,7 +217,7 @@
             this.$timeout(() => {
                 this.grantService.grant.vestingStartDate = angular.copy(this.grantService.grant.grantDate);
                 this.grantService.grant.accountingCreateDate = angular.copy(this.grantService.grant.grantDate);
-                this.grantService.changeGrantPriceInput(this.grantService.grant);
+                this.updateGrantPrice();
             }, 0);
         }
 
@@ -235,6 +235,34 @@
             this.grantService.grant.performanceScheduleId = null;
             this.grantService.grant.vestingTemplateId = null;
             this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
+        }
+
+        /** On grant price input currency change */
+        public changeGrantPriceInputCurrency(isoSymbol: string) {
+            this.grantService.grant.grantPriceInput.currency = isoSymbol;
+            const grantPriceInputControl = this.$scope.newGrantDetailsForm.grantPriceInput as ng.INgModelController;
+            grantPriceInputControl.$setDirty();
+            this.updateGrantPrice();
+        }
+
+        /** On grant price change */
+        public updateGrantPrice() {
+            this.grantService.changeGrantPriceInput(this.grantService.grant)
+                .then(() => this.setNoExchangeRateValidity(true))
+                .catch((response: ng.IHttpResponse<ISaveResult>) => {
+                    if (response.status === 400) this.setNoExchangeRateValidity(false);
+                });
+        }
+
+        private setNoExchangeRateValidity(isValid: boolean) {
+            const validationErrorKey = "noExchangeRate";
+            const planListControl = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
+            const grantDateControl = this.$scope.newGrantDetailsForm.grantDate as ng.INgModelController;
+            const grantPriceInputControl = this.$scope.newGrantDetailsForm.grantPriceInput as ng.INgModelController;
+
+            planListControl.$setValidity(validationErrorKey, isValid);
+            grantDateControl.$setValidity(validationErrorKey, isValid);
+            grantPriceInputControl.$setValidity(validationErrorKey, isValid);
         }
     }
 

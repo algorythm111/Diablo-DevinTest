@@ -108,7 +108,8 @@
                         currencies.push(ci);
                         // remove the previous baseline currency
                         const previousBaselineCurrencySymbol = this.getCurrencySymbolByCountryCode(previousCountryCode);
-                        if (previousBaselineCurrencySymbol !== baselineCurrencySymbol) {
+                        if (previousBaselineCurrencySymbol !== baselineCurrencySymbol
+                            && !this.companySvc.options.currencySymbolsInUse.includes(previousBaselineCurrencySymbol)) {
                             const i = currencies.findIndex(x => x.isoSymbol == previousBaselineCurrencySymbol);
                             if (i >= 0) {
                                 currencies.splice(i, 1);

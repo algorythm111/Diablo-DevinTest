@@ -707,6 +707,11 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
+    <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
+    <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
+    <Compile Include="FxRates\EMS_FXRATE.cs" />
+    <Compile Include="FxRates\EMS_CURRENCY.cs" />
     <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
@@ -1266,6 +1271,7 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\FxRateRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />

@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Validation;
 using EM.BusinessLogic.DomainServices;
 using NewRelic.Api.Agent;
+using System.Configuration;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -56,13 +57,17 @@ namespace EM.BusinessLogic.Reports
         }
 
         [Transaction]
-        public ISaveResult Save(IReportRepository reportRepository, int companyId, int roleId)
+        public ISaveResult Save(IReportRepository reportRepository, ICompanyRepository companyRepository, int companyId, int roleId)
         {
             if(this.CompanyId == 0)
                 this.CompanyId = companyId;
 
             if (this.RoleId == 0)
                 this.RoleId = roleId;
+
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
+            this.DestinationFolder = $"{reportFolder}{clientCompanyId}";
 
             var validator = new BatchReportValidator();
             var validation = validator.Validate(this);

@@ -16,7 +16,7 @@
         "uiMessageProvider"
     ];
     function ctrlFn(
-        grantGateway,
+        grantGateway: GrantGateway,
         $q: ng.IQService,
         $scope,
         grantService: GrantService,
