@@ -67,7 +67,7 @@
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="salePrice" class="form-label">SALE PRICE</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="salePrice" id="salePrice" class="form-control input-sm"  disabled
                                        ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesPrice" />
                                        <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
@@ -75,7 +75,7 @@
                                 </div>
                             <div class="form-group col-sm-3">
                                 <label for="grossProceeds" class="form-label">GROSS PROCEEDS</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="grossProceeds" id="grossProceeds" class="form-control input-sm"  disabled
                                        ng-model="ctrl.transactionSvc.exercise.transaction.grossProceeds" />
                                        <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
@@ -113,7 +113,7 @@
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="commission" class="form-label">COMMISSION</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="commission" id="commission" class="form-control input-sm"
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
@@ -123,7 +123,7 @@
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="shippingAndHandling" class="form-label">SHIPPING AND HANDLING</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="shippingAndHandling" id="shippingAndHandling" class="form-control input-sm" 
                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
@@ -133,7 +133,7 @@
                                     </div>
                             <div class="form-group col-sm-3">
                                 <label for="secFee" class="form-label">SEC FEE</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="secFee" id="secFee" class="form-control input-sm" 
                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
@@ -143,7 +143,7 @@
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="brokerFees" class="form-label">BROKER FEE</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">                               
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">                               
                                 <input type="text" name="brokerFees" id="brokerFees" class="form-control input-sm"
                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
@@ -155,7 +155,7 @@
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="transactionFee" class="form-label">TRANSACTION FEE</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm" 
                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
@@ -165,7 +165,7 @@
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="otherFee" class="form-label">OTHER FEE</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="otherFee" id="otherFee" class="form-control input-sm" disabled
                                        ng-model="ctrl.transactionSvc.exercise.transaction.otherBrokerExpenses" format-numbers/>
                                        <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
@@ -173,7 +173,7 @@
                                     </div>
                             <div class="form-group col-sm-3">
                                 <label for="totalCommisionsAndFees" class="form-label">TOTAL COMMISSIONS AND FEES</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="totalCommisionsAndFees" id="totalCommisionsAndFees" class="form-control input-sm" disabled
                                        ng-model="ctrl.transactionSvc.exercise.transaction.totalCommisionsAndFees" format-numbers/>
                                        <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
@@ -181,7 +181,7 @@
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="otherFundsOwed" class="form-label">OTHER FUNDS OWED</label>
-                                <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                 <input type="text" name="otherFundsOwed" id="otherFundsOwed" class="form-control input-sm"  disabled
                                     ng-model="ctrl.transactionSvc.exercise.transaction.otherFundsOwed" format-numbers/>
                                     <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
