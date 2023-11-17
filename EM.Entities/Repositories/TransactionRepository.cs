@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                         GrantPriceInput = new CurrencyInput
                             {
                                 Currency = null,
-                                Value = default
+                                Value = null
                             },
                             StockExchangeCurrency = null
                     });
@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories
                         GrantPriceInput = new CurrencyInput
                             {
                                 Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
-                                Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? default
+                                Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? null
                             },
                             StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.PLANCURRENCY
                     });
@@ -371,7 +371,7 @@ namespace EM.Entities.Repositories
                 GrantPriceInput = new CurrencyInput
                             {
                                 Currency = null,
-                                Value = default
+                                Value = null
                             },
                             StockExchangeCurrency = null
             });
@@ -1816,7 +1816,7 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
                         {
-            // Filter by price
+
             var searchItem = filters["grantPriceInput.value"].FirstOrDefault();
             string number = searchItem.WithoutLetters();
                 if (string.IsNullOrEmpty(number))
@@ -1824,7 +1824,6 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => false);
                 }
 
-                // Filter by currency code
                 string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
                 if (string.IsNullOrEmpty(letters))
                 {
@@ -2046,7 +2045,6 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => false);
                 }
 
-                // Filter by currency code
                 string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
                 if (string.IsNullOrEmpty(letters))
                 {
@@ -5163,7 +5161,6 @@ namespace EM.Entities.Repositories
 
         private bool IsMulticurrencyEnabled(int companyId)
         {
-            // TODO same method in companyRepository.IsMulticurrencyEnabled
             string featureCode = new FeatureCodeEnumTranslator()
                 .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
 
