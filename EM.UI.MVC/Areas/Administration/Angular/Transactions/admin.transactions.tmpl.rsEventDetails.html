@@ -487,7 +487,10 @@
                             <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                                 <div class="form form-group">
                                     <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
+                                    <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
                                     <input type="text" id="totalTaxesDue" name="totalTaxesDue" class="form-control input-sm text-right" ng-model="ctrl.transactionSvc.rsEvent.totalTaxesDue" disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency" class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                </div>
                                 </div>
                             </div>
                         </div>
