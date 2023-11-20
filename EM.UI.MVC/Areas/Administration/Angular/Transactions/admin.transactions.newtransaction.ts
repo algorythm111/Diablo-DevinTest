@@ -1,13 +1,12 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$localStorage", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider"];
 
-    function vmFn($interval, transactionSvc,  $localStorage, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
+    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         const vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
-        vm.localStorage = $localStorage;
         vm.valSvc = validationService;
         uiAlertsService.clearAlerts();
         vm.transactionSvc = transactionSvc;
