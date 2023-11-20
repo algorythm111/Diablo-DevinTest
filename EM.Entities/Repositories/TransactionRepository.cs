@@ -321,7 +321,7 @@ namespace EM.Entities.Repositories
                                 Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
                                 Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? null
                             },
-                            StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.PLANCURRENCY
+                            StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             return entities;
