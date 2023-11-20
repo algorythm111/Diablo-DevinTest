@@ -17,20 +17,18 @@
         }
 
         me.ok = function () {
-            var returnObj = {
-                profile: me.profile = {
-                    releaseStartDate: new Date(me.releaseStartDate).toDateString(),
-                    releaseEndDate: new Date(me.releaseEndDate).toDateString(),
-                    approvedFlag: "Y"
-                },
-            };
-
+            var returnObj: any = {};
+            returnObj.profile = me.profile;
             if (me.releaseStartDate === null || me.releaseStartDate === "" || me.releaseEndDate === null || me.releaseEndDate === "") {
                 alert("Start or end dates cannot be blank.");
             } else {
                 if (new Date(me.releaseStartDate) > new Date(me.releaseEndDate)) {
                     alert("Start date cannot be greater than end date.");
                 } else {
+                    returnObj.profile.releaseStartDate = new Date(me.releaseStartDate).toDateString();
+                    returnObj.profile.releaseEndDate = new Date(me.releaseEndDate).toDateString();
+                    returnObj.profile.approvedFlag = "Y"
+
                     $uibModalInstance.close(returnObj);
                 }
             }
