@@ -923,12 +923,15 @@
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.suffix.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.drtv.disable-animate.ts" />
-    <Content Include="Scripts\Angular\modules\util\util.filter.requireNonEmpty.js" />
+    <Content Include="Scripts\Angular\modules\util\util.drtv.require-non-empty.js" />
     <Content Include="Scripts\FileManager\ej2.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
@@ -1099,7 +1102,7 @@
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.js" />
-    <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
+    <Content Include="Scripts\Angular\modules\util\util.filter.telephone.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.routes.ts" />
@@ -2365,7 +2368,7 @@
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
     <Content Include="Scripts\Angular\modules\util\util.deleteSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.downloadFileSvc.js" />
-    <Content Include="Scripts\Angular\modules\util\util.filter.alphanumeric.js" />
+    <Content Include="Scripts\Angular\modules\util\util.drtv.require-alphanumeric.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customCurrency.js" />
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
